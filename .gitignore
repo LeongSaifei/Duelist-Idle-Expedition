@@ -1,0 +1,7 @@
+.godot/
+.tools/
+build/
+artifacts/
+*.tmp
+*.log
+.DS_Store
