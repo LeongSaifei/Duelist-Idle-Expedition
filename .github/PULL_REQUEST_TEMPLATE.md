@@ -25,8 +25,8 @@
 ## 自查清单
 
 - [ ] 目标分支是 **`v0.0`**（本 PR 的 base 已手动设为 `v0.0`，不是默认的 `main`）
-- [ ] 已本地跑 `.\tools\Start-Game.ps1 -Test`，结果为 `41 checks, 0 failures`
-      （若 `FAIL: save write succeeds` 是因本机 `%APPDATA%\Godot` 不可写，请在此说明）
+- [ ] 已本地跑 `.\tools\Start-Game.ps1 -Test`，结果为 `46 checks, 0 failures`
+      （若 `FAIL: save write succeeds` 是因本机 `%APPDATA%\Godot` 不可写，请在此说明：此时只会有 `41 checks, 1 failures`）
 - [ ] 涉及界面或窗口的改动，已跑 `.\tools\Start-Game.ps1 -SmokeTest` 并附截图
 - [ ] 改动经济数值时，已跑回归检查（`-Test`）
 - [ ] **改动了存档结构时，已增加版本迁移**，旧存档仍可读取、不会被新版本破坏
