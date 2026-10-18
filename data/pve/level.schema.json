@@ -1,0 +1,257 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://duelist-idle-expedition.invalid/schema/pve-level-v1.json",
+	"title": "PvE level (schema v1)",
+	"description": "PvE 关卡文档 v1。部署字符 1 表示允许红方玩家部署，0 表示不可部署；敌兵可在棋盘任意格生成。校验规则以 scripts/pve/pve_level.gd 为准：所有数值必须有限，整数可用数学上取整的 JSON 数值表示。",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema_version", "id", "name", "map", "enemy_templates", "spawns"],
+	"properties": {
+		"schema_version": {
+			"const": 1
+		},
+		"id": {
+			"type": "string",
+			"minLength": 1,
+			"pattern": "\\S"
+		},
+		"name": {
+			"type": "string"
+		},
+		"description": {
+			"type": "string",
+			"description": "作者注记，可选。"
+		},
+		"map": {
+			"$ref": "#/$defs/map"
+		},
+		"rules": {
+			"$ref": "#/$defs/rules"
+		},
+		"enemy_templates": {
+			"$ref": "#/$defs/enemy_templates"
+		},
+		"spawns": {
+			"type": "array",
+			"description": "敌兵排程；至少一条，且最后生成的敌兵时间必须严格早于 rules.timeout。",
+			"minItems": 1,
+			"maxItems": 512,
+			"items": {
+				"$ref": "#/$defs/spawn"
+			}
+		}
+	},
+	"$defs": {
+		"deployment_row": {
+			"type": "string",
+			"description": "一行部署字符，长度等于 map.width，只允许 0/1。",
+			"pattern": "^[01]{1,32}$"
+		},
+		"cell": {
+			"type": "array",
+			"description": "棋盘格坐标 [x, y]；x 0..31、y 0..31，且必须落在 map 尺寸内。",
+			"minItems": 2,
+			"maxItems": 2,
+			"prefixItems": [
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				},
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				}
+			],
+			"items": false
+		},
+		"map": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["width", "height", "deployment"],
+			"properties": {
+				"width": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"height": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"deployment": {
+					"type": "array",
+					"description": "height 行部署字符串，每行 width 个 0/1 字符，至少一个玩家格 1。",
+					"minItems": 1,
+					"maxItems": 32,
+					"items": {
+						"$ref": "#/$defs/deployment_row"
+					}
+				}
+			}
+		},
+		"rules": {
+			"type": "object",
+			"description": "全部字段可省略，省略时用默认值补齐。",
+			"additionalProperties": false,
+			"properties": {
+				"max_units": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 12,
+					"default": 4
+				},
+				"timeout": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600,
+					"default": 120
+				},
+				"revives": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 20,
+					"default": 2
+				},
+				"revive_delay": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 3600,
+					"default": 5
+				},
+				"default_seed": {
+					"type": "integer",
+					"minimum": -9007199254740991,
+					"maximum": 9007199254740991,
+					"default": 0
+				}
+			}
+		},
+		"stats": {
+			"type": "object",
+			"description": "必须与 BattleConfig.class_fields() 完全一致：10 个统计字段齐全且都是有限数值。",
+			"additionalProperties": false,
+			"required": [
+				"hp",
+				"damage",
+				"attack_interval",
+				"range",
+				"windup",
+				"backswing",
+				"move_speed",
+				"radius",
+				"projectile_speed",
+				"aoe_radius"
+			],
+			"properties": {
+				"hp": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"damage": {
+					"type": "number",
+					"minimum": 0
+				},
+				"attack_interval": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"range": {
+					"type": "number",
+					"minimum": 0
+				},
+				"windup": {
+					"type": "number",
+					"minimum": 0
+				},
+				"backswing": {
+					"type": "number",
+					"minimum": 0
+				},
+				"move_speed": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"radius": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 0.5
+				},
+				"projectile_speed": {
+					"type": "number",
+					"minimum": 0
+				},
+				"aoe_radius": {
+					"type": "number",
+					"minimum": 0
+				}
+			}
+		},
+		"enemy_template": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["class_id", "stats"],
+			"properties": {
+				"class_id": {
+					"enum": ["tank", "warrior", "mage", "archer"]
+				},
+				"stats": {
+					"$ref": "#/$defs/stats"
+				}
+			}
+		},
+		"enemy_templates": {
+			"type": "object",
+			"description": "模板 id -> 模板定义；至少一个模板，且 spawns[].template_id 必须引用存在的模板。",
+			"minProperties": 1,
+			"propertyNames": {
+				"minLength": 1,
+				"pattern": "\\S"
+			},
+			"additionalProperties": {
+				"$ref": "#/$defs/enemy_template"
+			}
+		},
+		"spawn": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "time", "template_id", "cell"],
+			"properties": {
+				"id": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "\\S"
+				},
+				"time": {
+					"type": "number",
+					"description": "从战斗开始的绝对生成时间（秒）。",
+					"minimum": 0
+				},
+				"template_id": {
+					"type": "string",
+					"minLength": 1
+				},
+				"cell": {
+					"$ref": "#/$defs/cell"
+				},
+				"count": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 512,
+					"default": 1
+				},
+				"interval": {
+					"type": "number",
+					"minimum": 0,
+					"default": 0
+				},
+				"wave": {
+					"type": "string",
+					"description": "作者注记，可选。"
+				}
+			}
+		}
+	}
+}

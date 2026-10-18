@@ -1,5 +1,12 @@
 # Duelist-Idle-Expedition · 远征旅团
 
+## 二维PvE关卡工具（当前开发入口）
+
+- `Start-PveEditor.cmd`：关卡JSON编辑器，地图/部署区、敌人模板与固定时间出怪，支持未保存草稿一键预览。
+- `Start-PveTester.cmd`：加载关卡与独立玩家布阵，测试有限复活、波间回位和固定种子；暂停、单步、倍速及延迟结算。
+- 三个示例关卡位于 `data/pve/levels/`，配套布阵位于 `data/pve/rosters/`。使用说明见 [PvE工具手册](docs/PVE_LAB.md)，AI编辑格式见 [JSON格式](docs/PVE_LEVEL_FORMAT.md)。
+- 原 `Start-BattleLab.cmd` 红蓝对打台标为“已废弃”；下方原远征入口仍保留，PvE工具不接入其存档。
+
 团队开发中的 Windows 2D 放置远征游戏。使用 **Godot 4.7.2 / GDScript / Compatibility 渲染器**。当前是 v0.1 可玩原型，以《幻想放置远征队》的桌面挂机、职业组队和营地养成为玩法参考；角色名称、数值、界面与程序绘制的像素图形均为本项目新增内容。
 
 ## 立即试玩

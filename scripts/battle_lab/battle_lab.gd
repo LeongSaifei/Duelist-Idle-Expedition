@@ -99,7 +99,7 @@ var _param_spins: Dictionary = {}
 
 
 func _ready() -> void:
-	get_window().title = "二维战斗核心测试台 · Battle Lab"
+	get_window().title = "[已废弃] 二维战斗核心测试台 · Battle Lab"
 	get_window().min_size = Vector2i(1000, 720)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_load_config()
@@ -110,7 +110,7 @@ func _ready() -> void:
 	_board.set_debug_enabled(_debug_enabled)
 	_update_status_labels(null)
 	_update_controls()
-	_append_log("测试台就绪：请选择阵营与职业后点击部署。")
+	_append_log("[已废弃] 旧红蓝对打调试工具；新玩法请使用PvE关卡测试器。")
 	_set_hint("准备阶段：左键在带颜色的格子部署，拖动换位，右键删除。")
 
 
@@ -214,7 +214,7 @@ func _build_ui() -> void:
 	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
 
-	_add_label(column, "战斗核心测试台", 18, Color("e8eef5"))
+	_add_label(column, "[已废弃] 红蓝对打测试台", 18, Color("e8eef5"))
 
 	var map_row := _add_row(column)
 	_add_label(map_row, "地图", 12, Color("c9d6e2"))

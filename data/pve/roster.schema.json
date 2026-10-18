@@ -1,0 +1,71 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://duelist-idle-expedition.invalid/schema/pve-roster-v1.json",
+	"title": "PvE player roster (schema v1)",
+	"description": "PvE 玩家阵容文档 v1：只允许红方玩家，cell 必须是棋盘内的合法玩家格（部署字符 1），id 唯一，人数不超过关卡 rules.max_units。运行时 placements 会转换为 {id, team:\"red\", class_id, position:Vector2(cell+0.5)}。",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema_version", "level_id", "placements"],
+	"properties": {
+		"schema_version": {
+			"const": 1
+		},
+		"level_id": {
+			"type": "string",
+			"description": "必须是所加载关卡的 id。",
+			"minLength": 1,
+			"pattern": "\\S"
+		},
+		"placements": {
+			"type": "array",
+			"minItems": 1,
+			"maxItems": 12,
+			"items": {
+				"$ref": "#/$defs/placement"
+			}
+		}
+	},
+	"$defs": {
+		"cell": {
+			"type": "array",
+			"description": "棋盘格坐标 [x, y]；必须落在关卡棋盘内且部署字符为 1。",
+			"minItems": 2,
+			"maxItems": 2,
+			"prefixItems": [
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				},
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				}
+			],
+			"items": false
+		},
+		"class_id": {
+			"enum": ["tank", "warrior", "mage", "archer"]
+		},
+		"placement": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "class_id", "cell"],
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "单位 id，非空且在文档内唯一。",
+					"minLength": 1,
+					"pattern": "\\S"
+				},
+				"class_id": {
+					"$ref": "#/$defs/class_id"
+				},
+				"cell": {
+					"$ref": "#/$defs/cell"
+				}
+			}
+		}
+	}
+}

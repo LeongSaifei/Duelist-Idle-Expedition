@@ -1,0 +1,26 @@
+{
+	"schema_version": 1,
+	"level_id": "lvl_01_patrol",
+	"placements": [
+		{
+			"id": "p1_warrior",
+			"class_id": "warrior",
+			"cell": [1, 3]
+		},
+		{
+			"id": "p2_mage",
+			"class_id": "mage",
+			"cell": [0, 2]
+		},
+		{
+			"id": "p3_mage",
+			"class_id": "mage",
+			"cell": [0, 4]
+		},
+		{
+			"id": "p4_archer",
+			"class_id": "archer",
+			"cell": [0, 3]
+		}
+	]
+}
