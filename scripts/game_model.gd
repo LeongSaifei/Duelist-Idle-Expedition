@@ -8,16 +8,29 @@ signal hit(side: String, index: int, amount: int, skill: bool)
 var state: Dictionary = Data.starting_state()
 var allies: Array = []
 var enemies: Array = []
-var running := true
+var running := false
+var battle_started := false
 var speed := 1
 var rest := 0.0
 var camp_clock := 0.0
 var combat_clock := 0.0
-var status := "远征进行中"
+var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
 
-func _init() -> void:
-	begin_battle()
+func _init(start_immediately := false) -> void:
+	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
+	if start_immediately:
+		begin_battle()
+
+func stop_battle() -> void:
+	running = false
+	battle_started = false
+	allies.clear()
+	enemies.clear()
+	rest = 0.0
+	combat_clock = 0.0
+	status = "等待远征准备"
+	changed.emit()
 
 func member_by_id(id: String) -> Dictionary:
 	for member in state.roster:
@@ -26,6 +39,9 @@ func member_by_id(id: String) -> Dictionary:
 	return {}
 
 func begin_battle() -> void:
+	if not battle_started:
+		running = true
+	battle_started = true
 	allies.clear()
 	enemies.clear()
 	combat_clock = 0.0
@@ -58,7 +74,7 @@ func tick(delta: float) -> void:
 		state.gold += periods * int(state.camp) * 3
 		state.wood += periods * int(state.camp)
 		changed.emit()
-	if not running:
+	if not running or not battle_started:
 		return
 	var remaining := minf(delta, 60.0) * speed
 	while remaining > 0.0:
@@ -220,8 +236,12 @@ func toggle_party(id: String) -> bool:
 		if state.party.size() >= 4:
 			return false
 		state.party.append(id)
-	begin_battle()
-	message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
+	if battle_started:
+		begin_battle()
+		message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
+	else:
+		changed.emit()
+		message.emit("队伍配置已更新，远征尚未开始。")
 	return true
 
 func upgrade_camp() -> bool:
@@ -241,7 +261,10 @@ func select_region(index: int) -> bool:
 		return false
 	state.region = index
 	state.stage = 1
-	begin_battle()
+	if battle_started:
+		begin_battle()
+	else:
+		changed.emit()
 	return true
 
 func apply_offline(now: int) -> Dictionary:

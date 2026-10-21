@@ -7,6 +7,7 @@ var popups: Array = []
 var flash := {}
 var font: Font
 var compact := false
+var reduce_motion := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -23,7 +24,8 @@ func _on_hit(side: String, index: int, amount: int, special: bool) -> void:
 	flash[side + str(index)] = 0.16
 
 func _process(delta: float) -> void:
-	time += delta
+	if not reduce_motion:
+		time += delta
 	for item in popups:
 		item.life -= delta
 	popups = popups.filter(func(p): return p.life > 0)
