@@ -38,6 +38,36 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 | `assets/`、`scenes/` | 素材与场景 |
 | `tests/`、`tools/` | 检查与启动工具 |
 
+## 新增角色素材分类
+
+本次仅整理素材，没有生成动画、切帧、抠图、缩放或修改游戏场景。
+整理后的副本位于 `assets/sprites/library/`，保留原图的像素、透明通道及文件格式；
+统一目录和文件名为小写下划线，动作名保留来源含义（如 `move`、`run`、`hurt`、`hit`），不假定它们完全等价。
+
+| 目录 | 内容 |
+| --- | --- |
+| `assets/sprites/library/humans/` | 骑士、巫医、节日人类角色 |
+| `assets/sprites/library/animals/` | 动物及幻想动物，按物种和变体归类 |
+| `assets/sprites/library/monsters/` | 石怪、Gollux、骷髅、头骨、史莱姆、雪人 |
+| `assets/sprites/library/mounts/horse/` | 马身 I／II、缰绳、骑手组件，分别保留 |
+| `assets/sprites/library/effects/` | 独立特效图集，按所属分类、角色和变体归档 |
+| `assets/reference/characters/concepts/` | 75 张 JPEG 设定图：英雄 26、Boss 6、敌人 23、NPC 20 |
+| `assets/reference/characters/overviews/` | 15 张整套总图，保留原始组合布局 |
+| `assets/reference/characters/previews/` | 11 张 GIF 来源预览 |
+| `assets/reference/characters/instructions/` | 原作者的坐骑组件说明 |
+
+共归档 288 个来源文件：167 张角色动作 PNG、19 张特效 PNG，以及 102 个参考／说明文件。
+人类、动物、怪物按素材形态归类，不决定其游戏阵营，也不表示已经接入游戏。
+骑手放在坐骑组件中；Golem 的有甲／无甲、雪人 A—G 和驯鹿变体分别保存，避免混用。
+
+`assets/sprites/library/catalog.json` 逐文件记录原路径、整理后路径、分类、图像尺寸、字节数和 SHA-256。
+`source` 字段用于追溯整理前的 `assets/sprites/new/` 路径；该原始收件目录仍保留在本机，不重复提交。
+参考目录带 `.gdignore`，不会作为 Godot 运行资源导入。JPEG 中的洋红底姿态、技能和表情图按设定参考处理。
+
+**后续使用前仍需按素材检查布局**：四方向图集、单行长条和多行图集并存；
+同一角色不同动作的帧宽也可能不同。`Full`／`Base`／`Complete` 总图保存在参考目录，
+不应将整张图片直接当作一个动作。当前清单仅记录整张图片尺寸，不宣称已经确定切帧参数。
+
 ## 角色动画资源
 
 `assets/sprites/Humans`、`Monsters`、`Familiars` 的 331 张动作图集已生成

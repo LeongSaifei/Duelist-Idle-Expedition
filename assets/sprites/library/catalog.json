@@ -1,0 +1,3468 @@
+{
+  "schema_version": 1,
+  "scope": "Material organization only; no animation resources or pixel transformations.",
+  "source_root": "assets/sprites/new",
+  "counts": {
+    "character_sheet": 167,
+    "concept_reference": 75,
+    "effect_sheet": 19,
+    "overview_reference": 15,
+    "preview_reference": 11,
+    "source_instructions": 1
+  },
+  "files": [
+    {
+      "source": "assets/sprites/new/Badger/badger_ability.png",
+      "path": "assets/sprites/library/animals/badger/ability.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        5760,
+        128
+      ],
+      "bytes": 11025,
+      "sha256": "c8775a349b6176ceed077043bbdb31d422876cb18c4bb25a55502d9163a7a8df"
+    },
+    {
+      "source": "assets/sprites/new/Badger/badger_attack_A.png",
+      "path": "assets/sprites/library/animals/badger/attack_a.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        5760,
+        128
+      ],
+      "bytes": 13044,
+      "sha256": "a96779ee4ecb2a7cd4da533474125636201e115b894c2f6985dd8fd8eb6c1d7d"
+    },
+    {
+      "source": "assets/sprites/new/Badger/badger_attack_B.png",
+      "path": "assets/sprites/library/animals/badger/attack_b.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        4224,
+        128
+      ],
+      "bytes": 16962,
+      "sha256": "7d69d4cf8df8fdf18466f167a9d237a0b6b389a936e823722d8950dba7701dd6"
+    },
+    {
+      "source": "assets/sprites/new/Badger/badger_hurt.png",
+      "path": "assets/sprites/library/animals/badger/hurt.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        1536,
+        128
+      ],
+      "bytes": 4913,
+      "sha256": "3562e87951ad94136acb34169ed15dafa0f0271ebdc86dbee624f3e166a62d1b"
+    },
+    {
+      "source": "assets/sprites/new/Badger/badger_idle.png",
+      "path": "assets/sprites/library/animals/badger/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        640,
+        128
+      ],
+      "bytes": 4321,
+      "sha256": "fca0e2d54cc81f2e8ee04c7bacc67de447bbf0003dc4f8516e933061cb45785c"
+    },
+    {
+      "source": "assets/sprites/new/Badger/badger_move.png",
+      "path": "assets/sprites/library/animals/badger/move.png",
+      "category": "character_sheet",
+      "entity": "animals/badger",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 13592,
+      "sha256": "1866a4d9acd3ef10e36951c2b7ce14cbf993e48de13ab80bf90cefea30ce48ad"
+    },
+    {
+      "source": "assets/sprites/new/Bat/BatComplete.gif",
+      "path": "assets/reference/characters/previews/animals/bat/bat_complete.gif",
+      "category": "preview_reference",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        1024,
+        640
+      ],
+      "bytes": 103574,
+      "sha256": "213814800adb2333ed9d79826f56a642eb948e810194107c0f666492b26701ce"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Attack.png",
+      "path": "assets/sprites/library/animals/bat/attack.png",
+      "category": "character_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 2400,
+      "sha256": "129bbdbd602dde110abbb3db2e57538a8ea161a382335e0b49ca3498deba585a"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Attack_FX.png",
+      "path": "assets/sprites/library/effects/animals/bat/attack_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 435,
+      "sha256": "066a8b9feb9d01ed32cb551d832c55f19dc85b3d23d056c25d9ad2e61d5c140e"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Death.png",
+      "path": "assets/sprites/library/animals/bat/death.png",
+      "category": "character_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 3723,
+      "sha256": "393fc444a9dad07660203843aa56cf95a0c4c434b83da50b55af4358e073dcb7"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Death_FX.png",
+      "path": "assets/sprites/library/effects/animals/bat/death_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        192,
+        64
+      ],
+      "bytes": 295,
+      "sha256": "3498fe26a386d3cd379e40579db3b71577843a3ed5f8ccd2e3bf45a466ef17de"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Fly.png",
+      "path": "assets/sprites/library/animals/bat/fly.png",
+      "category": "character_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1612,
+      "sha256": "025e72a0aca795c7cbbbcb51cdf2140aae7273e13c926edb6ccc7b371ccbe098"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Full.png",
+      "path": "assets/reference/characters/overviews/animals/bat/full.png",
+      "category": "overview_reference",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        320,
+        320
+      ],
+      "bytes": 7866,
+      "sha256": "bcc44c9bf65a84ac8ae5564d51ef5b666b4996a79c843cbd19c3536a278a81a9"
+    },
+    {
+      "source": "assets/sprites/new/Bat/Bat_Hit.png",
+      "path": "assets/sprites/library/animals/bat/hit.png",
+      "category": "character_sheet",
+      "entity": "animals/bat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 2276,
+      "sha256": "8b97342a4b8dddf1edf51644b6b1998ef1cb4c6ed420093c760425c5e2b1b267"
+    },
+    {
+      "source": "assets/sprites/new/Boar/Boar_Attack.png",
+      "path": "assets/sprites/library/animals/boar/attack.png",
+      "category": "character_sheet",
+      "entity": "animals/boar",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 10103,
+      "sha256": "7b7ee4ad0eeff13af4001aeeb830be560c338fcd4a5186eda6763f1411f2f9ee"
+    },
+    {
+      "source": "assets/sprites/new/Boar/Boar_Idle.png",
+      "path": "assets/sprites/library/animals/boar/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/boar",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 5209,
+      "sha256": "6a42b2a0fcf5ce84c6fc6e08dabaf90713360d263b7bdfca87c0232c003175f3"
+    },
+    {
+      "source": "assets/sprites/new/Boar/Boar_Move.png",
+      "path": "assets/sprites/library/animals/boar/move.png",
+      "category": "character_sheet",
+      "entity": "animals/boar",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 8310,
+      "sha256": "affb1f1ae564826f69821063f578bbdd0345e625ffeb25eb22a2976a343c76c4"
+    },
+    {
+      "source": "assets/sprites/new/Crab/CrabComplete.gif",
+      "path": "assets/reference/characters/previews/animals/crab/crab_complete.gif",
+      "category": "preview_reference",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        1024,
+        640
+      ],
+      "bytes": 246095,
+      "sha256": "f717b52e459accd504a35dfcdbafe2bfea3404f818dd25f87f26dafec3007d30"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Ability.png",
+      "path": "assets/sprites/library/animals/crab/ability.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2629,
+      "sha256": "69aaa293497441736a65786984635b852e6a4c72c94fd46599fdc6c2abf081d8"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackA.png",
+      "path": "assets/sprites/library/animals/crab/attack_a.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2383,
+      "sha256": "b86dc0ee95f3133c951bae0331b928b2c53ffb0c5edda7036bf7858fe7034adc"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackA_FX.png",
+      "path": "assets/sprites/library/effects/animals/crab/attack_a_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        192,
+        64
+      ],
+      "bytes": 324,
+      "sha256": "ba790b9f21f9020cbeea5fcd6c44c26dbcad48732e5d5914de1b82a171d5b2d9"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackB.png",
+      "path": "assets/sprites/library/animals/crab/attack_b.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1607,
+      "sha256": "8ee25daf05b84cdd8e07a7ba388218ccc15385504d68016ad48325380b48268b"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackB_FX.png",
+      "path": "assets/sprites/library/effects/animals/crab/attack_b_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        192,
+        64
+      ],
+      "bytes": 216,
+      "sha256": "8391adc941d3fa1970e76d166c6d86b7e20d1c3a796e400b93d837fc56813fd3"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackC.png",
+      "path": "assets/sprites/library/animals/crab/attack_c.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2630,
+      "sha256": "76fe5b74ba309d46aac70a1f4269b427d9500190991e7ee2b8161de6909c16a4"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_AttackC_FX.png",
+      "path": "assets/sprites/library/effects/animals/crab/attack_c_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 469,
+      "sha256": "3734d7f29fd51a784f80fe71872644284d754f8704b1b130ce577da5a8da1901"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Death.png",
+      "path": "assets/sprites/library/animals/crab/death.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1223,
+      "sha256": "dfe07011fc90115e1ccca7ba56c247a32dc4567f6046deff676f50b22044f81e"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Full.png",
+      "path": "assets/reference/characters/overviews/animals/crab/full.png",
+      "category": "overview_reference",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        448,
+        448
+      ],
+      "bytes": 9260,
+      "sha256": "9f05438de080ba6b2511c8fd75eb66b368cf1378160ab4d6a8eecfa437c25462"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Hit.png",
+      "path": "assets/sprites/library/animals/crab/hit.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        192,
+        64
+      ],
+      "bytes": 788,
+      "sha256": "aa7e563b65abb25de102bc6d33757ed826c0a4defd0d0b6d5f9633b5d58dd695"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Idle.png",
+      "path": "assets/sprites/library/animals/crab/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 987,
+      "sha256": "a3b657599691793954837a2c7a1c025d4e697145954fdb7ecd6d7fe7cf8f8e16"
+    },
+    {
+      "source": "assets/sprites/new/Crab/Crab_Run.png",
+      "path": "assets/sprites/library/animals/crab/run.png",
+      "category": "character_sheet",
+      "entity": "animals/crab",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1556,
+      "sha256": "95e17bfa556f0fab173ba21d26b6271344dee42952346dc54a45bcdfe42415ad"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_ability_black.png",
+      "path": "assets/sprites/library/animals/dino_rex/ability_black.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        9600,
+        128
+      ],
+      "bytes": 16311,
+      "sha256": "3f87d4806668a9f0377ec407d54598af29d16bc053442a98d38fa63161354ae8"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_ability_red.png",
+      "path": "assets/sprites/library/animals/dino_rex/ability_red.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        9600,
+        128
+      ],
+      "bytes": 16534,
+      "sha256": "363471445eed9151723db00fed9962082a465fbe407bf146256de0ca597f8f70"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_ability_yellow.png",
+      "path": "assets/sprites/library/animals/dino_rex/ability_yellow.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        9600,
+        128
+      ],
+      "bytes": 17580,
+      "sha256": "bd48d7e6e06099f538c0f50a645aeef1fd180c18a006db96ef51dc1903ede42b"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_attack_A.png",
+      "path": "assets/sprites/library/animals/dino_rex/attack_a.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        8064,
+        128
+      ],
+      "bytes": 39662,
+      "sha256": "3f33d16523efea0e021c8a6aabc0cdf7ee500c6aef059ba86982414598da588e"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_attack_B_1_start.png",
+      "path": "assets/sprites/library/animals/dino_rex/attack_b_1_start.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        3840,
+        128
+      ],
+      "bytes": 13348,
+      "sha256": "1f2117c87097199c4dab02c82f191f8ae9e99371ef84f9cc480c69ccece2f448"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_attack_B_2_loop.png",
+      "path": "assets/sprites/library/animals/dino_rex/attack_b_2_loop.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        1920,
+        128
+      ],
+      "bytes": 9983,
+      "sha256": "b3b29428d4094c07b35de0dbb8aeeac467664a129fd4e22d54fcc01c5d9786dc"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_attack_B_3_end.png",
+      "path": "assets/sprites/library/animals/dino_rex/attack_b_3_end.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        2688,
+        128
+      ],
+      "bytes": 9464,
+      "sha256": "cbc02114ee054abc31ed4ee3b79170b9bcb2d518d6e5255e505c34b446002d0d"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_hurt.png",
+      "path": "assets/sprites/library/animals/dino_rex/hurt.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        1536,
+        128
+      ],
+      "bytes": 6107,
+      "sha256": "b66be814dc0fa3cb162a7fcc948dd888abd9002691528d776f01ea4663fe0f70"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_idle.png",
+      "path": "assets/sprites/library/animals/dino_rex/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        640,
+        128
+      ],
+      "bytes": 4819,
+      "sha256": "7261a40ed4aed0fcf23c115570792755fd19cbe873ad964cabcf0f6b56b800b2"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_move.png",
+      "path": "assets/sprites/library/animals/dino_rex/move.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 10041,
+      "sha256": "4a515fd83af9e7053f82d065a6a2edad0d37b6d8db6b8f0659a43a4be6aac3e3"
+    },
+    {
+      "source": "assets/sprites/new/DinoRex/dino_rex_stomp.png",
+      "path": "assets/sprites/library/animals/dino_rex/stomp.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_rex",
+      "dimensions_px": [
+        1920,
+        128
+      ],
+      "bytes": 8445,
+      "sha256": "06deb362d8cd9263fdd3ae2d997d3a9536c43021861374610d27e7c15e6f33df"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_attack_A.png",
+      "path": "assets/sprites/library/animals/dino_tri/attack_a.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        11520,
+        128
+      ],
+      "bytes": 29161,
+      "sha256": "dbcab140a0fed9d03b1395352ae5ecf1470fd87d022608573ab3a96ae242fc47"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_attack_B.png",
+      "path": "assets/sprites/library/animals/dino_tri/attack_b.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        11520,
+        128
+      ],
+      "bytes": 24833,
+      "sha256": "de34842bd419063bac869919732c8e515483465c103c34d0f30dda50328576b7"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_idle.png",
+      "path": "assets/sprites/library/animals/dino_tri/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        2304,
+        128
+      ],
+      "bytes": 5707,
+      "sha256": "39d6b986ca71be8d4ee18328b284c7eb2c67a583425b03d8fabac2f3321fe355"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_move.png",
+      "path": "assets/sprites/library/animals/dino_tri/move.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 9511,
+      "sha256": "e0f3f0776c5205a78114d11980feeb4795c9e596fe3468b0a5552da7e6640f32"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_sit_1_start.png",
+      "path": "assets/sprites/library/animals/dino_tri/sit_1_start.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 13401,
+      "sha256": "4553577e128dd263ca573fd3be4185b922d9700f1a2fe03c0a764226aa6a2cf0"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_sit_2_loop.png",
+      "path": "assets/sprites/library/animals/dino_tri/sit_2_loop.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        1920,
+        128
+      ],
+      "bytes": 4997,
+      "sha256": "816361d019019868935db6a5edf4c05ead908f6115a910c5c54920e566856188"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_sit_3_end.png",
+      "path": "assets/sprites/library/animals/dino_tri/sit_3_end.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 13450,
+      "sha256": "2cf9e1a7792077bbdc5953ebd0d4f7d0c5aa411a6e1cfd1422176ba1a0e4bae5"
+    },
+    {
+      "source": "assets/sprites/new/DinoTri/dino_tri_thought.png",
+      "path": "assets/sprites/library/animals/dino_tri/thought.png",
+      "category": "character_sheet",
+      "entity": "animals/dino_tri",
+      "dimensions_px": [
+        7680,
+        128
+      ],
+      "bytes": 16686,
+      "sha256": "7e2f52f18a6963486659babf58257211c46dfa20e97c215ec3f53282bd550596"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/_Preview.gif",
+      "path": "assets/reference/characters/previews/animals/frogger/preview.gif",
+      "category": "preview_reference",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        768,
+        768
+      ],
+      "bytes": 1445365,
+      "sha256": "000fb55804b2f0b2bf0130d42861f5ffd7707dbf9bd0d69a259e54c3babee385"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/_Thumbnail.gif",
+      "path": "assets/reference/characters/previews/animals/frogger/thumbnail.gif",
+      "category": "preview_reference",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        630,
+        500
+      ],
+      "bytes": 14391,
+      "sha256": "8e9c6d1c51dd206f442cad2ab325925b8b59b3267a5a2c479d09eb3a5d71fa50"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_heal.png",
+      "path": "assets/sprites/library/animals/frogger/heal.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        6528,
+        128
+      ],
+      "bytes": 14412,
+      "sha256": "78947c196cb17570f762cdb24d211ce90ada0e1f866debf727eefce21f58b159"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_hurt.png",
+      "path": "assets/sprites/library/animals/frogger/hurt.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        1536,
+        128
+      ],
+      "bytes": 4667,
+      "sha256": "dd9ce27095e35b3930a7853da15305ac3b2b6a5bd48e04d425fcd2f1780c26cc"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_idle.png",
+      "path": "assets/sprites/library/animals/frogger/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        640,
+        128
+      ],
+      "bytes": 3332,
+      "sha256": "9dc587cd1b2488b4e000328e8f4d4e5a4e23017606fcc7d71d9017e336cb2e71"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_move.png",
+      "path": "assets/sprites/library/animals/frogger/move.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 13943,
+      "sha256": "acb22f2075a98d19db34f7f1ff54a25ff83db443459accef5df9744e58b92b29"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_spit.png",
+      "path": "assets/sprites/library/animals/frogger/spit.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        4224,
+        128
+      ],
+      "bytes": 11837,
+      "sha256": "7e4763c5fd9f830f717b09dfaa1f4cf67363e8af8b22e7bfd620cda5ad62390a"
+    },
+    {
+      "source": "assets/sprites/new/Frogger/frogger_tongue.png",
+      "path": "assets/sprites/library/animals/frogger/tongue.png",
+      "category": "character_sheet",
+      "entity": "animals/frogger",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 9643,
+      "sha256": "e304dff688edde5a19a281ca5c0ed4c3db6793b7cf243b88de64deceed784b26"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_Ability.png",
+      "path": "assets/sprites/library/monsters/golem/armored/ability.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1498,
+      "sha256": "2b2085640f9e23b5b54b2c424b7eaeefc220334e7543fc2180dc57df55041130"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_ArmorBreak.png",
+      "path": "assets/sprites/library/monsters/golem/armored/armor_break.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1202,
+      "sha256": "7ad72f25547d23f7741a31b66a4cea030bf75c6043ee0c31438d655619b6adc8"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackA.png",
+      "path": "assets/sprites/library/monsters/golem/armored/attack_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1691,
+      "sha256": "b645a938af76edf7e9efe83df2188841f09bc1d97a6aa68560e11f3ee098fd33"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackA_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/armored/attack_a_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        192,
+        192
+      ],
+      "bytes": 1928,
+      "sha256": "73de707555291c6145119dd0dff737251e2bfae9e8e91184fb4b3604b08d3313"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackB.png",
+      "path": "assets/sprites/library/monsters/golem/armored/attack_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1366,
+      "sha256": "26d7c54dfdd3d7808d3a0a42e1f0298874840ce44e0a6268419649a9208a8010"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackB_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/armored/attack_b_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 912,
+      "sha256": "9633e16439fac3e0077ba8564c8e68cb970a3f8941d823ad69809c5e91d94666"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackC.png",
+      "path": "assets/sprites/library/monsters/golem/armored/attack_c.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1576,
+      "sha256": "00484343b758b9ff1fd574a229adbd9dd735d11ee9f2024105d0a2c61a47c96e"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_AttackC_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/armored/attack_c_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        128,
+        128
+      ],
+      "bytes": 345,
+      "sha256": "a4bd2b205585427068733e41b8e5064e57746596e7d8f0c51e11ea78b84c539a"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_Full.png",
+      "path": "assets/reference/characters/overviews/monsters/golem/armored/full.png",
+      "category": "overview_reference",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        512,
+        448
+      ],
+      "bytes": 7046,
+      "sha256": "9f3aae0200bad99de4ee81bdf6bae978f9aaf4b8a18c32fcaad265c943259fbe"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_Hit.png",
+      "path": "assets/sprites/library/monsters/golem/armored/hit.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1028,
+      "sha256": "05aec8f3fe6fd8914c55e9b08f0ff99ff103f1657aeffc975ecda348cd3b965c"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_Idle.png",
+      "path": "assets/sprites/library/monsters/golem/armored/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 715,
+      "sha256": "3e74ee4df226aafa8b20c7d99b536301e6586563281bc73634ec303680513f92"
+    },
+    {
+      "source": "assets/sprites/new/Golem/Armored/Golem_Armor_Run.png",
+      "path": "assets/sprites/library/monsters/golem/armored/run.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/armored",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 734,
+      "sha256": "dd86b17905ed0ee641c3941a15c58e68dac4932670bba0fda5f1aad267ca1d75"
+    },
+    {
+      "source": "assets/sprites/new/Golem/GolemComplete.gif",
+      "path": "assets/reference/characters/previews/monsters/golem/shared/golem_complete.gif",
+      "category": "preview_reference",
+      "entity": "monsters/golem/shared",
+      "dimensions_px": [
+        1024,
+        640
+      ],
+      "bytes": 1247999,
+      "sha256": "6244a9afe63314e7576921650ae795655fd236fae94442a9401ffdcc1ee4f9c0"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackA.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/attack_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2020,
+      "sha256": "9021cffda41d70680348eef940c9541964fd6bceed83da404e6f7fffdf85eb0d"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackA_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/unarmored/attack_a_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 1112,
+      "sha256": "032cf824db5727f718f53df5671925235d2c83dfe028a995e3013aadb0078c61"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackB.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/attack_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 972,
+      "sha256": "cfeef1dfd6d6e873c85ce4f4ed7dfb531495d4932d19714300d877136cdbc29b"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackB_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/unarmored/attack_b_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 1548,
+      "sha256": "b2e61ae024eeb6f9a0c957655bd201865c5be301a31f318ebcfdaa666ea328ac"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackC.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/attack_c.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 914,
+      "sha256": "3953f0a55834d300d525cc621f89dd8ed462e897aa24a723e141454158014b5e"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_AttackC_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/unarmored/attack_c_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 727,
+      "sha256": "461d14dd3252a2db4972c6a1cf0d75efead6e251019e1a38e272819b8020648d"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_DeathA.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/death_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 842,
+      "sha256": "a195ca946768c95d8c142827adbdd91688da34ae7d3008e0f33a6eb382810394"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_DeathB.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/death_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1704,
+      "sha256": "86fd121f792d48cd31dbb6ac90ce8ba3022a3ff675dc7250cc60a0437f5d38ee"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_Death_FX.png",
+      "path": "assets/sprites/library/effects/monsters/golem/unarmored/death_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        128,
+        128
+      ],
+      "bytes": 419,
+      "sha256": "c54253f851757f7ce8427d7f640e4a9793140468140a0b2cad4d3c725461c848"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_Full.png",
+      "path": "assets/reference/characters/overviews/monsters/golem/unarmored/full.png",
+      "category": "overview_reference",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        576,
+        576
+      ],
+      "bytes": 11613,
+      "sha256": "e276d84b61e1b11019e7b99ad69d48cad611a64a6aa42b5c05e3811aa8b3735a"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_HitA.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/hit_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 842,
+      "sha256": "a195ca946768c95d8c142827adbdd91688da34ae7d3008e0f33a6eb382810394"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_HitB.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/hit_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1174,
+      "sha256": "3cdaffdcb33b86cdb7c5582f7e80b9dd4444cc7f1e315c2ef55c3db3c366d896"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_IdleA.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/idle_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1153,
+      "sha256": "40d5bc66519cb551db8b7de1f6f0ed5af99ef230d1badf9852f560277c6aeae7"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_IdleB.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/idle_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 839,
+      "sha256": "82d182e0d148ed2a738e2ab8d3ff460430472dbd2b607a53a857ca7632fa868f"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_Reset.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/reset.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1373,
+      "sha256": "8071afa421066b664532586526d2d0f45e300f44f155691d9eee99295310b2ea"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_Run.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/run.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 822,
+      "sha256": "ebc8a2867e7af14c8e5ba3d9949fc23ec1b59c97030dcbf2870ee96d758ddfba"
+    },
+    {
+      "source": "assets/sprites/new/Golem/No Armor/Golem_Upgrade.png",
+      "path": "assets/sprites/library/monsters/golem/unarmored/upgrade.png",
+      "category": "character_sheet",
+      "entity": "monsters/golem/unarmored",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2003,
+      "sha256": "70daeb1624a9cf317acea2300c99878d355ad6e9087fb772a21763992e966091"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/_Preview.gif",
+      "path": "assets/reference/characters/previews/monsters/gollux/preview.gif",
+      "category": "preview_reference",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        768,
+        768
+      ],
+      "bytes": 324297,
+      "sha256": "0b19b951bd8523ef9abb82a3ff60974626c26b598d3a551aa98366ebf32df0f9"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/_Thumbnail.gif",
+      "path": "assets/reference/characters/previews/monsters/gollux/thumbnail.gif",
+      "category": "preview_reference",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        630,
+        500
+      ],
+      "bytes": 17566,
+      "sha256": "3f919849da664931141beb04458e292748e5ca821ec4b0e4aed4a104f8cb137f"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_attack_A.png",
+      "path": "assets/sprites/library/monsters/gollux/attack_a.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        6528,
+        128
+      ],
+      "bytes": 14021,
+      "sha256": "27efb6c53c36b0f936bcdb418b401690b2b188ee6fb43c48846374875439a2f8"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_attack_B.png",
+      "path": "assets/sprites/library/monsters/gollux/attack_b.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        7296,
+        128
+      ],
+      "bytes": 23242,
+      "sha256": "aebadbc88c13d6514b86e2890ebb95a8de0bbd0a15a09b7dc015ea3a66467598"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_healing.png",
+      "path": "assets/sprites/library/monsters/gollux/healing.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        9600,
+        128
+      ],
+      "bytes": 19372,
+      "sha256": "f7eaf4c2b374ac00105f3922e845e0436a8754ee5ec65bfca1525f14ce256f40"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_hit.png",
+      "path": "assets/sprites/library/monsters/gollux/hit.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        1536,
+        128
+      ],
+      "bytes": 5772,
+      "sha256": "a552efa707aadb481e65ea5e1798c17bed7534c40670ddb76eb2c6be2135e90f"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_idle.png",
+      "path": "assets/sprites/library/monsters/gollux/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        640,
+        128
+      ],
+      "bytes": 4256,
+      "sha256": "ec9d5f3eee377668ec26c4b5cf1859b542b8e4c4e592ba0873b4290a94122133"
+    },
+    {
+      "source": "assets/sprites/new/Gollux/gollux_move.png",
+      "path": "assets/sprites/library/monsters/gollux/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/gollux",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 10163,
+      "sha256": "42c2490759c891da48ff73fc141505bf40d1e97601dc3c13dafbda2eaa7adbb8"
+    },
+    {
+      "source": "assets/sprites/new/Horse/64x64_Atlas_HorseRider_II_Complete.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/ii_complete.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse",
+      "dimensions_px": [
+        448,
+        384
+      ],
+      "bytes": 51783,
+      "sha256": "646b5f017b907f215780b17cb6e28dfa2ba28c9557d4ca9c57b6bb6007cde4e4"
+    },
+    {
+      "source": "assets/sprites/new/Horse/64x64_Atlas_HorseRider_I_Complete.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/i_complete.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse",
+      "dimensions_px": [
+        448,
+        384
+      ],
+      "bytes": 47708,
+      "sha256": "6c24b3d6c9f020ec59dddb4e6ff8d4505b12d466694202b914cbac2b6d1974ce"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_Base.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/body_i/base.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        384,
+        448
+      ],
+      "bytes": 32333,
+      "sha256": "7fb38dcf25d6ad281cbd924ecdb5bde85f70470745ef1e79def4f7b88abc1203"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_Idle.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/idle.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4489,
+      "sha256": "369c74d20cab2b8cbba6de327179dd2accd9b56e0fbded30248519fb0d58112a"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_MountOff.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/mount_off.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4397,
+      "sha256": "c969fb00d274986f0e1e176fa288e4910ef6499b2a0e14831b45a0b0a3065215"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_MountOn.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/mount_on.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4694,
+      "sha256": "f2e3617f687f807ebf6a2a9a97b5b8b65bc167110de40420a6ea563a67353ec1"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_Raise.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/raise.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 12119,
+      "sha256": "fbb0697c7c092f662cd8bce2288880091434f87806901aeccc361aaa3873222e"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_Run.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/run.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 6826,
+      "sha256": "88cf435ffcfb35f1d3c7c34313d90b6f66878c11a1158d7dc09db3c600183664"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse I/Horse Black/64x64_Atlas_Horse_Stop.png",
+      "path": "assets/sprites/library/mounts/horse/body_i/stop.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_i",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 6387,
+      "sha256": "26592c008d5f962531d42b573d73124e62c49f7f1ff2af5045c24bf70c7bdd30"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_Base.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/body_ii/base.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        448,
+        384
+      ],
+      "bytes": 35061,
+      "sha256": "4e872b46794ae2c73b8ba35b6b6edd3a407049cf1a2921c1d0295377f08fd232"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_Idle.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/idle.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4348,
+      "sha256": "3b9c3572bd143244c669ac557ae4349899fdecbe13cf6fd1d2baf479e158444c"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_MountOff.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/mount_off.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4777,
+      "sha256": "7be298c5aa6b1117b16cfb2a77d70646c9a74f6ae7a65739f5fe72f7c3739f81"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_MountOn.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/mount_on.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4816,
+      "sha256": "b23f18f942577c4f04191f0bb66d321322c85e6e4931c25913934a390e8482b5"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_Raise.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/raise.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 13201,
+      "sha256": "6f76c65cc1a275759445d29eeb4524fd081d7abb2d9d6aed490e7fb9d5993528"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_Run.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/run.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 7457,
+      "sha256": "85a2123ce9474d87d56c3648f119ad19977e3b321c89c44ef53d3d86e21e89e5"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Horse II/Horse Black/64x64_Atlas_Horse_II_Stop.png",
+      "path": "assets/sprites/library/mounts/horse/body_ii/stop.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/body_ii",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 7213,
+      "sha256": "5ec77c511373acb70528c75fcd49a7662b153e50c333e20c75f1f5dea22aee0e"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Instructions/MAKING YOUR OWN HORSE RIDER.txt",
+      "path": "assets/reference/characters/instructions/horse_rider.txt",
+      "category": "source_instructions",
+      "entity": "mounts/horse",
+      "dimensions_px": null,
+      "bytes": 2844,
+      "sha256": "85c756a0c75e16e050ec9f337934c374998f9c50f723c05762de98e499b8d039"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_Base.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/leash/base.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        384,
+        384
+      ],
+      "bytes": 2967,
+      "sha256": "902671b0a48d7453be234beb0cbc31537b520f22169bb16bbc42dde1d05875da"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_Idle.png",
+      "path": "assets/sprites/library/mounts/horse/leash/idle.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 692,
+      "sha256": "bd8c9ecd088bb8667f13235d010137cb427f74d4615eda089eb0b936bfd82618"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_MountOff.png",
+      "path": "assets/sprites/library/mounts/horse/leash/mount_off.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 535,
+      "sha256": "ce641c94e9fc6b94af5c82a23f6e9dfffffe119f1b350870c719d6acccdfb2e6"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_MountOn.png",
+      "path": "assets/sprites/library/mounts/horse/leash/mount_on.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 666,
+      "sha256": "ceffa1922765f89684a3e9b1672f131e041b0d7a9d9922737a820aaabe73b495"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_Raise.png",
+      "path": "assets/sprites/library/mounts/horse/leash/raise.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1182,
+      "sha256": "c01480e44cede29cd49339f9942089eed684e227ac43fb0670bcc4aee6284f55"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_Run.png",
+      "path": "assets/sprites/library/mounts/horse/leash/run.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 759,
+      "sha256": "c07a264fa364af6b714e61e08308847a1ef074a3c5daefe983e31095ec8091d2"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Leash/64x64_Atlas_Horse_Leash_Stop.png",
+      "path": "assets/sprites/library/mounts/horse/leash/stop.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/leash",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 666,
+      "sha256": "b4d4256bbdabc4f26aab5c603111bb283f2fd1e399ff0b3ea4adcac5524db683"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_Base.png",
+      "path": "assets/reference/characters/overviews/mounts/horse/rider/base.png",
+      "category": "overview_reference",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        448,
+        384
+      ],
+      "bytes": 21129,
+      "sha256": "f0610d0291c4134819f590232aaf0e4c409b2f65ba8d2ff82e81991b703d024f"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountIdle.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_idle.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 2577,
+      "sha256": "1e13a216a35f76d1fe80a9254ec560b1d3daea643cb748ee7d8940c46bee7490"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountOff.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_off.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 5070,
+      "sha256": "07dd9e8368694e782b493ac658c2391ebf8d89e9e5ed46988fcb61ff70d27186"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountOn.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_on.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 4717,
+      "sha256": "2cba3d4f46fab99dadebb89f4cc9533d7d9e635024a3a9988f735427e062296e"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountRaise.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_raise.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 5972,
+      "sha256": "70d7e0339438309cb871d2105145f4efed30779cba8b6e3f9871bc96f4224373"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountRun.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_run.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 2730,
+      "sha256": "e0d523d8d1475b6ee6087c342d278bdb626e3e3a534c1d09cef1f2d40db5c31b"
+    },
+    {
+      "source": "assets/sprites/new/Horse/Rider/Rider Complete/64x64_Atlas_HorseRider_MountStop.png",
+      "path": "assets/sprites/library/mounts/horse/rider/mount_stop.png",
+      "category": "character_sheet",
+      "entity": "mounts/horse/rider",
+      "dimensions_px": [
+        192,
+        128
+      ],
+      "bytes": 3330,
+      "sha256": "c8658e391bd8415dadcb2a98223188f97d747e93b0813bf91bc3e7b9642b9c70"
+    },
+    {
+      "source": "assets/sprites/new/Humans/Christmas_Kid_Ghost_Idle.png",
+      "path": "assets/sprites/library/humans/seasonal/kid_ghost/idle.png",
+      "category": "character_sheet",
+      "entity": "humans/seasonal/kid_ghost",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 3644,
+      "sha256": "b3f74afd9f10acbea159497f3c73c4d912a87e2f9834de49311dbc7d0b4a6ccc"
+    },
+    {
+      "source": "assets/sprites/new/Humans/Christmas_Kid_Ghost_Move.png",
+      "path": "assets/sprites/library/humans/seasonal/kid_ghost/move.png",
+      "category": "character_sheet",
+      "entity": "humans/seasonal/kid_ghost",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 5297,
+      "sha256": "550a5aa6fdc3ac2624c18aef4e0d9ecbe326dcabd398f6006da92fe2dbd30563"
+    },
+    {
+      "source": "assets/sprites/new/Humans/Christmas_Nasta_Idle.png",
+      "path": "assets/sprites/library/humans/seasonal/nasta/idle.png",
+      "category": "character_sheet",
+      "entity": "humans/seasonal/nasta",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 5004,
+      "sha256": "b94b972b3c3a731d5ef2d53457acf1645881b8e7af11de0e687029445974bcd4"
+    },
+    {
+      "source": "assets/sprites/new/Humans/Christmas_Nasta_Move.png",
+      "path": "assets/sprites/library/humans/seasonal/nasta/move.png",
+      "category": "character_sheet",
+      "entity": "humans/seasonal/nasta",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 8506,
+      "sha256": "d03f96ce8e5d5b9deb1335657ac566a746b6976385a884dd4811810dd5370ef6"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightAttack_strip.png",
+      "path": "assets/sprites/library/humans/knight/attack.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        3168,
+        64
+      ],
+      "bytes": 7763,
+      "sha256": "aadeeafd73c3904e2aff8baa225da5be5a64e7c626c4778dd96342f5b6bbcc54"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightDeath_strip.png",
+      "path": "assets/sprites/library/humans/knight/death.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        1440,
+        64
+      ],
+      "bytes": 3941,
+      "sha256": "5a5e813e9c486ca9475bf3fbee571532e5f725f7aa039af9c81825ae64beda47"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightIdle_strip.png",
+      "path": "assets/sprites/library/humans/knight/idle.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        960,
+        64
+      ],
+      "bytes": 3843,
+      "sha256": "f6125f0df572a2024f04dbb3d1a941f63c68343fb8bdaca685c33c9e728ec02f"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightJumpAndFall_strip.png",
+      "path": "assets/sprites/library/humans/knight/jump_and_fall.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        2160,
+        64
+      ],
+      "bytes": 5833,
+      "sha256": "1aaf1a6b2ebaa423877ecc068a739f72667388ddbd883b8ed8920665bf4a5df7"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightRoll_strip.png",
+      "path": "assets/sprites/library/humans/knight/roll.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        2700,
+        64
+      ],
+      "bytes": 6406,
+      "sha256": "056379588c713be31b4cd976242c10e6bfd59c9d7f5a366c203195ef45b287f1"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightRun_strip.png",
+      "path": "assets/sprites/library/humans/knight/run.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        768,
+        64
+      ],
+      "bytes": 3010,
+      "sha256": "6cc3cab1414d64c1b92dffa6799e44b7debb15c7d4ea6f46c40430d018fe7929"
+    },
+    {
+      "source": "assets/sprites/new/Knight/noBKG_KnightShield_strip.png",
+      "path": "assets/sprites/library/humans/knight/shield.png",
+      "category": "character_sheet",
+      "entity": "humans/knight",
+      "dimensions_px": [
+        672,
+        64
+      ],
+      "bytes": 2747,
+      "sha256": "ea4614108a6a46e3d81f092a4759bb1f513ffb193ac1b6f054a3c67847a23c2c"
+    },
+    {
+      "source": "assets/sprites/new/Pebble/Pebble_Death.png",
+      "path": "assets/sprites/library/monsters/pebble/death.png",
+      "category": "character_sheet",
+      "entity": "monsters/pebble",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1262,
+      "sha256": "b339abb1acad8d7d9e20b73c9ae79d7b152fccee8f4d54e35833c03e3ce1d391"
+    },
+    {
+      "source": "assets/sprites/new/Pebble/Pebble_Full.png",
+      "path": "assets/reference/characters/overviews/monsters/pebble/full.png",
+      "category": "overview_reference",
+      "entity": "monsters/pebble",
+      "dimensions_px": [
+        320,
+        320
+      ],
+      "bytes": 3068,
+      "sha256": "ba14172197553cced6ee723f78ace0df16741525a89be853a63c01a52e6400cd"
+    },
+    {
+      "source": "assets/sprites/new/Pebble/Pebble_Hit.png",
+      "path": "assets/sprites/library/monsters/pebble/hit.png",
+      "category": "character_sheet",
+      "entity": "monsters/pebble",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 879,
+      "sha256": "cf7ce2e9f40340f4bb71af6843004b0866f587029bdaa7d90871f696cb0afb52"
+    },
+    {
+      "source": "assets/sprites/new/Pebble/Pebble_Idle.png",
+      "path": "assets/sprites/library/monsters/pebble/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/pebble",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 578,
+      "sha256": "35777667df15c0e918e483768142fd41bb837ee30401cd63217a062fa22d2091"
+    },
+    {
+      "source": "assets/sprites/new/Pebble/Pebble_Run.png",
+      "path": "assets/sprites/library/monsters/pebble/run.png",
+      "category": "character_sheet",
+      "entity": "monsters/pebble",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 963,
+      "sha256": "cc93614a7b6beff78de569f7a94b839ba7cb9786a2d5a27cc0fc9f0ebc539ed8"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/_Preview.gif",
+      "path": "assets/reference/characters/previews/animals/pengu/preview.gif",
+      "category": "preview_reference",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        768,
+        768
+      ],
+      "bytes": 1691579,
+      "sha256": "f4b3dc76859c9c984706e0add711e8a732836aedfa5742c2570b3ee89306ede9"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/_Thumbnail.gif",
+      "path": "assets/reference/characters/previews/animals/pengu/thumbnail.gif",
+      "category": "preview_reference",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        630,
+        500
+      ],
+      "bytes": 18804,
+      "sha256": "7b3cb8e172aa4e2b6421fa0406d7b8b22e0cb110f7579b39e24819c161ed69e5"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_attack_ice.png",
+      "path": "assets/sprites/library/animals/pengu/attack_ice.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 8294,
+      "sha256": "68a6e6e6ab396dd9aa94d37e0c1645603bfbb1005ce6c076f01a65c2944f6ae1"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_attack_peck.png",
+      "path": "assets/sprites/library/animals/pengu/attack_peck.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        4224,
+        128
+      ],
+      "bytes": 16855,
+      "sha256": "257fe069fa1ebcdad4986050eaf49742243a10b8c0ffd2cd223c445616a2e256"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_attack_ray.png",
+      "path": "assets/sprites/library/animals/pengu/attack_ray.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        5376,
+        128
+      ],
+      "bytes": 17020,
+      "sha256": "26c40acb07656ad48ba26aaf9494464e06c23af449d121c46d4119b91820d6f3"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_fx_freeze.png",
+      "path": "assets/sprites/library/effects/animals/pengu/fx_freeze.png",
+      "category": "effect_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        240,
+        128
+      ],
+      "bytes": 949,
+      "sha256": "a2058f03efc6861c0c48bd64d4ea01dfb3a8c9e4dfc25cea6232f942edb5eb83"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_fx_ice.png",
+      "path": "assets/sprites/library/effects/animals/pengu/fx_ice.png",
+      "category": "effect_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        576,
+        128
+      ],
+      "bytes": 2916,
+      "sha256": "45763e3ab4b85127fea48aad6522aada3c11f906a3abdd83bf358c0eb78f6b1d"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_hurt.png",
+      "path": "assets/sprites/library/animals/pengu/hurt.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        1536,
+        128
+      ],
+      "bytes": 5776,
+      "sha256": "84deb65853c268b5f768b284aac03b5e323ecb19b4c91a88be33760af5222a18"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_idle.png",
+      "path": "assets/sprites/library/animals/pengu/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        640,
+        128
+      ],
+      "bytes": 4314,
+      "sha256": "eea337472247911e4eff54b1b7eaa570fd350ea7ab6ebcecda8e95a095de2d8c"
+    },
+    {
+      "source": "assets/sprites/new/Pengu/pengu_move.png",
+      "path": "assets/sprites/library/animals/pengu/move.png",
+      "category": "character_sheet",
+      "entity": "animals/pengu",
+      "dimensions_px": [
+        3072,
+        128
+      ],
+      "bytes": 15005,
+      "sha256": "131f4d13b65dea5f451199c11f8deb5602d203dbeb75a2fb9082ba7d10a34c3b"
+    },
+    {
+      "source": "assets/sprites/new/Pig/Pig_Idle.png",
+      "path": "assets/sprites/library/animals/pig/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/pig",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 3993,
+      "sha256": "fd2a7264dde95253f74570218d9d81fbe927860238279e783a12419cb559fe6c"
+    },
+    {
+      "source": "assets/sprites/new/Pig/Pig_Move.png",
+      "path": "assets/sprites/library/animals/pig/move.png",
+      "category": "character_sheet",
+      "entity": "animals/pig",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7010,
+      "sha256": "467b92502d2ab34128745f54d12d3f5da60e721436def23ed0f29ce663e56858"
+    },
+    {
+      "source": "assets/sprites/new/Piggy/Piggy_Idle.png",
+      "path": "assets/sprites/library/animals/piggy/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/piggy",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 2992,
+      "sha256": "f4cc1f32551d0b9c8837bbbd071ac194cdcb621891ed7d1282c73d0bf8852d7a"
+    },
+    {
+      "source": "assets/sprites/new/Piggy/Piggy_Move.png",
+      "path": "assets/sprites/library/animals/piggy/move.png",
+      "category": "character_sheet",
+      "entity": "animals/piggy",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 4847,
+      "sha256": "ff86e8898108458f3d0d9ba909722ff7387d39429dbb5da2624f9ffa561e0d38"
+    },
+    {
+      "source": "assets/sprites/new/Rabbit/Rabbit_Brown_Idle.png",
+      "path": "assets/sprites/library/animals/rabbit_brown/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/rabbit_brown",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4119,
+      "sha256": "b067df68eddbc0dd05005195a5f26f48fa2346fad8646152ad74039ff413a7c7"
+    },
+    {
+      "source": "assets/sprites/new/Rabbit/Rabbit_Brown_Move.png",
+      "path": "assets/sprites/library/animals/rabbit_brown/move.png",
+      "category": "character_sheet",
+      "entity": "animals/rabbit_brown",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7674,
+      "sha256": "b0d02ae71b860d56b3482846e18380d421686354dc4a60679be6b91027fddf63"
+    },
+    {
+      "source": "assets/sprites/new/RabbitHorned/Rabbit_Horned_Attack.png",
+      "path": "assets/sprites/library/animals/rabbit_horned/attack.png",
+      "category": "character_sheet",
+      "entity": "animals/rabbit_horned",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6372,
+      "sha256": "d2d6cd1ab930b3e8e9533ef5bcf5a2b04b82684a2fdd8f16fa60512ded97abd8"
+    },
+    {
+      "source": "assets/sprites/new/RabbitHorned/Rabbit_Horned_Idle.png",
+      "path": "assets/sprites/library/animals/rabbit_horned/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/rabbit_horned",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4059,
+      "sha256": "413c1ae613c39b14d7ac55b3cfac255b0afcc0011734a0fbaa949d551e82209a"
+    },
+    {
+      "source": "assets/sprites/new/RabbitHorned/Rabbit_Horned_Move.png",
+      "path": "assets/sprites/library/animals/rabbit_horned/move.png",
+      "category": "character_sheet",
+      "entity": "animals/rabbit_horned",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7263,
+      "sha256": "e0a132c4ddf9022634afc25238a95e7c690bb16f9eae7358b4f58fbe69be4785"
+    },
+    {
+      "source": "assets/sprites/new/Rat/RatComplete.gif",
+      "path": "assets/reference/characters/previews/animals/rat/rat_complete.gif",
+      "category": "preview_reference",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        1024,
+        640
+      ],
+      "bytes": 134293,
+      "sha256": "71c15d4e3fb1d2f6614009b5f424a4a289809f8a6451f85be85b14fc87e910a8"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Ability.png",
+      "path": "assets/sprites/library/animals/rat/ability.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 2417,
+      "sha256": "351fa88f2b945ee56b02bb5691028a1b4a4bae867a62f1d3807421de2d279955"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Attack.png",
+      "path": "assets/sprites/library/animals/rat/attack.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 2194,
+      "sha256": "cf2cdaf6113a124a8e73a5c00feed877adccbc58e294a37cd5780e42b4394bcc"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Attack_FX.png",
+      "path": "assets/sprites/library/effects/animals/rat/attack_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 386,
+      "sha256": "eea5fbe8daa499c3182807251824ca3cc04a193ec7f9ead60f26ee5d09a9d521"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Death.png",
+      "path": "assets/sprites/library/animals/rat/death.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1611,
+      "sha256": "43d24d0f3e9d16909b81c72cb841b46015bcbe21bd15c895cdac3fd474b73c87"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Death_FX.png",
+      "path": "assets/sprites/library/effects/animals/rat/death_fx.png",
+      "category": "effect_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        128,
+        64
+      ],
+      "bytes": 204,
+      "sha256": "115e9b4b2be78661f74742a4e5b9cbb52801dd336e3e27acb6c408466cec3c17"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Full.png",
+      "path": "assets/reference/characters/overviews/animals/rat/full.png",
+      "category": "overview_reference",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        384,
+        384
+      ],
+      "bytes": 8235,
+      "sha256": "343faaab62ffc1478f7702d06db6fdf2f987caef9672a4ff5fbcff9f0a2bda0e"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Hit.png",
+      "path": "assets/sprites/library/animals/rat/hit.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1191,
+      "sha256": "0ce8391ab3f65fbfbd4080a118d8c0835fe2cc73503ac365d8856c91e7594b0a"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Idle.png",
+      "path": "assets/sprites/library/animals/rat/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 948,
+      "sha256": "673e9d619f5dc1bd62addff20047bc9ab889272558a611a151f9a551dde0fe8a"
+    },
+    {
+      "source": "assets/sprites/new/Rat/Rat_Run.png",
+      "path": "assets/sprites/library/animals/rat/run.png",
+      "category": "character_sheet",
+      "entity": "animals/rat",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1722,
+      "sha256": "c6a20d1dcd92dff4ba9891468d68f0d443667e6fbad486b3b4da5dc1f172b0e5"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Idle.png",
+      "path": "assets/sprites/library/animals/reindeer/base/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/base",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4902,
+      "sha256": "d86fc3cdccab814c8e6d83dfa4bda41acf41512549bc95a736a3a1fb974de12d"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Move.png",
+      "path": "assets/sprites/library/animals/reindeer/base/move.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/base",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6976,
+      "sha256": "f6326801ce35338a1dfbd16a0b8889da7dd862e41c5e2c16c3bc61046b92109b"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Phurold_Idle.png",
+      "path": "assets/sprites/library/animals/reindeer/phurold/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/phurold",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 5683,
+      "sha256": "4cc6b3571d3b8791f09669d3ef628cdc1d52e5f778557a340bc8dbe27251296e"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Phurold_Move.png",
+      "path": "assets/sprites/library/animals/reindeer/phurold/move.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/phurold",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 9347,
+      "sha256": "0a535c5402420d88d4abb9caeeb6a3b531c27cdeb3998b5cdbb04f9750356846"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Rudolph_Idle.png",
+      "path": "assets/sprites/library/animals/reindeer/rudolph/idle.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/rudolph",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 5318,
+      "sha256": "60ee783198094bfcdcdb8ab02142b40c286f646acafd1ed75cf14650f48aaf09"
+    },
+    {
+      "source": "assets/sprites/new/Reindeer/Christmas_Reindeer_Rudolph_Move.png",
+      "path": "assets/sprites/library/animals/reindeer/rudolph/move.png",
+      "category": "character_sheet",
+      "entity": "animals/reindeer/rudolph",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7386,
+      "sha256": "b85399125cab7942303331d0e9c5ca18a9279d3ed77e3e0dab02d9bd92404f6e"
+    },
+    {
+      "source": "assets/sprites/new/Skeleton/Skeleton_Idle.png",
+      "path": "assets/sprites/library/monsters/skeleton/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/skeleton",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 6030,
+      "sha256": "ee249a05d1ec465baa040f6ecb782984b19624fb756f03250ef14672398e9355"
+    },
+    {
+      "source": "assets/sprites/new/Skeleton/Skeleton_Move.png",
+      "path": "assets/sprites/library/monsters/skeleton/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/skeleton",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 9497,
+      "sha256": "9dac7bc597a197d8efa48faf224605e824cdfeb0577b2c6bb2630494a9b787a7"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Death.png",
+      "path": "assets/sprites/library/monsters/single_skull/death.png",
+      "category": "character_sheet",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 1340,
+      "sha256": "77f73cabaa33782b9e11527eb6b06b1e65cf06742499ba4ff5143216739c8a1e"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Death_FX.png",
+      "path": "assets/sprites/library/effects/monsters/single_skull/death_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        256,
+        192
+      ],
+      "bytes": 408,
+      "sha256": "68857bc9c9445a6733ba7dbfe95efed0635f093d8b448b085d38cbe3844fbc66"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Fly.png",
+      "path": "assets/sprites/library/monsters/single_skull/fly.png",
+      "category": "character_sheet",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 929,
+      "sha256": "9eaadf53264ddf9bf3fb08d749023c7c4f0ac5551b11a50fac56485b646aa054"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Full.png",
+      "path": "assets/reference/characters/overviews/monsters/single_skull/full.png",
+      "category": "overview_reference",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        384,
+        320
+      ],
+      "bytes": 2793,
+      "sha256": "d6e7c58c7b6a09ce76323d00175f16dc0fc719e3df9b1634ba41f1b289b378b9"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Full_FX.png",
+      "path": "assets/reference/characters/overviews/monsters/single_skull/full_fx.png",
+      "category": "overview_reference",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        384,
+        320
+      ],
+      "bytes": 2929,
+      "sha256": "cfd455e8a3f5aca61f78f66b4d9f8719d524cc6f9e1a0c483ef186696e7caf47"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Hit.png",
+      "path": "assets/sprites/library/monsters/single_skull/hit.png",
+      "category": "character_sheet",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 618,
+      "sha256": "5605f59a082d7e2ddfe61cd0933f740fb0c9a53af43723259741ed9de4fd5e5c"
+    },
+    {
+      "source": "assets/sprites/new/Skull/Bones_SingleSkull_Idle.png",
+      "path": "assets/sprites/library/monsters/single_skull/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/single_skull",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 552,
+      "sha256": "629e5acbefe4b38dc052f6eca0a894b1b00e1b7952e7dfff877bc99de19a984e"
+    },
+    {
+      "source": "assets/sprites/new/Slime/SlimeComplete.gif",
+      "path": "assets/reference/characters/previews/monsters/slime_spiked/slime_complete.gif",
+      "category": "preview_reference",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        64,
+        64
+      ],
+      "bytes": 11097,
+      "sha256": "6a73822192043381a49f9bf8d7237a6aaa8d0696cbc61e569a43d8a752497f23"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Ability.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/ability.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1063,
+      "sha256": "4d66fde763e769ee0f6e4009469e5491c59ad1b8b5f6cb0b636cd18d72da4742"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Ability_FX.png",
+      "path": "assets/sprites/library/effects/monsters/slime_spiked/ability_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        128,
+        128
+      ],
+      "bytes": 467,
+      "sha256": "4b01d5f1cf28fac6e0ff3e1393a31dfe854d86724a57ae059d37655626aabf3a"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Death.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/death.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 1610,
+      "sha256": "e9c26e8589509a07d588188f3033a403aa26d993c0608854e1f3383de734e87d"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Full.png",
+      "path": "assets/reference/characters/overviews/monsters/slime_spiked/full.png",
+      "category": "overview_reference",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        384,
+        320
+      ],
+      "bytes": 6813,
+      "sha256": "58522c66af7909d70a0d0bde2a503cc8404258c7a112f3d6873f43140111e31d"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Hit.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/hit.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1195,
+      "sha256": "68d3fa0df7069a63b9e36ef8db14203eeb684713208adfc945e25d76cae6eacd"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Idle.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 1184,
+      "sha256": "f1df347f46ff1a353f1a331b8f54667e5f14c944066d0ab7f5d43f12364d4803"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Jump.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/jump.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        128
+      ],
+      "bytes": 2290,
+      "sha256": "1e4021de7328d0922928a786b2a6585745cc36c1233e6cdae1e6e65bcef06e40"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Jump_FX.png",
+      "path": "assets/sprites/library/effects/monsters/slime_spiked/jump_fx.png",
+      "category": "effect_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        192,
+        192
+      ],
+      "bytes": 909,
+      "sha256": "cbcc28a60556aac39cecc695292b129d88edc335427e552e9ab0a67f33126bc1"
+    },
+    {
+      "source": "assets/sprites/new/Slime/Slime_Spiked_Run.png",
+      "path": "assets/sprites/library/monsters/slime_spiked/run.png",
+      "category": "character_sheet",
+      "entity": "monsters/slime_spiked",
+      "dimensions_px": [
+        256,
+        64
+      ],
+      "bytes": 860,
+      "sha256": "45bf995bc60925e8351abbc0704055b51cc9f702c2c656c3faa1ed8cb5e11533"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_A_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/a/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/a",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 3226,
+      "sha256": "b0708321c49d1683114c68d0f8ae326b07a88f4877923de4c2df4d006a97a59c"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_A_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/a/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/a",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 5093,
+      "sha256": "6d2108cf8b1e0708c5d9cf179f13a302d88b0073cf9afcda54931b3d90d30769"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_B_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/b/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/b",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 3867,
+      "sha256": "26647b12d4530b0078d63da11e364eef4082efc6af5c90a1315ed75423eb5a13"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_B_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/b/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/b",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6243,
+      "sha256": "4ee3df9afa4d72289b71847c26701912761b783c0e78207fdc3d4c0782738ae5"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_C_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/c/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/c",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4206,
+      "sha256": "4a04a33ee573536f8fac059370b0a8ff007a494044818b3c22b64b9277cee5d8"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_C_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/c/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/c",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7008,
+      "sha256": "c92db50a6e82630e61fad4b778a0067b43f09983e6340d908f5b65e798847074"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_D_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/d/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/d",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4395,
+      "sha256": "9411fdd1fde0c7aa037fd8062e5e787929247fc4c4f56e38ffc51a5673edbc40"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_D_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/d/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/d",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6784,
+      "sha256": "891c5afeddb0c9cf1346e5b715fd153177277d4055ff66bb220797f87a50c2ca"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_E_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/e/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/e",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4544,
+      "sha256": "4a3d754b3a64fe0aab1167558faef5e956ef10d9e8095ace4509c823b3ae8a3c"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_E_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/e/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/e",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6903,
+      "sha256": "1c875b5437f3663487ac4031fcdd6b28260b2ff498fba869c33868459a1e24f1"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_F_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/f/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/f",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 3981,
+      "sha256": "49abc7724ea18373ad8fcef370a5a3ba137a69f613615a5557f8d62ab749647d"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_F_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/f/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/f",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 6236,
+      "sha256": "105ef59bc6e49cdd53cfa507ccab082c9b6642e28f50399357b5a3246d53960b"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_G_Idle.png",
+      "path": "assets/sprites/library/monsters/snowman/g/idle.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/g",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 4487,
+      "sha256": "7ce8deff953e162f482444319c9105a0c8f66af2d9f55100b0d9daa0f34818e8"
+    },
+    {
+      "source": "assets/sprites/new/Snowmen/Christmas_Snowman_G_Move.png",
+      "path": "assets/sprites/library/monsters/snowman/g/move.png",
+      "category": "character_sheet",
+      "entity": "monsters/snowman/g",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 7778,
+      "sha256": "86cb4907cb6b24eff49b45de6952defc64699ad5f396a1a2f1a76096ed7323c2"
+    },
+    {
+      "source": "assets/sprites/new/WitchDoctor/Witch_Doctor_Idle.png",
+      "path": "assets/sprites/library/humans/witch_doctor/idle.png",
+      "category": "character_sheet",
+      "entity": "humans/witch_doctor",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 6838,
+      "sha256": "a165a461cd4a17c2a99249f241bb64152afa5739e54c4cbd538da3dfaf2eaa0d"
+    },
+    {
+      "source": "assets/sprites/new/WitchDoctor/Witch_Doctor_Move.png",
+      "path": "assets/sprites/library/humans/witch_doctor/move.png",
+      "category": "character_sheet",
+      "entity": "humans/witch_doctor",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 11006,
+      "sha256": "f6354a9b8e2d049d501a714bc52b524a3468d3fa9ecd3d554a6abf7e9a0306e4"
+    },
+    {
+      "source": "assets/sprites/new/WitchDoctor/Witch_Doctor_Skill.png",
+      "path": "assets/sprites/library/humans/witch_doctor/skill.png",
+      "category": "character_sheet",
+      "entity": "humans/witch_doctor",
+      "dimensions_px": [
+        768,
+        512
+      ],
+      "bytes": 9787,
+      "sha256": "4e335467cb77a81f279b00a27a6e0782621407aca5f91479293ffad125f303f4"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_daitengu_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/daitengu/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/daitengu",
+      "dimensions_px": [
+        5488,
+        3072
+      ],
+      "bytes": 3596571,
+      "sha256": "0a98c596364ee34ffadd4fdf1f9b9a8a41b670467526d2d727184cfa7ea5addf"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_kiyohime_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/kiyohime/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/kiyohime",
+      "dimensions_px": [
+        5308,
+        3048
+      ],
+      "bytes": 3232136,
+      "sha256": "6e9001c6eda7263a98907d71d3c8e1b247ffdcbd068ca1de9a04ca4aaaa685f9"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_orochi_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/orochi/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/orochi",
+      "dimensions_px": [
+        5272,
+        3072
+      ],
+      "bytes": 2522271,
+      "sha256": "b9138e6683b049730b4d33be1cb04bc9a372c331a03ba66ab5079ec343063b18"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_shutendoji_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/shutendoji/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/shutendoji",
+      "dimensions_px": [
+        4612,
+        3072
+      ],
+      "bytes": 3326381,
+      "sha256": "c832b6c9a39903a019f20012cb9d98daded0cea58b7899042b8526f84d699881"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_tamamo_human_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/tamamo_human/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/tamamo_human",
+      "dimensions_px": [
+        5504,
+        3072
+      ],
+      "bytes": 3344251,
+      "sha256": "89810cb886cab343b865fa41b5acc733e799aec4d7734d2f461251793a9dba6d"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_boss_tamamo_poses.jpeg",
+      "path": "assets/reference/characters/concepts/bosses/tamamo/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/bosses/tamamo",
+      "dimensions_px": [
+        5376,
+        3072
+      ],
+      "bytes": 3729828,
+      "sha256": "4e9739c2bd64b0a697f6f99694df6791f4a5816e06860251616254644fcea865"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_hanzo_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/hanzo/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/hanzo",
+      "dimensions_px": [
+        4376,
+        2289
+      ],
+      "bytes": 1294043,
+      "sha256": "3a2ebb59234aaf8b44ee95dc23cb7ac8414b0710f5c532d3e25d071ddf0895a7"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_hanzo_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/hanzo/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/hanzo",
+      "dimensions_px": [
+        5420,
+        1536
+      ],
+      "bytes": 1052383,
+      "sha256": "f28a91b35273c0bfbc3aa3e309e3de9d79ebc7fb87ac580f5fb34d2d2d515994"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_kenshin_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/kenshin/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/kenshin",
+      "dimensions_px": [
+        3496,
+        2253
+      ],
+      "bytes": 1012922,
+      "sha256": "92af1fb58c6b41ad746d948c81a9209742eef801665a13f2927bedcae905da59"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_kenshin_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/kenshin/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/kenshin",
+      "dimensions_px": [
+        5464,
+        1530
+      ],
+      "bytes": 1033062,
+      "sha256": "87c332fff04a50f38fc34035f76c0dd056d5650a4456ae065549a1d68959cd7c"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_kunoichi_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/kunoichi/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/kunoichi",
+      "dimensions_px": [
+        3436,
+        2097
+      ],
+      "bytes": 868601,
+      "sha256": "9242965a945765707b87b7dd9a81d57b4e5ce75880a87c8b92b86c3c78363b73"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_kunoichi_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/kunoichi/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/kunoichi",
+      "dimensions_px": [
+        5212,
+        1420
+      ],
+      "bytes": 828099,
+      "sha256": "968cafd63c2050d07f5f3c12a63ce6741a2ca4e9a851ec4c9a5d720c93342ef0"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_masamune_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/masamune/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/masamune",
+      "dimensions_px": [
+        3012,
+        2082
+      ],
+      "bytes": 1177342,
+      "sha256": "355f4a6dc09af1de64c2d249faf38176a97993ceec091e5e7b68953c5253937e"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_masamune_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/masamune/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/masamune",
+      "dimensions_px": [
+        5304,
+        1398
+      ],
+      "bytes": 985717,
+      "sha256": "721d60a6fe53f050b74662a9c352b010a65494910d91f6743d2163c85fdb0a08"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_miko_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/miko/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/miko",
+      "dimensions_px": [
+        2312,
+        2199
+      ],
+      "bytes": 852257,
+      "sha256": "45a7e9d6225a2ef46260923323573fec7eb52b997d17ba20f407fcd6825ae342"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_miko_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/miko/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/miko",
+      "dimensions_px": [
+        5448,
+        1462
+      ],
+      "bytes": 901308,
+      "sha256": "acd9c292b6955bdce1f527aec2e426a62a6a607e06e9630e7cdde9a4bf5e05df"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_musashi_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/musashi/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/musashi",
+      "dimensions_px": [
+        4784,
+        2235
+      ],
+      "bytes": 1292753,
+      "sha256": "c78278e3c0c1e7693336c45ccf4386ec3541949ad1e2afb7c4016591256ef9f0"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_musashi_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/musashi/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/musashi",
+      "dimensions_px": [
+        5096,
+        1464
+      ],
+      "bytes": 974959,
+      "sha256": "4cb281eae2be9b68eedafc1a916980ee79c29fae3a50b8638901ccbf0c787489"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_ninja_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/ninja/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/ninja",
+      "dimensions_px": [
+        3780,
+        1992
+      ],
+      "bytes": 862034,
+      "sha256": "0dea24447d3d529a050d51ffb84fc3e0781d34bb21260a128225bbc2d4f25b69"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_ninja_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/ninja/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/ninja",
+      "dimensions_px": [
+        5444,
+        1282
+      ],
+      "bytes": 686592,
+      "sha256": "32ff7fd7468b5a659363b4d18dfafaef1e530543c77766885028a6339c8d8a6a"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_nobunaga_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/nobunaga/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/nobunaga",
+      "dimensions_px": [
+        3172,
+        2253
+      ],
+      "bytes": 1051941,
+      "sha256": "09c1bbe5e0318b6a9761b8f92120f871f47a6b6652de308e283928c7e0cf6892"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_nobunaga_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/nobunaga/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/nobunaga",
+      "dimensions_px": [
+        5504,
+        1476
+      ],
+      "bytes": 816164,
+      "sha256": "aba28f6166e830bc787b7738be44ee6e05954b2d4ef947e51d1b494217239949"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_onmyoji_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/onmyoji/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/onmyoji",
+      "dimensions_px": [
+        3252,
+        2163
+      ],
+      "bytes": 732447,
+      "sha256": "edd51ffd7a5ce15a47dd89b35a94d17e0316b6e5b07699a2e9dd90971d108976"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_onmyoji_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/onmyoji/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/onmyoji",
+      "dimensions_px": [
+        5144,
+        1284
+      ],
+      "bytes": 811368,
+      "sha256": "ca54736d2f9c3a0dbcd627b4d2157e85cb18bc715ab0f7b0e3618ac175a591ad"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_samurai_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/samurai/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/samurai",
+      "dimensions_px": [
+        3920,
+        2202
+      ],
+      "bytes": 1017468,
+      "sha256": "56b9c00ed8bb5d619896b557ad030c2efde0908f8da47fa5e3b550989f84940f"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_samurai_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/samurai/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/samurai",
+      "dimensions_px": [
+        4424,
+        1386
+      ],
+      "bytes": 727555,
+      "sha256": "8047909fc23fc701b4b6c53c106cbb33433070716d34f6a4083018e44a6b6582"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_tadakatsu_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/tadakatsu/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/tadakatsu",
+      "dimensions_px": [
+        3776,
+        2211
+      ],
+      "bytes": 1081735,
+      "sha256": "a0f56427cf84308771412dbdb6ed211ef78a081dd0a1700eac87771121a7d8ae"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_tadakatsu_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/tadakatsu/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/tadakatsu",
+      "dimensions_px": [
+        4972,
+        1440
+      ],
+      "bytes": 1130256,
+      "sha256": "86bdd31f54bbca79d63dfec232a3b09035a2b800c2c1065c02fef79dcb70de0b"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_tomoe_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/tomoe/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/tomoe",
+      "dimensions_px": [
+        3808,
+        2289
+      ],
+      "bytes": 1330803,
+      "sha256": "34d05cdc7804ec2370d0eacde5137a63a503707b8627b3260048becb83f2a567"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_tomoe_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/tomoe/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/tomoe",
+      "dimensions_px": [
+        5504,
+        1520
+      ],
+      "bytes": 1283410,
+      "sha256": "d75f9e0540af9ccdeca3be7f291c02be2322449288e703b1da057194d27de92c"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_yukimura_poses.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/yukimura/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/yukimura",
+      "dimensions_px": [
+        3464,
+        2304
+      ],
+      "bytes": 1200848,
+      "sha256": "4bec73149f04b676e564147b938f54aa439d068ae0e676b4a23d6c217772ac7d"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_hero_yukimura_skills.jpeg",
+      "path": "assets/reference/characters/concepts/heroes/yukimura/skills.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/heroes/yukimura",
+      "dimensions_px": [
+        5492,
+        1534
+      ],
+      "bytes": 963188,
+      "sha256": "bf92e36ad429a3bdacf313cbbb0934b757264beb42754eea8da7ed6950575a1e"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_ashigaru_gun_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/ashigaru_gun/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/ashigaru_gun",
+      "dimensions_px": [
+        3852,
+        1974
+      ],
+      "bytes": 804516,
+      "sha256": "859c69ee9b2a5a7fdf9c10a51607d951b1be2c25b0c76ea9c624e0934ef8f651"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_ashigaru_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/ashigaru/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/ashigaru",
+      "dimensions_px": [
+        3804,
+        2286
+      ],
+      "bytes": 916594,
+      "sha256": "757574eef83b94762d6c0e294917b06df3a395215edf0bee723408f5ec416725"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_bakeneko_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/bakeneko/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/bakeneko",
+      "dimensions_px": [
+        4104,
+        1884
+      ],
+      "bytes": 1519437,
+      "sha256": "630ed91f4d890763e9b934556849336d662da251d30f21a65266f3abd16f9bde"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_bandit_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/bandit/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/bandit",
+      "dimensions_px": [
+        3776,
+        2217
+      ],
+      "bytes": 1386543,
+      "sha256": "66bdd48c3f739fb5989e66eabec46d323580ce42d0c491b9f526aed52d12218a"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_chochin_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/chochin/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/chochin",
+      "dimensions_px": [
+        3304,
+        2019
+      ],
+      "bytes": 971965,
+      "sha256": "d30242ffe26b48acb204e3767cfa6278d57a80a2eae7b7d0bef9763729e9163d"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_enemy_ninja_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/enemy_ninja/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/enemy_ninja",
+      "dimensions_px": [
+        3692,
+        1953
+      ],
+      "bytes": 942078,
+      "sha256": "f28822c9c396e1f4aa92f88db867e7619f332e6043b7e467e89decfac924b87c"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_gaki_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/gaki/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/gaki",
+      "dimensions_px": [
+        3908,
+        2271
+      ],
+      "bytes": 1364581,
+      "sha256": "7cfee04c4b04b236ed2093d0272febf77b36a47480be17c1ad270fc7543b786b"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_gashadokuro_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/gashadokuro/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/gashadokuro",
+      "dimensions_px": [
+        2988,
+        2085
+      ],
+      "bytes": 944443,
+      "sha256": "ba628645a7a3c72012a8e754a8ee1d796f44f29916b8c876fa4bc4b8a2de57a0"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_hitotsume_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/hitotsume/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/hitotsume",
+      "dimensions_px": [
+        4608,
+        1941
+      ],
+      "bytes": 939067,
+      "sha256": "0442c1981d1b57715e5053e69569b73f715b9ab905a4c84a565a3e8ac48c11f3"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_ittan_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/ittan/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/ittan",
+      "dimensions_px": [
+        5096,
+        1635
+      ],
+      "bytes": 841372,
+      "sha256": "7f04e928e30612c208f6d35ac8aae295177ec71fb02a34daed96a46f7e4c100c"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_jorogumo_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/jorogumo/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/jorogumo",
+      "dimensions_px": [
+        5180,
+        1731
+      ],
+      "bytes": 1284230,
+      "sha256": "f98092ff8fd2f7951b397820621563c49af94fdf4d0b4b029d2b50e6ebb81f6b"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_kamaitachi_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/kamaitachi/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/kamaitachi",
+      "dimensions_px": [
+        4880,
+        2079
+      ],
+      "bytes": 1049630,
+      "sha256": "a54dd95d07ad9057bf42654951b92bb25508f707b7f3654bc244b8b8b6d49f80"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_kappa_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/kappa/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/kappa",
+      "dimensions_px": [
+        4012,
+        2151
+      ],
+      "bytes": 1223174,
+      "sha256": "4ee0a9198b0370e763e31ce217455648e20ec4afabf91581d4610a917f1ddf13"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_kasaobake_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/kasaobake/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/kasaobake",
+      "dimensions_px": [
+        3908,
+        2289
+      ],
+      "bytes": 665355,
+      "sha256": "2ddbcffcce1827df78399e834bd8703a51deba03dc366830312e2b143b18ed42"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_kitsune_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/kitsune/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/kitsune",
+      "dimensions_px": [
+        3636,
+        2079
+      ],
+      "bytes": 1108186,
+      "sha256": "c68ef67f67d6d4dc9e5a2bdfebaa5364cb421d7d023fb6765235a526643ad697"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_nurikabe_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/nurikabe/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/nurikabe",
+      "dimensions_px": [
+        3196,
+        1737
+      ],
+      "bytes": 657282,
+      "sha256": "8bcaa9e1c656dcd677b043c321d35ff5e85030c22fd4ebf96d9bce2123e0816a"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_oni_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/oni/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/oni",
+      "dimensions_px": [
+        4240,
+        2166
+      ],
+      "bytes": 981703,
+      "sha256": "6b05159e444c1090afae14724d7e3d6d7e710e7e8100a1d9ebeb24ad15bba3c1"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_rokurokubi_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/rokurokubi/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/rokurokubi",
+      "dimensions_px": [
+        4400,
+        2232
+      ],
+      "bytes": 851617,
+      "sha256": "a7292ba1485c034d48380d3f60f4fcea27067fffcc45ce6dcd80eb81e5b0a66a"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_ronin_enemy_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/ronin_enemy/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/ronin_enemy",
+      "dimensions_px": [
+        3812,
+        1932
+      ],
+      "bytes": 959289,
+      "sha256": "bcb2049a48d180e5d0a6ad7779c4d6c7d1e976682b691fb100d3ff8041980b59"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_tengu_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/tengu/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/tengu",
+      "dimensions_px": [
+        4392,
+        2172
+      ],
+      "bytes": 1493081,
+      "sha256": "ca7954bdc1f890743ba6ee8d852f6ea6f01b39fb1cffa01879d3405b2c06adf0"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_umibozu_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/umibozu/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/umibozu",
+      "dimensions_px": [
+        3940,
+        2031
+      ],
+      "bytes": 1032559,
+      "sha256": "6cf4b200850e8e0decef46112bbc7571fa6f2f0f8284e7a7aba4fd76cde5aa0b"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_warrior_monk_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/warrior_monk/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/warrior_monk",
+      "dimensions_px": [
+        3964,
+        2244
+      ],
+      "bytes": 968088,
+      "sha256": "fe990f73f084bbe5fdf95915ba74d7e3f5fbec70db12dd54f56de868190cab6f"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_mob_yukionna_poses.jpeg",
+      "path": "assets/reference/characters/concepts/enemies/yukionna/poses.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/enemies/yukionna",
+      "dimensions_px": [
+        4324,
+        1932
+      ],
+      "bytes": 716799,
+      "sha256": "eeeae05261216ba32bc4b9bdb394ecaf48053c923cdd3616fc10c8efa9e10a8f"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_daimyo.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/daimyo/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/daimyo",
+      "dimensions_px": [
+        2472,
+        729
+      ],
+      "bytes": 473125,
+      "sha256": "efd2c635f5f86cbd3600de02ff93f55418dc291ddecfa81d88868cf67a063db2"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_farmer.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/farmer/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/farmer",
+      "dimensions_px": [
+        2088,
+        721
+      ],
+      "bytes": 440633,
+      "sha256": "17df386bbc25fecc1c470add3c6e9f70f09d6b07ba28b67b3f5b53729570fe14"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_fisherman.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/fisherman/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/fisherman",
+      "dimensions_px": [
+        2637,
+        727
+      ],
+      "bytes": 439105,
+      "sha256": "b2f2c77ea84a7a996746d2e8f49520c47fd58681b4163f82099469200a26dee7"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_geisha.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/geisha/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/geisha",
+      "dimensions_px": [
+        1797,
+        738
+      ],
+      "bytes": 352542,
+      "sha256": "f8bb4c00917cdc0256baceec03a4135a2b4b844c8025c5a5b90afcffba2ea999"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_hanzo.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/hanzo/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/hanzo",
+      "dimensions_px": [
+        2466,
+        715
+      ],
+      "bytes": 325411,
+      "sha256": "e160a155bd79fd2f4961e8cd6951aa579783db342d256f9e98b6965821572565"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_kannushi.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/kannushi/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/kannushi",
+      "dimensions_px": [
+        2001,
+        790
+      ],
+      "bytes": 387248,
+      "sha256": "ae869c1e572e548560ea52724fff01fb435bd87b8e1e0d31d98fdb03ff99306f"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_kenshin.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/kenshin/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/kenshin",
+      "dimensions_px": [
+        2553,
+        721
+      ],
+      "bytes": 429525,
+      "sha256": "be0f5825b05f50ac5427356182da55e8d63de038364e236582b8fb5017f92c02"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_kunoichi.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/kunoichi/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/kunoichi",
+      "dimensions_px": [
+        1758,
+        784
+      ],
+      "bytes": 392650,
+      "sha256": "877f426a865e2f2759e951b475dddead248e3099dc506f6ce1c66f3e3afb805e"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_masamune.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/masamune/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/masamune",
+      "dimensions_px": [
+        3204,
+        772
+      ],
+      "bytes": 537275,
+      "sha256": "5797a1c767d10dc64b0213cc6e182853c145f5acfaa84bf6a9cef005a4ddd749"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_merchant.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/merchant/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/merchant",
+      "dimensions_px": [
+        2451,
+        772
+      ],
+      "bytes": 452198,
+      "sha256": "ecbf0c7ad06b9655d82fb8bd25bc44c9ea697933dd142057bfc5745bb99d3a31"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_monk.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/monk/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/monk",
+      "dimensions_px": [
+        4128,
+        744
+      ],
+      "bytes": 460292,
+      "sha256": "d083a2677fdd41cf252f37e7b76b0ade51ace5fbb6f0b5cfa12f7f2ac95fccbf"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_musashi.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/musashi/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/musashi",
+      "dimensions_px": [
+        2085,
+        767
+      ],
+      "bytes": 400945,
+      "sha256": "467db2aef26d5030669ab311b9dc5d67dbb367604c0d34f99f340d01cc0731f0"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_ninja_master.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/ninja_master/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/ninja_master",
+      "dimensions_px": [
+        2328,
+        698
+      ],
+      "bytes": 422281,
+      "sha256": "6fd3731d2e1a0c48044507664546d15b7c0b2a2ba7650a65c48ea53dd5c13fd6"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_nobunaga.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/nobunaga/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/nobunaga",
+      "dimensions_px": [
+        2466,
+        744
+      ],
+      "bytes": 385424,
+      "sha256": "feef6d0a300bab3cda27ede2edd8aed15968c3c1a58b40e02730a482474101ed"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_onmyoji.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/onmyoji/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/onmyoji",
+      "dimensions_px": [
+        1932,
+        790
+      ],
+      "bytes": 315467,
+      "sha256": "3092b5e2ae6e130d404d08ac4835564a0d6805aaa53be14fd329fbd47be73e04"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_smith.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/smith/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/smith",
+      "dimensions_px": [
+        2877,
+        761
+      ],
+      "bytes": 537401,
+      "sha256": "94c82a9538a9f130f0c12b0af59c70f70d240e8554c30c4110a99a9fd1d4dbb9"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_tadakatsu.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/tadakatsu/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/tadakatsu",
+      "dimensions_px": [
+        2784,
+        792
+      ],
+      "bytes": 625661,
+      "sha256": "997dcf614f957cf8a9e78e01f05e887b6bf8d8f8106fc63561e9648a6cbddc1e"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_teahouse.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/teahouse/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/teahouse",
+      "dimensions_px": [
+        1623,
+        715
+      ],
+      "bytes": 278996,
+      "sha256": "6114cfd919de42579ed8f9ac05820d0e924c90110dc4f8214f5eb40e0b736989"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_tomoe.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/tomoe/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/tomoe",
+      "dimensions_px": [
+        2379,
+        784
+      ],
+      "bytes": 486197,
+      "sha256": "8ef59bec068bb8c88435b6353dedfb3f5c5b8b59fa82482ff3b99841ea96b297"
+    },
+    {
+      "source": "assets/sprites/new/characters/jp_npc_yukimura.jpeg",
+      "path": "assets/reference/characters/concepts/npcs/yukimura/portraits.jpeg",
+      "category": "concept_reference",
+      "entity": "concepts/npcs/yukimura",
+      "dimensions_px": [
+        1965,
+        784
+      ],
+      "bytes": 384756,
+      "sha256": "656d846d92ef17b0f2ca64636b1627a86838477a299957bbfb295c98976e9a71"
+    }
+  ]
+}
