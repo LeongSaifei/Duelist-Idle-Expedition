@@ -2,6 +2,7 @@ extends SceneTree
 const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
+const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 var failures := 0
@@ -29,6 +30,7 @@ func _run() -> void:
 	_test_combat()
 	_test_party()
 	_test_offline()
+	_test_growth()
 	_test_saves()
 	Framework.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
@@ -78,11 +80,11 @@ func _test_economy() -> void:
 	var model := Model.new(true)
 	var previous: int = model.state.gold
 	check(model.upgrade("knight"), "upgrade succeeds with sufficient gold")
-	check(model.state.gold == previous - 60 and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
+	check(model.state.gold == previous - 35 and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
 	model.state.gold = 0
 	var before: Dictionary = model.state.duplicate(true)
 	check(not model.upgrade("ranger") and model.state == before, "unaffordable upgrade leaves state unchanged")
-	model.state.wood = 12
+	model.state.wood = 30
 	check(model.forge("ranger") and model.state.wood == 0, "forge spends wood at exact balance")
 	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1, "forge rejects insufficient materials")
 	model.state.gold = 180
@@ -90,7 +92,7 @@ func _test_economy() -> void:
 	check(not model.recruit("mage") and model.state.roster.size() == 4, "duplicate recruitment rejected")
 	check(not model.recruit("unknown"), "unknown class rejected")
 	model.state.gold = 120
-	model.state.wood = 20
+	model.state.wood = 60
 	check(model.upgrade_camp() and model.state.camp == 2 and model.state.gold == 0 and model.state.wood == 0, "camp upgrade charges both currencies")
 	model.state.gold = 100000
 	model.state.wood = 100000
@@ -184,6 +186,76 @@ func _test_offline() -> void:
 	result = model.apply_offline(1000 + 86400)
 	check(result.seconds == 28800 and result.gold == 17280, "offline rewards capped at eight hours")
 	check(model.state.wins == 0, "offline rewards do not invent combat wins")
+
+func _test_growth() -> void:
+	# 1) 首级升级：扣费与属性变化
+	var model := Model.new()
+	model.state.gold = 5000
+	model.state.wood = 5000
+	var before := Data.stats({"id": "knight", "level": 1, "gear": 0})
+	var upgraded: bool = model.upgrade("knight")
+	check(upgraded, "growth: first upgrade succeeds")
+	check(int(model.state.gold) == 4965, "growth: first upgrade costs 35 gold")
+	var after := Data.stats({"id": "knight", "level": 2, "gear": 0})
+	check(int(after.hp) == 215 and int(after.hp) > int(before.hp), "growth: level 2 raises hp 210 -> 215")
+	check(int(after.def) == 8, "growth: armor grows 0.8 per level")
+
+	# 2) 资源不足时不能升级，余额与等级都不变
+	var poor := Model.new()
+	poor.state.gold = 10
+	var blocked: Dictionary = poor.availability("upgrade", "knight")
+	check(not blocked.ok and String(blocked.reason).begins_with("还差"), "growth: insufficient gold reports shortage")
+	check(not poor.upgrade("knight") and int(poor.member_by_id("knight").level) == 1, "growth: failed upgrade changes nothing")
+
+	# 3) 每 10 级一次突破，倍率高于常规升级
+	var nine_mult := float(Data.growth_multipliers({"id": "rogue", "level": 9, "gear": 0}).hp)
+	var ten_mult := float(Data.growth_multipliers({"id": "rogue", "level": 10, "gear": 0}).hp)
+	var ratio := ten_mult / maxf(0.0001, nine_mult)
+	check(ratio > 1.10, "growth: level 10 breakthrough beats a normal step (ratio %.3f)" % ratio)
+	check(Data.level_cost({"id": "rogue", "level": 20}) > Data.level_cost({"id": "rogue", "level": 10}) * 3,
+		"growth: level cost is exponential, not linear")
+
+	# 4) 等级上限由营地等级决定
+	var gated := Model.new()
+	gated.state.gold = 100000
+	gated.state.camp = 1
+	check(Data.level_cap(1) == 4, "growth: camp 1 caps party at level 4")
+	gated.member_by_id("knight").level = 4
+	var capped: Dictionary = gated.availability("upgrade", "knight")
+	check(not capped.ok and String(capped.reason).contains("营地"), "growth: level cap asks for camp upgrade")
+	gated.state.camp = 3
+	check(gated.availability("upgrade", "knight").ok, "growth: raising camp lifts the cap")
+	check(Data.level_cap(20) == Data.MAX_LEVEL, "growth: camp 20 reaches the level 50 ceiling")
+
+	# 5) 强化：木材花费指数增长，每 2 级缩短攻击间隔
+	var forged := Model.new()
+	forged.state.wood = 5000
+	forged.state.gold = 5000
+	forged.state.roster.append({"id": "rogue", "level": 1, "gear": 0})
+	var interval_before := float(Data.stats({"id": "rogue", "level": 1, "gear": 0}).interval)
+	check(forged.forge("rogue") and forged.forge("rogue"), "growth: two forges succeed")
+	check(int(forged.state.wood) == 5000 - 30 - 49, "growth: forge costs 30 then 49 wood")
+	var interval_after := float(Data.stats({"id": "rogue", "level": 1, "gear": 2}).interval)
+	check(interval_after < interval_before and is_equal_approx(interval_after, 1.15),
+		"growth: gear +2 shortens attack interval to 1.15s")
+
+	# 6) 存档往返后成长状态不变
+	var exported: Dictionary = forged.export_state()
+	var restored := Model.new()
+	restored.restore_state(exported)
+	check(int(restored.member_by_id("rogue").gear) == 2, "growth: restore keeps forge level")
+	check(Data.stats(restored.member_by_id("rogue")) == Data.stats({"id": "rogue", "level": 1, "gear": 2}),
+		"growth: restore reproduces the same stats")
+
+	# 7) 属性映射：1 级 0 强化必须与战斗基准完全一致
+	var mapped: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 1, "gear": 0})
+	check(mapped == StatMapper.BASELINE["tank"], "growth: level 1 mapping equals the battle baseline")
+	var maxed: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 50, "gear": 10})
+	check(float(maxed.hp) > float(StatMapper.BASELINE["tank"].hp) * 4.0, "growth: maxed knight exceeds 4x baseline hp")
+	check(is_equal_approx(float(maxed.range), float(StatMapper.BASELINE["tank"].range)),
+		"growth: range stays a class constant, never grows")
+	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
+
 
 func _test_saves() -> void:
 	var state := Data.starting_state()

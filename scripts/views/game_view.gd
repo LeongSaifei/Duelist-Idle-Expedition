@@ -397,11 +397,11 @@ func _build_roster(page: VBoxContainer) -> void:
 	stats.add_child(_label("属 性 数 值", 15))
 	stats.add_child(HSeparator.new())
 	refs.stat_values = {}
-	for attribute in {"hp": "生命", "atk": "攻击", "def": "防御", "interval": "行动间隔"}:
+	for attribute in {"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔"}:
 		var stat_row := HBoxContainer.new()
 		stat_row.custom_minimum_size.y = 34
 		stats.add_child(stat_row)
-		stat_row.add_child(_label({"hp": "生命", "atk": "攻击", "def": "防御", "interval": "行动间隔"}[attribute], 14, UI.MUTED))
+		stat_row.add_child(_label({"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔"}[attribute], 14, UI.MUTED))
 		stat_row.add_child(_space())
 		var value := _label("", 16)
 		refs.stat_values[attribute] = value
@@ -642,7 +642,9 @@ func _refresh() -> void:
 	_refresh_details()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。" % [str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth]
+	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。\n队伍等级上限 Lv.%d → Lv.%d。" % [
+		str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth,
+		camp.level_cap, camp.next_level_cap]
 	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
 	var names: Array[String] = []
@@ -688,8 +690,10 @@ func _refresh_details() -> void:
 	var owned: bool = data.owned
 	var display_member: Dictionary = data.display_member
 	var stats: Dictionary = data.stats
+	var level_cap := int(data.get("level_cap", 50))
 	refs.hero_name.text = "%s · %s" % [hero.name, hero.job]
-	refs.hero_role.text = "%s   /   %s" % [hero.role, "Lv.%d" % member.level if owned else "尚未加入旅团"]
+	refs.hero_role.text = "%s   /   %s" % [hero.role,
+		"Lv.%d（上限 %d）" % [member.level, level_cap] if owned else "尚未加入旅团"]
 	refs.hero_portrait.text = hero.job
 	refs.equipment.text = "装 备\n\n+%d\n\n查看 / 强化" % int(display_member.gear)
 	for attribute in refs.stat_values:
@@ -700,8 +704,9 @@ func _refresh_details() -> void:
 	var available: Dictionary = data.actions[action]
 	refs.upgrade.text = "升级 · %d 金币" % available.cost if owned else "招募 · %d 金币" % available.cost
 	if owned and data.level_at_limit:
-		refs.upgrade.text = "已达最高等级"
-	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else ("角色已满级。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
+		refs.upgrade.text = "已达上限 Lv.%d" % level_cap
+	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else (
+		"扩建营地以继续升级。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
 	_bind_availability(refs.upgrade, refs.hero_reason, available)
 	refs.party.text = "撤下成员" if presentation.party.has(selected_hero) else "安排上阵"
 	var party_state: Dictionary = data.actions.party
@@ -710,13 +715,34 @@ func _refresh_details() -> void:
 	if not party_state.ok and owned:
 		refs.hero_reason.text += ("\n" if not refs.hero_reason.text.is_empty() else "") + str(party_state.reason)
 	refs.forge_title.text = "%s的装备  +%d" % [hero.name, display_member.gear]
-	refs.forge_stats.text = "当前总属性\n生命 %d   攻击 %d   防御 %d" % [stats.hp, stats.atk, stats.def]
-	refs.forge_preview.text = _growth_preview(data.gear_growth) if not data.gear_at_limit else "已达到最高强化等级。"
+	refs.forge_stats.text = "当前总属性\n生命 %d   攻击 %d   护甲 %d" % [stats.hp, stats.atk, stats.def]
+	refs.forge_preview.text = _gear_preview(data) if not data.gear_at_limit else "已达到最高强化等级。"
 	refs.forge.text = "强化 · %d 木材" % data.actions.forge.cost if not data.gear_at_limit else "已达最高强化等级"
 	_bind_availability(refs.forge, refs.forge_reason, data.actions.forge)
 
 func _growth_preview(growth: Dictionary) -> String:
-	return "下一级提升\n生命 +%d   攻击 +%d   防御 +%d" % [growth.hp, growth.atk, growth.def]
+	return "下一级提升\n生命 +%s   攻击 +%s   护甲 +%s" % [
+		_delta(growth.hp), _delta(growth.atk), _delta(growth.def)]
+
+
+## 增量不足 1 点时显示一位小数，避免低攻击角色出现"攻击 +0"。
+func _delta(value: float) -> String:
+	if value > 0.0 and value < 1.0:
+		return "%.1f" % value
+	if value < 0.0 and value > -1.0:
+		return "-%.1f" % absf(value)
+	return str(int(round(value)))
+
+
+func _gear_preview(data: Dictionary) -> String:
+	var growth: Dictionary = data.gear_growth
+	var speed := float(data.get("gear_interval_growth", 0.0))
+	if speed > 0.001:
+		return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s   间隔 -%.2f 秒" % [
+			_delta(growth.hp), _delta(growth.atk), _delta(growth.def), speed]
+	return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s" % [
+		_delta(growth.hp), _delta(growth.atk), _delta(growth.def)]
+
 
 func _bind_availability(button: Button, reason: Label, result: Dictionary) -> void:
 	button.disabled = not result.ok
@@ -788,7 +814,7 @@ func _show_menu() -> void:
 	refs.modal_cancel.text = "继续游戏"
 
 func _show_help() -> void:
-	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
+	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n护甲每点折算 +1% 有效生命。\n队伍等级上限由营地等级决定，扩建营地才能继续升级。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:

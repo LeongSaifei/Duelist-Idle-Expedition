@@ -174,7 +174,7 @@ func run(shell: Control) -> void:
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
 	await click(ui.refs.upgrade)
-	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 100, "upgrade button charges shown cost once")
+	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 125, "upgrade button charges shown cost once")
 	app.controller.model.state.gold = 0
 	app.controller.refresh()
 	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
@@ -222,7 +222,7 @@ func run(shell: Control) -> void:
 	await click(ui.forge_cards.ranger)
 	var wood: int = app.controller.model.state.wood
 	await click(ui.refs.forge)
-	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 12, "forge button charges wood and updates gear")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 30, "forge button charges wood and updates gear")
 	await click(ui.nav.camp)
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 2, "camp button expands camp")
@@ -529,6 +529,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 			check(ui.management_window.visible and ui.active_page == "roster", "dock facility opens panel at " + profile[0])
 			var before: int = app.controller.model.member_by_id("knight").level
 			app.controller.model.state.gold = 100000
+			app.controller.model.state.camp = 20
 			ui._select_hero("knight")
 			await click(ui.refs.upgrade)
 			check(app.controller.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])

@@ -1,6 +1,7 @@
 extends "res://scripts/contracts/gameplay_module.gd"
 ## Deterministic simulation with no scene-tree or rendering dependencies.
 const Data = preload("res://scripts/models/game_data.gd")
+const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
 var state: Dictionary = Data.starting_state()
@@ -69,8 +70,8 @@ func tick(delta: float) -> void:
 	if camp_clock >= 5.0:
 		var periods := int(camp_clock / 5.0)
 		camp_clock -= periods * 5.0
-		state.gold += periods * int(state.camp) * 3
-		state.wood += periods * int(state.camp)
+		state.gold += periods * Data.camp_gold(int(state.camp))
+		state.wood += periods * Data.camp_wood(int(state.camp))
 		changed.emit()
 	if not running or not battle_started:
 		return
@@ -177,7 +178,7 @@ func _win() -> void:
 
 func upgrade(id: String) -> bool:
 	var member := member_by_id(id)
-	if member.is_empty() or int(member.level) >= Data.MAX_LEVEL:
+	if member.is_empty() or int(member.level) >= Data.level_cap(int(state.camp)):
 		return false
 	var cost := Data.level_cost(member)
 	if int(state.gold) < cost:
@@ -243,15 +244,16 @@ func toggle_party(id: String) -> bool:
 	return true
 
 func upgrade_camp() -> bool:
-	var gold_cost := int(state.camp) * 120
-	var wood_cost := int(state.camp) * 20
+	var gold_cost := Data.camp_upgrade_gold(int(state.camp))
+	var wood_cost := Data.camp_upgrade_wood(int(state.camp))
 	if int(state.camp) >= Data.MAX_CAMP or int(state.gold) < gold_cost or int(state.wood) < wood_cost:
 		return false
 	state.gold -= gold_cost
 	state.wood -= wood_cost
 	state.camp += 1
 	changed.emit()
-	message.emit("营地升级！每 5 秒产出 %d 金币和 %d 木材。" % [int(state.camp) * 3, state.camp])
+	message.emit("营地升级！每 5 秒产出 %d 金币和 %d 木材，队伍上限提升到 Lv.%d。" % [
+		Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)), Data.level_cap(int(state.camp))])
 	return true
 
 func select_region(index: int) -> bool:
@@ -268,7 +270,8 @@ func select_region(index: int) -> bool:
 func apply_offline(now: int) -> Dictionary:
 	var seconds := clampi(now - int(state.last_seen), 0, 8 * 3600)
 	var periods := int(seconds / 5.0)
-	var rewards := {"seconds": seconds, "gold": periods * int(state.camp) * 3, "wood": periods * int(state.camp)}
+	var rewards := {"seconds": seconds, "gold": periods * Data.camp_gold(int(state.camp)),
+		"wood": periods * Data.camp_wood(int(state.camp))}
 	state.gold += rewards.gold
 	state.wood += rewards.wood
 	state.last_seen = maxi(now, int(state.last_seen))
@@ -284,11 +287,14 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "请先招募这位成员"
 			else:
 				var level := int(member.level) if action == "upgrade" else int(member.gear)
-				var limit := Data.MAX_LEVEL if action == "upgrade" else Data.MAX_GEAR
+				var limit := Data.level_cap(int(state.camp)) if action == "upgrade" else Data.MAX_GEAR
 				cost = Data.level_cost(member) if action == "upgrade" else Data.forge_cost(member)
 				var balance := int(state.gold) if action == "upgrade" else int(state.wood)
 				if level >= limit:
-					reason = "已达到最高等级" if action == "upgrade" else "装备已达到最高强化等级"
+					if action == "upgrade":
+						reason = "营地需达到 Lv.%d 才能继续升级" % Data.camp_for_level(level + 1)
+					else:
+						reason = "装备已达到最高强化等级"
 				elif balance < cost:
 					reason = "还差 %d %s" % [cost - balance, "金币" if action == "upgrade" else "木材"]
 		"recruit":
@@ -307,11 +313,11 @@ func availability(action: String, id := "") -> Dictionary:
 			elif not state.party.has(id) and state.party.size() >= 4:
 				reason = "队伍已满，请先撤下一名成员"
 		"camp":
-			cost = int(state.camp) * 120
+			cost = Data.camp_upgrade_gold(int(state.camp))
 			if int(state.camp) >= Data.MAX_CAMP:
 				reason = "营地已达到最高等级"
-			elif int(state.gold) < cost or int(state.wood) < int(state.camp) * 20:
-				reason = "需要 %d 金币与 %d 木材" % [cost, int(state.camp) * 20]
+			elif int(state.gold) < cost or int(state.wood) < Data.camp_upgrade_wood(int(state.camp)):
+				reason = "需要 %d 金币与 %d 木材" % [cost, Data.camp_upgrade_wood(int(state.camp))]
 		_:
 			reason = "暂不支持此操作"
 	return {"ok": reason.is_empty(), "reason": reason, "cost": cost}
@@ -348,13 +354,16 @@ func progress() -> Dictionary:
 func _growth(member: Dictionary, field: String) -> Dictionary:
 	var upgraded := member.duplicate(true)
 	upgraded[field] += 1
-	var before := Data.stats(member)
-	var after := Data.stats(upgraded)
-	return {"hp": after.hp - before.hp, "atk": after.atk - before.atk, "def": after.def - before.def}
+	var before := Data.stats_precise(member)
+	var after := Data.stats_precise(upgraded)
+	return {"hp": snappedf(float(after.hp) - float(before.hp), 0.1),
+		"atk": snappedf(float(after.atk) - float(before.atk), 0.1),
+		"def": snappedf(float(after.def) - float(before.def), 0.1)}
 
 func snapshot() -> Dictionary:
 	# Detached projection: views cannot mutate the saved state or definitions.
 	var members := {}
+	var cap := Data.level_cap(int(state.camp))
 	for hero in Data.HEROES:
 		var member := member_by_id(hero.id)
 		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0}
@@ -363,11 +372,25 @@ func snapshot() -> Dictionary:
 			commands[action] = availability(action, hero.id)
 		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
 			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
-			"level_at_limit": int(display.level) >= Data.MAX_LEVEL, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
-			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear")}
+			"level_cap": cap, "battle_class": StatMapper.battle_class(hero.id),
+			"power": StatMapper.power(hero.id, display),
+			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
+			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
+			"gear_interval_growth": _gear_interval_growth(display)}
 	var camp := int(state.camp)
 	return {"gold": int(state.gold), "wood": int(state.wood), "party": state.party,
-		"party_limit": 4, "roster_count": state.roster.size(), "catalog": Data.HEROES, "members": members,
-		"camp": {"level": camp, "period": 5.0, "gold_per_tick": camp * 3, "wood_per_tick": camp,
-			"gold_growth": 3, "wood_growth": 1, "at_limit": camp >= Data.MAX_CAMP,
-			"upgrade": {"gold": camp * 120, "wood": camp * 20}, "action": availability("camp")}}.duplicate(true)
+		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,
+		"members": members, "level_cap": cap,
+		"camp": {"level": camp, "period": 5.0, "gold_per_tick": Data.camp_gold(camp),
+			"wood_per_tick": Data.camp_wood(camp),
+			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
+			"at_limit": camp >= Data.MAX_CAMP, "level_cap": cap,
+			"next_level_cap": Data.level_cap(mini(Data.MAX_CAMP, camp + 1)),
+			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp)},
+			"action": availability("camp")}}.duplicate(true)
+
+
+func _gear_interval_growth(member: Dictionary) -> float:
+	var upgraded := member.duplicate(true)
+	upgraded.gear += 1
+	return snappedf(float(Data.stats(member).interval) - float(Data.stats(upgraded).interval), 0.01)
