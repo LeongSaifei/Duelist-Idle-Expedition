@@ -4,6 +4,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
@@ -35,6 +36,7 @@ func _run() -> void:
 	_test_growth()
 	_test_achievements()
 	_test_migration()
+	_test_expedition()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -356,6 +358,40 @@ func _test_migration() -> void:
 	var future := legacy.duplicate(true)
 	future.version = 9
 	check(SaveStore.validate(future).is_empty(), "migration: unknown future versions are still rejected")
+
+
+func _test_expedition() -> void:
+	var state := Data.starting_state()
+	var battle := Expedition.new()
+	check(Expedition.stage_list().size() == 3, "expedition: three stages ship in v1")
+	check(not battle.active(), "expedition: nothing runs before an explicit start")
+	check(not battle.begin(99, state.party, state.roster, 1).is_empty(), "expedition: unknown stage is rejected")
+	check(not battle.begin(0, [], state.roster, 1).is_empty(), "expedition: empty party is rejected")
+	check(battle.begin(0, state.party, state.roster, 7).is_empty(), "expedition: a valid start reports no errors")
+	check(battle.active(), "expedition: the simulation becomes active after start")
+	var guard := 0
+	while battle.active() and guard < 60 * 60:
+		battle.tick(1.0 / 60.0)
+		guard += 1
+	var snap: Dictionary = battle.snapshot()
+	check(not battle.active() and String(snap.result) == "victory",
+		"expedition: a fresh party clears stage 1")
+	check(float(snap.elapsed) > 0.0 and float(snap.elapsed) <= Expedition.MAX_SECONDS,
+		"expedition: elapsed time stays inside the deadline")
+	var red_alive := 0
+	for unit in snap.units:
+		if String(unit.team) == "red" and float(unit.hp) > 0.0:
+			red_alive += 1
+	check(red_alive > 0, "expedition: the winner still has standing units")
+
+	# 同一份 seed 必须复现同一结果
+	var again := Expedition.new()
+	again.begin(0, state.party, state.roster, 7)
+	var again_guard := 0
+	while again.active() and again_guard < 60 * 60:
+		again.tick(1.0 / 60.0)
+		again_guard += 1
+	check(String(again.snapshot().result) == String(snap.result), "expedition: same seed reproduces the outcome")
 
 
 func _test_saves() -> void:
