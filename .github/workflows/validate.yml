@@ -23,3 +23,14 @@ jobs:
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --editor --import --quit
       - name: Verify gameplay and persistence
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/test_runner.gd
+
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify first launch and asset cache recovery
+        shell: powershell
+        run: |
+          $enginePath = & .\tools\Install-Godot.ps1
+          & .\tests\test_launcher.ps1 -GodotPath $enginePath
