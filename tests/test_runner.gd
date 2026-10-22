@@ -37,7 +37,7 @@ func _test_window_layout() -> void:
 	for usable in [Rect2i(0, 0, 800, 560), Rect2i(0, 0, 1024, 728), Rect2i(0, 0, 1366, 728), Rect2i(0, 0, 1920, 1040), Rect2i(0, 0, 2560, 1400), Rect2i(0, 0, 3840, 2080), Rect2i(-1080, -300, 1080, 1880), Rect2i(-2560, 40, 2560, 1400)]:
 		for scale in [1.0, 1.25, 1.5, 2.0]:
 			var plan := WindowLayout.plan(usable, scale)
-			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.dialog) and usable.encloses(plan.floating)
+			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.dialog) and usable.encloses(plan.floating) and usable.encloses(plan.concealed)
 			var accessible: bool = plan.management.size.x / plan.scale >= 759 and plan.management.size.y / plan.scale >= 299
 			check(fits and accessible and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% without overlapping dock" % [usable, scale * 100])
 	var native := WindowLayout.plan(Rect2i(0, 0, 1920, 1040), 1.0)

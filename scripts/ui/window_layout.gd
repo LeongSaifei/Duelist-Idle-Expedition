@@ -1,9 +1,10 @@
 extends RefCounted
 ## Pure physical-pixel layout. Logical UI units stay independent of monitor DPI.
-const DOCK_SIZE := Vector2i(1280, 220)
+const DOCK_SIZE := Vector2i(1280, 160)
 const MANAGEMENT_SIZE := Vector2i(1120, 556)
 const DIALOG_SIZE := Vector2i(560, 440)
 const FLOATING_SIZE := Vector2i(360, 208)
+const CONCEALED_SIZE := Vector2i(40, 40)
 const MIN_MANAGEMENT := Vector2i(760, 300)
 
 static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true) -> Dictionary:
@@ -12,7 +13,7 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true) -
 	scale = maxf(scale, 0.1)
 	var margin := maxi(1, roundi(12.0 * scale))
 	var compact := usable.size.y / scale < 850.0 or usable.size.x / scale < 1100.0
-	var dock_size := Vector2i(mini(roundi(DOCK_SIZE.x * scale), usable.size.x - margin * 2), roundi((176 if compact else DOCK_SIZE.y) * scale))
+	var dock_size := Vector2i(mini(roundi(DOCK_SIZE.x * scale), usable.size.x - margin * 2), roundi((136 if compact else DOCK_SIZE.y) * scale))
 	var dock := Rect2i(usable.position + Vector2i((usable.size.x - dock_size.x) / 2, usable.size.y - dock_size.y), dock_size)
 	var bounds := usable.grow(-margin)
 	if reserve_dock:
@@ -27,6 +28,7 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true) -
 		"management_bounds": bounds,
 		"dialog": Rect2i(usable.position + (usable.size - dialog_size) / 2, dialog_size),
 		"floating": Rect2i(usable.end - floating_size - Vector2i(margin, margin), floating_size),
+		"concealed": Rect2i(dock.position + Vector2i(0, dock.size.y - roundi(CONCEALED_SIZE.y * scale)), Vector2i(CONCEALED_SIZE * scale)),
 	}
 
 static func clamp_position(origin: Vector2i, window_size: Vector2i, usable: Rect2i) -> Vector2i:

@@ -129,7 +129,7 @@ func run(shell: Control) -> void:
 		ui.get_viewport().notify_mouse_entered()
 	check(idle(), "startup shows preparation without constructing a battle")
 	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
-	check(ui.get_window().content_scale_size.y in [176, 220] and ui.get_window().borderless, "dock uses compact or regular strip height, never a full-screen canvas")
+	check(ui.get_window().content_scale_size.y in [136, 160] and ui.get_window().borderless, "dock uses compact or regular strip height, never a full-screen canvas")
 	check(not ui.get_window().gui_embed_subwindows, "native subwindows are enabled")
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
@@ -421,6 +421,48 @@ func _test_floating() -> void:
 	ui.window_mode.drag_handler = Callable()
 	ui._set_compact(false)
 	ui.window_mode.reset_layout()
+	await _test_concealed()
+
+func _test_concealed() -> void:
+	ui._return_to_camp()
+	await frame()
+	var window := ui.get_window()
+	var original_size := window.size
+	var original_position := window.position
+	var middle: float = (ui.refs.home.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
+	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.refs.home.position.y == 0.0, "CAMP and BATTLE attach to the top centre of the scene")
+	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
+	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var pixels := window.get_texture().get_image()
+		check(pixels.get_pixel(pixels.get_width() / 3, 2).a == 0.0, "top gaps remain transparent instead of drawing a rectangular background")
+		var gap := Vector2(window.size.x / 3.0, 2)
+		check(not Geometry2D.is_point_in_polygon(gap, window.mouse_passthrough_polygon), "transparent header gap is excluded from the native input region")
+	ui._show_help()
+	await click(ui.refs.hide_dock)
+	check(not ui.window_mode.concealed and ui.modal.visible, "eye button cannot hide the dock behind an active confirmation")
+	await key(KEY_ESCAPE)
+	await click(ui.refs.hide_dock)
+	check(ui.window_mode.concealed and ui.refs.restore_dock.visible and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene and leaves a restore control")
+	check(window.content_scale_size == Vector2i(40, 40), "hidden mode shrinks the actual native window to a 40-pixel eye")
+	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
+	var before: int = ui.model.state.gold
+	ui.model.camp_clock = 0.0
+	ui._process(5.0)
+	check(ui.model.state.gold == before + int(ui.model.state.camp) * 3 and idle(), "hidden camp keeps producing without starting a battle")
+	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
+	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
+	await capture("ui-camp-hidden.png")
+	await click(ui.refs.restore_dock)
+	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.size == original_size and window.position == original_position, "eye restores the full scene and its original geometry")
+	ui.window_mode.restore_dock_preferences(preferences)
+	ui._sync_dock_mode()
+	await frame()
+	check(ui.window_mode.concealed and window.content_scale_size == Vector2i(40, 40), "saved hidden mode restores with an accessible eye button")
+	await click(ui.refs.restore_dock)
+	check_layout("scene strip")
+	await capture("ui-camp-strip.png")
 
 func _test_exit_failure(button: Button) -> void:
 	ui.saves.writable = false
@@ -508,6 +550,10 @@ func _test_adaptive_windows(interaction := true) -> void:
 			check(not ui.window_mode.compact and ui.refs.dock.visible, "expand works at " + profile[0])
 		else:
 			ui._set_compact(false)
+		ui._set_concealed(true)
+		await frame()
+		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)) and ui.get_window().content_scale_size == Vector2i(40, 40), "hidden eye fits " + profile[0])
+		ui._set_concealed(false)
 	# Live metric change, not a reset: preserve logical UI sizing and recover position.
 	ui.management_window.position = Vector2i(-5000, -5000)
 	ui.window_mode.screen_metrics = func(_screen): return {"usable": Rect2i(actual.position, Vector2i(1366, 728)), "scale": 1.25}

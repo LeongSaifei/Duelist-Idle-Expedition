@@ -9,6 +9,7 @@ const Actions = preload("res://scripts/ui/game_actions.gd")
 const WindowMode = preload("res://scripts/ui/window_mode.gd")
 const InputSurface = preload("res://scripts/ui/input_surface.gd")
 const FloatingStatus = preload("res://scripts/ui/floating_status.gd")
+const CampDock = preload("res://scripts/ui/camp_dock.gd")
 const SmokeTest = preload("res://tests/ui_smoke.gd")
 const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "forge": "工坊", "camp": "营地", "pvp": "对战", "settings": "设置"}
 const SCALE_OPTIONS := [0.0, 1.0, 1.25, 1.5, 2.0]
@@ -18,6 +19,7 @@ var saves := SaveStore.new()
 var actions := Actions.new(model)
 var window_mode := WindowMode.new()
 var floating_status := FloatingStatus.new()
+var camp_dock := CampDock.new()
 var expedition: VBoxContainer
 var pages := {}
 var nav := {}
@@ -111,12 +113,12 @@ func _title(parent: Node, _heading: String, subtitle: String) -> void:
 	parent.add_child(_label(subtitle, 13, UI.MUTED))
 
 func _build_ui() -> void:
-	var background := ColorRect.new()
-	background.color = UI.BG
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
 	_build_camp_dock()
+	refs.restore_dock = UI.utility_button("eye", "", 40)
+	refs.restore_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	refs.restore_dock.visible = false
+	refs.restore_dock.pressed.connect(_set_concealed.bind(false))
+	add_child(refs.restore_dock)
 	floating_status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	floating_status.visible = false
 	floating_status.drag_requested.connect(func(): window_mode.drag(get_window()))
@@ -161,13 +163,6 @@ func _build_ui() -> void:
 			window_mode.drag(management_window))
 	titlebar.add_child(refs.window_title)
 	titlebar.add_child(_button("?", _show_help))
-	refs.resize_window = _button("↘", func(): pass)
-	refs.resize_window.tooltip_text = "调整大小"
-	refs.resize_window.mouse_default_cursor_shape = Control.CURSOR_FDIAGSIZE
-	refs.resize_window.gui_input.connect(func(event):
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			window_mode.resize(management_window))
-	titlebar.add_child(refs.resize_window)
 	refs.close_window = _button("×", _return_to_camp)
 	refs.close_window.custom_minimum_size.x = 36
 	refs.close_window.tooltip_text = "关闭窗口，返回营地 · Esc"
@@ -213,103 +208,18 @@ func _build_ui() -> void:
 	_build_modal()
 
 func _build_camp_dock() -> void:
-	var dock := VBoxContainer.new()
-	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dock.offset_top = 8
-	dock.offset_bottom = -8
-	dock.offset_left = 16
-	dock.offset_right = -16
-	dock.add_theme_constant_override("separation", 4)
-	add_child(dock)
-	refs.dock = dock
-	# Three equal regions keep the mode switch at the true screen centre.
-	var strip := HBoxContainer.new()
-	dock.add_child(strip)
-	var status := HBoxContainer.new()
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	strip.add_child(status)
-	refs.camp_badge = _label("营地休整", 13, UI.GREEN)
-	refs.camp_badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.add_child(refs.camp_badge)
-	var modes := HBoxContainer.new()
-	modes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	modes.alignment = BoxContainer.ALIGNMENT_CENTER
-	strip.add_child(modes)
-	refs.home = _button("营 地  /  CAMP", _return_to_camp)
-	refs.home.toggle_mode = true
-	modes.add_child(refs.home)
-	nav.expedition = _button("远 征  /  EXPEDITION", _navigate.bind("expedition"))
-	nav.expedition.toggle_mode = true
-	modes.add_child(nav.expedition)
-	var resources := HBoxContainer.new()
-	resources.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resources.alignment = BoxContainer.ALIGNMENT_END
-	strip.add_child(resources)
-	for currency in ["gold", "wood"]:
-		refs[currency] = _label("", 14, UI.ORANGE if currency == "gold" else UI.GREEN)
-		resources.add_child(refs[currency])
-	var ground := _panel(dock, "d5e1c8", 10)
-	ground.get_parent().size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var facilities := HBoxContainer.new()
-	refs.facilities = facilities
-	facilities.add_theme_constant_override("separation", 14)
-	ground.add_child(facilities)
-	var home_status := VBoxContainer.new()
-	refs.home_status = home_status
-	home_status.custom_minimum_size.x = 100
-	facilities.add_child(home_status)
-	home_status.add_child(_label("旅团营地", 15, UI.GREEN))
-	refs.dock_party = _label("", 12, UI.MUTED)
-	home_status.add_child(refs.dock_party)
-	var entries := {"roster": ["居 所", "成员 · 招募 · 编队"], "forge": ["工 坊", "装备 · 强化"], "camp": ["营 火", "产出 · 营地扩建"], "pvp": ["竞 技 场", "双人对战 · 未开放"]}
-	for key in entries:
-		var button := _button("%s\n%s" % entries[key], _navigate.bind(key))
-		button.custom_minimum_size = Vector2(150, 92)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.toggle_mode = true
-		button.set_meta("full_text", button.text)
-		button.set_meta("short_text", entries[key][0])
-		button.tooltip_text = "打开%s · 快捷键 %d" % [entries[key][0], PAGE_NAMES.keys().find(key) + 1]
-		nav[key] = button
-		facilities.add_child(button)
-	var utilities := VBoxContainer.new()
-	utilities.add_theme_constant_override("separation", 4)
-	facilities.add_child(utilities)
-	var window_tools := HBoxContainer.new()
-	window_tools.add_theme_constant_override("separation", 4)
-	utilities.add_child(window_tools)
-	refs.dock_drag = UI.utility_button("move")
+	camp_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(camp_dock)
+	refs.merge(camp_dock.refs)
+	nav.merge(camp_dock.nav)
+	refs.home.pressed.connect(_return_to_camp)
+	for key in nav:
+		nav[key].pressed.connect(_navigate.bind(key))
 	_make_dock_drag_handle(refs.dock_drag)
-	window_tools.add_child(refs.dock_drag)
-	refs.compact_dock = UI.utility_button("compact")
-	refs.compact_dock.tooltip_text = "悬浮窗"
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
-	window_tools.add_child(refs.compact_dock)
-	nav.settings = UI.utility_button("settings")
-	nav.settings.tooltip_text = "设置"
-	nav.settings.pressed.connect(_navigate.bind("settings"))
-	nav.settings.toggle_mode = true
-	window_tools.add_child(nav.settings)
-	var session_tools := HBoxContainer.new()
-	session_tools.add_theme_constant_override("separation", 4)
-	utilities.add_child(session_tools)
-	refs.save = UI.utility_button("save")
-	refs.save.tooltip_text = "保存"
+	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
 	refs.save.pressed.connect(func(): _save(true))
-	session_tools.add_child(refs.save)
-	refs.quit = UI.utility_button("exit", "退出")
-	refs.quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	refs.quit.pressed.connect(_request_quit)
-	session_tools.add_child(refs.quit)
-	var footer := HBoxContainer.new()
-	refs.footer = footer
-	dock.add_child(footer)
-	refs.toast = _label("", 12, UI.MUTED)
-	refs.toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	refs.toast.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	footer.add_child(refs.toast)
-	refs.save_status = _label(save_status + "  ·  " + version_label, 11, UI.MUTED)
-	footer.add_child(refs.save_status)
 
 func _return_to_camp() -> void:
 	if modal != null and modal.visible:
@@ -320,6 +230,7 @@ func _return_to_camp() -> void:
 	refs.home.set_pressed_no_signal(true)
 	for button in nav.values():
 		button.set_pressed_no_signal(false)
+	camp_dock.queue_redraw()
 	_focus_dock()
 
 func _make_dock_drag_handle(control: Control) -> void:
@@ -332,20 +243,49 @@ func _make_dock_drag_handle(control: Control) -> void:
 func _set_compact(enabled: bool) -> void:
 	if modal != null and modal.visible:
 		return
+	if window_mode.concealed:
+		_set_concealed(false)
 	if enabled:
 		_return_to_camp()
 	refs.dock.visible = not enabled
 	floating_status.visible = enabled
 	window_mode.set_compact(enabled)
+	_sync_dock_mode()
 	_update_floating()
 	_focus_dock()
 
 func _sync_dock_mode() -> void:
-	refs.dock.visible = not window_mode.compact
-	floating_status.visible = window_mode.compact
+	refs.dock.visible = not window_mode.compact and not window_mode.concealed
+	floating_status.visible = window_mode.compact and not window_mode.concealed
+	refs.restore_dock.visible = window_mode.concealed
+	call_deferred("_sync_window_shape")
+
+func _set_concealed(enabled: bool) -> void:
+	if modal != null and modal.visible:
+		return
+	if enabled:
+		_return_to_camp()
+	window_mode.set_concealed(enabled)
+	_sync_dock_mode()
+	_focus_dock()
+
+func _sync_window_shape() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if window_mode.compact or window_mode.concealed:
+		get_window().mouse_passthrough_polygon = PackedVector2Array()
+		return
+	camp_dock.arrange()
+	var polygon := camp_dock.window_polygon()
+	var scale := Vector2(get_window().size) / Vector2(get_window().content_scale_size)
+	for index in range(polygon.size()):
+		polygon[index] *= scale
+	get_window().mouse_passthrough_polygon = polygon
 
 func _focus_dock() -> void:
-	if window_mode.compact:
+	if window_mode.concealed:
+		refs.restore_dock.grab_focus()
+	elif window_mode.compact:
 		floating_status.expand_button.grab_focus()
 	else:
 		refs.home.grab_focus()
@@ -602,7 +542,7 @@ func _build_settings(page: VBoxContainer) -> void:
 	scale_row.add_child(refs.ui_scale)
 	refs.reset_windows = _button("恢复窗口布局", func(): window_mode.reset_layout())
 	scale_row.add_child(refs.reset_windows)
-	display.add_child(_paragraph("自动适配屏幕与系统缩放。空间不足时改用紧凑排版；拖动标题栏 ↘ 可调整面板大小。"))
+	display.add_child(_paragraph("自动适配屏幕与系统缩放。空间不足时改用紧凑排版。"))
 	refs.pinned = CheckButton.new()
 	refs.pinned.text = "管理窗口保持置顶（营地条／悬浮窗始终置顶）"
 	refs.pinned.toggled.connect(func(enabled): window_mode.set_pinned(management_window, enabled); _save_settings())
@@ -681,6 +621,8 @@ func _build_modal() -> void:
 func _navigate(key: String) -> void:
 	if not pages.has(key) or modal.visible:
 		return
+	if window_mode.concealed:
+		_set_concealed(false)
 	active_page = key
 	refs.local_tabs.visible = key == "roster"
 	refs.window_title.text = {"roster": "居 所", "forge": "装 备 工 坊", "camp": "营 地 管 理", "expedition": "远 征 准 备", "pvp": "竞 技 场", "settings": "设 置"}[key]
@@ -699,6 +641,7 @@ func _select_hero(id: String) -> void:
 	_refresh()
 
 func _refresh() -> void:
+	camp_dock.queue_redraw()
 	if not refs.has("gold"):
 		return
 	refs.gold.text = "金币  %s" % _number(int(model.state.gold))
@@ -929,7 +872,7 @@ func _message(value: String) -> void:
 	if events.size() > 40:
 		events.pop_front()
 	refs.history.text = "\n".join(events)
-	refs.toast.text = value
+	camp_dock.show_message(value)
 
 func _save(explicit: bool) -> bool:
 	var result := saves.write(model.state)
@@ -943,6 +886,7 @@ func _save(explicit: bool) -> bool:
 			_message("旅团进度已保存。")
 	refs.save_status.text = save_status + "  ·  " + version_label
 	refs.save_status.add_theme_color_override("font_color", UI.MUTED if result == OK else UI.ORANGE)
+	camp_dock.set_save_failed(result != OK)
 	refs.settings_save.text = save_status + "。游戏每 10 秒及正常关闭时保存。\n新旅团会替换当前进度，开始前会保留一份独立备份。"
 	return result == OK
 
@@ -975,15 +919,8 @@ func _save_settings() -> void:
 func _adapt_layout() -> void:
 	if not refs.has("roster_details"):
 		return
-	var dock_size := get_window().content_scale_size
-	var compact := dock_size.y < 200
-	var narrow_dock := dock_size.x < 1000
-	refs.facilities.add_theme_constant_override("separation", 8 if narrow_dock else 14)
-	refs.home.text = "营 地" if narrow_dock else "营 地  /  CAMP"
-	nav.expedition.text = "远 征" if narrow_dock else "远 征  /  EXPEDITION"
-	for id in ["roster", "forge", "camp", "pvp"]:
-		nav[id].custom_minimum_size = Vector2(88 if narrow_dock else 150, 64 if compact else 92)
-		nav[id].text = nav[id].get_meta("short_text" if narrow_dock else "full_text")
+	camp_dock.arrange()
+	call_deferred("_sync_window_shape")
 	var manager_size := management_window.content_scale_size
 	for tab in refs.local_tabs.get_children():
 		if tab is Button:

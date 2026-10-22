@@ -1,0 +1,85 @@
+# 成员对接接口清单
+
+下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。只列已有接口和待提供内容。
+
+## PvE：关卡、编队、战斗
+
+入口：`shell.expedition`，实现位于 `scripts/ui/expedition_page.gd`。
+
+| 接口 | 方向 | 用途 |
+| --- | --- | --- |
+| `stage_selection_requested()` 信号 | 界面 → PvE | 玩家点击选择关卡，无参数 |
+| `team_selection_requested()` 信号 | 界面 → PvE | 玩家点击选择队伍，无参数 |
+| `start_requested()` 信号 | 界面 → PvE | 玩家主动开始，无参数 |
+| `set_provider_available(available: bool)` | PvE → 界面 | 接入完成后开放入口；传 `false` 同时清空准备状态 |
+| `set_preparation(stage_text: String, team_text: String, valid: bool, reason: String)` | PvE → 界面 | 更新关卡、队伍摘要、是否允许开始及状态文字 |
+| `reset_preparation()` | PvE → 界面 | 清除准备状态 |
+
+- 关卡 ID、队伍 ID、校验、战斗和奖励由 PvE 模块持有；界面只显示摘要、发送请求。
+- 先连接信号，再开放入口。点击开始后按钮立即禁用；需要重试时由 PvE 再次调用 `set_preparation(...)`。
+- 启动、读档、切页、修改成员不启动战斗。`game_model.gd` 的 `begin_battle()` 是旧原型入口，当前界面未调用。
+
+## PvE：悬浮窗进度
+
+入口：`shell.floating_status`，实现位于 `scripts/ui/floating_status.gd`。
+
+| 接口 | 参数／约定 |
+| --- | --- |
+| `set_activity(title: String, description: String, fraction := -1.0)` | `fraction` 为 0—1；未知进度传 `-1`，隐藏进度条 |
+| `clear_activity()` | 活动结束或取消时调用，恢复营地状态 |
+
+显示活动不会开始战斗、计算奖励或修改资源；资源余额继续读取模型。临时活动不存档，重启后由 PvE 恢复真实状态再推送。
+
+## 美术：营地背景、设施
+
+| 接入点 | 输入／约定 |
+| --- | --- |
+| `shell.camp_dock.set_background(texture: Texture2D)` | 静态背景纹理；等比填满、横向居中裁切、纵向底部对齐 |
+| `shell.nav[id].artwork = texture`，随后 `queue_redraw()` | 透明设施纹理；底部居中、等比显示；`id` 为 `roster`、`forge`、`camp`、`pvp` |
+| 四季背景 | 当前交付画布约定为 **2560×256 PNG**，四季尺寸与地面高度一致；按钮、文字、建筑、角色不合入背景 |
+| 背景显示区 | 标准 1280×128 逻辑像素；整条营地 1280×160，顶部占 32，两侧按钮栏各占 36；小屏营地高 136，背景高 104 |
+| 构图安全区 | 重点景物放在中央，两侧允许裁切；建议地面从原图 y=192 附近开始 |
+| 设施素材 | 每个设施独立透明 PNG，底部中心对齐；四季变体保持相同画布与底部基线 |
+| 头像、立绘、角色动画 | 尚无统一素材加载接口；需与角色／战斗模块确认格式后接入 |
+| 季节动画、视差、自动轮换 | 尚未实现；当前接口仅切换静态背景 |
+
+```gdscript
+# 素材路径为接入示例，文件由美术成员提供。
+shell.camp_dock.set_background(load("res://assets/camp/spring.png"))
+shell.nav.roster.artwork = load("res://assets/camp/residence.png")
+shell.nav.roster.queue_redraw()
+```
+
+## 养成与数值
+
+入口：`shell.actions`，实现位于 `scripts/ui/game_actions.gd`。
+
+| 接口 | 返回／约定 |
+| --- | --- |
+| `availability(action: String, id := "") -> Dictionary` | `{ok: bool, reason: String, cost: int}`，查询当前能否执行 |
+| `perform(action: String, id := "") -> Dictionary` | 重新校验并调用模型，返回同一结构 |
+| `action` | `upgrade` 升级、`recruit` 招募、`party` 上下阵、`forge` 强化、`camp` 扩建 |
+| `id` | 当前为职业 ID：`knight / ranger / cleric / mage / rogue / warden`；`camp` 不需要 ID |
+| 配置与计算 | 数值在 `scripts/game_data.gd`；扣费、属性与产出计算在 `scripts/game_model.gd` |
+
+`cost` 是主要资源费用；营地同时消耗金币和木材，完整条件由模型校验。界面不能直接改余额；模型通过 `changed` 刷新显示、通过 `message(text)` 发送反馈。
+
+## 存档
+
+| 接口／文件 | 约定 |
+| --- | --- |
+| `SaveStore.read() -> Dictionary` | 读取并校验；必要时恢复备份 |
+| `SaveStore.write(state: Dictionary) -> Error` | 写入前校验；调用方检查是否返回 `OK` |
+| `user://expedition_v1.json` | 游戏进度，当前保持 v0.0 格式兼容 |
+| `user://interface_settings.cfg` | 窗口形态、位置、缩放等显示偏好 |
+
+新增角色实例、装备、关卡进度等持久字段，需同步修改 `save_store.gd` 的校验与迁移。当前校验不会自动保留任意新增字段。
+
+## PvP、独立装备背包：尚无接口
+
+| 模块 | 对接成员需提供 |
+| --- | --- |
+| PvP | 房间创建／加入／退出／准备操作，房间状态，双方阵容、战斗状态、结果及错误／断线通知 |
+| 独立装备背包 | 装备实例 ID、归属、槽位、属性；穿戴、卸下、强化、出售操作及结果 |
+
+当前 PvP 创建／加入按钮禁用，装备只有原型强化等级。具体方法名、消息结构和网络协议尚未确定，不能仅解禁按钮当作已接入。
