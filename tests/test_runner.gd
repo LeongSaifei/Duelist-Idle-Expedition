@@ -45,6 +45,13 @@ func _test_window_layout() -> void:
 			var accessible: bool = plan.management.size.x / plan.scale >= 759 and plan.management.size.y / plan.scale >= 299
 			check(fits and accessible and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% without overlapping dock" % [usable, scale * 100])
 			check(plan.dock.position.x == usable.position.x and plan.dock.end == usable.end, "camp spans the full usable width and touches the bottom at %s / %d%%" % [usable, scale * 100])
+			var uniform := true
+			for fraction in [0.85, 0.7, 0.5]:
+				var reduced := WindowLayout.plan(usable, scale, true, fraction)
+				uniform = uniform and reduced.dock_canvas == plan.dock_canvas and usable.encloses(reduced.dock)
+				uniform = uniform and absf(reduced.dock.size.x - plan.dock.size.x * fraction) <= 1 and absf(reduced.dock.size.y - plan.dock.size.y * fraction) <= 1
+				uniform = uniform and reduced.dock.end.y == usable.end.y and absi(reduced.dock.get_center().x - usable.get_center().x) <= 1
+			check(uniform, "manual camp sizing preserves the composition and scales both axes at %s / %d%%" % [usable, scale * 100])
 	var native := WindowLayout.plan(Rect2i(0, 0, 1920, 1040), 1.0)
 	var retina := WindowLayout.plan(Rect2i(0, 0, 3840, 2080), 2.0)
 	check(retina.management.size == native.management.size * 2 and retina.dock.size == native.dock.size * 2, "4K 200% preserves logical text and button sizes")

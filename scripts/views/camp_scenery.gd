@@ -27,7 +27,8 @@ func _stamp(texture: Texture2D, foot: Vector2, room: Vector2, flip := false, tin
 	if texture == null:
 		return
 	var source := texture.get_size()
-	var fit := minf(room.x / source.x, room.y / source.y)
+	# The ground anchor leaves less vertical space than the entire strip height.
+	var fit := minf(room.x / source.x, minf(room.y, maxf(1, foot.y)) / source.y)
 	var factor := floorf(fit) if fit >= 1.0 else 1.0 / ceilf(1.0 / maxf(fit, 0.001))
 	var extent := (source * factor).floor()
 	var origin := Vector2(floorf(foot.x - extent.x / 2), floorf(foot.y - extent.y))

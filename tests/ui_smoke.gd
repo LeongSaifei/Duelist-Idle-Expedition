@@ -289,6 +289,7 @@ func run(shell: Control) -> void:
 	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
 	ui.camp_dock.set_background(null)
 	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")
+	await _test_uniform_camp_scale()
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
@@ -679,6 +680,46 @@ func _test_successful_exit(compact: bool) -> void:
 		print("QUICK_EXIT_COMPLETE mode=%s checks=%d failures=%d" % ["floating" if compact else "camp", checks, failures]))
 	await click(ui.floating_status.quit_button if compact else ui.refs.quit, false)
 
+func _test_uniform_camp_scale() -> void:
+	var saved_preferences: Dictionary = ui.get_preferences()
+	var saved_metrics: Callable = ui.window_mode.screen_metrics
+	for dpi in [1.5, 2.0]:
+		var usable := Rect2i(0, 0, 2560, 1400)
+		ui.window_mode.screen_metrics = func(_screen): return {"usable": usable, "scale": dpi}
+		ui.window_mode.dock_anchored = true
+		ui.window_mode.set_scale(0.0)
+		await frame()
+		var baseline_size: Vector2i = ui.get_window().size
+		var baseline_canvas: Vector2i = ui.get_window().content_scale_size
+		var baseline_art: Array = ui.nav.roster.piece_rects()
+		for index in range(1, ui.SCALE_OPTIONS.size()):
+			var fraction: float = ui.SCALE_OPTIONS[index]
+			ui.refs.ui_scale.select(index)
+			ui.refs.ui_scale.item_selected.emit(index)
+			await frame()
+			var extent: Vector2i = ui.get_window().size
+			check(absi(extent.x - roundi(baseline_size.x * fraction)) <= 1 and absi(extent.y - roundi(baseline_size.y * fraction)) <= 1, "camp width and height shrink together: %s / DPI %s" % [fraction, dpi])
+			check(ui.get_window().content_scale_size == baseline_canvas and ui.nav.roster.piece_rects() == baseline_art, "camp scaling preserves its complete logical composition: %s / DPI %s" % [fraction, dpi])
+			await click(ui.nav.roster)
+			check(ui.management_window.visible and ui.active_page == "roster", "scaled entrance opens its management panel: %s / DPI %s" % [fraction, dpi])
+			ui._return_to_camp()
+		ui._set_compact(true)
+		ui._set_compact(false)
+		await frame()
+		check(ui.get_window().size.x == roundi(baseline_size.x * 0.5) and ui.get_window().content_scale_size == baseline_canvas, "floating restore retains the camp scale and composition")
+		ui._set_concealed(true)
+		ui._set_concealed(false)
+		await frame()
+		check(ui.get_window().size.x == roundi(baseline_size.x * 0.5), "eye restore retains the reduced camp width")
+		var config := ConfigFile.new()
+		check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "dock_scale", 0.0) == 0.5, "camp size is saved separately from the old DPI override")
+	ui.window_mode.screen_metrics = saved_metrics
+	ui.apply_preferences({"ui_scale": 2.0})
+	check(ui.window_mode.ui_scale == 0.0, "old 200-percent DPI preference migrates to the default full-width camp")
+	ui.apply_preferences(saved_preferences)
+	ui._save_settings()
+	await frame()
+
 func _test_adaptive_windows(interaction := true) -> void:
 	var profiles := [
 		["1366-100", Vector2i(1366, 728), 1.0],
@@ -790,8 +831,8 @@ func _test_adaptive_windows(interaction := true) -> void:
 	ui.refs.ui_scale.item_selected.emit(2)
 	await frame()
 	var config := ConfigFile.new()
-	check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "ui_scale", 0.0) == 1.25, "UI scale selection persists separately from game progress")
-	check(ui.window_mode.ui_scale == 1.25, "UI scale selection updates window sizing")
+	check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "dock_scale", 0.0) == 0.7, "camp scale selection persists separately from game progress")
+	check(ui.window_mode.ui_scale == 0.7, "camp scale selection updates window sizing")
 	ui.window_mode.set_scale(0.0)
 	ui.refs.ui_scale.select(0)
 	ui._save_settings()

@@ -11,7 +11,7 @@ const CharacterCard = preload("res://scripts/views/character_card.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
 const EnemyGallery = preload("res://scripts/views/enemy_gallery.gd")
 const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "forge": "工坊", "camp": "营地", "pvp": "对战", "settings": "设置"}
-const SCALE_OPTIONS := [0.0, 1.0, 1.25, 1.5, 2.0]
+const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
 signal new_game_requested
@@ -665,15 +665,14 @@ func _build_settings(page: VBoxContainer) -> void:
 	display.add_child(_label("窗口与显示", 18))
 	var scale_row := HBoxContainer.new()
 	display.add_child(scale_row)
-	scale_row.add_child(_label("界面大小"))
+	scale_row.add_child(_label("营地大小"))
 	refs.ui_scale = OptionButton.new()
-	for option in ["跟随系统", "100%", "125%", "150%", "200%"]:
+	for option in ["100%（铺满屏幕）", "85%", "70%", "50%"]:
 		refs.ui_scale.add_item(option)
 	refs.ui_scale.item_selected.connect(func(index): window_mode.set_scale(SCALE_OPTIONS[index]); _save_settings())
 	scale_row.add_child(refs.ui_scale)
 	refs.reset_windows = _button("恢复窗口布局", func(): window_mode.reset_layout())
 	scale_row.add_child(refs.reset_windows)
-	display.add_child(_paragraph("自动适配屏幕与系统缩放。空间不足时改用紧凑排版。"))
 	refs.pinned = CheckButton.new()
 	refs.pinned.text = "管理窗口保持置顶（营地条／悬浮窗始终置顶）"
 	refs.pinned.toggled.connect(func(enabled): window_mode.set_pinned(management_window, enabled); _save_settings())
@@ -1052,7 +1051,8 @@ func apply_preferences(values: Dictionary) -> void:
 	refs.motion.set_pressed_no_signal(motion if motion is bool else false)
 	_sync_portrait_playback()
 	window_mode.set_pinned(management_window, refs.pinned.button_pressed)
-	var scale: Variant = values.get("ui_scale", 0.0)
+	# Old DPI overrides must not become camp-size preferences.
+	var scale: Variant = values.get("dock_scale", 0.0)
 	var index := SCALE_OPTIONS.find(float(scale)) if scale is float or scale is int else 0
 	refs.ui_scale.select(maxi(index, 0))
 	window_mode.set_scale(SCALE_OPTIONS[maxi(index, 0)])
@@ -1079,7 +1079,7 @@ func _sync_portrait_playback() -> void:
 
 func get_preferences() -> Dictionary:
 	return {"pinned": refs.pinned.button_pressed, "reduce_motion": refs.motion.button_pressed,
-		"ui_scale": window_mode.ui_scale, "dock": window_mode.export_dock_preferences()}
+		"dock_scale": window_mode.ui_scale, "dock": window_mode.export_dock_preferences()}
 
 func _adapt_layout() -> void:
 	if not refs.has("roster_details"):
