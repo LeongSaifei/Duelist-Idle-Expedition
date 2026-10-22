@@ -2,18 +2,50 @@ extends Control
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Facility = preload("res://scripts/views/camp_facility.gd")
+const Scenery = preload("res://scenes/camp_scenery.tscn")
+const FACILITY_ART := {
+	"roster": [
+		[preload("res://assets/backgrounds/godot/town/barracks.tres"), Vector2(164, 136), Vector2(169, 61)],
+		[preload("res://assets/backgrounds/godot/town/inn.tres"), Vector2(76, 140), Vector2(106, 126)],
+		[preload("res://assets/backgrounds/godot/town/stone_well.tres"), Vector2(213, 144), Vector2(44, 43)],
+	],
+	"forge": [
+		[preload("res://assets/backgrounds/godot/town/grain_store.tres"), Vector2(169, 136), Vector2(110, 99)],
+		[preload("res://assets/backgrounds/godot/town/forge.tres"), Vector2(91, 140), Vector2(144, 113)],
+		[preload("res://assets/backgrounds/godot/mid/cart.tres"), Vector2(202, 144), Vector2(72, 46)],
+		[preload("res://assets/backgrounds/godot/near/barrel_pile.tres"), Vector2(32, 144), Vector2(38, 29)],
+	],
+	"camp": [
+		[preload("res://assets/backgrounds/godot/mid/tea_house.tres"), Vector2(172, 136), Vector2(150, 92)],
+		[preload("res://assets/backgrounds/godot/mid/thatch_house.tres"), Vector2(90, 140), Vector2(146, 112)],
+		[preload("res://assets/backgrounds/godot/town/town_lantern.tres"), Vector2(24, 143), Vector2(23, 52)],
+		[preload("res://assets/backgrounds/godot/mid/parasol_bench.tres"), Vector2(207, 144), Vector2(61, 57)],
+	],
+	"pvp": [
+		[preload("res://assets/backgrounds/godot/town/watchtower.tres"), Vector2(184, 136), Vector2(48, 121)],
+		[preload("res://assets/backgrounds/godot/town/palisade_gate.tres"), Vector2(110, 140), Vector2(180, 97)],
+		[preload("res://assets/backgrounds/godot/near/barrel_stack.tres"), Vector2(36, 144), Vector2(29, 32)],
+		[preload("res://assets/backgrounds/godot/near/weapons.tres"), Vector2(224, 144), Vector2(32, 37)],
+	],
+}
 const TOP := 32.0
 const RAIL := 36.0
 const TAB_WIDTH := 176.0
 var refs := {}
 var nav := {}
 var background_texture: Texture2D
+var scenery: Control
+var foreground_scenery: Control
 var message_timer: Timer
 var save_failed := false
 var resource_width := 220.0
 var status_width := 210.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	scenery = Scenery.instantiate()
+	add_child(scenery)
+	scenery.visible = background_texture == null
 	refs.dock = self
 	refs.home = _tab("CAMP")
 	nav.expedition = _tab("BATTLE")
@@ -34,10 +66,15 @@ func _ready() -> void:
 	for key in {"roster": "居所", "forge": "工坊", "camp": "营火", "pvp": "竞技场"}:
 		var button := Facility.new()
 		button.kind = key
+		button.pieces = FACILITY_ART[key]
 		button.caption = {"roster": "居所", "forge": "工坊", "camp": "营火", "pvp": "竞技场"}[key]
 		button.name = key.capitalize()
 		add_child(button)
 		nav[key] = button
+	foreground_scenery = Scenery.instantiate()
+	foreground_scenery.foreground_only = true
+	foreground_scenery.visible = background_texture == null
+	add_child(foreground_scenery)
 	refs.compact_dock = _tool("compact", "悬浮窗")
 	refs.save = _tool("save", "保存")
 	refs.hide_dock = _tool("eye", "")
@@ -126,15 +163,24 @@ func arrange() -> void:
 		_place(left_tools[i], Rect2(2, TOP + 2 + i * tool_height, 32, tool_height))
 		_place(right_tools[i], Rect2(w - 34, TOP + 2 + i * tool_height, 32, tool_height))
 	var scene_width := w - RAIL * 2
-	var anchors := [0.22, 0.40, 0.60, 0.78]
+	_place(scenery, Rect2(RAIL + 1, TOP + 2, scene_width - 2, h - TOP - 4))
+	_place(foreground_scenery, scenery.get_rect())
+	var anchors := [0.155, 0.385, 0.645, 0.88]
+	var widths := [0.235, 0.215, 0.255, 0.21]
 	for i in range(4):
 		var button: Button = nav[["roster", "forge", "camp", "pvp"][i]]
-		var width := minf(scene_width / 4.0 * 0.82, (h - TOP) * 1.65)
+		var width := minf(scene_width * widths[i], (h - TOP) * 2.4)
 		_place(button, Rect2(roundf(RAIL + scene_width * anchors[i] - width / 2), TOP + 3, floorf(width), h - TOP - 6))
+		button.ground_y = scenery.position.y + scenery.ground_level() - button.position.y
+		button.queue_redraw()
 	queue_redraw()
 
 func set_background(texture: Texture2D) -> void:
 	background_texture = texture
+	if is_instance_valid(scenery):
+		scenery.visible = texture == null
+	if is_instance_valid(foreground_scenery):
+		foreground_scenery.visible = texture == null
 	queue_redraw()
 
 func show_message(value: String) -> void:
@@ -176,19 +222,7 @@ func _draw() -> void:
 		var crop := scene.size / factor
 		draw_texture_rect_region(background_texture, scene, Rect2(Vector2((extent.x - crop.x) / 2, extent.y - crop.y), crop))
 	else:
-		draw_rect(scene, Color("dcece8"))
-		for layer in range(3):
-			var points := PackedVector2Array([Vector2(0, h)])
-			for i in range(11):
-				var x := w * i / 10.0
-				var y := TOP + (h - TOP) * (0.32 + layer * 0.18) + sin(i * 1.9 + layer) * 15
-				points.append(Vector2(x, y))
-			points.append(Vector2(w, h))
-			draw_colored_polygon(points, [Color("bbd5ce"), Color("9fbd9b"), Color("c0cf9b")][layer])
-		draw_rect(Rect2(0, h - 8, w, 8), Color("b7ba86"))
-		for i in range(35):
-			var x := 44 + fposmod(i * 79.0, maxf(1, w - 88))
-			draw_line(Vector2(x, h - 7), Vector2(x + 3, h - 14), Color("90a474"), 1.0)
+		draw_rect(scene, Color("d8e9e5"))
 	draw_rect(scene, Color("84957b"), false, 2)
 	for x in [0.0, w - RAIL]:
 		draw_rect(Rect2(x, TOP, RAIL, h - TOP), Color("d9c99e"))
