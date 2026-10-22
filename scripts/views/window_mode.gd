@@ -13,6 +13,8 @@ var dock: Window
 var management: Window
 var dialog: Window
 var management_screen := 0
+var management_layout := "panel"
+var management_layouts := {}
 var scales := {}
 var signatures := {}
 var poll_clock := 0.0
@@ -36,6 +38,8 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 		window.size_changed.connect(_sync_canvas.bind(window))
 	management.gui_embed_subwindows = true
+	management.transparent = true
+	management.transparent_bg = true
 	management.unresizable = false
 	dialog.gui_embed_subwindows = true
 	dialog.unresizable = true
@@ -89,7 +93,11 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	var manager_plan := Layout.plan(_usable(management_screen), _scale(management_screen), management_screen == dock_screen and dock_anchored and not compact and not concealed)
 	var resident_rect: Rect2i = dock_plan.concealed if concealed else (dock_plan.floating if compact else dock_plan.dock)
 	_update_window(dock, resident_rect, _usable(dock_screen), dock_plan.scale, reset, dock_screen)
-	_update_window(management, manager_plan.management, manager_plan.management_bounds, manager_plan.scale, reset, management_screen)
+	if not compact and not concealed:
+		# Fill the current monitor after a drag, preserving its chosen vertical position.
+		var origin: Vector2i = resident_rect.position if dock_anchored else dock.position
+		dock.position = Layout.clamp_position(origin, dock.size, _usable(dock_screen))
+	_update_window(management, manager_plan.map if management_layout == "map" else manager_plan.management, manager_plan.management_bounds, manager_plan.scale, reset, management_screen)
 	var dialog_screen := management_screen if management.visible else dock_screen
 	var dialog_plan := Layout.plan(_usable(dialog_screen), _scale(dialog_screen), false)
 	_update_window(dialog, dialog_plan.dialog, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
@@ -130,8 +138,23 @@ func set_scale(value: float) -> void:
 	ui_scale = value if value in [0.0, 1.0, 1.25, 1.5, 2.0] else 0.0
 	refresh()
 
+func set_management_layout(value: String) -> void:
+	if management_layout == value:
+		return
+	management_layouts[management_layout] = {"size": management.content_scale_size, "position": management.position}
+	management_layout = value
+	signatures.erase(management)
+	refresh()
+	if management_layouts.has(value):
+		var saved: Dictionary = management_layouts[value]
+		management.size = Vector2i(saved.size * scales[management]).clamp(management.min_size, management.max_size)
+		var bounds: Rect2i = signatures[management][0]
+		management.position = Layout.clamp_position(saved.position, management.size, bounds)
+		_sync_canvas(management)
+
 func reset_layout() -> void:
 	dock_positions.clear()
+	management_layouts.clear()
 	dock_anchored = true
 	refresh(true, _screen(dock))
 	preferences_changed.emit()
@@ -148,9 +171,7 @@ func set_compact(enabled: bool) -> void:
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
-	if dock_positions.has(key):
-		dock.position = Layout.clamp_position(dock_positions[key], dock.size, _usable(screen))
-	dock_positions[key] = dock.position
+	_restore_resident_position(screen, dock.position)
 	preferences_changed.emit()
 
 func _mode_key() -> String:
@@ -166,9 +187,7 @@ func set_concealed(enabled: bool) -> void:
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
-	var origin: Vector2i = dock_positions.get(key, old_bottom_left - Vector2i(0, dock.size.y))
-	dock.position = Layout.clamp_position(origin, dock.size, _usable(screen))
-	dock_positions[key] = dock.position
+	_restore_resident_position(screen, old_bottom_left - Vector2i(0, dock.size.y))
 	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
 	preferences_changed.emit()
 
@@ -191,9 +210,17 @@ func restore_dock_preferences(data: Dictionary) -> void:
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
-	if dock_positions.has(key):
-		dock.position = Layout.clamp_position(dock_positions[key], dock.size, _usable(screen))
+	_restore_resident_position(screen, dock.position)
 	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
+
+func _restore_resident_position(screen: int, fallback: Vector2i) -> void:
+	var key := _mode_key()
+	var origin: Vector2i = dock_positions.get(key, fallback)
+	if key == "camp" and dock_anchored:
+		# Saved coordinates may belong to a smaller screen or the old fixed-width bar.
+		origin = Layout.plan(_usable(screen), _scale(screen)).dock.position
+	dock.position = Layout.clamp_position(origin, dock.size, _usable(screen))
+	dock_positions[key] = dock.position
 
 func _screen_at_position(position: Vector2i) -> int:
 	if DisplayServer.get_name() != "headless":

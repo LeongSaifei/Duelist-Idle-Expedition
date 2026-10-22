@@ -19,7 +19,7 @@ func _polygon(points: Array, color: String) -> void:
 	draw_colored_polygon(PackedVector2Array(points), Color(color))
 
 func _draw() -> void:
-	var baseline := size.y - 27.0
+	var baseline := size.y - 6.0
 	var scale_factor := minf((size.x - 8.0) / 130.0, (baseline - 4.0) / 94.0)
 	if artwork != null:
 		var factor := minf((size.x - 8) / artwork.get_width(), baseline / artwork.get_height())
@@ -63,13 +63,10 @@ func _draw() -> void:
 				draw_line(Vector2(-32, -29), Vector2(-16, -13), Color("887456"), 4)
 				draw_line(Vector2(32, -29), Vector2(16, -13), Color("887456"), 4)
 		draw_set_transform(Vector2.ZERO)
-	var sign := Rect2(Vector2((size.x - 80) / 2, size.y - 24), Vector2(80, 23))
+	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 20), Vector2(60, 18))
 	var highlight := is_hovered() or has_focus() or button_pressed
-	var points := PackedVector2Array([sign.position + Vector2(5, 0), sign.position + Vector2(75, 0), sign.end, sign.position + Vector2(0, 23)])
-	draw_colored_polygon(points, Color("fff0c9" if highlight else "eee3be"))
-	points.append(points[0])
-	draw_polyline(points, Color("94774d" if highlight else "9c9d7f"), 1.5, true)
-	draw_string(get_theme_font("font"), Vector2(sign.position.x, sign.position.y + 16), caption, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, UI.INK)
+	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
+	draw_string(get_theme_font("font"), Vector2(sign.position.x, sign.position.y + 13), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 11, UI.INK)
 
 func _draw_shadow(rect: Rect2, color: Color) -> void:
 	var points := PackedVector2Array()
