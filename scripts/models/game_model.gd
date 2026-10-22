@@ -1,8 +1,6 @@
-extends RefCounted
+extends "res://scripts/contracts/gameplay_module.gd"
 ## Deterministic simulation with no scene-tree or rendering dependencies.
-const Data = preload("res://scripts/game_data.gd")
-signal changed
-signal message(text: String)
+const Data = preload("res://scripts/models/game_data.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
 var state: Dictionary = Data.starting_state()
@@ -275,3 +273,101 @@ func apply_offline(now: int) -> Dictionary:
 	state.wood += rewards.wood
 	state.last_seen = maxi(now, int(state.last_seen))
 	return rewards
+
+func availability(action: String, id := "") -> Dictionary:
+	var member: Dictionary = member_by_id(id)
+	var reason := ""
+	var cost := 0
+	match action:
+		"upgrade", "forge":
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			else:
+				var level := int(member.level) if action == "upgrade" else int(member.gear)
+				var limit := Data.MAX_LEVEL if action == "upgrade" else Data.MAX_GEAR
+				cost = Data.level_cost(member) if action == "upgrade" else Data.forge_cost(member)
+				var balance := int(state.gold) if action == "upgrade" else int(state.wood)
+				if level >= limit:
+					reason = "已达到最高等级" if action == "upgrade" else "装备已达到最高强化等级"
+				elif balance < cost:
+					reason = "还差 %d %s" % [cost - balance, "金币" if action == "upgrade" else "木材"]
+		"recruit":
+			cost = Data.recruit_cost(state.roster.size())
+			if Data.hero(id).is_empty():
+				reason = "找不到这位成员"
+			elif not member.is_empty():
+				reason = "这位成员已经加入旅团"
+			elif int(state.gold) < cost:
+				reason = "还差 %d 金币" % (cost - int(state.gold))
+		"party":
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			elif state.party.has(id) and state.party.size() == 1:
+				reason = "至少保留 1 名出战成员"
+			elif not state.party.has(id) and state.party.size() >= 4:
+				reason = "队伍已满，请先撤下一名成员"
+		"camp":
+			cost = int(state.camp) * 120
+			if int(state.camp) >= Data.MAX_CAMP:
+				reason = "营地已达到最高等级"
+			elif int(state.gold) < cost or int(state.wood) < int(state.camp) * 20:
+				reason = "需要 %d 金币与 %d 木材" % [cost, int(state.camp) * 20]
+		_:
+			reason = "暂不支持此操作"
+	return {"ok": reason.is_empty(), "reason": reason, "cost": cost}
+
+func execute(action: String, id := "") -> Dictionary:
+	var result := availability(action, id)
+	if not result.ok:
+		return result
+	match action:
+		"upgrade": result.ok = upgrade(id)
+		"forge": result.ok = forge(id)
+		"recruit": result.ok = recruit(id)
+		"party": result.ok = toggle_party(id)
+		"camp": result.ok = upgrade_camp()
+	if not result.ok:
+		result.reason = "状态已变化，请重试"
+	return result
+
+func export_state() -> Dictionary:
+	return state.duplicate(true)
+
+func initial_state() -> Dictionary:
+	return Data.starting_state()
+
+func restore_state(value: Dictionary) -> void:
+	state = value.duplicate(true)
+	speed = 1
+	camp_clock = 0.0
+	stop_battle()
+
+func progress() -> Dictionary:
+	return {"fraction": clampf(camp_clock / 5.0, 0.0, 1.0), "remaining": maxf(0.0, 5.0 - camp_clock)}
+
+func _growth(member: Dictionary, field: String) -> Dictionary:
+	var upgraded := member.duplicate(true)
+	upgraded[field] += 1
+	var before := Data.stats(member)
+	var after := Data.stats(upgraded)
+	return {"hp": after.hp - before.hp, "atk": after.atk - before.atk, "def": after.def - before.def}
+
+func snapshot() -> Dictionary:
+	# Detached projection: views cannot mutate the saved state or definitions.
+	var members := {}
+	for hero in Data.HEROES:
+		var member := member_by_id(hero.id)
+		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0}
+		var commands := {}
+		for action in ["upgrade", "recruit", "party", "forge"]:
+			commands[action] = availability(action, hero.id)
+		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
+			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
+			"level_at_limit": int(display.level) >= Data.MAX_LEVEL, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
+			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear")}
+	var camp := int(state.camp)
+	return {"gold": int(state.gold), "wood": int(state.wood), "party": state.party,
+		"party_limit": 4, "roster_count": state.roster.size(), "catalog": Data.HEROES, "members": members,
+		"camp": {"level": camp, "period": 5.0, "gold_per_tick": camp * 3, "wood_per_tick": camp,
+			"gold_growth": 3, "wood_growth": 1, "at_limit": camp >= Data.MAX_CAMP,
+			"upgrade": {"gold": camp * 120, "wood": camp * 20}, "action": availability("camp")}}.duplicate(true)

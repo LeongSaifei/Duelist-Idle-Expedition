@@ -1,12 +1,26 @@
 extends RefCounted
 ## Versioned JSON saves. A validated prior save is kept as a recovery copy.
-const Data = preload("res://scripts/game_data.gd")
+const Data = preload("res://scripts/models/game_data.gd")
 var path: String
 var warning := ""
 var writable := true
 
 func _init(save_path := "user://expedition_v1.json") -> void:
 	path = save_path
+
+func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
+	if not writable:
+		warning = "当前存档受到版本保护，无法覆盖。"
+		return ERR_UNAUTHORIZED
+	var backup = get_script().new(path + ".before-reset-%d-%d.json" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()])
+	var result: Error = backup.write(previous)
+	if result != OK:
+		warning = "备份失败，已取消重新开始。"
+		return result
+	result = write(initial)
+	if result != OK:
+		warning = "新存档写入失败，当前旅团保持不变。"
+	return result
 
 func read() -> Dictionary:
 	warning = ""

@@ -1,6 +1,6 @@
 extends Control
 ## Original procedural pixel art: no third-party sprites or game assets.
-const Data = preload("res://scripts/game_data.gd")
+const Data = preload("res://scripts/models/game_data.gd")
 var model: RefCounted
 var time := 0.0
 var popups: Array = []

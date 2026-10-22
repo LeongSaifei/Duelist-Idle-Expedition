@@ -1,13 +1,14 @@
 extends RefCounted
 ## Real scene/input checks using isolated saves. No player progress is loaded.
-const Data = preload("res://scripts/game_data.gd")
+const Data = preload("res://scripts/models/game_data.gd")
+var app: Control
 var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
 
 func idle() -> bool:
-	return not ui.model.running and not ui.model.battle_started and ui.model.allies.is_empty() and ui.model.enemies.is_empty()
+	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
 
 func check(condition: bool, description: String) -> void:
 	checks += 1
@@ -108,9 +109,10 @@ func active_viewport() -> Viewport:
 	return ui.management_window if ui.management_window.visible else ui.get_window()
 
 func run(shell: Control) -> void:
-	ui = shell
+	app = shell
+	ui = app.view
 	keyboard_input = OS.get_cmdline_user_args().has("--keyboard-smoke")
-	ui.set_process(false)
+	app.set_process(false)
 	await frame()
 	if OS.get_cmdline_user_args().has("--quick-exit-only"):
 		await _test_successful_exit(OS.get_cmdline_user_args().has("--exit-floating"))
@@ -136,11 +138,11 @@ func run(shell: Control) -> void:
 	await capture("ui-home.png")
 	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
 	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
-	ui._process(20.0)
-	check(idle() and ui.model.state.wins == 0 and ui.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
-	ui.model.state = Data.starting_state()
-	ui.model.camp_clock = 0.0
-	ui._refresh()
+	app._process(20.0)
+	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
+	app.controller.model.state = Data.starting_state()
+	app.controller.model.camp_clock = 0.0
+	app.controller.refresh()
 	await click(ui.nav.roster)
 	check(ui.active_page == "roster" and ui.pages.roster.visible, "facility navigation opens roster")
 	check(ui.management_window.visible and not ui.management_window.is_embedded(), "residence opens as a native window outside the dock")
@@ -166,21 +168,21 @@ func run(shell: Control) -> void:
 	check(ui.management_window.position == management_position, "reopening preserves management position")
 	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible and not ui.modal.visible, "escape from management viewport closes its native window")
-	ui._show_offline()
+	ui.show_offline()
 	check(ui.dialog_window.visible and not ui.management_window.visible, "dock-only confirmation opens independently without a blank management window")
 	await key(KEY_ESCAPE)
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
 	await click(ui.refs.upgrade)
-	check(ui.model.member_by_id("knight").level == 2 and ui.model.state.gold == 100, "upgrade button charges shown cost once")
-	ui.model.state.gold = 0
-	ui._refresh()
+	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 100, "upgrade button charges shown cost once")
+	app.controller.model.state.gold = 0
+	app.controller.refresh()
 	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
 	await click(ui.refs.upgrade)
-	check(ui.model.member_by_id("knight").level == 2, "disabled upgrade cannot spend or level")
+	check(app.controller.model.member_by_id("knight").level == 2, "disabled upgrade cannot spend or level")
 	ui.refs.search.grab_focus()
 	await key(KEY_SPACE)
-	check(not ui.model.running, "typing space does not resume combat")
+	check(not app.controller.model.running, "typing space does not resume combat")
 	ui.refs.search.text = "不存在的成员"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.refs.roster_empty.visible and not ui.roster_cards.knight.visible, "search renders an empty state")
@@ -194,42 +196,42 @@ func run(shell: Control) -> void:
 	check(ui.roster_cards.mage.visible and not ui.roster_cards.knight.visible, "recruitment filter shows unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
-	ui.model.state.gold = 2000
-	ui.model.state.wood = 100
-	ui._refresh()
+	app.controller.model.state.gold = 2000
+	app.controller.model.state.wood = 100
+	app.controller.refresh()
 	await click(ui.roster_cards.mage)
 	await click(ui.refs.upgrade)
-	check(not ui.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
+	check(not app.controller.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
 	await click(ui.refs.party)
-	check(ui.modal.visible and not ui.model.state.party.has("mage"), "party change waits for confirmation")
+	check(ui.modal.visible and not app.controller.model.state.party.has("mage"), "party change waits for confirmation")
 	await key(KEY_SPACE)
-	check(not ui.model.running and not ui.model.state.party.has("mage"), "space in dialog never changes battle or party")
+	check(not app.controller.model.running and not app.controller.model.state.party.has("mage"), "space in dialog never changes battle or party")
 	# Keyboard activation may dismiss the cancel button, but must never deploy.
 	if not ui.modal.visible:
 		await click(ui.refs.party)
 	await click(ui.refs.modal_cancel)
-	check(not ui.model.state.party.has("mage"), "cancel leaves party unchanged")
+	check(not app.controller.model.state.party.has("mage"), "cancel leaves party unchanged")
 	await click(ui.refs.party)
 	await click(ui.refs.modal_ok)
-	check(ui.model.state.party.has("mage") and ui.model.state.party.size() == 4, "confirmation deploys fourth member")
+	check(app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 4, "confirmation deploys fourth member")
 	check(idle(), "confirming member changes does not initialize battle")
 	await click(ui.roster_cards.rogue)
 	await click(ui.refs.upgrade)
 	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("队伍已满"), "full team prevents another deployment")
 	await click(ui.nav.forge)
 	await click(ui.forge_cards.ranger)
-	var wood: int = ui.model.state.wood
+	var wood: int = app.controller.model.state.wood
 	await click(ui.refs.forge)
-	check(ui.model.member_by_id("ranger").gear == 1 and ui.model.state.wood == wood - 12, "forge button charges wood and updates gear")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 12, "forge button charges wood and updates gear")
 	await click(ui.nav.camp)
 	await click(ui.refs.camp_upgrade)
-	check(ui.model.state.camp == 2, "camp button expands camp")
-	ui._show_offline()
-	var gold: int = ui.model.state.gold
+	check(app.controller.model.state.camp == 2, "camp button expands camp")
+	ui.show_offline()
+	var gold: int = app.controller.model.state.gold
 	ui._close_modal()
-	ui._show_offline()
+	ui.show_offline()
 	ui._close_modal()
-	check(ui.model.state.gold == gold, "opening offline record never awards twice")
+	check(app.controller.model.state.gold == gold, "opening offline record never awards twice")
 	await click(ui.nav.expedition)
 	await key(KEY_SPACE)
 	check(idle(), "space cannot bypass expedition preparation")
@@ -274,33 +276,33 @@ func run(shell: Control) -> void:
 	check(ui.window_mode.pinned, "pin setting reaches window controller")
 	check(ui.management_window.always_on_top and ui.get_window().always_on_top, "management pin preference does not unpin the dock")
 	var config := ConfigFile.new()
-	check(config.load(ui.settings_path) == OK and config.get_value("display", "pinned") == true, "display preference persists separately")
+	check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "pinned") == true, "display preference persists separately")
 	ui._confirm_new_game()
 	await key(KEY_ESCAPE)
-	check(not ui.modal.visible and ui.model.state.camp == 2, "escape cancels destructive reset")
-	ui.saves.writable = false
-	check(not ui._save(true) and ui.refs.save_status.text.contains("保存失败"), "save failures are visible")
-	ui._new_game()
-	check(ui.model.state.camp == 2, "protected save blocks reset")
-	ui.saves.writable = true
-	check(ui._save(true) and not ui.saves.read().is_empty(), "save can be read back")
+	check(not ui.modal.visible and app.controller.model.state.camp == 2, "escape cancels destructive reset")
+	app.controller.saves.writable = false
+	check(not app.controller.save(true) and ui.refs.save_status.text.contains("保存失败"), "save failures are visible")
+	app.controller.new_game()
+	check(app.controller.model.state.camp == 2, "protected save blocks reset")
+	app.controller.saves.writable = true
+	check(app.controller.save(true) and not app.controller.saves.read().is_empty(), "save can be read back")
 	ui._confirm_new_game()
 	await click(ui.refs.modal_ok)
-	check(ui.model.state.camp == 1 and ui.model.state.roster.size() == 3 and ui.active_page == "expedition", "confirmed new game resets UI and progression")
+	check(app.controller.model.state.camp == 1 and app.controller.model.state.roster.size() == 3 and ui.active_page == "expedition", "confirmed new game resets UI and progression")
 	check(idle() and ui.expedition.start_button.disabled, "new game returns to preparation without starting battle")
 	var backup_found := false
 	for file in DirAccess.get_files_at("user://"):
-		if file.begins_with(ui.saves.path.get_file() + ".before-reset-"):
-			var backup = ui.SaveStore.new("user://" + file).read()
+		if file.begins_with(app.controller.saves.path.get_file() + ".before-reset-"):
+			var backup = app.SaveStore.new("user://" + file).read()
 			backup_found = not backup.is_empty() and int(backup.camp) == 2
 	check(backup_found, "reset keeps independent old-progress backup")
 	# Stable display fixture, separate from the player's file.
-	ui.model.state.gold = 1240
-	ui.model.state.wood = 180
-	ui._refresh()
+	app.controller.model.state.gold = 1240
+	app.controller.model.state.wood = 180
+	app.controller.refresh()
 	for page in ui.PAGE_NAMES:
 		await click(ui.nav[page])
-		ui._process(0.0)
+		app._process(0.0)
 		check(ui.active_page == page, "page navigation: " + page)
 		await capture("ui-" + page + ".png")
 		check_layout(page)
@@ -318,9 +320,9 @@ func run(shell: Control) -> void:
 	ui.management_window.close_requested.emit()
 	await frame()
 	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
-	var gold_before: int = ui.model.state.gold
-	ui._process(5.0)
-	check(ui.model.state.gold == gold_before + 3 and idle(), "camp keeps producing after management closes without starting combat")
+	var gold_before: int = app.controller.model.state.gold
+	app._process(5.0)
+	check(app.controller.model.state.gold == gold_before + 3 and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
 	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
 	await click(ui.refs.home)
@@ -381,10 +383,10 @@ func _test_floating() -> void:
 	check(window.position == moved_floating, "floating window does not snap back during polling")
 	ui.floating_status.set_activity("正在作战 · 测试状态", "第 2 波 / 共 5 波 · 由远征模块提供", 0.4)
 	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
-	var gold_before: int = ui.model.state.gold
-	ui.model.camp_clock = 0.0
-	ui._process(5.0)
-	check(ui.model.state.gold == gold_before + 3 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
+	var gold_before: int = app.controller.model.state.gold
+	app.controller.model.camp_clock = 0.0
+	app._process(5.0)
+	check(app.controller.model.state.gold == gold_before + 3 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
 	check(idle(), "displaying an activity snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
 	ui.floating_status.set_activity("远征进行中", "模块没有提供进度")
@@ -402,7 +404,7 @@ func _test_floating() -> void:
 	check(window.gui_get_focus_owner() == ui.floating_status.expand_button, "closing confirmation restores focus to the visible floating controls")
 	ui._save_settings()
 	var config := ConfigFile.new()
-	config.load(ui.settings_path)
+	config.load(app.controller.preferences.path)
 	var preferences: Dictionary = config.get_value("display", "dock", {})
 	check(preferences.get("compact") == true and preferences.positions.floating == moved_floating and preferences.positions.camp == moved_camp, "mode and both positions persist independently of gameplay")
 	await click(ui.floating_status.expand_button)
@@ -447,10 +449,10 @@ func _test_concealed() -> void:
 	check(ui.window_mode.concealed and ui.refs.restore_dock.visible and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene and leaves a restore control")
 	check(window.content_scale_size == Vector2i(40, 40), "hidden mode shrinks the actual native window to a 40-pixel eye")
 	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
-	var before: int = ui.model.state.gold
-	ui.model.camp_clock = 0.0
-	ui._process(5.0)
-	check(ui.model.state.gold == before + int(ui.model.state.camp) * 3 and idle(), "hidden camp keeps producing without starting a battle")
+	var before: int = app.controller.model.state.gold
+	app.controller.model.camp_clock = 0.0
+	app._process(5.0)
+	check(app.controller.model.state.gold == before + int(app.controller.model.state.camp) * 3 and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
 	await capture("ui-camp-hidden.png")
@@ -465,7 +467,7 @@ func _test_concealed() -> void:
 	await capture("ui-camp-strip.png")
 
 func _test_exit_failure(button: Button) -> void:
-	ui.saves.writable = false
+	app.controller.saves.writable = false
 	await click(button)
 	check(ui.modal.visible and ui.refs.modal_title.text == "保存失败，仍要退出？", "quick exit preserves the game when its save fails")
 	await key(KEY_ESCAPE)
@@ -474,18 +476,18 @@ func _test_exit_failure(button: Button) -> void:
 	await click(button)
 	check(ui.modal.visible and ui.refs.modal_title.text == "旅团操作指南", "quick exit cannot bypass an active modal")
 	await key(KEY_ESCAPE)
-	ui.saves.writable = true
-	ui._save(false)
+	app.controller.saves.writable = true
+	app.controller.save(false)
 
 func _test_successful_exit(compact: bool) -> void:
 	ui._set_compact(compact)
-	ui.model.state.gold += 17
-	ui._refresh()
-	var expected_gold: int = ui.model.state.gold
-	var save_path: String = ui.saves.path
+	app.controller.model.state.gold += 17
+	app.controller.refresh()
+	var expected_gold: int = app.controller.model.state.gold
+	var save_path: String = app.controller.saves.path
 	# Read back the isolated save during actual scene teardown, not a mocked quit.
 	ui.tree_exiting.connect(func():
-		var restored: Dictionary = ui.SaveStore.new(save_path).read()
+		var restored: Dictionary = app.SaveStore.new(save_path).read()
 		check(restored.get("gold", -1) == expected_gold, "quick exit saves current progress before closing the actual game")
 		print("QUICK_EXIT_COMPLETE mode=%s checks=%d failures=%d" % ["floating" if compact else "camp", checks, failures]))
 	await click(ui.floating_status.quit_button if compact else ui.refs.quit, false)
@@ -525,11 +527,11 @@ func _test_adaptive_windows(interaction := true) -> void:
 		if interaction:
 			await click(ui.nav.roster)
 			check(ui.management_window.visible and ui.active_page == "roster", "dock facility opens panel at " + profile[0])
-			var before: int = ui.model.member_by_id("knight").level
-			ui.model.state.gold = 100000
+			var before: int = app.controller.model.member_by_id("knight").level
+			app.controller.model.state.gold = 100000
 			ui._select_hero("knight")
 			await click(ui.refs.upgrade)
-			check(ui.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])
+			check(app.controller.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])
 		else:
 			ui._navigate("roster")
 		ui._show_help()
@@ -566,7 +568,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 	ui.refs.ui_scale.item_selected.emit(2)
 	await frame()
 	var config := ConfigFile.new()
-	check(config.load(ui.settings_path) == OK and config.get_value("display", "ui_scale", 0.0) == 1.25, "UI scale selection persists separately from game progress")
+	check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "ui_scale", 0.0) == 1.25, "UI scale selection persists separately from game progress")
 	check(ui.window_mode.ui_scale == 1.25, "UI scale selection updates window sizing")
 	ui.window_mode.set_scale(0.0)
 	ui.refs.ui_scale.select(0)

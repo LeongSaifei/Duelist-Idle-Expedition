@@ -1,7 +1,7 @@
 extends Control
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
-const UI = preload("res://scripts/ui/ui_theme.gd")
-const Facility = preload("res://scripts/ui/camp_facility.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
+const Facility = preload("res://scripts/views/camp_facility.gd")
 const TOP := 32.0
 const RAIL := 36.0
 var refs := {}

@@ -1,6 +1,6 @@
 extends VBoxContainer
 ## UI-only preparation surface. The PvE owner supplies selections and validates start.
-const UI = preload("res://scripts/ui/ui_theme.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 signal stage_selection_requested
 signal team_selection_requested
 signal start_requested

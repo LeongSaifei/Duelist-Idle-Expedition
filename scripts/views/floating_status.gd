@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Read-only status projection. The PvE module supplies activity, never this view.
-const UI = preload("res://scripts/ui/ui_theme.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 signal drag_requested
 signal expand_requested
 signal expedition_requested
