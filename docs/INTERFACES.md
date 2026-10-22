@@ -2,9 +2,58 @@
 
 下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。只列已有接口和待提供内容。
 
+## MVC 模块接入
+
+| 位置 | 成员工作范围 |
+| --- | --- |
+| `scripts/contracts/gameplay_module.gd` | 玩法模块基类；组员实现规则后，在 `main.gd` 替换默认 `Model` 和需要的存档服务 |
+| `scripts/models/` | 当前原型规则；升级、队伍限制、产出、战斗算法和数值由玩法成员维护 |
+| `scripts/views/` | 窗口、按钮、页面；读取快照副本，不修改模型、不读写存档 |
+| `scripts/controllers/` | 接收界面请求、调用模块、刷新结果；不计算伤害或费用 |
+| `scripts/services/` | 存档和显示设置；新增持久字段由对应模块与存档成员共同接入 |
+
+玩法契约（方法参数以基类为准）：
+
+| 方法／信号 | 约定 |
+| --- | --- |
+| `snapshot()` | 返回下表显示快照，不包含可变模型引用；视图不获取 `state` |
+| `availability(action, id)` / `execute(action, id)` | 返回 `{ok: bool, reason: String, cost: int}`；执行时重新校验，不能依赖此前查询结果 |
+| `changed` / `message(text)` | 状态变化后刷新界面／显示操作反馈 |
+| `tick(delta)` / `progress()` | 更新模块／返回 `{fraction: float, remaining: float}`；当前进度用于营地产出 |
+| `export_state()` / `restore_state(state)` | 导出／恢复独立状态副本；读档不自动开始战斗 |
+| `initial_state()` / `apply_offline(now)` | 新旅团状态／离线结算结果 `{seconds, gold, wood}`，资源只结算一次 |
+
+`snapshot()` 字段（当前居所与营地页面消费的结构）：
+
+| 字段 | 内容 |
+| --- | --- |
+| `gold`, `wood`, `roster_count`, `party_limit` | 整数 |
+| `party` | 上阵 ID 数组 |
+| `catalog` | 当前可展示的职业数组；每项 `{id, name, job, role, skill, detail}`；本次运行期间 ID 集合固定 |
+| `members[id]` | `{hero, member, display_member, owned, stats, actions, level_at_limit, gear_at_limit, level_growth, gear_growth}` |
+| `member` / `display_member` | `{id, level, gear}`；未拥有时 `member={}`，`display_member` 提供预览数据 |
+| `stats` / `level_growth` / `gear_growth` | 属性 `{hp, atk, def, interval}`；成长差值仅 `{hp, atk, def}` |
+| `members[id].actions` | `upgrade / recruit / party / forge` 对应的可用性结果 |
+| `camp` | `{level, period, gold_per_tick, wood_per_tick, gold_growth, wood_growth, at_limit, upgrade: {gold, wood}, action}` |
+
+`game_model.gd` 是该契约的原型实现；具体数值和规则不是框架约束。替换模块时需配套相应存档服务；当前存档只识别原型格式。存档服务提供 `read`、`write`、`replace_with_backup`、`warning` 和 `writable`，替换失败不得覆盖当前内存状态。
+
 ## PvE：关卡、编队、战斗
 
-入口：`shell.expedition`，实现位于 `scripts/ui/expedition_page.gd`。
+入口：`shell.expedition`，实现位于 `scripts/views/expedition_page.gd`。
+
+推荐继承 `scripts/contracts/expedition_module.gd`，实现选择、校验和启动流程，然后调用 `shell.bind_expedition(provider)`。控制器负责以下信号连接；更换或移除模块时自动断开旧连接。传 `null` 移除模块并禁用入口，不负责取消成员模块后台任务，后台任务由成员自行管理。
+
+| 远征模块提供 | 用途 |
+| --- | --- |
+| `is_available()` / `availability_changed(available)` | 初始可用状态／运行期间开放或关闭入口 |
+| `preparation()` | 当前摘要 `{stage: String, team: String, valid: bool, reason: String}` |
+| `request_stage_selection()` / `request_team_selection()` / `request_start()` | 响应玩家操作；具体流程由 PvE 实现 |
+| `preparation_changed(stage, team, valid, reason)` | 更新选择结果和开始条件 |
+| `activity_changed(title, description, fraction)` / `activity_cleared` | 更新／清除悬浮窗活动 |
+| `reset_session()` | 新旅团时清理旧关卡、任务和活动，取消旧的异步回调 |
+
+以下直接操作页面的接口继续保留；使用绑定方式时不要重复手动连接同一请求。
 
 | 接口 | 方向 | 用途 |
 | --- | --- | --- |
@@ -21,7 +70,7 @@
 
 ## PvE：悬浮窗进度
 
-入口：`shell.floating_status`，实现位于 `scripts/ui/floating_status.gd`。
+入口：`shell.floating_status`，实现位于 `scripts/views/floating_status.gd`。
 
 | 接口 | 参数／约定 |
 | --- | --- |
@@ -52,7 +101,7 @@ shell.nav.roster.queue_redraw()
 
 ## 养成与数值
 
-入口：`shell.actions`，实现位于 `scripts/ui/game_actions.gd`。
+入口：`shell.actions`，实现位于 `scripts/controllers/game_actions.gd`。这是直接转发到玩法模块的底层入口；完整操作及保存流程使用 `shell.controller.perform(action, id)`。界面按钮通过信号进入控制器，队伍调整先确认再执行。
 
 | 接口 | 返回／约定 |
 | --- | --- |
@@ -60,7 +109,7 @@ shell.nav.roster.queue_redraw()
 | `perform(action: String, id := "") -> Dictionary` | 重新校验并调用模型，返回同一结构 |
 | `action` | `upgrade` 升级、`recruit` 招募、`party` 上下阵、`forge` 强化、`camp` 扩建 |
 | `id` | 当前为职业 ID：`knight / ranger / cleric / mage / rogue / warden`；`camp` 不需要 ID |
-| 配置与计算 | 数值在 `scripts/game_data.gd`；扣费、属性与产出计算在 `scripts/game_model.gd` |
+| 配置与计算 | 原型数值在 `scripts/models/game_data.gd`；规则在 `scripts/models/game_model.gd` |
 
 `cost` 是主要资源费用；营地同时消耗金币和木材，完整条件由模型校验。界面不能直接改余额；模型通过 `changed` 刷新显示、通过 `message(text)` 发送反馈。
 

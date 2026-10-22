@@ -1,6 +1,6 @@
 extends RefCounted
 ## Independent native windows, each following its monitor's work area and DPI.
-const Layout = preload("res://scripts/ui/window_layout.gd")
+const Layout = preload("res://scripts/views/window_layout.gd")
 signal layout_changed
 signal preferences_changed
 var pinned := false

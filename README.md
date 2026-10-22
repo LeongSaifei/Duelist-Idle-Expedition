@@ -28,12 +28,13 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 
 | 路径 | 内容 |
 | --- | --- |
-| `scripts/main.gd` | 主界面、导航、弹窗、输入和循环 |
-| `scripts/ui/` | 远征准备、营地、悬浮窗、窗口适配、操作校验和主题 |
-| `scripts/game_data.gd` | 原型角色、地区及成长数值 |
-| `scripts/game_model.gd` | 养成、营地产出、离线收益和旧战斗模拟 |
-| `scripts/save_store.gd` | 存档校验、备份与版本保护 |
-| `scripts/battle_view.gd` | 旧战斗显示，当前界面不加载 |
+| `scripts/main.gd` | 创建模块、连接控制器与界面；成员实现的接入入口 |
+| `scripts/contracts/` | 玩法与远征模块契约，未实现的入口默认不可用 |
+| `scripts/models/` | Model：游戏状态、配置与规则；当前保留原型实现供替换 |
+| `scripts/views/` | View：页面、营地、悬浮窗、窗口适配；显示数据副本并发出操作信号 |
+| `scripts/controllers/` | Controller：操作转发、刷新、保存与退出流程、远征模块绑定 |
+| `scripts/services/` | 游戏存档与显示设置读写 |
+| `scripts/legacy/` | 未接入当前界面的旧战斗显示，供战斗成员参考 |
 | `assets/`、`scenes/` | 素材与场景 |
 | `tests/`、`tools/` | 检查与启动工具 |
 

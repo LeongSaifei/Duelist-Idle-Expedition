@@ -1,8 +1,9 @@
 extends SceneTree
-const Data = preload("res://scripts/game_data.gd")
-const Model = preload("res://scripts/game_model.gd")
-const SaveStore = preload("res://scripts/save_store.gd")
-const WindowLayout = preload("res://scripts/ui/window_layout.gd")
+const Data = preload("res://scripts/models/game_data.gd")
+const Model = preload("res://scripts/models/game_model.gd")
+const SaveStore = preload("res://scripts/services/save_store.gd")
+const WindowLayout = preload("res://scripts/views/window_layout.gd")
+const Framework = preload("res://tests/test_framework.gd")
 var failures := 0
 var checks := 0
 
@@ -29,6 +30,7 @@ func _run() -> void:
 	_test_party()
 	_test_offline()
 	_test_saves()
+	Framework.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 

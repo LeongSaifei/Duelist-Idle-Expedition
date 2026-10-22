@@ -1,6 +1,6 @@
 extends Button
 ## Replaceable facility silhouettes. Final artwork can be supplied as a texture.
-const UI = preload("res://scripts/ui/ui_theme.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 var kind := "roster"
 var caption := "居所"
 var artwork: Texture2D
