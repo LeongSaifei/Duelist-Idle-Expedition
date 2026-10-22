@@ -2,3 +2,4 @@
 *.png binary
 *.exe binary
 *.pck binary
+assets/reference/characters/instructions/horse_rider.txt -text -diff
