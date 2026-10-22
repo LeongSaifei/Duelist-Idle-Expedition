@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/near/bamboo.tres" id="texture"]
+
+[node name="Bamboo" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -200.0)
+metadata/background_id = "near/bamboo"
+metadata/label = "竹林剪影"

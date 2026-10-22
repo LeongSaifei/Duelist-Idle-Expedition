@@ -6,6 +6,7 @@ const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
+const PreviewTests = preload("res://tests/test_character_previews.gd")
 var failures := 0
 var checks := 0
 
@@ -36,17 +37,26 @@ func _run() -> void:
 	_test_migration()
 	_test_saves()
 	Framework.new().run(self, check)
+	await PreviewTests.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 
 func _test_window_layout() -> void:
 	# Work areas exclude taskbars; negative origins cover displays left/above primary.
-	for usable in [Rect2i(0, 0, 800, 560), Rect2i(0, 0, 1024, 728), Rect2i(0, 0, 1366, 728), Rect2i(0, 0, 1920, 1040), Rect2i(0, 0, 2560, 1400), Rect2i(0, 0, 3840, 2080), Rect2i(-1080, -300, 1080, 1880), Rect2i(-2560, 40, 2560, 1400)]:
+	for usable in [Rect2i(0, 0, 800, 560), Rect2i(0, 0, 1024, 728), Rect2i(0, 0, 1366, 728), Rect2i(0, 0, 1920, 1040), Rect2i(0, 0, 2560, 1400), Rect2i(0, 0, 3840, 2080), Rect2i(0, 0, 3440, 1400), Rect2i(0, 0, 5120, 1400), Rect2i(60, 40, 1860, 1040), Rect2i(-1080, -300, 1080, 1880), Rect2i(-2560, 40, 2560, 1400)]:
 		for scale in [1.0, 1.25, 1.5, 2.0]:
 			var plan := WindowLayout.plan(usable, scale)
-			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.dialog) and usable.encloses(plan.floating) and usable.encloses(plan.concealed)
+			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.map) and usable.encloses(plan.dialog) and usable.encloses(plan.floating) and usable.encloses(plan.concealed)
 			var accessible: bool = plan.management.size.x / plan.scale >= 759 and plan.management.size.y / plan.scale >= 299
 			check(fits and accessible and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% without overlapping dock" % [usable, scale * 100])
+			check(plan.dock.position.x == usable.position.x and plan.dock.end == usable.end, "camp spans the full usable width and touches the bottom at %s / %d%%" % [usable, scale * 100])
+			var uniform := true
+			for fraction in [0.85, 0.7, 0.5]:
+				var reduced := WindowLayout.plan(usable, scale, true, fraction)
+				uniform = uniform and reduced.dock_canvas == plan.dock_canvas and usable.encloses(reduced.dock)
+				uniform = uniform and absf(reduced.dock.size.x - plan.dock.size.x * fraction) <= 1 and absf(reduced.dock.size.y - plan.dock.size.y * fraction) <= 1
+				uniform = uniform and reduced.dock.end.y == usable.end.y and absi(reduced.dock.get_center().x - usable.get_center().x) <= 1
+			check(uniform, "manual camp sizing preserves the composition and scales both axes at %s / %d%%" % [usable, scale * 100])
 	var native := WindowLayout.plan(Rect2i(0, 0, 1920, 1040), 1.0)
 	var retina := WindowLayout.plan(Rect2i(0, 0, 3840, 2080), 2.0)
 	check(retina.management.size == native.management.size * 2 and retina.dock.size == native.dock.size * 2, "4K 200% preserves logical text and button sizes")

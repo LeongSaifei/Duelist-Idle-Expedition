@@ -72,12 +72,21 @@ class StubView extends Control:
 class StubExpedition extends "res://scripts/contracts/expedition_module.gd":
 	var starts := 0
 	var resets := 0
+	var selected := ""
 	func is_available() -> bool:
 		return true
 	func preparation() -> Dictionary:
 		return {"stage": "成员提供的关卡", "team": "队伍 A", "valid": true, "reason": "已准备"}
 	func request_start() -> void:
 		starts += 1
+	func map_presentation() -> Dictionary:
+		return {"texture": null, "locations": [
+			{"id": "test-open", "label": "Test stage", "position": Vector2(0.25, 0.75), "available": true},
+			{"id": "test-locked", "position": Vector2(0.8, 0.2), "available": false}], "selected_id": selected}
+	func request_stage(id: String) -> void:
+		selected = id
+		var data := map_presentation()
+		map_changed.emit(data.texture, data.locations, selected)
 	func reset_session() -> void:
 		resets += 1
 
@@ -151,6 +160,9 @@ func _test_expedition(tree: SceneTree, check: Callable) -> void:
 	controller.bind_provider(first)
 	controller.bind_provider(first)
 	check.call(not page.start_button.disabled and page.stage_summary.text == "成员提供的关卡", "binding a provider displays its preparation without starting combat")
+	check.call(page.map_view.markers.size() == 2 and page.map_view.markers[1].disabled, "map renders module locations and preserves locked-stage availability")
+	page.map_view.markers[0].pressed.emit()
+	check.call(first.selected == "test-open" and first.starts == 0 and page.map_view.markers[0].button_pressed, "choosing a map location reaches the provider and waits for its selection without starting combat")
 	page.start_button.pressed.emit()
 	page.start_button.pressed.emit()
 	check.call(first.starts == 1 and page.start_button.disabled, "rebinding and repeated clicks cannot duplicate a start request")
@@ -158,12 +170,15 @@ func _test_expedition(tree: SceneTree, check: Callable) -> void:
 	check.call(status.progress.value == 25, "provider activity reaches the floating display")
 	var second := StubExpedition.new()
 	controller.bind_provider(second)
+	first.map_changed.emit(null, [], "stale")
+	check.call(page.map_view.markers.size() == 2 and page.map_view.selected_id.is_empty(), "replaced provider cannot overwrite the new module's map")
 	first.preparation_changed.emit("过期结果", "过期队伍", true, "")
 	first.activity_changed.emit("过期活动", "", 0.9)
 	check.call(page.stage_summary.text == "成员提供的关卡" and status.activity.is_empty(), "replaced provider cannot overwrite current preparation or activity")
 	controller.reset_session()
 	check.call(second.resets == 1 and page.start_button.disabled, "new session resets the provider and invalidates preparation")
 	controller.unbind_provider()
+	check.call(page.map_view.markers.is_empty() and second.map_changed.get_connections().is_empty(), "detaching the provider clears map markers and disconnects map updates")
 	check.call(page.stage_button.disabled and page.start_button.disabled and second.preparation_changed.get_connections().is_empty(), "detaching a provider disables entrances and disconnects callbacks")
 	page.free()
 	status.free()

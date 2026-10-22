@@ -1,0 +1,75 @@
+extends Control
+## Nearest-neighbor art, integer enlargement and reciprocal-integer reduction.
+const Library = preload("res://scripts/views/character_library.gd")
+var actor := AnimatedSprite2D.new()
+var library: Library
+var visual_id := ""
+var action: StringName = &"idle"
+var motion_enabled := true
+var visible_bounds := Rect2()
+var max_display_size := Vector2.ZERO
+var _finished := false
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	actor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	actor.centered = false
+	add_child(actor)
+	actor.animation_finished.connect(func(): _finished = true)
+	resized.connect(arrange)
+	visibility_changed.connect(sync_playback)
+
+func _ready() -> void:
+	arrange()
+	sync_playback()
+
+func set_visual(source: Library, id: String) -> void:
+	if library == source and visual_id == id:
+		return
+	library = source
+	visual_id = id
+	actor.sprite_frames = library.frames(id)
+	actor.visible = actor.sprite_frames != null
+	if actor.visible:
+		play_action("idle")
+
+func play_action(value: StringName) -> void:
+	if actor.sprite_frames == null or not actor.sprite_frames.has_animation(value):
+		return
+	action = value
+	_finished = false
+	visible_bounds = library.bounds(visual_id, action)
+	actor.stop()
+	actor.play(action)
+	arrange()
+	sync_playback()
+
+func arrange() -> void:
+	if not visible_bounds.has_area():
+		return
+	var room := (size - Vector2(8, 8)).max(Vector2.ONE)
+	if max_display_size.x > 0:
+		room.x = minf(room.x, max_display_size.x)
+	if max_display_size.y > 0:
+		room.y = minf(room.y, max_display_size.y)
+	var fit := minf(room.x / visible_bounds.size.x, room.y / visible_bounds.size.y)
+	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
+	actor.scale = Vector2.ONE * factor
+	actor.offset = -Vector2(floorf(visible_bounds.get_center().x), visible_bounds.end.y)
+	actor.position = Vector2(floorf(size.x / 2), floorf((size.y + visible_bounds.size.y * factor) / 2))
+
+func set_motion_enabled(enabled: bool) -> void:
+	motion_enabled = enabled
+	sync_playback()
+
+func sync_playback() -> void:
+	if actor.sprite_frames == null:
+		return
+	var window_visible := get_window() == null or get_window().visible
+	if motion_enabled and is_visible_in_tree() and window_visible and not _finished:
+		if not actor.is_playing():
+			actor.play(action)
+	else:
+		actor.pause()

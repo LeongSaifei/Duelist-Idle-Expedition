@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/cart.tres" id="texture"]
+
+[node name="Cart" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -131.5)
+metadata/background_id = "mid/cart"
+metadata/label = "木车"

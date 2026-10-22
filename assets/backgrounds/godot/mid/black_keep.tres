@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/mid_07.png" id="source"]
+
+[resource]
+resource_name = "黑色天守"
+atlas = ExtResource("source")
+region = Rect2(457, 394, 386, 348)
+filter_clip = true

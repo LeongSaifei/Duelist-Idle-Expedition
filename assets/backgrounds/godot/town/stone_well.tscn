@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/stone_well.tres" id="texture"]
+
+[node name="StoneWell" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -92.0)
+metadata/background_id = "town/stone_well"
+metadata/label = "石井"

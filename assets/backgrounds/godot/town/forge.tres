@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/town_02.png" id="source"]
+
+[resource]
+resource_name = "铁匠铺"
+atlas = ExtResource("source")
+region = Rect2(810, 60, 346, 270)
+filter_clip = true
