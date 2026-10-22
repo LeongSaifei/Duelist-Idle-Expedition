@@ -252,6 +252,11 @@ func run(shell: Control) -> void:
 		print("LAYOUT_ONLY_COMPLETE checks=%d failures=%d (native mouse interactions not tested)" % [checks, failures])
 		ui.get_tree().quit(failures)
 		return
+	if OS.get_cmdline_user_args().has("--pin-only"):
+		await _test_pinned_input()
+		print("PIN_SMOKE_COMPLETE checks=%d failures=%d" % [checks, failures])
+		ui.get_tree().quit(failures)
+		return
 	if DisplayServer.get_name() == "headless":
 		ui.get_viewport().notify_mouse_entered()
 	await _test_unbound_previews()
@@ -262,8 +267,28 @@ func run(shell: Control) -> void:
 	_install_visual_fixture()
 	check(idle(), "startup shows preparation without constructing a battle")
 	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
-	check(ui.get_window().content_scale_size.y in [152, 184] and ui.get_window().borderless, "dock uses compact or regular strip height, never a full-screen canvas")
+	check(ui.get_window().content_scale_size.y in [152, 184], "dock uses compact or regular strip height, never a full-screen canvas")
+	if DisplayServer.get_name() != "headless":
+		check(ui.get_window().borderless, "native dock has no OS border")
+	else:
+		print("SKIP native border and stacking assertions: headless display has no OS window flags")
 	check(not ui.get_window().gui_embed_subwindows, "native subwindows are enabled")
+	check(ui.camp_dock.scenery.visible and ui.camp_dock.scenery.distant.size() == 3 and ui.camp_dock.scenery.tree != null, "normal game startup displays the supplied scenery assets")
+	check(ui.camp_dock.scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE and ui.camp_dock.scenery.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "camp scenery remains crisp and cannot intercept facility clicks")
+	var facility_art_ready := true
+	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.pvp]:
+		facility_art_ready = facility_art_ready and facility.pieces.size() >= 2
+		for piece in facility.pieces:
+			facility_art_ready = facility_art_ready and piece[0] is AtlasTexture and piece[0].resource_path.begins_with("res://assets/backgrounds/godot/")
+	check(facility_art_ready, "all four camp entrances compose the team's supplied building textures")
+	ui.nav.roster.artwork = ui.nav.forge.pieces[1][0]
+	check(ui.nav.roster.piece_rects().size() == 1, "existing single-texture facility handoff replaces the default group")
+	ui.nav.roster.artwork = null
+	check(ui.nav.roster.piece_rects().size() > 1, "clearing a facility override restores its building group")
+	ui.camp_dock.set_background(ui.camp_dock.scenery.distant[0])
+	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
+	ui.camp_dock.set_background(null)
+	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
@@ -434,9 +459,11 @@ func run(shell: Control) -> void:
 	await click(ui.nav.settings)
 	await click(ui.refs.pinned)
 	check(ui.window_mode.pinned, "pin setting reaches window controller")
-	check(ui.management_window.always_on_top and ui.get_window().always_on_top, "management pin preference does not unpin the dock")
+	if DisplayServer.get_name() != "headless":
+		check(ui.management_window.always_on_top and ui.get_window().always_on_top, "management pin preference does not unpin the dock")
 	var config := ConfigFile.new()
 	check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "pinned") == true, "display preference persists separately")
+	await _test_pinned_input()
 	ui._confirm_new_game()
 	await key(KEY_ESCAPE)
 	check(not ui.modal.visible and app.controller.model.state.camp == 2, "escape cancels destructive reset")
@@ -677,6 +704,18 @@ func _test_adaptive_windows(interaction := true) -> void:
 		await frame()
 		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
 		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0])
+		var scenery_rect: Rect2 = ui.camp_dock.scenery.get_rect()
+		check(scenery_rect.size.x == ui.camp_dock.size.x - ui.camp_dock.RAIL * 2 - 2 and scenery_rect.position.y >= ui.camp_dock.TOP and scenery_rect.end.y <= ui.camp_dock.size.y, "camp scenery fills the scene strip without covering navigation at " + profile[0])
+		var groups_fit := true
+		var entrances := [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.pvp]
+		for i in entrances.size():
+			var entrance: Button = entrances[i]
+			for rect in entrance.piece_rects():
+				groups_fit = groups_fit and Rect2(Vector2.ZERO, entrance.size).encloses(rect)
+			for j in range(i + 1, entrances.size()):
+				groups_fit = groups_fit and not entrance.get_rect().intersects(entrances[j].get_rect())
+		check(groups_fit, "building groups remain inside separate entrance hit areas at " + profile[0])
+		check(ui.camp_dock.foreground_scenery.get_rect() == scenery_rect and ui.camp_dock.foreground_scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground decorations fit the strip and leave entrances clickable at " + profile[0])
 		for page in ui.PAGE_NAMES:
 			ui._navigate(page)
 			await frame()
@@ -757,6 +796,55 @@ func _test_adaptive_windows(interaction := true) -> void:
 	ui.refs.ui_scale.select(0)
 	ui._save_settings()
 	ui.window_mode.reset_layout()
+
+func _test_pinned_input() -> void:
+	ui._return_to_camp()
+	ui.refs.pinned.button_pressed = false
+	await click(ui.nav.settings)
+	var window: Window = ui.management_window
+	var original_rect := Rect2i(window.position, window.size)
+	var motion: bool = ui.refs.motion.button_pressed
+	var original_motion := motion
+	await _check_native_panel_input("before pinning")
+	for enabled in [true, false, true]:
+		await click(ui.refs.pinned)
+		check(ui.window_mode.pinned == enabled, "pin toggle updates the window controller: " + str(enabled))
+		if DisplayServer.get_name() != "headless":
+			check(window.always_on_top == enabled and ui.get_window().always_on_top, "pin toggle changes only management stacking: " + str(enabled))
+		check(window.visible and not window.mouse_passthrough and Rect2i(window.position, window.size) == original_rect, "pin toggle preserves visible panel geometry and mouse input: " + str(enabled))
+		check(window.gui_get_focus_owner() == ui.refs.pinned, "pin toggle preserves keyboard focus")
+		await _check_native_panel_input("after pin toggle " + str(enabled))
+		await click(ui.refs.motion)
+		motion = not motion
+		check(ui.refs.motion.button_pressed == motion, "another setting still responds after pin toggle")
+		var native_id := window.get_window_id()
+		ui.window_mode.set_pinned(window, enabled)
+		check(window.get_window_id() == native_id, "reapplying the same pin setting does not recreate the window")
+	ui._return_to_camp()
+	ui.refs.pinned.button_pressed = false
+	check(not window.visible, "changing a hidden panel's pin setting does not open it")
+	ui.refs.pinned.button_pressed = true
+	await click(ui.nav.settings)
+	await _check_native_panel_input("after reopening a pinned panel")
+	await click(ui.refs.close_window)
+	check(not window.visible, "pinned panel remains closable")
+	await click(ui.nav.settings)
+	ui.refs.motion.button_pressed = original_motion
+
+func _check_native_panel_input(context: String) -> void:
+	if DisplayServer.get_name() != "Windows":
+		return
+	# Native hit testing catches a stale visible drawing that push_input cannot.
+	var window: Window = ui.management_window
+	if keyboard_input and not window.always_on_top:
+		print("SKIP unpinned OS hit test in keyboard mode; other applications can cover this window")
+		return
+	window.grab_focus()
+	await ui.get_tree().create_timer(0.2).timeout
+	var scale := Vector2(window.size) / Vector2(window.content_scale_size)
+	for control in [ui.refs.pinned, ui.refs.close_window]:
+		var point := window.position + Vector2i(control.get_global_rect().get_center() * scale)
+		check(DisplayServer.get_window_at_screen_position(point) == window.get_window_id(), "native mouse targets management " + context)
 
 func check_layout(context: String) -> void:
 	var good := true

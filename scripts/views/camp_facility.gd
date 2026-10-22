@@ -1,11 +1,21 @@
 extends Button
-## Replaceable facility silhouettes. Final artwork can be supplied as a texture.
+## A building group is one entrance; decorations never create extra click targets.
 const UI = preload("res://scripts/views/ui_theme.gd")
+const DESIGN_SIZE := Vector2(260, 144)
 var kind := "roster"
 var caption := "居所"
-var artwork: Texture2D
+# Supplied by the dock in local coordinates so resizing cannot detach the feet.
+var ground_y := -1.0
+# Preserve the existing single-texture handoff; null restores the default group.
+var artwork: Texture2D:
+	set(value):
+		artwork = value
+		queue_redraw()
+# Back-to-front pieces: texture, ground anchor, maximum drawing size.
+var pieces: Array = []
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	toggle_mode = true
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
@@ -14,63 +24,41 @@ func _ready() -> void:
 	mouse_exited.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+	resized.connect(queue_redraw)
 
-func _polygon(points: Array, color: String) -> void:
-	draw_colored_polygon(PackedVector2Array(points), Color(color))
+func _art_pieces() -> Array:
+	if artwork != null:
+		return [[artwork, Vector2(130, 140), Vector2(238, 136)]]
+	return pieces
+
+func piece_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	var scale_factor := minf(size.x / DESIGN_SIZE.x, (size.y - 16) / DESIGN_SIZE.y)
+	var origin_x := (size.x - DESIGN_SIZE.x * scale_factor) / 2
+	var baseline := ground_y if ground_y >= 0 else size.y - 18
+	for piece in _art_pieces():
+		var texture: Texture2D = piece[0]
+		var room: Vector2 = piece[2] * scale_factor
+		var fit := minf(room.x / texture.get_width(), room.y / texture.get_height())
+		var factor := floorf(fit) if fit >= 1.0 else 1.0 / ceilf(1.0 / maxf(fit, 0.001))
+		var extent := (texture.get_size() * factor).floor()
+		var anchor: Vector2 = piece[1]
+		var foot := Vector2(origin_x + anchor.x * scale_factor, baseline - 2 + (anchor.y - 140) * scale_factor)
+		result.append(Rect2((foot - Vector2(extent.x / 2, extent.y)).floor(), extent))
+	return result
 
 func _draw() -> void:
-	var baseline := size.y - 6.0
-	var scale_factor := minf((size.x - 8.0) / 130.0, (baseline - 4.0) / 94.0)
-	if artwork != null:
-		var factor := minf((size.x - 8) / artwork.get_width(), baseline / artwork.get_height())
-		var extent := artwork.get_size() * factor
-		draw_texture_rect(artwork, Rect2(Vector2((size.x - extent.x) / 2, baseline - extent.y), extent), false)
-	else:
-		draw_set_transform(Vector2(size.x / 2.0, baseline), 0, Vector2.ONE * scale_factor)
-		_draw_shadow(Rect2(-61, -7, 122, 14), Color("72966c55"))
-		match kind:
-			"roster":
-				draw_rect(Rect2(-43, -55, 86, 55), Color("eee3be"))
-				_polygon([Vector2(-56, -54), Vector2(0, -93), Vector2(57, -54)], "568779")
-				_polygon([Vector2(0, -93), Vector2(57, -54), Vector2(8, -54)], "3e6e65")
-				draw_rect(Rect2(-10, -32, 20, 32), Color("726550"))
-				for x in [-31, 22]:
-					draw_rect(Rect2(x, -40, 12, 15), Color("c49b63"))
-				draw_line(Vector2(-48, -54), Vector2(48, -54), Color("385e52"), 3)
-			"forge":
-				draw_rect(Rect2(-37, -52, 78, 52), Color("c8ad80"))
-				draw_rect(Rect2(22, -83, 16, 42), Color("929989"))
-				_polygon([Vector2(-58, -50), Vector2(-37, -78), Vector2(41, -78), Vector2(58, -50)], "a97353")
-				draw_rect(Rect2(-44, -49, 7, 49), Color("796448"))
-				draw_rect(Rect2(43, -49, 7, 49), Color("796448"))
-				draw_rect(Rect2(-11, -33, 28, 33), Color("57665f"))
-				_polygon([Vector2(-30, -29), Vector2(7, -29), Vector2(20, -20), Vector2(-17, -20)], "3d5655")
-				draw_rect(Rect2(-20, -14, 19, 14), Color("7d654b"))
-			"camp":
-				_polygon([Vector2(-57, -4), Vector2(-11, -85), Vector2(47, -4)], "ddbb7d")
-				_polygon([Vector2(-11, -85), Vector2(47, -4), Vector2(3, -4)], "b79258")
-				_polygon([Vector2(-11, -57), Vector2(8, -4), Vector2(-30, -4)], "657660")
-				draw_line(Vector2(21, -7), Vector2(58, -7), Color("7d654b"), 5)
-				_polygon([Vector2(22, -12), Vector2(31, -37), Vector2(36, -28), Vector2(42, -49), Vector2(56, -12)], "d68b48")
-				_polygon([Vector2(32, -12), Vector2(39, -32), Vector2(48, -12)], "ffe1a0")
-			"pvp":
-				for x in [-44, 44]:
-					draw_line(Vector2(x, 0), Vector2(x, -88), Color("7f735a"), 5)
-				_polygon([Vector2(-42, -82), Vector2(-7, -74), Vector2(-10, -39), Vector2(-42, -47)], "7095a0")
-				_polygon([Vector2(42, -82), Vector2(7, -74), Vector2(10, -39), Vector2(42, -47)], "bb8772")
-				draw_line(Vector2(-28, -19), Vector2(23, -65), Color("edf2da"), 6)
-				draw_line(Vector2(28, -19), Vector2(-23, -65), Color("edf2da"), 6)
-				draw_line(Vector2(-32, -29), Vector2(-16, -13), Color("887456"), 4)
-				draw_line(Vector2(32, -29), Vector2(16, -13), Color("887456"), 4)
-		draw_set_transform(Vector2.ZERO)
-	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 20), Vector2(60, 18))
+	var rectangles := piece_rects()
+	var visible_pieces := _art_pieces()
+	# Short stepped contact shadows sit underneath the foundations, not the roofs.
+	for rect in rectangles:
+		var inset := maxf(2, floorf(rect.size.x * 0.08))
+		var shadow := Rect2(rect.position.x + inset, rect.end.y - 1, rect.size.x - inset * 2, 3)
+		draw_rect(shadow.grow_individual(2, -1, 2, -1), Color("53634430"))
+		draw_rect(shadow, Color("53634445"))
+	for i in visible_pieces.size():
+		draw_texture_rect(visible_pieces[i][0], rectangles[i], false)
+	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 19), Vector2(60, 18))
 	var highlight := is_hovered() or has_focus() or button_pressed
 	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
 	draw_string(get_theme_font("font"), Vector2(sign.position.x, sign.position.y + 13), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 11, UI.INK)
-
-func _draw_shadow(rect: Rect2, color: Color) -> void:
-	var points := PackedVector2Array()
-	for index in range(24):
-		var angle := TAU * index / 24.0
-		points.append(rect.get_center() + Vector2(cos(angle), sin(angle)) * rect.size / 2)
-	draw_colored_polygon(points, color)

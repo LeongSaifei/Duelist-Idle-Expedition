@@ -244,7 +244,20 @@ func open_dialog(_dock: Window, _management: Window, _dialog: Window) -> void:
 
 func set_pinned(window: Window, enabled: bool) -> void:
 	pinned = enabled
+	if window.always_on_top == enabled:
+		return
+	# Godot 4.7.2 on Windows drops native visibility when restyling a visible
+	# borderless subwindow. Apply the flag while hidden, then restore input/focus.
+	var reopen := DisplayServer.get_name() == "Windows" and window.visible and not window.is_embedded()
+	var focus := window.gui_get_focus_owner() if reopen else null
+	if reopen:
+		window.hide()
 	window.always_on_top = enabled
+	if reopen:
+		window.show()
+		window.call_deferred("grab_focus")
+		if is_instance_valid(focus):
+			focus.call_deferred("grab_focus")
 
 func drag(window: Window) -> void:
 	if window == dock and not compact:
