@@ -2,6 +2,7 @@ extends "res://scripts/contracts/gameplay_module.gd"
 ## Deterministic simulation with no scene-tree or rendering dependencies.
 const Data = preload("res://scripts/models/game_data.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const Achievements = preload("res://scripts/models/achievements.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
 var state: Dictionary = Data.starting_state()
@@ -72,6 +73,7 @@ func tick(delta: float) -> void:
 		camp_clock -= periods * 5.0
 		state.gold += periods * Data.camp_gold(int(state.camp))
 		state.wood += periods * Data.camp_wood(int(state.camp))
+		_check_achievements()
 		changed.emit()
 	if not running or not battle_started:
 		return
@@ -275,6 +277,7 @@ func apply_offline(now: int) -> Dictionary:
 	state.gold += rewards.gold
 	state.wood += rewards.wood
 	state.last_seen = maxi(now, int(state.last_seen))
+	_check_achievements()
 	return rewards
 
 func availability(action: String, id := "") -> Dictionary:
@@ -334,7 +337,31 @@ func execute(action: String, id := "") -> Dictionary:
 		"camp": result.ok = upgrade_camp()
 	if not result.ok:
 		result.reason = "状态已变化，请重试"
+	else:
+		_check_achievements()
 	return result
+
+
+## 全量重算成就（成就数量在两位数，成本可忽略）。
+## 只写 state.achievements，不动任何数值，所以不需要重新平衡。
+func _check_achievements() -> void:
+	var unlocked: Array = state.get("achievements", [])
+	var fresh := Achievements.newly_unlocked(state, unlocked)
+	if fresh.is_empty():
+		return
+	for id in fresh:
+		unlocked.append(id)
+		message.emit("成就达成：%s" % Achievements.name_of(id))
+	state.achievements = unlocked
+
+
+func achievement_snapshot() -> Dictionary:
+	var rows := Achievements.evaluate(state)
+	var unlocked_count := 0
+	for row in rows:
+		if bool(row.done):
+			unlocked_count += 1
+	return {"rows": rows, "unlocked": unlocked_count, "total": rows.size()}
 
 func export_state() -> Dictionary:
 	return state.duplicate(true)
@@ -380,7 +407,7 @@ func snapshot() -> Dictionary:
 	var camp := int(state.camp)
 	return {"gold": int(state.gold), "wood": int(state.wood), "party": state.party,
 		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,
-		"members": members, "level_cap": cap,
+		"members": members, "level_cap": cap, "achievements": achievement_snapshot(),
 		"camp": {"level": camp, "period": 5.0, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),
 			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,

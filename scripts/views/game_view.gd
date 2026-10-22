@@ -551,6 +551,11 @@ func _build_settings(page: VBoxContainer) -> void:
 	row.add_child(_button("立即保存", func(): save_requested.emit(), true))
 	row.add_child(_button("开始新旅团…", _confirm_new_game))
 	row.add_child(_button("保存并退出游戏", _request_quit))
+	var achieve := _panel(content, "eef0ea")
+	achieve.add_child(_label("成就", 18))
+	refs.achievement_summary = _paragraph("")
+	achieve.add_child(refs.achievement_summary)
+	achieve.add_child(_button("查看成就列表", _show_achievements))
 	var help := _panel(content, "edf4ea")
 	help.add_child(_label("快捷操作", 18))
 	help.add_child(_paragraph("1—6：打开管理窗口\nEsc：关闭确认弹窗或管理窗口\n右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"))
@@ -647,6 +652,10 @@ func _refresh() -> void:
 		camp.level_cap, camp.next_level_cap]
 	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
+	var achieved: Dictionary = presentation.get("achievements", {})
+	if refs.has("achievement_summary"):
+		refs.achievement_summary.text = "已达成 %d / %d。\n成就只记录旅程，不改动任何属性。" % [
+			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
 	var names: Array[String] = []
 	for id in presentation.party:
 		var hero: Dictionary = presentation.members[id].hero
@@ -855,6 +864,19 @@ func set_save_status(text: String, failed: bool) -> void:
 
 func _refresh_save_status() -> void:
 	refs.settings_save.text = save_status + "。游戏每 10 秒及正常关闭时保存。\n新旅团会替换当前进度，开始前会保留一份独立备份。"
+
+
+func _show_achievements() -> void:
+	var data: Dictionary = presentation.get("achievements", {})
+	var rows: Array = data.get("rows", [])
+	var lines: Array[String] = []
+	for row in rows:
+		var mark := "v" if bool(row.done) else "·"
+		lines.append("%s  %s  —  %s（%d/%d）" % [mark, row.name, row.desc, int(row.progress), int(row.goal)])
+	var done_count := int(data.get("unlocked", 0))
+	var total := int(data.get("total", rows.size()))
+	show_modal("成就  %d / %d" % [done_count, total],
+		"成就只记录旅程，不影响战力或数值。\n\n" + "\n".join(lines))
 
 func apply_preferences(values: Dictionary) -> void:
 	var pinned: Variant = values.get("pinned", false)

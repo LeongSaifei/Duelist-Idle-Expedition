@@ -3,6 +3,7 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const Achievements = preload("res://scripts/models/achievements.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 var failures := 0
@@ -31,6 +32,7 @@ func _run() -> void:
 	_test_party()
 	_test_offline()
 	_test_growth()
+	_test_achievements()
 	_test_saves()
 	Framework.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
@@ -255,6 +257,52 @@ func _test_growth() -> void:
 	check(is_equal_approx(float(maxed.range), float(StatMapper.BASELINE["tank"].range)),
 		"growth: range stays a class constant, never grows")
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
+
+
+func _test_achievements() -> void:
+	var model := Model.new()
+	check(model.state.achievements.is_empty(), "achievement: a fresh crew starts with none unlocked")
+	model.state.gold = 200000
+	model.state.wood = 200000
+	model.state.camp = 10
+	for i in range(4):
+		model.execute("upgrade", "knight")
+	check(model.state.achievements.has("level_5"), "achievement: reaching level 5 unlocks the milestone")
+	var unique := {}
+	for id in model.state.achievements:
+		unique[id] = true
+	check(unique.size() == model.state.achievements.size(), "achievement: unlocked list never duplicates an id")
+	var before_count: int = model.state.achievements.size()
+	model.execute("upgrade", "knight")
+	check(model.state.achievements.size() >= before_count, "achievement: further progress keeps earlier unlocks")
+	check(model.state.achievements.has("camp_10"), "achievement: camp level 10 recognised on the next check")
+
+	for i in range(5):
+		model.execute("forge", "knight")
+	check(model.state.achievements.has("gear_5"), "achievement: gear +5 unlocks")
+
+	# all_level_10 不能在队伍参差时误会解锁
+	var mixed := Model.new()
+	check(not Achievements.evaluate(mixed.state).any(func(row): return row.id == "all_level_10" and row.done),
+		"achievement: all-members milestone stays locked while levels differ")
+
+	# 未知 id 不能写进存档
+	var tampered := Data.starting_state()
+	tampered.achievements = ["level_5", "not_a_real_achievement"]
+	check(SaveStore.validate(tampered).is_empty(), "achievement: unknown ids are rejected by the save validator")
+
+	# 存档往返保留成就；旧存档缺少该字段时按未达成处理
+	var store := SaveStore.new("user://unit_achievement_%d.json" % Time.get_ticks_usec())
+	check(store.write(model.state) == OK, "achievement: save with achievements writes")
+	var reloaded := store.read()
+	check(reloaded.achievements == model.state.achievements, "achievement: round-trip keeps unlocked ids")
+	var legacy := Data.starting_state()
+	legacy.erase("achievements")
+	check(not SaveStore.validate(legacy).is_empty(), "achievement: legacy save without the field still loads")
+	DirAccess.remove_absolute(store.path)
+	for suffix in [".bak", ".tmp"]:
+		if FileAccess.file_exists(store.path + suffix):
+			DirAccess.remove_absolute(store.path + suffix)
 
 
 func _test_saves() -> void:

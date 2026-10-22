@@ -1,6 +1,7 @@
 extends RefCounted
 ## Versioned JSON saves. A validated prior save is kept as a recovery copy.
 const Data = preload("res://scripts/models/game_data.gd")
+const Achievements = preload("res://scripts/models/achievements.gd")
 var path: String
 var warning := ""
 var writable := true
@@ -112,4 +113,14 @@ static func validate(raw: Variant) -> Dictionary:
 		if not id is String or not ids.has(id) or result.party.has(id):
 			return {}
 		result.party.append(id)
+	# 成就字段是后加的：旧存档没有它，按"未达成任何成就"处理，不判损坏。
+	var unlocked: Array = []
+	if raw.has("achievements"):
+		if not raw.get("achievements") is Array:
+			return {}
+		for id in raw.achievements:
+			if not id is String or not Achievements.is_known(id) or unlocked.has(id):
+				return {}
+			unlocked.append(id)
+	result.achievements = unlocked
 	return result

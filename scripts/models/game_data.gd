@@ -23,6 +23,24 @@ const MAX_LEVEL := 50
 const MAX_GEAR := 10
 const MAX_CAMP := 20
 
+## 成就表：只描述"已经做到的事"，不给数值奖励，因此不影响平衡。
+## kind 决定判定口径，见 achievements.gd 的 _progress。
+const ACHIEVEMENTS = [
+	{"id": "first_party", "name": "初结旅团", "desc": "招募第 4 名成员", "kind": "roster", "goal": 4},
+	{"id": "full_roster", "name": "群英荟萃", "desc": "集齐全部 6 名成员", "kind": "roster", "goal": 6},
+	{"id": "level_5", "name": "小有所成", "desc": "任意成员达到 Lv.5", "kind": "any_level", "goal": 5},
+	{"id": "level_10", "name": "独当一面", "desc": "任意成员达到 Lv.10", "kind": "any_level", "goal": 10},
+	{"id": "level_25", "name": "旅团中坚", "desc": "任意成员达到 Lv.25", "kind": "any_level", "goal": 25},
+	{"id": "level_50", "name": "登峰造极", "desc": "任意成员达到 Lv.50", "kind": "any_level", "goal": 50},
+	{"id": "gear_5", "name": "初试锋芒", "desc": "任意成员装备强化到 +5", "kind": "any_gear", "goal": 5},
+	{"id": "gear_10", "name": "百炼成钢", "desc": "任意成员装备强化到 +10", "kind": "any_gear", "goal": 10},
+	{"id": "camp_5", "name": "薪火渐旺", "desc": "营火扩建到 Lv.5", "kind": "camp", "goal": 5},
+	{"id": "camp_10", "name": "灯火可亲", "desc": "营火扩建到 Lv.10", "kind": "camp", "goal": 10},
+	{"id": "camp_20", "name": "灯火通明", "desc": "营火扩建到 Lv.20", "kind": "camp", "goal": 20},
+	{"id": "gold_10000", "name": "小有积蓄", "desc": "同时持有 10,000 金币", "kind": "gold", "goal": 10000},
+	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10}
+]
+
 ## 护甲：每级 +0.8，折算成有效生命。战斗核心没有防御属性，
 ## 所以防御在这里被重新定义为"等价生命"，映射见 stat_mapper.gd。
 const ARMOR_PER_LEVEL := 0.8
@@ -57,6 +75,7 @@ static func starting_state() -> Dictionary:
 	return {"version": 1, "gold": 160, "wood": 25, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster,
 		"party": ["knight", "ranger", "cleric"], "auto_advance": true,
+		"achievements": [],
 		"last_seen": int(Time.get_unix_time_from_system())}
 
 
