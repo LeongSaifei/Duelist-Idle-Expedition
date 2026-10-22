@@ -1,0 +1,605 @@
+extends RefCounted
+## Real scene/input checks using isolated saves. No player progress is loaded.
+const Data = preload("res://scripts/game_data.gd")
+var ui: Control
+var checks := 0
+var failures := 0
+var keyboard_input := false
+
+func idle() -> bool:
+	return not ui.model.running and not ui.model.battle_started and ui.model.allies.is_empty() and ui.model.enemies.is_empty()
+
+func check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error("UI FAILED: " + description)
+	else:
+		print("PASS: " + description)
+
+func frame() -> void:
+	await ui.get_tree().process_frame
+	await ui.get_tree().process_frame
+
+func click(button: Control, wait_after := true) -> void:
+	var ancestor := button.get_parent()
+	while ancestor != null:
+		if ancestor is ScrollContainer:
+			ancestor.ensure_control_visible(button)
+		ancestor = ancestor.get_parent()
+	await frame()
+	var viewport := button.get_viewport()
+	var position := button.get_global_rect().get_center()
+	if keyboard_input:
+		# Explicit alternate mode for a desktop obscured by other applications. It
+		# verifies real focus/key handling but does not claim native mouse coverage.
+		if button.mouse_default_cursor_shape == Control.CURSOR_MOVE:
+			var drag_press := InputEventMouseButton.new()
+			drag_press.button_index = MOUSE_BUTTON_LEFT
+			drag_press.pressed = true
+			button.gui_input.emit(drag_press)
+		elif button is BaseButton:
+			if button.disabled or button.focus_mode == Control.FOCUS_NONE:
+				return
+			button.grab_focus()
+			var accept := InputEventKey.new()
+			accept.window_id = button.get_window().get_window_id()
+			accept.keycode = KEY_SPACE
+			accept.pressed = true
+			viewport.push_input(accept)
+			accept = accept.duplicate()
+			accept.pressed = false
+			viewport.push_input(accept)
+		else:
+			var drag_press := InputEventMouseButton.new()
+			drag_press.button_index = MOUSE_BUTTON_LEFT
+			drag_press.pressed = true
+			button.gui_input.emit(drag_press)
+		if wait_after:
+			await frame()
+		return
+	if DisplayServer.get_name() != "headless":
+		# Native activation and WM_MOUSEENTER arrive asynchronously. Moving the cursor
+		# only within the tested game windows lets Godot route hit testing correctly.
+		button.get_window().grab_focus()
+		await ui.get_tree().create_timer(0.16).timeout
+		viewport.warp_mouse(position)
+		await ui.get_tree().create_timer(0.08).timeout
+		# An OS focus/mouse-enter transition may outlive one frame after resize.
+		for attempt in range(4):
+			if viewport.gui_get_hovered_control() != null:
+				break
+			button.get_window().grab_focus()
+			viewport.warp_mouse(position + Vector2(2, 0))
+			await ui.get_tree().create_timer(0.08).timeout
+			viewport.warp_mouse(position)
+			await ui.get_tree().create_timer(0.08).timeout
+	var motion := InputEventMouseMotion.new()
+	motion.window_id = button.get_window().get_window_id()
+	motion.position = position
+	viewport.push_input(motion, true)
+	var event := InputEventMouseButton.new()
+	event.window_id = button.get_window().get_window_id()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = position
+	event.pressed = true
+	viewport.push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	viewport.push_input(event, true)
+	if wait_after:
+		await frame()
+
+func key(code: Key) -> void:
+	var viewport: Viewport = active_viewport()
+	var event := InputEventKey.new()
+	event.window_id = viewport.get_window_id()
+	event.keycode = code
+	event.pressed = true
+	viewport.push_input(event)
+	event = event.duplicate()
+	event.pressed = false
+	viewport.push_input(event)
+	await frame()
+
+func active_viewport() -> Viewport:
+	if ui.dialog_window.visible:
+		return ui.dialog_window
+	return ui.management_window if ui.management_window.visible else ui.get_window()
+
+func run(shell: Control) -> void:
+	ui = shell
+	keyboard_input = OS.get_cmdline_user_args().has("--keyboard-smoke")
+	ui.set_process(false)
+	await frame()
+	if OS.get_cmdline_user_args().has("--quick-exit-only"):
+		await _test_successful_exit(OS.get_cmdline_user_args().has("--exit-floating"))
+		return
+	if OS.get_cmdline_user_args().has("--floating-only"):
+		await _test_floating()
+		print("FLOATING_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
+		ui.get_tree().quit(failures)
+		return
+	if OS.get_cmdline_user_args().has("--layout-only"):
+		await _test_adaptive_windows(false)
+		print("LAYOUT_ONLY_COMPLETE checks=%d failures=%d (native mouse interactions not tested)" % [checks, failures])
+		ui.get_tree().quit(failures)
+		return
+	if DisplayServer.get_name() == "headless":
+		ui.get_viewport().notify_mouse_entered()
+	check(idle(), "startup shows preparation without constructing a battle")
+	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
+	check(ui.get_window().content_scale_size.y in [136, 160] and ui.get_window().borderless, "dock uses compact or regular strip height, never a full-screen canvas")
+	check(not ui.get_window().gui_embed_subwindows, "native subwindows are enabled")
+	var dock_size := ui.get_window().size
+	var dock_position := ui.get_window().position
+	await capture("ui-home.png")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
+	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
+	ui._process(20.0)
+	check(idle() and ui.model.state.wins == 0 and ui.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
+	ui.model.state = Data.starting_state()
+	ui.model.camp_clock = 0.0
+	ui._refresh()
+	await click(ui.nav.roster)
+	check(ui.active_page == "roster" and ui.pages.roster.visible, "facility navigation opens roster")
+	check(ui.management_window.visible and not ui.management_window.is_embedded(), "residence opens as a native window outside the dock")
+	if DisplayServer.get_name() != "headless":
+		check(ui.management_window.get_window_id() != DisplayServer.INVALID_WINDOW_ID and ui.management_window.get_window_id() != ui.get_window().get_window_id(), "dock and residence have distinct valid OS window ids")
+		check(ui.management_window.position.y + ui.management_window.size.y <= dock_position.y, "management is positioned above the dock without enlarging it")
+	var management_position: Vector2i = ui.management_window.position
+	ui.management_window.position += Vector2i(20, 10)
+	await frame()
+	check(ui.get_window().position == dock_position and ui.get_window().size == dock_size, "moving management leaves dock position and size unchanged")
+	ui.management_window.position = management_position
+	await click(ui.refs.party_tab)
+	check(ui.roster_filter == 2 and not ui.roster_cards.mage.visible, "residence tab filters to deployed members")
+	await click(ui.refs.recruit_tab)
+	check(ui.roster_filter == 3 and ui.roster_cards.mage.visible, "residence recruitment tab reveals available members")
+	await click(ui.refs.members_tab)
+	await click(ui.refs.close_window)
+	check(not ui.management_window.visible and ui.refs.dock.visible, "close removes native residence window and leaves only dock")
+	if DisplayServer.get_name() != "headless":
+		check(ui.management_window.get_window_id() == DisplayServer.INVALID_WINDOW_ID, "closed management window no longer owns a native drawing surface")
+	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "closing management leaves no expanded root window")
+	await click(ui.nav.roster)
+	check(ui.management_window.position == management_position, "reopening preserves management position")
+	await key(KEY_ESCAPE)
+	check(not ui.management_window.visible and not ui.modal.visible, "escape from management viewport closes its native window")
+	ui._show_offline()
+	check(ui.dialog_window.visible and not ui.management_window.visible, "dock-only confirmation opens independently without a blank management window")
+	await key(KEY_ESCAPE)
+	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
+	await click(ui.nav.roster)
+	await click(ui.refs.upgrade)
+	check(ui.model.member_by_id("knight").level == 2 and ui.model.state.gold == 100, "upgrade button charges shown cost once")
+	ui.model.state.gold = 0
+	ui._refresh()
+	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
+	await click(ui.refs.upgrade)
+	check(ui.model.member_by_id("knight").level == 2, "disabled upgrade cannot spend or level")
+	ui.refs.search.grab_focus()
+	await key(KEY_SPACE)
+	check(not ui.model.running, "typing space does not resume combat")
+	ui.refs.search.text = "不存在的成员"
+	ui.refs.search.text_changed.emit(ui.refs.search.text)
+	check(ui.refs.roster_empty.visible and not ui.roster_cards.knight.visible, "search renders an empty state")
+	ui.refs.search.text = "法师"
+	ui.refs.search.text_changed.emit(ui.refs.search.text)
+	check(ui.roster_cards.mage.visible and not ui.roster_cards.knight.visible, "search filters by job")
+	ui.refs.search.text = ""
+	ui.refs.search.text_changed.emit("")
+	ui.refs.filter.select(3)
+	ui.refs.filter.item_selected.emit(3)
+	check(ui.roster_cards.mage.visible and not ui.roster_cards.knight.visible, "recruitment filter shows unowned members")
+	ui.refs.filter.select(0)
+	ui.refs.filter.item_selected.emit(0)
+	ui.model.state.gold = 2000
+	ui.model.state.wood = 100
+	ui._refresh()
+	await click(ui.roster_cards.mage)
+	await click(ui.refs.upgrade)
+	check(not ui.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
+	await click(ui.refs.party)
+	check(ui.modal.visible and not ui.model.state.party.has("mage"), "party change waits for confirmation")
+	await key(KEY_SPACE)
+	check(not ui.model.running and not ui.model.state.party.has("mage"), "space in dialog never changes battle or party")
+	# Keyboard activation may dismiss the cancel button, but must never deploy.
+	if not ui.modal.visible:
+		await click(ui.refs.party)
+	await click(ui.refs.modal_cancel)
+	check(not ui.model.state.party.has("mage"), "cancel leaves party unchanged")
+	await click(ui.refs.party)
+	await click(ui.refs.modal_ok)
+	check(ui.model.state.party.has("mage") and ui.model.state.party.size() == 4, "confirmation deploys fourth member")
+	check(idle(), "confirming member changes does not initialize battle")
+	await click(ui.roster_cards.rogue)
+	await click(ui.refs.upgrade)
+	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("队伍已满"), "full team prevents another deployment")
+	await click(ui.nav.forge)
+	await click(ui.forge_cards.ranger)
+	var wood: int = ui.model.state.wood
+	await click(ui.refs.forge)
+	check(ui.model.member_by_id("ranger").gear == 1 and ui.model.state.wood == wood - 12, "forge button charges wood and updates gear")
+	await click(ui.nav.camp)
+	await click(ui.refs.camp_upgrade)
+	check(ui.model.state.camp == 2, "camp button expands camp")
+	ui._show_offline()
+	var gold: int = ui.model.state.gold
+	ui._close_modal()
+	ui._show_offline()
+	ui._close_modal()
+	check(ui.model.state.gold == gold, "opening offline record never awards twice")
+	await click(ui.nav.expedition)
+	await key(KEY_SPACE)
+	check(idle(), "space cannot bypass expedition preparation")
+	# Isolated mock module verifies only UI event wiring, never gameplay.
+	var requests: Array[String] = []
+	var stage_handler := func(): requests.append("stage")
+	var team_handler := func(): requests.append("team")
+	var start_handler := func(): requests.append("start")
+	ui.expedition.stage_selection_requested.connect(stage_handler)
+	ui.expedition.team_selection_requested.connect(team_handler)
+	ui.expedition.start_requested.connect(start_handler)
+	ui.expedition.set_provider_available(true)
+	ui.expedition.reset_preparation()
+	await click(ui.expedition.stage_button)
+	await click(ui.expedition.team_button)
+	check(requests == ["stage", "team"] and idle(), "selection buttons only dispatch requests to the PvE module")
+	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
+	await click(ui.expedition.start_button)
+	check(requests.size() == 2 and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
+	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
+	check(requests.size() == 2 and idle(), "valid selection does not automatically start")
+	await click(ui.expedition.start_button)
+	await click(ui.expedition.start_button)
+	check(requests == ["stage", "team", "start"] and idle(), "explicit start emits once and does not run the legacy battle")
+	ui.expedition.stage_selection_requested.disconnect(stage_handler)
+	ui.expedition.team_selection_requested.disconnect(team_handler)
+	ui.expedition.start_requested.disconnect(start_handler)
+	ui.expedition.set_provider_available(false)
+	ui._show_help()
+	await click(ui.nav.camp)
+	check(ui.active_page == "expedition" and ui.modal.visible, "dialog blocks clicks on underlying navigation")
+	await key(KEY_TAB)
+	check(ui.modal.is_ancestor_of(ui.dialog_window.gui_get_focus_owner()), "tab focus remains inside confirmation viewport")
+	await key(KEY_2)
+	check(ui.active_page == "expedition", "page shortcut is blocked while dialog is open")
+	await key(KEY_ESCAPE)
+	await click(ui.nav.pvp)
+	check(ui.refs.create_room.disabled and ui.refs.join_room.disabled, "unavailable network buttons do not simulate success")
+	await click(ui.nav.settings)
+	check(ui.refs.motion.disabled, "battle display option is unavailable without battle renderer")
+	await click(ui.refs.pinned)
+	check(ui.window_mode.pinned, "pin setting reaches window controller")
+	check(ui.management_window.always_on_top and ui.get_window().always_on_top, "management pin preference does not unpin the dock")
+	var config := ConfigFile.new()
+	check(config.load(ui.settings_path) == OK and config.get_value("display", "pinned") == true, "display preference persists separately")
+	ui._confirm_new_game()
+	await key(KEY_ESCAPE)
+	check(not ui.modal.visible and ui.model.state.camp == 2, "escape cancels destructive reset")
+	ui.saves.writable = false
+	check(not ui._save(true) and ui.refs.save_status.text.contains("保存失败"), "save failures are visible")
+	ui._new_game()
+	check(ui.model.state.camp == 2, "protected save blocks reset")
+	ui.saves.writable = true
+	check(ui._save(true) and not ui.saves.read().is_empty(), "save can be read back")
+	ui._confirm_new_game()
+	await click(ui.refs.modal_ok)
+	check(ui.model.state.camp == 1 and ui.model.state.roster.size() == 3 and ui.active_page == "expedition", "confirmed new game resets UI and progression")
+	check(idle() and ui.expedition.start_button.disabled, "new game returns to preparation without starting battle")
+	var backup_found := false
+	for file in DirAccess.get_files_at("user://"):
+		if file.begins_with(ui.saves.path.get_file() + ".before-reset-"):
+			var backup = ui.SaveStore.new("user://" + file).read()
+			backup_found = not backup.is_empty() and int(backup.camp) == 2
+	check(backup_found, "reset keeps independent old-progress backup")
+	# Stable display fixture, separate from the player's file.
+	ui.model.state.gold = 1240
+	ui.model.state.wood = 180
+	ui._refresh()
+	for page in ui.PAGE_NAMES:
+		await click(ui.nav[page])
+		ui._process(0.0)
+		check(ui.active_page == page, "page navigation: " + page)
+		await capture("ui-" + page + ".png")
+		check_layout(page)
+	ui._show_help()
+	await capture("ui-help.png")
+	check_layout("help dialog")
+	ui._close_modal()
+	ui._navigate("roster")
+	await click(ui.refs.close_window)
+	check(not ui.management_window.visible and ui.refs.dock.visible, "close button hides only management native window")
+	await capture("prototype-desktop.png")
+	check_layout("desktop")
+	await click(ui.nav.roster)
+	check(ui.management_window.visible and ui.active_page == "roster", "facility directly opens management without a duplicate open-panel button")
+	ui.management_window.close_requested.emit()
+	await frame()
+	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
+	var gold_before: int = ui.model.state.gold
+	ui._process(5.0)
+	check(ui.model.state.gold == gold_before + 3 and idle(), "camp keeps producing after management closes without starting combat")
+	await click(ui.nav.forge)
+	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
+	await click(ui.refs.home)
+	check(not ui.management_window.visible, "camp button closes management native window")
+	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "dock remains unchanged through all open and close operations")
+	check(idle(), "window and page changes cannot start battle")
+	await _test_floating()
+	if DisplayServer.get_name() != "headless":
+		ui.window_mode.set_scale(1.0)
+		ui.management_window.size = Vector2i(980, 500)
+		await frame()
+		for page in ui.PAGE_NAMES:
+			ui._navigate(page)
+			await frame()
+			check_layout("small " + page)
+			if page == "roster":
+				await capture("ui-small-roster.png")
+		await capture("ui-small-settings.png")
+		ui.management_window.size = Vector2i(1120, 556)
+		await _test_adaptive_windows()
+	ui._navigate("expedition")
+	await capture("prototype-normal.png")
+	print("UI_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
+	ui.get_tree().quit(failures)
+
+func _test_floating() -> void:
+	ui._return_to_camp()
+	var window := ui.get_window()
+	var original_position := window.position
+	var original_size := window.size
+	var root_id := window.get_window_id()
+	var drag_targets: Array = []
+	ui.window_mode.drag_handler = func(target): drag_targets.append(target)
+	await click(ui.refs.dock_drag)
+	check(drag_targets.size() == 1 and drag_targets[0] == window and not ui.window_mode.dock_anchored, "right-side move button routes native drag to the resident window")
+	check(ui.refs.dock_drag.tooltip_text.is_empty(), "move button does not display drag instruction tooltips")
+	check(ui.refs.dock_drag.get_global_rect().position.x > ui.nav.pvp.get_global_rect().end.x, "window controls stay to the right of camp facilities")
+	await _test_exit_failure(ui.refs.quit)
+	await capture("ui-camp-controls.png")
+	var usable: Rect2i = ui.window_mode._usable(ui.window_mode._screen(window))
+	window.position = ui.WindowMode.Layout.clamp_position(original_position + Vector2i(20, -80), window.size, usable)
+	var moved_camp := window.position
+	ui.window_mode.tick(0.6)
+	check(window.position == moved_camp and moved_camp != original_position, "moved camp stays put through display polling")
+	await click(ui.nav.roster)
+	await click(ui.refs.compact_dock)
+	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
+	check(window.get_window_id() == root_id and window.content_scale_size == Vector2i(360, 208), "floating mode shrinks the native root surface, leaving no invisible strip")
+	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.text.contains("编队"), "idle floating view shows camp and party status")
+	check_layout("floating idle")
+	await capture("ui-floating-idle.png")
+	await click(ui.floating_status.drag_handle)
+	check(drag_targets.size() == 2 and drag_targets[1] == window and ui.floating_status.drag_handle.tooltip_text.is_empty(), "floating right-side move button routes drag without instructional tooltips")
+	await _test_exit_failure(ui.floating_status.quit_button)
+	window.position = ui.WindowMode.Layout.clamp_position(window.position + Vector2i(-70, -50), window.size, usable)
+	var moved_floating := window.position
+	ui.window_mode.tick(0.6)
+	check(window.position == moved_floating, "floating window does not snap back during polling")
+	ui.floating_status.set_activity("正在作战 · 测试状态", "第 2 波 / 共 5 波 · 由远征模块提供", 0.4)
+	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
+	var gold_before: int = ui.model.state.gold
+	ui.model.camp_clock = 0.0
+	ui._process(5.0)
+	check(ui.model.state.gold == gold_before + 3 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
+	check(idle(), "displaying an activity snapshot cannot start combat")
+	await capture("ui-floating-activity.png")
+	ui.floating_status.set_activity("远征进行中", "模块没有提供进度")
+	check(not ui.floating_status.progress.visible and ui.floating_status.progress_label.text == "进行中", "unknown progress is not fabricated")
+	ui.floating_status.clear_activity()
+	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.progress.visible, "clearing activity restores the latest camp display")
+	await click(ui.floating_status.expedition_button)
+	check(ui.management_window.visible and ui.active_page == "expedition" and ui.window_mode.compact, "floating expedition entry opens preparation while keeping the small window")
+	await key(KEY_ESCAPE)
+	check(not ui.management_window.visible and ui.floating_status.visible and idle(), "closing preparation returns to floating idle without combat")
+	ui._show_help()
+	await click(ui.floating_status.expand_button)
+	check(ui.modal.visible and ui.window_mode.compact, "confirmation blocks expanding the resident window")
+	await key(KEY_ESCAPE)
+	check(window.gui_get_focus_owner() == ui.floating_status.expand_button, "closing confirmation restores focus to the visible floating controls")
+	ui._save_settings()
+	var config := ConfigFile.new()
+	config.load(ui.settings_path)
+	var preferences: Dictionary = config.get_value("display", "dock", {})
+	check(preferences.get("compact") == true and preferences.positions.floating == moved_floating and preferences.positions.camp == moved_camp, "mode and both positions persist independently of gameplay")
+	await click(ui.floating_status.expand_button)
+	check(not ui.window_mode.compact and ui.refs.dock.visible and window.position == moved_camp and window.size == original_size, "expand restores the moved camp's original size and position")
+	await click(ui.refs.compact_dock)
+	check(window.position == moved_floating, "repeated collapse restores the floating position")
+	await click(ui.floating_status.settings_button)
+	check(ui.management_window.visible and ui.active_page == "settings", "floating settings entry remains reachable")
+	ui._return_to_camp()
+	ui._set_compact(false)
+	ui.window_mode.restore_dock_preferences(preferences)
+	ui._sync_dock_mode()
+	check(ui.window_mode.compact and ui.floating_status.visible and window.position == moved_floating, "loading display preferences restores floating mode and position")
+	ui.window_mode.restore_dock_preferences({"compact": true, "anchored": false, "positions": {"floating": Vector2i(-50000, -50000)}})
+	check(usable.encloses(Rect2i(window.position, window.size)), "obsolete monitor coordinates recover to an accessible floating window")
+	ui.window_mode.drag_handler = Callable()
+	ui._set_compact(false)
+	ui.window_mode.reset_layout()
+	await _test_concealed()
+
+func _test_concealed() -> void:
+	ui._return_to_camp()
+	await frame()
+	var window := ui.get_window()
+	var original_size := window.size
+	var original_position := window.position
+	var middle: float = (ui.refs.home.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
+	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.refs.home.position.y == 0.0, "CAMP and BATTLE attach to the top centre of the scene")
+	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
+	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var pixels := window.get_texture().get_image()
+		check(pixels.get_pixel(pixels.get_width() / 3, 2).a == 0.0, "top gaps remain transparent instead of drawing a rectangular background")
+		var gap := Vector2(window.size.x / 3.0, 2)
+		check(not Geometry2D.is_point_in_polygon(gap, window.mouse_passthrough_polygon), "transparent header gap is excluded from the native input region")
+	ui._show_help()
+	await click(ui.refs.hide_dock)
+	check(not ui.window_mode.concealed and ui.modal.visible, "eye button cannot hide the dock behind an active confirmation")
+	await key(KEY_ESCAPE)
+	await click(ui.refs.hide_dock)
+	check(ui.window_mode.concealed and ui.refs.restore_dock.visible and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene and leaves a restore control")
+	check(window.content_scale_size == Vector2i(40, 40), "hidden mode shrinks the actual native window to a 40-pixel eye")
+	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
+	var before: int = ui.model.state.gold
+	ui.model.camp_clock = 0.0
+	ui._process(5.0)
+	check(ui.model.state.gold == before + int(ui.model.state.camp) * 3 and idle(), "hidden camp keeps producing without starting a battle")
+	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
+	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
+	await capture("ui-camp-hidden.png")
+	await click(ui.refs.restore_dock)
+	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.size == original_size and window.position == original_position, "eye restores the full scene and its original geometry")
+	ui.window_mode.restore_dock_preferences(preferences)
+	ui._sync_dock_mode()
+	await frame()
+	check(ui.window_mode.concealed and window.content_scale_size == Vector2i(40, 40), "saved hidden mode restores with an accessible eye button")
+	await click(ui.refs.restore_dock)
+	check_layout("scene strip")
+	await capture("ui-camp-strip.png")
+
+func _test_exit_failure(button: Button) -> void:
+	ui.saves.writable = false
+	await click(button)
+	check(ui.modal.visible and ui.refs.modal_title.text == "保存失败，仍要退出？", "quick exit preserves the game when its save fails")
+	await key(KEY_ESCAPE)
+	check(not ui.modal.visible and ui.is_inside_tree(), "cancelled exit leaves the current window available")
+	ui._show_help()
+	await click(button)
+	check(ui.modal.visible and ui.refs.modal_title.text == "旅团操作指南", "quick exit cannot bypass an active modal")
+	await key(KEY_ESCAPE)
+	ui.saves.writable = true
+	ui._save(false)
+
+func _test_successful_exit(compact: bool) -> void:
+	ui._set_compact(compact)
+	ui.model.state.gold += 17
+	ui._refresh()
+	var expected_gold: int = ui.model.state.gold
+	var save_path: String = ui.saves.path
+	# Read back the isolated save during actual scene teardown, not a mocked quit.
+	ui.tree_exiting.connect(func():
+		var restored: Dictionary = ui.SaveStore.new(save_path).read()
+		check(restored.get("gold", -1) == expected_gold, "quick exit saves current progress before closing the actual game")
+		print("QUICK_EXIT_COMPLETE mode=%s checks=%d failures=%d" % ["floating" if compact else "camp", checks, failures]))
+	await click(ui.floating_status.quit_button if compact else ui.refs.quit, false)
+
+func _test_adaptive_windows(interaction := true) -> void:
+	var profiles := [
+		["1366-100", Vector2i(1366, 728), 1.0],
+		["1366-125", Vector2i(1366, 728), 1.25],
+		["1080p-150", Vector2i(1920, 1040), 1.5],
+		["small-125", Vector2i(1024, 728), 1.25],
+		["minimum", Vector2i(800, 560), 1.0],
+		["2k-150", Vector2i(2560, 1400), 1.5],
+		["4k-200", Vector2i(3840, 2080), 2.0],
+	]
+	var actual := DisplayServer.screen_get_usable_rect(ui.get_window().current_screen)
+	for profile in profiles:
+		if profile[1].x > actual.size.x or profile[1].y > actual.size.y:
+			print("SKIP graphical profile ", profile[0], ": larger than host display; pure layout checks still cover it")
+			continue
+		# Render the requested metrics without changing Windows display preferences.
+		var usable := Rect2i(actual.position, profile[1])
+		ui.window_mode.screen_metrics = func(_screen): return {"usable": usable, "scale": profile[2]}
+		ui.window_mode.set_scale(0.0)
+		if profile[0] == "minimum":
+			ui.management_window.size = Vector2i(760, 300)
+		await frame()
+		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
+		for page in ui.PAGE_NAMES:
+			ui._navigate(page)
+			await frame()
+			check_layout(profile[0] + " " + page)
+		ui._navigate("roster")
+		ui.refs.roster_scroll.scroll_vertical = 0
+		await capture("ui-adaptive-" + profile[0] + ".png")
+		ui._return_to_camp()
+		await capture("ui-dock-" + profile[0] + ".png")
+		if interaction:
+			await click(ui.nav.roster)
+			check(ui.management_window.visible and ui.active_page == "roster", "dock facility opens panel at " + profile[0])
+			var before: int = ui.model.member_by_id("knight").level
+			ui.model.state.gold = 100000
+			ui._select_hero("knight")
+			await click(ui.refs.upgrade)
+			check(ui.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])
+		else:
+			ui._navigate("roster")
+		ui._show_help()
+		await frame()
+		check_layout(profile[0] + " dialog")
+		if interaction:
+			await click(ui.refs.modal_ok)
+			check(not ui.modal.visible, "dialog confirmation reachable at " + profile[0])
+		else:
+			ui._close_modal()
+		ui._set_compact(true)
+		await frame()
+		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "floating geometry fits " + profile[0])
+		check_layout(profile[0] + " floating")
+		await capture("ui-floating-" + profile[0] + ".png")
+		if interaction:
+			await click(ui.floating_status.expand_button)
+			check(not ui.window_mode.compact and ui.refs.dock.visible, "expand works at " + profile[0])
+		else:
+			ui._set_compact(false)
+		ui._set_concealed(true)
+		await frame()
+		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)) and ui.get_window().content_scale_size == Vector2i(40, 40), "hidden eye fits " + profile[0])
+		ui._set_concealed(false)
+	# Live metric change, not a reset: preserve logical UI sizing and recover position.
+	ui.management_window.position = Vector2i(-5000, -5000)
+	ui.window_mode.screen_metrics = func(_screen): return {"usable": Rect2i(actual.position, Vector2i(1366, 728)), "scale": 1.25}
+	ui.window_mode.tick(0.6)
+	await frame()
+	check(Rect2i(actual.position, Vector2i(1366, 728)).encloses(Rect2i(ui.management_window.position, ui.management_window.size)), "display change recovers off-screen panel")
+	ui.window_mode.screen_metrics = Callable()
+	ui._navigate("settings")
+	ui.refs.ui_scale.select(2)
+	ui.refs.ui_scale.item_selected.emit(2)
+	await frame()
+	var config := ConfigFile.new()
+	check(config.load(ui.settings_path) == OK and config.get_value("display", "ui_scale", 0.0) == 1.25, "UI scale selection persists separately from game progress")
+	check(ui.window_mode.ui_scale == 1.25, "UI scale selection updates window sizing")
+	ui.window_mode.set_scale(0.0)
+	ui.refs.ui_scale.select(0)
+	ui._save_settings()
+	ui.window_mode.reset_layout()
+
+func check_layout(context: String) -> void:
+	var good := true
+	for button in ui.find_children("*", "BaseButton", true, false):
+		if not button.is_visible_in_tree() or not button.get_window().visible:
+			continue
+		var viewport: Rect2 = button.get_viewport().get_visible_rect()
+		var clipped := false
+		var parent: Node = button.get_parent()
+		while parent != null:
+			if parent is ScrollContainer and not parent.get_global_rect().encloses(button.get_global_rect()):
+				clipped = true
+				var clip_rect: Rect2 = parent.get_global_rect()
+				var button_rect: Rect2 = button.get_global_rect()
+				if button_rect.position.x < clip_rect.position.x - 1 or button_rect.end.x > clip_rect.end.x + 1:
+					good = false
+					print("HORIZONTAL CLIP: ", context, " / ", button.text)
+			parent = parent.get_parent()
+		if not clipped and not viewport.grow(1).encloses(button.get_global_rect()):
+			good = false
+			print("OVERFLOW: ", context, " / ", button.text, " / ", button.get_global_rect())
+	check(good, "visible buttons fit viewport: " + context)
+
+func capture(filename: String) -> void:
+	await frame()
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute("res://artifacts")
+	var result: Error = active_viewport().get_texture().get_image().save_png("res://artifacts/" + filename)
+	check(result == OK, "screenshot " + filename)
