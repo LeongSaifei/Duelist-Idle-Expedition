@@ -75,6 +75,7 @@ func tick(delta: float) -> void:
 		state.wood += periods * Data.camp_wood(int(state.camp))
 		_check_achievements()
 		changed.emit()
+	_advance_metals(delta)
 	if not running or not battle_started:
 		return
 	var remaining := minf(delta, 60.0) * speed
@@ -180,7 +181,7 @@ func _win() -> void:
 
 func upgrade(id: String) -> bool:
 	var member := member_by_id(id)
-	if member.is_empty() or int(member.level) >= Data.level_cap(int(state.camp)):
+	if member.is_empty() or int(member.level) >= Data.MAX_LEVEL:
 		return false
 	var cost := Data.level_cost(member)
 	if int(state.gold) < cost:
@@ -221,8 +222,65 @@ func recruit(id: String) -> bool:
 	if int(state.gold) < cost:
 		return false
 	state.gold -= cost
-	state.roster.append({"id": id, "level": 1, "gear": 0})
+	state.roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
 	message.emit("%s 加入旅团！在成员面板安排出战。" % Data.hero(id).name)
+	changed.emit()
+	return true
+
+
+## 秘银推进：12 小时 1 枚，存满 3 枚后停表，避免离线回来一次补发一堆。
+func _advance_metals(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	if int(state.metals) >= Data.METAL_CAP:
+		state.metal_clock = 0.0
+		return
+	state.metal_clock = float(state.metal_clock) + delta
+	while float(state.metal_clock) >= float(Data.METAL_PERIOD) and int(state.metals) < Data.METAL_CAP:
+		state.metal_clock = float(state.metal_clock) - float(Data.METAL_PERIOD)
+		state.metals = int(state.metals) + 1
+		message.emit("星台凝出一枚秘银（%d/%d）" % [int(state.metals), Data.METAL_CAP])
+		_check_achievements()
+		changed.emit()
+
+
+func breakthrough(id: String) -> bool:
+	var member := member_by_id(id)
+	if member.is_empty() or bool(member.get("broken", false)):
+		return false
+	if int(member.level) < Data.BREAK_LEVEL or int(state.metals) < Data.METAL_PER_MILESTONE:
+		return false
+	state.metals = int(state.metals) - Data.METAL_PER_MILESTONE
+	member["broken"] = true
+	message.emit("%s 完成突破，可在两条专精中择一。" % Data.hero(id).name)
+	_check_achievements()
+	changed.emit()
+	return true
+
+
+func awaken(id: String) -> bool:
+	var member := member_by_id(id)
+	if member.is_empty() or bool(member.get("awakened", false)) or not bool(member.get("broken", false)):
+		return false
+	if int(member.level) < Data.AWAKEN_LEVEL or int(state.metals) < Data.METAL_PER_MILESTONE:
+		return false
+	state.metals = int(state.metals) - Data.METAL_PER_MILESTONE
+	member["awakened"] = true
+	message.emit("%s 完成觉醒。" % Data.hero(id).name)
+	_check_achievements()
+	changed.emit()
+	return true
+
+
+func specialize(id: String, spec_id: String) -> bool:
+	var member := member_by_id(id)
+	if member.is_empty() or not bool(member.get("broken", false)) or not String(member.get("spec", "")).is_empty():
+		return false
+	if Data.spec_of(id, spec_id).is_empty():
+		return false
+	member["spec"] = spec_id
+	message.emit("%s 选择了专精：%s" % [Data.hero(id).name, String(Data.spec_of(id, spec_id).name)])
+	_check_achievements()
 	changed.emit()
 	return true
 
@@ -276,11 +334,20 @@ func apply_offline(now: int) -> Dictionary:
 		"wood": periods * Data.camp_wood(int(state.camp))}
 	state.gold += rewards.gold
 	state.wood += rewards.wood
+	# 秘银按真实时长补，但受存量上限约束，不会一次补满。
+	var metal_gain := mini(int(seconds / Data.METAL_PERIOD), Data.METAL_CAP - int(state.metals))
+	metal_gain = maxi(0, metal_gain)
+	state.metals = int(state.metals) + metal_gain
+	rewards["metals"] = metal_gain
 	state.last_seen = maxi(now, int(state.last_seen))
 	_check_achievements()
 	return rewards
 
 func availability(action: String, id := "") -> Dictionary:
+	# 专精需要一个附加参数，为保持 (action, id) 两参数契约，用 "knight@bulwark" 编码。
+	var parts := id.split("@")
+	var option := String(parts[1]) if parts.size() > 1 else ""
+	id = String(parts[0])
 	var member: Dictionary = member_by_id(id)
 	var reason := ""
 	var cost := 0
@@ -290,16 +357,49 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "请先招募这位成员"
 			else:
 				var level := int(member.level) if action == "upgrade" else int(member.gear)
-				var limit := Data.level_cap(int(state.camp)) if action == "upgrade" else Data.MAX_GEAR
+				var limit := Data.MAX_LEVEL if action == "upgrade" else Data.MAX_GEAR
 				cost = Data.level_cost(member) if action == "upgrade" else Data.forge_cost(member)
 				var balance := int(state.gold) if action == "upgrade" else int(state.wood)
 				if level >= limit:
 					if action == "upgrade":
-						reason = "营地需达到 Lv.%d 才能继续升级" % Data.camp_for_level(level + 1)
+						reason = "已达到最高等级 Lv.%d" % limit
 					else:
 						reason = "装备已达到最高强化等级"
 				elif balance < cost:
 					reason = "还差 %d %s" % [cost - balance, "金币" if action == "upgrade" else "木材"]
+		"breakthrough":
+			cost = Data.METAL_PER_MILESTONE
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			elif bool(member.get("broken", false)):
+				reason = "已经完成突破"
+			elif int(member.level) < Data.BREAK_LEVEL:
+				reason = "需要 Lv.%d 才能突破" % Data.BREAK_LEVEL
+			elif int(state.metals) < cost:
+				reason = "还差 %d 秘银" % (cost - int(state.metals))
+		"awaken":
+			cost = Data.METAL_PER_MILESTONE
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			elif not bool(member.get("broken", false)):
+				reason = "需要先完成突破"
+			elif bool(member.get("awakened", false)):
+				reason = "已经完成觉醒"
+			elif int(member.level) < Data.AWAKEN_LEVEL:
+				reason = "需要 Lv.%d 才能觉醒" % Data.AWAKEN_LEVEL
+			elif int(state.metals) < cost:
+				reason = "还差 %d 秘银" % (cost - int(state.metals))
+		"spec":
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			elif not bool(member.get("broken", false)):
+				reason = "需要先完成突破"
+			elif not String(member.get("spec", "")).is_empty():
+				reason = "已经选定专精"
+			elif option.is_empty():
+				reason = "请选择一条专精"
+			elif Data.spec_of(id, option).is_empty():
+				reason = "找不到这条专精"
 		"recruit":
 			cost = Data.recruit_cost(state.roster.size())
 			if Data.hero(id).is_empty():
@@ -326,15 +426,21 @@ func availability(action: String, id := "") -> Dictionary:
 	return {"ok": reason.is_empty(), "reason": reason, "cost": cost}
 
 func execute(action: String, id := "") -> Dictionary:
+	var parts := id.split("@")
+	var option := String(parts[1]) if parts.size() > 1 else ""
+	var hero_id := String(parts[0])
 	var result := availability(action, id)
 	if not result.ok:
 		return result
 	match action:
-		"upgrade": result.ok = upgrade(id)
-		"forge": result.ok = forge(id)
-		"recruit": result.ok = recruit(id)
-		"party": result.ok = toggle_party(id)
+		"upgrade": result.ok = upgrade(hero_id)
+		"forge": result.ok = forge(hero_id)
+		"recruit": result.ok = recruit(hero_id)
+		"party": result.ok = toggle_party(hero_id)
 		"camp": result.ok = upgrade_camp()
+		"breakthrough": result.ok = breakthrough(hero_id)
+		"awaken": result.ok = awaken(hero_id)
+		"spec": result.ok = specialize(hero_id, option)
 	if not result.ok:
 		result.reason = "状态已变化，请重试"
 	else:
@@ -390,29 +496,40 @@ func _growth(member: Dictionary, field: String) -> Dictionary:
 func snapshot() -> Dictionary:
 	# Detached projection: views cannot mutate the saved state or definitions.
 	var members := {}
-	var cap := Data.level_cap(int(state.camp))
+	var cap := Data.MAX_LEVEL
 	for hero in Data.HEROES:
 		var member := member_by_id(hero.id)
-		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0}
+		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""}
 		var commands := {}
-		for action in ["upgrade", "recruit", "party", "forge"]:
+		for action in ["upgrade", "recruit", "party", "forge", "breakthrough", "awaken"]:
 			commands[action] = availability(action, hero.id)
+		var spec_choices: Array = []
+		for entry in Data.specs_for(hero.id):
+			spec_choices.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
+				"ready": availability("spec", "%s@%s" % [hero.id, entry.id]).ok})
+		var spec_id := String(display.get("spec", ""))
 		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
 			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
 			"level_cap": cap, "battle_class": StatMapper.battle_class(hero.id),
 			"power": StatMapper.power(hero.id, display),
+			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
+			"spec": spec_id, "spec_name": String(Data.spec_of(hero.id, spec_id).get("name", "")),
+			"spec_choices": spec_choices,
 			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
 			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
 			"gear_interval_growth": _gear_interval_growth(display)}
 	var camp := int(state.camp)
-	return {"gold": int(state.gold), "wood": int(state.wood), "party": state.party,
+	var metals := int(state.metals)
+	var remaining := 0.0 if metals >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
+	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
+		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
+		"party": state.party,
 		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,
 		"members": members, "level_cap": cap, "achievements": achievement_snapshot(),
 		"camp": {"level": camp, "period": 5.0, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),
 			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
-			"at_limit": camp >= Data.MAX_CAMP, "level_cap": cap,
-			"next_level_cap": Data.level_cap(mini(Data.MAX_CAMP, camp + 1)),
+			"at_limit": camp >= Data.MAX_CAMP,
 			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp)},
 			"action": availability("camp")}}.duplicate(true)
 

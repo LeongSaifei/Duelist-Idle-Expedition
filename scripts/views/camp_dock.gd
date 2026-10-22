@@ -25,6 +25,7 @@ func _ready() -> void:
 	refs.dock_party.visible = false
 	refs.gold = _label(12, UI.ORANGE)
 	refs.wood = _label(12, UI.GREEN)
+	refs.metals = _label(12, UI.INK)
 	for key in {"roster": "居所", "forge": "工坊", "camp": "营火", "pvp": "竞技场"}:
 		var button := Facility.new()
 		button.kind = key
@@ -93,8 +94,10 @@ func arrange() -> void:
 	_place(nav.expedition, Rect2(w / 2, 0, 126, TOP))
 	for label in [refs.camp_badge, refs.toast, refs.save_status]:
 		_place(label, Rect2(10, 9, status_width - 20, 22))
-	_place(refs.gold, Rect2(w - resource_width + 10, 9, (resource_width - 20) / 2, 22))
-	_place(refs.wood, Rect2(w - resource_width / 2, 9, (resource_width - 20) / 2, 22))
+	var slot := (resource_width - 20) / 3
+	_place(refs.gold, Rect2(w - resource_width + 10, 9, slot, 22))
+	_place(refs.wood, Rect2(w - resource_width + 10 + slot, 9, slot, 22))
+	_place(refs.metals, Rect2(w - resource_width + 10 + slot * 2, 9, slot, 22))
 	var left_tools := [refs.compact_dock, refs.save, refs.hide_dock]
 	var right_tools := [refs.dock_drag, nav.settings, refs.quit]
 	for i in range(3):

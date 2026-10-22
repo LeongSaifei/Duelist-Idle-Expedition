@@ -60,6 +60,19 @@ static func _progress(state: Dictionary, kind: String) -> int:
 			return int(state.camp)
 		"gold":
 			return int(state.gold)
+		"broken":
+			var count := 0
+			for member in state.roster:
+				if bool(member.get("broken", false)):
+					count += 1
+			return count
+		"spec":
+			var picked: Array = []
+			for member in state.roster:
+				var spec := String(member.get("spec", ""))
+				if not spec.is_empty() and not picked.has(spec):
+					picked.append(spec)
+			return picked.size()
 		_:
 			return 0
 

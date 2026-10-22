@@ -174,7 +174,7 @@ func run(shell: Control) -> void:
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
 	await click(ui.refs.upgrade)
-	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 125, "upgrade button charges shown cost once")
+	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 120, "upgrade button charges shown cost once")
 	app.controller.model.state.gold = 0
 	app.controller.refresh()
 	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
@@ -322,7 +322,7 @@ func run(shell: Control) -> void:
 	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
 	var gold_before: int = app.controller.model.state.gold
 	app._process(5.0)
-	check(app.controller.model.state.gold == gold_before + 3 and idle(), "camp keeps producing after management closes without starting combat")
+	check(app.controller.model.state.gold == gold_before + 1 and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
 	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
 	await click(ui.refs.home)
@@ -386,7 +386,7 @@ func _test_floating() -> void:
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(5.0)
-	check(app.controller.model.state.gold == gold_before + 3 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
+	check(app.controller.model.state.gold == gold_before + 1 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
 	check(idle(), "displaying an activity snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
 	ui.floating_status.set_activity("远征进行中", "模块没有提供进度")
@@ -452,7 +452,7 @@ func _test_concealed() -> void:
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(5.0)
-	check(app.controller.model.state.gold == before + int(app.controller.model.state.camp) * 3 and idle(), "hidden camp keeps producing without starting a battle")
+	check(app.controller.model.state.gold == before + 1 and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
 	await capture("ui-camp-hidden.png")

@@ -1,38 +1,26 @@
 extends RefCounted
-## 指数成长曲线（默认方案）。
+## 指数成长曲线（v2：20 级小数值）。
 ##
-## 设计依据：
-## - 等级走复利（每级 ×1.022），并逢 10 级给一次突破（×1.10），
-##   让人在前 10 级和 10 的整数倍都有可感知的台阶。
-## - 成本走指数（×1.15），使"每点属性的金币价格"随等级上升，
-##   避免出现"越练越划算"的倒挂。
-## - 满级倍率约 4.7 倍，落在同类作品 3~5 倍的区间内；
-##   1 级倍率为 1.0，即战斗基准值，接入战斗时不需要改动对方的基准表。
-## - 强化单独给一条攻速线（每 2 级 ×0.98），但战斗核心存在
-##   interval >= windup + backswing 的硬下限，所以攻速上限受职业常数约束。
+## 与 v1 的差别：
+## - 等级上限从 50 压到 20，每级 +9% 左右，让"升一级"肉眼可见。
+## - 生命与攻击的斜率由职业配置提供（见 game_data.HEROES 的 hp_step / atk_step），
+##   曲线本身只负责"复利几步"这件事，不再假设所有职业同一个斜率。
+## - 成本随之抬高：40 × 1.28^(L-1)，单人满级约 1.98 万金币。
+## - 强化成本降到 30 × 1.35^g，0→10 累计约 1638 木材，让木材成为日常而非瓶颈。
 
-const LEVEL_STEP := 1.022
-const BREAK_EVERY := 10
-const BREAK_MULT := 1.10
+const COST_BASE := 40.0
+const COST_RATE := 1.28
 
 const GEAR_STEP := 1.05
 const GEAR_SPEED_STEP := 0.98
-const GEAR_SPEED_EVERY := 1
-
-const COST_BASE := 35.0
-const COST_RATE := 1.15
 
 const FORGE_BASE := 30.0
-const FORGE_RATE := 1.62
+const FORGE_RATE := 1.35
 
 
-func level_mult(level: int) -> float:
-	var total := 1.0
-	for current in range(2, level + 1):
-		total *= LEVEL_STEP
-		if current % BREAK_EVERY == 0:
-			total *= BREAK_MULT
-	return total
+## 复利：从 1 级走到 steps 步之后的倍率。
+func growth_mult(steps: int, step: float) -> float:
+	return pow(maxf(step, 1.0), maxi(0, steps))
 
 
 func level_cost(level: int) -> int:
@@ -44,7 +32,7 @@ func gear_mult(gear: int) -> float:
 
 
 func gear_interval_mult(gear: int) -> float:
-	return pow(GEAR_SPEED_STEP, floori(maxi(0, gear) / GEAR_SPEED_EVERY))
+	return pow(GEAR_SPEED_STEP, maxi(0, gear))
 
 
 func forge_cost(gear: int) -> int:

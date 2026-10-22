@@ -392,16 +392,20 @@ func _build_roster(page: VBoxContainer) -> void:
 	detail.add_child(refs.upgrade)
 	refs.party = _button("", _request_party)
 	detail.add_child(refs.party)
+	refs.advance = _button("", _advance_selected, true)
+	detail.add_child(refs.advance)
+	refs.advance2 = _button("", _advance_selected_alt)
+	detail.add_child(refs.advance2)
 	var stats := _panel(details, "e8eadc", 12)
 	stats.get_parent().custom_minimum_size.x = 220
 	stats.add_child(_label("属 性 数 值", 15))
 	stats.add_child(HSeparator.new())
 	refs.stat_values = {}
-	for attribute in {"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔"}:
+	for attribute in {"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔", "range": "射程"}:
 		var stat_row := HBoxContainer.new()
-		stat_row.custom_minimum_size.y = 34
+		stat_row.custom_minimum_size.y = 30
 		stats.add_child(stat_row)
-		stat_row.add_child(_label({"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔"}[attribute], 14, UI.MUTED))
+		stat_row.add_child(_label({"hp": "生命", "atk": "攻击", "def": "护甲", "interval": "攻击间隔", "range": "射程"}[attribute], 14, UI.MUTED))
 		stat_row.add_child(_space())
 		var value := _label("", 16)
 		refs.stat_values[attribute] = value
@@ -639,6 +643,8 @@ func _refresh() -> void:
 	camp_dock.queue_redraw()
 	refs.gold.text = "金币  %s" % _number(presentation.gold)
 	refs.wood.text = "木材  %s" % _number(presentation.wood)
+	if refs.has("metals"):
+		refs.metals.text = "秘银  %d/%d" % [int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
 	refs.window_level.text = "营地 Lv.%d" % presentation.camp.level
 	refs.dock_party.text = "成员 %d · 编队 %d/%d" % [presentation.roster_count, presentation.party.size(), presentation.party_limit]
 	refs.camp_badge.text = "营地 Lv.%d · 休整中" % presentation.camp.level
@@ -647,9 +653,9 @@ func _refresh() -> void:
 	_refresh_details()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。\n队伍等级上限 Lv.%d → Lv.%d。" % [
+	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [
 		str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth,
-		camp.level_cap, camp.next_level_cap]
+		int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
 	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
 	var achieved: Dictionary = presentation.get("achievements", {})
@@ -699,14 +705,23 @@ func _refresh_details() -> void:
 	var owned: bool = data.owned
 	var display_member: Dictionary = data.display_member
 	var stats: Dictionary = data.stats
-	var level_cap := int(data.get("level_cap", 50))
+	var level_cap := int(data.get("level_cap", 20))
 	refs.hero_name.text = "%s · %s" % [hero.name, hero.job]
+	var spec_label := String(data.get("spec_name", ""))
 	refs.hero_role.text = "%s   /   %s" % [hero.role,
-		"Lv.%d（上限 %d）" % [member.level, level_cap] if owned else "尚未加入旅团"]
+		"%s · Lv.%d/%d" % [spec_label if not spec_label.is_empty() else "未专精", member.level, level_cap] if owned else "尚未加入旅团"]
 	refs.hero_portrait.text = hero.job
 	refs.equipment.text = "装 备\n\n+%d\n\n查看 / 强化" % int(display_member.gear)
 	for attribute in refs.stat_values:
-		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
+		match attribute:
+			"interval":
+				refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute]
+			"range":
+				# 近战射程只有 0.15 格，直接显示一位小数会变成"0.1 格"，读起来像没有射程。
+				var reach := float(stats[attribute])
+				refs.stat_values[attribute].text = "近战" if reach < 0.3 else "%.1f 格" % reach
+			_:
+				refs.stat_values[attribute].text = str(int(stats[attribute]))
 	refs.member_status.text = "已编队 · %d 号位" % (presentation.party.find(selected_hero) + 1) if presentation.party.has(selected_hero) else ("已招募 · 待命" if owned else "尚未招募")
 	refs.hero_skill.text = "%s\n%s" % [hero.skill, hero.detail]
 	var action := "upgrade" if owned else "recruit"
@@ -715,8 +730,9 @@ func _refresh_details() -> void:
 	if owned and data.level_at_limit:
 		refs.upgrade.text = "已达上限 Lv.%d" % level_cap
 	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else (
-		"扩建营地以继续升级。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
+		"已练到当前等级上限。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
 	_bind_availability(refs.upgrade, refs.hero_reason, available)
+	_refresh_advance(data, owned)
 	refs.party.text = "撤下成员" if presentation.party.has(selected_hero) else "安排上阵"
 	var party_state: Dictionary = data.actions.party
 	refs.party.disabled = not party_state.ok
@@ -760,6 +776,58 @@ func _bind_availability(button: Button, reason: Label, result: Dictionary) -> vo
 
 func _upgrade_selected() -> void:
 	_perform("upgrade" if presentation.members[selected_hero].owned else "recruit")
+
+
+## 突破 / 专精 / 觉醒共用两个按钮位：同一时刻最多显示两个，
+## 具体动作与目标写在 meta 里，避免为三种流程各建一套按钮。
+func _refresh_advance(data: Dictionary, owned: bool) -> void:
+	for button in [refs.advance, refs.advance2]:
+		button.visible = false
+		button.disabled = false
+		button.tooltip_text = ""
+		button.set_meta("action", "")
+		button.set_meta("target", "")
+	if not owned:
+		return
+	var broken := bool(data.get("broken", false))
+	var spec := String(data.get("spec", ""))
+	if not broken:
+		var act: Dictionary = data.actions.breakthrough
+		refs.advance.visible = true
+		refs.advance.text = "突破 · %d 秘银" % int(act.cost)
+		refs.advance.disabled = not bool(act.ok)
+		refs.advance.tooltip_text = String(act.reason)
+		refs.advance.set_meta("action", "breakthrough")
+		refs.advance.set_meta("target", selected_hero)
+		return
+	if spec.is_empty():
+		var choices: Array = data.spec_choices
+		for i in range(mini(2, choices.size())):
+			var button: Button = refs.advance if i == 0 else refs.advance2
+			var choice: Dictionary = choices[i]
+			button.visible = true
+			button.text = "专精 · %s\n%s" % [choice.name, choice.desc]
+			button.disabled = not bool(choice.ready)
+			button.tooltip_text = "" if bool(choice.ready) else "需要先完成突破"
+			button.set_meta("action", "spec")
+			button.set_meta("target", "%s@%s" % [selected_hero, choice.id])
+		return
+	if not bool(data.get("awakened", false)):
+		var awake: Dictionary = data.actions.awaken
+		refs.advance.visible = true
+		refs.advance.text = "觉醒 · %d 秘银" % int(awake.cost)
+		refs.advance.disabled = not bool(awake.ok)
+		refs.advance.tooltip_text = String(awake.reason)
+		refs.advance.set_meta("action", "awaken")
+		refs.advance.set_meta("target", selected_hero)
+
+
+func _advance_selected() -> void:
+	action_requested.emit(String(refs.advance.get_meta("action", "")), String(refs.advance.get_meta("target", "")))
+
+
+func _advance_selected_alt() -> void:
+	action_requested.emit(String(refs.advance2.get_meta("action", "")), String(refs.advance2.get_meta("target", "")))
 
 func _perform(action: String) -> void:
 	action_requested.emit(action, selected_hero)
@@ -823,13 +891,13 @@ func _show_menu() -> void:
 	refs.modal_cancel.text = "继续游戏"
 
 func _show_help() -> void:
-	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n护甲每点折算 +1% 有效生命。\n队伍等级上限由营地等级决定，扩建营地才能继续升级。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
+	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n秘银只来自星台（12 小时 1 枚），用于突破与觉醒。\n护甲每点折算 +1% 有效生命。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:
 		show_modal("本次离线收益", "本次启动没有可结算的离线营地产出。\n正常关闭后再回来，即可查看新的收益记录。")
 	else:
-		show_modal("欢迎回来，收益已到账", "有效离线时长：%d 分 %d 秒\n金币 +%d    木材 +%d\n\n最多结算 8 小时，仅包括营地产出。\n这些资源已加入余额，查看记录不会重复领取。" % [int(offline_reward.seconds) / 60, int(offline_reward.seconds) % 60, offline_reward.gold, offline_reward.wood])
+		show_modal("欢迎回来，收益已到账", "有效离线时长：%d 分 %d 秒\n金币 +%d    木材 +%d    秘银 +%d\n\n最多结算 8 小时，仅包括营地产出。\n这些资源已加入余额，查看记录不会重复领取。" % [int(offline_reward.seconds) / 60, int(offline_reward.seconds) % 60, offline_reward.gold, offline_reward.wood, int(offline_reward.get("metals", 0))])
 
 func _confirm_new_game() -> void:
 	show_modal("开始新的旅团？", "当前角色、资源和地区进度将被替换。\n开始前会保留一份不会被自动存档覆盖的备份。\n\n此操作不会重置窗口与显示设置。", "备份并重新开始", func(): new_game_requested.emit(), true)

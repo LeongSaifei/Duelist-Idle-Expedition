@@ -1,6 +1,6 @@
 extends RefCounted
-## 线性成长曲线：旧原型的规则，保留下来做数值对照实验。
-## 它不是推荐方案，只用来证明"换成指数曲线后，同样资源能买到多少属性"的差别。
+## 线性成长曲线：仅用于数值对照实验，不是推荐方案。
+## 它刻意忽略职业斜率，用来验证"换成指数曲线后，同样的资源能买到多少属性"。
 
 const LEVEL_STEP := 0.02
 const GEAR_STEP := 0.02
@@ -10,8 +10,8 @@ const FORGE_BASE := 12.0
 const FORGE_PER_GEAR := 10.0
 
 
-func level_mult(level: int) -> float:
-	return 1.0 + LEVEL_STEP * maxi(0, level - 1)
+func growth_mult(steps: int, _step: float) -> float:
+	return 1.0 + LEVEL_STEP * maxi(0, steps)
 
 
 func level_cost(level: int) -> int:

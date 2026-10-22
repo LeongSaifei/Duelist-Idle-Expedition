@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_offline()
 	_test_growth()
 	_test_achievements()
+	_test_migration()
 	_test_saves()
 	Framework.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
@@ -65,7 +66,7 @@ func _test_idle_start() -> void:
 	restored.state = model.state.duplicate(true)
 	restored.tick(30.0)
 	check(restored.state.stage == 4 and restored.state.wins == 7 and restored.combat_clock == 0, "loading progress and waiting cannot advance combat")
-	check(restored.state.gold == 1018, "idle camp still produces without combat rewards")
+	check(restored.state.gold == 1006, "idle camp still produces without combat rewards")
 	check(restored.select_region(0) and not restored.battle_started, "selecting a region does not start an idle battle")
 	restored.recruit("mage")
 	check(restored.toggle_party("mage") and not restored.battle_started and restored.enemies.is_empty(), "editing roster does not initialize battle")
@@ -82,7 +83,7 @@ func _test_economy() -> void:
 	var model := Model.new(true)
 	var previous: int = model.state.gold
 	check(model.upgrade("knight"), "upgrade succeeds with sufficient gold")
-	check(model.state.gold == previous - 35 and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
+	check(model.state.gold == previous - 40 and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
 	model.state.gold = 0
 	var before: Dictionary = model.state.duplicate(true)
 	check(not model.upgrade("ranger") and model.state == before, "unaffordable upgrade leaves state unchanged")
@@ -114,7 +115,7 @@ func _test_combat() -> void:
 	var gold: int = model.state.gold
 	advance(model, 10)
 	check(model.allies[0].health == health, "pause stops combat")
-	check(model.state.gold == gold + int(model.state.camp) * 6, "camp produces while combat paused")
+	check(model.state.gold == gold + Data.camp_gold(int(model.state.camp)) * 2, "camp produces while combat paused")
 	var faster := Model.new(true)
 	var normal := Model.new(true)
 	faster.speed = 2
@@ -179,14 +180,14 @@ func _test_offline() -> void:
 	var model := Model.new(true)
 	model.state.last_seen = 1000
 	var result := model.apply_offline(1060)
-	check(result.gold == 36 and result.wood == 12, "60 offline seconds yields 12 camp ticks")
+	check(result.gold == 12 and result.wood == 12, "60 offline seconds yields 12 camp ticks")
 	check(model.apply_offline(1060).gold == 0, "same timestamp cannot grant rewards twice")
 	model.state.last_seen = 2000
 	check(model.apply_offline(1000).gold == 0, "clock rollback never removes currency")
 	check(model.apply_offline(2000).gold == 0, "clock rollback cannot re-award an elapsed interval")
 	model.state.last_seen = 1000
 	result = model.apply_offline(1000 + 86400)
-	check(result.seconds == 28800 and result.gold == 17280, "offline rewards capped at eight hours")
+	check(result.seconds == 28800 and result.gold == 5760, "offline rewards capped at eight hours")
 	check(model.state.wins == 0, "offline rewards do not invent combat wins")
 
 func _test_growth() -> void:
@@ -197,9 +198,9 @@ func _test_growth() -> void:
 	var before := Data.stats({"id": "knight", "level": 1, "gear": 0})
 	var upgraded: bool = model.upgrade("knight")
 	check(upgraded, "growth: first upgrade succeeds")
-	check(int(model.state.gold) == 4965, "growth: first upgrade costs 35 gold")
+	check(int(model.state.gold) == 4960, "growth: first upgrade costs 40 gold")
 	var after := Data.stats({"id": "knight", "level": 2, "gear": 0})
-	check(int(after.hp) == 215 and int(after.hp) > int(before.hp), "growth: level 2 raises hp 210 -> 215")
+	check(int(after.hp) == 231 and int(after.hp) > int(before.hp), "growth: level 2 raises hp 210 -> 231")
 	check(int(after.def) == 8, "growth: armor grows 0.8 per level")
 
 	# 2) 资源不足时不能升级，余额与等级都不变
@@ -209,34 +210,54 @@ func _test_growth() -> void:
 	check(not blocked.ok and String(blocked.reason).begins_with("还差"), "growth: insufficient gold reports shortage")
 	check(not poor.upgrade("knight") and int(poor.member_by_id("knight").level) == 1, "growth: failed upgrade changes nothing")
 
-	# 3) 每 10 级一次突破，倍率高于常规升级
-	var nine_mult := float(Data.growth_multipliers({"id": "rogue", "level": 9, "gear": 0}).hp)
-	var ten_mult := float(Data.growth_multipliers({"id": "rogue", "level": 10, "gear": 0}).hp)
-	var ratio := ten_mult / maxf(0.0001, nine_mult)
-	check(ratio > 1.10, "growth: level 10 breakthrough beats a normal step (ratio %.3f)" % ratio)
+	# 3) v2：职业斜率决定满级差异，成本为指数
+	var knight_max: float = float(Data.stats({"id": "knight", "level": 20, "gear": 0}).hp) / 210.0
+	var mage_max: float = float(Data.stats({"id": "mage", "level": 20, "gear": 0}).hp) / 105.0
+	check(knight_max > mage_max * 1.8, "growth: tank outgrows mage in hp by design (%.2f vs %.2f)" % [knight_max, mage_max])
+	var knight_atk: float = float(Data.stats({"id": "knight", "level": 20, "gear": 0}).atk) / 15.0
+	var mage_atk: float = float(Data.stats({"id": "mage", "level": 20, "gear": 0}).atk) / 30.0
+	check(mage_atk > knight_atk * 1.8, "growth: mage outgrows tank in attack by design (%.2f vs %.2f)" % [mage_atk, knight_atk])
 	check(Data.level_cost({"id": "rogue", "level": 20}) > Data.level_cost({"id": "rogue", "level": 10}) * 3,
 		"growth: level cost is exponential, not linear")
 
-	# 4) 等级上限由营地等级决定
+	# 4) v2：等级上限固定为 20，进度改由秘银控制
 	var gated := Model.new()
 	gated.state.gold = 100000
-	gated.state.camp = 1
-	check(Data.level_cap(1) == 4, "growth: camp 1 caps party at level 4")
-	gated.member_by_id("knight").level = 4
+	check(Data.level_cap(1) == 20 and Data.level_cap(20) == 20, "growth: level cap is 20 regardless of camp")
+	gated.member_by_id("knight").level = 20
 	var capped: Dictionary = gated.availability("upgrade", "knight")
-	check(not capped.ok and String(capped.reason).contains("营地"), "growth: level cap asks for camp upgrade")
-	gated.state.camp = 3
-	check(gated.availability("upgrade", "knight").ok, "growth: raising camp lifts the cap")
-	check(Data.level_cap(20) == Data.MAX_LEVEL, "growth: camp 20 reaches the level 50 ceiling")
+	check(not capped.ok and String(capped.reason).contains("最高等级"), "growth: level 20 is the hard ceiling")
+
+	# 4b) 突破与专精：秘银驱动
+	var rising := Model.new()
+	rising.state.gold = 100000
+	rising.member_by_id("knight").level = 9
+	check(not rising.availability("breakthrough", "knight").ok, "growth: breakthrough needs level 10")
+	rising.member_by_id("knight").level = 10
+	check(String(rising.availability("breakthrough", "knight").reason).contains("秘银"),
+		"growth: breakthrough is gated by metal, not gold")
+	rising.state.metals = 1
+	check(rising.breakthrough("knight") and rising.member_by_id("knight").broken,
+		"growth: breakthrough consumes metal and unlocks spec")
+	check(int(rising.state.metals) == 0, "growth: breakthrough spends exactly one metal")
+	check(rising.availability("spec", "knight@bulwark").ok, "growth: spec becomes available after breakthrough")
+	check(rising.specialize("knight", "bulwark"), "growth: spec choice applies")
+	var tank_plain := int(Data.stats({"id": "knight", "level": 10, "gear": 0}).hp)
+	var tank_bulwark := int(Data.stats({"id": "knight", "level": 10, "gear": 0, "spec": "bulwark"}).hp)
+	check(tank_bulwark > tank_plain, "growth: bulwark raises hp (%d -> %d)" % [tank_plain, tank_bulwark])
+	var sniper := StatMapper.definition("ranger", {"id": "ranger", "level": 10, "gear": 0, "spec": "sniper"})
+	check(is_equal_approx(float(sniper.range), 4.2), "growth: ranger sniper extends range to 4.2")
+	var flame := StatMapper.definition("mage", {"id": "mage", "level": 10, "gear": 0, "spec": "flame"})
+	check(is_equal_approx(float(flame.aoe_radius), 1.1), "growth: mage flame widens splash to 1.1")
 
 	# 5) 强化：木材花费指数增长，每 2 级缩短攻击间隔
 	var forged := Model.new()
 	forged.state.wood = 5000
 	forged.state.gold = 5000
-	forged.state.roster.append({"id": "rogue", "level": 1, "gear": 0})
+	forged.state.roster.append({"id": "rogue", "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
 	var interval_before := float(Data.stats({"id": "rogue", "level": 1, "gear": 0}).interval)
 	check(forged.forge("rogue") and forged.forge("rogue"), "growth: two forges succeed")
-	check(int(forged.state.wood) == 5000 - 30 - 49, "growth: forge costs 30 then 49 wood")
+	check(int(forged.state.wood) == 5000 - 30 - 41, "growth: forge costs 30 then 41 wood")
 	var interval_after := float(Data.stats({"id": "rogue", "level": 1, "gear": 2}).interval)
 	check(interval_after < interval_before and is_equal_approx(interval_after, 1.15),
 		"growth: gear +2 shortens attack interval to 1.15s")
@@ -252,8 +273,8 @@ func _test_growth() -> void:
 	# 7) 属性映射：1 级 0 强化必须与战斗基准完全一致
 	var mapped: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 1, "gear": 0})
 	check(mapped == StatMapper.BASELINE["tank"], "growth: level 1 mapping equals the battle baseline")
-	var maxed: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 50, "gear": 10})
-	check(float(maxed.hp) > float(StatMapper.BASELINE["tank"].hp) * 4.0, "growth: maxed knight exceeds 4x baseline hp")
+	var maxed: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 20, "gear": 10})
+	check(float(maxed.hp) > float(StatMapper.BASELINE["tank"].hp) * 5.0, "growth: maxed knight exceeds 5x baseline hp")
 	check(is_equal_approx(float(maxed.range), float(StatMapper.BASELINE["tank"].range)),
 		"growth: range stays a class constant, never grows")
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
@@ -305,6 +326,28 @@ func _test_achievements() -> void:
 			DirAccess.remove_absolute(store.path + suffix)
 
 
+func _test_migration() -> void:
+	var legacy := {"version": 1, "gold": 500, "wood": 50, "camp": 3, "region": 0, "unlocked": 0,
+		"stage": 1, "wins": 2, "roster": [{"id": "knight", "level": 25, "gear": 4},
+		{"id": "ranger", "level": 50, "gear": 10}], "party": ["knight"], "auto_advance": true,
+		"last_seen": 1000}
+	var migrated := SaveStore.validate(legacy)
+	check(not migrated.is_empty(), "migration: a v1 save still loads")
+	check(int(migrated.version) == 2, "migration: the save is upgraded to version 2")
+	check(int(migrated.roster[0].level) == 10 and int(migrated.roster[1].level) == 20,
+		"migration: level 25 and 50 rescale to 10 and 20")
+	check(int(migrated.roster[1].gear) == 10, "migration: gear is preserved")
+	check(migrated.roster[0].has("spec") and not bool(migrated.roster[0].broken),
+		"migration: spec fields default to unbroken so the metal cost still applies")
+	check(int(migrated.metals) == 0 and float(migrated.metal_clock) == 0.0, "migration: metals start at zero")
+	check(int(migrated.gold) == 500 and int(migrated.camp) == 3, "migration: resources and camp survive unchanged")
+
+	# 未来版本仍然受保护
+	var future := legacy.duplicate(true)
+	future.version = 9
+	check(SaveStore.validate(future).is_empty(), "migration: unknown future versions are still rejected")
+
+
 func _test_saves() -> void:
 	var state := Data.starting_state()
 	check(not SaveStore.validate(state).is_empty(), "valid initial state accepted")
@@ -337,7 +380,7 @@ func _test_saves() -> void:
 	DirAccess.remove_absolute(store.path)
 	check(store.read().gold == 160, "missing main save recovers validated backup")
 	file = FileAccess.open(store.path, FileAccess.WRITE)
-	file.store_string('{"version":2}')
+	file.store_string('{"version":3}')
 	file.close()
 	check(store.read().is_empty() and not store.writable and store.write(state) != OK, "future-version save is protected from overwrite")
 	for suffix in ["", ".bak", ".tmp"]:

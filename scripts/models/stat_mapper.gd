@@ -43,18 +43,27 @@ static func battle_class(hero_id: String) -> String:
 
 
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
+## v2 起专精也在这里生效：射程/溅射/后摇/移速都是核心已有的字段。
 static func definition(hero_id: String, member: Dictionary) -> Dictionary:
 	var base_hero: Dictionary = Data.hero(hero_id)
 	var baseline: Dictionary = BASELINE.get(battle_class(hero_id), BASELINE["warrior"])
 	if base_hero.is_empty():
 		return baseline.duplicate(true)
 	var mult: Dictionary = Data.growth_multipliers(member)
-	var armor_gain: float = Data.armor(int(member.level)) / 100.0
+	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
+	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0))
 	var result := baseline.duplicate(true)
-	result["hp"] = snappedf(float(baseline.hp) * float(mult.hp) * (1.0 + armor_gain), 0.01)
+	if spec.has("backswing"):
+		result["backswing"] = float(spec.backswing)
+	if spec.has("move_speed"):
+		result["move_speed"] = float(spec.move_speed)
+	if spec.has("aoe_radius"):
+		result["aoe_radius"] = float(spec.aoe_radius)
+	result["range"] = snappedf(float(Data.stats_precise(member).range), 0.01)
+	result["hp"] = snappedf(float(baseline.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
 	result["damage"] = snappedf(float(baseline.damage) * float(mult.damage), 0.01)
 	var interval: float = float(baseline.attack_interval) * float(mult.interval)
-	var floor_interval: float = float(baseline.windup) + float(baseline.backswing)
+	var floor_interval: float = float(result.windup) + float(result.backswing)
 	result["attack_interval"] = snappedf(maxf(interval, floor_interval), 0.01)
 	return result
 

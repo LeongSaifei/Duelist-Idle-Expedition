@@ -97,7 +97,7 @@ func _test_snapshots(check: Callable) -> void:
 	exported.gold = 0
 	check.call(model.state.gold == 160, "save export cannot mutate live progression")
 	var actions := Actions.new(model)
-	check.call(actions.availability("upgrade", "knight").cost == 35, "action queries use gameplay module costs")
+	check.call(actions.availability("upgrade", "knight").cost == 40, "action queries use gameplay module costs")
 	model.state.gold = 0
 	check.call(not actions.perform("upgrade", "knight").ok and model.member_by_id("knight").level == 1, "stale availability cannot bypass model validation")
 	var saved := model.initial_state()
