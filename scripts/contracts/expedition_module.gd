@@ -4,6 +4,7 @@ signal preparation_changed(stage: String, team: String, valid: bool, reason: Str
 signal activity_changed(title: String, description: String, fraction: float)
 signal activity_cleared
 signal availability_changed(available: bool)
+signal map_changed(texture: Texture2D, locations: Array, selected_id: String)
 
 func is_available() -> bool:
 	return false
@@ -13,6 +14,13 @@ func preparation() -> Dictionary:
 
 func request_stage_selection() -> void:
 	pass
+
+## Locations: {id, label, position: Vector2 in 0..1, available, reason}.
+func map_presentation() -> Dictionary:
+	return {"texture": null, "locations": [], "selected_id": ""}
+
+func request_stage(id: String) -> void:
+	request_stage_selection()
 
 func request_team_selection() -> void:
 	pass

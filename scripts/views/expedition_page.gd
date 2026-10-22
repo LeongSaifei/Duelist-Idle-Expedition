@@ -1,10 +1,13 @@
 extends VBoxContainer
 ## UI-only preparation surface. The PvE owner supplies selections and validates start.
 const UI = preload("res://scripts/views/ui_theme.gd")
+const Map = preload("res://scripts/views/expedition_map.gd")
 signal stage_selection_requested
 signal team_selection_requested
 signal start_requested
 signal expand_requested
+signal codex_requested
+signal stage_location_requested(id: String)
 
 var stage_button: Button
 var team_button: Button
@@ -16,40 +19,70 @@ var full_view: VBoxContainer
 var compact_view: VBoxContainer
 var provider_available := false
 var selection_valid := false
+var map_view: Control
+var codex_button: Button
+var preparation_row: BoxContainer
 
 func _ready() -> void:
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	full_view = VBoxContainer.new()
+	full_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(full_view)
-	full_view.add_child(_label("选择关卡和队伍后，由你决定何时出发。", 14))
-	var row := HBoxContainer.new()
-	full_view.add_child(row)
-	var stage := _panel(row)
-	stage.add_child(_label("关卡", 20))
-	stage_summary = _label("尚未选择关卡", 14)
-	stage.add_child(stage_summary)
+	var map_host := Control.new()
+	map_host.custom_minimum_size.y = 96
+	map_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	full_view.add_child(map_host)
+	map_view = Map.new()
+	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_view.location_requested.connect(func(id): stage_location_requested.emit(id))
+	map_host.add_child(map_view)
+	codex_button = _button("敌人图鉴", func(): codex_requested.emit())
+	codex_button.icon = UI.icon("book")
+	codex_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	codex_button.offset_left = -132
+	codex_button.offset_right = -10
+	codex_button.offset_top = 10
+	codex_button.offset_bottom = 44
+	map_host.add_child(codex_button)
+	preparation_row = BoxContainer.new()
+	full_view.add_child(preparation_row)
+	var stage := _panel(preparation_row)
+	var stage_row := HBoxContainer.new()
+	stage.add_child(stage_row)
+	stage_summary = _label("尚未选择关卡", 13)
+	stage_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage_row.add_child(stage_summary)
 	stage_button = _button("选择关卡", func(): stage_selection_requested.emit())
-	stage.add_child(stage_button)
-	var team := _panel(row)
-	team.add_child(_label("队伍", 20))
-	team_summary = _label("尚未选择队伍", 14)
-	team.add_child(team_summary)
+	stage_row.add_child(stage_button)
+	var team := _panel(preparation_row)
+	var team_row := HBoxContainer.new()
+	team.add_child(team_row)
+	team_summary = _label("尚未选择队伍", 13)
+	team_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	team_row.add_child(team_summary)
 	team_button = _button("选择队伍", func(): team_selection_requested.emit())
-	team.add_child(team_button)
-	var confirmation := _panel(full_view)
-	status = _label("远征功能暂未开放。", 14)
-	confirmation.add_child(status)
-	start_button = _button("开始远征", _request_start)
-	start_button.custom_minimum_size.x = 180
-	start_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	team_row.add_child(team_button)
+	start_button = _button("出发", _request_start)
+	start_button.custom_minimum_size.x = 88
 	UI.primary(start_button)
-	confirmation.add_child(start_button)
+	preparation_row.add_child(start_button)
+	status = _label("远征功能暂未开放。", 12)
+	status.add_theme_color_override("font_color", UI.MUTED)
+	full_view.add_child(status)
 	compact_view = VBoxContainer.new()
 	compact_view.visible = false
 	add_child(compact_view)
 	compact_view.add_child(_label("远征尚未开始", 22))
-	compact_view.add_child(_label("准备关卡和队伍后再出发。营地照常产出。", 14))
-	compact_view.add_child(_button("展开远征准备", func(): expand_requested.emit()))
+	compact_view.add_child(_button("展开地图", func(): expand_requested.emit()))
+	resized.connect(_arrange)
+	_arrange()
 	_refresh_buttons()
+
+func _arrange() -> void:
+	preparation_row.vertical = size.x < 700
+
+func set_map(texture: Texture2D, locations: Array, selected_id := "") -> void:
+	map_view.set_map(texture, locations, selected_id)
 
 func _label(text: String, font_size: int) -> Label:
 	var label := Label.new()
@@ -69,14 +102,16 @@ func _panel(parent: Node) -> VBoxContainer:
 func _button(text: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 40
+	button.custom_minimum_size.y = 32
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(callback)
 	return button
 
 func set_provider_available(available: bool) -> void:
 	provider_available = available
+	map_view.set_available(available)
 	if not available:
+		set_map(null, [])
 		reset_preparation()
 	_refresh_buttons()
 
