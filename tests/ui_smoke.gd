@@ -6,16 +6,22 @@ var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
-const ART := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
+## 玩法角色 → 美术卡面。这里**不再手抄一份映射**，直接取 Data.HEROES.visual_id：
+## 以前测试里有一份硬编码 bindings，和真实数据漂开后，真实界面全坏了而测试全绿。
+var ART := _build_art()
 
-# Test-only binding: production never assigns prototype rules to the art catalog.
+
+static func _build_art() -> Dictionary:
+	var table := {}
+	for hero in Data.HEROES:
+		table[String(hero.id)] = Data.visual_of(String(hero.id))
+	return table
+
+
+## 视觉绑定已经在生产数据里了，这个子类只剩「换一个干净控制器」的用途。
 class VisualModel extends "res://scripts/models/game_model.gd":
-	func snapshot() -> Dictionary:
-		var value := super.snapshot()
-		var bindings := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
-		for hero in value.catalog:
-			hero["visual_id"] = bindings[hero.id]
-		return value
+	pass
+
 
 func _install_visual_fixture() -> void:
 	var previous = app.controller
@@ -31,8 +37,15 @@ func _install_visual_fixture() -> void:
 func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	await click(ui.nav.roster)
-	check(ui.roster_cards.size() == 17 and ui.visual_members.is_empty(), "residence lists all humans without assigning prototype jobs")
-	check(ui.refs.upgrade.disabled and ui.refs.party.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
+	check(ui.roster_cards.size() == 17 and ui.visual_members.size() == Data.HEROES.size(), "residence lists all humans and binds every playable hero")
+	check(ui.visual_members.has(ui.selected_visual), "residence opens on a playable member, not on an art-only preview")
+	check(not ui.refs.upgrade.disabled and ui.refs.stat_values.hp.text != "—", "the default selection exposes real growth stats")
+	var owned := 0
+	for visual_id in ui.visual_members:
+		if ui.presentation.members[ui.visual_members[visual_id]].owned:
+			owned += 1
+	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
+	check(ui.refs.upgrade.disabled and ui.refs.party.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "art-only portraits expose no invented gameplay or recruitment")
 	var actor: AnimatedSprite2D = ui.refs.hero_portrait.actor
 	var first_frame := actor.frame
 	var first_progress := actor.frame_progress
@@ -40,9 +53,9 @@ func _test_unbound_previews() -> void:
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
 	await capture("ui-roster-preview.png")
 	await click(ui.refs.party_tab)
-	check(ui.refs.roster_empty.visible, "unbound human appearances are not treated as deployed troops")
+	check(not ui.refs.roster_empty.visible and ui.refs.roster_count.text == "%d / 17" % owned, "deployed cards list only the members actually in the party")
 	await click(ui.refs.recruit_tab)
-	check(ui.refs.roster_count.text == "17 / 17", "recruitment shows all human previews")
+	check(ui.refs.roster_count.text == "%d / 17" % (17 - owned), "recruitment lists every human appearance not yet owned")
 	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
 	check(ui.refs.hero_portrait.visual_id == "Humans/Warlock/Necromancer" and ui.refs.upgrade.disabled, "selecting another preview does not enable prototype recruitment")
 	await click(ui.refs.upgrade)
@@ -111,8 +124,8 @@ func _test_unbound_equipment() -> void:
 	check(ui.active_page == "forge" and ui.forge_cards.size() == 17, "equipment entrance shows all 17 human appearances")
 	check(ui.refs.forge_portrait.visual_id == selected and ui.refs.forge_title.text == ui.character_library.title(selected), "equipment opens the same selected character as residence")
 	check(ui.refs.forge.disabled and ui.refs.forge_stats.text == "属性\n—" and ui.refs.forge_preview.text.is_empty(), "unbound equipment shows neither prototype stats nor upgrade costs")
-	await click(ui.forge_cards["Humans/Knight/Paladin"])
-	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Paladin" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
+	await click(ui.forge_cards["Humans/Knight/Cavalry"])
+	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Cavalry" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
 	await click(ui.refs.forge)
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unbound equipment cannot consume resources or upgrade a stale prototype member")

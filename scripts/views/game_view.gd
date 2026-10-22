@@ -50,11 +50,33 @@ func render(snapshot: Dictionary) -> void:
 		var visual_id := str(hero.get("visual_id", ""))
 		if visual_id.begins_with("Humans/") and character_library.entries.has(visual_id):
 			visual_members[visual_id] = str(hero.id)
-	if selected_visual.is_empty():
-		selected_visual = str(character_library.roles("Humans")[0].id)
+	if selected_visual.is_empty() or not character_library.entries.has(selected_visual):
+		selected_visual = _default_visual()
 	if not presentation.members.has(selected_hero):
 		selected_hero = str(presentation.catalog[0].id) if not presentation.catalog.is_empty() else ""
 	_refresh()
+
+## 默认选中的卡面：优先「已编队 → 已拥有 → 任何有绑定 → 第一张美术卡」。
+## 之前直接取 Humans 目录第一张（刺客），而刺客在队伍里没有对应成员，
+## 于是管理面板一打开就是全「—」的预览态——看着像功能坏了。
+func _default_visual() -> String:
+	var humans: Array = character_library.roles("Humans")
+	var fallback := str(humans[0].id) if not humans.is_empty() else ""
+	var best := ""
+	for visual_id in visual_members:
+		var member_id := str(visual_members[visual_id])
+		var data: Dictionary = presentation.members.get(member_id, {})
+		if not data.get("owned", false):
+			continue
+		if presentation.party.has(member_id):
+			return str(visual_id)
+		if best.is_empty():
+			best = str(visual_id)
+	if not best.is_empty():
+		return best
+	for visual_id in visual_members:
+		return str(visual_id)
+	return fallback
 
 func update_progress(progress: Dictionary) -> void:
 	camp_progress = progress.duplicate(true)
@@ -698,6 +720,11 @@ func _build_settings(page: VBoxContainer) -> void:
 	row.add_child(_button("立即保存", func(): save_requested.emit(), true))
 	row.add_child(_button("开始新旅团…", _confirm_new_game))
 	row.add_child(_button("保存并退出游戏", _request_quit))
+	var achieve := _panel(content, "eef0ea")
+	achieve.add_child(_label("成就", 18))
+	refs.achievement_summary = _paragraph("")
+	achieve.add_child(refs.achievement_summary)
+	achieve.add_child(_button("查看成就列表", _show_achievements))
 	var help := _panel(content, "edf4ea")
 	help.add_child(_label("快捷操作", 18))
 	help.add_child(_paragraph("1—6：打开管理窗口\nEsc：关闭确认弹窗或管理窗口\n右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"))
@@ -807,6 +834,10 @@ func _refresh() -> void:
 	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth, int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
 	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
+	var achieved: Dictionary = presentation.get("achievements", {})
+	if refs.has("achievement_summary"):
+		refs.achievement_summary.text = "已达成 %d / %d。\n成就只记录旅程，不改动任何属性。" % [
+			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
 	var names: Array[String] = []
 	for id in presentation.party:
 		var hero: Dictionary = presentation.members[id].hero
@@ -820,6 +851,7 @@ func _refresh_roster() -> void:
 	var count := 0
 	var query: String = refs.search.text.strip_edges().to_lower()
 	for visual_id in roster_cards:
+		var bound := visual_members.has(visual_id)
 		var member_id := str(visual_members.get(visual_id, ""))
 		var data: Dictionary = presentation.members.get(member_id, {})
 		var owned := bool(data.get("owned", false))
@@ -828,11 +860,20 @@ func _refresh_roster() -> void:
 		var title: String = character_library.title(visual_id)
 		var group: String = character_library.group_title(visual_id)
 		button.caption.text = title
-		button.status.text = "Lv.%d" % int(data.member.level) if owned else ""
+		# 已拥有的显示等级；绑定了但还没招募的留空；只挂了美术、还没接养成的标「预览」，
+		# 免得玩家在「待招募」里以为自己能招到一个不存在的角色。
+		if owned:
+			button.status.text = "Lv.%d" % int(data.member.level)
+		elif bound:
+			button.status.text = ""
+		else:
+			button.status.text = "预览"
 		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name)
+		if not bound:
+			button.tooltip_text += "\n（美术素材，尚未接入养成）"
 		button.set_pressed_no_signal(selected_visual == visual_id)
 		var matches: bool = query.is_empty() or (title + group + visual_id).to_lower().contains(query)
-		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and deployed) or (roster_filter == 3 and not owned))
+		button.visible = matches and _roster_visible(roster_filter, owned, deployed)
 		if button.visible:
 			count += 1
 	refs.roster_empty.visible = count == 0
@@ -841,6 +882,22 @@ func _refresh_roster() -> void:
 	refs.members_tab.set_pressed_no_signal(active_page == "roster" and roster_filter in [0, 1])
 	refs.party_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 2)
 	refs.recruit_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 3)
+
+## 筛选语义：0 全部 / 1 已招募 / 2 已编队 / 3 待招募。
+## 「待招募」列出所有还没拥有的**美术卡面**（17 个人类造型），而不是只列有养成数据的角色——
+## 这是 main 那边的既定交互（招募页同时也是美术图库），改它会打断队友的验收。
+## 所以这里保留 `not owned`，靠卡片上的「预览」角标和详情页提示把「美术素材」与
+## 「可招募角色」区分开，不动筛选规则。
+func _roster_visible(filter_index: int, owned: bool, deployed: bool) -> bool:
+	match filter_index:
+		1:
+			return owned
+		2:
+			return deployed
+		3:
+			return not owned
+		_:
+			return true
 
 func _refresh_details() -> void:
 	if not character_library.entries.has(selected_visual):
@@ -855,12 +912,12 @@ func _refresh_details() -> void:
 		for value in refs.stat_values.values():
 			value.text = "—"
 		refs.hero_skill.text = "—"
-		refs.member_status.text = "预览"
+		refs.member_status.text = "美术预览"
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = ""
-		refs.upgrade.text = "招募"
+		refs.hero_reason.text = "这张卡只有美术资源，还没有对应的养成数值。"
+		refs.upgrade.text = "尚未接入养成"
 		refs.upgrade.disabled = true
-		refs.upgrade.tooltip_text = "招募暂未开放"
+		refs.upgrade.tooltip_text = "美术素材，尚未接入养成数值"
 		refs.party.text = "编队"
 		refs.party.disabled = true
 		refs.party.tooltip_text = "编队暂未开放"
@@ -930,7 +987,7 @@ func _refresh_forge() -> void:
 	var stats: Dictionary = data.stats
 	refs.forge_title.text = "%s的装备  +%d" % [hero.name, display_member.gear]
 	refs.forge_stats.text = "当前总属性\n生命 %d   攻击 %d   防御 %d" % [stats.hp, stats.atk, stats.def]
-	refs.forge_preview.text = _growth_preview(data.gear_growth) if not data.gear_at_limit else "已达到最高强化等级。"
+	refs.forge_preview.text = _gear_preview(data) if not data.gear_at_limit else "已达到最高强化等级。"
 	refs.forge.text = "强化 · %d 木材" % data.actions.forge.cost if not data.gear_at_limit else "已达最高强化等级"
 	_bind_availability(refs.forge, refs.forge_reason, data.actions.forge)
 
@@ -939,8 +996,42 @@ func _forge_selected() -> void:
 		return
 	action_requested.emit("forge", str(visual_members[selected_visual]))
 
+## 涨幅可能小于 1（低级时攻击只涨 0.7），整数格式会显示成「+0」，
+## 所以绝对值小于 1 的差值保留一位小数。
+func _delta(value: float) -> String:
+	if value > 0.0 and value < 1.0:
+		return "%.1f" % value
+	if value < 0.0 and value > -1.0:
+		return "-%.1f" % absf(value)
+	return str(int(round(value)))
+
+
 func _growth_preview(growth: Dictionary) -> String:
-	return "下一级提升\n生命 +%d   攻击 +%d   防御 +%d" % [growth.hp, growth.atk, growth.def]
+	return "下一级提升\n生命 +%s   攻击 +%s\n护甲 +%s" % [
+		_delta(growth.hp), _delta(growth.atk), _delta(growth.def)]
+
+
+func _gear_preview(data: Dictionary) -> String:
+	var growth: Dictionary = data.gear_growth
+	var speed := float(data.get("gear_interval_growth", 0.0))
+	if speed > 0.001:
+		return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s   间隔 -%.2f 秒" % [
+			_delta(growth.hp), _delta(growth.atk), _delta(growth.def), speed]
+	return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s" % [
+		_delta(growth.hp), _delta(growth.atk), _delta(growth.def)]
+
+
+func _show_achievements() -> void:
+	var data: Dictionary = presentation.get("achievements", {})
+	var rows: Array = data.get("rows", [])
+	var lines: Array[String] = []
+	for row in rows:
+		var mark := "v" if bool(row.done) else "·"
+		lines.append("%s  %s  —  %s（%d/%d）" % [mark, row.name, row.desc, int(row.progress), int(row.goal)])
+	var done_count := int(data.get("unlocked", 0))
+	var total := int(data.get("total", rows.size()))
+	show_modal("成就  %d / %d" % [done_count, total],
+		"成就只记录旅程，不影响战力或数值。\n\n" + "\n".join(lines))
 
 func _bind_availability(button: Button, reason: Label, result: Dictionary) -> void:
 	button.disabled = not result.ok

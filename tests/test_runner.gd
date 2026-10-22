@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_party()
 	_test_offline()
 	_test_growth()
+	_test_art_binding()
 	_test_achievements()
 	_test_migration()
 	_test_expedition()
@@ -290,6 +291,30 @@ func _test_growth() -> void:
 	check(is_equal_approx(float(maxed.range), float(StatMapper.BASELINE["tank"].range)),
 		"growth: range stays a class constant, never grows")
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
+
+
+## 玩法与美术的接缝守卫：界面上成员是靠 hero.visual_id 绑到 catalog.json 的卡面上的。
+## 这一条以前没人守，合并 main 之后 6 个角色全都没了 visual_id，界面上属性表全是「—」、
+## 「已编队」列表空着、突破/专精/觉醒三个按钮根本点不进去，但所有测试都是绿的。
+func _test_art_binding() -> void:
+	var raw := FileAccess.get_file_as_string("res://assets/animations/characters/catalog.json")
+	var parsed: Variant = JSON.parse_string(raw)
+	check(parsed is Dictionary, "art: catalog.json 可解析")
+	if not parsed is Dictionary:
+		return
+	var catalog: Dictionary = parsed
+	var visuals := {}
+	for role in catalog.get("roles", []):
+		visuals[str(role.id)] = true
+	check(visuals.size() > 0, "art: 美术目录里至少有一个角色")
+	var used := {}
+	for hero in Data.HEROES:
+		var id := String(hero.id)
+		var visual_id := Data.visual_of(id)
+		check(not visual_id.is_empty() and visuals.has(visual_id), "art: %s 的 visual_id 指向存在的美术资源（%s）" % [id, visual_id])
+		check(not used.has(visual_id), "art: %s 的 visual_id 没有被别的角色占用（%s）" % [id, visual_id])
+		used[visual_id] = true
+	check(used.size() == Data.HEROES.size(), "art: 每个角色都有独立的美术绑定")
 
 
 func _test_achievements() -> void:

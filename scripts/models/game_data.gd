@@ -7,14 +7,28 @@ const CURVE_KIND := Growth.KIND_EXPONENTIAL
 
 ## 每个角色有自己的生命/攻击斜率：等级上限只有 20 级，
 ## 靠斜率而不是靠等级差来拉开职业差异（满级时坦克生命约 6.1 倍、法师攻击约 7.3 倍）。
+##
+## visual_id 是**玩法与美术之间唯一的接缝**：美术侧（views/character_library.gd）
+## 只认 assets/animations/characters/catalog.json 里的 38 个角色，界面按 visual_id
+## 把成员绑到卡面与立绘上。缺了这个字段，成员在界面上就是"未绑定"——属性表全是「—」、
+## 编队列表为空、突破/专精/觉醒按钮全部进不去。所以加角色时**必须同时给 visual_id**，
+## tests/test_runner.gd::_test_art_binding() 会守住这条约定。
+##
+## 注意：美术目录里没有牧师，露米（牧师）借用「统帅」的外形，这只是贴图对齐，
+## 不影响 job / role / 数值。角色数值永远是玩法侧说了算。
 const HEROES = [
-	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "每第 4 次攻击造成双倍伤害。"},
-	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "每第 4 次攻击连射，造成双倍伤害。"},
-	{"id": "cleric", "name": "露米", "job": "牧师", "role": "后排 · 治愈", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "ebcd87", "skill": "星光祈祷", "detail": "每第 3 次行动治疗生命比例最低的队友。"},
-	{"id": "mage", "name": "薇拉", "job": "法师", "role": "后排 · 群攻", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "b49ed8", "skill": "流星火花", "detail": "每第 3 次攻击对全体敌人造成伤害。"},
-	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "每第 4 次攻击造成三倍伤害。"},
-	{"id": "warden", "name": "奥恩", "job": "森卫", "role": "前排 · 厚甲", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "树皮恢复", "detail": "每第 3 次攻击恢复自身生命。"}
+	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "visual_id": "Humans/Knight/Bulwark", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "每第 4 次攻击造成双倍伤害。"},
+	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "visual_id": "Humans/Ranger/Marksman", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "每第 4 次攻击连射，造成双倍伤害。"},
+	{"id": "cleric", "name": "露米", "job": "牧师", "role": "后排 · 治愈", "visual_id": "Humans/Knight/Paladin", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "ebcd87", "skill": "星光祈祷", "detail": "每第 3 次行动治疗生命比例最低的队友。"},
+	{"id": "mage", "name": "薇拉", "job": "法师", "role": "后排 · 群攻", "visual_id": "Humans/Warlock/Sorcerer", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "b49ed8", "skill": "流星火花", "detail": "每第 3 次攻击对全体敌人造成伤害。"},
+	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "visual_id": "Humans/Assassin/Assassin", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "每第 4 次攻击造成三倍伤害。"},
+	{"id": "warden", "name": "奥恩", "job": "森卫", "role": "前排 · 厚甲", "visual_id": "Humans/Knight/Commander", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "树皮恢复", "detail": "每第 3 次攻击恢复自身生命。"}
 ]
+
+## 玩法角色 → 美术资源。返回空串表示该角色还没接入美术。
+static func visual_of(id: String) -> String:
+	var base: Dictionary = hero(id)
+	return String(base.get("visual_id", ""))
 const REGIONS = [
 	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 24, "wood": 4, "color": "76ad87"},
 	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 48, "wood": 8, "color": "c8a46d"},
