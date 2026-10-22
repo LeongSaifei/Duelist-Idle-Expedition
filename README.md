@@ -43,6 +43,8 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 `assets/sprites/Humans`、`Monsters`、`Familiars` 的 331 张动作图集已生成
 38 套角色动画，共 1933 帧。资源位于 `assets/animations/characters/<分类>/<系列>/<角色>/`：
 
+角色清单、思维导图、预览图及可编辑原稿见 [角色素材资料](docs/ANIMATION/sprite/)。
+
 - 将 `animated_sprite.tscn` 拖入场景，即可使用 AnimatedSprite2D，默认循环播放 `idle`。
 - 也可以将 `sprite_frames.tres` 赋给已有 AnimatedSprite2D 的 Sprite Frames 属性。
 - 动作名称为 `idle`、`attack1`、`run_fast`、`idle_transformed` 等；用 `play("attack1")` 播放。
@@ -78,6 +80,8 @@ godot --path . scenes/sprite_animation_preview.tscn -- --smoke-test
 
 `assets/backgrounds/` 的 18 张透明 PNG 已整理为 98 个独立素材：
 远景 16、中景 42、前景 19、城镇 15、装饰 6。资源在 `assets/backgrounds/godot/<分类>/`：
+
+完整背景预览图和可编辑 Sketch 原稿见 [背景素材资料](docs/ANIMATION/background/)。
 
 - 将 `.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
 - 同名 `.tres` 为 AtlasTexture，保留原 PNG 透明度并使用最近邻过滤，无需白底去色材质。
