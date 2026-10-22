@@ -1,0 +1,18 @@
+{
+  "role_frame_sizes": {
+    "Humans/Assassin/Rogue": [184, 137],
+    "Humans/Samurai/Warlord": [160, 111],
+    "Humans/Warlock/Sorcerer": [231, 190]
+  },
+  "sheet_frame_sizes": {
+    "Humans/Ranger/Marksman/Arrow_Static.png": [24, 5],
+    "Humans/Ranger/Marksman/Arrow_Move.png": [24, 5],
+    "Humans/Ranger/Skirmisher/Spear.png": [60, 20],
+    "Humans/Ranger/Skirmisher/SpearMove.png": [60, 20],
+    "Monsters/Undead/BladeCaller/Sword.png": [92, 102]
+  },
+  "default_fps": 10,
+  "fps_by_action": {"idle": 8, "death": 8, "run": 12, "run_fast": 12, "walk": 10},
+  "loop_actions": ["idle", "idle_open", "idle_closed", "idle_transformed", "run", "run_fast", "walk", "move", "fly", "fall", "going_down", "arrow_move", "spear_move", "orb_move", "fireball_move", "licking", "licking_alt", "itch", "sleeping", "sleeping_alt", "sitting"],
+  "animation_overrides": {}
+}
