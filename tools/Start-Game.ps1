@@ -48,6 +48,24 @@ try {
     }
     if (-not (Test-GodotBinary $GodotPath)) { throw 'Godot setup did not produce a usable engine.' }
     $launchArguments = @('--path', $projectRoot)
+    if (-not $Editor -or $Test -or $SmokeTest) {
+        # Runtime cannot create imported textures. Let the editor update the cache
+        # on every launch so fresh downloads, pulled assets and lost caches work.
+        Write-Host 'Preparing project assets...'
+        $previousErrorPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $importOutput = & $GodotPath @launchArguments --headless --editor --import 2>&1
+            $importExitCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previousErrorPreference
+        }
+        # Godot can report import/script errors while returning exit code zero.
+        if ($importExitCode -ne 0 -or ($importOutput -match '(SCRIPT ERROR|ERROR):')) {
+            $importOutput | ForEach-Object { Write-Host "$_" }
+            throw 'Project asset import failed. The game was not started.'
+        }
+    }
     if ($Test) {
         Write-Host "Using Godot: $GodotPath"
         & $GodotPath @launchArguments --headless --script tests/test_runner.gd
