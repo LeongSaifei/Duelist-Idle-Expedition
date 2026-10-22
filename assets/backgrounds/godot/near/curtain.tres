@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/near_02.png" id="source"]
+
+[resource]
+resource_name = "布帘"
+atlas = ExtResource("source")
+region = Rect2(60, 444, 386, 298)
+filter_clip = true

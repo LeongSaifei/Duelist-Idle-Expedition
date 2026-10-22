@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/hillside_temple.tres" id="texture"]
+
+[node name="HillsideTemple" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -154.0)
+metadata/background_id = "mid/hillside_temple"
+metadata/label = "山坡寺院"

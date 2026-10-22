@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/far/pagoda_waterfall.tres" id="texture"]
+
+[node name="PagodaWaterfall" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -181.5)
+metadata/background_id = "far/pagoda_waterfall"
+metadata/label = "瀑布佛塔"

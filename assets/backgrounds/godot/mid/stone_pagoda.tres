@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/mid_01.png" id="source"]
+
+[resource]
+resource_name = "石塔"
+atlas = ExtResource("source")
+region = Rect2(137, 407, 184, 329)
+filter_clip = true
