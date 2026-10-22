@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/white_castle.tres" id="texture"]
+
+[node name="WhiteCastle" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -176.5)
+metadata/background_id = "mid/white_castle"
+metadata/label = "白色城堡"

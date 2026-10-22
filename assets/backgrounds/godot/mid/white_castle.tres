@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/mid_02.png" id="source"]
+
+[resource]
+resource_name = "白色城堡"
+atlas = ExtResource("source")
+region = Rect2(49, 22, 380, 353)
+filter_clip = true

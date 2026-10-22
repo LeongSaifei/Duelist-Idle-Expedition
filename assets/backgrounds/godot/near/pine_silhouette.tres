@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/near_03.png" id="source"]
+
+[resource]
+resource_name = "松树剪影"
+atlas = ExtResource("source")
+region = Rect2(482, 410, 406, 332)
+filter_clip = true
