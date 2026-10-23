@@ -38,6 +38,45 @@ func member_by_id(id: String) -> Dictionary:
 			return member
 	return {}
 
+
+## 材料：木材存在 state.wood（v1 起就有这个字段，不动它），
+## 其余五种放在 state.materials 里，旧存档缺这个字段时按 0 处理。
+func material_amount(mat_id: String) -> int:
+	if mat_id == "wood":
+		return int(state.wood)
+	return int(state.get("materials", {}).get(mat_id, 0))
+
+
+func _add_material(mat_id: String, amount: int) -> void:
+	if amount <= 0:
+		return
+	if mat_id == "wood":
+		state.wood = int(state.wood) + amount
+		return
+	if not state.has("materials"):
+		state["materials"] = {}
+	state.materials[mat_id] = material_amount(mat_id) + amount
+
+
+func _spend_material(mat_id: String, amount: int) -> bool:
+	if material_amount(mat_id) < amount:
+		return false
+	if mat_id == "wood":
+		state.wood = int(state.wood) - amount
+	else:
+		state.materials[mat_id] = material_amount(mat_id) - amount
+	return true
+
+
+## 职业锁：条件是单调量，所以这里是纯派生查询，不写存档。
+func hero_unlocked(id: String) -> bool:
+	return bool(Data.unlock_state(id, state.roster, int(state.camp)).ok)
+
+
+## 未拥有 + 条件没满足 = 锁定。已拥有的角色永远算解锁（防止撤下队伍后被锁回去）。
+func hero_locked(id: String) -> bool:
+	return member_by_id(id).is_empty() and not hero_unlocked(id)
+
 func begin_battle() -> void:
 	if not battle_started:
 		running = true
@@ -73,6 +112,11 @@ func tick(delta: float) -> void:
 		camp_clock -= periods * 5.0
 		state.gold += periods * Data.camp_gold(int(state.camp))
 		state.wood += periods * Data.camp_wood(int(state.camp))
+		# 专属料：招到谁才产谁那条线。木材已经在上面加过了，这里跳过。
+		for mat_id in Data.material_lines(state.roster, int(state.camp)):
+			if String(mat_id) == "wood":
+				continue
+			_add_material(String(mat_id), periods * int(Data.material_income(String(mat_id), int(state.camp))))
 		_check_achievements()
 		changed.emit()
 	_advance_metals(delta)
@@ -220,17 +264,20 @@ func upgrade(id: String) -> bool:
 	changed.emit()
 	return true
 
+## 强化只吃**该角色自己的那条材料线**：守卫吃铁锭、游侠吃木材、法师吃晶尘……
+## 所以"多招一个职业"不只是多一个人，还多一条产出线，强化不再全挤在木头上。
 func forge(id: String) -> bool:
 	var member := member_by_id(id)
 	if member.is_empty() or int(member.gear) >= Data.MAX_GEAR:
 		return false
-	var cost := Data.forge_cost(member)
-	if int(state.wood) < cost:
+	var mat_id := Data.forge_material(member)
+	var amount := Data.forge_amount(member)
+	if not _spend_material(mat_id, amount):
 		return false
-	state.wood -= cost
 	member.gear += 1
 	_refresh_stats(id)
-	message.emit("%s 的装备强化至 +%d" % [Data.hero(id).name, member.gear])
+	message.emit("%s 的装备强化至 +%d（消耗 %d %s）" % [
+		Data.hero(id).name, member.gear, amount, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -245,12 +292,15 @@ func _refresh_stats(id: String) -> void:
 func recruit(id: String) -> bool:
 	if Data.hero(id).is_empty() or not member_by_id(id).is_empty():
 		return false
+	if hero_locked(id):
+		return false
 	var cost := Data.recruit_cost(state.roster.size())
 	if int(state.gold) < cost:
 		return false
 	state.gold -= cost
 	state.roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
-	message.emit("%s 加入旅团！在成员面板安排出战。" % Data.hero(id).name)
+	var mat_id := Data.material_of(id)
+	message.emit("%s 加入旅团！营地开始产出%s，在成员面板安排出战。" % [Data.hero(id).name, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -331,12 +381,16 @@ func toggle_party(id: String) -> bool:
 	return true
 
 func upgrade_camp() -> bool:
+	if int(state.camp) >= Data.MAX_CAMP:
+		return false
 	var gold_cost := Data.camp_upgrade_gold(int(state.camp))
 	var wood_cost := Data.camp_upgrade_wood(int(state.camp))
-	if int(state.camp) >= Data.MAX_CAMP or int(state.gold) < gold_cost or int(state.wood) < wood_cost:
+	var iron_cost := Data.camp_upgrade_iron(int(state.camp))
+	if int(state.gold) < gold_cost or int(state.wood) < wood_cost or material_amount("iron") < iron_cost:
 		return false
 	state.gold -= gold_cost
 	state.wood -= wood_cost
+	_spend_material("iron", iron_cost)
 	state.camp += 1
 	changed.emit()
 	message.emit("营地升级！每 5 秒产出 %d 金币和 %d 木材，队伍上限提升到 Lv.%d。" % [
@@ -361,6 +415,17 @@ func apply_offline(now: int) -> Dictionary:
 		"wood": periods * Data.camp_wood(int(state.camp))}
 	state.gold += rewards.gold
 	state.wood += rewards.wood
+	# 离线同样要补专属料，否则"挂一夜回来只多了木材"会让人以为职业材料停产了。
+	var gained: Array[String] = []
+	for mat_id in Data.material_lines(state.roster, int(state.camp)):
+		if String(mat_id) == "wood":
+			continue
+		var gain := periods * int(Data.material_income(String(mat_id), int(state.camp)))
+		if gain <= 0:
+			continue
+		_add_material(String(mat_id), gain)
+		gained.append("%s +%d" % [Data.material_name(String(mat_id)), gain])
+	rewards["materials"] = gained
 	# 秘银按真实时长补，但受存量上限约束，不会一次补满。
 	var metal_gain := mini(int(seconds / Data.METAL_PERIOD), Data.METAL_CAP - int(state.metals))
 	metal_gain = maxi(0, metal_gain)
@@ -385,15 +450,19 @@ func availability(action: String, id := "") -> Dictionary:
 			else:
 				var level := int(member.level) if action == "upgrade" else int(member.gear)
 				var limit := Data.MAX_LEVEL if action == "upgrade" else Data.MAX_GEAR
-				cost = Data.level_cost(member) if action == "upgrade" else Data.forge_cost(member)
-				var balance := int(state.gold) if action == "upgrade" else int(state.wood)
-				if level >= limit:
-					if action == "upgrade":
+				if action == "upgrade":
+					cost = Data.level_cost(member)
+					if level >= limit:
 						reason = "已达到最高等级 Lv.%d" % limit
-					else:
+					elif int(state.gold) < cost:
+						reason = "还差 %d 金币" % (cost - int(state.gold))
+				else:
+					cost = Data.forge_amount(member)
+					var mat_id := Data.forge_material(member)
+					if level >= limit:
 						reason = "装备已达到最高强化等级"
-				elif balance < cost:
-					reason = "还差 %d %s" % [cost - balance, "金币" if action == "upgrade" else "木材"]
+					elif material_amount(mat_id) < cost:
+						reason = "还差 %d %s" % [cost - material_amount(mat_id), Data.material_name(mat_id)]
 		"breakthrough":
 			cost = Data.METAL_PER_MILESTONE
 			if member.is_empty():
@@ -433,6 +502,9 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "找不到这位成员"
 			elif not member.is_empty():
 				reason = "这位成员已经加入旅团"
+			elif hero_locked(id):
+				var gate: Dictionary = Data.unlock_state(id, state.roster, int(state.camp))
+				reason = "%s（%s）" % [String(gate.text), String(gate.hint)]
 			elif int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party":
@@ -444,10 +516,19 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "队伍已满，请先撤下一名成员"
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
+			var need_wood := Data.camp_upgrade_wood(int(state.camp))
+			var need_iron := Data.camp_upgrade_iron(int(state.camp))
 			if int(state.camp) >= Data.MAX_CAMP:
 				reason = "营地已达到最高等级"
-			elif int(state.gold) < cost or int(state.wood) < Data.camp_upgrade_wood(int(state.camp)):
-				reason = "需要 %d 金币与 %d 木材" % [cost, Data.camp_upgrade_wood(int(state.camp))]
+			elif int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
+				var missing: Array[String] = []
+				if int(state.gold) < cost:
+					missing.append("金币 %d" % (cost - int(state.gold)))
+				if int(state.wood) < need_wood:
+					missing.append("木材 %d" % (need_wood - int(state.wood)))
+				if material_amount("iron") < need_iron:
+					missing.append("铁锭 %d" % (need_iron - material_amount("iron")))
+				reason = "还差 " + " / ".join(missing)
 		_:
 			reason = "暂不支持此操作"
 	return {"ok": reason.is_empty(), "reason": reason, "cost": cost}
@@ -535,6 +616,8 @@ func snapshot() -> Dictionary:
 			spec_choices.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
 				"ready": availability("spec", "%s@%s" % [hero.id, entry.id]).ok})
 		var spec_id := String(display.get("spec", ""))
+		var gate: Dictionary = Data.unlock_state(hero.id, state.roster, int(state.camp))
+		var mat_id := Data.forge_material(display)
 		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
 			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
 			"level_cap": cap, "battle_class": StatMapper.battle_class(hero.id),
@@ -542,22 +625,36 @@ func snapshot() -> Dictionary:
 			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
 			"spec": spec_id, "spec_name": String(Data.spec_of(hero.id, spec_id).get("name", "")),
 			"spec_choices": spec_choices,
+			"unlocked": bool(gate.ok), "unlock_text": String(gate.text), "unlock_hint": String(gate.hint),
+			"material": mat_id, "material_name": Data.material_name(mat_id),
+			"material_have": material_amount(mat_id),
 			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
 			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
 			"gear_interval_growth": _gear_interval_growth(display)}
 	var camp := int(state.camp)
 	var metals := int(state.metals)
 	var remaining := 0.0 if metals >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
+	# 材料面板只列"在产出"的线 + 主线木材；没招的职业不该在营地面板上占一行。
+	var lines: Dictionary = Data.material_lines(state.roster, camp)
+	var material_rows: Array = []
+	for entry in Data.MATERIALS:
+		var mat_id := String(entry.id)
+		if not lines.has(mat_id):
+			continue
+		material_rows.append({"id": mat_id, "name": String(entry.name), "note": String(entry.note),
+			"amount": material_amount(mat_id), "income": int(lines[mat_id])})
 	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
 		"party": state.party,
 		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,
 		"members": members, "level_cap": cap, "achievements": achievement_snapshot(),
+		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,
 		"camp": {"level": camp, "period": 5.0, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),
 			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
 			"at_limit": camp >= Data.MAX_CAMP,
-			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp)},
+			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp),
+				"iron": Data.camp_upgrade_iron(camp)},
 			"action": availability("camp")}}.duplicate(true)
 
 

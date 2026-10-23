@@ -379,6 +379,7 @@ func _build_expedition(page: VBoxContainer) -> void:
 	expedition = ExpeditionPage.new()
 	page.add_child(expedition)
 	expedition.codex_requested.connect(_show_codex.bind(true))
+	expedition.set_maintenance(not bool(presentation.get("expedition_enabled", true)))
 	refs.codex_page = VBoxContainer.new()
 	refs.codex_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	refs.codex_page.visible = false
@@ -616,10 +617,12 @@ func _build_forge(page: VBoxContainer) -> void:
 	actions.add_child(refs.forge)
 	var inventory := _panel(details, "e8e1cc", 8)
 	inventory.get_parent().custom_minimum_size.x = 184
-	_section(inventory, "背包")
-	var empty := _label("暂无装备", 13, UI.MUTED)
-	empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inventory.add_child(empty)
+	_section(inventory, "材料")
+	# 强化吃的是"该角色自己那条材料线"，所以这里必须把每条线的持有量都摆出来，
+	# 不然玩家点强化只会看到"还差 30 铁锭"，却不知道铁锭从哪来。
+	refs.forge_materials = VBoxContainer.new()
+	refs.forge_materials.add_theme_constant_override("separation", 2)
+	inventory.add_child(refs.forge_materials)
 
 func _build_camp(page: VBoxContainer) -> void:
 	var content := _scroll(page)
@@ -826,13 +829,22 @@ func _refresh() -> void:
 	refs.dock_party.text = "成员 %d · 编队 %d/%d" % [presentation.roster_count, presentation.party.size(), presentation.party_limit]
 	refs.camp_badge.text = "营地 Lv.%d · 休整中 · 秘银 %d/%d" % [presentation.camp.level, int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
 	_update_floating()
+	expedition.set_maintenance(not bool(presentation.get("expedition_enabled", true)))
 	_refresh_roster()
 	_refresh_details()
 	_refresh_forge()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth, int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
-	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
+	var lines: Array[String] = []
+	for row in presentation.get("material_rows", []):
+		lines.append("%s %s（每 5 秒 +%d）" % [row.name, _number(int(row.amount)), int(row.income)])
+	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n材料线：%s\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [
+		str(camp.period), camp.gold_per_tick, camp.wood_per_tick,
+		"，".join(lines) if not lines.is_empty() else "暂无",
+		camp.gold_growth, camp.wood_growth,
+		int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
+	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
+		camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0))]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
 	var achieved: Dictionary = presentation.get("achievements", {})
 	if refs.has("achievement_summary"):
@@ -864,6 +876,8 @@ func _refresh_roster() -> void:
 		# 免得玩家在「待招募」里以为自己能招到一个不存在的角色。
 		if owned:
 			button.status.text = "Lv.%d" % int(data.member.level)
+		elif bound and not bool(data.get("unlocked", true)):
+			button.status.text = "未解锁"
 		elif bound:
 			button.status.text = ""
 		else:
@@ -944,6 +958,19 @@ func _refresh_details() -> void:
 				refs.stat_values[attribute].text = str(int(stats[attribute]))
 	refs.member_status.text = "已编队" if presentation.party.has(selected_hero) else ("待命" if owned else "未招募")
 	refs.hero_skill.text = "%s\n%s" % [hero.skill, hero.detail]
+	# 职业锁：解锁条件是派生量，界面每次刷新都从快照里读"怎么解锁 / 现在到哪了"。
+	if not owned and not bool(data.get("unlocked", true)):
+		refs.member_status.text = "未解锁"
+		refs.upgrade.text = "未解锁"
+		refs.upgrade.disabled = true
+		refs.upgrade.tooltip_text = String(data.unlock_text)
+		refs.upgrade_preview.text = "条件满足后即可招募。"
+		refs.hero_reason.text = "%s\n%s\n加入后营地开始产出%s。" % [
+			String(data.unlock_text), String(data.unlock_hint), String(data.material_name)]
+		refs.party.text = "编队"
+		refs.party.disabled = true
+		refs.party.tooltip_text = "尚未解锁"
+		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]
 	refs.upgrade.text = "升级 · %d 金币" % available.cost if owned else "招募 · %d 金币" % available.cost
@@ -980,6 +1007,7 @@ func _refresh_forge() -> void:
 		refs.forge.disabled = true
 		refs.forge.tooltip_text = "强化暂未开放"
 		refs.forge_reason.text = ""
+		_refresh_forge_materials("")
 		return
 	var data: Dictionary = presentation.members[visual_members[selected_visual]]
 	var hero: Dictionary = data.hero
@@ -988,8 +1016,47 @@ func _refresh_forge() -> void:
 	refs.forge_title.text = "%s的装备  +%d" % [hero.name, display_member.gear]
 	refs.forge_stats.text = "当前总属性\n生命 %d   攻击 %d   防御 %d" % [stats.hp, stats.atk, stats.def]
 	refs.forge_preview.text = _gear_preview(data) if not data.gear_at_limit else "已达到最高强化等级。"
-	refs.forge.text = "强化 · %d 木材" % data.actions.forge.cost if not data.gear_at_limit else "已达最高强化等级"
+	# 没招募 / 未解锁的人不该显示"强化 · 0 铁锭"这种假价格。
+	if not bool(data.get("owned", false)):
+		refs.forge_preview.text = ""
+		refs.forge.text = "尚未招募" if bool(data.get("unlocked", true)) else "未解锁"
+	elif data.gear_at_limit:
+		refs.forge.text = "已达最高强化等级"
+	else:
+		refs.forge.text = "强化 · %d %s" % [data.actions.forge.cost, String(data.material_name)]
+	_refresh_forge_materials(String(data.material))
 	_bind_availability(refs.forge, refs.forge_reason, data.actions.forge)
+
+
+## 材料面板：只列在产出的线（没招的职业不产），并把当前角色那条标出来。
+## 这里每 5 秒会重建一次（营地每 5 秒产一次材料），所以用裸 Label 直接挂到列表上，
+## 不走 _label（那个会先挂到 view 上再被搬走）。
+func _refresh_forge_materials(active_id: String) -> void:
+	for child in refs.forge_materials.get_children():
+		refs.forge_materials.remove_child(child)
+		child.queue_free()
+	for row in presentation.get("material_rows", []):
+		var mat_id := str(row.id)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 4)
+		var name_label := Label.new()
+		name_label.text = String(row.name)
+		name_label.add_theme_font_size_override("font_size", 13)
+		name_label.add_theme_color_override("font_color", UI.INK if mat_id == active_id else UI.MUTED)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.tooltip_text = String(row.note)
+		line.add_child(name_label)
+		var amount := Label.new()
+		amount.text = _number(int(row.amount))
+		amount.add_theme_font_size_override("font_size", 13)
+		line.add_child(amount)
+		refs.forge_materials.add_child(line)
+		var rate := Label.new()
+		rate.text = "每 5 秒 +%d" % int(row.income)
+		rate.add_theme_font_size_override("font_size", 10)
+		rate.add_theme_color_override("font_color", UI.MUTED)
+		rate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		refs.forge_materials.add_child(rate)
 
 func _forge_selected() -> void:
 	if not visual_members.has(selected_visual):

@@ -36,13 +36,18 @@ var settle_note: Label
 var settle_hint: Label
 var codex_button: Button
 var preparation_row: BoxContainer
+var maintenance_banner: PanelContainer
+var maintenance_body: VBoxContainer
+var map_host: Control
+var maintenance_mode := false
 
 func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	full_view = VBoxContainer.new()
 	full_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(full_view)
-	var map_host := Control.new()
+	_build_maintenance()
+	map_host = Control.new()
 	map_host.custom_minimum_size.y = 96
 	map_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	full_view.add_child(map_host)
@@ -58,14 +63,15 @@ func _ready() -> void:
 	map_host.add_child(battle_view)
 	_build_hud(map_host)
 	_build_settlement(map_host)
+	# 图鉴按钮单独一行、放在地图上方，不再叠在地图右上角：
+	# 维护期地图整块收起来时，图鉴仍然要能点开（敌人立绘跟战斗无关）。
+	var toolbar := HBoxContainer.new()
+	toolbar.alignment = BoxContainer.ALIGNMENT_END
+	full_view.add_child(toolbar)
 	codex_button = _button("敌人图鉴", func(): codex_requested.emit())
 	codex_button.icon = UI.icon("book")
-	codex_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	codex_button.offset_left = -132
-	codex_button.offset_right = -10
-	codex_button.offset_top = 10
-	codex_button.offset_bottom = 44
-	map_host.add_child(codex_button)
+	codex_button.tooltip_text = "查看所有敌人的造型与动作"
+	toolbar.add_child(codex_button)
 	preparation_row = BoxContainer.new()
 	full_view.add_child(preparation_row)
 	var stage := _panel(preparation_row)
@@ -91,6 +97,7 @@ func _ready() -> void:
 	status = _label("远征功能暂未开放。", 12)
 	status.add_theme_color_override("font_color", UI.MUTED)
 	full_view.add_child(status)
+	_build_maintenance_body()
 	compact_view = VBoxContainer.new()
 	compact_view.visible = false
 	add_child(compact_view)
@@ -102,6 +109,77 @@ func _ready() -> void:
 
 func _arrange() -> void:
 	preparation_row.vertical = size.x < 700
+
+
+## 维护期下面那半屏本来会是一大片空白，填上"这段时间能做什么"——
+## 玩家点进 BATTLE 是想打关卡的，得有人告诉他这会儿该去点哪儿。
+func _build_maintenance_body() -> void:
+	maintenance_body = VBoxContainer.new()
+	maintenance_body.visible = false
+	maintenance_body.add_theme_constant_override("separation", 6)
+	full_view.add_child(maintenance_body)
+	maintenance_body.add_child(_label("这段时间可以做的事", 15))
+	for line in [
+		"· 居所：升级成员，Lv.10 突破、Lv.20 觉醒后可以选专精",
+		"· 工坊：强化装备 —— 每个人吃自己那条材料线（守卫铁锭、游侠木材、法师晶尘……）",
+		"· 营火：扩建提高产出；Lv.2 起还要铁锭，等于要求你养一个前排",
+		"· 旅团：推进前置成员的等级，能解锁刺客、法师、森卫",
+	]:
+		var row := _label(line, 12)
+		row.add_theme_color_override("font_color", UI.MUTED)
+		maintenance_body.add_child(row)
+
+
+## 维护横幅：远征内核正在与组员的 PvE 分支统一，这一版先关掉入口。
+## 横幅只负责"说清楚为什么"，真正的关闭在 main.gd —— 那边不绑定 provider，
+## 于是 set_provider_available(false) 会让关卡、队伍、出发三个按钮一直是禁用的。
+## 地图本身还留着（可以看看有哪些关卡），只是点不动。
+func _build_maintenance() -> void:
+	maintenance_banner = PanelContainer.new()
+	maintenance_banner.visible = false
+	maintenance_banner.add_theme_stylebox_override("panel", UI.box("fdf3e2", "c9a25e", 2, 10))
+	full_view.add_child(maintenance_banner)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	maintenance_banner.add_child(column)
+	var title := _label("远征模块维护中", 17)
+	title.add_theme_color_override("font_color", UI.ORANGE)
+	column.add_child(title)
+	column.add_child(_label("战斗内核正在与组员的 PvE 分支统一（我方是整波生成，他们的是 JSON 时间轴），"
+		+ "这一版先关闭关卡入口，免得两套手感并存。\n"
+		+ "营地挂机、养成、成就都不受影响；关卡奖励与首通秘银随入口一起暂停，合并完成后一并恢复。", 12))
+
+
+func set_maintenance(enabled: bool) -> void:
+	maintenance_mode = enabled
+	if maintenance_banner != null:
+		maintenance_banner.visible = enabled
+	# 维护期把整块地图收起来：留一个空荡荡的"暂无可选关卡"框，看起来像坏了。
+	# 只在 provider 真的没绑定时才收——widget 级测试会手动 set_provider_available(true)，
+	# 那时候应该照常显示地图。
+	if enabled and not provider_available:
+		status.text = "远征关卡暂停开放，等战斗内核合并完成后再恢复。"
+		status.add_theme_color_override("font_color", UI.ORANGE)
+		if map_host != null:
+			map_host.visible = false
+		if maintenance_body != null:
+			maintenance_body.visible = true
+	elif not enabled and maintenance_body != null:
+		maintenance_body.visible = false
+
+
+func set_provider_available(available: bool) -> void:
+	provider_available = available
+	if map_host != null:
+		map_host.visible = available
+	if available and maintenance_body != null:
+		maintenance_body.visible = false
+	map_view.set_available(available)
+	if not available:
+		set_map(null, [])
+		set_battle({})
+		reset_preparation()
+	_refresh_buttons()
 
 
 ## 波次 HUD：贴在战场左上角，回答"现在打到第几波、这一关还剩多少"。
@@ -260,15 +338,6 @@ func _button(text: String, callback: Callable) -> Button:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(callback)
 	return button
-
-func set_provider_available(available: bool) -> void:
-	provider_available = available
-	map_view.set_available(available)
-	if not available:
-		set_map(null, [])
-		set_battle({})
-		reset_preparation()
-	_refresh_buttons()
 
 func set_preparation(stage_text: String, team_text: String, valid: bool, reason: String) -> void:
 	# Only display the module's projection; this view does not choose IDs or rules.

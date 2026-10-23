@@ -35,6 +35,8 @@ func _run() -> void:
 	_test_party()
 	_test_offline()
 	_test_growth()
+	_test_unlocks()
+	_test_materials()
 	_test_art_binding()
 	_test_achievements()
 	_test_migration()
@@ -84,6 +86,9 @@ func _test_idle_start() -> void:
 	check(restored.state.stage == 4 and restored.state.wins == 7 and restored.combat_clock == 0, "loading progress and waiting cannot advance combat")
 	check(restored.state.gold == 1006, "idle camp still produces without combat rewards")
 	check(restored.select_region(0) and not restored.battle_started, "selecting a region does not start an idle battle")
+	# 法师挂在"露米 Lv.8 ＋ 营火 Lv.4"后面（见 Data.UNLOCKS），这里把门槛推上去。
+	restored.member_by_id("cleric").level = 8
+	restored.state.camp = 4
 	restored.recruit("mage")
 	check(restored.toggle_party("mage") and not restored.battle_started and restored.enemies.is_empty(), "editing roster does not initialize battle")
 	restored.running = true
@@ -106,15 +111,20 @@ func _test_economy() -> void:
 	model.state.wood = 30
 	check(model.forge("ranger") and model.state.wood == 0, "forge spends wood at exact balance")
 	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1, "forge rejects insufficient materials")
+	# 招募改成刺客（工会锁在"莱恩 Lv.5"后面）；法师要走营火 Lv.4，会把下面营火用例的起手等级弄脏。
+	model.member_by_id("knight").level = 5
 	model.state.gold = 180
-	check(model.recruit("mage") and model.state.gold == 0, "recruit spends the advertised amount")
-	check(not model.recruit("mage") and model.state.roster.size() == 4, "duplicate recruitment rejected")
+	check(model.recruit("rogue") and model.state.gold == 0, "recruit spends the advertised amount")
+	check(not model.recruit("rogue") and model.state.roster.size() == 4, "duplicate recruitment rejected")
 	check(not model.recruit("unknown"), "unknown class rejected")
 	model.state.gold = 120
 	model.state.wood = 60
-	check(model.upgrade_camp() and model.state.camp == 2 and model.state.gold == 0 and model.state.wood == 0, "camp upgrade charges both currencies")
+	model.state.materials.iron = 4
+	check(model.upgrade_camp() and model.state.camp == 2 and model.state.gold == 0 and model.state.wood == 0 and model.material_amount("iron") == 0,
+		"camp upgrade charges gold, wood and iron")
 	model.state.gold = 100000
 	model.state.wood = 100000
+	model.state.materials.iron = 100000
 	model.member_by_id("knight").level = Data.MAX_LEVEL
 	model.member_by_id("knight").gear = Data.MAX_GEAR
 	model.state.camp = Data.MAX_CAMP
@@ -172,6 +182,8 @@ func _test_combat() -> void:
 	check(healer.allies[0].health > 30, "cleric heals the weakest living teammate")
 	var mage := Model.new(true)
 	mage.state.gold = 1000
+	mage.member_by_id("cleric").level = 8
+	mage.state.camp = 4
 	mage.recruit("mage")
 	mage.toggle_party("mage")
 	mage.allies[3].turns = 2
@@ -187,6 +199,10 @@ func _test_party() -> void:
 	check(not model.toggle_party("mage"), "cannot deploy an unowned hero")
 	model.toggle_party("ranger")
 	model.toggle_party("cleric")
+	# 法师与刺客各自的解锁门槛
+	model.member_by_id("knight").level = 5
+	model.member_by_id("cleric").level = 8
+	model.state.camp = 4
 	model.recruit("mage")
 	model.recruit("rogue")
 	check(model.toggle_party("mage") and model.state.party.size() == 4, "can deploy fourth member")
@@ -266,14 +282,16 @@ func _test_growth() -> void:
 	var flame := StatMapper.definition("mage", {"id": "mage", "level": 10, "gear": 0, "spec": "flame"})
 	check(is_equal_approx(float(flame.aoe_radius), 1.1), "growth: mage flame widens splash to 1.1")
 
-	# 5) 强化：木材花费指数增长，每 2 级缩短攻击间隔
+	# 5) 强化：吃的是该角色自己的材料线（刺客 = 兽皮），花费指数增长，每 2 级缩短攻击间隔
 	var forged := Model.new()
 	forged.state.wood = 5000
 	forged.state.gold = 5000
 	forged.state.roster.append({"id": "rogue", "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
+	forged.state.materials.hide = 5000
 	var interval_before := float(Data.stats({"id": "rogue", "level": 1, "gear": 0}).interval)
 	check(forged.forge("rogue") and forged.forge("rogue"), "growth: two forges succeed")
-	check(int(forged.state.wood) == 5000 - 30 - 41, "growth: forge costs 30 then 41 wood")
+	check(int(forged.material_amount("hide")) == 5000 - 41 - 55, "growth: rogue pays 41 then 55 hide, not wood")
+	check(int(forged.state.wood) == 5000, "growth: a non-ranger's forge never touches wood")
 	var interval_after := float(Data.stats({"id": "rogue", "level": 1, "gear": 2}).interval)
 	check(interval_after < interval_before and is_equal_approx(interval_after, 1.15),
 		"growth: gear +2 shortens attack interval to 1.15s")
@@ -295,6 +313,87 @@ func _test_growth() -> void:
 		"growth: range stays a class constant, never grows")
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
 
+
+## 职业锁：开局只给三人队，剩下三人各挂一个单调门槛。
+## 门槛是派生量（已有成员等级 / 营火等级），所以这里也要守住"不写存档字段"这条。
+func _test_unlocks() -> void:
+	var model := Model.new()
+	for id in ["knight", "ranger", "cleric"]:
+		check(model.hero_unlocked(id) and not model.hero_locked(id), "unlock: %s is available from the start" % id)
+	for id in ["rogue", "mage", "warden"]:
+		check(not model.hero_unlocked(id) and model.hero_locked(id), "unlock: %s starts locked" % id)
+	var gate: Dictionary = model.availability("recruit", "rogue")
+	check(not gate.ok and String(gate.reason).contains("解锁条件"), "unlock: recruiting a locked hero explains the requirement instead of the price")
+	check(String(gate.reason).contains("Lv.5"), "unlock: the requirement names the level, not just 'locked'")
+	check(not model.recruit("rogue"), "unlock: a locked hero cannot be recruited no matter how much gold there is")
+	model.state.gold = 100000
+	check(not model.recruit("rogue"), "unlock: gold alone never bypasses the class gate")
+	model.member_by_id("knight").level = 5
+	check(model.hero_unlocked("rogue"), "unlock: reaching the prerequisite opens the class")
+	check(model.recruit("rogue") and not model.member_by_id("rogue").is_empty(), "unlock: an unlocked class can be recruited")
+	# 森卫要两个条件：游侠 Lv.12 与营火 Lv.6，缺一个都不行。
+	model.member_by_id("cleric").level = 8
+	check(model.hero_unlocked("mage"), "unlock: a single-requirement gate opens on its own")
+	model.member_by_id("ranger").level = 12
+	check(not model.hero_unlocked("warden"), "unlock: every requirement of a multi-part gate must hold")
+	model.state.camp = 6
+	check(model.hero_unlocked("warden"), "unlock: the last missing requirement opens the gate")
+	# 解锁过的职业即使被撤出队伍也不会锁回去（条件只看单调量）。
+	model.state.party.erase("rogue")
+	check(model.hero_unlocked("rogue"), "unlock: withdrawing a member never re-locks the class")
+
+	# 派生量不写存档：快照里带的是当场算出来的结论。
+	var snap: Dictionary = model.snapshot()
+	var mage_row: Dictionary = snap.members["mage"]
+	check(bool(mage_row.unlocked) and String(mage_row.unlock_text).is_empty(),
+		"snapshot: unlocked classes carry no requirement text")
+	var fresh: Dictionary = Model.new().snapshot()
+	var warden_row: Dictionary = fresh.members["warden"]
+	check(String(warden_row.unlock_text).contains("Lv.12"), "snapshot: locked classes carry their requirement")
+
+
+## 材料：木材是营地通用工料，其余五种只喂一个职业，而且只有招到那个职业才产出。
+func _test_materials() -> void:
+	var model := Model.new()
+	model.tick(5.0)
+	check(int(model.material_amount("iron")) == 1, "material: the guard's line produces iron once the guard is on the roster")
+	check(int(model.material_amount("ash")) == 1, "material: the priest's line produces ash")
+	for mat_id in ["hide", "dust", "amber"]:
+		check(int(model.material_amount(mat_id)) == 0, "material: %s stays at zero while nobody of that class is hired" % mat_id)
+	check(int(model.state.wood) == 25 + Data.camp_wood(1), "material: wood still comes from the camp itself")
+
+	# 各吃各的线：游侠吃木材，守卫吃铁锭，互不挪用。
+	model.state.wood = 1000
+	model.state.materials.iron = 1000
+	check(model.forge("ranger") and int(model.state.wood) == 1000 - 30, "material: the ranger pays wood")
+	check(model.forge("knight") and int(model.material_amount("iron")) == 1000 - 41, "material: the guard pays iron, not wood")
+	check(int(model.state.wood) == 1000 - 30, "material: forging the guard leaves the ranger's wood alone")
+
+	# 招到刺客才开始产兽皮：解锁一个职业 = 打通一条材料线。
+	model.member_by_id("knight").level = 5
+	model.state.gold = 1000
+	model.recruit("rogue")
+	model.tick(5.0)
+	check(int(model.material_amount("hide")) == 1, "material: hiring the assassin starts the hide line")
+
+	# 营火扩建也从 Lv.2 起要铁锭
+	model.state.gold = 1000
+	model.state.wood = 1000
+	model.state.materials.iron = 0
+	check(not model.upgrade_camp(), "material: camp expansion refuses without the guard's iron")
+	model.state.materials.iron = Data.camp_upgrade_iron(1)
+	check(model.upgrade_camp(), "material: camp expansion proceeds once the iron is there")
+
+	# 存档：材料是后加字段，缺失按 0 处理，不会判成损坏
+	var exported: Dictionary = model.export_state()
+	var restored := Model.new()
+	restored.restore_state(exported)
+	check(int(restored.material_amount("iron")) == int(model.material_amount("iron")), "material: round-trip keeps the counts")
+	var legacy := exported.duplicate(true)
+	legacy.erase("materials")
+	var validated: Dictionary = SaveStore.validate(legacy)
+	check(not validated.is_empty() and int(validated.materials.iron) == 0,
+		"material: a save written before materials existed still loads")
 
 ## 玩法与美术的接缝守卫：界面上成员是靠 hero.visual_id 绑到 catalog.json 的卡面上的。
 ## 这一条以前没人守，合并 main 之后 6 个角色全都没了 visual_id，界面上属性表全是「—」、
@@ -325,6 +424,7 @@ func _test_achievements() -> void:
 	check(model.state.achievements.is_empty(), "achievement: a fresh crew starts with none unlocked")
 	model.state.gold = 200000
 	model.state.wood = 200000
+	model.state.materials.iron = 200000
 	model.state.camp = 10
 	for i in range(4):
 		model.execute("upgrade", "knight")

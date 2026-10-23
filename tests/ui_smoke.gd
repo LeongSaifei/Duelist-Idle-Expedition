@@ -374,16 +374,18 @@ func run(shell: Control) -> void:
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"),
-		"a fresh session shows no stage picked but already knows the party")
-	check(ui.expedition.provider_available and not ui.expedition.stage_button.disabled and not ui.expedition.team_button.disabled,
-		"the expedition module is wired in, so stage and team can be picked")
-	check(ui.expedition.start_button.disabled, "start stays locked until a stage is picked")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍",
+		"a fresh session shows no stage picked and no team confirmed")
+	check(ui.expedition.maintenance_banner.visible, "the expedition page states why the stages are closed this build")
+	check(not ui.expedition.provider_available and ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled,
+		"with the PvE core still being merged, stage and team cannot be picked")
+	check(ui.expedition.start_button.disabled, "start stays locked while the module is closed")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
 	app.controller.refresh()
-	await _test_expedition_flow()
+	if Data.EXPEDITION_ENABLED:
+		await _test_expedition_flow()
 	app.controller.model.camp_clock = 0.0
 	app.controller.refresh()
 	await click(ui.nav.roster)
@@ -439,6 +441,8 @@ func run(shell: Control) -> void:
 	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "recruitment filter shows unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
+	# 法师挂在"露米 Lv.8"后面（职业锁），把门槛推上去这条招募路径才走得通。
+	app.controller.model.member_by_id("cleric").level = 8
 	app.controller.model.state.gold = 2000
 	app.controller.model.state.wood = 100
 	app.controller.refresh()
@@ -458,6 +462,9 @@ func run(shell: Control) -> void:
 	await click(ui.refs.modal_ok)
 	check(app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 4, "confirmation deploys fourth member")
 	check(idle(), "confirming member changes does not initialize battle")
+	# 刺客挂在"莱恩 Lv.5"后面：推上去之后下面这条"队伍已满"才走得到招募这一步。
+	app.controller.model.member_by_id("knight").level = 5
+	app.controller.refresh()
 	await click(ui.roster_cards[ART.rogue])
 	await click(ui.refs.upgrade)
 	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("队伍已满"), "full team prevents another deployment")
@@ -467,6 +474,9 @@ func run(shell: Control) -> void:
 	await click(ui.refs.forge)
 	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 30, "forge button charges wood and updates gear")
 	await click(ui.nav.camp)
+	# 营火扩建从 Lv.2 起还要铁锭（守卫那条材料线）。
+	app.controller.model.state.materials.iron = 10
+	app.controller.refresh()
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 2, "camp button expands camp")
 	ui.show_offline()
@@ -476,6 +486,7 @@ func run(shell: Control) -> void:
 	ui._close_modal()
 	check(app.controller.model.state.gold == gold, "opening offline record never awards twice")
 	await click(ui.nav.expedition)
+	await capture("ui-expedition-maintenance.png")
 	await key(KEY_SPACE)
 	check(idle(), "space cannot bypass expedition preparation")
 	# Isolated mock module verifies only UI event wiring, never gameplay.

@@ -155,6 +155,20 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			cleared.append(id)
 	result.cleared = cleared
+	# 职业专属材料同样是后加的：旧存档没有 materials 字段，按"一份都没有"处理；
+	# 只认 MATERIALS 表里存在的 id，多出来的键直接忽略（不像天赋那样会决定数值，不必判损坏）。
+	var mats: Dictionary = {}
+	var stored: Variant = source.get("materials", {})
+	if not stored is Dictionary:
+		return {}
+	for entry in Data.MATERIALS:
+		var mat_id := String(entry.id)
+		if mat_id == "wood":
+			continue
+		if not _whole(stored.get(mat_id, 0), 0, 1000000000000):
+			return {}
+		mats[mat_id] = int(stored.get(mat_id, 0))
+	result.materials = mats
 	return result
 
 
