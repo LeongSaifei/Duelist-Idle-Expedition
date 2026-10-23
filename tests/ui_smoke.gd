@@ -166,6 +166,20 @@ func _test_expedition_flow() -> void:
 	provider.return_to_map()
 	check(not page.battle_view.visible and page.map_view.visible, "after the verdict the map comes back")
 	check(not page.settle_panel.visible, "returning to the map closes the settlement panel")
+
+	# 打一半中止：HUD 上必须有出口，点了就回地图，还能立刻改选别的关。
+	await click(page.start_button)
+	check(page.battle_view.visible and page.hud.visible, "a new run shows the battle board and its HUD again")
+	check(page.abort_button != null and page.abort_button.visible, "the HUD offers a way out of a running expedition")
+	for i in range(120):
+		provider.tick(1.0 / 60.0)
+	await click(page.abort_button)
+	check(not provider.run.active(), "aborting stops the run instead of letting it finish")
+	check(page.map_view.visible and not page.battle_view.visible, "aborting puts the map back so another stage can be picked")
+	check(not page.hud.visible, "the wave HUD disappears with the battle")
+	await click(pins[1] if pins.size() > 1 else pins[0])
+	check(page.stage_summary.text.begins_with("隘口遭遇") or page.stage_summary.text.begins_with("林道巡逻"),
+		"another stage can be selected right after aborting")
 	# 远征奖励会打乱后面"升级恰好扣 40 金币"这类精确断言，测完把存档状态还原。
 	app.controller.model.restore_state(restore)
 	app.controller.refresh()

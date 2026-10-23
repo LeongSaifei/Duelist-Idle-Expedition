@@ -9,6 +9,7 @@ signal start_requested
 signal expand_requested
 signal codex_requested
 signal stage_location_requested(id: String)
+signal abort_requested
 
 var stage_button: Button
 var team_button: Button
@@ -25,6 +26,7 @@ var battle_view: Control
 var hud: VBoxContainer
 var wave_label: Label
 var wave_bar: ProgressBar
+var abort_button: Button
 var settle_scrim: ColorRect
 var settle_panel: PanelContainer
 var settle_title: Label
@@ -125,6 +127,12 @@ func _build_hud(host: Control) -> void:
 	wave_bar.add_theme_stylebox_override("background", UI.box("d9d2bb", "8b7765", 2, 0))
 	wave_bar.add_theme_stylebox_override("fill", UI.box("54866c", "3c6752", 2, 0))
 	hud.add_child(wave_bar)
+	# 打一半想换关是常态：给一个明确的出口，别让人只能等它自己打完。
+	abort_button = _button("返回地图", func(): abort_requested.emit())
+	abort_button.custom_minimum_size = Vector2(96, 26)
+	abort_button.tooltip_text = "中止本次远征（不发奖励），回到地图改选关卡"
+	abort_button.add_theme_font_size_override("font_size", 12)
+	hud.add_child(abort_button)
 
 
 ## 结算面板：一场打完（胜负都算）盖在战场中央，停 REPEAT_DELAY 秒后自动收起。

@@ -30,5 +30,10 @@ func request_team_selection() -> void:
 func request_start() -> void:
 	pass
 
+## 中止正在进行的远征并回到地图（不发奖励）。默认实现什么都不做，
+## 返回 true 表示"确实停掉了一场正在运行的远征"。
+func abort_run() -> bool:
+	return false
+
 func reset_session() -> void:
 	pass

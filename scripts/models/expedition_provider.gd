@@ -87,15 +87,21 @@ func request_stage_selection() -> void:
 
 
 func request_stage(id: String) -> void:
-	if run.active():
-		return
 	# 只认自己关卡表里的 id。页面测试/外部会注入假地图，认不出来的 id 直接忽略，
 	# 免得用真数据把别人的地图顶掉。
 	for i in Expedition.STAGES.size():
 		if String(Expedition.STAGES[i].id) != id:
 			continue
+		# 打一半直接换关：先静默丢掉当前这场（不发奖励），再切到新关。
+		var interrupted: bool = run.active() or _repeat_clock > 0.0
+		if interrupted:
+			_stop()
+			_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
+			activity_cleared.emit()
+			battle_changed.emit({})
 		stage_index = i
-		_result_text = ""
+		if not interrupted:
+			_result_text = ""
 		_emit_map()
 		_emit_preparation()
 		return
@@ -153,6 +159,27 @@ func tick(delta: float) -> void:
 	if not bool(snap.get("finished", false)):
 		return
 	_settle(snap)
+
+
+## 中止正在进行的远征：丢掉这一场、不发奖励、立刻回地图，可以直接改选别的关。
+## 挂机游戏里"打一半想换关"是常态，所以不留惩罚，也不做二次确认。
+func abort_run() -> bool:
+	var running: bool = run.active()
+	if not running and _repeat_clock <= 0.0:
+		return false
+	_stop()
+	_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
+	activity_cleared.emit()
+	battle_changed.emit({})
+	_emit_map()
+	_emit_preparation()
+	return running
+
+
+## 只重置运行态，不发信号（abort / 换关两条路共用）。
+func _stop() -> void:
+	run = Expedition.new()
+	_repeat_clock = 0.0
 
 
 ## 收尾：停掉自动重复并回到地图（结算展示结束后走这里）。

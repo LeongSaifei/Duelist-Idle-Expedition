@@ -18,6 +18,7 @@ func bind_provider(value: Module) -> void:
 	page.stage_location_requested.connect(provider.request_stage)
 	page.team_selection_requested.connect(provider.request_team_selection)
 	page.start_requested.connect(provider.request_start)
+	page.abort_requested.connect(provider.abort_run)
 	provider.preparation_changed.connect(page.set_preparation)
 	provider.activity_changed.connect(status.set_activity)
 	provider.activity_cleared.connect(status.clear_activity)
@@ -52,6 +53,7 @@ func unbind_provider() -> void:
 			[page.stage_location_requested, provider.request_stage], [provider.map_changed, page.set_map],
 			[provider.battle_changed, page.set_battle],
 			[page.team_selection_requested, provider.request_team_selection], [page.start_requested, provider.request_start],
+			[page.abort_requested, provider.abort_run],
 			[provider.preparation_changed, page.set_preparation], [provider.activity_changed, status.set_activity],
 			[provider.activity_cleared, status.clear_activity], [provider.availability_changed, _availability_changed]]:
 			if pair[0].is_connected(pair[1]):

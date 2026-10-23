@@ -40,6 +40,7 @@ func _run() -> void:
 	_test_migration()
 	_test_expedition()
 	_test_expedition_payout()
+	_test_expedition_abort()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -483,6 +484,33 @@ func _test_expedition_payout() -> void:
 	check(int(model.state.metals) == metals_before, "provider: repeating never pays metal again")
 	check(provider.preparation().stage.contains("已通关"),
 		"provider: the preparation line switches to the repeat payout once a stage is cleared")
+
+
+func _test_expedition_abort() -> void:
+	# 打一半想换关是常态：中止要干净（不给奖励、不写通关记录、能立刻重开）。
+	var model := Model.new()
+	var provider = Provider.new(model)
+	provider.auto_repeat = false
+	provider.request_stage("road_1")
+	var gold := int(model.state.gold)
+	provider.request_start()
+	for i in range(60 * 3):
+		provider.tick(1.0 / 60.0)
+	check(provider.run.active(), "abort: the run is still live after a few seconds")
+	check(provider.abort_run(), "abort: stopping a live run reports that something was stopped")
+	check(not provider.run.active(), "abort: the interrupted run is gone")
+	check(int(model.state.gold) == gold and not model.expedition_cleared("road_1"),
+		"abort: an interrupted run pays nothing and does not count as cleared")
+	check(not provider.abort_run(), "abort: aborting again has nothing left to stop")
+	# 直接改选另一关：旧的那场必须被丢掉，不能两个 run 叠着跑
+	provider.request_stage("road_1")
+	provider.request_start()
+	for i in range(60 * 2):
+		provider.tick(1.0 / 60.0)
+	provider.request_stage("road_2")
+	check(not provider.run.active() and provider.stage_index == 1,
+		"abort: picking another stage mid-run stops the old run first")
+	check(provider.preparation().reason.contains("中止"), "abort: the player is told why the run ended early")
 
 
 func _test_saves() -> void:

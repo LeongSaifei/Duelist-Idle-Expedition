@@ -1014,11 +1014,12 @@ func _growth_preview(growth: Dictionary) -> String:
 func _gear_preview(data: Dictionary) -> String:
 	var growth: Dictionary = data.gear_growth
 	var speed := float(data.get("gear_interval_growth", 0.0))
+	# 装备是"全身强化"：武器给攻击、护符给生命、配重给攻速，所以生命会涨。
+	# 防御（护甲）只随等级增长，强化不动它——原来这里写「护甲 +0」是假信息。
 	if speed > 0.001:
-		return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s   间隔 -%.2f 秒" % [
-			_delta(growth.hp), _delta(growth.atk), _delta(growth.def), speed]
-	return "下一级强化\n生命 +%s   攻击 +%s\n护甲 +%s" % [
-		_delta(growth.hp), _delta(growth.atk), _delta(growth.def)]
+		return "下一级强化（全身）\n攻击 +%s   生命 +%s\n攻击间隔 -%.2f 秒" % [
+			_delta(growth.atk), _delta(growth.hp), speed]
+	return "下一级强化（全身）\n攻击 +%s   生命 +%s" % [_delta(growth.atk), _delta(growth.hp)]
 
 
 func _show_achievements() -> void:
