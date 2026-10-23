@@ -5,6 +5,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
+const Provider = preload("res://scripts/models/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
@@ -38,6 +39,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_migration()
 	_test_expedition()
+	_test_expedition_payout()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -401,8 +403,11 @@ func _test_expedition() -> void:
 	var snap: Dictionary = battle.snapshot()
 	check(not battle.active() and String(snap.result) == "victory",
 		"expedition: a fresh party clears stage 1")
-	check(float(snap.elapsed) > 0.0 and float(snap.elapsed) <= Expedition.MAX_SECONDS,
-		"expedition: elapsed time stays inside the deadline")
+	check(float(snap.elapsed) > 0.0 and float(snap.elapsed) <= Expedition.WAVE_SECONDS * Expedition.wave_count(0),
+		"expedition: elapsed time stays inside the per-wave deadline")
+	check(int(snap.wave) == Expedition.wave_count(0) - 1 and int(snap.waves) == Expedition.wave_count(0),
+		"expedition: clearing a stage walks through every wave")
+	check(float(snap.elapsed) >= 40.0, "expedition: an idle stage occupies a minute-scale stretch, not a few seconds")
 	var red_alive := 0
 	for unit in snap.units:
 		if String(unit.team) == "red" and float(unit.hp) > 0.0:
@@ -417,6 +422,67 @@ func _test_expedition() -> void:
 		again.tick(1.0 / 60.0)
 		again_guard += 1
 	check(String(again.snapshot().result) == String(snap.result), "expedition: same seed reproduces the outcome")
+
+	# 奖励结构：首通 > 重复刷，且只有首通给秘银（这是和营地挂机最明确的结构差异）。
+	var first: Dictionary = Expedition.reward_for(0, true)
+	var repeat: Dictionary = Expedition.reward_for(0, false)
+	check(int(first.gold) > int(repeat.gold) and int(first.wood) > int(repeat.wood),
+		"expedition: a first clear pays more than a repeat run")
+	check(int(first.metals) == Expedition.FIRST_CLEAR_METALS and int(repeat.metals) == 0,
+		"expedition: only the first clear ships the metal bounty")
+	check(int(Expedition.stage_list()[0].repeat.gold) == int(repeat.gold),
+		"expedition: the map advertises the reduced repeat payout")
+
+
+func _test_expedition_payout() -> void:
+	# 首通 / 重复刷两条路径各跑一次完整战斗，确认存档记录与到账金额都对得上。
+	var model := Model.new()
+	var provider = Provider.new(model)
+	provider.auto_repeat = false
+	provider._seed = 7
+	provider.request_stage("road_1")
+	check(provider.stage_index == 0, "provider: selecting a stage by id lands on it")
+	check(not model.expedition_cleared("road_1"), "provider: a fresh save has not cleared the stage yet")
+	var gold_before := int(model.state.gold)
+	var metals_before := int(model.state.metals)
+	var pushed: Array = []
+	provider.battle_changed.connect(func(snap): pushed.append(snap))
+	provider.request_start()
+	var guard := 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	var first_gain := int(model.state.gold) - gold_before
+	check(model.expedition_cleared("road_1"), "provider: a win records the stage as cleared")
+	check(first_gain == int(Expedition.reward_for(0, true).gold),
+		"provider: the first clear pays the full payout")
+	check(int(model.state.metals) == metals_before + Expedition.FIRST_CLEAR_METALS,
+		"provider: the first clear pays the metal bounty")
+	# 结算面板要的数据必须随快照一起推给界面，界面自己不算奖励。
+	var last: Dictionary = pushed[-1] if not pushed.is_empty() else {}
+	var settlement: Dictionary = last.get("settlement", {})
+	check(not settlement.is_empty() and bool(settlement.get("won", false)),
+		"provider: the verdict ships a settlement payload for the UI")
+	check(bool(settlement.get("first_clear", false)) and int(settlement.get("metals", 0)) == Expedition.FIRST_CLEAR_METALS,
+		"provider: the settlement payload marks a first clear")
+	check(float(last.get("progress", 0.0)) == 1.0, "provider: a finished run reports a full progress bar")
+
+	# 第二轮：同一关、同一 seed，但存档里已记通关，所以只发重复档奖励。
+	gold_before = int(model.state.gold)
+	metals_before = int(model.state.metals)
+	provider._seed = 7
+	provider.request_start()
+	guard = 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	var repeat_gain := int(model.state.gold) - gold_before
+	check(repeat_gain == int(Expedition.reward_for(0, false).gold),
+		"provider: a repeat win pays the reduced payout")
+	check(repeat_gain > 0 and repeat_gain < first_gain, "provider: repeating is worth less than the first clear")
+	check(int(model.state.metals) == metals_before, "provider: repeating never pays metal again")
+	check(provider.preparation().stage.contains("已通关"),
+		"provider: the preparation line switches to the repeat payout once a stage is cleared")
 
 
 func _test_saves() -> void:
@@ -438,6 +504,19 @@ func _test_saves() -> void:
 	bad = state.duplicate(true)
 	bad.region = 2
 	check(SaveStore.validate(bad).is_empty(), "save cannot select locked region")
+	# 远征「已通关」列表：形状要合法，但不要求 id 一定在今天的关卡表里（以后会加关卡）。
+	bad = state.duplicate(true)
+	bad.cleared = ["road_1", "road_9"]
+	check(SaveStore.validate(bad).cleared.size() == 2, "cleared stages survive validation, including future stage ids")
+	bad = state.duplicate(true)
+	bad.cleared = ["road_1", "road_1"]
+	check(SaveStore.validate(bad).is_empty(), "duplicate cleared ids are rejected")
+	bad = state.duplicate(true)
+	bad.cleared = [1]
+	check(SaveStore.validate(bad).is_empty(), "non-string cleared ids are rejected")
+	bad = state.duplicate(true)
+	bad.erase("cleared")
+	check(SaveStore.validate(bad).cleared.is_empty(), "a save from before the field existed loads as nothing cleared")
 	var store := SaveStore.new("user://unit_test_%d.json" % Time.get_ticks_usec())
 	check(store.write(state) == OK, "save write succeeds")
 	var loaded := store.read()

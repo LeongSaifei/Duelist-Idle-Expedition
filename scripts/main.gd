@@ -7,10 +7,12 @@ const GameView = preload("res://scripts/views/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
+const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const SmokeTest = preload("res://tests/ui_smoke.gd")
 var view := GameView.new()
 var controller: GameController
 var expedition_controller: ExpeditionController
+var expedition_provider: ExpeditionProvider
 
 # Keep the team's existing shell entry points while relocating implementation.
 var expedition: VBoxContainer:
@@ -40,6 +42,8 @@ func _ready() -> void:
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
 	controller.session_reset.connect(expedition_controller.reset_session)
+	expedition_provider = ExpeditionProvider.new(controller.model)
+	bind_expedition(expedition_provider)
 	get_tree().auto_accept_quit = false
 	if smoke:
 		call_deferred("_run_smoke")
@@ -49,6 +53,8 @@ func bind_expedition(provider: ExpeditionModule) -> void:
 
 func _process(delta: float) -> void:
 	controller.tick(delta)
+	if expedition_provider != null:
+		expedition_provider.tick(delta)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and controller != null:

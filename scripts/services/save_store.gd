@@ -2,6 +2,8 @@ extends RefCounted
 ## Versioned JSON saves. A validated prior save is kept as a recovery copy.
 const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
+## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
+const MAX_CLEARED := 64
 var path: String
 var warning := ""
 var writable := true
@@ -141,6 +143,18 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			unlocked.append(id)
 	result.achievements = unlocked
+	# 远征「已通关」记录同样是后加的：旧存档没有它，按"一关都没打过"处理。
+	# 只校验形状（字符串数组 / 去重 / 上限），**不校验关卡 id 是否还在当前关卡表里**：
+	# 以后加关卡、改关卡 id 时，旧存档里那个过期的 id 不该让整份存档报废。
+	var cleared: Array = []
+	if source.has("cleared"):
+		if not source.get("cleared") is Array or source.cleared.size() > MAX_CLEARED:
+			return {}
+		for id in source.cleared:
+			if not id is String or id.is_empty() or cleared.has(id):
+				return {}
+			cleared.append(id)
+	result.cleared = cleared
 	return result
 
 

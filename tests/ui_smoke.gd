@@ -32,6 +32,9 @@ func _install_visual_fixture() -> void:
 	controller.attach_view(ui, false)
 	controller.exit_requested.connect(func(): ui.get_tree().quit())
 	controller.session_reset.connect(app.expedition_controller.reset_session)
+	# 远征 provider 也要跟着换模型，否则结算的奖励会打到已经 dispose 的旧模型上。
+	if app.expedition_provider != null:
+		app.expedition_provider.model = controller.model
 	ui._select_hero("knight")
 
 func _test_unbound_previews() -> void:
@@ -116,6 +119,57 @@ func _test_unbound_previews() -> void:
 	ui._return_to_camp()
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
+
+func _test_expedition_flow() -> void:
+	await click(ui.nav.expedition)
+	var page = ui.expedition
+	var provider = app.expedition_provider
+	provider.auto_repeat = false
+	var restore: Dictionary = app.controller.model.export_state()
+	var pins: Array = page.map_view.markers
+	check(pins.size() >= 3, "the map carries one pin per stage once the module is connected")
+	var before_gold := int(app.controller.model.state.gold)
+	await click(pins[0])
+	check(page.stage_summary.text.begins_with("林道巡逻"), "clicking a pin selects that stage")
+	check(not page.start_button.disabled, "start unlocks once a stage and a party exist")
+	await click(page.start_button)
+	check(page.battle_view.visible and not page.map_view.visible, "departing swaps the map for the battle board")
+	check(page.battle_view.snapshot.get("units", []).size() > 0, "the battle board receives units to draw")
+	# 贴图动画：每个单位都应该绑到 SpriteFrames，而不是退回占位方块。
+	check(page.battle_view._sprites.size() == page.battle_view.snapshot.units.size(),
+		"every expedition unit is drawn with its animation sprite instead of a placeholder block")
+	check(page.hud.visible and page.wave_label.text.begins_with("第 1/"),
+		"the wave counter shows which wave is being fought")
+	check(page.wave_bar.value >= 0.0 and page.wave_bar.value < 100.0,
+		"the stage progress bar starts near zero and fills as the run advances")
+	check(not page.settle_panel.visible, "no settlement panel before the run ends")
+	# 打几秒就把战场截下来：结束时的截图看不出战斗中单位和血条对不对得上。
+	for i in range(60 * 6):
+		provider.tick(1.0 / 60.0)
+	await capture("ui-expedition-battle.png")
+	var guard := 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	check(not provider.run.active(), "the run reaches a verdict")
+	var verdict: String = page.status.text
+	check(verdict.contains("胜利") or verdict.contains("未能通过"), "the verdict is reported to the player")
+	check(verdict.contains("胜利") and int(app.controller.model.state.gold) > before_gold,
+		"a cleared stage pays its reward into the save")
+	check(page.settle_panel.visible and page.settle_title.text == "远征胜利",
+		"winning raises a settlement panel over the board")
+	check(page.settle_loot.visible and page.settle_loot.text.contains("金币"),
+		"the settlement panel lists the payout")
+	check(not page.hud.visible, "the settlement panel replaces the wave HUD instead of stacking on it")
+	check(page.wave_bar.value == 100.0, "the progress bar reaches the end when the run is over")
+	await capture("ui-expedition-settlement.png")
+	provider.return_to_map()
+	check(not page.battle_view.visible and page.map_view.visible, "after the verdict the map comes back")
+	check(not page.settle_panel.visible, "returning to the map closes the settlement panel")
+	# 远征奖励会打乱后面"升级恰好扣 40 金币"这类精确断言，测完把存档状态还原。
+	app.controller.model.restore_state(restore)
+	app.controller.refresh()
+
 
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
@@ -306,11 +360,16 @@ func run(shell: Control) -> void:
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
-	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"),
+		"a fresh session shows no stage picked but already knows the party")
+	check(ui.expedition.provider_available and not ui.expedition.stage_button.disabled and not ui.expedition.team_button.disabled,
+		"the expedition module is wired in, so stage and team can be picked")
+	check(ui.expedition.start_button.disabled, "start stays locked until a stage is picked")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
+	app.controller.refresh()
+	await _test_expedition_flow()
 	app.controller.model.camp_clock = 0.0
 	app.controller.refresh()
 	await click(ui.nav.roster)

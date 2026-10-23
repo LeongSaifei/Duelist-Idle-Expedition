@@ -179,6 +179,33 @@ func _win() -> void:
 			state.stage = 1
 	changed.emit()
 
+func expedition_cleared(stage_id: String) -> bool:
+	## 这一关是否已经通关过（决定发首通奖励还是重复刷的小额奖励）。
+	return state.get("cleared", []).has(stage_id)
+
+
+func grant_expedition_reward(gold: int, wood: int, metals := 0, stage_id := "") -> void:
+	## 远征结算：只加资源并重算成就，不碰自动战斗的关卡指针（远征和营地挂机是两条线）。
+	## 营地挂机给的是稳定的金币/木材；远征额外给秘银（只在首通），
+	## 这是两条挂机线在**奖励结构**上的差别，而不只是数量差别。
+	if not stage_id.is_empty() and not state.get("cleared", []).has(stage_id):
+		if not state.has("cleared"):
+			state["cleared"] = []
+		state.cleared.append(stage_id)
+	state.gold = int(state.gold) + maxi(0, gold)
+	state.wood = int(state.wood) + maxi(0, wood)
+	if metals > 0:
+		# 秘银受星台上限约束，溢出的部分不发（和星台自然产出同一套规则）。
+		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
+	var parts: Array[String] = ["+%d 金币" % gold, "+%d 木材" % wood]
+	if metals > 0:
+		parts.append("+%d 秘银" % metals)
+	recent_loot = "远征胜利！  " + "  ".join(parts)
+	message.emit(recent_loot)
+	_check_achievements()
+	changed.emit()
+
+
 func upgrade(id: String) -> bool:
 	var member := member_by_id(id)
 	if member.is_empty() or int(member.level) >= Data.MAX_LEVEL:

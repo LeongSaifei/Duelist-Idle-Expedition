@@ -140,7 +140,7 @@ static func starting_state() -> Dictionary:
 	return {"version": 2, "gold": 160, "wood": 25, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster,
 		"party": ["knight", "ranger", "cleric"], "auto_advance": true,
-		"achievements": [], "metal_clock": 0.0,
+		"achievements": [], "metal_clock": 0.0, "cleared": [],
 		"last_seen": int(Time.get_unix_time_from_system())}
 
 

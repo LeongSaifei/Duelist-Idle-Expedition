@@ -81,6 +81,12 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 		var placement: Dictionary = raw
 		var class_id := String(placement["class_id"])
 		var definition: Dictionary = resolved_classes[class_id]
+		# [远征扩展] 单单位数值覆盖：definitions 以职业为键，敌我同职业会共用一套数值，
+		# PvE 关卡就没办法让"同一职业的敌人"比玩家强或弱。这里允许 placement 自带的
+		# definition 覆盖职业数值——只覆盖数值字段，攻击形态仍然由 class_id 决定。
+		# 缺省不传时行为与改动前一模一样（纯加法，不影响任何既有调用）。
+		if placement.get("definition") is Dictionary:
+			definition = definition.duplicate(true).merged(placement["definition"], true)
 		var windup_ticks := _ticks_for_seconds(float(definition["windup"]))
 		var backswing_ticks := _ticks_for_seconds(float(definition["backswing"]))
 		var interval_ticks := _ticks_for_seconds(float(definition["attack_interval"]))

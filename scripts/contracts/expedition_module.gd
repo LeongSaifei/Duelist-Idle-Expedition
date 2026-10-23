@@ -5,6 +5,8 @@ signal activity_changed(title: String, description: String, fraction: float)
 signal activity_cleared
 signal availability_changed(available: bool)
 signal map_changed(texture: Texture2D, locations: Array, selected_id: String)
+## 战斗快照：PvE 侧推送"可供渲染的一帧"，空字典表示当前没有战斗（回到地图）。
+signal battle_changed(snapshot: Dictionary)
 
 func is_available() -> bool:
 	return false

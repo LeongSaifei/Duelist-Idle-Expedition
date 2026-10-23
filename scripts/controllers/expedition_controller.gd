@@ -23,6 +23,7 @@ func bind_provider(value: Module) -> void:
 	provider.activity_cleared.connect(status.clear_activity)
 	provider.availability_changed.connect(_availability_changed)
 	provider.map_changed.connect(page.set_map)
+	provider.battle_changed.connect(page.set_battle)
 	_availability_changed(provider.is_available())
 
 func _availability_changed(available: bool) -> void:
@@ -34,6 +35,7 @@ func _availability_changed(available: bool) -> void:
 		page.set_map(map_data.get("texture"), map_data.get("locations", []), str(map_data.get("selected_id", "")))
 	else:
 		status.clear_activity()
+		page.set_battle({})
 
 func reset_session() -> void:
 	if provider != null:
@@ -42,11 +44,13 @@ func reset_session() -> void:
 		page.set_map(map_data.get("texture"), map_data.get("locations", []), str(map_data.get("selected_id", "")))
 	page.reset_preparation()
 	status.clear_activity()
+	page.set_battle({})
 
 func unbind_provider() -> void:
 	if provider != null:
 		for pair in [[page.stage_selection_requested, provider.request_stage_selection],
 			[page.stage_location_requested, provider.request_stage], [provider.map_changed, page.set_map],
+			[provider.battle_changed, page.set_battle],
 			[page.team_selection_requested, provider.request_team_selection], [page.start_requested, provider.request_start],
 			[provider.preparation_changed, page.set_preparation], [provider.activity_changed, status.set_activity],
 			[provider.activity_cleared, status.clear_activity], [provider.availability_changed, _availability_changed]]:
@@ -55,3 +59,4 @@ func unbind_provider() -> void:
 	provider = null
 	page.set_provider_available(false)
 	status.clear_activity()
+	page.set_battle({})
