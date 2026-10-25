@@ -75,8 +75,7 @@ func _panel_style() -> StyleBoxFlat:
 
 
 func _build_hud() -> void:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei"])
+	var font := preload("res://assets/fonts/default_font.res")
 	var ui_theme := Theme.new()
 	ui_theme.default_font = font
 	var canvas := CanvasLayer.new()

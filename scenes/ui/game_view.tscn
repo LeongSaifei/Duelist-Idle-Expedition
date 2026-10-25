@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/game_view.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/camp_dock.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/floating_status.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/management_panel.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirmation_dialog.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_eye.tres" id="7"]
+
+[node name="GameView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="CampDock" parent="." instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RestoreDock" type="Button" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+icon = ExtResource("7")
+expand_icon = true
+theme_override_constants/icon_max_width = 24
+metadata/game_ref = "restore_dock"
+
+[node name="FloatingStatus" parent="." instance=ExtResource("4")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ManagementWindow" type="Window" parent="."]
+visible = false
+
+[node name="ManagementPanel" parent="ManagementWindow" instance=ExtResource("5")]
+
+[node name="ConfirmationWindow" type="Window" parent="."]
+visible = false
+
+[node name="ConfirmationDialog" parent="ConfirmationWindow" instance=ExtResource("6")]
+
+[node name="DockBlocker" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.22, 0.18, 0.18)
+metadata/game_ref = "dock_blocker"

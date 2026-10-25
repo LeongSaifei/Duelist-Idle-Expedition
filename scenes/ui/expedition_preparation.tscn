@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/expedition_page.gd" id="1_amm4t"]
+[ext_resource type="Script" path="res://scripts/views/expedition_map.gd" id="2_pxfms"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_book.tres" id="shared_0"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_54866c3c6752.tres" id="shared_1"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_39654f2b4f3f.tres" id="shared_2"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_7dasq"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_n5e37"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_kraen"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[node name="ExpeditionPreparation" type="VBoxContainer" unique_id=982220401]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("1_amm4t")
+
+[node name="FullView" type="VBoxContainer" parent="." unique_id=1828267971]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/expedition_ref = "full_view"
+
+[node name="Control" type="Control" parent="FullView" unique_id=1627565016]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MapView" type="Control" parent="FullView/Control" unique_id=1709026273]
+texture_filter = 1
+clip_contents = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
+script = ExtResource("2_pxfms")
+metadata/expedition_ref = "map_view"
+
+[node name="EmptyState" type="Label" parent="FullView/Control/MapView" unique_id=1140470587]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+text = "暂无可选关卡"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CodexButton" type="Button" parent="FullView/Control" unique_id=720127390]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 44.0
+mouse_default_cursor_shape = 2
+text = "敌人图鉴"
+icon = ExtResource("shared_0")
+metadata/expedition_ref = "codex_button"
+
+[node name="PreparationRow" type="BoxContainer" parent="FullView" unique_id=1815619811]
+layout_mode = 2
+vertical = true
+metadata/expedition_ref = "preparation_row"
+
+[node name="PanelContainer" type="PanelContainer" parent="FullView/PreparationRow" unique_id=2086988411]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="FullView/PreparationRow/PanelContainer" unique_id=1558282872]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="FullView/PreparationRow/PanelContainer/VBoxContainer" unique_id=1327765055]
+layout_mode = 2
+
+[node name="StageSummary" type="Label" parent="FullView/PreparationRow/PanelContainer/VBoxContainer/HBoxContainer" unique_id=674639051]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "尚未选择关卡"
+autowrap_mode = 3
+metadata/expedition_ref = "stage_summary"
+
+[node name="StageButton" type="Button" parent="FullView/PreparationRow/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1213438735]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+tooltip_text = "关卡选择暂未开放"
+mouse_default_cursor_shape = 2
+disabled = true
+text = "选择关卡"
+metadata/expedition_ref = "stage_button"
+
+[node name="PanelContainer2" type="PanelContainer" parent="FullView/PreparationRow" unique_id=532268643]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="FullView/PreparationRow/PanelContainer2" unique_id=949349528]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="FullView/PreparationRow/PanelContainer2/VBoxContainer" unique_id=1697171701]
+layout_mode = 2
+
+[node name="TeamSummary" type="Label" parent="FullView/PreparationRow/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1247141755]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "尚未选择队伍"
+autowrap_mode = 3
+metadata/expedition_ref = "team_summary"
+
+[node name="TeamButton" type="Button" parent="FullView/PreparationRow/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=60685269]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+tooltip_text = "队伍选择暂未开放"
+mouse_default_cursor_shape = 2
+disabled = true
+text = "选择队伍"
+metadata/expedition_ref = "team_button"
+
+[node name="StartButton" type="Button" parent="FullView/PreparationRow" unique_id=1433064506]
+custom_minimum_size = Vector2(88, 32)
+layout_mode = 2
+tooltip_text = "远征功能暂未开放。"
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxTexture_7dasq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_n5e37")
+theme_override_styles/hover = SubResource("StyleBoxTexture_kraen")
+disabled = true
+text = "出发"
+metadata/expedition_ref = "start_button"
+
+[node name="Status" type="Label" parent="FullView" unique_id=1069384803]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "远征功能暂未开放。"
+autowrap_mode = 3
+metadata/expedition_ref = "status"
+
+[node name="CompactView" type="VBoxContainer" parent="." unique_id=1066885406]
+visible = false
+layout_mode = 2
+metadata/expedition_ref = "compact_view"
+
+[node name="Label" type="Label" parent="CompactView" unique_id=1291467781]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "远征尚未开始"
+autowrap_mode = 3
+
+[node name="Button" type="Button" parent="CompactView" unique_id=670496806]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "展开地图"

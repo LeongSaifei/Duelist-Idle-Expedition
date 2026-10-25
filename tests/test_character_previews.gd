@@ -36,6 +36,30 @@ func run(tree: SceneTree, check: Callable) -> void:
 				valid = valid and Rect2(Vector2.ZERO, extent).encloses(rect)
 				valid = valid and (is_equal_approx(factor, roundf(factor)) or is_equal_approx(1.0 / factor, roundf(1.0 / factor)))
 		check.call(valid, category + " previews fit thumbnails and portraits using pixel steps")
+	preview.preserve_relative_size = true
+	preview.max_display_size = Vector2(192, 224)
+	for extent in [Vector2(58, 69), Vector2(144, 232), Vector2(280, 248)]:
+		preview.size = extent
+		var common_scale := -1.0
+		var common_baseline := -1.0
+		var consistent := true
+		for role in library.roles("Humans"):
+			preview.set_visual(library, role.id)
+			var factor := preview.actor.scale.x
+			if common_scale < 0:
+				common_scale = factor
+				common_baseline = preview.actor.position.y
+			var art := Rect2(preview.actor.position + (preview.actor.offset + preview.visible_bounds.position) * factor, preview.visible_bounds.size * factor)
+			consistent = consistent and is_equal_approx(factor, common_scale) and is_equal_approx(preview.actor.position.y, common_baseline)
+			consistent = consistent and Rect2(Vector2.ZERO, extent).encloses(art)
+		check.call(consistent, "portrait selection preserves source size ratios and foot baseline without clipping at %s" % extent)
+	preview.set_visual(library, "Humans/Warlock/Necromancer")
+	var necromancer_height := preview.visible_bounds.size.y * preview.actor.scale.y
+	check.call(is_equal_approx(preview.actor.scale.x, 2.0) and necromancer_height == 208.0, "large necromancer portrait has room for two-times pixel enlargement")
+	preview.set_visual(library, "Humans/Knight/Bulwark")
+	var knight_height := preview.visible_bounds.size.y * preview.actor.scale.y
+	check.call(is_equal_approx(necromancer_height / knight_height, 104.0 / 38.0), "tall necromancer remains proportionally larger than the small knight")
+	preview.preserve_relative_size = false
 	check.call(preview.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and preview.mouse_filter == Control.MOUSE_FILTER_IGNORE, "pixel preview disables smoothing and passes card clicks through")
 	preview.set_visual(library, "Humans/Assassin/Assassin")
 	preview.play_action("death")

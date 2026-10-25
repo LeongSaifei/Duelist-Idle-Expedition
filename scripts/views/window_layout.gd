@@ -1,6 +1,6 @@
 extends RefCounted
 ## Pure physical-pixel layout. Logical UI units stay independent of monitor DPI.
-const DOCK_HEIGHT := 184
+const DOCK_CANVAS := Vector2i(1280, 160)
 const MANAGEMENT_SIZE := Vector2i(1120, 556)
 const MAP_SIZE := Vector2i(1120, 700)
 const DIALOG_SIZE := Vector2i(560, 440)
@@ -13,12 +13,11 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true, d
 	var scale := minf(clampf(requested_scale, 0.75, 3.0), minf(float(usable.size.x) / 784.0, float(usable.size.y) / 512.0))
 	scale = maxf(scale, 0.1)
 	var margin := maxi(1, roundi(12.0 * scale))
-	var compact := usable.size.y / scale < 850.0 or usable.size.x / scale < 1100.0
-	var dock_height := 152 if compact else DOCK_HEIGHT
 	var fraction := clampf(dock_fraction, 0.5, 1.0)
-	# Build one full-width composition for this monitor, then scale both axes.
-	var dock_canvas := Vector2i(roundi(usable.size.x / scale), dock_height)
-	var dock_size := Vector2i(roundi(usable.size.x * fraction), roundi(dock_height * scale * fraction))
+	# One authored 8:1 canvas on every monitor; width controls uniform scaling.
+	var dock_canvas := DOCK_CANVAS
+	var dock_scale := float(usable.size.x) / DOCK_CANVAS.x * fraction
+	var dock_size := Vector2i(roundi(DOCK_CANVAS.x * dock_scale), roundi(DOCK_CANVAS.y * dock_scale))
 	var dock := Rect2i(Vector2i(usable.position.x + (usable.size.x - dock_size.x) / 2, usable.end.y - dock_size.y), dock_size)
 	var bounds := usable.grow(-margin)
 	if reserve_dock:
@@ -31,7 +30,7 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true, d
 		"scale": scale,
 		"dock": dock,
 		"dock_canvas": dock_canvas,
-		"dock_scale": scale * fraction,
+		"dock_scale": dock_scale,
 		"management": Rect2i(bounds.position + (bounds.size - management_size) / 2, management_size),
 		"map": Rect2i(bounds.position + (bounds.size - map_size) / 2, map_size),
 		"management_bounds": bounds,

@@ -37,7 +37,7 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	for window in [dock, management, dialog]:
 		window.borderless = true
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 		window.size_changed.connect(_sync_canvas.bind(window))
 	management.gui_embed_subwindows = true
 	management.transparent = true
@@ -99,7 +99,7 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	_update_window(dock, resident_rect, _usable(dock_screen), dock_plan.dock_scale if full_camp else dock_plan.scale, reset, dock_screen, dock_plan.dock_canvas if full_camp else Vector2i.ZERO)
 	if not compact and not concealed:
 		# Keep the bottom anchor until the player moves the camp.
-		var origin: Vector2i = resident_rect.position if dock_anchored else dock.position
+		var origin: Vector2i = _dock_anchor(_usable(dock_screen)) if dock_anchored else dock.position
 		dock.position = Layout.clamp_position(origin, dock.size, _usable(dock_screen))
 	_update_window(management, manager_plan.map if management_layout == "map" else manager_plan.management, manager_plan.management_bounds, manager_plan.scale, reset, management_screen)
 	var dialog_screen := management_screen if management.visible else dock_screen
@@ -139,7 +139,14 @@ func _sync_canvas(window: Window) -> void:
 		logical = Vector2i(roundi(window.size.x / scales[window]), roundi(window.size.y / scales[window]))
 	if window.content_scale_size != logical:
 		window.content_scale_size = logical
+	if window == dock and dock_anchored and not compact and not concealed and not Engine.is_embedded_in_editor():
+		# Retina may round a requested odd physical height down by one pixel.
+		# Anchor the acknowledged window size rather than the planned size.
+		dock.position = _dock_anchor(_usable(_screen(dock)))
 	layout_changed.emit()
+
+func _dock_anchor(usable: Rect2i) -> Vector2i:
+	return usable.position + Vector2i((usable.size.x - dock.size.x) / 2, usable.size.y - dock.size.y)
 
 func set_scale(value: float) -> void:
 	ui_scale = value if value in SCALE_OPTIONS else 0.0
@@ -225,7 +232,7 @@ func _restore_resident_position(screen: int, fallback: Vector2i) -> void:
 	var origin: Vector2i = dock_positions.get(key, fallback)
 	if key == "camp" and dock_anchored:
 		# Saved coordinates may belong to a smaller screen or the old fixed-width bar.
-		origin = _plan(screen).dock.position
+		origin = _dock_anchor(_usable(screen))
 	dock.position = Layout.clamp_position(origin, dock.size, _usable(screen))
 	dock_positions[key] = dock.position
 

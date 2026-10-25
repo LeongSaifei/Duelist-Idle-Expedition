@@ -14,6 +14,7 @@ const ACTIONS := {"idle": "待机", "attack": "攻击", "attack1": "攻击一", 
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
 var _bounds: Dictionary = {}
+var _preview_extents: Dictionary = {}
 
 func _init() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
@@ -52,3 +53,13 @@ func bounds(id: String, action: StringName) -> Rect2:
 					area = area.merge(used) if area.has_area() else used
 		_bounds[key] = area
 	return _bounds[key]
+
+## A shared pixel ruler keeps each category's source-art size relationships.
+## Use visible idle art so transparent padding cannot change the ruler.
+func preview_extent(category: String) -> Vector2:
+	if not _preview_extents.has(category):
+		var extent := Vector2.ONE
+		for role in roles(category):
+			extent = extent.max(bounds(str(role.id), &"idle").size)
+		_preview_extents[category] = extent
+	return _preview_extents[category]

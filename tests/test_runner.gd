@@ -4,6 +4,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
+const SceneTests = preload("res://tests/test_ui_scenes.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
 var failures := 0
 var checks := 0
@@ -33,6 +34,7 @@ func _run() -> void:
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
+	await SceneTests.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 
@@ -45,6 +47,7 @@ func _test_window_layout() -> void:
 			var accessible: bool = plan.management.size.x / plan.scale >= 759 and plan.management.size.y / plan.scale >= 299
 			check(fits and accessible and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% without overlapping dock" % [usable, scale * 100])
 			check(plan.dock.position.x == usable.position.x and plan.dock.end == usable.end, "camp spans the full usable width and touches the bottom at %s / %d%%" % [usable, scale * 100])
+			check(plan.dock_canvas == Vector2i(1280, 160) and absf(float(plan.dock.size.x) / 8.0 - plan.dock.size.y) <= 0.5, "camp retains its fixed 8:1 ratio across displays and DPI at %s / %d%%" % [usable, scale * 100])
 			var uniform := true
 			for fraction in [0.85, 0.7, 0.5]:
 				var reduced := WindowLayout.plan(usable, scale, true, fraction)

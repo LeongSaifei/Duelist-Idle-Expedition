@@ -12,8 +12,7 @@ var reduce_motion := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+	font = preload("res://assets/fonts/default_font.res")
 
 func connect_model(value: RefCounted) -> void:
 	model = value
