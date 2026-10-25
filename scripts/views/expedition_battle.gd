@@ -1,5 +1,5 @@
 extends Control
-## 远征战斗的小战场：把 battle_sim 的 snapshot 画成格子 + 单位贴图 + 血条。
+## 远征战斗的小战场：把 point_circle 战斗内核的 snapshot 画成地图 + 单位贴图 + 血条。
 ##
 ## 只读快照，不参与任何规则判定——谁打谁、伤害多少全在战斗核心里。
 ## 单位用美术目录里的 SpriteFrames（和居所、图鉴同一套资源），
@@ -10,6 +10,11 @@ const Library = preload("res://scripts/views/character_library.gd")
 
 const GRID := Color("cdd7c9")
 const FLOOR := Color("dfe7dc")
+const WALL := Color("8d8878")
+const WALL_EDGE := Color("635f52")
+const FIXED_FLOOR := Color("efe7cd")
+const DEPLOY_RED_FLOOR := Color("f4e0da")
+const DEPLOY_BLUE_FLOOR := Color("dce6f3")
 const RED_TINT := Color(1.0, 0.86, 0.82)
 const BLUE_TINT := Color(0.78, 0.86, 0.96)
 const FALLBACK_RED := Color("b4553f")
@@ -134,9 +139,46 @@ func _cell_size() -> Vector2:
 	return Vector2(maxf(1.0, size.x) / float(maxi(1, _cols)), maxf(1.0, size.y) / float(maxi(1, _rows)))
 
 
+## 地图：先铺部署带底色，再压墙与固定位。
+## 墙只挡移动、不挡弹道，所以画成实心块而不是投影——单位是可以贴着它绕的。
+func _draw_map(cell: Vector2) -> void:
+	var map_data: Dictionary = snapshot.get("map", {})
+	for row in _rows:
+		var deployment := _row_of(map_data.get("deployment", []), row)
+		for column in _cols:
+			var rect := Rect2(Vector2(column * cell.x, row * cell.y), cell)
+			if column < deployment.length():
+				var code := deployment[column]
+				if code == "1":
+					draw_rect(rect, DEPLOY_RED_FLOOR)
+				elif code == "2":
+					draw_rect(rect, DEPLOY_BLUE_FLOOR)
+	for row in _rows:
+		var terrain := _row_of(map_data.get("terrain", []), row)
+		for column in _cols:
+			if column >= terrain.length():
+				continue
+			var kind := terrain[column]
+			var rect := Rect2(Vector2(column * cell.x, row * cell.y), cell)
+			if kind == "#":
+				draw_rect(rect, WALL)
+				draw_rect(rect, WALL_EDGE, false, 2.0)
+			elif kind == "F":
+				# 固定位：只有法师与射手能站，站上去就不再移动。
+				draw_rect(rect, FIXED_FLOOR)
+				draw_rect(rect.grow(-cell.x * 0.22), WALL_EDGE, false, 1.0)
+
+
+func _row_of(rows: Variant, index: int) -> String:
+	if not rows is Array or index < 0 or index >= rows.size():
+		return ""
+	return String(rows[index])
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), FLOOR)
 	var cell := _cell_size()
+	_draw_map(cell)
 	for x in range(_cols + 1):
 		var px := x * cell.x
 		draw_line(Vector2(px, 0.0), Vector2(px, cell.y * _rows), GRID, 1.0)
@@ -160,7 +202,9 @@ func _draw() -> void:
 		if _sprites.has(String(unit.get("id", ""))):
 			continue
 		# 没有对应美术资源的单位退回方块，至少还能看出战场局势。
-		var radius := maxf(0.18, float(unit.get("radius", 0.3))) * minf(cell.x, cell.y)
-		var box := Rect2(center - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+		# body_size 是显示范围（也是矩形受击尺寸），不是移动体积。
+		var body: Vector2 = unit.get("body_size", Vector2(0.6, 0.6))
+		var half := Vector2(maxf(0.18, body.x) * 0.5 * cell.x, maxf(0.18, body.y) * 0.5 * cell.y)
+		var box := Rect2(center - half, half * 2.0)
 		draw_rect(box, FALLBACK_RED if String(unit.get("team", "red")) == "red" else FALLBACK_BLUE)
 		draw_rect(box, Color("3d3a33"), false, 2.0)

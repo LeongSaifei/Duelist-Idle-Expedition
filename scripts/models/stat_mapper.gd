@@ -1,17 +1,19 @@
 extends RefCounted
 ## 养成属性 → 2D 战斗属性的映射层（唯一接缝）。
 ##
-## 这一层刻意不 preload 战斗核心：养成分支先能独立跑通与自测。
-## BASELINE 是 battle_config.gd 四个职业基准的镜像，合并到
-## feat/pve-core-and-level-tools 时，把 BASELINE 换成
-## BATTLE_CONFIG.classes() 即可，其余逻辑不用动。
+## 基准直接取自战斗内核的 config.gd，不再自己抄一份镜像。
 ##
 ## 规则：
-## - 只有生命、伤害、攻击间隔随养成变化，其余七项是职业身份，恒定。
+## - 只有生命、伤害、攻击间隔随养成变化，其余字段是职业身份，恒定。
 ## - 护甲（原防御）折算成有效生命：hp × (1 + (防御 - 1 级基础防御)/100)。
 ##   用"相对 1 级基础防御"的差值，保证 1 级时倍率正好是 1.0。
+## - 射程要加一个受击半径再交给内核：养成里的 number 是「格」的口径
+##   （旧内核按边缘到边缘判定，实际中心距 = 射程 + 双方半径），
+##   新内核按「中心 → 目标受击圆表面」判定，所以存进去的射程要补上自己这一侧半径，
+##   两种口径算出来的可攻击距离才一致。
 
 const Data = preload("res://scripts/models/game_data.gd")
+const BATTLE_CONFIG = preload("res://scripts/battle_core/point_circle/config.gd")
 
 const CLASS_OF := {
 	"knight": "tank",
@@ -22,47 +24,39 @@ const CLASS_OF := {
 	"cleric": "mage",
 }
 
-const BASELINE := {
-	"tank": {"hp": 300.0, "damage": 12.0, "attack_interval": 1.2, "range": 0.15,
-		"windup": 0.0, "backswing": 0.15, "move_speed": 1.5, "radius": 0.3,
-		"projectile_speed": 0.0, "aoe_radius": 0.0},
-	"warrior": {"hp": 180.0, "damage": 30.0, "attack_interval": 1.2, "range": 0.15,
-		"windup": 0.0, "backswing": 0.15, "move_speed": 1.5, "radius": 0.3,
-		"projectile_speed": 0.0, "aoe_radius": 0.0},
-	"mage": {"hp": 100.0, "damage": 35.0, "attack_interval": 1.8, "range": 2.5,
-		"windup": 0.3, "backswing": 0.2, "move_speed": 1.5, "radius": 0.3,
-		"projectile_speed": 5.0, "aoe_radius": 0.8},
-	"archer": {"hp": 100.0, "damage": 28.0, "attack_interval": 1.2, "range": 3.5,
-		"windup": 0.2, "backswing": 0.15, "move_speed": 1.5, "radius": 0.3,
-		"projectile_speed": 7.0, "aoe_radius": 0.0},
-}
+## body_size 0.6 的半径。旧核心的 radius 也是 0.3，所以射程口径的差值正好是它。
+const HURT_RADIUS := 0.3
 
 
 static func battle_class(hero_id: String) -> String:
 	return String(CLASS_OF.get(hero_id, "warrior"))
 
 
+## 某个战斗职业的基准数值（内核 config.gd 的真相，不在这里另存一份）。
+static func baseline(class_id: String) -> Dictionary:
+	return BATTLE_CONFIG.classes().get(class_id, BATTLE_CONFIG.classes()["warrior"])
+
+
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
-## v2 起专精也在这里生效：射程/溅射/后摇/移速都是核心已有的字段。
+## 专精也在这里生效：射程/溅射/后摇/移速都是内核已有的字段。
 static func definition(hero_id: String, member: Dictionary) -> Dictionary:
 	var base_hero: Dictionary = Data.hero(hero_id)
-	var baseline: Dictionary = BASELINE.get(battle_class(hero_id), BASELINE["warrior"])
+	var result := baseline(battle_class(hero_id)).duplicate(true)
 	if base_hero.is_empty():
-		return baseline.duplicate(true)
+		return result
 	var mult: Dictionary = Data.growth_multipliers(member)
 	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
 	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0))
-	var result := baseline.duplicate(true)
 	if spec.has("backswing"):
 		result["backswing"] = float(spec.backswing)
 	if spec.has("move_speed"):
 		result["move_speed"] = float(spec.move_speed)
 	if spec.has("aoe_radius"):
 		result["aoe_radius"] = float(spec.aoe_radius)
-	result["range"] = snappedf(float(Data.stats_precise(member).range), 0.01)
-	result["hp"] = snappedf(float(baseline.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
-	result["damage"] = snappedf(float(baseline.damage) * float(mult.damage), 0.01)
-	var interval: float = float(baseline.attack_interval) * float(mult.interval)
+	result["range"] = snappedf(float(Data.stats_precise(member).range) + HURT_RADIUS, 0.01)
+	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
+	result["damage"] = snappedf(float(result.damage) * float(mult.damage), 0.01)
+	var interval: float = float(result.attack_interval) * float(mult.interval)
 	var floor_interval: float = float(result.windup) + float(result.backswing)
 	result["attack_interval"] = snappedf(maxf(interval, floor_interval), 0.01)
 	return result

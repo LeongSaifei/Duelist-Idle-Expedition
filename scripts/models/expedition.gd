@@ -1,24 +1,26 @@
 extends RefCounted
 ## 养成战斗（远征）：把养成的队伍丢进 2D 战斗核心，和电脑刷出来的敌人打一场。
 ##
-## 复用 scripts/battle_core 的战斗模拟，不复制它的规则：
-## 我们只负责「从养成状态生成双方单位」「关卡数据」「结算奖励」。
+## 战斗规则、地图格式、受击形状全部来自 scripts/battle_core/point_circle——
+## 这里只负责「从养成状态生成双方单位」「关卡数据」「波次编排」「结算奖励」。
 ##
 ## 一关 = 若干波，波与波之间回满血再打下一波（"补给"）。
 ## 挂机游戏要的是"一段固定的时间"，所以单关目标时长 60~100 秒而不是 10 秒：
 ## 时间靠**波数**堆，难度靠**敌方血量/伤害系数**调，两者互不干扰。
 ##
-## 已知限制：战斗核心的 definitions 以职业为键（只认四个职业），
-## 同职业的敌我单位会共用一套数值。远征用 placement.definition 覆盖敌方数值绕开它
-## （battle_sim.gd 里标了 [远征扩展] 的那几行）。同职业的两个己方角色仍共用数值。
+## 单单位数值：内核的 definitions 以职业为键（只认四个职业），同职业的敌我单位会
+## 共用一套数值。远征给每个 placement 单独带一份 definition 覆盖职业数值
+## （sim.gd 里标了 [PvE 扩展] 的那几行），所以同职业的两个己方角色、以及敌方的
+## 逐关成长都不会互相污染。
 
 const Data = preload("res://scripts/models/game_data.gd")
-const Sim = preload("res://scripts/battle_core/battle_sim.gd")
-const Config = preload("res://scripts/battle_core/battle_config.gd")
+const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
+const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 
 const STEP := 1.0 / 60.0
-## 单波硬上限。整关的总时长由波数 × 单波时长决定。
+## 单波硬上限，直接作为内核的 timeout 传下去：
+## 到点内核自己判和（result = "draw"），我们按"没赢就是输"处理。
 const WAVE_SECONDS := 90.0
 ## 波次之间的补给停顿（回满血的"喘息"）。
 const WAVE_PAUSE := 1.5
@@ -30,15 +32,27 @@ const WAVE_PAUSE := 1.5
 const LEVEL_HP_STEP := 0.09
 const LEVEL_DMG_STEP := 0.05
 
-## 部署字符：1 = 红方（我方），2 = 蓝方（敌方），0 = 不可部署。
-const MAP := {"id": "camp_road", "name": "营地外道", "width": 10, "height": 8,
-	"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-		"1110000222", "1110000222", "1110000222", "1110000222"]}
+## 地图一律用内核的地图格式（point-circle-battle-v1）：
+##   deployment → "1" 红方部署位 / "2" 蓝方部署位 / "0" 不可部署
+##   terrain    → "." 地面 / "#" 墙（只挡移动，不挡弹道）/ "F" 固定远程位（只允许法师与射手）
+## 省略 terrain 时整张图都是地面。墙格不允许同时是可部署格，这条由内核校验。
+const MAPS := {
+	"camp_road": {"id": "camp_road", "name": "营地外道", "width": 10, "height": 8,
+		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222", "1110000222"]},
+	# 隘口：正中一道墙，只在第 2、5 行留缺口。远程单位隔着墙照样打得到，
+	# 近战得先绕到缺口——这是墙"只挡移动、不挡弹道"唯一看得见的地方。
+	"pass": {"id": "pass", "name": "碎石隘口", "width": 10, "height": 8,
+		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222", "1110000222"],
+		"terrain": ["....#.....", "....#.....", "..........", "....#.....",
+			"....#.....", "..........", "....#.....", "....#....."]},
+}
 
 ## 敌方单位：hp / dmg 是**相对职业基准**的倍数；cell 是格子坐标（会补成格心）。
 ## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
 const STAGES := [
-	{"id": "road_1", "name": "林道巡逻", "desc": "三波散兵 · 约 70 秒", "waves": [
+	{"id": "road_1", "name": "林道巡逻", "desc": "三波散兵 · 约 70 秒", "map": "camp_road", "waves": [
 		{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.1, "dmg": 0.38},
 			{"class_id": "warrior", "cell": [8, 5], "hp": 2.1, "dmg": 0.38}]},
 		{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.5, "dmg": 0.42},
@@ -47,7 +61,7 @@ const STAGES := [
 			{"class_id": "archer", "cell": [9, 2], "hp": 2.7, "dmg": 0.40}]}
 	], "reward": {"gold": 90, "wood": 18}},
 
-	{"id": "road_2", "name": "隘口遭遇", "desc": "三波混编 · 约 85 秒", "waves": [
+	{"id": "road_2", "name": "隘口遭遇", "desc": "三波混编 · 墙后对射", "map": "pass", "waves": [
 		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.40},
 			{"class_id": "warrior", "cell": [8, 1], "hp": 3.4, "dmg": 0.44}]},
 		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.9, "dmg": 0.42},
@@ -57,7 +71,7 @@ const STAGES := [
 			{"class_id": "archer", "cell": [9, 1], "hp": 3.8, "dmg": 0.46}]}
 	], "reward": {"gold": 150, "wood": 30}},
 
-	{"id": "road_3", "name": "废墟守望", "desc": "三波重编 · 约 100 秒", "waves": [
+	{"id": "road_3", "name": "废墟守望", "desc": "三波重编 · 约 100 秒", "map": "camp_road", "waves": [
 		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.8, "dmg": 0.40},
 			{"class_id": "mage", "cell": [9, 2], "hp": 3.0, "dmg": 0.34},
 			{"class_id": "warrior", "cell": [8, 5], "hp": 3.4, "dmg": 0.44}]},
@@ -89,7 +103,7 @@ const REPEAT_RATE := 0.55
 const FIRST_CLEAR_METALS := 1
 
 ## 我方四个上阵格（格心）。地图 10×8，摆在第 3、5 行是为了让战场上下留白匀称，
-## 不然单位全挤在上半屏，下半屏空着像没画完。
+## 不然单位全挤在上半屏，下半屏空着像没画完。第 0~1 列必须是红方部署位。
 const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4)]
 
 var _sim: RefCounted = null
@@ -142,6 +156,13 @@ static func wave_count(stage_index: int) -> int:
 	return STAGES[stage_index].waves.size()
 
 
+## 某一关用的地图（内核格式：deployment + 可选 terrain）。
+static func map_of(stage_index: int) -> Dictionary:
+	if stage_index < 0 or stage_index >= STAGES.size():
+		return {}
+	return MAPS.get(String(STAGES[stage_index].map), MAPS["camp_road"])
+
+
 func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= STAGES.size():
@@ -152,6 +173,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 		return errors
 	var definitions := _definitions()
 	errors.append_array(Config.validate_classes(definitions))
+	errors.append_array(Config.validate_map(map_of(stage_index)))
 	if not errors.is_empty():
 		return errors
 	_stage = stage_index
@@ -194,9 +216,9 @@ func tick(delta: float) -> void:
 		_wave_elapsed += STEP
 		_drain()
 		if _sim.get_status() != "finished":
-			if _wave_elapsed >= WAVE_SECONDS:
-				_finish("defeat")
 			continue
+		# 内核用 timeout 兜底单波时长，到点判和（result = "draw"）。
+		# 对远征来说"没赢就是输"——超时、全灭、同归于尽都按失败结算。
 		if String(_sim.get_result()) == "red":
 			if _wave + 1 >= wave_count(_stage):
 				_finish("victory")
@@ -252,8 +274,9 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		_visuals["e%02d" % order] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
 		order += 1
 	var sim: RefCounted = Sim.new()
-	var started: Array[String] = sim.start(MAP.duplicate(true), placements, definitions,
-		{"random_seed": random_seed})
+	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
+		{"random_seed": random_seed, "max_units": SLOTS.size(),
+			"timeout": WAVE_SECONDS})
 	if started.is_empty():
 		_sim = sim
 	return started
@@ -268,10 +291,12 @@ func _drain() -> void:
 
 func snapshot() -> Dictionary:
 	var waves := wave_count(_stage)
+	var map_data: Dictionary = map_of(_stage) if _stage >= 0 else {}
 	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
 		"elapsed": _elapsed, "finished": _finished, "result": _result,
 		"reward": STAGES[_stage].reward if _stage >= 0 else {},
-		"map": {"width": int(MAP.width), "height": int(MAP.height)},
+		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
+		"map": map_data.duplicate(true),
 		"stage_id": String(STAGES[_stage].id) if _stage >= 0 else "",
 		"stage_name": String(STAGES[_stage].name) if _stage >= 0 else "",
 		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。

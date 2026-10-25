@@ -5,6 +5,8 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
+const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
+const BattleConfig = preload("res://scripts/battle_core/point_circle/config.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
@@ -41,6 +43,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_migration()
 	_test_expedition()
+	_test_battle_sync()
 	_test_expedition_payout()
 	_test_expedition_abort()
 	_test_saves()
@@ -278,7 +281,8 @@ func _test_growth() -> void:
 	var tank_bulwark := int(Data.stats({"id": "knight", "level": 10, "gear": 0, "spec": "bulwark"}).hp)
 	check(tank_bulwark > tank_plain, "growth: bulwark raises hp (%d -> %d)" % [tank_plain, tank_bulwark])
 	var sniper := StatMapper.definition("ranger", {"id": "ranger", "level": 10, "gear": 0, "spec": "sniper"})
-	check(is_equal_approx(float(sniper.range), 4.2), "growth: ranger sniper extends range to 4.2")
+	check(is_equal_approx(float(sniper.range), 4.5),
+		"growth: ranger sniper extends range to 4.5 (4.2 + one hurt radius)")
 	var flame := StatMapper.definition("mage", {"id": "mage", "level": 10, "gear": 0, "spec": "flame"})
 	check(is_equal_approx(float(flame.aoe_radius), 1.1), "growth: mage flame widens splash to 1.1")
 
@@ -305,11 +309,12 @@ func _test_growth() -> void:
 		"growth: restore reproduces the same stats")
 
 	# 7) 属性映射：1 级 0 强化必须与战斗基准完全一致
+	var baseline: Dictionary = StatMapper.baseline("tank")
 	var mapped: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 1, "gear": 0})
-	check(mapped == StatMapper.BASELINE["tank"], "growth: level 1 mapping equals the battle baseline")
+	check(mapped == baseline, "growth: level 1 mapping equals the battle baseline")
 	var maxed: Dictionary = StatMapper.definition("knight", {"id": "knight", "level": 20, "gear": 10})
-	check(float(maxed.hp) > float(StatMapper.BASELINE["tank"].hp) * 5.0, "growth: maxed knight exceeds 5x baseline hp")
-	check(is_equal_approx(float(maxed.range), float(StatMapper.BASELINE["tank"].range)),
+	check(float(maxed.hp) > float(baseline.hp) * 5.0, "growth: maxed knight exceeds 5x baseline hp")
+	check(is_equal_approx(float(maxed.range), float(baseline.range)),
 		"growth: range stays a class constant, never grows")
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
 
@@ -533,6 +538,64 @@ func _test_expedition() -> void:
 		"expedition: only the first clear ships the metal bounty")
 	check(int(Expedition.stage_list()[0].repeat.gold) == int(repeat.gold),
 		"expedition: the map advertises the reduced repeat payout")
+
+
+## 内核同步：PvE 现在跑的是 point_circle 那套内核，这里守住"同步过来的规则"本身。
+## 只留最能回归的几条：地图格式合法、单单位数值覆盖、固定位限制、墙与部署带互斥、超时判和。
+func _test_battle_sync() -> void:
+	var maps_ok := true
+	for i in Expedition.stage_list().size():
+		if not BattleConfig.validate_map(Expedition.map_of(i)).is_empty():
+			maps_ok = false
+	check(maps_ok, "sync: every stage ships a legal point-circle map")
+
+	var classes: Dictionary = BattleConfig.classes()
+	var twin = Sim.new()
+	var twin_errors: Array[String] = twin.start(Expedition.map_of(0).duplicate(true), [
+		{"id": "a", "team": "red", "class_id": "warrior", "position": Vector2(0.5, 2.5),
+			"definition": {"hp": 100.0}},
+		{"id": "b", "team": "red", "class_id": "warrior", "position": Vector2(1.5, 2.5),
+			"definition": {"hp": 400.0}},
+		{"id": "c", "team": "blue", "class_id": "warrior", "position": Vector2(8.5, 2.5)}],
+		classes, {"random_seed": 1})
+	check(twin_errors.is_empty(), "sync: same-class units accept per-placement stats")
+	var hp_by_id := {}
+	for unit in twin.snapshot().units:
+		hp_by_id[String(unit.id)] = float(unit.hp)
+	check(is_equal_approx(float(hp_by_id.get("a", 0.0)), 100.0)
+		and is_equal_approx(float(hp_by_id.get("b", 0.0)), 400.0),
+		"sync: a placement definition overrides the class stats per unit")
+
+	# 固定位（F 格）：只允许法师与射手，站上去就不再移动。
+	var fixed_map := {"id": "fx", "name": "固定位", "width": 4, "height": 1,
+		"deployment": ["1002"], "terrain": ["F..."]}
+	var blue_probe := {"id": "b", "team": "blue", "class_id": "warrior", "position": Vector2(3.5, 0.5)}
+	var probe = Sim.new()
+	check(not probe.start(fixed_map, [
+		{"id": "a", "team": "red", "class_id": "warrior", "position": Vector2(0.5, 0.5)},
+		blue_probe], classes).is_empty(),
+		"sync: a fixed cell rejects melee units")
+	check(probe.start(fixed_map, [
+		{"id": "a", "team": "red", "class_id": "archer", "position": Vector2(0.5, 0.5)},
+		blue_probe], classes).is_empty(),
+		"sync: a fixed cell accepts an archer")
+
+	# 墙格不允许同时是可部署格。
+	check(not BattleConfig.validate_map({"id": "w", "name": "墙", "width": 3, "height": 1,
+		"deployment": ["111"], "terrain": ["#.."]}).is_empty(),
+		"sync: a wall cell may not double as a deployment cell")
+
+	# 内核的 timeout 到点判和（result = "draw"）；远征把"没赢"一律按失败处理。
+	var timed = Sim.new()
+	timed.start(Expedition.map_of(0).duplicate(true), [
+		{"id": "a", "team": "red", "class_id": "tank", "position": Vector2(0.5, 2.5)},
+		{"id": "b", "team": "blue", "class_id": "tank", "position": Vector2(8.5, 6.5)}],
+		classes, {"timeout": 0.5})
+	var timed_guard := 0
+	while timed.get_status() == "running" and timed_guard < 600:
+		timed.step()
+		timed_guard += 1
+	check(String(timed.get_result()) == "draw", "sync: the core's timeout resolves the match as a draw")
 
 
 func _test_expedition_payout() -> void:

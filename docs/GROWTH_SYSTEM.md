@@ -115,7 +115,7 @@
 
 ## 7. 测试
 
-`tests/test_runner.gd`：**361 checks, 0 failures**。v2 新增的断言：
+`tests/test_runner.gd`：**368 checks, 0 failures**。v2 新增的断言：
 
 - 坦克生命倍率 > 法师 × 1.8，且法师攻击倍率 > 坦克 × 1.8（斜率生效）
 - 等级上限恒为 20，与营地无关
@@ -240,14 +240,15 @@ main 的新界面把居所做成了"17 张人类美术卡 + 右侧详情"，**�
 
 | 队伍 | Lv.1 | Lv.5 | Lv.10 | Lv.15 | Lv.20 |
 | --- | --- | --- | --- | --- | --- |
-| 三人 · 第 1 关 | 胜 54s | 胜 50s | 胜 42s | 胜 35s | 胜 29s |
-| 三人 · 第 2 关 | 败 | 败 | 胜 86s | 胜 63s | 胜 44s |
-| 三人 · 第 3 关 | 败 | 败 | 败 | 败 | 胜 65s |
-| 四人 · 第 1 关 | 胜 39s | 胜 36s | 胜 32s | 胜 27s | 胜 22s |
-| 四人 · 第 3 关 | 败 | 败 | 败 | 胜 70s | 胜 44s |
+| 三人 · 第 1 关 | 胜 58s | 胜 56s | 胜 47s | 胜 39s | 胜 32s |
+| 三人 · 第 2 关 | 败 | 败 | 胜 79s | 胜 62s | 胜 49s |
+| 三人 · 第 3 关 | 败 | 败 | 败 | 胜 91s | 胜 71s |
+| 四人 · 第 1 关 | 胜 39s | 胜 38s | 胜 34s | 胜 29s | 胜 24s |
+| 四人 · 第 3 关 | 败 | 败 | 败 | 胜 63s | 胜 46s |
 
 设计意图：第 1 关一开始就能打（起始三人队 Lv.1 险胜，剩 2 人），
-第 2 关是 Lv.10 的坎（要突破拿专精），第 3 关是 Lv.15~20 的坎。
+第 2 关是 Lv.10 的坎（要突破拿专精），第 3 关是 Lv.15 的坎（91 秒，全场最久）。
+（这张表是 v28 内核上重测的，换内核后比旧核心整体慢 3~6 秒。）
 
 ### 战斗界面：波次进度 + 贴图动画 + 结算面板
 
@@ -294,8 +295,8 @@ main 的新界面把居所做成了"17 张人类美术卡 + 右侧详情"，**�
 
 回答"为什么强化装备会加生命"要先把这件事说清楚：
 
-- `battle_config.CLASS_FIELDS` 里没有 `defense` / `armor`，`battle_sim` 的伤害结算就是
-  `hp -= amount`，**没有减伤公式**。护甲在 2D 战斗核心这一层不存在。
+- `point_circle/config.gd` 的 `CLASS_FIELDS` 里没有 `defense` / `armor`，`sim.gd` 的伤害
+  结算就是 `hp -= amount`，**没有减伤公式**。护甲在 2D 战斗核心这一层不存在。
 - 养成侧的"防御"是在 `stat_mapper.definition()` 里**折成有效生命**的：
   `hp × (1 + armor_total / 100)`，`armor_total = 0.5 × (Lv-1) + 专精护甲`。
   所以面板上的"防御"其实是"生命百分比"，不是减伤。
@@ -336,7 +337,7 @@ main 的新界面把居所做成了"17 张人类美术卡 + 右侧详情"，**�
    - (b) 面板直接显示战斗口径（改动最小，但"生命 210 → 300"会让成长倍率看起来不对）
    - (c) 维持双口径，UI 上标"战斗生命"（最省事，玩家仍然要记两个数）
 2. **四个战斗职业怎么装下六个角色**。现在牧师打成了法师（`cleric → mage`），
-   治疗完全没有实现。要么给核心加第 5 个职业（`healer`，`battle_config` 需扩展），
+   治疗完全没有实现。要么给核心加第 5 个职业（`healer`，`config.gd` 需扩展），
    要么把牧师改成"法系输出 + 每 N 次行动自愈"（不改核心，但要写进专精）。
 3. **觉醒目前只扣秘银不改数值**。要不要给觉醒一个"第五维"（例如解锁第二个专精槽）？
 4. **远征要不要"扫荡/快速重复"**。现在是结算面板停 4 秒自动开局重复打同一关；
@@ -349,7 +350,7 @@ main 的新界面把居所做成了"17 张人类美术卡 + 右侧详情"，**�
 6. **关卡只做了 3 关**，且都挂在同一张 10×8 的"营地外道"上。地图数据的结构（波次/位置）
    已经能承载更多关，但"多地图 + 解锁条件"没做。
 7. **要不要给战斗核心加"护甲减伤"**（发现 C）？现在是 `hp -= damage` 的纯血量对抗，
-   防御只能折算成有效生命。加减伤公式是**跨组件的规则变更**，会动到组员的 `battle_sim`
+   防御只能折算成有效生命。加减伤公式是**跨组件的规则变更**，会动到组员的 `sim.gd`
    和他们的 PvE 平衡，所以养成侧不单方面决定。如果加，建议 `damage × (100/(100+armor))`
    这种百分比减伤（不会出现"护甲高于伤害 → 永久 1 点"的退化），并只对近战/远程统一生效。
 
@@ -545,80 +546,118 @@ main 的新界面把居所做成了"17 张人类美术卡 + 右侧详情"，**�
 
 ---
 
-## 17. 与组员战斗核心的兼容性核查（2026-10-23）
+## 17. 与组员战斗内核的关系（2026-10-24 已同步）
 
-结论先说：**引擎层完全一致，编排层不一致但可迁移。**
+结论先说：**内核已经换掉了**。PvE 现在跑的正是组员在测的那套 `point_circle` 内核，
+旧 `battle_sim.gd` / `battle_config.gd` 已删除。
 
-### 17.1 引擎层：同一份代码，我只加了 6 行且是纯加法
+### 17.1 先说"PvP 战斗模块"到底指什么
 
-`scripts/battle_core/{battle_sim,battle_config}.gd` 与组员两个分支逐字节对比：
+我把远程所有分支都翻了一遍：**仓库里没有 PvP 战斗逻辑**。
+`pvp` 只命中 `scenes/ui/pages/pvp_page.tscn`（占位页），没有任何战斗代码。
 
-- `origin/feat/battle-core-lab`（373bd7f）
-- `origin/feat/pve-core-and-level-tools`（a680d3e）
+组员真正在测的是新分支 `feat/battle-core-v28-buffered`（`8cfeb73`，
+tag `core-v28-sync-20261024` / `core-v28-buffered-20261024`）里的
+`scripts/battle_core/point_circle/`。`docs/BATTLE_CORE_V28.md` 开头自己写着：
 
-差异只有 `battle_sim.gd` 的 **+6 行**（含 4 行注释）和 `.uid` 文件；
-`battle_config.gd` 完全一致。这 6 行在 `start()` 里：
+> standalone red/blue core, this is not the old PvE wave/respawn orchestration
 
-```gdscript
-if placement.get("definition") is Dictionary:
-	definition = definition.duplicate(true).merged(placement["definition"], true)
-```
+也就是说：它是**为红蓝对抗设计的独立内核**，PvP 只是它的第一个用例。
+所以"把 PvP 的规则同步到 PvE"实际执行的是"把 PvE 换到这套红蓝内核上"。
 
-- **不传 `definition` 时行为与改动前一模一样**，所以组员的 PvE 路径完全不受影响
-- 动因：`definitions` 以职业为键，四个职业只能有四套数值，PvE 就没法让"同职业的敌人"
-  比玩家强。组员的 PvE 用 `enemy_templates` 走自己的 `_make_unit()`，不依赖这个 hook，
-  两边可以并存
-- **必须守住的前提**：`pve_sim.gd` 是 `extends battle_sim.gd` 并直接读写内部字段
-  （`_map` / `_classes` / `_units` / `_units_by_id` / `_ticks_for_seconds`），
-  所以这些内部名字**不能重命名、不能删**。我的改动只新增了一个可选的读操作，安全
+### 17.2 同步了什么（13 个文件 / 8,941 行）
 
-### 17.2 接口层：我用的都是公开 API
+`scripts/battle_core/point_circle/` 整目录落地，含 `sim.gd`(1383) / `terrain.gd`(3200) /
+`config.gd`(1102)，以及 `geometry` / `hurt_geometry` / `point_index` /
+`buffered_{sim,playback}` / `cell_visibility` / `blocker_visibility` /
+`precompute_v2/*` / `global_v3/*`（后两个是 `sim.gd` 的编译期依赖，必须一起拿）。
+文档同时落地：`BATTLE_CORE_V28.md`、`BATTLE_CORE_API.md`、`BATTLE_CORE_BUFFERING*.md`、`INTERFACES.md`。
 
-| 用途 | 我用的 | 组员契约里的对应 |
+删除：`scripts/battle_core/battle_sim.gd`、`battle_config.gd`（含 `.uid`）。
+删之前全仓搜过引用，只剩注释和文档，没有代码依赖。
+
+### 17.3 规则清单（真正变了的部分）
+
+| 维度 | 旧内核 | 新内核（v28） |
 | --- | --- | --- |
-| 起战斗 | `sim.start(map, placements, definitions, {random_seed})` | `start_level(...)` 内部同样落到 `start`/`_make_unit` |
-| 推进 | `sim.step()` 按固定 1/60 步长 | 同一套固定步长 |
-| 取帧 | `sim.snapshot()` | `snapshot()` 是继承的同一实现 |
-| 事件 | `sim.drain_events()` | 同一套 `attack/projectile/hit/death` |
-| 判定 | `sim.get_status()` / `get_result()` | 在此基础上加了 `phase/reason/revives` |
-| 职业表 | `Config.classes()` / `validate_classes()` | `BATTLE_CONFIG` 同一个脚本 |
+| 移动体积 | 圆 `radius = 0.3`，碰撞算半径 | **数学中心点**；`body_size` 只是显示范围与矩形受击尺寸 |
+| 受击形状 | 圆 | 圆或矩形（`hurt_shape` / `hurt_radius`；rect 目标必须静止） |
+| 攻击射程 | 边缘到边缘：中心距 ≤ `range + 2r` | **中心 → 目标受击表面**：中心距 ≤ `range + 目标 hurt_radius` |
+| AOE | 圆覆盖 | 爆心圆与每个目标受击形状求交 |
+| 箭矢 | 追踪锁定目标 | 追踪锁定目标，取与该目标受击形状的**最早扫掠接触点** |
+| 地形 | 无（纯平地） | `terrain` 行：`.` 地面 / `#` 墙 / `F` 固定位 |
+| 墙 | — | **只挡移动，不挡弹道**；近战也不做 LOS 判定 |
+| 固定位 | — | `F` 格出生的单位不移动，且**只允许法师与射手**（启动即校验） |
+| 地图合法性 | 宽高 + 部署行 | 追加：墙格不得是部署格、行列长度一致、字符白名单、**禁止对角缝** |
+| 时间 | 固定 1/60 步 | 同；`timeout` 到点判和局（`result = "draw"`） |
+| 平局目标 | 最近 | 同距时按 seed 抽取，`target_epsilon` 容忍单精度误差 |
 
-地图格式也一致：`{width, height, deployment}`，`'1'` 红方 `'2'` 蓝方，
-和组员 `pve_level.map_for()` 产出的 `{id,name,width,height,deployment}` 同构
-（我少 `id`/`name` 两个字段，不影响 `start`）。
+`options` 全量：`max_units`(4) / `timeout`(120s) / `retarget_interval`(0.2s) /
+`random_seed` / `target_epsilon`(1e-5)。
 
-### 17.3 编排层：这里是真分歧
+### 17.4 射程口径必须换算，否则整支队伍短一截
 
-| 维度 | 我的 Expedition | 组员的 PvE |
+旧内核按"边缘到边缘"判定，新内核按"中心 → 目标受击表面"。
+在半径 0.3 的前提下两者差**一个半径**，所以养成侧的射程送进内核前要 `+0.3`：
+
+- `stat_mapper.gd` 加 `const HURT_RADIUS := 0.3`，
+  `range = snappedf(Data.stats_precise(member).range + HURT_RADIUS, 0.01)`
+
+换算后与 `config.classes()` 完全对齐：守卫/战士 `0.15 → 0.45`、
+法师 `2.5 → 2.8`、射手 `3.5 → 3.8`。`BASELINE` 那份手抄镜像也一并删了，
+现在 `StatMapper.baseline()` 直接读 `config.classes()`，不会再和内核漂移。
+
+### 17.5 塌陷点：v28 不接受逐单位数值，我把那 2 行加回去了
+
+`sim.gd::start()` 里数值是硬取的（`resolved_classes[class_id]`）。
+而 `validate_classes()` 会拒绝任何不在 `["tank","warrior","mage","archer"]` 里的键，
+`_attack_kind()` 也只认这四个字符串——**没法用"合成职业键"绕**。
+于是"同职业的敌我单位共用一套数值"这个老问题在新内核里重新出现，而且 PvE 更严重：
+敌方逐关有 `hp/dmg` 系数（2.1x~4.0x），一旦共用，敌人会直接拿到玩家的数值。
+
+处理方式：把旧内核里那 2 行 `[PvE 扩展]` 原样加回，位置、注释、语义都不变——
+`placement.definition` 存在时合并覆盖职业数值。
+
+- 纯加法：不传 `definition` 时行为逐字节一致，v28 自己的用例不受影响
+- `placement` 多带一个 `definition` 键不触发校验错误（`_validate_placements` 只查已知字段）
+- 单测覆盖：`sync: a placement definition overrides the class stats per unit`
+  （同职业两个单位 hp 100 / 400 各自生效）
+- **这 2 行是待提给内核维护者的扩展点**，上游接收后即可删除
+
+### 17.6 地图形式：PvE 关卡数据改成内核格式
+
+`Expedition.MAPS` 现在是标准格式，一关一张图：`deployment` 是 `1` 红 / `2` 蓝 / `0` 不可部署，
+`terrain` 是 `.` 地面 / `#` 墙 / `F` 固定位，省略 `terrain` 时整张图都是地面。
+
+新增第二关的"隘口"（`pass`）：正中一道墙，只在第 2、5 行留缺口。
+**实测加墙不改难度**（同一套关卡数据、同一 seed、起始三人队）：
+
+| 队伍等级 | 有墙 | 无墙 |
 | --- | --- | --- |
-| 出怪 | GDScript 硬编码 3 波，整波一起生成 | JSON `spawns` 按**时间轴**逐个生成（count/interval） |
-| 关卡数据 | `EXPEDITION.STAGES` 常量 | `data/pve/levels/*.json` + schema 校验 + 编辑器 |
-| 波间 | 回满血再打下一波 | 玩家有 `revives`（额外命），5 秒后在原点复活 |
-| 胜负 | 全灭即败、单波 90 秒超时 | `last_stand` / `victory_tail` / `timeout`，胜利后冻结计时 |
-| 数值成长 | 敌方随队伍平均等级成长（`LEVEL_HP_STEP`） | 模板固定数值，靠玩家 roster 和关卡配置调 |
-| 奖励 | 首通/重复/秘银，写存档 | 契约明确写"**不写玩家存档**" |
+| 1 | 败 78.5s | 败 78.6s |
+| 4 | 败 76.9s | 败 76.9s |
+| 8 | 败 75.8s | 败 76.3s |
+| 16 | **胜 58.6s** | **胜 60.2s** |
 
-也就是说：**我做的是一层"挂机远征外壳"，他们做的是"PvE 通用内核 + 编辑器"**。
-两者不冲突，但不能同时当主入口——玩家看到的应该是同一套东西。
+所以这张图的目的不是加难度，而是让"墙只挡移动、不挡弹道"这条规则在画面上看得见。
 
-### 17.4 迁移路线（合并时按这个顺序）
+战场渲染同步跟上：`expedition_battle.gd` 现在按 `deployment` 铺部署带底色、
+按 `terrain` 画墙与固定位；圆退化成方块的兜底改用 `body_size`（`radius` 字段已不存在）。
+波次计时也交给内核：`timeout = WAVE_SECONDS`，到点判和，远征把"没赢"一律按失败结算。
 
-1. **保留外壳**：`expedition_provider`（地图钉子、出发、奖励、首通、结算、中止）
-   和 `expedition_page` / `expedition_battle` 不动，它们只依赖契约
-2. **换内核**：把 `Expedition` 里的 `Sim.new() + start()` 换成 `PveSim.start_level()`，
-   `STAGES` 换成加载 `data/pve/levels/*.json`；波次进度条改用 `spawns` 的时间轴算
-   （`next_spawn_time` 已经暴露在组员的 snapshot 里）
-3. **对齐数值**：组员用固定模板，我用"随等级成长"。合并后要么把成长系数写进关卡模板，
-   要么保留在 provider 里对模板做后处理（推荐后者，内核保持纯净）
+### 17.7 合并顺序必须改（重要）
 
-### 17.5 合并时需要小心的一件事
+`feat/pve-core-and-level-tools` 的 `pve_sim.gd` 是 `extends battle_sim.gd`
+并直接读写内部字段。本次删除旧核心后，它**必须改**：
 
-组员契约里写了"**Preserve original expedition/saves**"和"**original tests/test_runner.gd
-stays unchanged**"。我的分支已经改了 `test_runner.gd`（加远征、首通、美术绑定等断言）。
-合并时要**加而不是改**：保留他们的测试文件，把我的远征断言作为独立函数追加进去，
-不要重写他们已有的断言——否则两边冲突会很难查。
+1. `res://scripts/battle_core/battle_sim.gd` 路径已不存在 → 指向 `point_circle/sim.gd`
+2. 单位字典字段变了：`radius` → `body_size` / `hurt_shape` / `hurt_radius`
+3. `battle_config.gd` 也没有了 → 常量改从 `point_circle/config.gd` 取
+4. `_map` / `_classes` / `_units` / `_units_by_id` / `_ticks_for_seconds` 这些内部名字
+   v28 里**还在**，所以依赖它们的读写逻辑本身不用重写
 
----
+原来的"D1：PvE 先合、本分支 rebase"因此要翻过来：**先落 v28 内核，再改 pve_sim**。
+否则会先合进一份依赖旧核心的代码，紧接着被下一次合并删掉。
 
 ## 18. 还没做完的欠账
 
@@ -626,9 +665,10 @@ stays unchanged**"。我的分支已经改了 `test_runner.gd`（加远征、首
 2. 招募池 / 天赋 / 品质档（见第 14 节）：设计已写全，代码未动
 3. 补给 / 每日首胜（见第 16 节）：只有设计，没有实现
 4. 秘银里程碑产出（见第 15 节）：未实现
-5. 与组员的 PvE 合并（见第 17 节）：未开始，需要他们先把 `feat/pve-core-and-level-tools`
-   合进 main
-6. **远征已整体关闭**（见 §19 / §22）：`EXPEDITION_ENABLED = false`，合并后改回 `true` 即可
+5. 与组员内核的收尾（见第 17 节）：内核已同步完成，剩两件——
+   `[PvE 扩展]` 那 2 行要提给维护者；`pve_sim.gd` 需要改到 `point_circle/sim.gd` 上
+6. **远征已整体关闭**（见 §19 / §22）：`EXPEDITION_ENABLED = false`，合并后改回 `true` 即可。
+   注意现在关的是"装配层"——内核已经换好、测试全绿，只是不接进主流程
 7. 材料**转换（炼金）与掉落**、商店买卖：见 §20.5，只有设计
 8. **消耗品**：§21 的结论是"不做战斗内药水"，三个战斗外候选（经验书 / 洗点券 / 精炼）
    都还没实现
@@ -806,11 +846,14 @@ func hero_unlocked(id: String) -> bool:
 
 ## 22. 与组员战斗内核的关系（本轮之后）
 
-- 远征关闭**不影响** `battle_core`：那两份文件一行没动，`pve_sim.gd` 依赖的
-  `_map/_classes/_units/_units_by_id/_ticks_for_seconds` 全都还在
-- 关闭方式是 `Data.EXPEDITION_ENABLED = false` + `main.gd` 不绑定 provider，
-  属于"装配层开关"，不是删代码。合并 PvE 之后把这个常量改回 `true` 即可
-- 材料 / 职业锁 / 消耗品都不碰战斗内核：它们全在 `game_data.gd` 与 `game_model.gd` 里，
-  和 `battle_core` 没有交集
+- **内核已同步**：`scripts/battle_core/point_circle/` 就是组员 `feat/battle-core-v28-buffered`
+  那个分支，旧的 `battle_sim.gd` / `battle_config.gd` 已删除（详见 §17）
+- 远征关闭**不影响内核**：关闭方式是 `Data.EXPEDITION_ENABLED = false` + `main.gd`
+  不绑定 provider，属于"装配层开关"，不是删代码。内核本身启动、推进、判胜全是绿的
+  （逻辑 368 检查 / UI 409 + 220），把常量改回 `true` 即可恢复
+- 唯一的内核改动是 §17.5 那 2 行 `[PvE 扩展]`，纯加法、可无痛删除
+- 材料 / 职业锁 / 消耗品都不碰战斗内核：它们全在 `game_data.gd` 与 `game_model.gd` 里
+- 仍然存在的内核级缺口：**治疗没有实现**（`_attack_kind()` 只认 tank/warrior/mage/archer
+  四种攻击形态，牧师只能借用法师的群攻模板）。这条不是同步能解决的，得给内核加第五种形态
 
 

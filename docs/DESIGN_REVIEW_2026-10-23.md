@@ -25,11 +25,16 @@
 ## 2. 阻塞合并
 
 ### ★D1 谁先合 main
-**现状**：两分支都**新增** `battle_core/*.gd`，谁后合谁解 add/add 冲突。
-**选项**：A PvE 先合、我 rebase（我只差 6 行）／B 我先合、他们 rebase（要在大文件里解）／C 先提个只含 battle_core 的清理 PR
-**建议 A**：引擎正主是他们，且 PvE 契约要求 `test_runner.gd` 不变，冲突只剩我追加的函数。
-**拍**：PvE + 我。
-⚠️ 硬约束：`pve_sim.gd` 直接读写 `battle_sim` 的 `_map/_classes/_units/_units_by_id/_ticks_for_seconds`，不能改名或删。
+**现状（2026-10-24 更新：已自行解决）**：远程组员新推了 `feat/battle-core-v28-buffered`
+（tag `core-v28-sync-20261024`），那是**独立红蓝内核**，仓库里根本没有 PvP 战斗代码。
+我已把这套内核整包落到本分支（`scripts/battle_core/point_circle/`，13 文件 / 8,941 行），
+旧 `battle_sim.gd` / `battle_config.gd` 已删除，PvE 全量跑在新内核上。
+**结论**：合并顺序要翻过来——**先落 v28 内核，再改 `pve_sim.gd`**。
+原方案"PvE 先合、我 rebase"会先合进一份依赖旧核心的代码，紧接着被下一次合并删掉。
+⚠️ 硬约束（已变）：`pve_sim.gd` 的 `extends battle_sim.gd` 路径失效，必须指向 `point_circle/sim.gd`；
+单位字典 `radius` → `body_size/hurt_shape/hurt_radius`；`battle_config.gd` 常量改从
+`point_circle/config.gd` 取。`_map/_classes/_units/_units_by_id/_ticks_for_seconds` 这些内部名字
+v28 里都还在，读写逻辑不用重写。详见 `GROWTH_SYSTEM.md` §17.7。
 
 ### ★D2 出怪：我的"波"还是他们的"时间轴"
 **现状**：我 3 波整波生成 + 波间回血；他们 JSON `spawns` 时间轴 + `revives` + `last_stand/victory_tail`。
@@ -119,7 +124,7 @@
 | --- | --- | --- |
 | a 成本软顶 | 不封顶，20 级后成本率 1.2 → 1.6 | 后期数字大，UI 要跟上 |
 | b 收益软顶 | 斜率逐段递减 1.08→1.04→1.01，逼近渐近线 | 玩家觉得"练了等于没练" |
-| c 敌人软跟 | 敌方成长略低于我方（现在 0.09/0.05 就是） | **升级无感**：54s → 50s |
+| c 敌人软跟 | 敌方成长略低于我方（现在 0.09/0.05 就是） | **升级无感**：58s → 56s |
 | d 内容软墙 | 关卡难度略陡于成长，卡在"再练 2 级能过" | 需要足够关卡数 |
 
 **关键**：c 是现在已在用的机制，直接后果就是"练级没感觉"（相对优势被敌人成长吃掉）。所以软墙必须配**可见进度**——能打通下一关、多扛一波、拿到首通秘银，而不是"同一关打得更快"。
@@ -228,6 +233,6 @@
 
 ## 附录
 
-**现有数字**：测试 361 逻辑 / 409 鼠标 / 220 键盘，全 0 失败（比上一版少，是因为远征关闭后那段流程测试被跳过）。关卡：三人队 第 1 关 Lv.1 胜 54s、第 2 关 Lv.10 胜 86s、第 3 关 Lv.20 胜 65s。奖励：首通 90/150/240 金币 + 18/30/48 木材 + 各 1 秘银，重复 55% 不给秘银。
+**现有数字**：测试 368 逻辑 / 409 鼠标 / 220 键盘，全 0 失败（逻辑比上一版 +7，是内核同步新增的 7 条断言）。关卡：三人队 第 1 关 Lv.1 胜 58s、第 2 关 Lv.10 胜 79s、第 3 关 Lv.15 胜 91s（v28 内核上重测）。奖励：首通 90/150/240 金币 + 18/30/48 木材 + 各 1 秘银，重复 55% 不给秘银。
 
-**文件索引**：D3/N4 → `stat_mapper.gd`；N2/N3 → `growth_curve_exponential.gd`；D5 → `battle_config.gd` / `battle_sim.gd::_apply_damage`；N5/N6 → `game_data.gd`；D1/D2 → `expedition.gd` / 组员 `pve_sim.gd`；远征外壳 → `expedition_provider.gd` + `expedition_{page,battle}.gd`；存档 → `save_store.gd` / `game_data.gd`。
+**文件索引**：D3/N4 → `stat_mapper.gd`；N2/N3 → `growth_curve_exponential.gd`；D5 → `point_circle/config.gd` / `point_circle/sim.gd::_apply_damage`；N5/N6 → `game_data.gd`；D1/D2 → `expedition.gd` / 组员 `pve_sim.gd`；远征外壳 → `expedition_provider.gd` + `expedition_{page,battle}.gd`；存档 → `save_store.gd` / `game_data.gd`。
