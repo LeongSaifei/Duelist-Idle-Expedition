@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/plain.tres" id="plain"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/surface.tres" id="surface"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/frame.tres" id="frame"]
+[ext_resource type="PackedScene" path="res://scenes/ui/portrait_stage.tscn" id="stage"]
+[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="input"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/expedition_page.tscn" id="expedition"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/roster_page.tscn" id="roster"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/forge_page.tscn" id="forge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/camp_page.tscn" id="camp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
+
+[node name="ManagementPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+focus_mode = 2
+theme = ExtResource("theme")
+script = ExtResource("input")
+metadata/game_ref = "management_surface"
+
+[node name="Management" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("frame")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+metadata/game_ref = "management"
+
+[node name="Layout" type="VBoxContainer" parent="Management"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Management/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Seal" type="Label" parent="Management/Layout/Header"]
+layout_mode = 2
+text = "陣"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.75, 0.31, 0.23, 1)
+custom_minimum_size = Vector2(32, 0)
+
+[node name="WindowTitle" type="Label" parent="Management/Layout/Header"]
+layout_mode = 2
+text = "旅团名录"
+theme_override_font_sizes/font_size = 23
+size_flags_horizontal = 3
+mouse_filter = 0
+mouse_default_cursor_shape = 6
+metadata/game_ref = "window_title"
+
+[node name="WindowLevel" type="Label" parent="Management/Layout/Header"]
+layout_mode = 2
+text = "营地 Lv.1"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+metadata/game_ref = "window_level"
+
+[node name="Help" type="Button" parent="Management/Layout/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "?"
+mouse_default_cursor_shape = 2
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(32, 32)
+metadata/game_action = {"method": "_show_help"}
+
+[node name="CloseWindow" type="Button" parent="Management/Layout/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "×"
+mouse_default_cursor_shape = 2
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(32, 32)
+tooltip_text = "返回营地 · Esc"
+metadata/game_ref = "close_window"
+
+[node name="LocalTabs" type="HBoxContainer" parent="Management/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+metadata/game_ref = "local_tabs"
+
+[node name="Members" type="Button" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "武者名录"
+mouse_default_cursor_shape = 2
+theme_type_variation = "Button"
+theme_type_variation = "TabButton"
+toggle_mode = true
+custom_minimum_size = Vector2(92, 36)
+metadata/game_ref = "members_tab"
+
+[node name="Owned" type="Button" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "我的旅团"
+mouse_default_cursor_shape = 2
+theme_type_variation = "Button"
+theme_type_variation = "TabButton"
+toggle_mode = true
+custom_minimum_size = Vector2(92, 36)
+metadata/game_ref = "owned_tab"
+
+[node name="Party" type="Button" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "已编队"
+mouse_default_cursor_shape = 2
+theme_type_variation = "Button"
+theme_type_variation = "TabButton"
+toggle_mode = true
+custom_minimum_size = Vector2(92, 36)
+metadata/game_ref = "party_tab"
+
+[node name="Recruit" type="Button" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "待招募"
+mouse_default_cursor_shape = 2
+theme_type_variation = "Button"
+theme_type_variation = "TabButton"
+toggle_mode = true
+custom_minimum_size = Vector2(92, 36)
+metadata/game_ref = "recruit_tab"
+
+[node name="Spacer" type="Control" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Forge" type="Button" parent="Management/Layout/LocalTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "锻造"
+mouse_default_cursor_shape = 2
+theme_type_variation = "Button"
+theme_type_variation = "TabButton"
+toggle_mode = true
+custom_minimum_size = Vector2(70, 36)
+metadata/game_ref = "forge_tab"
+
+[node name="Pages" type="MarginContainer" parent="Management/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_horizontal = 3
+
+[node name="ExpeditionPage" parent="Management/Layout/Pages" instance=ExtResource("expedition")]
+layout_mode = 2
+visible = false
+
+[node name="RosterPage" parent="Management/Layout/Pages" instance=ExtResource("roster")]
+layout_mode = 2
+
+[node name="ForgePage" parent="Management/Layout/Pages" instance=ExtResource("forge")]
+layout_mode = 2
+visible = false
+
+[node name="CampPage" parent="Management/Layout/Pages" instance=ExtResource("camp")]
+layout_mode = 2
+visible = false
+
+[node name="PvpPage" parent="Management/Layout/Pages" instance=ExtResource("pvp")]
+layout_mode = 2
+visible = false
+
+[node name="SettingsPage" parent="Management/Layout/Pages" instance=ExtResource("settings")]
+layout_mode = 2
+visible = false
+
+[node name="ManagementBlocker" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.025, 0.03, 0.78)
+metadata/game_ref = "management_blocker"

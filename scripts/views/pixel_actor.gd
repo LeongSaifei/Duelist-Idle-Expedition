@@ -7,7 +7,9 @@ var visual_id := ""
 var action: StringName = &"idle"
 var motion_enabled := true
 var visible_bounds := Rect2()
-var max_display_size := Vector2.ZERO
+@export var max_display_size := Vector2.ZERO
+## Portraits share a category-wide ruler; compact cards may fit individually.
+@export var preserve_relative_size := false
 var _finished := false
 
 func _init() -> void:
@@ -54,11 +56,14 @@ func arrange() -> void:
 		room.x = minf(room.x, max_display_size.x)
 	if max_display_size.y > 0:
 		room.y = minf(room.y, max_display_size.y)
-	var fit := minf(room.x / visible_bounds.size.x, room.y / visible_bounds.size.y)
+	var reference := visible_bounds.size
+	if preserve_relative_size and library != null:
+		reference = library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
+	var fit := minf(room.x / reference.x, room.y / reference.y)
 	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
 	actor.scale = Vector2.ONE * factor
 	actor.offset = -Vector2(floorf(visible_bounds.get_center().x), visible_bounds.end.y)
-	actor.position = Vector2(floorf(size.x / 2), floorf((size.y + visible_bounds.size.y * factor) / 2))
+	actor.position = Vector2(floorf(size.x / 2), floorf((size.y + reference.y * factor) / 2))
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled

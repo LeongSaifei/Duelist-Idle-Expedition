@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="1_d0y11"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_ffffff9a8b76.tres" id="shared_7"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_54866c3c6752.tres" id="shared_8"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_39654f2b4f3f.tres" id="shared_9"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_10"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_wnaos"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_kivt1"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_acr16"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_ybf7q"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[node name="ConfirmationDialog" type="Control" unique_id=2018712687]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("shared_6")
+script = ExtResource("1_d0y11")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1538421314]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.075, 0.09, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=462627388]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=1035367278]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxTexture_wnaos")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer" unique_id=1859856711]
+layout_mode = 2
+
+[node name="ModalTitle" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=875505038]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+metadata/game_ref = "modal_title"
+
+[node name="ModalScroll" type="ScrollContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=82905641]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+metadata/game_ref = "modal_scroll"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll" unique_id=1252045823]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ModalBody" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll/VBoxContainer" unique_id=1849185985]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+metadata/game_ref = "modal_body"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1633696268]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="MarginContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=32061207]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ModalCancel" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=2146538048]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "取消"
+metadata/game_ref = "modal_cancel"
+
+[node name="ModalOk" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1014058244]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxTexture_kivt1")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_acr16")
+theme_override_styles/hover = SubResource("StyleBoxTexture_ybf7q")
+text = "确定"
+metadata/game_ref = "modal_ok"

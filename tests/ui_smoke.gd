@@ -41,6 +41,9 @@ func _test_unbound_previews() -> void:
 	await capture("ui-roster-preview.png")
 	await click(ui.refs.party_tab)
 	check(ui.refs.roster_empty.visible, "unbound human appearances are not treated as deployed troops")
+	check(ui.refs.selection_empty.visible and not ui.refs.roster_details.is_visible_in_tree(), "empty filter replaces stale character details with a clear recovery state")
+	await click(ui.refs.owned_tab)
+	check(ui.roster_filter == 1 and ui.refs.selection_empty.visible, "owned tab filters the roster directly without a second dropdown")
 	await click(ui.refs.recruit_tab)
 	check(ui.refs.roster_count.text == "17 / 17", "recruitment shows all human previews")
 	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
@@ -113,6 +116,24 @@ func _test_unbound_equipment() -> void:
 	check(ui.refs.forge.disabled and ui.refs.forge_stats.text == "属性\n—" and ui.refs.forge_preview.text.is_empty(), "unbound equipment shows neither prototype stats nor upgrade costs")
 	await click(ui.forge_cards["Humans/Knight/Paladin"])
 	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Paladin" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
+	var portrait_scale: Vector2 = ui.refs.forge_portrait.actor.scale
+	var foot_y: float = ui.refs.forge_portrait.actor.position.y
+	await click(ui.forge_cards["Humans/Warlock/Necromancer"])
+	check(ui.refs.forge_portrait.actor.scale == portrait_scale and ui.refs.forge_portrait.actor.position.y == foot_y, "equipment switching preserves a common pixel scale and ground baseline")
+	check(ui.refs.forge_portrait.visible_bounds.size.y * portrait_scale.y >= 208, "equipment gives the tall necromancer room for its original proportions")
+	await capture("ui-equipment-necromancer.png")
+	var attack_index := -1
+	for index in ui.refs.forge_action.item_count:
+		if str(ui.refs.forge_action.get_item_metadata(index)).begins_with("attack"):
+			attack_index = index
+			break
+	if attack_index >= 0:
+		ui.refs.forge_action.select(attack_index)
+		ui.refs.forge_action.item_selected.emit(attack_index)
+		check(ui.refs.forge_portrait.actor.animation == ui.refs.forge_action.get_item_metadata(attack_index), "portrait action selector previews the selected character's real attack")
+		await click(ui.refs.forge_replay)
+		check(ui.refs.forge_portrait.actor.is_playing(), "portrait replay restarts the selected action without gameplay mutation")
+	await click(ui.forge_cards["Humans/Knight/Paladin"])
 	await click(ui.refs.forge)
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unbound equipment cannot consume resources or upgrade a stale prototype member")
@@ -267,7 +288,7 @@ func run(shell: Control) -> void:
 	_install_visual_fixture()
 	check(idle(), "startup shows preparation without constructing a battle")
 	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
-	check(ui.get_window().content_scale_size.y in [152, 184], "dock uses compact or regular strip height, never a full-screen canvas")
+	check(ui.get_window().content_scale_size == Vector2i(1280, 160) and ui.get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP, "dock locks its authored 8:1 canvas and preserves aspect ratio")
 	if DisplayServer.get_name() != "headless":
 		check(ui.get_window().borderless, "native dock has no OS border")
 	else:
@@ -330,6 +351,7 @@ func run(shell: Control) -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
+	await click(ui.roster_cards[ART.knight])
 	await click(ui.refs.upgrade)
 	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 100, "upgrade button charges shown cost once")
 	app.controller.model.state.gold = 0
@@ -744,7 +766,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 			ui.management_window.size = Vector2i(760, 300)
 		await frame()
 		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
-		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0])
+		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0] + " actual=" + str(Rect2i(ui.get_window().position, ui.get_window().size)) + " usable=" + str(usable))
 		var scenery_rect: Rect2 = ui.camp_dock.scenery.get_rect()
 		check(scenery_rect.size.x == ui.camp_dock.size.x - ui.camp_dock.RAIL * 2 - 2 and scenery_rect.position.y >= ui.camp_dock.TOP and scenery_rect.end.y <= ui.camp_dock.size.y, "camp scenery fills the scene strip without covering navigation at " + profile[0])
 		var groups_fit := true

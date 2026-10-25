@@ -8,7 +8,7 @@ const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
 const SmokeTest = preload("res://tests/ui_smoke.gd")
-var view := GameView.new()
+@onready var view: GameView = $GameView
 var controller: GameController
 var expedition_controller: ExpeditionController
 
@@ -32,10 +32,7 @@ func _ready() -> void:
 	controller = GameController.new(Model.new(), storage, preferences)
 	if not smoke:
 		controller.load_progress()
-	view.name = "GameView"
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.render(controller.model.snapshot())
-	add_child(view)
 	controller.attach_view(view, not smoke)
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
