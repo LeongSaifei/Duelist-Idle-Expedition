@@ -126,17 +126,17 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_a2fyq")
 layout_mode = 2
 
 [node name="CampTitle" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=725823036]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 25
 text = "旅团营地  Lv.1"
 metadata/game_ref = "camp_title"
 
 [node name="CampIncome" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1391660872]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "每 5.0 秒自动到账
 金币 +3    木材 +1
 
@@ -145,9 +145,9 @@ autowrap_mode = 3
 metadata/game_ref = "camp_income"
 
 [node name="CampTimer" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1328593490]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 13
 metadata/game_ref = "camp_timer"
 
 [node name="CampProgress" type="ProgressBar" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=770633816]
@@ -174,10 +174,10 @@ text = "扩建 · 120 金币 + 20 木材"
 metadata/game_ref = "camp_upgrade"
 
 [node name="CampReason" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=2025552563]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.90, 0.86, 0.78, 1)
-theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 metadata/game_ref = "camp_reason"
 
@@ -190,16 +190,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_ulduh")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=891639166]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 21
 text = "离线也有收获"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=399557784]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "下次回来时，自动结算离线期间的营地产出，最多累计 8 小时。
 
 暂停与战斗倍速不改变营地产量。"
@@ -223,14 +223,13 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_8h7uu")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=654744659]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 17
 text = "旅途手记"
 
 [node name="History" type="RichTextLabel" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=51614154]
 custom_minimum_size = Vector2(0, 155)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 13
 scroll_following = true
 metadata/game_ref = "history"

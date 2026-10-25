@@ -48,9 +48,9 @@ theme = ExtResource("shared_6")
 metadata/game_page = "pvp"
 
 [node name="Label" type="Label" parent="." unique_id=36728357]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 13
 text = "房间入口与出战阵容。"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=696807042]
@@ -72,16 +72,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_i35ml")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1324780092]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.90, 0.86, 0.78, 1)
-theme_override_font_sizes/font_size = 18
 text = "对战暂未开放"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1590539100]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "双人对战正在准备中。现在可以先管理你的出战成员，房间开放后再邀请朋友来切磋。"
 autowrap_mode = 3
 
@@ -97,16 +97,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_wuhxf")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1362214605]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 21
 text = "创建房间"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1626414800]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "邀请一位朋友加入，双方准备后开始对战。"
 autowrap_mode = 3
 
@@ -128,9 +128,9 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_o32yo")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=1455220940]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 21
 text = "加入房间"
 
 [node name="RoomAddress" type="LineEdit" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=12141615]
@@ -157,16 +157,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_vjxwg")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=357726250]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 18
 text = "我的出战成员"
 
 [node name="PvpParty" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1041154175]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "出战 3 / 4 人
 莱恩 · 守卫  /  希尔 · 游侠  /  露米 · 牧师"
 autowrap_mode = 3
@@ -183,9 +183,9 @@ metadata/game_action = {
 }
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=2091724134]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "对战中的等级、装备与胜负规则将在模式开放时说明。"
 autowrap_mode = 3

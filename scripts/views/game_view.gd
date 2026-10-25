@@ -239,7 +239,7 @@ func _roster_tab(filter_index: int) -> void:
 func _show_codex(enabled: bool) -> void:
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
-	refs.window_title.text = "敌 人 图 鉴" if enabled else "远 征 地 图"
+	refs.window_title.text = "敌人图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
 
 func _navigate(key: String) -> void:
@@ -250,7 +250,7 @@ func _navigate(key: String) -> void:
 	active_page = key
 	refs.local_tabs.visible = key in ["roster", "forge"]
 	refs.forge_tab.set_pressed_no_signal(key == "forge")
-	refs.window_title.text = {"roster": "旅团 · 武者名录", "forge": "锻造 · 兵装整备", "camp": "营 地 管 理", "expedition": "远 征 地 图", "pvp": "竞 技 场", "settings": "设 置"}[key]
+	refs.window_title.text = {"roster": "旅团 · 武者名录", "forge": "锻造 · 兵装整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
 	if key == "expedition":
 		_show_codex(false)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
@@ -351,7 +351,7 @@ func _refresh_details() -> void:
 	if not visual_members.has(selected_visual):
 		refs.hero_name.text = character_library.title(selected_visual)
 		refs.hero_role.text = character_library.group_title(selected_visual) + " · " + str(character_library.entries[selected_visual].name)
-		refs.equipment.text = "装 备"
+		refs.equipment.text = "装备"
 		refs.equipment.disabled = false
 		refs.equipment.tooltip_text = "查看装备"
 		for value in refs.stat_values.values():

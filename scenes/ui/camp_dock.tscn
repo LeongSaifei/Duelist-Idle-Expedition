@@ -416,7 +416,6 @@ offset_bottom = 32.0
 mouse_default_cursor_shape = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/icon_max_width = 24
-theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxEmpty_nerfn")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_cwjsx")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_xtypw")
@@ -440,7 +439,6 @@ offset_bottom = 32.0
 mouse_default_cursor_shape = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/icon_max_width = 24
-theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
@@ -452,19 +450,20 @@ icon = ExtResource("shared_8")
 metadata/dock_nav = "expedition"
 
 [node name="CampBadge" type="Label" parent="." unique_id=1940238818]
+theme_type_variation = "CaptionLabel"
 layout_mode = 0
 offset_left = 10.0
 offset_top = 9.0
 offset_right = 200.0
 offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
-theme_override_font_sizes/font_size = 12
 text = "营地 Lv.1 · 休整中"
 text_overrun_behavior = 3
 metadata/game_ref = "camp_badge"
 metadata/dock_ref = "camp_badge"
 
 [node name="Toast" type="Label" parent="." unique_id=511255357]
+theme_type_variation = "CaptionLabel"
 visible = false
 layout_mode = 0
 offset_left = 10.0
@@ -472,12 +471,12 @@ offset_top = 9.0
 offset_right = 200.0
 offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.20392157, 0.26666668, 0.24313726, 1)
-theme_override_font_sizes/font_size = 12
 text_overrun_behavior = 3
 metadata/game_ref = "toast"
 metadata/dock_ref = "toast"
 
 [node name="SaveStatus" type="Label" parent="." unique_id=327743609]
+theme_type_variation = "CaptionLabel"
 visible = false
 layout_mode = 0
 offset_left = 10.0
@@ -485,22 +484,22 @@ offset_top = 9.0
 offset_right = 200.0
 offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
-theme_override_font_sizes/font_size = 11
 text_overrun_behavior = 3
 metadata/game_ref = "save_status"
 metadata/dock_ref = "save_status"
 
 [node name="DockParty" type="Label" parent="." unique_id=1471094759]
+theme_type_variation = "CaptionLabel"
 visible = false
 layout_mode = 0
 theme_override_colors/font_color = Color(0.48235294, 0.50980395, 0.4509804, 1)
-theme_override_font_sizes/font_size = 12
 text = "成员 3 · 编队 3/4"
 text_overrun_behavior = 3
 metadata/game_ref = "dock_party"
 metadata/dock_ref = "dock_party"
 
 [node name="Gold" type="Label" parent="." unique_id=147467276]
+theme_type_variation = "CaptionLabel"
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -509,13 +508,13 @@ offset_top = 9.0
 offset_right = -112.0
 offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
-theme_override_font_sizes/font_size = 12
 text = "160"
 text_overrun_behavior = 3
 metadata/game_ref = "gold"
 metadata/dock_ref = "gold"
 
 [node name="Wood" type="Label" parent="." unique_id=33506062]
+theme_type_variation = "CaptionLabel"
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -524,7 +523,6 @@ offset_top = 9.0
 offset_right = -4.0
 offset_bottom = 31.0
 theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
-theme_override_font_sizes/font_size = 12
 text = "25"
 text_overrun_behavior = 3
 metadata/game_ref = "wood"

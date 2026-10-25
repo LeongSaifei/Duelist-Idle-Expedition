@@ -43,25 +43,25 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Seal" type="Label" parent="Management/Layout/Header"]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 text = "陣"
-theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.75, 0.31, 0.23, 1)
 custom_minimum_size = Vector2(32, 0)
 
 [node name="WindowTitle" type="Label" parent="Management/Layout/Header"]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 text = "旅团名录"
-theme_override_font_sizes/font_size = 23
 size_flags_horizontal = 3
 mouse_filter = 0
 mouse_default_cursor_shape = 6
 metadata/game_ref = "window_title"
 
 [node name="WindowLevel" type="Label" parent="Management/Layout/Header"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "营地 Lv.1"
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 metadata/game_ref = "window_level"
 
@@ -94,7 +94,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "武者名录"
 mouse_default_cursor_shape = 2
-theme_type_variation = "Button"
 theme_type_variation = "TabButton"
 toggle_mode = true
 custom_minimum_size = Vector2(92, 36)
@@ -105,7 +104,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "我的旅团"
 mouse_default_cursor_shape = 2
-theme_type_variation = "Button"
 theme_type_variation = "TabButton"
 toggle_mode = true
 custom_minimum_size = Vector2(92, 36)
@@ -116,7 +114,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "已编队"
 mouse_default_cursor_shape = 2
-theme_type_variation = "Button"
 theme_type_variation = "TabButton"
 toggle_mode = true
 custom_minimum_size = Vector2(92, 36)
@@ -127,7 +124,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "待招募"
 mouse_default_cursor_shape = 2
-theme_type_variation = "Button"
 theme_type_variation = "TabButton"
 toggle_mode = true
 custom_minimum_size = Vector2(92, 36)
@@ -142,7 +138,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "锻造"
 mouse_default_cursor_shape = 2
-theme_type_variation = "Button"
 theme_type_variation = "TabButton"
 toggle_mode = true
 custom_minimum_size = Vector2(70, 36)

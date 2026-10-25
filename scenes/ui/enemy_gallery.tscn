@@ -80,12 +80,13 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_sisu1")
 layout_mode = 2
 
 [node name="Title" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=52741087]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
 text = "投弹手"
 metadata/gallery_ref = "title"
 
 [node name="Subtitle" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=1755965096]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 text = "沼泽 · Bomber"
@@ -143,11 +144,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Label" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1416970343]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
 text = "特点"
 
 [node name="Traits" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1496307950]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
@@ -159,8 +161,8 @@ metadata/gallery_ref = "traits"
 layout_mode = 2
 
 [node name="Label2" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1914873394]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
 text = "属性"
 
 [node name="AttributeRows" type="GridContainer" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=322879367]
