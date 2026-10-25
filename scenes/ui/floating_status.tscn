@@ -190,10 +190,10 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=1654058463]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 13
 text = "远征旅团"
 
 [node name="DragHandle" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=900523948]
@@ -238,20 +238,20 @@ icon_alignment = 1
 metadata/floating_ref = "quit_button"
 
 [node name="Heading" type="Label" parent="VBoxContainer" unique_id=1119130257]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 tooltip_text = "营地休整"
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 19
 text = "营地休整"
 text_overrun_behavior = 3
 metadata/floating_ref = "heading"
 
 [node name="Detail" type="Label" parent="VBoxContainer" unique_id=2143554608]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_vertical = 3
 tooltip_text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 13
 text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
 autowrap_mode = 3
 text_overrun_behavior = 3
@@ -270,18 +270,18 @@ metadata/floating_ref = "progress"
 layout_mode = 2
 
 [node name="ProgressLabel" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=1833256446]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 12
 text = "下次产出 0.0 秒"
 text_overrun_behavior = 3
 metadata/floating_ref = "progress_label"
 
 [node name="Resources" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=1598994768]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 12
 text = "金币 160 · 木材 25"
 metadata/floating_ref = "resources"
 

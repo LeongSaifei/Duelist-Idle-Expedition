@@ -1,6 +1,7 @@
 @tool
 extends Button
 ## A building group is one entrance; decorations never create extra click targets.
+const Typography = preload("res://scripts/views/typography.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const DESIGN_SIZE := Vector2(260, 144)
 @export var kind := "roster"
@@ -66,4 +67,6 @@ func _draw() -> void:
 	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 19), Vector2(60, 18))
 	var highlight := is_hovered() or has_focus() or button_pressed
 	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
-	draw_string(get_theme_font("font"), Vector2(sign.position.x, sign.position.y + 13), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 11, Color("34443e"))
+	var font: Font = Typography.CAPTION
+	var baseline := sign.position.y + floorf((sign.size.y - font.get_height(12)) / 2) + font.get_ascent(12)
+	draw_string(font, Vector2(sign.position.x, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 12, Color("34443e"))

@@ -5,6 +5,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const SceneTests = preload("res://tests/test_ui_scenes.gd")
+const TypographyTests = preload("res://tests/test_typography.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
 var failures := 0
 var checks := 0
@@ -35,6 +36,7 @@ func _run() -> void:
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
+	TypographyTests.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 

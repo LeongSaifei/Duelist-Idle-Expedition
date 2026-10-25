@@ -68,9 +68,9 @@ theme = ExtResource("shared_6")
 metadata/game_page = "settings"
 
 [node name="Label" type="Label" parent="." unique_id=1525549681]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 13
 text = "窗口、显示与进度管理。"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1615019370]
@@ -92,18 +92,18 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_0sag5")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=986220827]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 18
 text = "窗口与显示"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=168557867]
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=101035894]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 14
 text = "营地大小"
 
 [node name="UiScale" type="OptionButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1905621689]
@@ -165,16 +165,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_muwmi")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1376209348]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 18
 text = "旅团进度"
 
 [node name="SettingsSave" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=988406710]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "每 10 秒自动保存。游戏每 10 秒及正常关闭时保存。
 新旅团会替换当前进度，开始前会保留一份独立备份。"
 autowrap_mode = 3
@@ -227,16 +227,16 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_brq4w")
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=1134542563]
+theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 18
 text = "快捷操作"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=871400629]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 text = "1—6：打开管理窗口
 Esc：关闭确认弹窗或管理窗口
 右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"

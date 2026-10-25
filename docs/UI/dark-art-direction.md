@@ -23,7 +23,7 @@
 - `scenes/ui/pages/forge_page.tscn`：武者选择与兵装整备。
 - `scenes/ui/portrait_stage.tscn`：共用的鸟居展示背景。
 
-默认字体继续使用 `assets/fonts/default_font.res`。右侧角色展示继续使用统一像素倍率和脚底基线，保留角色体型差异。
+字体采用方正像素系列的六个原生字号版本，默认正文是 `assets/fonts/profiles/body.tres`；各层级与字重说明见 [字体规范](typography.md)。右侧角色展示继续使用统一像素倍率和脚底基线，保留角色体型差异。
 
 ## 主题
 

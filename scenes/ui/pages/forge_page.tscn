@@ -50,15 +50,15 @@ theme_override_constants/separation = 12
 layout_mode = 2
 
 [node name="ListTitle" type="Label" parent="ForgeScroll/Content/ForgeBody/ForgeListing/Listing/Heading"]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 text = "选择武者"
-theme_override_font_sizes/font_size = 14
 size_flags_horizontal = 3
 
 [node name="Hint" type="Label" parent="ForgeScroll/Content/ForgeBody/ForgeListing/Listing"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "为选中的武者整备兵装"
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 
 [node name="Members" type="ScrollContainer" parent="ForgeScroll/Content/ForgeBody/ForgeListing/Listing"]
@@ -99,15 +99,15 @@ custom_minimum_size = Vector2(232, 0)
 theme_override_constants/separation = 8
 
 [node name="Name" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character"]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 text = ""
-theme_override_font_sizes/font_size = 26
 metadata/game_ref = "forge_title"
 
 [node name="Role" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = ""
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 metadata/game_ref = "forge_role"
 
@@ -131,38 +131,36 @@ metadata/game_ref = "forge_portrait"
 layout_mode = 2
 
 [node name="State" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character/PortraitFooter"]
+theme_type_variation = "CaptionLabel"
 visible = false
 layout_mode = 2
 text = "兵装整备"
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
 [node name="Animation" type="OptionButton" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character/PortraitFooter"]
+theme_type_variation = "CaptionOption"
 layout_mode = 2
 custom_minimum_size = Vector2(96, 36)
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 11
 tooltip_text = "选择招式，仅预览外观"
 metadata/game_ref = "forge_action"
 
 [node name="Replay" type="Button" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character/PortraitFooter"]
+theme_type_variation = "CaptionQuietButton"
 layout_mode = 2
 custom_minimum_size = Vector2(44, 36)
-theme_type_variation = "QuietButton"
-theme_override_font_sizes/font_size = 11
 text = "重播"
 tooltip_text = "重播当前招式"
 mouse_default_cursor_shape = 2
 metadata/game_ref = "forge_replay"
 
 [node name="Back" type="Button" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Character/PortraitFooter"]
+theme_type_variation = "CaptionQuietButton"
 layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 text = "返回"
-theme_override_font_sizes/font_size = 11
 mouse_default_cursor_shape = 2
-theme_type_variation = "QuietButton"
 metadata/game_ref = "forge_back"
 
 [node name="Dossier" type="VBoxContainer" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails"]
@@ -173,9 +171,9 @@ size_flags_vertical = 3
 theme_override_constants/separation = 8
 
 [node name="DossierTitle" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
+theme_type_variation = "SectionLabel"
 layout_mode = 2
 text = "兵装档案"
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
 
 [node name="Divider" type="HSeparator" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
@@ -186,16 +184,16 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 30)
 
 [node name="Slot" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/武器Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "武器"
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
 [node name="Empty" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/武器Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "未装备"
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 
 [node name="护甲Row" type="HBoxContainer" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
@@ -203,16 +201,16 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 30)
 
 [node name="Slot" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/护甲Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "护甲"
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
 [node name="Empty" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/护甲Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "未装备"
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 
 [node name="饰品Row" type="HBoxContainer" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
@@ -220,33 +218,33 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 30)
 
 [node name="Slot" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/饰品Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "饰品"
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
 [node name="Empty" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier/饰品Row"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "未装备"
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 
 [node name="StatsDivider" type="HSeparator" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
 layout_mode = 2
 
 [node name="Stats" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = ""
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 autowrap_mode = 3
 metadata/game_ref = "forge_stats"
 
 [node name="Growth" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = ""
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 autowrap_mode = 3
 metadata/game_ref = "forge_preview"
@@ -257,9 +255,9 @@ size_flags_vertical = 3
 custom_minimum_size = Vector2(0, 12)
 
 [node name="Reason" type="Label" parent="ForgeScroll/Content/ForgeBody/DetailScroll/ForgeDetails/Dossier"]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = ""
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 autowrap_mode = 3
 size_flags_horizontal = 3

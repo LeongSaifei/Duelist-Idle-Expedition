@@ -1,0 +1,7 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/fz_pixel_18.res" id="source"]
+
+[resource]
+resource_name = "UI Heading / 方正像素18 Regular"
+base_font = ExtResource("source")

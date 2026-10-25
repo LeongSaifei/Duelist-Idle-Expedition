@@ -60,6 +60,7 @@ script = ExtResource("2_pxfms")
 metadata/expedition_ref = "map_view"
 
 [node name="EmptyState" type="Label" parent="FullView/Control/MapView" unique_id=1140470587]
+theme_type_variation = "BodyLabel"
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -98,9 +99,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="StageSummary" type="Label" parent="FullView/PreparationRow/PanelContainer/VBoxContainer/HBoxContainer" unique_id=674639051]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
 text = "尚未选择关卡"
 autowrap_mode = 3
 metadata/expedition_ref = "stage_summary"
@@ -125,9 +126,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="TeamSummary" type="Label" parent="FullView/PreparationRow/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1247141755]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
 text = "尚未选择队伍"
 autowrap_mode = 3
 metadata/expedition_ref = "team_summary"
@@ -159,9 +160,9 @@ text = "出发"
 metadata/expedition_ref = "start_button"
 
 [node name="Status" type="Label" parent="FullView" unique_id=1069384803]
+theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 12
 text = "远征功能暂未开放。"
 autowrap_mode = 3
 metadata/expedition_ref = "status"
@@ -172,8 +173,8 @@ layout_mode = 2
 metadata/expedition_ref = "compact_view"
 
 [node name="Label" type="Label" parent="CompactView" unique_id=1291467781]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 text = "远征尚未开始"
 autowrap_mode = 3
 

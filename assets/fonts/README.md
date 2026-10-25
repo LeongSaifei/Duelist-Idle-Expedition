@@ -1,13 +1,14 @@
-# 默认字体
+# 项目字体
 
-游戏使用 `ark-pixel-10px-monospaced-zh_hans.bdf`（Ark Pixel 10px Mono 简体版）。原字体版权和 SIL Open Font License 声明保留在 BDF 文件中。
+当前使用方正像素系列 `FZXIANGSU12 / 14 / 15 / 16 / 18 / 24.TTF`。六个字体的内部字重均为 Regular / 400；数字代表不同的像素字号版本，不能当成六种字重。
 
-Godot 的资源导入器不直接识别 BDF；`default_font.res` 通过 `FontFile.load_dynamic_font()` 读取原 BDF，再保存为压缩的原生字体资源。它保留原字形数据，关闭抗锯齿和子像素定位，允许按现有 UI 字号缩放。原字库缺失的汉字使用系统字体回退。
+- Caption 12：辅助信息、卡片名称、提示。
+- Body 14：全局默认、正文、输入框。
+- Action 15：按钮与导航。
+- Section 16：小标题与详情属性数值。
+- Heading 18：分区标题。
+- Display 24：主标题与角色名。
 
-全局入口是 `project.godot` 中的 `gui/theme/custom_font`，公共主题 `assets/ui/game_theme.tres` 和运行时主题 `scripts/views/ui_theme.gd` 使用同一个字体资源。
+原始 TTF 的导入设置保存在对应 `.TTF.import`；`runtime/` 封装原始 TTF 字节及渲染设置，供全新项目在导入缓存建立前加载全局主题；`profiles/` 提供各角色的 FontVariation 资源。场景通过 `assets/ui/game_theme.tres` 的语义变体使用，脚本通过 `scripts/views/typography.gd` 使用。
 
-替换或更新源字体后，在项目目录执行：
-
-```sh
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script scripts/tools/build_default_font.gd
-```
+完整排版、字重说明、行距、渲染设置和代码示例见 [字体规范](../../docs/UI/typography.md)。

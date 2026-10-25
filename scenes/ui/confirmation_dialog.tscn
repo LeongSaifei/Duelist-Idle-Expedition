@@ -76,9 +76,9 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_wnaos")
 layout_mode = 2
 
 [node name="ModalTitle" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=875505038]
+theme_type_variation = "DisplayLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
-theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 metadata/game_ref = "modal_title"
 
@@ -94,10 +94,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="ModalBody" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll/VBoxContainer" unique_id=1849185985]
+theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 metadata/game_ref = "modal_body"
 

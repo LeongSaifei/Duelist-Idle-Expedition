@@ -1,6 +1,7 @@
 extends RefCounted
 ## Reusable pixel UI skin. Artwork can replace the nine-patch textures independently.
-const DEFAULT_FONT = preload("res://assets/fonts/default_font.res")
+const Typography = preload("res://scripts/views/typography.gd")
+const DEFAULT_FONT = Typography.BODY
 const INK := Color("e8dfcc")
 const MUTED := Color("a59c8d")
 const GREEN := Color("c5aa76")
