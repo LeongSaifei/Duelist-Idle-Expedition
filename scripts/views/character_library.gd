@@ -61,14 +61,14 @@ const EXTRA_NAMES := {
 	"Hellhound": "地狱猎犬",
 	"PitLord": "深渊领主",
 	"FlameDrake": "烈焰幼龙",
-	"FrostWyrmling": "霜冻幼龙",
+	"FrostWyrmling": "冰霜雏龙",
 	"Disruptor": "干扰灵猫",
 	"Enchanter": "魅惑灵猫",
 	"FortunePriest": "祈福灵猫",
 	"NightBlade": "夜刃灵猫",
 	"Titan": "泰坦灵猫",
-	"JadeMoth": "玉蛾",
-	"LanternDjinn": "灯笼精灵",
+	"JadeMoth": "青翠仙蝶",
+	"LanternDjinn": "古灯神怪",
 	"Bodyguard": "护卫战犬",
 	"IcePaladin": "冰甲战犬",
 	"Priest": "祭司战犬",
@@ -83,7 +83,7 @@ const EXTRA_NAMES := {
 	"ThunderFox": "雷狐",
 }
 const GROUPS := {"Samurai": "武士", "Knight": "骑士", "Warlock": "术士", "Ranger": "射手", "Assassin": "刺客", "Swamp": "沼泽", "Undead": "亡灵", "Void": "虚空", "Alchemist": "炼金", "Monk": "武僧", "Abyssal": "深海", "Clockwork": "发条", "Inferno": "炼狱", "Dragonkin": "龙裔", "Feline": "灵猫", "Spirits": "精灵", "Warhound": "战犬", "Wilderness": "山野"}
-const ACTIONS := {"move": "移动", "crouch": "蹲伏", "slide": "滑铲", "roll": "翻滚", "jump": "跳跃", "sitting": "坐下", "sleeping": "睡眠", "laying": "卧伏", "howl": "嚎叫", "cast": "施法", "charge": "冲锋", "smoke": "烟幕", "trap_place": "布设陷阱", "frost_cast": "极寒风暴", "spin": "旋风斩", "tomb_place": "树立墓碑", "gravity_net": "引力网", "infest": "寄生", "rift_open": "撕裂地隙", "spore_aura": "孢子雾", "arrow_move": "箭矢飞行", "arrow_static": "箭矢停驻", "run_fast": "疾跑", "attack3": "攻击三", "idle": "待机", "attack": "攻击", "attack1": "攻击一", "attack2": "攻击二", "death": "死亡", "hit": "受击", "walk": "行走", "run": "奔跑", "fall": "下落", "fly": "飞行", "fly_to_fall": "飞行转下落", "bomb": "炸弹", "spore": "孢子", "sword": "飞剑", "poison": "毒雾", "fireball_explode": "火球爆炸", "fireball_move": "火球飞行", "opening": "现身", "transform": "变形", "idle_closed": "待机·闭合", "idle_open": "待机·展开", "idle_transformed": "待机·变形"}
+const ACTIONS := {"flying_idle": "浮空待机", "float_idle": "漂浮待机", "frost_shield": "凝聚冰盾", "healing_flap": "治愈振翅", "wish_buff": "许愿祝福", "frost_breath": "寒气吐息", "ice_shield": "冰盾", "pollen": "磷粉散射", "healing_dust": "治疗磷粉", "orb_move": "光弹飞行", "orb_impact": "光弹命中", "wish_sigil": "祝福星纹", "move": "移动", "crouch": "蹲伏", "slide": "滑铲", "roll": "翻滚", "jump": "跳跃", "sitting": "坐下", "sleeping": "睡眠", "laying": "卧伏", "howl": "嚎叫", "cast": "施法", "charge": "冲锋", "smoke": "烟幕", "trap_place": "布设陷阱", "frost_cast": "极寒风暴", "spin": "旋风斩", "tomb_place": "树立墓碑", "gravity_net": "引力网", "infest": "寄生", "rift_open": "撕裂地隙", "spore_aura": "孢子雾", "arrow_move": "箭矢飞行", "arrow_static": "箭矢停驻", "run_fast": "疾跑", "attack3": "攻击三", "idle": "待机", "attack": "攻击", "attack1": "攻击一", "attack2": "攻击二", "death": "死亡", "hit": "受击", "walk": "行走", "run": "奔跑", "fall": "下落", "fly": "飞行", "fly_to_fall": "飞行转下落", "bomb": "炸弹", "spore": "孢子", "sword": "飞剑", "poison": "毒雾", "fireball_explode": "火球爆炸", "fireball_move": "火球飞行", "opening": "现身", "transform": "变形", "idle_closed": "待机·闭合", "idle_open": "待机·展开", "idle_transformed": "待机·变形"}
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
 var _bounds: Dictionary = {}

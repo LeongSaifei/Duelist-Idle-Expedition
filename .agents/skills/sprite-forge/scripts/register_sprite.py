@@ -8,6 +8,7 @@ Synchronizes:
 - Sheet 2 ('架构统计 (Overview)'): Subclass unit counts, sorted EN rosters, sorted CN rosters
 """
 import argparse
+import json
 import os
 import re
 import tempfile
@@ -34,6 +35,13 @@ SUBCLASSES_CN = {
     'Warhound': '战犬',
     'Feline': '灵猫',
     'Wilderness': '山野',
+    'Clockwork': '机巧',
+    'Abyssal': '深海',
+    'Monk': '武僧',
+    'Alchemist': '炼金',
+    'Inferno': '炼狱',
+    'Dragonkin': '龙裔',
+    'Spirits': '仙灵',
 }
 
 
@@ -83,6 +91,16 @@ def get_subclass_code(cell_val):
     return val.split()[0].casefold()
 
 
+def matches_unit(row_path, row_name, row_faction, row_subclass, faction, subclass, name_en):
+    """An English name may belong to several factions; the path is authoritative."""
+    path = str(row_path or '').strip().strip('/')
+    if path:
+        return path.casefold() == f'{faction}/{subclass}/{name_en}'.casefold()
+    return (str(row_name or '').strip().casefold() == name_en.casefold()
+            and get_subclass_code(row_faction) == faction.casefold()
+            and get_subclass_code(row_subclass) == subclass.casefold())
+
+
 def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn,
                          skill='', action_plan='', mechanic=''):
     if not excel_path.is_file():
@@ -114,7 +132,8 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
         cell_name = detail.cell(r, 5).value
         if isinstance(cell_id, int):
             max_id = max(max_id, cell_id)
-        if cell_name and str(cell_name).strip().casefold() == name_en.casefold():
+        if matches_unit(detail.cell(r, 6).value, cell_name, detail.cell(r, 2).value,
+                        detail.cell(r, 3).value, faction, subclass, name_en):
             target_row = r
 
     is_new = False
@@ -155,6 +174,28 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
     detail.cell(target_row, 14, groups['special'])
     detail.cell(target_row, 15, all_sprites)
 
+    # Optional audit columns in the reconciled workbook use the full role ID.
+    if detail.cell(1, 17).value == 'PNG数量':
+        detail.cell(target_row, 17, len(files))
+        catalog_path = PROJECT / 'assets/animations/characters/gallery_catalog.json'
+        if catalog_path.is_file():
+            roles = json.loads(catalog_path.read_text())['roles']
+            role_id = f'{faction}/{subclass}/{name_en}'
+            role = next((v for v in roles if v['id'] == role_id), None)
+            if role:
+                detail.cell(target_row, 18, len(role['animations']))
+                detail.cell(target_row, 19, sum(v.get('parent_id') == role_id for v in roles))
+                detail.cell(target_row, 20, role.get('pixel_density', 1))
+
+    if 'SpriteInventory' in detail.tables:
+        detail.tables['SpriteInventory'].ref = f'A1:U{detail.max_row}'
+    # Extend bounded overview formulas when a new character row is appended.
+    for row in overview:
+        for cell in row:
+            if cell.data_type == 'f' and "'sprite list'!" in cell.value:
+                cell.value = re.sub(r"('sprite list'!\$[A-Z]+\$2:\$[A-Z]+\$)\d+",
+                                    lambda m: m[1] + str(detail.max_row), cell.value)
+
     # 2. Re-compute Sheet 2: '架构统计 (Overview)'
     groups_by_subclass = {}
     for r in range(2, detail.max_row + 1):
@@ -180,7 +221,8 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
     for code, row_idx in overview_rows.items():
         if code in groups_by_subclass:
             units = sorted(groups_by_subclass[code]['units'].items(), key=lambda x: x[0].casefold())
-            overview.cell(row_idx, 3, len(units))
+            if overview.cell(row_idx, 3).data_type != 'f':
+                overview.cell(row_idx, 3, len(units))
             overview.cell(row_idx, 4, ', '.join(en for en, _ in units))
             overview.cell(row_idx, 5, ', '.join(cn for _, cn in units))
         else:

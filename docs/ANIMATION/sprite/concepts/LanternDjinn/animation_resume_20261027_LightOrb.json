@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "unit_name": "LanternDjinn",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261027/Orb/000.png",
+    "body_height_px": 550,
+    "target_height_px": 10
+  },
+  "calibration_notes": "Manually marked light-orb core vertical diameter and center; impact star center. Common projectile scale, no fitting.",
+  "animations": {
+    "Orb_Move": {
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261027/Orb/000.png",
+          "anchor": [
+            1150,
+            560
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Orb_Impact": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261027/Orb/001.png",
+          "anchor": [
+            650,
+            650
+          ],
+          "duration": 2
+        }
+      ]
+    }
+  }
+}
