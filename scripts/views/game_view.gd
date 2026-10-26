@@ -825,9 +825,15 @@ func _refresh() -> void:
 	camp_dock.queue_redraw()
 	refs.gold.text = _number(presentation.gold)
 	refs.wood.text = _number(presentation.wood)
+	refs.iron.text = _number(int(presentation.get("iron", 0)))
+	refs.metals.text = _number(int(presentation.get("metals", 0)))
+	refs.iron_icon.tooltip_text = "铁锭 %s · 守卫强化与营火扩建（每 15 秒 +%d）" % [
+		_number(int(presentation.get("iron", 0))), _iron_income()]
+	refs.metal_icon.tooltip_text = "秘银 %d/%d · 突破与觉醒，12 小时凝出 1 枚" % [
+		int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
 	refs.window_level.text = "营地 Lv.%d" % presentation.camp.level
 	refs.dock_party.text = "成员 %d · 编队 %d/%d" % [presentation.roster_count, presentation.party.size(), presentation.party_limit]
-	refs.camp_badge.text = "营地 Lv.%d · 休整中 · 秘银 %d/%d" % [presentation.camp.level, int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
+	refs.camp_badge.text = "营地 Lv.%d · 休整中" % presentation.camp.level
 	_update_floating()
 	expedition.set_maintenance(not bool(presentation.get("expedition_enabled", true)))
 	_refresh_roster()
@@ -837,7 +843,7 @@ func _refresh() -> void:
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
 	var lines: Array[String] = []
 	for row in presentation.get("material_rows", []):
-		lines.append("%s %s（每 5 秒 +%d）" % [row.name, _number(int(row.amount)), int(row.income)])
+		lines.append("%s %s（每 15 秒 +%d）" % [row.name, _number(int(row.amount)), int(row.income)])
 	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n材料线：%s\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [
 		str(camp.period), camp.gold_per_tick, camp.wood_per_tick,
 		"，".join(lines) if not lines.is_empty() else "暂无",
@@ -1023,13 +1029,15 @@ func _refresh_forge() -> void:
 	elif data.gear_at_limit:
 		refs.forge.text = "已达最高强化等级"
 	else:
-		refs.forge.text = "强化 · %d %s" % [data.actions.forge.cost, String(data.material_name)]
+		refs.forge.text = "强化 · %d 金币 + %d %s" % [
+			int(data.actions.forge.get("gold_cost", 0)), data.actions.forge.cost,
+			String(data.material_name)]
 	_refresh_forge_materials(String(data.material))
 	_bind_availability(refs.forge, refs.forge_reason, data.actions.forge)
 
 
 ## 材料面板：只列在产出的线（没招的职业不产），并把当前角色那条标出来。
-## 这里每 5 秒会重建一次（营地每 5 秒产一次材料），所以用裸 Label 直接挂到列表上，
+## 这里每 15 秒会重建一次（营地每 3 个周期结算一次材料），所以用裸 Label 直接挂到列表上，
 ## 不走 _label（那个会先挂到 view 上再被搬走）。
 func _refresh_forge_materials(active_id: String) -> void:
 	for child in refs.forge_materials.get_children():
@@ -1052,7 +1060,7 @@ func _refresh_forge_materials(active_id: String) -> void:
 		line.add_child(amount)
 		refs.forge_materials.add_child(line)
 		var rate := Label.new()
-		rate.text = "每 5 秒 +%d" % int(row.income)
+		rate.text = "每 15 秒 +%d" % int(row.income)
 		rate.add_theme_font_size_override("font_size", 10)
 		rate.add_theme_color_override("font_color", UI.MUTED)
 		rate.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1227,7 +1235,7 @@ func _show_menu() -> void:
 	refs.modal_cancel.text = "继续游戏"
 
 func _show_help() -> void:
-	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
+	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级、招募、营火扩建与装备强化。\n强化还要吃成员自己的材料线：木材（游侠）／铁锭（守卫）／兽皮（刺客）／晶尘（法师）／圣灰（牧师）／琥珀脂（森卫）。\n铁锭同时是营火扩建的料，秘银只用于突破与觉醒。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:
@@ -1356,6 +1364,13 @@ func _request_quit() -> void:
 		dialog_window.grab_focus()
 		return
 	quit_requested.emit()
+
+## 铁锭是守卫那条材料线，产量走 material_rows（没招守卫就不产，返回 0）。
+func _iron_income() -> int:
+	for row in presentation.get("material_rows", []):
+		if String(row.get("id", "")) == "iron":
+			return int(row.get("income", 0))
+	return 0
 
 func _number(value: int) -> String:
 	if value >= 1000000:

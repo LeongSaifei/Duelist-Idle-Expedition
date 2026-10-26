@@ -471,11 +471,20 @@ func run(shell: Control) -> void:
 	await click(ui.nav.forge)
 	await click(ui.forge_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
+	# 强化要同时付金币与材料，先把金币补够，断言才不受前面流程花掉多少影响。
+	app.controller.model.state.gold = 500
+	app.controller.refresh()
+	var forge_gold: int = app.controller.model.state.gold
 	await click(ui.refs.forge)
-	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 30, "forge button charges wood and updates gear")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 90,
+		"forge button charges wood and updates gear")
+	check(app.controller.model.state.gold == forge_gold - 40, "forge button also charges gold")
 	await click(ui.nav.camp)
 	# 营火扩建从 Lv.2 起还要铁锭（守卫那条材料线）。
+	# 三种资源都补足，避免前面的强化把木材/金币花光后这里变成"资源不够"而不是"按钮可用"。
 	app.controller.model.state.materials.iron = 10
+	app.controller.model.state.wood = 500
+	app.controller.model.state.gold = 500
 	app.controller.refresh()
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 2, "camp button expands camp")
@@ -719,6 +728,18 @@ func _test_concealed() -> void:
 	var middle: float = (ui.refs.home.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
 	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.refs.home.position.y == 0.0, "CAMP and BATTLE attach to the top centre of the scene")
 	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
+	# 顶栏必须四项齐全：金币 / 木材 / 铁锭 / 秘银，且从左到右不重叠。
+	var strip := [ui.refs.gold, ui.refs.wood, ui.refs.iron, ui.refs.metals]
+	var ordered := true
+	for i in range(1, strip.size()):
+		if strip[i].position.x <= strip[i - 1].position.x:
+			ordered = false
+	check(ordered and ui.refs.metal_icon.position.x > ui.refs.iron_icon.position.x,
+		"the resource strip orders gold, wood, iron and mithril left to right")
+	check(ui.refs.iron.visible and ui.refs.metals.visible
+		and ui.refs.iron.text == ui._number(app.controller.model.material_amount("iron"))
+		and ui.refs.metals.text == ui._number(int(app.controller.model.state.metals)),
+		"the resource strip shows iron and mithril values from the model")
 	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

@@ -75,7 +75,14 @@ static func material_name(mat_id: String) -> String:
 	return String(material(mat_id).name)
 
 
-## 每 5 秒的产量。木材跟营火等级走（`ceil(camp×0.08)`，Lv1~12 都是 1 份）；
+## 专属料每 15 秒结算一次（= 营地的 3 个 5 秒周期）。
+## 为什么不是 5 秒：按 5 秒算，铁锭在营火 Lv20 是 2160/小时，而守卫满强化只要 6633，
+## 三小时就吃完，之后整条材料线彻底闲置 —— 材料变成没有意义的摆设。
+## 放慢到 15 秒后，满强化约需 9~10 小时，和金币（60 小时）、木材（11 小时）落在同一量级。
+const MATERIAL_EVERY_N_CAMP_TICKS := 3
+
+
+## 每个材料周期的产量。木材跟营火等级走（`ceil(camp×0.08)`，Lv1~12 都是 1 份）；
 ## 专属料慢一档，营火每 8 级才多产 1 份——它只喂一个角色，不需要跟木材一样快。
 static func material_income(mat_id: String, camp: int) -> int:
 	if mat_id == "wood":
@@ -290,6 +297,11 @@ static func level_cost(member: Dictionary) -> int:
 
 static func forge_cost(member: Dictionary) -> int:
 	return curve().forge_cost(int(member.get("gear", 0)))
+
+
+## 强化要付的金币。材料是"哪条线"，金币是通用门票，两者同时扣。
+static func forge_gold_cost(member: Dictionary) -> int:
+	return curve().forge_gold_cost(int(member.get("gear", 0)))
 
 
 ## 强化吃哪条线。木材那条（游侠）沿用原来的低成本曲线，其余五条用专属料系数：

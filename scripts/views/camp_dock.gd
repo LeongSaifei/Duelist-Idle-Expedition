@@ -61,8 +61,12 @@ func _ready() -> void:
 	refs.dock_party.visible = false
 	refs.gold = _label(12, UI.ORANGE)
 	refs.wood = _label(12, UI.GREEN)
+	refs.iron = _label(12, UI.INK)
+	refs.metals = _label(12, UI.ORANGE)
 	refs.gold_icon = _resource_icon("coin", "金币")
 	refs.wood_icon = _resource_icon("wood", "木材")
+	refs.iron_icon = _resource_icon("iron", "铁锭 · 守卫强化与营火扩建")
+	refs.metal_icon = _resource_icon("metal", "秘银 · 突破与觉醒")
 	for key in {"roster": "居所", "forge": "工坊", "camp": "营火", "pvp": "竞技场"}:
 		var button := Facility.new()
 		button.kind = key
@@ -147,15 +151,19 @@ func arrange() -> void:
 	var w := size.x
 	var h := size.y
 	status_width = minf(210, (w - TAB_WIDTH * 2) / 2 - 12)
-	resource_width = minf(220, (w - TAB_WIDTH * 2) / 2 - 12)
+	# 四种资源（金币/木材/铁锭/秘银）并排，所以上限从 220 提到 340；窄窗口时按比例压缩。
+	resource_width = minf(340, (w - TAB_WIDTH * 2) / 2 - 12)
 	_place(refs.home, Rect2(w / 2 - TAB_WIDTH, 0, TAB_WIDTH, TOP))
 	_place(nav.expedition, Rect2(w / 2, 0, TAB_WIDTH, TOP))
 	for label in [refs.camp_badge, refs.toast, refs.save_status]:
 		_place(label, Rect2(10, 9, status_width - 20, 22))
-	_place(refs.gold_icon, Rect2(w - resource_width + 8, 12, 16, 16))
-	_place(refs.gold, Rect2(w - resource_width + 30, 9, resource_width / 2 - 32, 22))
-	_place(refs.wood_icon, Rect2(w - resource_width / 2 + 4, 12, 16, 16))
-	_place(refs.wood, Rect2(w - resource_width / 2 + 26, 9, resource_width / 2 - 30, 22))
+	var slot := resource_width / 4.0
+	var icons := [refs.gold_icon, refs.wood_icon, refs.iron_icon, refs.metal_icon]
+	var values := [refs.gold, refs.wood, refs.iron, refs.metals]
+	for i in range(4):
+		var left := w - resource_width + slot * i
+		_place(icons[i], Rect2(left + 4, 12, 16, 16))
+		_place(values[i], Rect2(left + 22, 9, slot - 24, 22))
 	var left_tools := [refs.compact_dock, refs.save, refs.hide_dock]
 	var right_tools := [refs.dock_drag, nav.settings, refs.quit]
 	for i in range(3):

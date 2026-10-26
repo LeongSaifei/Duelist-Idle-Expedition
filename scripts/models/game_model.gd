@@ -13,6 +13,8 @@ var battle_started := false
 var speed := 1
 var rest := 0.0
 var camp_clock := 0.0
+## 专属料的周期余数（单位：5 秒周期）。材料比金币/木材慢，余数留下来避免取整丢产量。
+var material_carry := 0
 var combat_clock := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
@@ -112,11 +114,17 @@ func tick(delta: float) -> void:
 		camp_clock -= periods * 5.0
 		state.gold += periods * Data.camp_gold(int(state.camp))
 		state.wood += periods * Data.camp_wood(int(state.camp))
-		# 专属料：招到谁才产谁那条线。木材已经在上面加过了，这里跳过。
-		for mat_id in Data.material_lines(state.roster, int(state.camp)):
-			if String(mat_id) == "wood":
-				continue
-			_add_material(String(mat_id), periods * int(Data.material_income(String(mat_id), int(state.camp))))
+		# 专属料：招到谁才产谁那条线。周期比金币/木材慢（每 3 个周期结算一次），
+		# 余数留在 material_carry 里，所以长时间挂机不会因为取整丢产量。
+		# 木材已经在上面加过了，这里跳过。
+		material_carry += periods
+		var mat_steps := int(material_carry / Data.MATERIAL_EVERY_N_CAMP_TICKS)
+		material_carry -= mat_steps * Data.MATERIAL_EVERY_N_CAMP_TICKS
+		if mat_steps > 0:
+			for mat_id in Data.material_lines(state.roster, int(state.camp)):
+				if String(mat_id) == "wood":
+					continue
+				_add_material(String(mat_id), mat_steps * int(Data.material_income(String(mat_id), int(state.camp))))
 		_check_achievements()
 		changed.emit()
 	_advance_metals(delta)
@@ -272,12 +280,17 @@ func forge(id: String) -> bool:
 		return false
 	var mat_id := Data.forge_material(member)
 	var amount := Data.forge_amount(member)
+	var gold_cost := Data.forge_gold_cost(member)
+	# 强化是"金币 + 该成员自己的材料线"两项一起付，缺哪项都买不了。
+	if int(state.gold) < gold_cost:
+		return false
 	if not _spend_material(mat_id, amount):
 		return false
+	state.gold -= gold_cost
 	member.gear += 1
 	_refresh_stats(id)
-	message.emit("%s 的装备强化至 +%d（消耗 %d %s）" % [
-		Data.hero(id).name, member.gear, amount, Data.material_name(mat_id)])
+	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
+		Data.hero(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -416,11 +429,13 @@ func apply_offline(now: int) -> Dictionary:
 	state.gold += rewards.gold
 	state.wood += rewards.wood
 	# 离线同样要补专属料，否则"挂一夜回来只多了木材"会让人以为职业材料停产了。
+	# 专属料的周期比金币/木材慢，这里按同样的整数倍结算（不足一个周期的零头不计）。
 	var gained: Array[String] = []
+	var mat_steps := int(periods / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 	for mat_id in Data.material_lines(state.roster, int(state.camp)):
 		if String(mat_id) == "wood":
 			continue
-		var gain := periods * int(Data.material_income(String(mat_id), int(state.camp)))
+		var gain := mat_steps * int(Data.material_income(String(mat_id), int(state.camp)))
 		if gain <= 0:
 			continue
 		_add_material(String(mat_id), gain)
@@ -443,6 +458,8 @@ func availability(action: String, id := "") -> Dictionary:
 	var member: Dictionary = member_by_id(id)
 	var reason := ""
 	var cost := 0
+	# 强化是唯一"两种资源同时付"的动作，界面要分别显示，所以额外带一个金币成本。
+	var gold_cost := 0
 	match action:
 		"upgrade", "forge":
 			if member.is_empty():
@@ -458,11 +475,18 @@ func availability(action: String, id := "") -> Dictionary:
 						reason = "还差 %d 金币" % (cost - int(state.gold))
 				else:
 					cost = Data.forge_amount(member)
+					gold_cost = Data.forge_gold_cost(member)
 					var mat_id := Data.forge_material(member)
 					if level >= limit:
 						reason = "装备已达到最高强化等级"
-					elif material_amount(mat_id) < cost:
-						reason = "还差 %d %s" % [cost - material_amount(mat_id), Data.material_name(mat_id)]
+					else:
+						var missing: Array[String] = []
+						if int(state.gold) < gold_cost:
+							missing.append("金币 %d" % (gold_cost - int(state.gold)))
+						if material_amount(mat_id) < cost:
+							missing.append("%s %d" % [Data.material_name(mat_id), cost - material_amount(mat_id)])
+						if not missing.is_empty():
+							reason = "还差 " + " / ".join(missing)
 		"breakthrough":
 			cost = Data.METAL_PER_MILESTONE
 			if member.is_empty():
@@ -531,7 +555,7 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "还差 " + " / ".join(missing)
 		_:
 			reason = "暂不支持此操作"
-	return {"ok": reason.is_empty(), "reason": reason, "cost": cost}
+	return {"ok": reason.is_empty(), "reason": reason, "cost": cost, "gold_cost": gold_cost}
 
 func execute(action: String, id := "") -> Dictionary:
 	var parts := id.split("@")
@@ -587,6 +611,8 @@ func restore_state(value: Dictionary) -> void:
 	state = value.duplicate(true)
 	speed = 1
 	camp_clock = 0.0
+	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
+	material_carry = 0
 	stop_battle()
 
 func progress() -> Dictionary:
@@ -644,6 +670,8 @@ func snapshot() -> Dictionary:
 		material_rows.append({"id": mat_id, "name": String(entry.name), "note": String(entry.note),
 			"amount": material_amount(mat_id), "income": int(lines[mat_id])})
 	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
+		# 铁锭同时是守卫的强化料与营火扩建料，顶栏要单独显示，所以给一个直接字段。
+		"iron": material_amount("iron"),
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
 		"party": state.party,
 		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,

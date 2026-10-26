@@ -37,6 +37,7 @@ func _run() -> void:
 	_test_party()
 	_test_offline()
 	_test_growth()
+	_test_economy_balance()
 	_test_unlocks()
 	_test_materials()
 	_test_art_binding()
@@ -111,9 +112,17 @@ func _test_economy() -> void:
 	model.state.gold = 0
 	var before: Dictionary = model.state.duplicate(true)
 	check(not model.upgrade("ranger") and model.state == before, "unaffordable upgrade leaves state unchanged")
-	model.state.wood = 30
-	check(model.forge("ranger") and model.state.wood == 0, "forge spends wood at exact balance")
-	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1, "forge rejects insufficient materials")
+	model.state.wood = 90
+	model.state.gold = 40
+	check(model.forge("ranger") and model.state.wood == 0 and model.state.gold == 0,
+		"forge spends wood and gold at exact balance")
+	model.state.gold = 1000
+	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1,
+		"forge rejects insufficient materials even with gold")
+	model.state.wood = 1000
+	model.state.gold = 39
+	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1,
+		"forge rejects insufficient gold even with materials")
 	# 招募改成刺客（工会锁在"莱恩 Lv.5"后面）；法师要走营火 Lv.4，会把下面营火用例的起手等级弄脏。
 	model.member_by_id("knight").level = 5
 	model.state.gold = 180
@@ -294,8 +303,9 @@ func _test_growth() -> void:
 	forged.state.materials.hide = 5000
 	var interval_before := float(Data.stats({"id": "rogue", "level": 1, "gear": 0}).interval)
 	check(forged.forge("rogue") and forged.forge("rogue"), "growth: two forges succeed")
-	check(int(forged.material_amount("hide")) == 5000 - 41 - 55, "growth: rogue pays 41 then 55 hide, not wood")
+	check(int(forged.material_amount("hide")) == 5000 - 122 - 165, "growth: rogue pays 122 then 165 hide, not wood")
 	check(int(forged.state.wood) == 5000, "growth: a non-ranger's forge never touches wood")
+	check(int(forged.state.gold) == 5000 - 40 - 54, "growth: forging charges gold on top of the material line")
 	var interval_after := float(Data.stats({"id": "rogue", "level": 1, "gear": 2}).interval)
 	check(interval_after < interval_before and is_equal_approx(interval_after, 1.15),
 		"growth: gear +2 shortens attack interval to 1.15s")
@@ -360,25 +370,31 @@ func _test_unlocks() -> void:
 ## 材料：木材是营地通用工料，其余五种只喂一个职业，而且只有招到那个职业才产出。
 func _test_materials() -> void:
 	var model := Model.new()
+	# 专属料比金币/木材慢：营地每 5 秒结算一次，专属料每 3 次才产一份。
 	model.tick(5.0)
+	check(int(model.material_amount("iron")) == 0, "material: the guard's line waits for its own slower cycle")
+	model.tick(10.0)
 	check(int(model.material_amount("iron")) == 1, "material: the guard's line produces iron once the guard is on the roster")
 	check(int(model.material_amount("ash")) == 1, "material: the priest's line produces ash")
 	for mat_id in ["hide", "dust", "amber"]:
 		check(int(model.material_amount(mat_id)) == 0, "material: %s stays at zero while nobody of that class is hired" % mat_id)
-	check(int(model.state.wood) == 25 + Data.camp_wood(1), "material: wood still comes from the camp itself")
+	check(int(model.state.wood) == 25 + 3 * Data.camp_wood(1), "material: wood still comes from the camp itself")
 
 	# 各吃各的线：游侠吃木材，守卫吃铁锭，互不挪用。
 	model.state.wood = 1000
 	model.state.materials.iron = 1000
-	check(model.forge("ranger") and int(model.state.wood) == 1000 - 30, "material: the ranger pays wood")
-	check(model.forge("knight") and int(model.material_amount("iron")) == 1000 - 41, "material: the guard pays iron, not wood")
-	check(int(model.state.wood) == 1000 - 30, "material: forging the guard leaves the ranger's wood alone")
+	model.state.gold = 1000
+	check(model.forge("ranger") and int(model.state.wood) == 1000 - 90, "material: the ranger pays wood")
+	check(int(model.state.gold) == 1000 - 40, "material: forging also charges gold")
+	check(model.forge("knight") and int(model.material_amount("iron")) == 1000 - 122, "material: the guard pays iron, not wood")
+	check(int(model.state.wood) == 1000 - 90, "material: forging the guard leaves the ranger's wood alone")
+	check(int(model.state.gold) == 1000 - 80, "material: gold is charged per forge regardless of the line")
 
 	# 招到刺客才开始产兽皮：解锁一个职业 = 打通一条材料线。
 	model.member_by_id("knight").level = 5
 	model.state.gold = 1000
 	model.recruit("rogue")
-	model.tick(5.0)
+	model.tick(15.0)
 	check(int(model.material_amount("hide")) == 1, "material: hiring the assassin starts the hide line")
 
 	# 营火扩建也从 Lv.2 起要铁锭
@@ -538,6 +554,61 @@ func _test_expedition() -> void:
 		"expedition: only the first clear ships the metal bounty")
 	check(int(Expedition.stage_list()[0].repeat.gold) == int(repeat.gold),
 		"expedition: the map advertises the reduced repeat payout")
+
+
+## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
+## 以前出现过两种失衡：强化只吃材料（金币不参与）、材料 1 小时吃满而金币要 35 小时
+## （材料线等于不存在）。这里用解析口径（营火满级 + 在线速率）守住比例。
+func _test_economy_balance() -> void:
+	var levels := 0
+	for level in range(1, Data.MAX_LEVEL):
+		levels += Data.level_cost({"id": "knight", "level": level})
+	var recruits := 0
+	for i in range(3):
+		recruits += Data.recruit_cost(3 + i)
+	var camp_gold := 0
+	var camp_wood := 0
+	var camp_iron := 0
+	for camp in range(1, Data.MAX_CAMP):
+		camp_gold += Data.camp_upgrade_gold(camp)
+		camp_wood += Data.camp_upgrade_wood(camp)
+		camp_iron += Data.camp_upgrade_iron(camp)
+	var forge_gold := 0
+	var forge_wood := 0
+	var forge_spec := 0
+	var forge_iron := 0
+	for gear in Data.MAX_GEAR:
+		forge_gold += Data.forge_gold_cost({"id": "knight", "gear": gear}) * 6
+		forge_wood += Data.forge_cost({"id": "ranger", "gear": gear})
+		forge_spec += Data.forge_amount({"id": "knight", "gear": gear})
+		forge_iron += Data.forge_amount({"id": "knight", "gear": gear})
+	var needs := {
+		"gold": float(levels * 6 + recruits + camp_gold + forge_gold),
+		"wood": float(camp_wood + forge_wood),
+		"iron": float(camp_iron + forge_iron),
+		"spec": float(forge_spec),
+	}
+	# 营火满级的在线速率：金币/木材每 5 秒一跳，专属料每 3 跳一次。
+	var camp_ticks_per_hour := 3600.0 / 5.0
+	var rates := {
+		"gold": float(Data.camp_gold(Data.MAX_CAMP)) * camp_ticks_per_hour,
+		"wood": float(Data.camp_wood(Data.MAX_CAMP)) * camp_ticks_per_hour,
+		"iron": float(Data.material_income("iron", Data.MAX_CAMP)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+		"spec": float(Data.material_income("amber", Data.MAX_CAMP)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+	}
+	var slowest := 0.0
+	var fastest := 1e9
+	for key in needs.keys():
+		var hours: float = float(needs[key]) / maxf(1.0, float(rates[key]))
+		slowest = maxf(slowest, hours)
+		fastest = minf(fastest, hours)
+		check(hours >= 4.0 and hours <= 90.0,
+			"economy: %s takes a sane %.0f hours to exhaust" % [key, hours])
+	# 任何一条线都不许比其他线快 8 倍以上，否则那条线的资源就没有意义。
+	check(slowest / maxf(0.01, fastest) <= 8.0,
+		"economy: resource lines stay within 8x of each other (fastest %.0f h, slowest %.0f h)" % [fastest, slowest])
+	check(float(needs.gold) > float(needs.wood) + float(needs.iron),
+		"economy: gold remains the main axis, materials are the secondary gates")
 
 
 ## 内核同步：PvE 现在跑的是 point_circle 那套内核，这里守住"同步过来的规则"本身。
