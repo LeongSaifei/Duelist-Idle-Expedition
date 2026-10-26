@@ -6,6 +6,8 @@
 
 [ext_resource type="Theme" path="res://assets/ui/codex/theme.tres" id="codex_theme"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/previous.svg" id="samurai_previous"]
+
 [node name="ExpeditionPage" type="VBoxContainer" unique_id=2117470871]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -32,6 +34,9 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "返回地图"
 metadata/game_ref = "codex_back"
+icon = ExtResource("samurai_previous")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="EnemyGallery" parent="CodexPage" instance=ExtResource("scene_EnemyGallery")]
 layout_mode = 2

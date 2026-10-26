@@ -8,7 +8,6 @@ const GREEN := Color("c5aa76")
 const ORANGE := Color("d48e71")
 const BG := Color("141619")
 static var pixel_textures := {}
-static var icon_textures := {}
 
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:
 	var key := background + border
@@ -36,41 +35,64 @@ static func pixel_box(background: String, border := "78685e", padding := 8) -> S
 	style.content_margin_bottom = padding
 	return style
 
+const ICONS := {
+	"home": preload("res://assets/ui/icons/samurai/home.svg"),
+	"weapon": preload("res://assets/ui/icons/samurai/weapon.svg"),
+	"member": preload("res://assets/ui/icons/samurai/member.svg"),
+	"party": preload("res://assets/ui/icons/samurai/party.svg"),
+	"recruit": preload("res://assets/ui/icons/samurai/recruit.svg"),
+	"book": preload("res://assets/ui/icons/samurai/book.svg"),
+	"coin": preload("res://assets/ui/icons/samurai/coin.svg"),
+	"wood": preload("res://assets/ui/icons/samurai/wood.svg"),
+	"iron": preload("res://assets/ui/icons/samurai/iron.svg"),
+	"metal": preload("res://assets/ui/icons/samurai/metal.svg"),
+	"armor": preload("res://assets/ui/icons/samurai/armor.svg"),
+	"accessory": preload("res://assets/ui/icons/samurai/accessory.svg"),
+	"skill": preload("res://assets/ui/icons/samurai/skill.svg"),
+	"forge": preload("res://assets/ui/icons/samurai/forge.svg"),
+	"camp": preload("res://assets/ui/icons/samurai/camp.svg"),
+	"pvp": preload("res://assets/ui/icons/samurai/pvp.svg"),
+	"settings": preload("res://assets/ui/icons/samurai/settings.svg"),
+	"save": preload("res://assets/ui/icons/samurai/save.svg"),
+	"move": preload("res://assets/ui/icons/samurai/move.svg"),
+	"eye": preload("res://assets/ui/icons/samurai/eye.svg"),
+	"exit": preload("res://assets/ui/icons/samurai/exit.svg"),
+	"compact": preload("res://assets/ui/icons/samurai/compact.svg"),
+	"map": preload("res://assets/ui/icons/samurai/map.svg"),
+	"start": preload("res://assets/ui/icons/samurai/start.svg"),
+	"upgrade": preload("res://assets/ui/icons/samurai/upgrade.svg"),
+	"expand": preload("res://assets/ui/icons/samurai/expand.svg"),
+	"reward": preload("res://assets/ui/icons/samurai/reward.svg"),
+	"restore": preload("res://assets/ui/icons/samurai/restore.svg"),
+	"reset": preload("res://assets/ui/icons/samurai/reset.svg"),
+	"help": preload("res://assets/ui/icons/samurai/help.svg"),
+	"close": preload("res://assets/ui/icons/samurai/close.svg"),
+	"confirm": preload("res://assets/ui/icons/samurai/confirm.svg"),
+	"play": preload("res://assets/ui/icons/samurai/play.svg"),
+	"pause": preload("res://assets/ui/icons/samurai/pause.svg"),
+	"previous": preload("res://assets/ui/icons/samurai/previous.svg"),
+	"next": preload("res://assets/ui/icons/samurai/next.svg"),
+	"room": preload("res://assets/ui/icons/samurai/room.svg"),
+	"join": preload("res://assets/ui/icons/samurai/join.svg"),
+	"monster": preload("res://assets/ui/icons/samurai/monster.svg"),
+	"familiar": preload("res://assets/ui/icons/samurai/familiar.svg"),
+	"search": preload("res://assets/ui/icons/samurai/search.svg"),
+	"health": preload("res://assets/ui/icons/samurai/health.svg"),
+	"defense": preload("res://assets/ui/icons/samurai/defense.svg"),
+	"speed": preload("res://assets/ui/icons/samurai/speed.svg"),
+	"lock": preload("res://assets/ui/icons/samurai/lock.svg"),
+}
+
 static func icon(symbol: String) -> Texture2D:
-	if icon_textures.has(symbol):
-		return icon_textures[symbol]
-	var patterns := {
-		"settings": ["......####......", "..##..#++#..##..", ".#++###++###++#.", ".#++++++++++++#.", "..#+++####+++#..", "###++#....#++###", "#++++#....#++++#", "#++++#....#++++#", "###++#....#++###", "..#+++####+++#..", ".#++++++++++++#.", ".#++###++###++#.", "..##..#++#..##..", "......####......"],
-		"save": [".############...", ".#++#.....#++#..", ".#++#..##.#+++#.", ".#++#..##.#+++#.", ".#++#.....#+++#.", ".#++#######+++#.", ".#++++++++++++#.", ".#++#######+++#.", ".#+#.......#++#.", ".#+#.#####.#++#.", ".#+#.......#++#.", ".#+#.#####.#++#.", ".#+#.......#++#.", ".##############."],
-		"move": [".......#........", "......###.......", ".....#####......", ".......#........", "...#...#...#....", "..##...#...##...", ".#############..", "..##...#...##...", "...#...#...#....", ".......#........", ".....#####......", "......###.......", ".......#........"],
-		"eye": ["................", "................", ".....######.....", "...##......##...", "..#...####...#..", ".#...#++###...#.", "#....#++###....#", ".#...######...#.", "..#...####...#..", "...##......##...", ".....######....."],
-		"exit": [".......##.......", ".......##.......", "...##..##..##...", "..##...##...##..", ".##....##....##.", ".##....##....##.", ".##....##....##.", ".##..........##.", ".##..........##.", "..##........##..", "...##......##...", "....########....", "......####......"],
-		"compact": [".##############.", ".#++++++++++++#.", ".##############.", ".#............#.", ".#............#.", ".#....#########.", ".#....#+++++++#.", ".#....#########.", ".#....#.......#.", ".#....#.......#.", ".##############."],
-		"book": [".######.######..", ".#++++###++++#..", ".#++++#.#++++#..", ".#++++#.#++++#..", ".#++++#.#++++#..", ".#++++#.#++++#..", ".#++++#.#++++#..", ".#++++#.#++++#..", ".######.######..", "......###......."],
-		"coin": [".....#####......", "...##+++++##....", "..#+++++++++#...", "..#+++###+++#...", ".#++++#+#++++#..", ".#++++#+#++++#..", ".#++++###++++#..", "..#+++++++++#...", "..#+++++++++#...", "...##+++++##....", ".....#####......"],
-		"wood": [".........####...", ".......##+++#...", ".....##++++##...", "...##++++##+#...", "..#++++##++#....", ".##++##+++#.....", ".#+##+++##......", ".#++#+##........", "..####.........."],
-		"iron": ["................", "....########....", "...#++++++++#...", "..#++++++++++#..", ".#++++++++++++#.", ".#++++++++++++#.", ".#++++++++++++#.", ".##############.", "................"],
-		"metal": [".......##.......", "......#++#......", ".....#++++#.....", "....#++++++#....", "...#++++++++#...", "..#++++++++++#..", "..#++++++++++#..", "...#++++++++#...", "....#++++++#....", ".....#++++#.....", "......#++#......", ".......##......."],
-		"home": [".......#........", "......#+#.......", ".....#+++#......", "....#+++++#.....", "...#+++++++#....", "..#+++++++++#...", ".#############..", "...#+++++++#....", "...#++###++#....", "...#++#+#++#....", "...#++#+#++#....", "...#########...."],
-		"member": [".....####.......", "....######......", "...##++++##.....", "...#++++++#.....", "...#..##..#.....", "...###..###.....", "....#++++#......", "....##++##......", ".....####.......", "...###++###.....", "..#++++++++#....", ".##++####++##...", ".#+++####+++#...", ".############..."],
-		"party": ["...###...###....", "..#+++#.#+++#...", "..#+++#.#+++#...", "...###...###....", ".####.###.####..", ".#+++#+++#+++#..", ".#+++#+++#+++#..", ".#####+++#####..", "......###.......", "....#######.....", "...#+++++++#....", "...#########...."],
-		"recruit": ["...#............", "...##########...", "...#++++++++#...", "...#+++##++#....", "...#++####+#....", "...#+++##+++#...", "...#++++++++#...", "...##########...", "...#............", "...#............", "...#............", "..###...........", ".#####.........."],
-		"bag": [".....#####......", "....#+++++#.....", "....#######.....", "...#+++++++#....", "..#+++++++++#...", "..###########...", "..#++++#++++#...", "..#+++###+++#...", "..#++++#++++#...", "..#+++++++++#...", "..#+++++++++#...", "...#########...."],
-		"weapon": ["..........###...", ".........#++#...", "........#++#....", ".......#++#.....", "......#++#......", ".....#++#.......", "..#.#++#........", "..#####+........", "...###..........", "...####.........", "..##..#.........", ".##.............", ".#.............."],
-		"armor": ["...###...###....", "..#+++###+++#...", ".#+++++++++++#..", ".###+++++++###..", "...#+++++++#....", "...#+++++++#....", "...#+++++++#....", "...#+++++++#....", "...#+++++++#....", "...#########....", "...#+++++++#....", "...#########...."],
-		"accessory": [".....#####......", "....#.....#.....", "...#.......#....", "...#.......#....", "...#.......#....", "....#.....#.....", ".....##.##......", "......###.......", ".....#+++#......", "....#+++++#.....", ".....#+++#......", "......###......."],
-		"skill": [".......##.......", "......#+#.......", ".....#++#.......", "....#++#........", "...#+++#####....", "...####+++#.....", "......#++#......", ".....#++#.......", ".....#+#........", ".....##........."],
-	}
-	var rows: Array = patterns.get(symbol, patterns.member)
-	var bitmap := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	bitmap.fill(Color.TRANSPARENT)
-	for y in rows.size():
-		for x in str(rows[y]).length():
-			var mark: String = str(rows[y])[x]
-			if mark != ".":
-				bitmap.set_pixel(x, y + 1, Color("62554f") if mark == "#" else Color("c8a96c"))
-	icon_textures[symbol] = ImageTexture.create_from_image(bitmap)
-	return icon_textures[symbol]
+	if not ICONS.has(symbol):
+		push_warning("Unknown UI icon: " + symbol)
+	return ICONS.get(symbol, ICONS.member)
+
+static func button_icon(button: Button, symbol: String, width := 20) -> void:
+	button.icon = icon(symbol)
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", width)
+	button.add_theme_constant_override("h_separation", 6)
 
 static func box(background: String, border := "b7b6a0", radius := 3, padding := 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -99,7 +121,7 @@ static func primary(button: Button) -> void:
 static func utility_button(symbol: String, caption := "", extent := 32) -> Button:
 	var button := Button.new()
 	button.name = symbol.capitalize() + "Button"
-	button.icon = icon(symbol)
+	button_icon(button, symbol)
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.text = caption

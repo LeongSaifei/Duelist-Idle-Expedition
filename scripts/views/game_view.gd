@@ -226,8 +226,10 @@ func _build_dev_panel() -> void:
 		"重置进度 = 把当前旅团连同存档一起换回开局状态。\n"
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
 	reset_button = _extra_button("重置进度（测试）…", _confirm_reset)
+	UI.button_icon(reset_button, "reset")
 	column.add_child(reset_button)
 	restore_button = _extra_button("恢复重置前的进度…", _confirm_restore)
+	UI.button_icon(restore_button, "restore")
 	column.add_child(restore_button)
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
@@ -540,6 +542,7 @@ func _refresh_details() -> void:
 		return
 	refs.roster_browser.show_character(character_library, selected_visual)
 	refs.training_title.text = "修习"
+	UI.button_icon(refs.upgrade, "lock")
 	# 立绘跟着卡片一起变灰：卡是灰的、点开却是彩色，会让人以为解锁了。
 	refs.hero_portrait.modulate = Color.WHITE
 	if not visual_members.has(selected_visual):
@@ -565,6 +568,7 @@ func _refresh_details() -> void:
 	var hero: Dictionary = data.hero
 	var member: Dictionary = data.member
 	var owned: bool = data.owned
+	UI.button_icon(refs.upgrade, "upgrade" if owned else "recruit")
 	refs.party.visible = owned
 	refs.training_title.text = "修习 · Lv.%d" % int(member.level) if owned else "邀请入团"
 	var stats: Dictionary = data.stats
@@ -579,6 +583,7 @@ func _refresh_details() -> void:
 		refs.member_status.text = "未解锁"
 		refs.hero_portrait.modulate = LOCKED_TINT
 		refs.upgrade.text = "未解锁"
+		UI.button_icon(refs.upgrade, "lock")
 		refs.upgrade.disabled = true
 		refs.upgrade.tooltip_text = String(data.unlock_text)
 		refs.upgrade_preview.text = "条件满足后即可招募。"

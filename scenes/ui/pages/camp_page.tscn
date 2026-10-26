@@ -8,6 +8,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_fffbf09a8b76.tres" id="shared_11"]
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_f6f2e39a8b76.tres" id="shared_12"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/expand.svg" id="samurai_expand"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/reward.svg" id="samurai_reward"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_a2fyq"]
 content_margin_left = 12.0
 content_margin_top = 12.0
@@ -172,6 +176,9 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_785gk")
 theme_override_styles/hover = SubResource("StyleBoxTexture_dhh6g")
 text = "扩建 · 120 金币 + 20 木材"
 metadata/game_ref = "camp_upgrade"
+icon = ExtResource("samurai_expand")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="CampReason" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=2025552563]
 theme_type_variation = "BodyLabel"
@@ -213,6 +220,9 @@ text = "查看本次离线收益"
 metadata/game_action = {
 "method": "show_offline"
 }
+icon = ExtResource("samurai_reward")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=1071339152]
 layout_mode = 2

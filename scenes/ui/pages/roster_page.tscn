@@ -5,6 +5,20 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/party_lineup.tscn" id="party"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/party.svg" id="samurai_party"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/health.svg" id="stat_health"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/weapon.svg" id="stat_weapon"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/defense.svg" id="stat_defense"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/speed.svg" id="stat_speed"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/recruit.svg" id="samurai_recruit"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/forge.svg" id="samurai_forge"]
+
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")
 card_height = 104.0
@@ -39,6 +53,15 @@ text = "战场资质"
 [node name="HpRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
+[node name="Icon" type="TextureRect" parent="Details/Journal/Body/Scroll/Content/HpRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("stat_health")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/HpRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
@@ -53,6 +76,15 @@ metadata/game_ref = "stat_values.hp"
 
 [node name="AtkRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("stat_weapon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
 layout_mode = 2
@@ -69,6 +101,15 @@ metadata/game_ref = "stat_values.atk"
 [node name="DefRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
+[node name="Icon" type="TextureRect" parent="Details/Journal/Body/Scroll/Content/DefRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("stat_defense")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/DefRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
@@ -83,6 +124,15 @@ metadata/game_ref = "stat_values.def"
 
 [node name="IntervalRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("stat_speed")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
 layout_mode = 2
@@ -130,6 +180,9 @@ metadata/game_ref = "hero_reason"
 text = "招募武者"
 theme_type_variation = "PrimaryButton"
 metadata/game_ref = "upgrade"
+icon = ExtResource("samurai_recruit")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Equipment" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
 layout_mode = 2
@@ -148,6 +201,9 @@ metadata/game_ref = "forge_reason"
 [node name="Action" parent="Details/Journal/Body/Scroll/Content/Equipment"]
 text = "强化兵装"
 metadata/game_ref = "forge"
+icon = ExtResource("samurai_forge")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Party" type="Button" parent="Details/Journal/Body/Actions"]
 layout_mode = 2
@@ -155,6 +211,9 @@ text = "安排上阵"
 theme_type_variation = "QuietButton"
 mouse_default_cursor_shape = 2
 metadata/game_ref = "party"
+icon = ExtResource("samurai_party")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Index" parent="."]
 metadata/game_ref = "roster_listing"

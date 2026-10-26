@@ -6,6 +6,14 @@
 [ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/paper.tres" id="paper"]
 [ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/stage.tres" id="stage"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/restore.svg" id="samurai_restore"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/pause.svg" id="samurai_pause"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/previous.svg" id="samurai_previous"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/next.svg" id="samurai_next"]
+
 [node name="CharacterPortrait" type="PanelContainer"]
 layout_mode = 2
 script = ExtResource("script")
@@ -67,6 +75,9 @@ clip_text = true
 layout_mode = 2
 text = "重播"
 mouse_default_cursor_shape = 2
+icon = ExtResource("samurai_restore")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Extras" type="HBoxContainer" parent="Content/ActionRow"]
 layout_mode = 2
@@ -79,6 +90,9 @@ layout_mode = 2
 text = "暂停"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
+icon = ExtResource("samurai_pause")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Speed" type="OptionButton" parent="Content/PlaybackRow"]
 layout_mode = 2
@@ -97,9 +111,14 @@ alignment = 1
 
 [node name="Previous" type="Button" parent="Content/Navigation"]
 layout_mode = 2
-text = "←"
 mouse_default_cursor_shape = 2
 theme_type_variation = "CaptionQuietButton"
+icon = ExtResource("samurai_previous")
+theme_override_constants/icon_max_width = 20
+
+tooltip_text = "上一位角色"
+icon_alignment = 1
+expand_icon = true
 
 [node name="Page" type="Label" parent="Content/Navigation"]
 layout_mode = 2
@@ -110,9 +129,14 @@ horizontal_alignment = 1
 
 [node name="Next" type="Button" parent="Content/Navigation"]
 layout_mode = 2
-text = "→"
 mouse_default_cursor_shape = 2
 theme_type_variation = "CaptionQuietButton"
+icon = ExtResource("samurai_next")
+theme_override_constants/icon_max_width = 20
+
+tooltip_text = "下一位角色"
+icon_alignment = 1
+expand_icon = true
 
 [node name="AnimationInfo" type="Label" parent="Content"]
 layout_mode = 2

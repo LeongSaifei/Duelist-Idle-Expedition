@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/views/character_index.gd" id="script"]
 [ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/index.tres" id="paper"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/search.svg" id="samurai_search"]
+
 [node name="CharacterIndex" type="PanelContainer"]
 layout_mode = 2
 script = ExtResource("script")
@@ -34,6 +36,7 @@ layout_mode = 2
 [node name="Search" type="LineEdit" parent="Content"]
 layout_mode = 2
 placeholder_text = "搜索名称 / 系谱"
+right_icon = ExtResource("samurai_search")
 clear_button_enabled = true
 
 [node name="Filters" type="VBoxContainer" parent="Content"]

@@ -6,9 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_ddc6998c7359.tres" id="shared_7"]
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_bfb58c695d47.tres" id="shared_8"]
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_d7cb9d695d47.tres" id="shared_9"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_move.tres" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_settings.tres" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_exit.tres" id="shared_12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/move.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/settings.svg" id="shared_11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/exit.svg" id="shared_12"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/home.svg" id="samurai_home"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/weapon.svg" id="samurai_weapon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vme4b"]
 content_margin_left = 12.0
@@ -208,6 +212,8 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_ca6j0")
 icon = ExtResource("shared_10")
 icon_alignment = 1
 metadata/floating_ref = "drag_handle"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="SettingsButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1178123821]
 texture_filter = 1
@@ -222,6 +228,8 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_3u14g")
 icon = ExtResource("shared_11")
 icon_alignment = 1
 metadata/floating_ref = "settings_button"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="QuitButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1902137727]
 texture_filter = 1
@@ -236,6 +244,8 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_8xm2f")
 icon = ExtResource("shared_12")
 icon_alignment = 1
 metadata/floating_ref = "quit_button"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Heading" type="Label" parent="VBoxContainer" unique_id=1119130257]
 theme_type_variation = "HeadingLabel"
@@ -295,6 +305,9 @@ size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 text = "展开营地"
 metadata/floating_ref = "expand_button"
+icon = ExtResource("samurai_home")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="ExpeditionButton" type="Button" parent="VBoxContainer/HBoxContainer3" unique_id=937511542]
 custom_minimum_size = Vector2(0, 32)
@@ -303,3 +316,6 @@ size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 text = "远征"
 metadata/floating_ref = "expedition_button"
+icon = ExtResource("samurai_weapon")
+theme_override_constants/icon_max_width = 20
+expand_icon = true

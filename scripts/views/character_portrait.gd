@@ -1,6 +1,7 @@
 extends PanelContainer
 ## Shared visual-only animation player. No recruitment or battle actions.
 signal page_requested(direction: int)
+const UI = preload("res://scripts/views/ui_theme.gd")
 const Library = preload("res://scripts/views/character_library.gd")
 @onready var title: Label = $Content/Title
 @onready var subtitle: Label = $Content/Subtitle
@@ -75,6 +76,7 @@ func set_motion_enabled(enabled: bool) -> void:
 func sync_motion() -> void:
 	preview.set_motion_enabled(motion_enabled and not paused)
 	playback.text = "继续" if paused else "暂停"
+	UI.button_icon(playback, "play" if paused else "pause")
 
 func adapt(short: bool) -> void:
 	navigation.visible = not short

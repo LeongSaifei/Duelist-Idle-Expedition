@@ -81,6 +81,7 @@ func _build_hud() -> void:
 	hud.add_child(wave_bar)
 	# 打一半想换关是常态：给一个明确的出口，别让人只能等它自己打完。
 	abort_button = _button("返回地图", func(): abort_requested.emit())
+	UI.button_icon(abort_button, "previous", 16)
 	abort_button.custom_minimum_size = Vector2(96, 26)
 	abort_button.tooltip_text = "中止本次远征（不发奖励），回到地图改选关卡"
 	abort_button.add_theme_font_size_override("font_size", 12)

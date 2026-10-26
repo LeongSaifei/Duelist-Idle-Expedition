@@ -24,16 +24,16 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_stack.tres" id="37_aollr"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/weapons.tres" id="38_wovpg"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_home.tres" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_weapon.tres" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_coin.tres" id="shared_9"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_wood.tres" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_compact.tres" id="shared_14"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_save.tres" id="shared_15"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_eye.tres" id="shared_16"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_move.tres" id="shared_17"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_settings.tres" id="shared_18"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_exit.tres" id="shared_19"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/home.svg" id="shared_7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/weapon.svg" id="shared_8"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/coin.svg" id="shared_9"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/wood.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/compact.svg" id="shared_14"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/save.svg" id="shared_15"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/eye.svg" id="shared_16"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/move.svg" id="shared_17"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/settings.svg" id="shared_18"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/exit.svg" id="shared_19"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
 content_margin_left = 24.0
@@ -428,6 +428,8 @@ icon = ExtResource("shared_7")
 icon_alignment = 2
 metadata/game_ref = "home"
 metadata/dock_ref = "home"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Expedition" type="Button" parent="." unique_id=455443918]
 texture_filter = 1
@@ -448,6 +450,8 @@ toggle_mode = true
 text = "BATTLE"
 icon = ExtResource("shared_8")
 metadata/dock_nav = "expedition"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="CampBadge" type="Label" parent="." unique_id=1940238818]
 theme_type_variation = "CaptionLabel"
@@ -684,6 +688,8 @@ icon = ExtResource("shared_14")
 icon_alignment = 1
 metadata/game_ref = "compact_dock"
 metadata/dock_ref = "compact_dock"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Save" type="Button" parent="." unique_id=1329943181]
 texture_filter = 1
@@ -705,6 +711,8 @@ icon = ExtResource("shared_15")
 icon_alignment = 1
 metadata/game_ref = "save"
 metadata/dock_ref = "save"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="HideDock" type="Button" parent="." unique_id=1104287823]
 texture_filter = 1
@@ -725,6 +733,8 @@ icon = ExtResource("shared_16")
 icon_alignment = 1
 metadata/game_ref = "hide_dock"
 metadata/dock_ref = "hide_dock"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="DockDrag" type="Button" parent="." unique_id=910450213]
 texture_filter = 1
@@ -746,6 +756,8 @@ icon = ExtResource("shared_17")
 icon_alignment = 1
 metadata/game_ref = "dock_drag"
 metadata/dock_ref = "dock_drag"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Settings" type="Button" parent="." unique_id=1053695795]
 texture_filter = 1
@@ -769,6 +781,8 @@ toggle_mode = true
 icon = ExtResource("shared_18")
 icon_alignment = 1
 metadata/dock_nav = "settings"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Quit" type="Button" parent="." unique_id=245157130]
 texture_filter = 1
@@ -791,6 +805,8 @@ icon = ExtResource("shared_19")
 icon_alignment = 1
 metadata/game_ref = "quit"
 metadata/dock_ref = "quit"
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="MessageTimer" type="Timer" parent="." unique_id=1239836941]
 wait_time = 4.0

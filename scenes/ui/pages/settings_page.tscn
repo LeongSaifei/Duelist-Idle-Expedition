@@ -7,6 +7,20 @@
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_10"]
 [ext_resource type="Texture2D" path="res://assets/ui/skin/panel_edf4ea9a8b76.tres" id="shared_11"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/restore.svg" id="samurai_restore"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/compact.svg" id="samurai_compact"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/close.svg" id="samurai_close"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/save.svg" id="samurai_save"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/recruit.svg" id="samurai_recruit"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/exit.svg" id="samurai_exit"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/help.svg" id="samurai_help"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_0sag5"]
 content_margin_left = 12.0
 content_margin_top = 12.0
@@ -126,6 +140,9 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "恢复窗口布局"
 metadata/game_ref = "reset_windows"
+icon = ExtResource("samurai_restore")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Pinned" type="CheckButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=120977085]
 layout_mode = 2
@@ -146,6 +163,9 @@ metadata/game_action = {
 "arguments": [true],
 "method": "_set_compact"
 }
+icon = ExtResource("samurai_compact")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="ReturnToCampButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1499401484]
 custom_minimum_size = Vector2(0, 32)
@@ -155,6 +175,9 @@ text = "关闭管理面板"
 metadata/game_action = {
 "method": "_return_to_camp"
 }
+icon = ExtResource("samurai_close")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=827096428]
 layout_mode = 2
@@ -199,6 +222,9 @@ text = "立即保存"
 metadata/game_action = {
 "method": "_emit_save"
 }
+icon = ExtResource("samurai_save")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="ConfirmNewGameButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1658776050]
 custom_minimum_size = Vector2(0, 32)
@@ -208,6 +234,9 @@ text = "开始新旅团…"
 metadata/game_action = {
 "method": "_confirm_new_game"
 }
+icon = ExtResource("samurai_recruit")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="RequestQuitButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1984698682]
 custom_minimum_size = Vector2(0, 32)
@@ -217,6 +246,9 @@ text = "保存并退出游戏"
 metadata/game_action = {
 "method": "_request_quit"
 }
+icon = ExtResource("samurai_exit")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="PanelContainer3" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=300882212]
 layout_mode = 2
@@ -250,3 +282,6 @@ text = "查看完整操作说明"
 metadata/game_action = {
 "method": "_show_help"
 }
+icon = ExtResource("samurai_help")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
