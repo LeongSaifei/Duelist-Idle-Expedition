@@ -5,28 +5,40 @@ import json
 from pathlib import Path
 from asset_paths import ROOT, ARCHIVE, RUNTIME_ANIMATIONS
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--archive', action='store_true')
-args = parser.parse_args()
-manifest = json.loads((RUNTIME_ANIMATIONS / 'asset_manifest.json').read_text())
-for uri, expected in manifest['images'].items():
-    path = ROOT / uri.removeprefix('res://')
-    assert uri.startswith('res://assets/sprites/'), uri
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
-for filename in ['catalog.json', 'gallery_catalog.json']:
-    catalog = json.loads((RUNTIME_ANIMATIONS / filename).read_text())
-    for role in catalog['roles']:
-        assert role['resource'].startswith('res://assets/animations/characters/'), role['id']
-        assert role['scene'].startswith('res://assets/animations/characters/'), role['id']
-for path in RUNTIME_ANIMATIONS.rglob('*'):
-    if path.suffix not in ['.tres', '.tscn']:
-        continue
-    text = path.read_text()
-    assert 'res://archive/' not in text and 'res://assets/pixel_style/' not in text and 'res://.tools/' not in text, path
-print(f'Canonical runtime: {len(manifest["images"])} exact PNGs / {len(manifest["roles"])} resources; no archive references.')
-if args.archive:
-    archive = json.loads((ARCHIVE / 'archive_manifest.json').read_text())
+def verify_archived_files(directory: Path) -> int:
+    archive = json.loads((directory / 'archive_manifest.json').read_text())
     for relative, expected in archive['files'].items():
-        path = ARCHIVE / relative
+        path = directory / relative
+        assert not path.is_symlink(), f'Archive must contain self-contained files, not symlinks: {path}'
+        assert path.is_file(), f'Archive file missing: {path}'
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
-    print(f'Archive: {len(archive["files"])} original files preserved byte-for-byte.')
+    return len(archive['files'])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archive', action='store_true')
+    args = parser.parse_args()
+    manifest = json.loads((RUNTIME_ANIMATIONS / 'asset_manifest.json').read_text())
+    for uri, expected in manifest['images'].items():
+        path = ROOT / uri.removeprefix('res://')
+        assert uri.startswith('res://assets/sprites/'), uri
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
+    for filename in ['catalog.json', 'gallery_catalog.json']:
+        catalog = json.loads((RUNTIME_ANIMATIONS / filename).read_text())
+        for role in catalog['roles']:
+            assert role['resource'].startswith('res://assets/animations/characters/'), role['id']
+            assert role['scene'].startswith('res://assets/animations/characters/'), role['id']
+    for path in RUNTIME_ANIMATIONS.rglob('*'):
+        if path.suffix not in ['.tres', '.tscn']:
+            continue
+        text = path.read_text()
+        assert 'res://archive/' not in text and 'res://assets/pixel_style/' not in text and 'res://.tools/' not in text, path
+    print(f'Canonical runtime: {len(manifest["images"])} exact PNGs / {len(manifest["roles"])} resources; no archive references.')
+    if args.archive:
+        count = verify_archived_files(ARCHIVE)
+        print(f'Archive: {count} original files preserved byte-for-byte.')
+
+
+if __name__ == '__main__':
+    main()

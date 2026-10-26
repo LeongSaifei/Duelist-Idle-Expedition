@@ -22,7 +22,9 @@ jobs:
       - name: Import project
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --editor --import --quit
       - name: Verify canonical sprite hashes and archived sources
-        run: python3 tools/sprite_cleanup/verify_current.py --archive
+        run: |
+          python3 -m unittest discover -s tools/sprite_cleanup -p 'test_archive.py'
+          python3 tools/sprite_cleanup/verify_current.py --archive
       - name: Verify gameplay and persistence
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/test_runner.gd
       - name: Verify character almanac and animation coverage

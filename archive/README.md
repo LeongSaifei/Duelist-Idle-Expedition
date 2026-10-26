@@ -12,3 +12,5 @@
 归档根目录包含 `.gdignore`，且已排除在导出配置之外；游戏不引用此目录。历史 JSON/TSCN 内的旧 URI 原样保留作追溯，不应直接拖入游戏。当前 PNG 统一在 `assets/sprites/`，当前动画统一在 `assets/animations/characters/`。
 
 后续重建的中间文件写入 `.tools/sprite_cleanup/work/versions/`，不会改写这些历史快照。
+
+归档保存独立文件，不使用指向工作目录的符号链接。原角色表格链接已固化为内容哈希一致的 XLSX 快照；`verify_current.py --archive` 同时检查文件完整性和链接依赖，确保其他机器可以验证。
