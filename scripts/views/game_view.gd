@@ -46,6 +46,16 @@ var restore_button: Button
 var restore_hint: Label
 var achievement_summary: Label
 var restore_available := false
+## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
+## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
+var forge_materials: HBoxContainer
+var forge_material_signature := ""
+## 居所详情里的天赋块（见 _build_talent_block）。
+var talent_block: VBoxContainer
+var talent_rows: VBoxContainer
+var talent_attempt: Label
+var talent_refresh: Button
+var talent_signature := ""
 ## 没实装 / 没解锁的角色卡统一压成这个冷灰：饱和度掉下去，亮度也降一档，
 ## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
 ## 用 modulate 而不是灰度 shader：卡面是 Button + 子节点，shader 只作用于自身绘制，
@@ -119,8 +129,9 @@ func _bind_scene() -> void:
 	refs.forge_tab.pressed.connect(_navigate.bind("forge"))
 	expedition.codex_requested.connect(_show_codex.bind(true))
 	refs.codex_back.pressed.connect(_show_codex.bind(false))
-	refs.filter.item_selected.connect(func(index): roster_filter = index; _refresh_roster())
-	refs.search.text_changed.connect(func(_text): _refresh_roster())
+	# 筛选/搜索是"名录自己的"动作，只有它们才该改写选中项（见 _keep_selection_visible）。
+	refs.filter.item_selected.connect(func(index): roster_filter = index; _refresh_roster(); _keep_selection_visible())
+	refs.search.text_changed.connect(func(_text): _refresh_roster(); _keep_selection_visible())
 	refs.equipment.pressed.connect(_navigate.bind("forge"))
 	refs.party.pressed.connect(_request_party)
 	refs.upgrade.pressed.connect(_upgrade_selected)
@@ -168,6 +179,8 @@ func _connect_scene_actions(node: Node) -> void:
 ## 组员照旧编辑他们的 .tscn，我们的面板照样存在，合并时不会再打架。
 func _build_extras() -> void:
 	_build_camp_caps()
+	_build_forge_materials()
+	_build_talent_block()
 	_build_dev_panel()
 	_build_achievement_panel()
 
@@ -184,9 +197,16 @@ func _page_content(page: Node) -> Node:
 	return page
 
 
-func _extra_panel(host: Node, title: String, background := "f2f4ef") -> VBoxContainer:
+## 挂上来的面板一律走深色：组员把整个界面换成了深色皮肤，
+## 这里如果还用米色底 + UI.INK（浅米白正文），文字会直接糊在底色里——
+## 「营火容量」那一块就是这么变成一片白噪点的。
+const EXTRA_PANEL_BG := "1a2024"
+const EXTRA_PANEL_BORDER := "2b3236"
+
+
+func _extra_panel(host: Node, title: String, background := EXTRA_PANEL_BG) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UI.box(background, "c7bfae", 2, 10))
+	panel.add_theme_stylebox_override("panel", UI.box(background, EXTRA_PANEL_BORDER, 2, 10))
 	host.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -194,6 +214,7 @@ func _extra_panel(host: Node, title: String, background := "f2f4ef") -> VBoxCont
 	var heading := Label.new()
 	heading.text = title
 	heading.add_theme_font_size_override("font_size", 17)
+	heading.add_theme_color_override("font_color", Color("c5ab78"))
 	column.add_child(heading)
 	return column
 
@@ -216,6 +237,206 @@ func _extra_button(text: String, callback: Callable) -> Button:
 	return button
 
 
+## 居所详情里的「天赋」块：三项倍率 + 刷新按钮。
+## 挂在兵装档案（Dossier）里、属性行之后——天赋本来就是"属性的来源"。
+func _build_talent_block() -> void:
+	var host: Node = refs.get("roster_details")
+	if host == null:
+		return
+	for child in host.get_children():
+		if child.name == "Dossier":
+			host = child
+			break
+	var block := VBoxContainer.new()
+	block.name = "TalentBlock"
+	block.add_theme_constant_override("separation", 2)
+	block.add_child(HSeparator.new())
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 6)
+	var title := Label.new()
+	title.text = "天赋"
+	title.theme_type_variation = "SectionLabel"
+	title.add_theme_color_override("font_color", Color("c5ab78"))
+	heading.add_child(title)
+	talent_attempt = Label.new()
+	talent_attempt.theme_type_variation = "CaptionLabel"
+	talent_attempt.add_theme_color_override("font_color", UI.MUTED)
+	talent_attempt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	talent_attempt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.add_child(talent_attempt)
+	block.add_child(heading)
+	talent_rows = VBoxContainer.new()
+	talent_rows.add_theme_constant_override("separation", 1)
+	block.add_child(talent_rows)
+	talent_refresh = Button.new()
+	talent_refresh.text = "刷新天赋"
+	talent_refresh.custom_minimum_size.y = 32
+	talent_refresh.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	talent_refresh.pressed.connect(func(): action_requested.emit("talent", selected_hero))
+	block.add_child(talent_refresh)
+	host.add_child(block)
+	# 放在属性行（Hp/Atk/Def/Interval）之后、技能标题之前。
+	host.move_child(block, mini(host.get_child_count() - 1, 6))
+	talent_block = block
+
+
+## 天赋面板刷新。三项互相独立，各自标倍率 + 档位；
+## 已入队的人不能刷新（天赋随人固定），按钮直接禁用并说明原因。
+func _refresh_talent() -> void:
+	if talent_block == null or presentation.is_empty():
+		return
+	var data: Dictionary = presentation.members.get(selected_hero, {})
+	var talent: Dictionary = data.get("talent", {})
+	var tiers: Dictionary = data.get("talent_tiers", {})
+	var owned := bool(data.get("owned", false))
+	var attempt := int(data.get("talent_attempt", 0))
+	# 数值只在真的变了才重建节点，避免每次数值推送都重排一次详情列。
+	var signature := JSON.stringify(talent) + str(attempt) + str(owned) + str(selected_hero)
+	if signature == talent_signature:
+		return
+	talent_signature = signature
+	for child in talent_rows.get_children():
+		talent_rows.remove_child(child)
+		child.queue_free()
+	for key in ["hp", "atk", "spd"]:
+		var value := float(talent.get(key, 1.0))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var caption := Label.new()
+		caption.text = {"hp": "体质", "atk": "力量", "spd": "敏捷"}[key]
+		caption.theme_type_variation = "CaptionLabel"
+		caption.add_theme_color_override("font_color", UI.MUTED)
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(caption)
+		var amount := Label.new()
+		amount.text = "×%.2f" % value
+		amount.theme_type_variation = "CaptionLabel"
+		amount.add_theme_color_override("font_color", _talent_color(value))
+		row.add_child(amount)
+		var tier := Label.new()
+		tier.text = String(tiers.get(key, ""))
+		tier.theme_type_variation = "CaptionLabel"
+		tier.custom_minimum_size.x = 34
+		tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		tier.add_theme_color_override("font_color", UI.MUTED)
+		row.add_child(tier)
+		talent_rows.add_child(row)
+	talent_attempt.text = "已入队 · 固定" if owned else ("第 %d 次测定" % (attempt + 1))
+	talent_attempt.tooltip_text = "天赋随人：招募前可以刷新，入队后终身固定，高等级也只乘在成长之上。"
+	var refresh: Dictionary = data.get("talent_refresh", {})
+	talent_refresh.text = "刷新天赋 · %d 金币" % int(data.get("talent_cost", 10))
+	talent_refresh.disabled = owned or not bool(refresh.get("ok", false))
+	talent_refresh.tooltip_text = str(refresh.get("reason", ""))
+
+
+func _talent_color(value: float) -> Color:
+	if value >= 1.15:
+		return Color("f2c46b")
+	if value >= 1.10:
+		return Color("d9b06a")
+	if value >= 1.03:
+		return Color("b7d3a8")
+	if value >= 1.0:
+		return UI.INK
+	return Color("b08a86")
+
+
+## 工坊顶上的「材料栏」。合并到场景化界面时这块丢了 —— 工坊是消耗材料的地方，
+## 材料状态不在这里看，玩家就只剩顶栏几个数字。做成整页宽的一条横栏：
+## 挂在页面内容最前面，一行放得下全部材料线和秘银，也不会挤到下面的立绘列。
+func _build_forge_materials() -> void:
+	var page: Node = pages.get("forge")
+	var host: Node = _page_content(page)
+	if host == null or host == page:
+		return
+	var strip := PanelContainer.new()
+	strip.name = "ForgeMaterials"
+	strip.add_theme_stylebox_override("panel", UI.box("161b1f", "2b3236", 2, 8))
+	var row := HBoxContainer.new()
+	row.name = "Rows"
+	row.add_theme_constant_override("separation", 14)
+	strip.add_child(row)
+	host.add_child(strip)
+	host.move_child(strip, 0)
+	forge_materials = row
+	forge_material_signature = ""
+
+
+## 材料栏只在内容真的变了才重建：_refresh 会被每次数值推送触发，
+## 逐帧 new/queue_free 一批节点既浪费也会让布局抖。
+func _refresh_forge_materials() -> void:
+	if forge_materials == null or presentation.is_empty():
+		return
+	var active := ""
+	var member_id := str(visual_members.get(selected_visual, ""))
+	if not member_id.is_empty():
+		active = String(presentation.members.get(member_id, {}).get("material", ""))
+	var entries: Array = []
+	for row in presentation.get("material_rows", []):
+		entries.append({"name": String(row.name), "value": _number(int(row.amount)),
+			"rate": "+%d" % int(row.income), "tooltip": "%s · 每 %d 秒 +%d（营地每 %d 轮结算一次）" % [
+				String(row.note), int(row.period), int(row.income), int(row.cycles)],
+			"tone": "active" if String(row.id) == active else "normal"})
+	# 秘银不吃营地周期（星台每 12 小时凝 1 枚），所以单独一条、单独标色。
+	var metals := int(presentation.get("metals", 0))
+	var cap := int(presentation.get("metal_cap", 0))
+	entries.append({"name": "秘银", "value": "%d/%d" % [metals, cap],
+		"rate": "满" if metals >= cap else _wait_text(float(presentation.get("metal_remaining", 0.0))),
+		"tooltip": "突破与觉醒用 · 星台每 12 小时凝 1 枚，上限 %d 枚" % cap, "tone": "metal"})
+	var signature := JSON.stringify(entries)
+	if signature == forge_material_signature:
+		return
+	forge_material_signature = signature
+	for child in forge_materials.get_children():
+		forge_materials.remove_child(child)
+		child.queue_free()
+	var heading := Label.new()
+	heading.text = "材料"
+	heading.theme_type_variation = "SectionLabel"
+	heading.add_theme_color_override("font_color", Color("c5ab78"))
+	forge_materials.add_child(heading)
+	for entry in entries:
+		var tone := String(entry.tone)
+		var item := HBoxContainer.new()
+		item.add_theme_constant_override("separation", 4)
+		item.tooltip_text = String(entry.tooltip)
+		var name_label := Label.new()
+		name_label.text = String(entry.name)
+		name_label.add_theme_font_size_override("font_size", 12)
+		name_label.add_theme_color_override("font_color", _material_tone(tone, false))
+		item.add_child(name_label)
+		var amount := Label.new()
+		amount.text = String(entry.value)
+		amount.add_theme_font_size_override("font_size", 13)
+		amount.add_theme_color_override("font_color", _material_tone(tone, true))
+		item.add_child(amount)
+		var rate := Label.new()
+		rate.text = String(entry.rate)
+		rate.add_theme_font_size_override("font_size", 10)
+		rate.add_theme_color_override("font_color", UI.MUTED)
+		item.add_child(rate)
+		forge_materials.add_child(item)
+
+
+## 工坊页是深色皮肤，所以这里用亮色：当前角色的料最亮，秘银用钢蓝区分。
+func _material_tone(tone: String, strong: bool) -> Color:
+	match tone:
+		"active":
+			return Color("f0d29a") if strong else Color("d9bf8d")
+		"metal":
+			return Color("9fc2dd") if strong else Color("7fa6c9")
+		_:
+			return UI.INK if strong else UI.MUTED
+
+
+func _wait_text(seconds: float) -> String:
+	if seconds <= 0.0:
+		return "即将凝结"
+	if seconds < 3600.0:
+		return "还差 %d 分" % maxi(1, int(round(seconds / 60.0)))
+	return "还差 %.1f 小时" % (seconds / 3600.0)
+
+
 ## 营地面板：等级上限 / 派遣 / 招募 / 职业四条容量，以及"再升几级能放开"。
 func _build_camp_caps() -> void:
 	var host := _page_content(pages.get("camp"))
@@ -235,7 +456,7 @@ func _build_dev_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "开发测试", "fbeeee")
+	var column := _extra_panel(host, "开发测试")
 	column.add_child(_extra_paragraph(
 		"重置进度 = 把当前旅团连同存档一起换回开局状态。\n"
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
@@ -251,7 +472,7 @@ func _build_achievement_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "成就", "eef0ea")
+	var column := _extra_panel(host, "成就")
 	achievement_summary = _extra_paragraph("")
 	column.add_child(achievement_summary)
 	column.add_child(_extra_button("查看成就列表", _show_achievements))
@@ -345,6 +566,7 @@ func _roster_tab(filter_index: int) -> void:
 	if active_page != "roster":
 		_navigate("roster")
 	_refresh_roster()
+	_keep_selection_visible()
 
 func _show_codex(enabled: bool) -> void:
 	expedition.visible = not enabled
@@ -405,13 +627,16 @@ func _refresh() -> void:
 	_update_floating()
 	_refresh_roster()
 	_refresh_details()
+	_refresh_talent()
 	_refresh_forge()
+	_refresh_forge_materials()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 5 秒 +%d 金币 / +%d 木材（成本每级贵 22%%）。" % [
-		str(camp.period), camp.gold_per_tick, camp.wood_per_tick,
+	refs.camp_income.text = "每 %d 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 %d 秒 +%d 金币 / +%d 木材（成本每级贵 %d%%）。" % [
+		int(camp.period), camp.gold_per_tick, camp.wood_per_tick, int(camp.period),
 		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
-		int(camp.get("next_wood_per_tick", camp.wood_per_tick))]
+		int(camp.get("next_wood_per_tick", camp.wood_per_tick)),
+		int(round((float(camp.get("upgrade_rate", 1.0)) - 1.0) * 100.0))]
 	# 营火没有硬上限了，"营地已满级"这句话不再成立——按钮只讲这次要付多少。
 	refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
 		camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0))]
@@ -441,7 +666,6 @@ func _refresh_roster() -> void:
 	if not refs.has("search"):
 		return
 	var count := 0
-	var first_visible := ""
 	var query: String = refs.search.text.strip_edges().to_lower()
 	for visual_id in roster_cards:
 		var member_id := str(visual_members.get(visual_id, ""))
@@ -462,16 +686,8 @@ func _refresh_roster() -> void:
 		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and deployed) or (roster_filter == 3 and not owned))
 		if button.visible:
 			count += 1
-			if first_visible.is_empty():
-				first_visible = visual_id
 	refs.roster_details.get_parent().visible = count > 0
 	refs.selection_empty.visible = count == 0
-	if count > 0 and not roster_cards[selected_visual].visible:
-		selected_visual = first_visible
-		for id in roster_cards:
-			roster_cards[id].set_pressed_no_signal(id == selected_visual)
-		_refresh_details()
-		_refresh_forge()
 	refs.roster_empty.visible = count == 0
 	refs.roster_empty.text = "暂无已编队成员。" if roster_filter == 2 else "没有符合条件的成员。"
 	refs.roster_count.text = "%d / %d" % [count, roster_cards.size()]
@@ -479,6 +695,30 @@ func _refresh_roster() -> void:
 	refs.owned_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 1)
 	refs.party_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 2)
 	refs.recruit_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 3)
+
+
+## 筛选或搜索变了之后，如果选中的卡已经被筛掉，就跳到第一张还看得见的卡。
+## 这段原来写在 _refresh_roster 里，而 _refresh_roster 每次数值刷新都会跑（工坊点卡
+## 也会触发），于是"在名录里选了个已编队成员、再进工坊点别的卡"就会被悄悄打回
+## 名录第一张——表现就是工坊里点角色没反应。所以它只能挂在筛选条件变更上。
+func _keep_selection_visible() -> void:
+	var first_visible := ""
+	for visual_id in roster_cards:
+		if roster_cards[visual_id].visible:
+			first_visible = visual_id
+			break
+	if first_visible.is_empty():
+		return
+	if roster_cards.has(selected_visual) and roster_cards[selected_visual].visible:
+		return
+	selected_visual = first_visible
+	if visual_members.has(first_visible):
+		selected_hero = str(visual_members[first_visible])
+	for id in roster_cards:
+		roster_cards[id].set_pressed_no_signal(id == selected_visual)
+	_refresh_details()
+	_refresh_talent()
+	_refresh_forge()
 
 
 ## 角色卡的三种状态：

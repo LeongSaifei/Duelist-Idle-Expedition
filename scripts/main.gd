@@ -40,14 +40,11 @@ func _ready() -> void:
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
 	controller.session_reset.connect(expedition_controller.reset_session)
-	# 远征这一版整体关闭：不绑定 provider，界面就停在"暂未开放"的禁用状态，
-	# 也没有任何东西去 tick 战斗模型。关卡表、奖励表、首通记录都还在，
-	# 把 GameData.EXPEDITION_ENABLED 改回 true 就能原样恢复。
+	# 远征入口：provider 一绑上，地图上的三个关卡点就活了，
+	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
 		expedition_provider = ExpeditionProvider.new(controller.model)
 		bind_expedition(expedition_provider)
-	else:
-		view.show_message("远征关卡暂停开放，等战斗内核合并完成后再恢复。")
 	get_tree().auto_accept_quit = false
 	if smoke:
 		call_deferred("_run_smoke")

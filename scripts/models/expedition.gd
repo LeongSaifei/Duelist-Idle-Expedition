@@ -5,8 +5,12 @@ extends RefCounted
 ## 这里只负责「从养成状态生成双方单位」「关卡数据」「波次编排」「结算奖励」。
 ##
 ## 一关 = 若干波，波与波之间回满血再打下一波（"补给"）。
-## 挂机游戏要的是"一段固定的时间"，所以单关目标时长 60~100 秒而不是 10 秒：
+## 节奏按"屏幕上的秒数"来定：单波 30 秒上限、实际 12~20 秒打完，整关 45~65 秒。
 ## 时间靠**波数**堆，难度靠**敌方血量/伤害系数**调，两者互不干扰。
+##
+## 内核是 60Hz 定步，如果按真实时间推进，一波要 20 多秒，看着太磨。
+## 所以内核按 BATTLE_TEMPO 倍速跑，而对外所有时间（HUD、进度条、结算秒数）
+## 仍然是**真实秒数**——节奏变快，读数和上限都不变。
 ##
 ## 单单位数值：内核的 definitions 以职业为键（只认四个职业），同职业的敌我单位会
 ## 共用一套数值。远征给每个 placement 单独带一份 definition 覆盖职业数值
@@ -19,11 +23,16 @@ const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 
 const STEP := 1.0 / 60.0
-## 单波硬上限，直接作为内核的 timeout 传下去：
-## 到点内核自己判和（result = "draw"），我们按"没赢就是输"处理。
-const WAVE_SECONDS := 90.0
+## 内核推进倍速。战斗内核是按"一刀一刀"设计的，按真实时间跑一波要 20 秒以上，
+## 玩家盯着看会觉得慢；这里把内核放大 1.6 倍速跑，屏幕上的手感就对了。
+## 只影响内核步进的快慢，不影响任何数值——双方攻速、伤害、血量都是同一套。
+const BATTLE_TEMPO := 1.6
+## 单波硬上限，单位是**真实秒**：
+## 换算成内核时间（× BATTLE_TEMPO）后作为 timeout 传下去，到点内核判和，
+## 我们按"没赢就是输"处理。正常情况下 12~20 秒就打完了，这个上限只是兜底。
+const WAVE_SECONDS := 30.0
 ## 波次之间的补给停顿（回满血的"喘息"）。
-const WAVE_PAUSE := 1.5
+const WAVE_PAUSE := 1.2
 
 ## 敌方数值随队伍平均等级成长：挂机游戏要的是"每关都打这么久"，
 ## 而不是"练高了之后 16 秒横扫"——那样关卡时间会随养成崩掉。
@@ -52,37 +61,37 @@ const MAPS := {
 ## 敌方单位：hp / dmg 是**相对职业基准**的倍数；cell 是格子坐标（会补成格心）。
 ## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
 const STAGES := [
-	{"id": "road_1", "name": "林道巡逻", "desc": "三波散兵 · 约 70 秒", "map": "camp_road", "waves": [
-		{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.1, "dmg": 0.38},
-			{"class_id": "warrior", "cell": [8, 5], "hp": 2.1, "dmg": 0.38}]},
-		{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.5, "dmg": 0.42},
-			{"class_id": "archer", "cell": [9, 6], "hp": 2.3, "dmg": 0.36}]},
-		{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.9, "dmg": 0.46},
-			{"class_id": "archer", "cell": [9, 2], "hp": 2.7, "dmg": 0.40}]}
-	], "reward": {"gold": 90, "wood": 18}},
+	{"id": "road_1", "name": "林道巡逻", "desc": "三波散兵 · 约 45 秒", "map": "camp_road", "waves": [
+		{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.0, "dmg": 0.22},
+			{"class_id": "warrior", "cell": [8, 5], "hp": 2.0, "dmg": 0.22}]},
+		{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.4, "dmg": 0.24},
+			{"class_id": "archer", "cell": [9, 6], "hp": 2.2, "dmg": 0.20}]},
+		{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.8, "dmg": 0.26},
+			{"class_id": "archer", "cell": [9, 2], "hp": 2.6, "dmg": 0.22}]}
+	], "reward": {"gold": 15, "wood": 3}},
 
 	{"id": "road_2", "name": "隘口遭遇", "desc": "三波混编 · 墙后对射", "map": "pass", "waves": [
-		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.40},
-			{"class_id": "warrior", "cell": [8, 1], "hp": 3.4, "dmg": 0.44}]},
-		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.9, "dmg": 0.42},
-			{"class_id": "archer", "cell": [9, 5], "hp": 3.6, "dmg": 0.42}]},
-		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 3.2, "dmg": 0.44},
-			{"class_id": "warrior", "cell": [8, 2], "hp": 3.8, "dmg": 0.48},
-			{"class_id": "archer", "cell": [9, 1], "hp": 3.8, "dmg": 0.46}]}
-	], "reward": {"gold": 150, "wood": 30}},
+		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.2, "dmg": 0.28},
+			{"class_id": "warrior", "cell": [8, 1], "hp": 2.8, "dmg": 0.30}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.4, "dmg": 0.30},
+			{"class_id": "archer", "cell": [9, 5], "hp": 3.0, "dmg": 0.28}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.6, "dmg": 0.32},
+			{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.34},
+			{"class_id": "archer", "cell": [9, 1], "hp": 3.2, "dmg": 0.30}]}
+	], "reward": {"gold": 25, "wood": 5}},
 
-	{"id": "road_3", "name": "废墟守望", "desc": "三波重编 · 约 100 秒", "map": "camp_road", "waves": [
-		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.8, "dmg": 0.40},
-			{"class_id": "mage", "cell": [9, 2], "hp": 3.0, "dmg": 0.34},
-			{"class_id": "warrior", "cell": [8, 5], "hp": 3.4, "dmg": 0.44}]},
-		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 3.0, "dmg": 0.42},
-			{"class_id": "mage", "cell": [9, 4], "hp": 3.4, "dmg": 0.36},
-			{"class_id": "archer", "cell": [9, 1], "hp": 3.6, "dmg": 0.44}]},
-		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 3.4, "dmg": 0.46},
-			{"class_id": "mage", "cell": [9, 3], "hp": 3.8, "dmg": 0.38},
-			{"class_id": "archer", "cell": [9, 5], "hp": 4.0, "dmg": 0.48},
-			{"class_id": "warrior", "cell": [8, 1], "hp": 4.0, "dmg": 0.50}]}
-	], "reward": {"gold": 240, "wood": 48}}
+	{"id": "road_3", "name": "废墟守望", "desc": "三波重编 · 约 55 秒", "map": "camp_road", "waves": [
+		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.4, "dmg": 0.34},
+			{"class_id": "mage", "cell": [9, 2], "hp": 2.6, "dmg": 0.28},
+			{"class_id": "warrior", "cell": [8, 5], "hp": 2.8, "dmg": 0.36}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.6, "dmg": 0.36},
+			{"class_id": "mage", "cell": [9, 4], "hp": 2.9, "dmg": 0.30},
+			{"class_id": "archer", "cell": [9, 1], "hp": 3.0, "dmg": 0.36}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.5, "dmg": 0.34},
+			{"class_id": "mage", "cell": [9, 3], "hp": 2.8, "dmg": 0.28},
+			{"class_id": "archer", "cell": [9, 5], "hp": 2.9, "dmg": 0.36},
+			{"class_id": "warrior", "cell": [8, 1], "hp": 2.9, "dmg": 0.38}]}
+	], "reward": {"gold": 40, "wood": 8}}
 ]
 
 ## 敌方职业 → 怪物造型（Monsters 目录下的九个之一）。
@@ -95,7 +104,7 @@ const ENEMY_VISUALS := {
 
 ## 奖励结构（和营地挂机刻意做出区别）：
 ## - 营地挂机：每次胜利都给全额金币/木材，并推进区域/关卡指针 → 稳定、可预期的细水长流。
-## - 远征：单关时间长（70~100 秒），首通给满额 + 秘银（一次性大额），
+## - 远征：整关 45~60 秒（单波 10~20 秒），首通给满额 + 秘银（一次性大额），
 ##   之后重复刷只给 55% 的金币/木材、不再给秘银 → 鼓励往前推，而不是把第一关刷到天荒地老。
 ## 秘银是突破/觉醒的唯一货币（星台 12 小时 1 枚，上限 3 枚），
 ## 所以首通给 1 枚约等于 12 小时的挂机产出，是真正有分量的"首通大奖"。
@@ -209,11 +218,12 @@ func tick(delta: float) -> void:
 		return
 	if _sim == null:
 		return
-	_accum += budget
+	# 对外的两个秒表都按真实时间走，只有内核按倍速吃时间。
+	_wave_elapsed += budget
+	_accum += budget * BATTLE_TEMPO
 	while _accum >= STEP and not _finished:
 		_accum -= STEP
 		_sim.step()
-		_wave_elapsed += STEP
 		_drain()
 		if _sim.get_status() != "finished":
 			continue
@@ -276,7 +286,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	var sim: RefCounted = Sim.new()
 	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": SLOTS.size(),
-			"timeout": WAVE_SECONDS})
+			"timeout": WAVE_SECONDS * BATTLE_TEMPO})
 	if started.is_empty():
 		_sim = sim
 	return started

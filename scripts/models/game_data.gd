@@ -26,7 +26,7 @@ const HEROES = [
 ]
 
 ## 材料分两条线：
-## - 木材是营地通用工料：营火每 5 秒产一次，同时供营火扩建和游侠的装备强化；
+## - 木材是营地通用工料：营火每 30 秒产一次，同时供营火扩建和游侠的装备强化；
 ## - 其余五种是职业专属料，**只有招到对应职业的成员才会开始产出**。
 ##   所以"解锁一个职业"不只是多一个人，还打通了一条材料线——这是职业锁真正的收益。
 const MATERIALS = [
@@ -48,10 +48,14 @@ const UNLOCKS = {
 	"warden": {"of": "ranger", "level": 12, "camp": 6}
 }
 
-## 战斗内核正在与组员的 PvE 分支统一（我这边是"整波生成"，他们那边是 JSON 时间轴），
-## 这一版先把远征入口关掉，避免两套手感并存。关卡表、奖励表、首通记录都还在，
-## 合并完成后把这个常量改回 true 即可恢复，不需要改别的地方。
-const EXPEDITION_ENABLED := false
+## 远征（养成战斗）入口开关。关卡表、奖励表、首通记录与战斗内核都在，
+## 关掉只是不绑定 provider —— 界面会停在"暂未开放"的禁用态。
+## 前三关的数值按"每关多一个人 + 多练几级"的阶梯标定（见 Expedition.STAGES）：
+##   林道巡逻  2 人 Lv.1 可过（开局就能打）
+##   隘口遭遇  3 人 Lv.5 左右
+##   废墟守望  4 人 Lv.8 左右
+## 回归测试会把这条阶梯钉住，改数值时如果阶梯断了会直接报错。
+const EXPEDITION_ENABLED := true
 
 ## 玩法角色 → 美术资源。返回空串表示该角色还没接入美术。
 static func visual_of(id: String) -> String:
@@ -75,10 +79,10 @@ static func material_name(mat_id: String) -> String:
 	return String(material(mat_id).name)
 
 
-## 专属料每 15 秒结算一次（= 营地的 3 个 5 秒周期）。
-## 为什么不是 5 秒：按 5 秒算，铁锭在营火 Lv20 是 2160/小时，而守卫满强化只要 6633，
-## 三小时就吃完，之后整条材料线彻底闲置 —— 材料变成没有意义的摆设。
-## 放慢到 15 秒后，满强化约需 9~10 小时，和金币（60 小时）、木材（11 小时）落在同一量级。
+## 专属料每 3 个营地周期结算一次（= 90 秒）。
+## 为什么不是每个周期：按周期算，铁锭在营火 Lv20 能到 2160/小时，而守卫满强化只要六百多，
+## 一小时就吃完，之后整条材料线彻底闲置 —— 材料变成没有意义的摆设。
+## 放慢一档后，满强化约需 9~10 小时，和金币、木材落在同一量级。
 const MATERIAL_EVERY_N_CAMP_TICKS := 3
 
 
@@ -211,15 +215,23 @@ const RESPEC_COST := 1
 const METAL_PERIOD := 43200
 const METAL_CAP := 3
 
+## 营地结算周期：30 秒一跳。以前是 5 秒一跳，一跳的数字很好看（+1 金币），
+## 但一小时 720 跳会把所有价格推到四位数以上 —— 数值膨胀不是产出太快，是跳得太快。
+## 改成 30 秒后，单位时间产出变成原来的 1/6，价格也整体除以 6，
+## **到手的节奏完全不变，屏幕上的数字小一号**。
+const CAMP_PERIOD := 30.0
+
 const CAMP_GOLD_PER_LEVEL := 0.15
 const CAMP_WOOD_PER_LEVEL := 0.08
-## 营火扩建改为指数软墙：第 c 级的价格是 `底数 × 1.22^(c-1)`。
-## 三档用同一个增长率、只差底数，所以金币/木材/铁锭三条约束永远同比例收紧。
-const CAMP_UPGRADE_RATE := 1.22
-const CAMP_UPGRADE_GOLD := 120.0
-const CAMP_UPGRADE_WOOD := 60.0
+## 营火扩建是"底数 × 1.7^(c-1)"。底数从 1.22 抬到 1.7：
+## 1.22 的曲线太缓，营火几乎不构成约束；1.7 之后扩建是真正的主轴消费，
+## 而且和角色升级（底数 1.6）咬在一起——想练高级就得先扩营火，想扩营火就得先攒钱。
+const CAMP_UPGRADE_RATE := 1.7
+const CAMP_UPGRADE_GOLD := 20.0
+const CAMP_UPGRADE_WOOD := 10.0
 ## 营火扩建从 Lv.2 起还要吃铁锭：铁锭是守卫那条线，等于"想扩建就得养一个前排"。
-const CAMP_UPGRADE_IRON := 4.0
+## 4 ÷ 6 取整到 1 —— 铁锭本来就走 maxi(1, ...)，Lv.1~3 的价都是 1 枚。
+const CAMP_UPGRADE_IRON := 1.0
 ## 专属料比木材贵这么多：专属料只喂一个角色，按木材的量会瞬间吃满。
 const SPECIALTY_FORGE_RATE := 1.35
 
@@ -262,14 +274,27 @@ static func spec_of(id: String, spec_id: String) -> Dictionary:
 ## 想带 3 人要营火 Lv.4，带 4 人要 Lv.8。
 static func starting_state() -> Dictionary:
 	var roster: Array = []
+	var talents := {}
+	# 全员先roll一遍：没招募的人也要有天赋，"待招募天赋随人"就是从这里来的。
+	for hero_entry in HEROES:
+		var hero_id := String(hero_entry.id)
+		talents[hero_id] = {"attempt": 0}
+		talents[hero_id].merge(roll_talent(hero_id, 0), true)
 	for id in ["knight", "ranger", "cleric"]:
-		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
-	return {"version": 2, "gold": 160, "wood": 25, "metals": 0, "camp": 1, "region": 0,
-		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster,
+		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
+			"talent": _talent_values(talents[id])})
+	return {"version": 3, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		"party": ["knight", "ranger"], "auto_advance": true,
 		"achievements": [], "metal_clock": 0.0, "cleared": [],
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
+
+
+## 从天赋表里抽出"只有三项倍率"的那部分，成员身上存的就是它。
+static func _talent_values(entry: Dictionary) -> Dictionary:
+	return {"hp": float(entry.get("hp", 1.0)), "atk": float(entry.get("atk", 1.0)),
+		"spd": float(entry.get("spd", 1.0))}
 
 
 ## 硬墙：营火每升 1 级，角色等级上限 +1，封顶 MAX_LEVEL。
@@ -312,8 +337,13 @@ static func growth_multipliers(member: Dictionary) -> Dictionary:
 	hp_mult *= float(spec.get("hp_mult", 1.0))
 	atk_mult *= float(spec.get("atk_mult", 1.0))
 	var gear_mult: float = strategy.gear_mult(int(member.get("gear", 0)))
-	return {"hp": hp_mult * gear_mult, "damage": atk_mult * gear_mult,
-		"interval": strategy.gear_interval_mult(int(member.get("gear", 0)))}
+	# 天赋：三项独立乘上去。敏捷是"攻速"口径，所以作用在攻击间隔上要做倒数，
+	# 乘的是 1/倍率 —— 1.10 的敏捷 = 间隔 ×0.909，而不是间隔 ×1.10。
+	var talent: Dictionary = member.get("talent", {})
+	var speed := maxf(0.5, float(talent.get("spd", 1.0)))
+	return {"hp": hp_mult * gear_mult * float(talent.get("hp", 1.0)),
+		"damage": atk_mult * gear_mult * float(talent.get("atk", 1.0)),
+		"interval": strategy.gear_interval_mult(int(member.get("gear", 0))) / speed}
 
 
 static func stats(member: Dictionary) -> Dictionary:
@@ -368,8 +398,93 @@ static func camp_upgrade_iron(camp_level: int) -> int:
 	return maxi(1, int(round(CAMP_UPGRADE_IRON * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1)))))
 
 
+## 招募价：底数 180 跟着整体 /6 变成 30，每多一人 +20。
+## 第一个额外成员（第 4 人）30 金币 ≈ 4 分钟的营地收入，但它是"职业线 +1"，
+## 后面的每个都是独立材料线，所以涨幅按人数而不是按营火。
 static func recruit_cost(roster_size: int) -> int:
-	return 180 + maxi(0, roster_size - 3) * 120
+	return 30 + maxi(0, roster_size - 3) * 20
+
+
+## 天赋：体质（生命）/ 力量（伤害）/ 敏捷（攻速）三个**互相独立**的倍率，
+## 招募时随人定下，之后终身有效——它是乘在成长曲线之上的常数，
+## 所以 Lv.20 的那个人依旧比同级的另一个多那 12%。
+##
+## 分布不是均匀的（见 TALENT_BANDS）：50% 的样本落在 1.00 以下，
+## 中位数正好压到 1.00 附近；1.10 以上合计 4%（约每 25 次一个），
+## 1.15 以上 0.6%（约每 167 次一个）。这样"刷天赋"是长期小概率惊喜，
+## 而不是每次刷新都接近期望值的均匀噪声。
+const TALENT_KEYS := ["hp", "atk", "spd"]
+const TALENT_LABELS := {"hp": "体质", "atk": "力量", "spd": "敏捷"}
+const TALENT_MIN := 0.95
+const TALENT_MAX := 1.20
+const TALENT_REFRESH_COST := 10
+const TALENT_BANDS := [
+	{"from": 0.95, "to": 0.97, "weight": 12.0},
+	{"from": 0.97, "to": 1.00, "weight": 33.0},
+	{"from": 1.00, "to": 1.03, "weight": 27.0},
+	{"from": 1.03, "to": 1.06, "weight": 15.0},
+	{"from": 1.06, "to": 1.10, "weight": 9.0},
+	{"from": 1.10, "to": 1.15, "weight": 3.4},
+	{"from": 1.15, "to": 1.20, "weight": 0.6},
+]
+
+
+## 天赋是「随人」的：同一个人每次重开世界都会roll出同一组，
+## 靠 hero_id + 第几次刷新 做一个稳定的 64 位散列当种子。
+## 这样存档里只要记 attempt，天赋本身可以随时重算，也不会因为 RNG 状态漂移。
+static func talent_seed(hero_id: String, attempt: int) -> int:
+	var value := 1469598103934665603
+	for i in hero_id.length():
+		value = (value ^ hero_id.unicode_at(i)) * 1099511628211
+		value = value & 0x7FFFFFFFFFFFFFFF
+	return (value ^ ((attempt + 1) * 2654435761)) & 0x7FFFFFFFFFFFFFFF
+
+
+static func roll_talent(hero_id: String, attempt: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = talent_seed(hero_id, attempt)
+	var talent := {}
+	for key in TALENT_KEYS:
+		talent[key] = snappedf(_sample_talent(rng), 0.01)
+	# 极个别情况下三项都低于 1.00 会让人觉得"这号是废的"，
+	# 保底把三项里最高的一项抬到 1.00——不改变分布形状，只去掉"三低"这种体感最差的结果。
+	var best := float(talent.hp)
+	for key in TALENT_KEYS:
+		best = maxf(best, float(talent[key]))
+	if best < 1.0:
+		var pick: String = TALENT_KEYS[rng.randi_range(0, TALENT_KEYS.size() - 1)]
+		talent[pick] = 1.0
+	return talent
+
+
+## 按 TALENT_BANDS 抽一个倍率：先按权重选档，再在档内均匀取一个点。
+static func _sample_talent(rng: RandomNumberGenerator) -> float:
+	var total := 0.0
+	for band in TALENT_BANDS:
+		total += float(band.weight)
+	var roll := rng.randf() * total
+	for band in TALENT_BANDS:
+		var weight := float(band.weight)
+		if roll > weight:
+			roll -= weight
+			continue
+		var from := float(band.from)
+		var to := float(band.to)
+		return clampf(lerpf(from, to, roll / weight), TALENT_MIN, TALENT_MAX)
+	return 1.0
+
+
+## 某一项的档位描述，给界面用（"偏低 / 正常 / 出众"）。
+static func talent_tier(value: float) -> String:
+	if value >= 1.15:
+		return "绝世"
+	if value >= 1.10:
+		return "出众"
+	if value >= 1.03:
+		return "良好"
+	if value >= 1.0:
+		return "普通"
+	return "偏弱"
 
 
 static func camp_gold(camp_level: int) -> int:

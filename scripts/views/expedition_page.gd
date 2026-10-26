@@ -89,9 +89,9 @@ func _build_maintenance() -> void:
 	title.add_theme_color_override("font_color", UI.ORANGE)
 	column.add_child(title)
 	var body := Label.new()
-	body.text = "战斗内核正在与组员的 PvE 分支统一（我方是整波生成，他们的是 JSON 时间轴），" \
-		+ "这一版先关闭关卡入口，免得两套手感并存。\n" \
-		+ "营地挂机、养成、成就都不受影响；关卡奖励与首通秘银随入口一起暂停，合并完成后一并恢复。"
+	body.text = "远征入口当前关闭（GameData.EXPEDITION_ENABLED = false）：" \
+		+ "关卡选择、出发与奖励一并暂停，营地挂机、养成、成就都不受影响。\n" \
+		+ "把关卡入口打开后，地图会直接接回现有的战斗内核，不需要改别的地方。"
 	body.add_theme_font_size_override("font_size", 12)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(body)
@@ -123,7 +123,7 @@ func set_maintenance(enabled: bool) -> void:
 	# 只在 provider 真的没绑定时才收——widget 级测试会手动 set_provider_available(true)，
 	# 那时候应该照常显示地图。
 	if enabled and not provider_available:
-		status.text = "远征关卡暂停开放，等战斗内核合并完成后再恢复。"
+		status.text = "远征关卡暂停开放。"
 		status.add_theme_color_override("font_color", UI.ORANGE)
 		map_view.visible = false
 		if maintenance_body != null:

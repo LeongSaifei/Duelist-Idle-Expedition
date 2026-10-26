@@ -26,6 +26,9 @@ var _rows := 8
 var _library := Library.new()
 var _sprites: Dictionary = {}
 var _actions: Dictionary = {}
+## 已经播完的一次性动作（死亡）：快照每帧都会重来一次，
+## 不看这个标记就会把播完的死亡动画每帧 restart 一遍，看起来像在循环播放。
+var _finished: Dictionary = {}
 
 
 func set_snapshot(value: Dictionary) -> void:
@@ -44,6 +47,7 @@ func clear() -> void:
 		sprite.queue_free()
 	_sprites.clear()
 	_actions.clear()
+	_finished.clear()
 	queue_redraw()
 
 
@@ -78,6 +82,7 @@ func _sync_sprites() -> void:
 		stale.queue_free()
 		_sprites.erase(id)
 		_actions.erase(id)
+		_finished.erase(id)
 
 
 func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
@@ -113,8 +118,9 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 	var phase := String(unit.get("phase", "idle"))
 	var hp := float(unit.get("hp", 0.0))
+	var dying := hp <= 0.0 or phase == "dead"
 	var wanted := &"idle"
-	if hp <= 0.0 or phase == "dead":
+	if dying:
 		wanted = _first_animation(sprite, [&"death", &"fall", &"idle"])
 	elif phase == "windup":
 		wanted = _first_animation(sprite, [&"attack1", &"attack", &"attack2", &"idle"])
@@ -122,10 +128,24 @@ func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 		wanted = _first_animation(sprite, [&"run", &"walk", &"idle"])
 	else:
 		wanted = _first_animation(sprite, [&"idle", &"run"])
-	if String(_actions.get(id, "")) == String(wanted) and sprite.is_playing():
-		return
+	var current := String(_actions.get(id, ""))
+	if current == String(wanted):
+		# 同一个动作：循环动作接着放，一次性动作（死亡）已经停住了就别再重启。
+		if sprite.is_playing() or _finished.has(id):
+			return
 	_actions[id] = wanted
+	_finished.erase(id)
+	# 死亡只演一次：播完停在最后一帧（美术资源里 death 本身就是非循环的）。
+	# 兜底再记一个标记，避免内核换帧/换波次时同一个动作被重播。
+	if not sprite.sprite_frames.get_animation_loop(wanted):
+		sprite.animation_finished.connect(_mark_finished.bind(id, sprite), CONNECT_ONE_SHOT)
 	sprite.play(wanted)
+
+
+## 一次性动作播完了：记住它，等下一次真的切到别的动作时再清掉。
+func _mark_finished(id: String, sprite: AnimatedSprite2D) -> void:
+	if String(_actions.get(id, "")) == String(sprite.animation):
+		_finished[id] = true
 
 
 func _first_animation(sprite: AnimatedSprite2D, candidates: Array) -> StringName:

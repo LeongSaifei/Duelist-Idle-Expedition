@@ -72,6 +72,7 @@ func _test_unbound_previews() -> void:
 	await frame()
 	await click(ui.refs.members_tab)
 	await _test_unbound_equipment()
+	await _test_forge_selection_after_filter()
 	await click(ui.nav.expedition)
 	await click(ui.expedition.codex_button)
 	await frame()
@@ -127,9 +128,13 @@ func _test_unbound_equipment() -> void:
 	check(ui.refs.forge.disabled and ui.refs.forge_stats.text == "属性\n—" and ui.refs.forge_preview.text.is_empty(), "unbound equipment shows neither prototype stats nor upgrade costs")
 	await click(ui.forge_cards["Humans/Knight/Paladin"])
 	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Paladin" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
+	# 材料栏补进档案列之后，第一次进工坊会多一轮布局（滚动条出现/消失），
+	# 立绘尺寸要等这一轮落定再取值，否则量到的是上一帧的 scale。
+	await frame()
 	var portrait_scale: Vector2 = ui.refs.forge_portrait.actor.scale
 	var foot_y: float = ui.refs.forge_portrait.actor.position.y
 	await click(ui.forge_cards["Humans/Warlock/Necromancer"])
+	await frame()
 	check(ui.refs.forge_portrait.actor.scale == portrait_scale and ui.refs.forge_portrait.actor.position.y == foot_y, "equipment switching preserves a common pixel scale and ground baseline")
 	check(ui.refs.forge_portrait.visible_bounds.size.y * portrait_scale.y >= 208, "equipment gives the tall necromancer room for its original proportions")
 	await capture("ui-equipment-necromancer.png")
@@ -164,9 +169,20 @@ func _test_unbound_equipment() -> void:
 	check(ui.active_page == "roster" and ui.refs.hero_portrait.visual_id == "Humans/Warlock/Warlock", "returning from equipment keeps the selected character")
 	check(not ui.refs.forge_portrait.actor.is_playing(), "hidden equipment portrait pauses")
 
+## 名录的筛选状态是会被记住的（玩家切到"已编队"再进工坊很常见）。
+## 工坊点一张被筛掉的角色卡，选中项不能被名录的过滤器打回首张——
+## 曾经 _refresh_roster 每次数值刷新都做这件事，表现就是"工坊里点角色没反应"。
+func _test_forge_selection_after_filter() -> void:
+	await click(ui.refs.party_tab)
+	check(ui.roster_filter == 2 and not ui.roster_cards[ART.mage].visible, "party tab hides members that are not deployed")
+	await click(ui.nav.forge)
+	await click(ui.forge_cards[ART.mage])
+	check(ui.selected_visual == ART.mage and ui.refs.forge_portrait.visual_id == ART.mage, "forge keeps a selection the roster filter would have hidden")
+	await click(ui.refs.members_tab)
+	check(ui.roster_filter == 0 and ui.selected_visual == ART.mage and ui.roster_cards[ART.mage].visible, "clearing the filter restores the card without stealing the forge selection")
+
 func idle() -> bool:
 	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
-
 func check(condition: bool, description: String) -> void:
 	checks += 1
 	if not condition:
@@ -325,8 +341,9 @@ func run(shell: Control) -> void:
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
-	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"), "startup shows no stage yet but already reports the real party")
+	# 远征入口已接回战斗内核：provider 绑上之后关卡/队伍可选，只有"没选关"时不能出发。
+	check(not ui.expedition.stage_button.disabled and not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
@@ -396,8 +413,10 @@ func run(shell: Control) -> void:
 	# 才测得到"招募 / 编队"本身，而不是又测一遍锁。
 	app.controller.model.member_by_id("cleric").level = 8
 	app.controller.model.member_by_id("knight").level = 5
-	app.controller.model.state.gold = 4000
-	app.controller.model.state.wood = 400
+	# 夹具的钱要把"招募 2 人 + 强化 1 次 + 营火从 8 级扩建"一起覆盖掉。
+	# 营火那笔按当前曲线现算，改经济数值时这里不用跟着改。
+	app.controller.model.state.gold = 4000 + Data.camp_upgrade_gold(8)
+	app.controller.model.state.wood = 400 + Data.camp_upgrade_wood(8)
 	app.controller.refresh()
 	await click(ui.roster_cards[ART.mage])
 	await click(ui.refs.upgrade)
@@ -428,7 +447,7 @@ func run(shell: Control) -> void:
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
 	await click(ui.refs.forge)
-	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 90 and app.controller.model.state.gold == gold_before_forge - 40, "forge charges material and gold once")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - Data.forge_cost({"id": "ranger", "gear": 0}) and app.controller.model.state.gold == gold_before_forge - Data.forge_gold_cost({"id": "ranger", "gear": 0}), "forge charges material and gold once")
 	await click(ui.nav.camp)
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 9, "camp button expands camp")
@@ -567,7 +586,7 @@ func run(shell: Control) -> void:
 	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
 	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
@@ -631,7 +650,7 @@ func _test_floating() -> void:
 	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
 	check(idle(), "displaying an activity snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
@@ -697,7 +716,7 @@ func _test_concealed() -> void:
 	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")

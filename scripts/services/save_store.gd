@@ -4,6 +4,10 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 ## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
 const MAX_CLEARED := 64
+## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
+## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
+##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋
+const CURRENT_VERSION := 3
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -88,7 +92,9 @@ func read() -> Dictionary:
 				return backup
 		return {}
 	var raw: Variant = _decode(path)
-	if raw is Dictionary and _whole(raw.get("version"), 3, 100000):
+	# 版本号超过本机支持的上界（CURRENT_VERSION）才算"来自更新版本"。
+	# 这条一定要跟着 CURRENT_VERSION 一起改，否则新档会被自己判成未来档。
+	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
 		warning = "存档来自较新版本，已暂停自动保存以保护原存档。"
 		writable = false
 		return {}
@@ -136,7 +142,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return is_finite(float(value)) and float(value) == floor(float(value)) and value >= low and value <= high
 
 static func validate(raw: Variant) -> Dictionary:
-	if not raw is Dictionary or not _whole(raw.get("version"), 1, 2):
+	if not raw is Dictionary or not _whole(raw.get("version"), 1, CURRENT_VERSION):
 		return {}
 	# v1 存档（50 级制、无秘银/专精字段）读入时先迁移，不要求玩家手动处理。
 	var source: Dictionary = _migrate(raw) if int(raw.get("version")) == 1 else raw
@@ -176,9 +182,15 @@ static func validate(raw: Variant) -> Dictionary:
 		if not spec.is_empty() and Data.spec_of(member.id, spec).is_empty():
 			return {}
 		ids.append(member.id)
-		result.roster.append({"id": member.id, "level": int(member.level), "gear": int(member.gear),
+		var member_row := {"id": member.id, "level": int(member.level), "gear": int(member.gear),
 			"broken": bool(member.get("broken", false)), "awakened": bool(member.get("awakened", false)),
-			"spec": spec})
+			"spec": spec}
+		# 天赋是 v3 加的：旧存档没有就留空，读进模型后由 talent_of() 按 hero_id 补一份，
+		# 这样"老档也能带天赋"而不用在迁移里发明数值。
+		var talent := _talent_block(member.get("talent", null))
+		if not talent.is_empty():
+			member_row["talent"] = talent
+		result.roster.append(member_row)
 	if not source.get("party") is Array or source.party.is_empty() or source.party.size() > Data.PARTY_LIMIT:
 		return {}
 	result.party = []
@@ -222,7 +234,37 @@ static func validate(raw: Variant) -> Dictionary:
 			return {}
 		mats[mat_id] = int(stored.get(mat_id, 0))
 	result.materials = mats
+	# 待招募角色的天赋表：只认已知英雄，倍率必须在合法区间内。
+	# 形状不对就整份丢掉重roll（天赋是体验向的，不值得让存档因此报废）。
+	var talents: Dictionary = {}
+	if source.get("talents") is Dictionary:
+		for hero in Data.HEROES:
+			var key := String(hero.id)
+			var entry: Variant = source.talents.get(key, null)
+			if not entry is Dictionary:
+				continue
+			var block := _talent_block(entry)
+			if block.is_empty():
+				continue
+			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
+			talents[key] = block
+	result.talents = talents
 	return result
+
+
+## 天赋三项必须是 [0.5, 2.0] 内的有限数；任何一项缺失或不合法就整块作废。
+static func _talent_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var block := {}
+	for key in Data.TALENT_KEYS:
+		var value: Variant = source.get(key, null)
+		if not (value is int or value is float):
+			return {}
+		if not is_finite(float(value)) or float(value) < 0.5 or float(value) > 2.0:
+			return {}
+		block[key] = float(value)
+	return block
 
 
 ## v1→v2：50 级压到 20 级（按 2.5 折算），补上秘银与专精字段。

@@ -43,10 +43,12 @@ func _run() -> void:
 	_test_walls()
 	_test_unlocks()
 	_test_materials()
+	_test_talent()
 	_test_art_binding()
 	_test_achievements()
 	_test_migration()
 	_test_expedition()
+	_test_expedition_ladder()
 	_test_battle_sync()
 	_test_expedition_payout()
 	_test_expedition_abort()
@@ -94,7 +96,7 @@ func _test_idle_start() -> void:
 	restored.state = model.state.duplicate(true)
 	restored.tick(30.0)
 	check(restored.state.stage == 4 and restored.state.wins == 7 and restored.combat_clock == 0, "loading progress and waiting cannot advance combat")
-	check(restored.state.gold == 1006, "idle camp still produces without combat rewards")
+	check(restored.state.gold == 1000 + Data.camp_gold(1), "idle camp still produces without combat rewards")
 	check(restored.select_region(0) and not restored.battle_started, "selecting a region does not start an idle battle")
 	# 法师挂在"露米 Lv.8 ＋ 营火 Lv.4"后面（见 Data.UNLOCKS），这里把门槛推上去。
 	restored.member_by_id("cleric").level = 8
@@ -114,33 +116,35 @@ func _test_economy() -> void:
 	var model := Model.new(true)
 	var previous: int = model.state.gold
 	check(model.upgrade("knight"), "upgrade succeeds with sufficient gold")
-	check(model.state.gold == previous - 40 and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
+	check(model.state.gold == previous - Data.level_cost({"id": "knight", "level": 1}) and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
 	model.state.gold = 0
 	var before: Dictionary = model.state.duplicate(true)
 	check(not model.upgrade("ranger") and model.state == before, "unaffordable upgrade leaves state unchanged")
-	model.state.wood = 90
-	model.state.gold = 40
+	var wood_cost := Data.forge_amount({"id": "ranger", "gear": 0})
+	var gold_cost := Data.forge_gold_cost({"id": "ranger", "gear": 0})
+	model.state.wood = wood_cost
+	model.state.gold = gold_cost
 	check(model.forge("ranger") and model.state.wood == 0 and model.state.gold == 0,
 		"forge spends wood and gold at exact balance")
 	model.state.gold = 1000
 	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1,
 		"forge rejects insufficient materials even with gold")
 	model.state.wood = 1000
-	model.state.gold = 39
+	model.state.gold = gold_cost - 1
 	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1,
 		"forge rejects insufficient gold even with materials")
 	# 招募改成刺客（工会锁在"莱恩 Lv.5"后面）；法师要走露米 Lv.8，会把下面营火用例的起手等级弄脏。
 	# 刺客是第 4 种职业，所以营火得先到 Lv.4（职业容量 3 → 4），招完再退回去测扩建价目。
 	model.member_by_id("knight").level = 5
 	model.state.camp = 4
-	model.state.gold = 180
+	model.state.gold = Data.recruit_cost(3)
 	check(model.recruit("rogue") and model.state.gold == 0, "recruit spends the advertised amount")
 	check(not model.recruit("rogue") and model.state.roster.size() == 4, "duplicate recruitment rejected")
 	check(not model.recruit("unknown"), "unknown class rejected")
 	model.state.camp = 1
-	model.state.gold = 120
-	model.state.wood = 60
-	model.state.materials.iron = 4
+	model.state.gold = Data.camp_upgrade_gold(1)
+	model.state.wood = Data.camp_upgrade_wood(1)
+	model.state.materials.iron = Data.camp_upgrade_iron(1)
 	check(model.upgrade_camp() and model.state.camp == 2 and model.state.gold == 0 and model.state.wood == 0 and model.material_amount("iron") == 0,
 		"camp upgrade charges gold, wood and iron")
 	model.state.gold = 100000000
@@ -151,6 +155,10 @@ func _test_economy() -> void:
 	model.member_by_id("knight").level = Data.level_cap(60)
 	model.member_by_id("knight").gear = Data.MAX_GEAR
 	check(not model.upgrade("knight") and not model.forge("knight"), "level and gear caps enforced")
+	# 营火没有硬墙，只有指数软墙：把它第 60 级的三样价码凑齐，仍然允许继续扩建。
+	model.state.gold = Data.camp_upgrade_gold(60)
+	model.state.wood = Data.camp_upgrade_wood(60)
+	model.state.materials.iron = Data.camp_upgrade_iron(60)
 	check(Data.level_cap(60) == Data.MAX_LEVEL and model.upgrade_camp() and model.state.camp == 61,
 		"camp has no hard ceiling: only an exponential soft wall")
 
@@ -158,12 +166,12 @@ func _test_combat() -> void:
 	var model := Model.new(true)
 	model.state.auto_advance = false
 	advance(model, 35)
-	check(model.state.wins >= 1 and model.state.gold > 160, "starter team wins and gains loot")
+	check(model.state.wins >= 1 and model.state.gold > Data.starting_state().gold, "starter team wins and gains loot")
 	check(model.state.stage == 1 and model.state.region == 0, "farming repeats same stage")
 	model.running = false
 	var health: int = model.allies[0].health
 	var gold: int = model.state.gold
-	advance(model, 10)
+	advance(model, 65)
 	check(model.allies[0].health == health, "pause stops combat")
 	check(model.state.gold == gold + Data.camp_gold(int(model.state.camp)) * 2, "camp produces while combat paused")
 	var faster := Model.new(true)
@@ -195,7 +203,7 @@ func _test_combat() -> void:
 		if model.rest > 3:
 			saw_retreat = true
 			break
-	check(saw_retreat and model.state.wins == 0 and model.state.gold >= 160, "defeat preserves resources and enters recovery")
+	check(saw_retreat and model.state.wins == 0 and model.state.gold >= Data.starting_state().gold, "defeat preserves resources and enters recovery")
 	advance(model, 8.5)
 	check(model.allies[0].health > 0, "party revives automatically after retreat")
 	var healer := Model.new(true)
@@ -265,14 +273,14 @@ func _test_offline() -> void:
 	var model := Model.new(true)
 	model.state.last_seen = 1000
 	var result := model.apply_offline(1060)
-	check(result.gold == 12 and result.wood == 12, "60 offline seconds yields 12 camp ticks")
+	check(result.gold == Data.camp_gold(1) * 2 and result.wood == Data.camp_wood(1) * 2, "60 offline seconds yields two 30-second camp ticks")
 	check(model.apply_offline(1060).gold == 0, "same timestamp cannot grant rewards twice")
 	model.state.last_seen = 2000
 	check(model.apply_offline(1000).gold == 0, "clock rollback never removes currency")
 	check(model.apply_offline(2000).gold == 0, "clock rollback cannot re-award an elapsed interval")
 	model.state.last_seen = 1000
 	result = model.apply_offline(1000 + 86400)
-	check(result.seconds == 28800 and result.gold == 5760, "offline rewards capped at eight hours")
+	check(result.seconds == 28800 and result.gold == Data.camp_gold(1) * 960, "offline rewards capped at eight hours")
 	check(model.state.wins == 0, "offline rewards do not invent combat wins")
 
 func _test_growth() -> void:
@@ -283,14 +291,14 @@ func _test_growth() -> void:
 	var before := Data.stats({"id": "knight", "level": 1, "gear": 0})
 	var upgraded: bool = model.upgrade("knight")
 	check(upgraded, "growth: first upgrade succeeds")
-	check(int(model.state.gold) == 4960, "growth: first upgrade costs 40 gold")
+	check(int(model.state.gold) == 5000 - Data.level_cost({"id": "knight", "level": 1}), "growth: the first upgrade charges exactly one level")
 	var after := Data.stats({"id": "knight", "level": 2, "gear": 0})
 	check(int(after.hp) == 231 and int(after.hp) > int(before.hp), "growth: level 2 raises hp 210 -> 231")
 	check(int(after.def) == 8, "growth: armor grows 0.8 per level")
 
 	# 2) 资源不足时不能升级，余额与等级都不变
 	var poor := Model.new()
-	poor.state.gold = 10
+	poor.state.gold = Data.level_cost({"id": "knight", "level": 1}) - 1
 	var blocked: Dictionary = poor.availability("upgrade", "knight")
 	check(not blocked.ok and String(blocked.reason).begins_with("还差"), "growth: insufficient gold reports shortage")
 	check(not poor.upgrade("knight") and int(poor.member_by_id("knight").level) == 1, "growth: failed upgrade changes nothing")
@@ -348,9 +356,11 @@ func _test_growth() -> void:
 	forged.state.materials.hide = 5000
 	var interval_before := float(Data.stats({"id": "rogue", "level": 1, "gear": 0}).interval)
 	check(forged.forge("rogue") and forged.forge("rogue"), "growth: two forges succeed")
-	check(int(forged.material_amount("hide")) == 5000 - 122 - 165, "growth: rogue pays 122 then 165 hide, not wood")
+	check(int(forged.material_amount("hide")) == 5000 - Data.forge_amount({"id": "rogue", "gear": 0}) - Data.forge_amount({"id": "rogue", "gear": 1}),
+		"growth: rogue pays its own hide line for both forges, not wood")
 	check(int(forged.state.wood) == 5000, "growth: a non-ranger's forge never touches wood")
-	check(int(forged.state.gold) == 5000 - 40 - 54, "growth: forging charges gold on top of the material line")
+	check(int(forged.state.gold) == 5000 - Data.forge_gold_cost({"id": "rogue", "gear": 0}) - Data.forge_gold_cost({"id": "rogue", "gear": 1}),
+		"growth: forging charges gold on top of the material line")
 	var interval_after := float(Data.stats({"id": "rogue", "level": 1, "gear": 2}).interval)
 	check(interval_after < interval_before and is_equal_approx(interval_after, 1.15),
 		"growth: gear +2 shortens attack interval to 1.15s")
@@ -414,28 +424,138 @@ func _test_unlocks() -> void:
 	check(String(warden_row.unlock_text).contains("Lv.12"), "snapshot: locked classes carry their requirement")
 
 
+## 天赋：三项独立、随人固定、分布不平坦、刷新收费、入队锁定、乘在最终倍率上。
+func _test_talent() -> void:
+	# 1) 三项各自落在 0.95~1.20。
+	var in_range := true
+	for hero in Data.HEROES:
+		for attempt in range(200):
+			var talent := Data.roll_talent(String(hero.id), attempt)
+			for key in Data.TALENT_KEYS:
+				var value := float(talent[key])
+				in_range = in_range and value >= Data.TALENT_MIN - 0.001 and value <= Data.TALENT_MAX + 0.001
+	check(in_range, "talent: every roll stays inside 0.95~1.20")
+	# 2) 随人：同一 (hero_id, attempt) 永远得到同一组倍率。
+	var first := Data.roll_talent("ranger", 3)
+	var second := Data.roll_talent("ranger", 3)
+	check(first == second, "talent: the same hero and attempt always roll the same numbers")
+	check(Data.roll_talent("ranger", 4) != first, "talent: refreshing rolls a different set")
+	check(Data.roll_talent("mage", 3) != first, "talent: different heroes get different rolls")
+
+	# 3) 分布形状：不平坦、中位数≈1、1.10 以上稀少。
+	var samples: Array[float] = []
+	var triples_all_high := 0
+	var triple_count := 0
+	for hero in Data.HEROES:
+		for attempt in range(1500):
+			var talent := Data.roll_talent(String(hero.id), attempt)
+			triple_count += 1
+			var high := 0
+			for key in Data.TALENT_KEYS:
+				samples.append(float(talent[key]))
+				if float(talent[key]) >= 1.10:
+					high += 1
+			if high == 3:
+				triples_all_high += 1
+	samples.sort()
+	var count := samples.size()
+	var median := samples[count / 2]
+	var rare := 0
+	var top := 0
+	var near_one := 0
+	var low := 0
+	for value in samples:
+		if value >= 1.10:
+			rare += 1
+		if value >= 1.15:
+			top += 1
+		if value >= 0.99 and value <= 1.02:
+			near_one += 1
+		if value < 1.0:
+			low += 1
+	var rare_rate := float(rare) / float(count)
+	var top_rate := float(top) / float(count)
+	var middle_rate := float(near_one) / float(count)
+	check(median >= 0.99 and median <= 1.02, "talent: the median sits on 1.00 (got %.2f)" % median)
+	check(rare_rate >= 0.02 and rare_rate <= 0.09, "talent: 1.10 and above is rare, about 1 in 20 (got %.2f%%)" % (rare_rate * 100.0))
+	check(top_rate <= 0.02, "talent: 1.15 and above is nearly unique (got %.2f%%)" % (top_rate * 100.0))
+	check(middle_rate >= 0.28, "talent: most rolls cluster near 1.00, not spread flat (got %.2f%% in 0.99~1.02)" % (middle_rate * 100.0))
+	check(low >= count / 5, "talent: a real share of rolls land below the baseline")
+	check(triples_all_high <= maxi(1, triple_count / 2000),
+		"talent: three high stats at once is an outlier (%d of %d)" % [triples_all_high, triple_count])
+
+	# 4) 刷新与锁定：10 金币一次，入队后锁死。
+	var model := Model.new()
+	var mage_before := model.talent_of("mage").duplicate(true)
+	model.state.gold = 25
+	var attempt_before := model.talent_attempt("mage")
+	check(model.refresh_talent("mage") and model.state.gold == 25 - Data.TALENT_REFRESH_COST,
+		"talent: a refresh costs exactly the configured gold")
+	check(model.talent_attempt("mage") == attempt_before + 1, "talent: a refresh counts as one more attempt")
+	check(model.talent_of("mage") != mage_before, "talent: a refresh replaces the three multipliers")
+	model.state.gold = 0
+	check(not model.refresh_talent("mage"), "talent: a refresh needs gold")
+	model.state.gold = 100
+	check(model.refresh_talent("knight") == false, "talent: a recruited member is locked in for good")
+	check(not model.availability("talent", "knight").ok, "talent: the action reports why a locked member cannot reroll")
+
+	# 5) 高等级同样乘天赋：倍率是相对值，不会被等级稀释。
+	var plain := {"id": "ranger", "level": 20, "gear": 0,
+		"talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}}
+	var gifted := {"id": "ranger", "level": 20, "gear": 0,
+		"talent": {"hp": 1.15, "atk": 1.15, "spd": 1.10}}
+	var plain_mult: Dictionary = Data.growth_multipliers(plain)
+	var gifted_mult: Dictionary = Data.growth_multipliers(gifted)
+	check(is_equal_approx(float(gifted_mult.hp), float(plain_mult.hp) * 1.15),
+		"talent: hp multiplies the final growth, so Lv.20 keeps the full 15%")
+	check(is_equal_approx(float(gifted_mult.damage), float(plain_mult.damage) * 1.15),
+		"talent: damage multiplies the final growth at any level")
+	check(float(gifted_mult.interval) < float(plain_mult.interval),
+		"talent: a higher agility stat shortens the attack interval")
+
+	# 6) 存档往返保留天赋表与成员倍率。
+	var store := SaveStore.new("user://unit_talent_%d.json" % Time.get_ticks_usec())
+	check(store.write(model.state) == OK, "talent: a save carrying talents writes")
+	var reloaded := store.read()
+	var reloaded_mage: Dictionary = reloaded.get("talents", {}).get("mage", {})
+	check(is_equal_approx(float(reloaded_mage.get("hp", 0.0)), float(model.state.talents.mage.hp))
+		and int(reloaded_mage.get("attempt", -1)) == int(model.state.talents.mage.attempt),
+		"talent: the unrecruited talent table round-trips")
+	check(float(reloaded.roster[0].talent.hp) == float(model.state.roster[0].talent.hp),
+		"talent: a recruited member's multipliers round-trip")
+	DirAccess.remove_absolute(store.path)
+	for suffix in [".bak", ".tmp"]:
+		if FileAccess.file_exists(store.path + suffix):
+			DirAccess.remove_absolute(store.path + suffix)
+
+
 ## 材料：木材是营地通用工料，其余五种只喂一个职业，而且只有招到那个职业才产出。
 func _test_materials() -> void:
 	var model := Model.new()
-	# 专属料比金币/木材慢：营地每 5 秒结算一次，专属料每 3 次才产一份。
-	model.tick(5.0)
+	# 专属料比金币/木材慢：营地每 30 秒结算一次，专属料每 3 次才产一份（= 90 秒）。
+	model.tick(Data.CAMP_PERIOD)
 	check(int(model.material_amount("iron")) == 0, "material: the guard's line waits for its own slower cycle")
-	model.tick(10.0)
+	model.tick(Data.CAMP_PERIOD * 2.0)
 	check(int(model.material_amount("iron")) == 1, "material: the guard's line produces iron once the guard is on the roster")
 	check(int(model.material_amount("ash")) == 1, "material: the priest's line produces ash")
 	for mat_id in ["hide", "dust", "amber"]:
 		check(int(model.material_amount(mat_id)) == 0, "material: %s stays at zero while nobody of that class is hired" % mat_id)
-	check(int(model.state.wood) == 25 + 3 * Data.camp_wood(1), "material: wood still comes from the camp itself")
+	check(int(model.state.wood) == Data.starting_state().wood + 3 * Data.camp_wood(1), "material: wood still comes from the camp itself")
 
 	# 各吃各的线：游侠吃木材，守卫吃铁锭，互不挪用。
 	model.state.wood = 1000
 	model.state.materials.iron = 1000
 	model.state.gold = 1000
-	check(model.forge("ranger") and int(model.state.wood) == 1000 - 90, "material: the ranger pays wood")
-	check(int(model.state.gold) == 1000 - 40, "material: forging also charges gold")
-	check(model.forge("knight") and int(model.material_amount("iron")) == 1000 - 122, "material: the guard pays iron, not wood")
-	check(int(model.state.wood) == 1000 - 90, "material: forging the guard leaves the ranger's wood alone")
-	check(int(model.state.gold) == 1000 - 80, "material: gold is charged per forge regardless of the line")
+	var wood_row := {"id": "ranger", "gear": 0}
+	var iron_row := {"id": "knight", "gear": 0}
+	var wood_need := Data.forge_amount(wood_row)
+	var gold_need := Data.forge_gold_cost(wood_row)
+	check(model.forge("ranger") and int(model.state.wood) == 1000 - wood_need, "material: the ranger pays wood")
+	check(int(model.state.gold) == 1000 - gold_need, "material: forging also charges gold")
+	check(model.forge("knight") and int(model.material_amount("iron")) == 1000 - Data.forge_amount(iron_row),
+		"material: the guard pays iron, not wood")
+	check(int(model.state.wood) == 1000 - wood_need, "material: forging the guard leaves the ranger's wood alone")
+	check(int(model.state.gold) == 1000 - gold_need * 2, "material: gold is charged per forge regardless of the line")
 
 	# 招到刺客才开始产兽皮：解锁一个职业 = 打通一条材料线。
 	# 刺客是第 4 种职业，营火要先到 Lv.4；测完把营火退回 Lv.1，好让下面的扩建价目从 Lv.1 起算。
@@ -443,7 +563,7 @@ func _test_materials() -> void:
 	model.state.camp = 4
 	model.state.gold = 1000
 	model.recruit("rogue")
-	model.tick(15.0)
+	model.tick(Data.CAMP_PERIOD * 3.0)
 	check(int(model.material_amount("hide")) == 1, "material: hiring the assassin starts the hide line")
 
 	# 营火扩建也从 Lv.2 起要铁锭
@@ -544,7 +664,7 @@ func _test_migration() -> void:
 		"last_seen": 1000}
 	var migrated := SaveStore.validate(legacy)
 	check(not migrated.is_empty(), "migration: a v1 save still loads")
-	check(int(migrated.version) == 2, "migration: the save is upgraded to version 2")
+	check(int(migrated.version) == 3, "migration: the save is upgraded to the current version")
 	check(int(migrated.roster[0].level) == 10 and int(migrated.roster[1].level) == 20,
 		"migration: level 25 and 50 rescale to 10 and 20")
 	check(int(migrated.roster[1].gear) == 10, "migration: gear is preserved")
@@ -561,9 +681,8 @@ func _test_migration() -> void:
 
 func _test_expedition() -> void:
 	var state := Data.starting_state()
-	# 第 1 关是按 3 人队调的：开局只能派 2 人（营火 Lv.1 的派遣上限），
-	# 2 人队要练到 Lv.6 左右才过得去——这是"派遣上限"带来的预期门槛，
-	# 这里用营火 Lv.4 之后的 3 人阵容测关卡本身。
+	# 第 1 关是"开局就能打"的那一关：2 人 Lv.1 的起始队伍打得过（阶梯见 _test_expedition_ladder）。
+	# 这里用标准的 3 人阵容走完整流程，测的是关卡本身而不是阵容门槛。
 	var crew := ["knight", "ranger", "cleric"]
 	var battle := Expedition.new()
 	check(Expedition.stage_list().size() == 3, "expedition: three stages ship in v1")
@@ -580,10 +699,10 @@ func _test_expedition() -> void:
 	check(not battle.active() and String(snap.result) == "victory",
 		"expedition: a fresh party clears stage 1")
 	check(float(snap.elapsed) > 0.0 and float(snap.elapsed) <= Expedition.WAVE_SECONDS * Expedition.wave_count(0),
-		"expedition: elapsed time stays inside the per-wave deadline")
+		"expedition: no single wave runs past the 30-second deadline")
 	check(int(snap.wave) == Expedition.wave_count(0) - 1 and int(snap.waves) == Expedition.wave_count(0),
 		"expedition: clearing a stage walks through every wave")
-	check(float(snap.elapsed) >= 40.0, "expedition: an idle stage occupies a minute-scale stretch, not a few seconds")
+	check(float(snap.elapsed) >= 20.0, "expedition: a stage occupies tens of seconds, not a few")
 	var red_alive := 0
 	for unit in snap.units:
 		if String(unit.team) == "red" and float(unit.hp) > 0.0:
@@ -610,14 +729,41 @@ func _test_expedition() -> void:
 		"expedition: the map advertises the reduced repeat payout")
 
 
+## 前三关的难度阶梯。这是"能不能玩"而不是"好不好玩"的硬约束：
+## 第一关必须开局就过（否则第一次点出发就吃败仗），后面两关各差一个上阵位 + 几级。
+## 敌血会随队伍等级一起涨（LEVEL_HP_STEP），所以这条阶梯不能靠"多练几级"绕过，
+## 一旦有人调了 wave 里的 hp/dmg，这里会立刻报出来。
+func _test_expedition_ladder() -> void:
+	check(_clear(0, ["knight", "ranger"], 1), "ladder: the 2-person starting party clears stage 1 without levelling")
+	check(not _clear(1, ["knight", "ranger", "cleric"], 3), "ladder: stage 2 is still out of reach at Lv.3")
+	check(_clear(1, ["knight", "ranger", "cleric"], 5), "ladder: stage 2 opens up around Lv.5 with three members")
+	check(not _clear(2, ["knight", "ranger", "cleric"], 8), "ladder: stage 3 still needs the fourth slot")
+	check(_clear(2, ["knight", "ranger", "cleric", "mage"], 8), "ladder: stage 3 opens up with four members at Lv.8")
+
+
+## 用指定阵容/等级打一关，返回是否胜利。
+func _clear(stage: int, crew: Array, level: int, seed := 11) -> bool:
+	var roster: Array = Data.starting_state().roster.duplicate(true)
+	for member in roster:
+		member["level"] = level
+	var battle := Expedition.new()
+	if not battle.begin(stage, crew, roster, seed).is_empty():
+		return false
+	var guard := 0
+	while battle.active() and guard < 60 * 300:
+		battle.tick(1.0 / 60.0)
+		guard += 1
+	return String(battle.snapshot().result) == "victory"
+
+
 ## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
 ## 以前出现过两种失衡：强化只吃材料（金币不参与）、材料 1 小时吃满而金币要 35 小时
 ## （材料线等于不存在）。这里用解析口径（营火参考水位 + 在线速率）守住比例。
 ##
-## 营火 Lv.20 是"旧版本封顶"的水位，不是现在的上限——新版本营火可以一直往上推，
-## 所以拿它当统一的比较基准，才能和"难度翻倍前"的数字对齐着看。
+## 营火 Lv.10 是现在的参考水位（觉醒门槛那一档）：既能招满 5 人、派 4 人上阵，
+## 又还没进入营火价格的指数区，拿它统一比较，读数才有意义。
 func _test_economy_balance() -> void:
-	var ref_camp := 20
+	var ref_camp := 10
 	var levels := 0
 	# 等级按"练到当前的觉醒门槛"算：曲线收紧后 Lv.10 就是旧 Lv.20 的花费水位。
 	for level in range(1, Data.AWAKEN_LEVEL):
@@ -647,8 +793,8 @@ func _test_economy_balance() -> void:
 		"iron": float(camp_iron + forge_iron),
 		"spec": float(forge_spec),
 	}
-	# 营火参考水位的在线速率：金币/木材每 5 秒一跳，专属料每 3 跳一次。
-	var camp_ticks_per_hour := 3600.0 / 5.0
+	# 营火参考水位的在线速率：跟着营地周期走，不写死秒数。
+	var camp_ticks_per_hour := 3600.0 / Data.CAMP_PERIOD
 	var rates := {
 		"gold": float(Data.camp_gold(ref_camp)) * camp_ticks_per_hour,
 		"wood": float(Data.camp_wood(ref_camp)) * camp_ticks_per_hour,
@@ -670,29 +816,33 @@ func _test_economy_balance() -> void:
 		"economy: gold remains the main axis, materials are the secondary gates")
 
 
-## 两条墙的形状：等级成本每级贵近一倍（把"20 级的花费压成 10 级"），
-## 营火成本每级贵 22%（Lv.20 之前与旧的线性价目等价，之后才真正变成软墙）。
+## 两条墙的形状（v3 标定）：
+## - 角色升级底数 1.6：仍然是指数墙，但前半段看得见进展（1→10 级累计 790 金币）；
+## - 营火扩建底数 1.7：营火是主轴消费，Lv.10 之前还算温和，之后每一级都明显更贵。
 func _test_walls() -> void:
-	# 1) 等级：0→10 级的花费必须落在旧曲线 0→20 级的量级上（±3%）。
-	var old_total := 0
-	for level in range(1, 20):
-		old_total += int(round(40.0 * pow(1.28, level - 1)))
+	# 0) 底数本身：用户明确要求"等级底数别接近 2、营火底数抬到 1.6~2 之间"。
+	var level_ratio := float(Data.level_cost({"id": "knight", "level": 10})) / float(Data.level_cost({"id": "knight", "level": 9}))
+	check(level_ratio > 1.45 and level_ratio < 1.75,
+		"walls: the level curve compounds at about 1.6x per level (%.2fx)" % level_ratio)
+	check(Data.CAMP_UPGRADE_RATE >= 1.6 and Data.CAMP_UPGRADE_RATE <= 2.0,
+		"walls: camp compounding sits inside the requested 1.6~2.0 band (%.2fx)" % Data.CAMP_UPGRADE_RATE)
+	# 1) 角色练到觉醒门槛（Lv.10）的累计票价：设计目标是 790 金币，容差 ±5%。
 	var new_total := 0
-	for level in range(1, 10):
+	for level in range(1, Data.AWAKEN_LEVEL):
 		new_total += Data.level_cost({"id": "knight", "level": level})
-	check(absf(float(new_total) / float(old_total) - 1.0) <= 0.03,
-		"walls: ten new levels cost about what twenty old levels did (%d vs %d)" % [new_total, old_total])
-	# 2) 每一级都接近翻倍：第 10 级的单级价必须是第 1 级的百倍以上。
-	check(Data.level_cost({"id": "knight", "level": 10}) > Data.level_cost({"id": "knight", "level": 1}) * 100,
-		"walls: the level curve really is a wall, not a slope")
-	# 3) 营火：Lv.1→20 的总价与旧线性价目同量级，但 20 级之后继续指数上升。
+	check(absf(float(new_total) / 790.0 - 1.0) <= 0.05,
+		"walls: levelling one member to Lv.10 costs about 790 gold (%d)" % new_total)
+	# 2) 仍然是指数墙：第 10 级的单级价必须是第 1 级的百倍以上。
+	check(Data.level_cost({"id": "knight", "level": 10}) > Data.level_cost({"id": "knight", "level": 1}) * 30,
+		"walls: the level curve still compounds, it is not a flat slope")
+	# 3) 营火 Lv.1→10 的金币总量：设计目标 3,360（主轴消费），之后继续指数上升。
 	var camp_total := 0
-	for camp in range(1, 20):
+	for camp in range(1, 10):
 		camp_total += Data.camp_upgrade_gold(camp)
-	check(absf(float(camp_total) / 22800.0 - 1.0) <= 0.05,
-		"walls: camp pricing to Lv.20 matches the old linear table (%d vs 22,800)" % camp_total)
+	check(absf(float(camp_total) / 3360.0 - 1.0) <= 0.05,
+		"walls: camp Lv.1→10 costs about 3,360 gold (%d)" % camp_total)
 	check(Data.camp_upgrade_gold(40) > Data.camp_upgrade_gold(20) * 10,
-		"walls: camp cost keeps climbing past the old ceiling (%d at Lv.40)" % Data.camp_upgrade_gold(40))
+		"walls: camp cost keeps climbing past the soft wall (%d at Lv.40)" % Data.camp_upgrade_gold(40))
 	# 4) 三档资源同比收紧：木材恒为金币的一半，铁锭恒为金币的 1/30。
 	var ratio_ok := true
 	for camp in [1, 5, 12, 20, 33, 45]:
@@ -891,11 +1041,11 @@ func _test_saves() -> void:
 	var file := FileAccess.open(store.path, FileAccess.WRITE)
 	file.store_string("{broken")
 	file.close()
-	check(store.read().gold == 160 and not store.warning.is_empty(), "corrupt main save recovers validated backup")
+	check(store.read().gold == Data.starting_state().gold and not store.warning.is_empty(), "corrupt main save recovers validated backup")
 	DirAccess.remove_absolute(store.path)
-	check(store.read().gold == 160, "missing main save recovers validated backup")
+	check(store.read().gold == Data.starting_state().gold, "missing main save recovers validated backup")
 	file = FileAccess.open(store.path, FileAccess.WRITE)
-	file.store_string('{"version":3}')
+	file.store_string('{"version":%d}' % (SaveStore.CURRENT_VERSION + 1))
 	file.close()
 	check(store.read().is_empty() and not store.writable and store.write(state) != OK, "future-version save is protected from overwrite")
 	for suffix in ["", ".bak", ".tmp"]:

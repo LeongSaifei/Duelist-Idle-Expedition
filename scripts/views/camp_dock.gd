@@ -10,11 +10,20 @@ const TAB_WIDTH := 176.0
 ## _ensure_extra_resources() 在运行时补——组员的场景只有两种资源，
 ## 在这里补既不冲突场景文件，也不会因为场景重排而错位。
 const RESOURCES := [
-	{"key": "gold", "icon": "coin", "tip": "金币", "color": "orange"},
-	{"key": "wood", "icon": "wood", "tip": "木材 · 通用建材与游侠强化", "color": "green"},
-	{"key": "iron", "icon": "iron", "tip": "铁锭 · 守卫强化与营火扩建", "color": "ink"},
-	{"key": "metals", "icon": "metal", "tip": "秘银 · 突破与觉醒", "color": "orange"},
+	{"key": "gold", "icon": "coin", "tip": "金币 · 招募、升级与营火扩建", "color": "gold"},
+	{"key": "wood", "icon": "wood", "tip": "木材 · 通用建材与游侠强化", "color": "wood"},
+	{"key": "iron", "icon": "iron", "tip": "铁锭 · 守卫强化与营火扩建", "color": "iron"},
+	{"key": "metals", "icon": "metal", "tip": "秘银 · 突破与觉醒，星台每 12 小时凝 1 枚", "color": "metals"},
 ]
+## 顶栏底是米色羊皮纸（#eee6cc），数字必须是深色才看得见。
+## 之前 iron 借用了 UI.INK —— 那是深色主题的浅米白 #e8dfcc，压在米色底上几乎完全隐形。
+## 这四个颜色与场景里 Gold / Wood 两个 Label 的 font_color 同一族，四格亮度一致。
+const RESOURCE_COLORS := {
+	"gold": Color("a56632"),
+	"wood": Color("3c7865"),
+	"iron": Color("454a52"),
+	"metals": Color("3f5a72"),
+}
 var refs := {}
 var nav := {}
 var background_texture: Texture2D
@@ -45,7 +54,6 @@ func _ready() -> void:
 ## 补齐 .tscn 里没有的两格资源。节点同时写 game_ref 与 dock_ref，
 ## 这样 GameView 的 Bindings.collect(self, "game_ref") 也能拿到同一批节点。
 func _ensure_extra_resources() -> void:
-	var colors := {"orange": UI.ORANGE, "green": UI.GREEN, "ink": UI.INK}
 	for entry in RESOURCES:
 		var key := String(entry.key)
 		var icon_key := String(key) + "_icon"
@@ -55,8 +63,9 @@ func _ensure_extra_resources() -> void:
 		label.name = key.capitalize()
 		label.theme_type_variation = "CaptionLabel"
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		label.add_theme_color_override("font_color", colors[String(entry.color)])
+		label.add_theme_color_override("font_color", RESOURCE_COLORS[String(entry.color)])
 		label.add_theme_font_size_override("font_size", 12)
+		label.tooltip_text = String(entry.tip)
 		label.set_meta("dock_ref", key)
 		label.set_meta("game_ref", key)
 		add_child(label)
