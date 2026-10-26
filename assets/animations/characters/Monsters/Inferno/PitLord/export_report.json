@@ -1,0 +1,341 @@
+{
+  "unit_name": "PitLord",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/animation_single_pose_20261026.json",
+  "reference_scale": 0.0547008547008547,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        29,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1270
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        51,
+        32,
+        114,
+        105
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        42,
+        118,
+        110
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        53,
+        30,
+        117,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1220
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        34,
+        119,
+        107
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        49,
+        52,
+        111,
+        109
+      ]
+    },
+    {
+      "action": "Rain_Of_Fire",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Rain_Of_Fire/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Rain_Of_Fire",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Rain_Of_Fire/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Rain_Of_Fire/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        47,
+        31,
+        111,
+        104
+      ]
+    },
+    {
+      "action": "Rain_Of_Fire",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Rain_Of_Fire/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0547008547008547,
+      "visible_bounds": [
+        55,
+        30,
+        119,
+        104
+      ]
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "unit_name": "Pyromaniac",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/animation_single_pose_20261026.json",
+  "reference_scale": 0.034782608695652174,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        66,
+        50,
+        101,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1470
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        66,
+        49,
+        101,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        63,
+        57,
+        98,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        66,
+        50,
+        101,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1370
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        63,
+        57,
+        98,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1270
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        65,
+        64,
+        100,
+        106
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        66,
+        50,
+        101,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        65,
+        57,
+        100,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1430
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        65,
+        52,
+        101,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        66,
+        50,
+        101,
+        103
+      ]
+    },
+    {
+      "action": "Fire_Wave",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Fire_Wave/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        65,
+        57,
+        100,
+        102
+      ]
+    },
+    {
+      "action": "Fire_Wave",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Fire_Wave/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Fire_Wave/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        63,
+        54,
+        99,
+        102
+      ]
+    },
+    {
+      "action": "Fire_Wave",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Pyromaniac/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Alchemist/Pyromaniac/Fire_Wave/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1430
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034782608695652174,
+      "visible_bounds": [
+        65,
+        52,
+        101,
+        102
+      ]
+    }
+  ]
+}

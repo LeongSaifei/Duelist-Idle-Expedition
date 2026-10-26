@@ -1,0 +1,66 @@
+{
+  "unit_name": "Siren",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/animation_single_pose_20261026_CharmSong.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Charm_Song",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/raw_single_pose_20261026/Song/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/Siren/CharmSong/Charm_Song/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        512,
+        770
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        64,
+        51,
+        101,
+        109
+      ]
+    },
+    {
+      "action": "Charm_Song",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/raw_single_pose_20261026/Song/001.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/Siren/CharmSong/Charm_Song/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        660
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        57,
+        56,
+        104,
+        107
+      ]
+    }
+  ]
+}

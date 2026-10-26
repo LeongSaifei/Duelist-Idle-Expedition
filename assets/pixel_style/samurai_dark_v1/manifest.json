@@ -1,0 +1,9 @@
+{
+  "style": "samurai-dark-v1",
+  "style_sha256": "eaf0f24ea254ae36b4ea6079b665994436c1115c111fa36c4249ef98a2d7c3d4",
+  "characters": 96,
+  "textures": 1169,
+  "resources": 151,
+  "source_report": "outputs/sprite_cleanup/v1/report.json",
+  "originals": "res://assets/animations/characters/"
+}

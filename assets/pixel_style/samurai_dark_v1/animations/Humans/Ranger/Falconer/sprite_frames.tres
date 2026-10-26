@@ -1,0 +1,35 @@
+[gd_resource type="SpriteFrames" load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Idle/000.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Idle/001.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Hit/000.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Hit/001.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Death/000.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Death/001.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack/000.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack/001.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack/002.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack_Bow/000.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack_Bow/001.png" id="tex_10"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Humans/Ranger/Falconer/Attack_Bow/002.png" id="tex_11"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
+{"duration": 1, "texture": ExtResource("tex_1")}],
+"loop": true, "name": &"idle", "speed": 3},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_2")},
+{"duration": 1, "texture": ExtResource("tex_3")}],
+"loop": false, "name": &"hit", "speed": 7},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_4")},
+{"duration": 4, "texture": ExtResource("tex_5")}],
+"loop": false, "name": &"death", "speed": 5},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_6")},
+{"duration": 2, "texture": ExtResource("tex_7")},
+{"duration": 2, "texture": ExtResource("tex_8")}],
+"loop": false, "name": &"attack", "speed": 6},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_9")},
+{"duration": 2, "texture": ExtResource("tex_10")},
+{"duration": 1, "texture": ExtResource("tex_11")}],
+"loop": false, "name": &"attack_bow", "speed": 7}
+]

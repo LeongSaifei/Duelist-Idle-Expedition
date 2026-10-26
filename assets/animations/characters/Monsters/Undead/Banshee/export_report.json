@@ -1,0 +1,441 @@
+{
+  "unit_name": "Banshee",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/animation_single_pose_20261024.json",
+  "reference_scale": 0.06458333333333334,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 17,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        54,
+        32,
+        94,
+        104
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Attack1/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        790,
+        1134
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        44,
+        32,
+        99,
+        107
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Attack1/002.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1149
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        30,
+        105,
+        106
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Attack2/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1134
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        54,
+        33,
+        100,
+        107
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Attack2/002.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        630,
+        1119
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        49,
+        33,
+        119,
+        108
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Move/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Move/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        865,
+        1164
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        42,
+        31,
+        90,
+        105
+      ]
+    },
+    {
+      "action": "Move",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Move/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Move/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        790,
+        1134
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        37,
+        31,
+        99,
+        106
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        1109
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        45,
+        34,
+        95,
+        107
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1124
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        38,
+        33,
+        111,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        1109
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        45,
+        34,
+        95,
+        107
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        740,
+        1185
+      ],
+      "offset": [
+        0,
+        2
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        39,
+        31,
+        108,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Banshee/raw_single_pose_20261024/Death/002.png",
+      "output": "res://assets/sprites/Monsters/Undead/Banshee/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        660,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06458333333333334,
+      "visible_bounds": [
+        60,
+        80,
+        101,
+        103
+      ]
+    }
+  ]
+}

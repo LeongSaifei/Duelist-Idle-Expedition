@@ -35,7 +35,7 @@ func set_visual(source: Library, id: String) -> void:
 	actor.sprite_frames = library.frames(id)
 	actor.visible = actor.sprite_frames != null
 	if actor.visible:
-		play_action("idle")
+		play_action(library.default_action(id))
 
 func play_action(value: StringName) -> void:
 	if actor.sprite_frames == null or not actor.sprite_frames.has_animation(value):

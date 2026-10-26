@@ -1,0 +1,441 @@
+{
+  "unit_name": "Spellblade",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/animation_single_pose_20261026.json",
+  "reference_scale": 0.040983606557377046,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 17,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        50,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        59,
+        53,
+        103,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        57,
+        55,
+        105,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        53,
+        62,
+        107,
+        102
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Attack1/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1160
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        57,
+        56,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Attack1/001.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1140
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        61,
+        56,
+        111,
+        106
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Attack2/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        58,
+        51,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Attack2/001.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        55,
+        52,
+        104,
+        103
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    },
+    {
+      "action": "Dash",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Attack1/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Dash/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1160
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        57,
+        56,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Dash",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Dash/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Dash/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        48,
+        58,
+        104,
+        99
+      ]
+    },
+    {
+      "action": "Dash",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Spellblade/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Samurai/Spellblade/Dash/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040983606557377046,
+      "visible_bounds": [
+        56,
+        51,
+        106,
+        104
+      ]
+    }
+  ]
+}

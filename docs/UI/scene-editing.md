@@ -15,7 +15,7 @@
 | `scenes/ui/pages/settings_page.tscn` | 设置页面 |
 | `scenes/ui/pages/expedition_page.tscn` | 远征地图与图鉴切换 |
 | `scenes/ui/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/enemy_gallery.tscn` | 敌人图鉴布局 |
+| `scenes/ui/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
 | `scenes/ui/confirmation_dialog.tscn` | 通用确认弹窗 |
 
 ## 调整布局

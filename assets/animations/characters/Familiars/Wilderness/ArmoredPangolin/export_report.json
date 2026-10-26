@@ -1,0 +1,291 @@
+{
+  "unit_name": "ArmoredPangolin",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/animation_single_pose_20261026.json",
+  "reference_scale": 0.03529411764705882,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        39,
+        64,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        38,
+        64,
+        65
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Walk/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Walk/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        860
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        40,
+        64,
+        69
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Walk/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Walk/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        860
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        40,
+        64,
+        67
+      ]
+    },
+    {
+      "action": "Roll_Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Roll_Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        39,
+        64,
+        66
+      ]
+    },
+    {
+      "action": "Roll_Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Roll_Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Roll_Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1050,
+        830
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        17,
+        42,
+        62,
+        69
+      ]
+    },
+    {
+      "action": "Roll_Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Roll_Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Roll_Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        780,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        37,
+        40,
+        63,
+        64
+      ]
+    },
+    {
+      "action": "Roll_Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Roll_Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Roll_Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1050,
+        830
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        17,
+        42,
+        62,
+        69
+      ]
+    },
+    {
+      "action": "Roll_Attack",
+      "frame": 4,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Roll_Attack/004.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        39,
+        64,
+        66
+      ]
+    },
+    {
+      "action": "Stun_Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Stun_Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Stun_Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        13,
+        38,
+        63,
+        69
+      ]
+    },
+    {
+      "action": "Stun_Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ArmoredPangolin/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ArmoredPangolin/Stun_Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03529411764705882,
+      "visible_bounds": [
+        12,
+        39,
+        64,
+        66
+      ]
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "unit_name": "ShadowBlade",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/animation_single_pose_20261025.json",
+  "reference_scale": 0.028148148148148148,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1440
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        69,
+        62,
+        95,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Attack1/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1440
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        66,
+        61,
+        95,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Attack1/002.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        65,
+        96,
+        104
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Attack2/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        68,
+        63,
+        94,
+        102
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Attack2/002.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1350
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        69,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Crouch",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Crouch/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Crouch",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Crouch/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Crouch/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        69,
+        64,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Slide",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Crouch/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Slide/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        69,
+        64,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Slide",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Slide/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Slide/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1300
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        65,
+        67,
+        94,
+        102
+      ]
+    },
+    {
+      "action": "Slide",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Slide/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Slide/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1410
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        68,
+        64,
+        96,
+        104
+      ]
+    },
+    {
+      "action": "Slide",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Crouch/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Slide/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        69,
+        64,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        70,
+        63,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        67,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        70,
+        63,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBlade/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/ShadowBlade/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028148148148148148,
+      "visible_bounds": [
+        66,
+        82,
+        95,
+        103
+      ]
+    }
+  ]
+}

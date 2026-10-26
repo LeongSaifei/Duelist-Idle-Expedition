@@ -1,0 +1,41 @@
+{
+  "unit_name": "SawbladeScamp",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/animation_single_pose_20261026_GearExplosion.json",
+  "reference_scale": 0.036,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Death_Explosion",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/GearBlast/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/GearExplosion/Death_Explosion/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        600
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036,
+      "visible_bounds": [
+        26,
+        30,
+        71,
+        68
+      ]
+    }
+  ]
+}

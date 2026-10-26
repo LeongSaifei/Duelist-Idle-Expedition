@@ -1,0 +1,341 @@
+{
+  "unit_name": "SawbladeScamp",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/animation_single_pose_20261026.json",
+  "reference_scale": 0.03414634146341464,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1070
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        28,
+        72,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1070
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        27,
+        72,
+        64
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        30,
+        32,
+        77,
+        66
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1070
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        28,
+        72,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1070
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        28,
+        72,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        29,
+        31,
+        74,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        420,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        38,
+        30,
+        82,
+        67
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1070
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        28,
+        72,
+        65
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        30,
+        34,
+        73,
+        65
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        680,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        28,
+        32,
+        73,
+        69
+      ]
+    },
+    {
+      "action": "Charge",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Charge/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        29,
+        31,
+        74,
+        65
+      ]
+    },
+    {
+      "action": "Charge",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Charge/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Charge/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        30,
+        30,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Charge",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SawbladeScamp/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SawbladeScamp/Charge/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        420,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03414634146341464,
+      "visible_bounds": [
+        38,
+        30,
+        82,
+        67
+      ]
+    }
+  ]
+}

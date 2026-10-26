@@ -1,0 +1,466 @@
+{
+  "unit_name": "Poisoner",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/animation_single_pose_20261025.json",
+  "reference_scale": 0.03247863247863248,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 18,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        62,
+        97,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        63,
+        63,
+        102,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Attack/002.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        580,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        66,
+        64,
+        102,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Roll/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Roll/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Roll/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        63,
+        63,
+        100,
+        102
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Roll/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Roll/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        61,
+        67,
+        101,
+        102
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Roll/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Smoke",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Smoke/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Smoke",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Smoke/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Smoke/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        65,
+        64,
+        101,
+        102
+      ]
+    },
+    {
+      "action": "Smoke",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Smoke/002.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Smoke/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        63,
+        64,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Smoke",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Smoke/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        66,
+        62,
+        99,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        67,
+        63,
+        97,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        66,
+        62,
+        99,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        920
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03247863247863248,
+      "visible_bounds": [
+        56,
+        76,
+        103,
+        104
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "unit_name": "TeslaCore",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/animation_single_pose_20261026_Arc.json",
+  "reference_scale": 0.025,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "Arc_Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Arc/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Arc/Arc_Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1000,
+        450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.025,
+      "visible_bounds": [
+        25,
+        41,
+        74,
+        59
+      ]
+    },
+    {
+      "action": "Arc_Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Arc/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Arc/Arc_Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        660,
+        600
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.025,
+      "visible_bounds": [
+        34,
+        37,
+        67,
+        64
+      ]
+    },
+    {
+      "action": "Arc_Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Arc/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Arc/Arc_Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1000,
+        450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.025,
+      "visible_bounds": [
+        25,
+        41,
+        74,
+        59
+      ]
+    }
+  ]
+}

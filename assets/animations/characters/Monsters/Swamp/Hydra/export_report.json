@@ -1,0 +1,316 @@
+{
+  "unit_name": "Hydra",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/animation_single_pose_20261025.json",
+  "reference_scale": 0.054945054945054944,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 12,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        104
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        50,
+        118,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        38,
+        50,
+        121,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        900,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        33,
+        48,
+        116,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        930
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        56,
+        117,
+        103
+      ]
+    },
+    {
+      "action": "Revive",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Revive/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        930
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        56,
+        117,
+        103
+      ]
+    },
+    {
+      "action": "Revive",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Revive/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Revive/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        900,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        34,
+        51,
+        113,
+        104
+      ]
+    },
+    {
+      "action": "Revive",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/Revive/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.054945054945054944,
+      "visible_bounds": [
+        35,
+        49,
+        118,
+        104
+      ]
+    }
+  ]
+}

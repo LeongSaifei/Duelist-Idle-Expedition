@@ -1,0 +1,41 @@
+{
+  "unit_name": "Poisoner",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/animation_single_pose_20261025_Dart.json",
+  "reference_scale": 0.008333333333333333,
+  "canvas": [
+    64,
+    32
+  ],
+  "pivot": [
+    32,
+    16
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Dart_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Poisoner/raw_single_pose_20261025/Dart_Move/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/Poisoner/Dart/Dart_Move/000.png",
+      "canvas": [
+        64,
+        32
+      ],
+      "source_anchor": [
+        832,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.008333333333333333,
+      "visible_bounds": [
+        27,
+        15,
+        38,
+        17
+      ]
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "unit_name": "GraveDigger",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/animation_single_pose_20261025.json",
+  "reference_scale": 0.041121495327102804,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        57,
+        105,
+        101
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1140
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        60,
+        55,
+        103,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        58,
+        63,
+        109,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        58,
+        60,
+        95,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1110
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        58,
+        60,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        900
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        56,
+        80,
+        107,
+        111
+      ]
+    },
+    {
+      "action": "Tomb_Place",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Tomb_Place/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Tomb_Place",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Tomb_Place/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Tomb_Place/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        59,
+        58,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Tomb_Place",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GraveDigger/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/GraveDigger/Tomb_Place/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.041121495327102804,
+      "visible_bounds": [
+        54,
+        58,
+        105,
+        102
+      ]
+    }
+  ]
+}

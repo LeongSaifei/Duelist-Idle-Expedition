@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/pixel_style/samurai_dark_v1/animations/Humans/Alchemist/MadChemist/Bottle/sprite_frames.tres" id="frames"]
+
+[node name="MadChemist" type="AnimatedSprite2D"]
+texture_filter = 1
+centered = false
+offset = Vector2(-50, -64)
+sprite_frames = ExtResource("frames")
+animation = &"bottle_move"

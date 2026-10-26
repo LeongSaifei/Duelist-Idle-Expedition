@@ -1,0 +1,341 @@
+{
+  "unit_name": "Basilisk",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/animation_single_pose_20261024.json",
+  "reference_scale": 0.06764705882352941,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        35,
+        110,
+        115
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        35,
+        110,
+        110
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        35,
+        110,
+        115
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        54,
+        110,
+        111
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Attack/002.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        38,
+        110,
+        115
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        35,
+        110,
+        115
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Walk/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Walk/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        55,
+        109,
+        110
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Walk/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Walk/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        32,
+        110,
+        111
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        36,
+        110,
+        112
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        35,
+        110,
+        115
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        36,
+        110,
+        112
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        58,
+        110,
+        113
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Basilisk/raw_single_pose_20261024/Death/002.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Basilisk/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        830,
+        1020
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06764705882352941,
+      "visible_bounds": [
+        25,
+        40,
+        110,
+        113
+      ]
+    }
+  ]
+}

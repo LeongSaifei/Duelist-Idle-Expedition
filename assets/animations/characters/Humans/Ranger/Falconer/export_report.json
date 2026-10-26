@@ -1,0 +1,316 @@
+{
+  "unit_name": "Falconer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/animation_single_pose_20261026.json",
+  "reference_scale": 0.030882352941176472,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 12,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1460
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        56,
+        96,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1430
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        69,
+        58,
+        93,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1380
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        67,
+        60,
+        94,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1330
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        66,
+        99,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        96,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        440,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        70,
+        55,
+        99,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        97,
+        102
+      ]
+    },
+    {
+      "action": "Attack_Bow",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack_Bow/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        97,
+        102
+      ]
+    },
+    {
+      "action": "Attack_Bow",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Attack_Bow/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack_Bow/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        490,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        69,
+        56,
+        98,
+        101
+      ]
+    },
+    {
+      "action": "Attack_Bow",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Falconer/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Falconer/Attack_Bow/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030882352941176472,
+      "visible_bounds": [
+        68,
+        57,
+        97,
+        102
+      ]
+    }
+  ]
+}

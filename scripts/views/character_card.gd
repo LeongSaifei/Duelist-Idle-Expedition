@@ -47,3 +47,18 @@ func _arrange() -> void:
 	caption.size = Vector2(size.x - 6, 17)
 	status.position = Vector2(5, 3)
 	status.size = Vector2(size.x - 10, 15)
+
+
+func apply_codex_skin() -> void:
+	caption.add_theme_color_override("font_color", Color("493b2d"))
+	status.add_theme_color_override("font_color", Color("934e3c"))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var selected: bool = state in ["pressed", "hover_pressed"]
+		var style := UI.box("d9c5a3" if selected else ("f2e7cc" if state == "hover" else "e9dec3"), "a8553e" if selected else "c5b28e", 0, 4)
+		style.set_border_width_all(1)
+		if selected:
+			style.border_width_left = 3
+		if state == "focus":
+			style.bg_color = Color.TRANSPARENT
+			style.border_color = Color("a8553e")
+		add_theme_stylebox_override(state, style)

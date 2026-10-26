@@ -1,0 +1,41 @@
+{
+  "unit_name": "Windrunner",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Windrunner/animation_single_pose_20261025_Arrow.json",
+  "reference_scale": 0.01,
+  "canvas": [
+    96,
+    32
+  ],
+  "pivot": [
+    48,
+    16
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Arrow_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Windrunner/raw_single_pose_20261025/Arrow_Move/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Windrunner/Arrow/Arrow_Move/000.png",
+      "canvas": [
+        96,
+        32
+      ],
+      "source_anchor": [
+        1086,
+        362
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.01,
+      "visible_bounds": [
+        38,
+        14,
+        58,
+        17
+      ]
+    }
+  ]
+}

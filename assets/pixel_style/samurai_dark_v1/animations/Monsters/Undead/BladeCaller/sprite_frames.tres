@@ -1,0 +1,103 @@
+[gd_resource type="SpriteFrames" load_steps=24 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BladeCaller/Attack.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BladeCaller/BladeCaller_Idle.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BladeCaller/Sword.png" id="tex_2"]
+
+[sub_resource type="AtlasTexture" id="frame_0_0"]
+atlas = ExtResource("tex_0")
+region = Rect2(0, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_0_1"]
+atlas = ExtResource("tex_0")
+region = Rect2(150, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_0_2"]
+atlas = ExtResource("tex_0")
+region = Rect2(300, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_0_3"]
+atlas = ExtResource("tex_0")
+region = Rect2(450, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_0_4"]
+atlas = ExtResource("tex_0")
+region = Rect2(600, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_0_5"]
+atlas = ExtResource("tex_0")
+region = Rect2(750, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_0"]
+atlas = ExtResource("tex_1")
+region = Rect2(0, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_1"]
+atlas = ExtResource("tex_1")
+region = Rect2(150, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_2"]
+atlas = ExtResource("tex_1")
+region = Rect2(300, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_3"]
+atlas = ExtResource("tex_1")
+region = Rect2(450, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_4"]
+atlas = ExtResource("tex_1")
+region = Rect2(600, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_1_5"]
+atlas = ExtResource("tex_1")
+region = Rect2(750, 0, 150, 150)
+
+[sub_resource type="AtlasTexture" id="frame_2_0"]
+atlas = ExtResource("tex_2")
+region = Rect2(0, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_1"]
+atlas = ExtResource("tex_2")
+region = Rect2(92, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_2"]
+atlas = ExtResource("tex_2")
+region = Rect2(184, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_3"]
+atlas = ExtResource("tex_2")
+region = Rect2(276, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_4"]
+atlas = ExtResource("tex_2")
+region = Rect2(368, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_5"]
+atlas = ExtResource("tex_2")
+region = Rect2(460, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_6"]
+atlas = ExtResource("tex_2")
+region = Rect2(552, 0, 92, 102)
+
+[sub_resource type="AtlasTexture" id="frame_2_7"]
+atlas = ExtResource("tex_2")
+region = Rect2(644, 0, 92, 102)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("frame_0_0")}, {"duration": 1.0, "texture": SubResource("frame_0_1")}, {"duration": 1.0, "texture": SubResource("frame_0_2")}, {"duration": 1.0, "texture": SubResource("frame_0_3")}, {"duration": 1.0, "texture": SubResource("frame_0_4")}, {"duration": 1.0, "texture": SubResource("frame_0_5")}],
+"loop": false,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("frame_1_0")}, {"duration": 1.0, "texture": SubResource("frame_1_1")}, {"duration": 1.0, "texture": SubResource("frame_1_2")}, {"duration": 1.0, "texture": SubResource("frame_1_3")}, {"duration": 1.0, "texture": SubResource("frame_1_4")}, {"duration": 1.0, "texture": SubResource("frame_1_5")}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("frame_2_0")}, {"duration": 1.0, "texture": SubResource("frame_2_1")}, {"duration": 1.0, "texture": SubResource("frame_2_2")}, {"duration": 1.0, "texture": SubResource("frame_2_3")}, {"duration": 1.0, "texture": SubResource("frame_2_4")}, {"duration": 1.0, "texture": SubResource("frame_2_5")}, {"duration": 1.0, "texture": SubResource("frame_2_6")}, {"duration": 1.0, "texture": SubResource("frame_2_7")}],
+"loop": false,
+"name": &"sword",
+"speed": 10.0
+}]

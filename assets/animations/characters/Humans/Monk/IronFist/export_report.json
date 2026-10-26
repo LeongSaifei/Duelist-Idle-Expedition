@@ -1,0 +1,491 @@
+{
+  "unit_name": "IronFist",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/animation_single_pose_20261026.json",
+  "reference_scale": 0.034129692832764506,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 19,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        50,
+        97,
+        100
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        550,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        63,
+        56,
+        96,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1340
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        63,
+        63,
+        98,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        69,
+        99,
+        109
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack1/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1410
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        57,
+        97,
+        102
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack1/001.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1360
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        62,
+        98,
+        107
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack1/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1410
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        57,
+        97,
+        102
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack2/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        55,
+        98,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack2/001.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1360
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        60,
+        98,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack2/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        55,
+        98,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 4,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Attack2/001.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/004.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1360
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        60,
+        98,
+        104
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 5,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Attack2/005.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Parry",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Parry/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    },
+    {
+      "action": "Parry",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Parry/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Parry/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1420
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        55,
+        98,
+        103
+      ]
+    },
+    {
+      "action": "Parry",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/Parry/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        560,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.034129692832764506,
+      "visible_bounds": [
+        64,
+        51,
+        97,
+        101
+      ]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "unit_name": "BogHag",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/animation_single_pose_20261024_Bottle.json",
+  "reference_scale": 0.015,
+  "canvas": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    64
+  ],
+  "frame_count": 5,
+  "frames": [
+    {
+      "action": "Bottle_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Bottle_Move/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Move/000.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        620,
+        760
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.015,
+      "visible_bounds": [
+        44,
+        57,
+        54,
+        69
+      ]
+    },
+    {
+      "action": "Bottle_Move",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Bottle_Move/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Move/001.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        590,
+        750
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.015,
+      "visible_bounds": [
+        44,
+        57,
+        58,
+        70
+      ]
+    },
+    {
+      "action": "Bottle_Explode",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Bottle_Explode/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Explode/000.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        700,
+        800
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.015,
+      "visible_bounds": [
+        40,
+        56,
+        55,
+        68
+      ]
+    },
+    {
+      "action": "Bottle_Explode",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Bottle_Explode/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Explode/001.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        650,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.015,
+      "visible_bounds": [
+        38,
+        53,
+        57,
+        69
+      ]
+    },
+    {
+      "action": "Bottle_Explode",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Bottle_Explode/002.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Explode/002.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        650,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.015,
+      "visible_bounds": null
+    }
+  ]
+}

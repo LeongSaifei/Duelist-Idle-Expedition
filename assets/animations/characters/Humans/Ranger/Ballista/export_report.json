@@ -1,0 +1,291 @@
+{
+  "unit_name": "Ballista",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/animation_single_pose_20261025.json",
+  "reference_scale": 0.04363636363636364,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        61,
+        52,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        62,
+        53,
+        115,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        61,
+        52,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        440,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        63,
+        50,
+        117,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Attack/002.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        63,
+        55,
+        116,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Attack/003.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        65,
+        54,
+        116,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 4,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Attack/004.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        61,
+        52,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        62,
+        55,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        450,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        61,
+        52,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        62,
+        55,
+        115,
+        104
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Ballista/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Ballista/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04363636363636364,
+      "visible_bounds": [
+        54,
+        75,
+        109,
+        111
+      ]
+    }
+  ]
+}

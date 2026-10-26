@@ -1,0 +1,66 @@
+{
+  "unit_name": "SteamGoliath",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/animation_single_pose_20261026_SteamCloud.json",
+  "reference_scale": 0.06363636363636363,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Steam_Burst",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Steam/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/SteamCloud/Steam_Burst/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        650
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06363636363636363,
+      "visible_bounds": [
+        40,
+        40,
+        122,
+        117
+      ]
+    },
+    {
+      "action": "Steam_Burst",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Steam/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/SteamCloud/Steam_Burst/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        650
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06363636363636363,
+      "visible_bounds": [
+        41,
+        41,
+        121,
+        115
+      ]
+    }
+  ]
+}

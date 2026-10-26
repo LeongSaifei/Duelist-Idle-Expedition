@@ -1,0 +1,291 @@
+{
+  "unit_name": "SilverWolf",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/animation_single_pose_20261025.json",
+  "reference_scale": 0.02909090909090909,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Sitting",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Sitting/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Sitting/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        31,
+        36,
+        62,
+        65
+      ]
+    },
+    {
+      "action": "Howl",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Howl/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        37,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Howl",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Howl/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Howl/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        975
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        27,
+        36,
+        69,
+        65
+      ]
+    },
+    {
+      "action": "Howl",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Howl/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        37,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        37,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        36,
+        67,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        38,
+        69,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        36,
+        69,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        37,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Run/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        25,
+        39,
+        70,
+        62
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SilverWolf/raw_single_pose_20261025/Run/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SilverWolf/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02909090909090909,
+      "visible_bounds": [
+        26,
+        39,
+        68,
+        63
+      ]
+    }
+  ]
+}

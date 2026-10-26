@@ -1,0 +1,91 @@
+{
+  "unit_name": "VoidLarva",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/animation_single_pose_20261025_VoidAcid.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "Acid_Explode",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/VoidAcid/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/VoidAcid/Acid_Explode/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        650
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        42,
+        71,
+        82
+      ]
+    },
+    {
+      "action": "Acid_Explode",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/VoidAcid/001.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/VoidAcid/Acid_Explode/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        730
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        37,
+        75,
+        78
+      ]
+    },
+    {
+      "action": "Acid_Puddle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/VoidAcid/001.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/VoidAcid/Acid_Puddle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        730
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        37,
+        75,
+        78
+      ]
+    }
+  ]
+}
