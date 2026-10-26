@@ -10,6 +10,7 @@ const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
 signal new_game_requested
+signal restore_requested
 signal quit_requested
 signal preferences_changed(values: Dictionary)
 var presentation: Dictionary = {}
@@ -37,6 +38,19 @@ var modal_action: Callable
 var offline_reward := {}
 var save_status := "每 10 秒自动保存"
 var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
+## 组员的每个页面都是 .tscn 写死的，我们这条线多出来的面板一律运行时挂上去，
+## 免得每次合并都要在场景文件里三方对撞（见 _build_extras）。
+var camp_caps: Label
+var reset_button: Button
+var restore_button: Button
+var restore_hint: Label
+var achievement_summary: Label
+var restore_available := false
+## 没实装 / 没解锁的角色卡统一压成这个冷灰：饱和度掉下去，亮度也降一档，
+## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
+## 用 modulate 而不是灰度 shader：卡面是 Button + 子节点，shader 只作用于自身绘制，
+## 盖不住里面的角色立绘；modulate 会连带子节点一起乘，才是整张卡变灰。
+const LOCKED_TINT := Color(0.60, 0.65, 0.72)
 
 func render(snapshot: Dictionary) -> void:
 	presentation = snapshot.duplicate(true)
@@ -62,6 +76,7 @@ func update_progress(progress: Dictionary) -> void:
 
 func _ready() -> void:
 	_bind_scene()
+	_build_extras()
 	window_mode.layout_changed.connect(_adapt_layout)
 	window_mode.configure(get_window(), management_window, dialog_window)
 	window_mode.preferences_changed.connect(_save_settings)
@@ -145,6 +160,101 @@ func _connect_scene_actions(node: Node) -> void:
 		node.pressed.connect(Callable(self, action.method).bindv(action.get("arguments", [])))
 	for child in node.get_children():
 		_connect_scene_actions(child)
+
+
+## ── 兼容层：把我们这条线新加的面板挂到组员的场景上 ───────────────────────────
+## 场景版界面的代价是"多一个面板就要动 .tscn"，而那是最容易三方冲突的文件。
+## 所以这里只在运行时往页面现有的滚动容器里追加，场景文件一行不改：
+## 组员照旧编辑他们的 .tscn，我们的面板照样存在，合并时不会再打架。
+func _build_extras() -> void:
+	_build_camp_caps()
+	_build_dev_panel()
+	_build_achievement_panel()
+
+
+## 找页面里的滚动内容容器（ScrollContainer 下的第一个 VBoxContainer）。
+func _page_content(page: Node) -> Node:
+	if page == null:
+		return null
+	for child in page.get_children():
+		if child is ScrollContainer:
+			for inner in child.get_children():
+				if inner is VBoxContainer:
+					return inner
+	return page
+
+
+func _extra_panel(host: Node, title: String, background := "f2f4ef") -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UI.box(background, "c7bfae", 2, 10))
+	host.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	var heading := Label.new()
+	heading.text = title
+	heading.add_theme_font_size_override("font_size", 17)
+	column.add_child(heading)
+	return column
+
+
+func _extra_paragraph(text: String, color: Color = UI.MUTED) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+func _extra_button(text: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size.y = 32
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(callback)
+	return button
+
+
+## 营地面板：等级上限 / 派遣 / 招募 / 职业四条容量，以及"再升几级能放开"。
+func _build_camp_caps() -> void:
+	var host := _page_content(pages.get("camp"))
+	if host == null:
+		return
+	var column := _extra_panel(host, "营火容量")
+	# 贴着营地本体放在第二格：容量是"扩建之后能放开什么"的直接答案，
+	# 落到页面最底部玩家要滚下去才看得到。
+	host.move_child(column.get_parent(), 1)
+	camp_caps = _extra_paragraph("")
+	camp_caps.add_theme_color_override("font_color", UI.INK)
+	column.add_child(camp_caps)
+
+
+## 设置页的「开发测试」：重置 → 确定 → 备份可恢复。
+func _build_dev_panel() -> void:
+	var host := _page_content(pages.get("settings"))
+	if host == null:
+		return
+	var column := _extra_panel(host, "开发测试", "fbeeee")
+	column.add_child(_extra_paragraph(
+		"重置进度 = 把当前旅团连同存档一起换回开局状态。\n"
+		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
+	reset_button = _extra_button("重置进度（测试）…", _confirm_reset)
+	column.add_child(reset_button)
+	restore_button = _extra_button("恢复重置前的进度…", _confirm_restore)
+	column.add_child(restore_button)
+	restore_hint = _extra_paragraph("", UI.ORANGE)
+	column.add_child(restore_hint)
+
+
+func _build_achievement_panel() -> void:
+	var host := _page_content(pages.get("settings"))
+	if host == null:
+		return
+	var column := _extra_panel(host, "成就", "eef0ea")
+	achievement_summary = _extra_paragraph("")
+	column.add_child(achievement_summary)
+	column.add_child(_extra_button("查看成就列表", _show_achievements))
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -291,6 +401,11 @@ func _refresh() -> void:
 	camp_dock.queue_redraw()
 	refs.gold.text = _number(presentation.gold)
 	refs.wood.text = _number(presentation.wood)
+	# 铁锭与秘银是我们这条线加的资源（组员的顶栏只有两格），camp_dock 会在运行时补节点。
+	if refs.has("iron"):
+		refs.iron.text = _number(presentation.get("iron", 0))
+	if refs.has("metals"):
+		refs.metals.text = "%d/%d" % [int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 0))]
 	refs.window_level.text = "营地 Lv.%d" % presentation.camp.level
 	refs.dock_party.text = "成员 %d · 编队 %d/%d" % [presentation.roster_count, presentation.party.size(), presentation.party_limit]
 	refs.camp_badge.text = "营地 Lv.%d · 休整中" % presentation.camp.level
@@ -300,9 +415,28 @@ func _refresh() -> void:
 	_refresh_forge()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每轮增加 %d 金币和 %d 木材。" % [str(camp.period), camp.gold_per_tick, camp.wood_per_tick, camp.gold_growth, camp.wood_growth]
-	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材" % [camp.upgrade.gold, camp.upgrade.wood]
+	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 5 秒 +%d 金币 / +%d 木材（成本每级贵 22%%）。" % [
+		str(camp.period), camp.gold_per_tick, camp.wood_per_tick,
+		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
+		int(camp.get("next_wood_per_tick", camp.wood_per_tick))]
+	# 营火没有硬上限了，"营地已满级"这句话不再成立——按钮只讲这次要付多少。
+	refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
+		camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0))]
+	if camp_caps != null:
+		camp_caps.text = "容量随营火提升（没有上限，只有越来越贵的成本）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s" % [
+			int(presentation.level_cap), int(camp.get("next_level_cap", presentation.level_cap)),
+			presentation.party.size(), int(presentation.party_limit), _next_hint(presentation.party_next_camp, "可多派 1 人"),
+			int(presentation.roster_count), int(presentation.roster_limit), _next_hint(presentation.roster_next_camp, "可多招 1 人"),
+			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业")]
+	if achievement_summary != null:
+		var achieved: Dictionary = presentation.get("achievements", {})
+		achievement_summary.text = "已达成 %d / %d。成就只记录旅程，不改动任何属性。" % [
+			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
+	if restore_button != null:
+		restore_button.disabled = not restore_available
+		restore_hint.text = "最近一次重置前的备份：可恢复。" if restore_available else "还没有重置备份 —— 先重置一次，这里才会亮。"
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
+	expedition.set_maintenance(not bool(presentation.get("expedition_enabled", true)))
 	var names: Array[String] = []
 	for id in presentation.party:
 		var hero: Dictionary = presentation.members[id].hero
@@ -324,9 +458,12 @@ func _refresh_roster() -> void:
 		var button: Button = roster_cards[visual_id]
 		var title: String = character_library.title(visual_id)
 		var group: String = character_library.group_title(visual_id)
+		var state := _card_state(member_id, data, owned)
 		button.caption.text = title
-		button.status.text = "Lv.%d" % int(data.member.level) if owned else ""
-		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name)
+		button.status.text = _card_status(state, data)
+		# 低饱和度：没实装 / 没解锁的卡整块压成冷灰，一眼就能和"能用的"分开。
+		button.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
+		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name) + ("" if state.is_empty() else "\n" + _card_hint(state, data))
 		button.set_pressed_no_signal(selected_visual == visual_id)
 		var matches: bool = query.is_empty() or (title + group + visual_id).to_lower().contains(query)
 		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and deployed) or (roster_filter == 3 and not owned))
@@ -350,11 +487,50 @@ func _refresh_roster() -> void:
 	refs.party_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 2)
 	refs.recruit_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 3)
 
+
+## 角色卡的三种状态：
+##   ""              正常（已招募 / 已解锁可招募）
+##   "unimplemented" 只有美术资源，还没接养成数值（卡是死的）
+##   "locked"        有数值但职业锁没开
+## 两种"不能用"在卡面上都画成低饱和度，区别只在状态文字上。
+func _card_state(member_id: String, data: Dictionary, owned: bool) -> String:
+	if owned:
+		return ""
+	if member_id.is_empty() or data.is_empty():
+		return "unimplemented"
+	if not bool(data.get("unlocked", true)):
+		return "locked"
+	return ""
+
+
+func _card_status(state: String, data: Dictionary) -> String:
+	match state:
+		"unimplemented":
+			return "未实装"
+		"locked":
+			return "未解锁"
+		_:
+			if bool(data.get("owned", false)):
+				return "Lv.%d" % int(data.member.level)
+			return "未招募" if not data.is_empty() else ""
+
+
+func _card_hint(state: String, data: Dictionary) -> String:
+	match state:
+		"unimplemented":
+			return "只有美术资源，还没有对应的养成数值。"
+		"locked":
+			return String(data.get("unlock_text", "尚未解锁"))
+		_:
+			return ""
+
 func _refresh_details() -> void:
 	if not character_library.entries.has(selected_visual):
 		return
 	refs.hero_portrait.set_visual(character_library, selected_visual)
 	_sync_portrait_actions(refs.portrait_action)
+	# 立绘跟着卡片一起变灰：卡是灰的、点开却是彩色，会让人以为解锁了。
+	refs.hero_portrait.modulate = Color.WHITE
 	if not visual_members.has(selected_visual):
 		refs.hero_name.text = character_library.title(selected_visual)
 		refs.hero_role.text = character_library.group_title(selected_visual) + " · " + str(character_library.entries[selected_visual].name)
@@ -364,16 +540,17 @@ func _refresh_details() -> void:
 		for value in refs.stat_values.values():
 			value.text = "—"
 		refs.hero_skill.text = "—"
-		refs.member_status.text = "预览"
+		refs.member_status.text = "未实装"
+		refs.hero_portrait.modulate = LOCKED_TINT
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = "此武者暂未开放招募。\n可先查看外观与兵装。"
-		refs.upgrade.text = "招募暂未开放"
+		refs.hero_reason.text = "这张卡只有美术资源，还没有对应的养成数值。\n可以先看外观与兵装，属于后续要补的角色。"
+		refs.upgrade.text = "尚未实装"
 		refs.upgrade.disabled = true
-		refs.upgrade.tooltip_text = "招募暂未开放"
+		refs.upgrade.tooltip_text = "美术素材，尚未接入养成数值"
 		refs.party.visible = false
 		refs.party.text = "编队"
 		refs.party.disabled = true
-		refs.party.tooltip_text = "编队暂未开放"
+		refs.party.tooltip_text = "尚未实装"
 		return
 	selected_hero = str(visual_members[selected_visual])
 	var data: Dictionary = presentation.members[selected_hero]
@@ -391,12 +568,29 @@ func _refresh_details() -> void:
 		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
 	refs.member_status.text = "已编队" if presentation.party.has(selected_hero) else ("待命" if owned else "未招募")
 	refs.hero_skill.text = "%s\n%s" % [hero.skill, hero.detail]
+	# 职业锁：解锁条件是派生量，界面每次刷新都从快照里读"怎么解锁 / 现在到哪了"。
+	if not owned and not bool(data.get("unlocked", true)):
+		refs.member_status.text = "未解锁"
+		refs.hero_portrait.modulate = LOCKED_TINT
+		refs.upgrade.text = "未解锁"
+		refs.upgrade.disabled = true
+		refs.upgrade.tooltip_text = String(data.unlock_text)
+		refs.upgrade_preview.text = "条件满足后即可招募。"
+		refs.hero_reason.text = "%s\n%s\n加入后营地开始产出%s。" % [
+			String(data.unlock_text), String(data.unlock_hint), String(data.material_name)]
+		refs.party.text = "编队"
+		refs.party.disabled = true
+		refs.party.tooltip_text = "尚未解锁"
+		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]
 	refs.upgrade.text = "升级 · %d 金币" % available.cost if owned else "招募 · %d 金币" % available.cost
 	if owned and data.level_at_limit:
-		refs.upgrade.text = "已达最高等级"
-	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else ("角色已满级。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
+		# 撞的是营火硬墙还是绝对上限，按钮上就要说清楚——不然玩家会以为角色练到头了。
+		var wall := int(data.get("level_cap", 40))
+		var ceiling := int(presentation.get("level_cap_max", 40))
+		refs.upgrade.text = ("已达绝对上限 Lv.%d" % wall) if wall >= ceiling else ("营火 Lv.%d 上限 · 扩建营火" % presentation.camp.level)
+	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else ("已练到当前营火允许的上限。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
 	_bind_availability(refs.upgrade, refs.hero_reason, available)
 	refs.party.text = "撤下成员" if presentation.party.has(selected_hero) else "安排上阵"
 	var party_state: Dictionary = data.actions.party
@@ -412,8 +606,13 @@ func _refresh_forge() -> void:
 		var member_id := str(visual_members.get(visual_id, ""))
 		var card_data: Dictionary = presentation.members.get(member_id, {})
 		var card = forge_cards[visual_id]
+		var owned: bool = bool(card_data.get("owned", false))
+		var state := _card_state(member_id, card_data, owned)
 		card.caption.text = character_library.title(visual_id)
-		card.status.text = "+%d" % card_data.member.gear if card_data.get("owned", false) else ""
+		# 已招募的显示强化等级（工坊的主信息），其余显示为什么不能用。
+		card.status.text = ("+%d" % int(card_data.member.gear)) if owned else _card_status(state, card_data)
+		# 工坊与居所用同一套灰卡规则，否则同一张卡在两个页面颜色不一样。
+		card.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
 		card.tooltip_text = character_library.title(visual_id) + " · " + character_library.group_title(visual_id)
 		card.set_pressed_no_signal(visual_id == selected_visual)
 	refs.forge_portrait.set_visual(character_library, selected_visual)
@@ -539,7 +738,17 @@ func _show_menu() -> void:
 	refs.modal_cancel.text = "继续游戏"
 
 func _show_help() -> void:
-	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级和招募，木材用于装备强化。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
+	show_modal("旅团操作指南",
+		"远征：选择关卡、选择队伍，再主动开始。（战斗内核正在与组员的 PvE 分支合并，入口暂时关闭）\n"
+		+ "旅团：查看技能、升级、招募与成员配置。\n"
+		+ "工坊：选择成员，预览并强化装备。\n"
+		+ "营地：查看产出、扩建与离线收益记录。\n\n"
+		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 游侠强化）、铁锭（扩建 · 守卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
+		+ "营火没有满级：每扩建一级贵 22%，等级上限、派遣人数、招募名额、职业种类都跟着放开。\n"
+		+ "开局只能派 2 人、招 4 人、用 3 种职业；营火 Lv.4 起多 1 个派遣位和 1 种职业，Lv.8 派满 4 人，Lv.12 招满 6 人 / 6 种职业。\n"
+		+ "成员等级上限 = 营火等级 + 10（营火 Lv.1 时最多练到 Lv.11），升级成本每级贵 92%。\n"
+		+ "Lv.5 突破、Lv.10 觉醒后可以选专精。\n\n"
+		+ "1—6 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:
@@ -548,7 +757,42 @@ func show_offline() -> void:
 		show_modal("欢迎回来，收益已到账", "有效离线时长：%d 分 %d 秒\n金币 +%d    木材 +%d\n\n最多结算 8 小时，仅包括营地产出。\n这些资源已加入余额，查看记录不会重复领取。" % [int(offline_reward.seconds) / 60, int(offline_reward.seconds) % 60, offline_reward.gold, offline_reward.wood])
 
 func _confirm_new_game() -> void:
-	show_modal("开始新的旅团？", "当前角色、资源和地区进度将被替换。\n开始前会保留一份不会被自动存档覆盖的备份。\n\n此操作不会重置窗口与显示设置。", "备份并重新开始", func(): new_game_requested.emit(), true)
+	_confirm_reset()
+
+## 测试期的「重置进度」：两步确认（点按钮 → 确定重置），重置前的进度会被单独备份。
+## 备份文件名带时间戳，不会被每 10 秒的自动存档覆盖，所以「恢复」永远找得回来。
+func _confirm_reset() -> void:
+	show_modal("确定重置吗？",
+		"当前旅团的金币、木材、材料、秘银、角色等级与强化、营火等级、招募记录、成就与远征进度都会被换回开局状态。\n\n重置前会自动写一份独立备份（不会被自动存档覆盖），可以随时用「恢复重置前的进度」取回。\n\n窗口与显示设置不受影响。",
+		"确定", func(): new_game_requested.emit(), true)
+
+
+func _confirm_restore() -> void:
+	if not restore_available:
+		show_modal("没有可恢复的备份", "这个存档还没有被重置过，或者重置时没写出备份。\n先点一次「重置进度」，之后就能从这里取回。")
+		return
+	show_modal("恢复重置前的进度？",
+		"会把最近一次重置前的旅团整个读回来，当前进度会被覆盖。\n\n覆盖前引擎会先把当前进度复制成 .bak，所以这一步也不是不可逆的。",
+		"确定恢复", func(): restore_requested.emit(), true)
+
+
+func _show_achievements() -> void:
+	var data: Dictionary = presentation.get("achievements", {})
+	var rows: Array = data.get("rows", [])
+	var lines: Array[String] = []
+	for row in rows:
+		var mark := "v" if bool(row.done) else "·"
+		lines.append("%s  %s  —  %s（%d/%d）" % [mark, row.name, row.desc, int(row.progress), int(row.goal)])
+	show_modal("成就  %d / %d" % [int(data.get("unlocked", 0)), int(data.get("total", rows.size()))],
+		"成就只记录旅程，不影响战力或数值。\n\n" + "\n".join(lines))
+
+
+## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。
+func _next_hint(next_camp: Variant, text: String) -> String:
+	var value := int(next_camp)
+	if value <= 0:
+		return "（已到顶）"
+	return "（营火 Lv.%d 后%s）" % [value, text]
 
 func reset_session() -> void:
 	expedition.reset_preparation()

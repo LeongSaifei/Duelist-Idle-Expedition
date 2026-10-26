@@ -1,22 +1,241 @@
 extends RefCounted
 ## Data-only definitions: extend these tables to add classes and regions.
 
+## 成长曲线通过策略对象提供，换曲线不需要改模型与界面。
+const Growth = preload("res://scripts/models/growth_curve.gd")
+const CURVE_KIND := Growth.KIND_EXPONENTIAL
+
+## 每个角色有自己的生命/攻击斜率：等级上限只有 20 级，
+## 靠斜率而不是靠等级差来拉开职业差异（满级时坦克生命约 6.1 倍、法师攻击约 7.3 倍）。
+##
+## visual_id 是**玩法与美术之间唯一的接缝**：美术侧（views/character_library.gd）
+## 只认 assets/animations/characters/catalog.json 里的 38 个角色，界面按 visual_id
+## 把成员绑到卡面与立绘上。缺了这个字段，成员在界面上就是"未绑定"——属性表全是「—」、
+## 编队列表为空、突破/专精/觉醒按钮全部进不去。所以加角色时**必须同时给 visual_id**，
+## tests/test_runner.gd::_test_art_binding() 会守住这条约定。
+##
+## 注意：美术目录里没有牧师，露米（牧师）借用「统帅」的外形，这只是贴图对齐，
+## 不影响 job / role / 数值。角色数值永远是玩法侧说了算。
 const HEROES = [
-	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "color": "84b5cf", "skill": "盾击", "detail": "每第 4 次攻击造成双倍伤害。"},
-	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "color": "9bc383", "skill": "连射", "detail": "每第 4 次攻击连射，造成双倍伤害。"},
-	{"id": "cleric", "name": "露米", "job": "牧师", "role": "后排 · 治愈", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "color": "ebcd87", "skill": "星光祈祷", "detail": "每第 3 次行动治疗生命比例最低的队友。"},
-	{"id": "mage", "name": "薇拉", "job": "法师", "role": "后排 · 群攻", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "color": "b49ed8", "skill": "流星火花", "detail": "每第 3 次攻击对全体敌人造成伤害。"},
-	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "color": "d69bad", "skill": "影袭", "detail": "每第 4 次攻击造成三倍伤害。"},
-	{"id": "warden", "name": "奥恩", "job": "森卫", "role": "前排 · 厚甲", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "color": "c7a67c", "skill": "树皮恢复", "detail": "每第 3 次攻击恢复自身生命。"}
+	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "visual_id": "Humans/Knight/Bulwark", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "每第 4 次攻击造成双倍伤害。", "material": "iron"},
+	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "visual_id": "Humans/Ranger/Marksman", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "每第 4 次攻击连射，造成双倍伤害。", "material": "wood"},
+	{"id": "cleric", "name": "露米", "job": "牧师", "role": "后排 · 治愈", "visual_id": "Humans/Knight/Paladin", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "ebcd87", "skill": "星光祈祷", "detail": "每第 3 次行动治疗生命比例最低的队友。", "material": "ash"},
+	{"id": "mage", "name": "薇拉", "job": "法师", "role": "后排 · 群攻", "visual_id": "Humans/Warlock/Sorcerer", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "b49ed8", "skill": "流星火花", "detail": "每第 3 次攻击对全体敌人造成伤害。", "material": "dust"},
+	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "visual_id": "Humans/Assassin/Assassin", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "每第 4 次攻击造成三倍伤害。", "material": "hide"},
+	{"id": "warden", "name": "奥恩", "job": "森卫", "role": "前排 · 厚甲", "visual_id": "Humans/Knight/Commander", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "树皮恢复", "detail": "每第 3 次攻击恢复自身生命。", "material": "amber"}
 ]
+
+## 材料分两条线：
+## - 木材是营地通用工料：营火每 5 秒产一次，同时供营火扩建和游侠的装备强化；
+## - 其余五种是职业专属料，**只有招到对应职业的成员才会开始产出**。
+##   所以"解锁一个职业"不只是多一个人，还打通了一条材料线——这是职业锁真正的收益。
+const MATERIALS = [
+	{"id": "wood", "name": "木材", "note": "营地通用工料 · 营火扩建与游侠装备"},
+	{"id": "iron", "name": "铁锭", "note": "守卫的甲料 · 莱恩的装备强化"},
+	{"id": "hide", "name": "兽皮", "note": "刺客的轻甲料 · 夜雀的装备强化"},
+	{"id": "dust", "name": "晶尘", "note": "法师的法术料 · 薇拉的装备强化"},
+	{"id": "ash", "name": "圣灰", "note": "牧师的祝祷料 · 露米的装备强化"},
+	{"id": "amber", "name": "琥珀脂", "note": "森卫的自然料 · 奥恩的装备强化"}
+]
+
+## 职业解锁：起始就是开局这三人（和 starting_state 的 roster / party 一致），
+## 剩下三人各挂一个前置门槛，走成"三条线各自往深里走"的树，而不是一次全开。
+## 条件全部是单调量（已有成员的最高等级 / 营火等级），所以解锁状态**是派生量、不写存档**：
+## 既不用加字段，也不会出现"条件满足了又被锁回去"。
+const UNLOCKS = {
+	"rogue": {"of": "knight", "level": 5},
+	"mage": {"of": "cleric", "level": 8},
+	"warden": {"of": "ranger", "level": 12, "camp": 6}
+}
+
+## 战斗内核正在与组员的 PvE 分支统一（我这边是"整波生成"，他们那边是 JSON 时间轴），
+## 这一版先把远征入口关掉，避免两套手感并存。关卡表、奖励表、首通记录都还在，
+## 合并完成后把这个常量改回 true 即可恢复，不需要改别的地方。
+const EXPEDITION_ENABLED := false
+
+## 玩法角色 → 美术资源。返回空串表示该角色还没接入美术。
+static func visual_of(id: String) -> String:
+	var base: Dictionary = hero(id)
+	return String(base.get("visual_id", ""))
+
+
+## 角色 → 他的装备强化要吃哪条材料线。
+static func material_of(id: String) -> String:
+	return String(hero(id).get("material", "wood"))
+
+
+static func material(mat_id: String) -> Dictionary:
+	for entry in MATERIALS:
+		if entry.id == mat_id:
+			return entry
+	return {"id": mat_id, "name": mat_id, "note": ""}
+
+
+static func material_name(mat_id: String) -> String:
+	return String(material(mat_id).name)
+
+
+## 专属料每 15 秒结算一次（= 营地的 3 个 5 秒周期）。
+## 为什么不是 5 秒：按 5 秒算，铁锭在营火 Lv20 是 2160/小时，而守卫满强化只要 6633，
+## 三小时就吃完，之后整条材料线彻底闲置 —— 材料变成没有意义的摆设。
+## 放慢到 15 秒后，满强化约需 9~10 小时，和金币（60 小时）、木材（11 小时）落在同一量级。
+const MATERIAL_EVERY_N_CAMP_TICKS := 3
+
+
+## 每个材料周期的产量。木材跟营火等级走（`ceil(camp×0.08)`，Lv1~12 都是 1 份）；
+## 专属料慢一档，营火每 8 级才多产 1 份——它只喂一个角色，不需要跟木材一样快。
+static func material_income(mat_id: String, camp: int) -> int:
+	if mat_id == "wood":
+		return camp_wood(camp)
+	return maxi(1, 1 + int(camp / 8))
+
+
+## 当前有哪些材料线在产出：招到谁就产谁的那条，没招的职业不产。
+static func material_lines(roster: Array, camp: int) -> Dictionary:
+	var lines := {}
+	for member in roster:
+		var mat_id := material_of(String(member.get("id", "")))
+		if lines.has(mat_id):
+			continue
+		lines[mat_id] = material_income(mat_id, camp)
+	return lines
+
+
+## 解锁进度。返回 {"ok", "text", "hint"}：
+## text 是"怎么解锁"的一句话，hint 是"现在到哪了"，界面直接显示这两句。
+static func unlock_state(id: String, roster: Array, camp: int) -> Dictionary:
+	var rule: Dictionary = UNLOCKS.get(id, {})
+	if rule.is_empty():
+		return {"ok": true, "text": "", "hint": ""}
+	var levels := {}
+	for member in roster:
+		levels[String(member.get("id", ""))] = int(member.get("level", 1))
+	var need_level := int(rule.get("level", 1))
+	var of_id := String(rule.get("of", ""))
+	var have_level := int(levels.get(of_id, 0))
+	var need_camp := int(rule.get("camp", 0))
+	var parts: Array[String] = []
+	var hints: Array[String] = []
+	if have_level < need_level:
+		parts.append("%s 达到 Lv.%d" % [String(hero(of_id).get("name", of_id)), need_level])
+		hints.append("%s 现在 Lv.%d" % [String(hero(of_id).get("name", of_id)), have_level])
+	if camp < need_camp:
+		parts.append("营火扩建到 Lv.%d" % need_camp)
+		hints.append("营火现在 Lv.%d" % camp)
+	return {"ok": parts.is_empty(),
+		"text": "解锁条件：" + " ＋ ".join(parts) if not parts.is_empty() else "",
+		"hint": "，".join(hints)}
+
 const REGIONS = [
 	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 24, "wood": 4, "color": "76ad87"},
 	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 48, "wood": 8, "color": "c8a46d"},
 	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 82, "wood": 14, "color": "a49ccc"}
 ]
-const MAX_LEVEL = 50
-const MAX_GEAR = 10
-const MAX_CAMP = 20
+
+## 专精：Lv.10 突破后二选一，不可逆（洗点消耗 1 秘银）。
+## 所有效果都落在战斗核心已有的字段上，不扩展核心。
+const SPECS = {
+	"knight": [
+		{"id": "bulwark", "name": "铁壁", "desc": "生命成长 +15%，后摇 0.15 → 0.10 秒", "hp_mult": 1.15, "backswing": 0.10},
+		{"id": "vanguard", "name": "先锋", "desc": "攻击成长 +15%，移速 1.5 → 1.8 格/秒", "atk_mult": 1.15, "move_speed": 1.8}
+	],
+	"warden": [
+		{"id": "bark", "name": "树皮", "desc": "生命成长 +15%，护甲 +3", "hp_mult": 1.15, "armor": 3},
+		{"id": "thorn", "name": "荆棘", "desc": "攻击成长 +15%，射程 0.15 → 0.6 格", "atk_mult": 1.15, "range": 0.6}
+	],
+	"rogue": [
+		{"id": "shadow", "name": "影刃", "desc": "攻击成长 +20%，攻击间隔 +10%", "atk_mult": 1.20, "interval_mult": 1.10},
+		{"id": "swift", "name": "迅刃", "desc": "攻击间隔 −12%，攻击成长 −8%", "atk_mult": 0.92, "interval_mult": 0.88}
+	],
+	"ranger": [
+		{"id": "sniper", "name": "狙击", "desc": "射程 3.5 → 4.2 格，攻击间隔 +8%", "range": 4.2, "interval_mult": 1.08},
+		{"id": "rapid", "name": "连射", "desc": "攻击间隔 −15%，射程 3.5 → 3.2 格", "range": 3.2, "interval_mult": 0.85}
+	],
+	"mage": [
+		{"id": "flame", "name": "炎术", "desc": "溅射半径 0.8 → 1.1 格", "aoe_radius": 1.1},
+		{"id": "arcane", "name": "秘术", "desc": "射程 2.5 → 3.1 格", "range": 3.1}
+	],
+	"cleric": [
+		{"id": "zeal", "name": "狂信", "desc": "攻击成长 +15%，射程 2.5 → 2.8 格", "atk_mult": 1.15, "range": 2.8},
+		{"id": "grace", "name": "恩泽", "desc": "生命成长 +15%，后摇 0.2 → 0.12 秒", "hp_mult": 1.15, "backswing": 0.12}
+	]
+}
+
+## 成就表：只描述"已经做到的事"，不给数值奖励，因此不影响平衡。
+## kind 决定判定口径，见 achievements.gd 的 _progress。
+const ACHIEVEMENTS = [
+	{"id": "first_party", "name": "初结旅团", "desc": "招募第 4 名成员", "kind": "roster", "goal": 4},
+	{"id": "full_roster", "name": "群英荟萃", "desc": "集齐全部 6 名成员", "kind": "roster", "goal": 6},
+	{"id": "level_5", "name": "小有所成", "desc": "任意成员达到 Lv.5", "kind": "any_level", "goal": 5},
+	{"id": "level_10", "name": "独当一面", "desc": "任意成员达到 Lv.10", "kind": "any_level", "goal": 10},
+	{"id": "level_20", "name": "登峰造极", "desc": "任意成员达到 Lv.20", "kind": "any_level", "goal": 20},
+	{"id": "break_first", "name": "初破桎梏", "desc": "首次完成突破", "kind": "broken", "goal": 1},
+	{"id": "spec_first", "name": "道有专攻", "desc": "首次选定专精", "kind": "spec", "goal": 1},
+	{"id": "spec_all", "name": "博采众长", "desc": "集齐 8 种专精", "kind": "spec", "goal": 8},
+	{"id": "gear_5", "name": "初试锋芒", "desc": "任意成员装备强化到 +5", "kind": "any_gear", "goal": 5},
+	{"id": "gear_10", "name": "百炼成钢", "desc": "任意成员装备强化到 +10", "kind": "any_gear", "goal": 10},
+	{"id": "camp_5", "name": "薪火渐旺", "desc": "营火扩建到 Lv.5", "kind": "camp", "goal": 5},
+	{"id": "camp_10", "name": "灯火可亲", "desc": "营火扩建到 Lv.10", "kind": "camp", "goal": 10},
+	{"id": "camp_20", "name": "灯火通明", "desc": "营火扩建到 Lv.20", "kind": "camp", "goal": 20},
+	{"id": "gold_10000", "name": "小有积蓄", "desc": "同时持有 10,000 金币", "kind": "gold", "goal": 10000},
+	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10}
+]
+
+## 等级改成「指数墙 + 硬墙」两层：
+## - 指数墙：成本 40 × 1.92^L，每级贵一倍，是真正让人慢下来的东西；
+## - 硬墙：`level_cap(camp)`，天花板挂在营火等级上，想练得更高级必须先扩营火。
+## MAX_LEVEL 只是"指数墙已经彻底走不动"的绝对上限，留给存档校验用，不是玩法天花板。
+const MAX_LEVEL := 40
+const LEVEL_CAP_BASE := 10
+const MAX_GEAR := 10
+
+## 大本营不再有硬上限：成本按 1.22 的指数往上走，Lv.20 前和旧的线性价目基本等价，
+## 之后每一级都贵 ~22%，于是"停在哪一级"由玩家自己决定，而不是被一个常量卡住。
+## 这个水位只给文档和成就引用，代码里没有任何地方拿它当 gate。
+const CAMP_SOFT_WALL := 40
+
+## 护甲：每级 +0.5，折算成有效生命。战斗核心没有防御属性，
+## 所以防御在这里被重新定义为"等价生命"，映射见 stat_mapper.gd。
+const ARMOR_PER_LEVEL := 0.5
+
+## 突破与觉醒：两个里程碑各消耗 1 枚秘银；突破同时解锁专精（免费选择一次）。
+## 门槛从 10/20 改成 5/10：等级曲线整体收紧一倍（原来够 20 级的资源现在只够 10 级），
+## 这两个门槛按**同样的花费水位**平移——新 Lv.10 的花费（15,373）就是旧 Lv.20 的（15,412）。
+## 门槛不动的话觉醒会落在 1,050 万金币上，直接变成不可达的死内容。
+const BREAK_LEVEL := 5
+const AWAKEN_LEVEL := 10
+const METAL_PER_MILESTONE := 1
+const RESPEC_COST := 1
+
+## 秘银是唯一不可挂机刷的资源：12 小时产 1 枚，最多存 3 枚。
+const METAL_PERIOD := 43200
+const METAL_CAP := 3
+
+const CAMP_GOLD_PER_LEVEL := 0.15
+const CAMP_WOOD_PER_LEVEL := 0.08
+## 营火扩建改为指数软墙：第 c 级的价格是 `底数 × 1.22^(c-1)`。
+## 三档用同一个增长率、只差底数，所以金币/木材/铁锭三条约束永远同比例收紧。
+const CAMP_UPGRADE_RATE := 1.22
+const CAMP_UPGRADE_GOLD := 120.0
+const CAMP_UPGRADE_WOOD := 60.0
+## 营火扩建从 Lv.2 起还要吃铁锭：铁锭是守卫那条线，等于"想扩建就得养一个前排"。
+const CAMP_UPGRADE_IRON := 4.0
+## 专属料比木材贵这么多：专属料只喂一个角色，按木材的量会瞬间吃满。
+const SPECIALTY_FORGE_RATE := 1.35
+
+## 队伍容量是**三条独立的曲线**，都挂在大本营上：
+## - 派遣：一次能带几个人出征（2 → 4）
+## - 招募：旅团里最多能有几个人（4 → 6）
+## - 职业：最多同时拥有几种职业（3 → 6，一职业一人，所以实践中它等于招募上限）
+## 分开定是为了以后同职业出第二个角色时不用改结构。
+const PARTY_LIMIT := 4
+const ROSTER_LIMIT := 6
+const JOB_LIMIT := 6
+
+
+static func curve() -> RefCounted:
+	return Growth.make(CURVE_KIND)
+
 
 static func hero(id: String) -> Dictionary:
 	for item in HEROES:
@@ -24,29 +243,146 @@ static func hero(id: String) -> Dictionary:
 			return item
 	return {}
 
+
+static func specs_for(id: String) -> Array:
+	return SPECS.get(id, [])
+
+
+static func spec_of(id: String, spec_id: String) -> Dictionary:
+	if spec_id.is_empty():
+		return {}
+	for entry in specs_for(id):
+		if entry.id == spec_id:
+			return entry
+	return {}
+
+
+## 开局只派 2 人上阵：营火 Lv.1 的派遣上限就是 2（`party_cap(1)` = 2），
+## 露米留在旅团待命——"带谁出门"从第一秒就是个决定，不是把三个人都塞进去。
+## 想带 3 人要营火 Lv.4，带 4 人要 Lv.8。
 static func starting_state() -> Dictionary:
 	var roster: Array = []
 	for id in ["knight", "ranger", "cleric"]:
-		roster.append({"id": id, "level": 1, "gear": 0})
-	return {"version": 1, "gold": 160, "wood": 25, "camp": 1, "region": 0,
+		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
+	return {"version": 2, "gold": 160, "wood": 25, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster,
-		"party": ["knight", "ranger", "cleric"], "auto_advance": true,
+		"party": ["knight", "ranger"], "auto_advance": true,
+		"achievements": [], "metal_clock": 0.0, "cleared": [],
+		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
 
+
+## 硬墙：营火每升 1 级，角色等级上限 +1，封顶 MAX_LEVEL。
+## 营火 Lv.1 时只能练到 Lv.11，想让主力练到 Lv.20 得先把营火推到 Lv.10。
+static func level_cap(camp_level: int) -> int:
+	return mini(MAX_LEVEL, LEVEL_CAP_BASE + maxi(0, camp_level))
+
+
+static func party_cap(camp_level: int) -> int:
+	return mini(PARTY_LIMIT, 2 + int(maxi(0, camp_level) / 4))
+
+
+static func roster_cap(camp_level: int) -> int:
+	return mini(ROSTER_LIMIT, 4 + int(maxi(0, camp_level) / 6))
+
+
+static func job_cap(camp_level: int) -> int:
+	return mini(JOB_LIMIT, 3 + int(maxi(0, camp_level) / 4))
+
+
+## 某个容量要到第几级营火才会再涨一档（已经到顶时返回 -1）。
+## 界面用它显示"再把营火推到 Lv.8 就能派 4 个人"，避免玩家猜门槛。
+static func next_tier_camp(camp_level: int, cap_value: int, limit: int, step: int) -> int:
+	if cap_value >= limit:
+		return -1
+	return (int(maxi(0, camp_level) / step) + 1) * step
+
+
+static func armor(level: int) -> float:
+	return ARMOR_PER_LEVEL * maxi(0, level - 1)
+
+
+static func growth_multipliers(member: Dictionary) -> Dictionary:
+	var strategy := curve()
+	var base: Dictionary = hero(String(member.get("id", "")))
+	var spec: Dictionary = spec_of(String(member.get("id", "")), String(member.get("spec", "")))
+	var steps := maxi(0, int(member.get("level", 1)) - 1)
+	var hp_mult: float = strategy.growth_mult(steps, float(base.get("hp_step", 1.09)))
+	var atk_mult: float = strategy.growth_mult(steps, float(base.get("atk_step", 1.09)))
+	hp_mult *= float(spec.get("hp_mult", 1.0))
+	atk_mult *= float(spec.get("atk_mult", 1.0))
+	var gear_mult: float = strategy.gear_mult(int(member.get("gear", 0)))
+	return {"hp": hp_mult * gear_mult, "damage": atk_mult * gear_mult,
+		"interval": strategy.gear_interval_mult(int(member.get("gear", 0)))}
+
+
 static func stats(member: Dictionary) -> Dictionary:
-	var base: Dictionary = hero(member.id)
-	var level: int = int(member.level) - 1
-	var gear: int = int(member.gear)
-	return {"hp": int(base.hp) + level * 24 + gear * 12,
-		"atk": int(base.atk) + level * 5 + gear * 7,
-		"def": int(base.def) + level * 2 + gear * 2,
-		"interval": float(base.interval)}
+	var precise := stats_precise(member)
+	return {"hp": int(round(float(precise.hp))), "atk": int(round(float(precise.atk))),
+		"def": int(round(float(precise.def))), "interval": snappedf(float(precise.interval), 0.01),
+		"range": snappedf(float(precise.range), 0.1)}
+
+
+## 未取整的属性，供成长预览使用：低攻击力的角色每级增量不足 1 点时，
+## 直接显示整数会变成"+0"，看起来像没成长。
+static func stats_precise(member: Dictionary) -> Dictionary:
+	var base: Dictionary = hero(String(member.get("id", "")))
+	if base.is_empty():
+		return {"hp": 0.0, "atk": 0.0, "def": 0.0, "interval": 1.0, "range": 0.0}
+	var mult: Dictionary = growth_multipliers(member)
+	var spec: Dictionary = spec_of(String(member.get("id", "")), String(member.get("spec", "")))
+	return {"hp": float(base.hp) * float(mult.hp),
+		"atk": float(base.atk) * float(mult.damage),
+		"def": float(base.def) + armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)),
+		"interval": float(base.interval) * float(mult.interval) * float(spec.get("interval_mult", 1.0)),
+		"range": float(spec.get("range", base.range))}
+
 
 static func level_cost(member: Dictionary) -> int:
-	return 35 + int(member.level) * 25
+	return curve().level_cost(int(member.get("level", 1)))
+
 
 static func forge_cost(member: Dictionary) -> int:
-	return 12 + int(member.gear) * 10
+	return curve().forge_cost(int(member.get("gear", 0)))
+
+
+## 强化要付的金币。材料是"哪条线"，金币是通用门票，两者同时扣。
+static func forge_gold_cost(member: Dictionary) -> int:
+	return curve().forge_gold_cost(int(member.get("gear", 0)))
+
+
+## 强化吃哪条线。木材那条（游侠）沿用原来的低成本曲线，其余五条用专属料系数：
+## 专属料只喂一个角色，如果还按木材的量，六个角色会在一小时内全部吃满。
+static func forge_material(member: Dictionary) -> String:
+	return material_of(String(member.get("id", "")))
+
+
+static func forge_amount(member: Dictionary) -> int:
+	var base := forge_cost(member)
+	if forge_material(member) == "wood":
+		return base
+	return int(round(float(base) * SPECIALTY_FORGE_RATE))
+
+
+static func camp_upgrade_iron(camp_level: int) -> int:
+	return maxi(1, int(round(CAMP_UPGRADE_IRON * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1)))))
+
 
 static func recruit_cost(roster_size: int) -> int:
 	return 180 + maxi(0, roster_size - 3) * 120
+
+
+static func camp_gold(camp_level: int) -> int:
+	return maxi(1, int(ceil(camp_level * CAMP_GOLD_PER_LEVEL)))
+
+
+static func camp_wood(camp_level: int) -> int:
+	return maxi(1, int(ceil(camp_level * CAMP_WOOD_PER_LEVEL)))
+
+
+static func camp_upgrade_gold(camp_level: int) -> int:
+	return int(round(CAMP_UPGRADE_GOLD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))
+
+
+static func camp_upgrade_wood(camp_level: int) -> int:
+	return int(round(CAMP_UPGRADE_WOOD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))

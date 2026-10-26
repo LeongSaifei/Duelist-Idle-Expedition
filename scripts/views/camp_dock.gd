@@ -1,10 +1,20 @@
 @tool
 extends Control
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const TOP := 32.0
 const RAIL := 36.0
 const TAB_WIDTH := 176.0
+## 顶栏资源格：金币 / 木材 / 铁锭 / 秘银。前两格在 .tscn 里，后两格由
+## _ensure_extra_resources() 在运行时补——组员的场景只有两种资源，
+## 在这里补既不冲突场景文件，也不会因为场景重排而错位。
+const RESOURCES := [
+	{"key": "gold", "icon": "coin", "tip": "金币", "color": "orange"},
+	{"key": "wood", "icon": "wood", "tip": "木材 · 通用建材与游侠强化", "color": "green"},
+	{"key": "iron", "icon": "iron", "tip": "铁锭 · 守卫强化与营火扩建", "color": "ink"},
+	{"key": "metals", "icon": "metal", "tip": "秘银 · 突破与觉醒", "color": "orange"},
+]
 var refs := {}
 var nav := {}
 var background_texture: Texture2D
@@ -12,7 +22,7 @@ var scenery: Control
 var foreground_scenery: Control
 var message_timer: Timer
 var save_failed := false
-var resource_width := 220.0
+var resource_width := 340.0
 var status_width := 210.0
 
 func _ready() -> void:
@@ -21,6 +31,7 @@ func _ready() -> void:
 	scenery = $Scenery
 	foreground_scenery = $ForegroundScenery
 	message_timer = $MessageTimer
+	_ensure_extra_resources()
 	message_timer.timeout.connect(func(): refs.toast.visible = false; _update_status())
 	for button in [refs.home, nav.expedition]:
 		button.mouse_entered.connect(queue_redraw)
@@ -31,16 +42,66 @@ func _ready() -> void:
 	resized.connect(arrange)
 	arrange()
 
+## 补齐 .tscn 里没有的两格资源。节点同时写 game_ref 与 dock_ref，
+## 这样 GameView 的 Bindings.collect(self, "game_ref") 也能拿到同一批节点。
+func _ensure_extra_resources() -> void:
+	var colors := {"orange": UI.ORANGE, "green": UI.GREEN, "ink": UI.INK}
+	for entry in RESOURCES:
+		var key := String(entry.key)
+		var icon_key := String(key) + "_icon"
+		if refs.has(key) and refs.has(icon_key):
+			continue
+		var label := Label.new()
+		label.name = key.capitalize()
+		label.theme_type_variation = "CaptionLabel"
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.add_theme_color_override("font_color", colors[String(entry.color)])
+		label.add_theme_font_size_override("font_size", 12)
+		label.set_meta("dock_ref", key)
+		label.set_meta("game_ref", key)
+		add_child(label)
+		refs[key] = label
+		var rect := TextureRect.new()
+		rect.name = key.capitalize() + "Icon"
+		rect.texture = UI.icon(String(entry.icon))
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.tooltip_text = String(entry.tip)
+		rect.set_meta("dock_ref", icon_key)
+		rect.set_meta("game_ref", icon_key)
+		add_child(rect)
+		refs[icon_key] = rect
+
 func arrange() -> void:
 	if refs.is_empty() or size.x < 400 or size.y < 128:
 		return
 	status_width = minf(210, (size.x - TAB_WIDTH * 2) / 2 - 12)
-	resource_width = minf(220, (size.x - TAB_WIDTH * 2) / 2 - 12)
+	resource_width = minf(340, (size.x - TAB_WIDTH * 2) / 2 - 12)
+	_arrange_resources()
 	for key in ["roster", "forge", "camp", "pvp"]:
 		var facility: Button = nav[key]
 		facility.ground_y = scenery.position.y + scenery.ground_level() - facility.position.y
 		facility.queue_redraw()
 	queue_redraw()
+
+## 四格等分右上角。场景里写的 offset 只当编辑器预览，运行时一律按实际宽度重排，
+## 免得两格变四格之后挤成一团。
+func _arrange_resources() -> void:
+	var slot := resource_width / float(RESOURCES.size())
+	var base := size.x - resource_width
+	for i in range(RESOURCES.size()):
+		var key := String(RESOURCES[i].key)
+		var label: Label = refs.get(key)
+		var rect: TextureRect = refs.get(key + "_icon")
+		var left := base + slot * i
+		if is_instance_valid(rect):
+			rect.position = Vector2(left + 4, 12)
+			rect.size = Vector2(16, 16)
+		if is_instance_valid(label):
+			label.position = Vector2(left + 22, 9)
+			label.size = Vector2(maxf(24.0, slot - 24.0), 22)
+
 
 func set_background(texture: Texture2D) -> void:
 	background_texture = texture

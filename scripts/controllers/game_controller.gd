@@ -31,11 +31,14 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.action_requested.connect(request_action)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
+	view.restore_requested.connect(restore_backup)
 	view.quit_requested.connect(request_quit)
 	view.preferences_changed.connect(save_preferences)
 	model.changed.connect(refresh)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
+	# 只有真的存在重置备份时才让"恢复"按钮亮起来，免得玩家点了才被告知没有备份。
+	view.restore_available = not saves.latest_reset_backup().is_empty()
 	if load_preferences:
 		restoring_preferences = true
 		view.apply_preferences(preferences.read())
@@ -103,9 +106,25 @@ func new_game() -> void:
 	model.restore_state(initial)
 	offline_reward = {}
 	session_reset.emit()
+	view.restore_available = true
 	refresh()
 	view.reset_session()
-	view.show_message("新旅团已建立，等待远征准备。旧进度已独立备份。")
+	view.show_message("新旅团已建立，等待远征准备。旧进度已独立备份，可从设置里的「恢复重置前的进度」取回。")
+
+
+## 恢复最近一次重置前的进度。失败时什么都不改——恢复本身不该变成第二次事故。
+func restore_backup() -> void:
+	var result: Dictionary = saves.restore_latest()
+	if not bool(result.ok):
+		view.show_message(String(result.reason))
+		return
+	model.restore_state(result.state)
+	offline_reward = {}
+	session_reset.emit()
+	view.restore_available = not saves.latest_reset_backup().is_empty()
+	refresh()
+	view.reset_session()
+	view.show_message("已恢复重置前的进度（备份 %s）。" % String(result.file).get_file())
 
 func save_preferences(values: Dictionary) -> void:
 	if not restoring_preferences and preferences.write(values) != OK:
@@ -128,7 +147,8 @@ func dispose() -> void:
 		if model.message.is_connected(view.show_message):
 			model.message.disconnect(view.show_message)
 		for pair in [[view.action_requested, request_action], [view.save_requested, save.bind(true)],
-			[view.new_game_requested, new_game], [view.quit_requested, request_quit],
+			[view.new_game_requested, new_game], [view.restore_requested, restore_backup],
+			[view.quit_requested, request_quit],
 			[view.preferences_changed, save_preferences]]:
 			if pair[0].is_connected(pair[1]):
 				pair[0].disconnect(pair[1])

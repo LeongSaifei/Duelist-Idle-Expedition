@@ -5,6 +5,8 @@ signal activity_changed(title: String, description: String, fraction: float)
 signal activity_cleared
 signal availability_changed(available: bool)
 signal map_changed(texture: Texture2D, locations: Array, selected_id: String)
+## 战斗快照：PvE 侧推送"可供渲染的一帧"，空字典表示当前没有战斗（回到地图）。
+signal battle_changed(snapshot: Dictionary)
 
 func is_available() -> bool:
 	return false
@@ -27,6 +29,11 @@ func request_team_selection() -> void:
 
 func request_start() -> void:
 	pass
+
+## 中止正在进行的远征并回到地图（不发奖励）。默认实现什么都不做，
+## 返回 true 表示"确实停掉了一场正在运行的远征"。
+func abort_run() -> bool:
+	return false
 
 func reset_session() -> void:
 	pass

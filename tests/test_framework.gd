@@ -27,6 +27,7 @@ class StubStorage extends RefCounted:
 	var writable := true
 	var warning := ""
 	var saved := {}
+	var reset_backup := ""
 	func write(value: Dictionary) -> Error:
 		if not writable:
 			return ERR_CANT_CREATE
@@ -34,11 +35,19 @@ class StubStorage extends RefCounted:
 		return OK
 	func replace_with_backup(_previous: Dictionary, initial: Dictionary) -> Error:
 		return write(initial)
+	## 重置备份接口：桩里只需要回答"有没有备份可恢复"。
+	func latest_reset_backup() -> String:
+		return reset_backup
+	func restore_latest() -> Dictionary:
+		if reset_backup.is_empty():
+			return {}
+		return {"ok": true, "state": saved.duplicate(true)}
 
 class StubView extends Control:
 	signal action_requested(action: String, id: String)
 	signal save_requested
 	signal new_game_requested
+	signal restore_requested
 	signal quit_requested
 	signal preferences_changed(values: Dictionary)
 	var modal := Control.new()
@@ -46,6 +55,7 @@ class StubView extends Control:
 	var received := {}
 	var pending := Callable()
 	var save_failed := false
+	var restore_available := false
 	func _init() -> void:
 		modal.visible = false
 		add_child(modal)
@@ -101,19 +111,19 @@ func _test_snapshots(check: Callable) -> void:
 	data.members.knight.member.level = 999
 	data.catalog[0].name = "edited"
 	data.party.clear()
-	check.call(model.member_by_id("knight").level == 1 and model.state.party.size() == 3 and model.snapshot().catalog[0].name != "edited", "view snapshots cannot mutate model state or configuration")
+	check.call(model.member_by_id("knight").level == 1 and model.state.party.size() == 2 and model.snapshot().catalog[0].name != "edited", "view snapshots cannot mutate model state or configuration")
 	var exported := model.export_state()
 	exported.gold = 0
 	check.call(model.state.gold == 160, "save export cannot mutate live progression")
 	var actions := Actions.new(model)
-	check.call(actions.availability("upgrade", "knight").cost == 60, "action queries use gameplay module costs")
+	check.call(actions.availability("upgrade", "knight").cost == 40, "action queries use gameplay module costs")
 	model.state.gold = 0
 	check.call(not actions.perform("upgrade", "knight").ok and model.member_by_id("knight").level == 1, "stale availability cannot bypass model validation")
 	var saved := model.initial_state()
 	model.begin_battle()
 	model.restore_state(saved)
 	saved.party.clear()
-	check.call(not model.running and model.allies.is_empty() and model.state.party.size() == 3, "restoring state is isolated and never starts combat")
+	check.call(not model.running and model.allies.is_empty() and model.state.party.size() == 2, "restoring state is isolated and never starts combat")
 
 func _test_injection(check: Callable) -> void:
 	var gameplay := StubGameplay.new()
