@@ -1,4 +1,5 @@
 extends Node2D
+const Typography = preload("res://scripts/views/typography.gd")
 
 const WORLD_WIDTH := 6000.0
 const DemoPlayer = preload("res://scripts/backgrounds/demo_player.gd")
@@ -75,10 +76,7 @@ func _panel_style() -> StyleBoxFlat:
 
 
 func _build_hud() -> void:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei"])
-	var ui_theme := Theme.new()
-	ui_theme.default_font = font
+	var ui_theme: Theme = preload("res://assets/ui/game_theme.tres")
 	var canvas := CanvasLayer.new()
 	canvas.layer = 20
 	add_child(canvas)
@@ -93,11 +91,12 @@ func _build_hud() -> void:
 	panel.add_child(row)
 	var title := Label.new()
 	title.text = "旅途场景  /  山路到宿场"
-	title.add_theme_font_size_override("font_size", 24)
+	Typography.apply(title, &"display")
 	title.add_theme_color_override("font_color", Color("e4d1a0"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	_zone = Label.new()
+	Typography.apply(_zone, &"body")
 	_zone.custom_minimum_size.x = 165
 	row.add_child(_zone)
 	_progress = ProgressBar.new()
@@ -116,7 +115,7 @@ func _build_hud() -> void:
 	hint.theme = ui_theme
 	hint.position = Vector2(36, 682)
 	hint.text = "A / D 或 ← → 行走     空格 跳跃     R 回到起点     G 素材图鉴     98 个独立素材 · 四层视差"
-	hint.add_theme_font_size_override("font_size", 16)
+	Typography.apply(hint, &"caption")
 	hint.add_theme_color_override("font_shadow_color", Color("192924"))
 	hint.add_theme_constant_override("shadow_offset_x", 1)
 	hint.add_theme_constant_override("shadow_offset_y", 2)
@@ -134,6 +133,7 @@ func _build_hud() -> void:
 	var header := HBoxContainer.new()
 	column.add_child(header)
 	var heading := Label.new()
+	Typography.apply(heading, &"heading")
 	heading.text = "背景素材图鉴 · 可拖入场景的 Sprite2D"
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
@@ -184,7 +184,7 @@ func _fill_gallery(category: String) -> void:
 		var label := Label.new()
 		label.text = asset["label"]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 14)
+		Typography.apply(label, &"caption")
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		card.add_child(label)
 

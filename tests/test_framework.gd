@@ -3,8 +3,8 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Actions = preload("res://scripts/controllers/game_actions.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
-const ExpeditionPage = preload("res://scripts/views/expedition_page.gd")
-const FloatingStatus = preload("res://scripts/views/floating_status.gd")
+const ExpeditionPage = preload("res://scenes/ui/expedition_preparation.tscn")
+const FloatingStatus = preload("res://scenes/ui/floating_status.tscn")
 
 class StubGameplay extends "res://scripts/contracts/gameplay_module.gd":
 	var calls := 0
@@ -27,6 +27,7 @@ class StubStorage extends RefCounted:
 	var writable := true
 	var warning := ""
 	var saved := {}
+	var reset_backup := ""
 	func write(value: Dictionary) -> Error:
 		if not writable:
 			return ERR_CANT_CREATE
@@ -34,11 +35,19 @@ class StubStorage extends RefCounted:
 		return OK
 	func replace_with_backup(_previous: Dictionary, initial: Dictionary) -> Error:
 		return write(initial)
+	## 重置备份接口：桩里只需要回答"有没有备份可恢复"。
+	func latest_reset_backup() -> String:
+		return reset_backup
+	func restore_latest() -> Dictionary:
+		if reset_backup.is_empty():
+			return {}
+		return {"ok": true, "state": saved.duplicate(true)}
 
 class StubView extends Control:
 	signal action_requested(action: String, id: String)
 	signal save_requested
 	signal new_game_requested
+	signal restore_requested
 	signal quit_requested
 	signal preferences_changed(values: Dictionary)
 	var modal := Control.new()
@@ -46,6 +55,7 @@ class StubView extends Control:
 	var received := {}
 	var pending := Callable()
 	var save_failed := false
+	var restore_available := false
 	func _init() -> void:
 		modal.visible = false
 		add_child(modal)
@@ -150,8 +160,8 @@ func _test_injection(check: Callable) -> void:
 	view.free()
 
 func _test_expedition(tree: SceneTree, check: Callable) -> void:
-	var page := ExpeditionPage.new()
-	var status := FloatingStatus.new()
+	var page := ExpeditionPage.instantiate()
+	var status := FloatingStatus.instantiate()
 	tree.root.add_child(page)
 	tree.root.add_child(status)
 	var controller := ExpeditionController.new(page, status)

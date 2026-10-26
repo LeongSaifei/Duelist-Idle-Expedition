@@ -1,0 +1,28 @@
+[gd_scene format=3]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/portrait.tres" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/far/shrine_island.tres" id="shrine"]
+[sub_resource type="Gradient" id="InkGradient"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.055, 0.065, 0.08, 1, 0.13, 0.16, 0.18, 1, 0.075, 0.09, 0.1, 1)
+[sub_resource type="GradientTexture2D" id="InkTexture"]
+gradient = SubResource("InkGradient")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+[node name="PortraitStage" type="PanelContainer"]
+custom_minimum_size = Vector2(232, 272)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("frame")
+[node name="Ink" type="TextureRect" parent="."]
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("InkTexture")
+expand_mode = 1
+[node name="DistantShrine" type="TextureRect" parent="."]
+modulate = Color(0.46, 0.48, 0.5, 0.23)
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("shrine")
+expand_mode = 1
+stretch_mode = 6

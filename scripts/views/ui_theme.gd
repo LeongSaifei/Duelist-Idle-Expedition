@@ -1,10 +1,12 @@
 extends RefCounted
 ## Reusable pixel UI skin. Artwork can replace the nine-patch textures independently.
-const INK := Color("34443e")
-const MUTED := Color("7b8273")
-const GREEN := Color("3c7865")
-const ORANGE := Color("a56632")
-const BG := Color("e4ede6")
+const Typography = preload("res://scripts/views/typography.gd")
+const DEFAULT_FONT = Typography.BODY
+const INK := Color("e8dfcc")
+const MUTED := Color("a59c8d")
+const GREEN := Color("c5aa76")
+const ORANGE := Color("d48e71")
+const BG := Color("141619")
 static var pixel_textures := {}
 static var icon_textures := {}
 
@@ -85,47 +87,14 @@ static func box(background: String, border := "b7b6a0", radius := 3, padding := 
 	return style
 
 static func create() -> Theme:
-	var result := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "sans-serif"])
-	result.default_font = font
-	result.default_font_size = 14
-	for kind in ["Label", "Button", "CheckButton", "OptionButton", "LineEdit"]:
-		result.set_color("font_color", kind, INK)
-		result.set_color("font_focus_color", kind, INK)
-	result.set_color("default_color", "RichTextLabel", MUTED)
-	result.set_color("font_placeholder_color", "LineEdit", MUTED)
-	result.set_color("font_disabled_color", "Button", Color("78847b"))
-	result.set_color("font_hover_color", "Button", GREEN)
-	result.set_color("font_pressed_color", "Button", GREEN)
-	result.set_color("font_hover_pressed_color", "Button", GREEN)
-	result.set_stylebox("panel", "PanelContainer", pixel_box("f2ead4"))
-	for kind in ["Button", "OptionButton"]:
-		result.set_stylebox("normal", kind, pixel_box("e4d8b8", "8b7765", 7))
-		result.set_stylebox("hover", kind, pixel_box("fff0c9", "a27a40", 7))
-		result.set_stylebox("pressed", kind, pixel_box("cbdcb5", "59775b", 7))
-		result.set_stylebox("hover_pressed", kind, pixel_box("dcebc9", "59775b", 7))
-		result.set_stylebox("disabled", kind, pixel_box("ddd9c9", "a7a393", 7))
-		var focus := box("ffffff00", "c58a3a", 3, 0)
-		focus.set_border_width_all(2)
-		result.set_stylebox("focus", kind, focus)
-	result.set_stylebox("normal", "LineEdit", box("fffcf1", "bab8a0", 2, 7))
-	result.set_stylebox("focus", "LineEdit", box("fffcf1", "64896e", 2, 7))
-	result.set_stylebox("panel", "PopupMenu", box("ffffff"))
-	result.set_color("font_color", "PopupMenu", INK)
-	result.set_color("font_hover_color", "PopupMenu", Color.WHITE)
-	result.set_stylebox("panel", "TooltipPanel", box("263e40", "263e40", 7, 10))
-	result.set_color("font_color", "TooltipLabel", Color("ffffff"))
-	result.set_constant("separation", "VBoxContainer", 6)
-	result.set_constant("separation", "HBoxContainer", 6)
-	return result
+	return preload("res://assets/ui/game_theme.tres").duplicate()
 
 static func primary(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", pixel_box("54866c", "3c6752", 8))
-	button.add_theme_stylebox_override("hover", pixel_box("649b7d", "3c6752", 8))
-	button.add_theme_stylebox_override("pressed", pixel_box("39654f", "2b4f3f", 8))
+	button.theme_type_variation = "PrimaryButton"
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		button.remove_theme_stylebox_override(state)
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color.WHITE)
+		button.add_theme_color_override(state, Color("f5e8cf"))
 
 static func utility_button(symbol: String, caption := "", extent := 32) -> Button:
 	var button := Button.new()

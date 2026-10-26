@@ -7,20 +7,13 @@ var locations: Array = []
 var selected_id := ""
 var available := false
 var markers: Array[Button] = []
-var empty := Label.new()
+@onready var empty: Label = $EmptyState
 var map_rect := Rect2()
 
 func _ready() -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	empty.text = "暂无可选关卡"
-	empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	empty.add_theme_color_override("font_color", UI.MUTED)
-	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	empty.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(empty)
 	resized.connect(_arrange)
 	_rebuild()
 

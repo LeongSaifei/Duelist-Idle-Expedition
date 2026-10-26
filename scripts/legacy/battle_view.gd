@@ -1,19 +1,17 @@
 extends Control
 ## Original procedural pixel art: no third-party sprites or game assets.
+const Typography = preload("res://scripts/views/typography.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 var model: RefCounted
 var time := 0.0
 var popups: Array = []
 var flash := {}
-var font: Font
 var compact := false
 var reduce_motion := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
 
 func connect_model(value: RefCounted) -> void:
 	model = value
@@ -42,7 +40,8 @@ func _poly(points: Array, color: String) -> void:
 	draw_colored_polygon(PackedVector2Array(points), Color(color))
 
 func _text(pos: Vector2, value: String, color := "e9e7d5", font_size := 14) -> void:
-	draw_string(font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color))
+	var spec: Dictionary = Typography.ROLES[Typography.role_for_size(font_size)]
+	draw_string(spec.font, pos, value, HORIZONTAL_ALIGNMENT_LEFT, -1, spec.size, Color(color))
 
 func _draw() -> void:
 	if model == null or size.x < 1 or size.y < 1:

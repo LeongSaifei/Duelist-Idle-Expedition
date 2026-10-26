@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/expedition_preparation.tscn" id="scene_ExpeditionPreparation"]
+[ext_resource type="PackedScene" path="res://scenes/ui/enemy_gallery.tscn" id="scene_EnemyGallery"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
+
+[node name="ExpeditionPage" type="VBoxContainer" unique_id=2117470871]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("shared_6")
+metadata/game_page = "expedition"
+
+[node name="ExpeditionPreparation" parent="." instance=ExtResource("scene_ExpeditionPreparation")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CodexPage" type="VBoxContainer" parent="." unique_id=1835257716]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+metadata/game_ref = "codex_page"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CodexPage" unique_id=694930036]
+layout_mode = 2
+
+[node name="CodexBack" type="Button" parent="CodexPage/HBoxContainer" unique_id=512498731]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回地图"
+metadata/game_ref = "codex_back"
+
+[node name="EnemyGallery" parent="CodexPage" instance=ExtResource("scene_EnemyGallery")]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/game_ref = "enemy_gallery"

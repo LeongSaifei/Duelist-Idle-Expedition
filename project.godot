@@ -21,6 +21,12 @@ window/size/transparent=true
 window/per_pixel_transparency/allowed=true
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[gui]
+
+theme/custom="res://assets/ui/game_theme.tres"
+theme/custom_font="res://assets/fonts/profiles/body.tres"
 
 [rendering]
 viewport/transparent_background=true

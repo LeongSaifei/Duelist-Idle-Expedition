@@ -1,18 +1,58 @@
+@tool
 extends Control
 ## The two passes share assets; only the foreground pass sits in front of entrances.
-@export var foreground_only := false
-@export var distant: Array[Texture2D] = []
-@export var terrain: Array[Texture2D] = []
-@export var landmarks: Array[Texture2D] = []
-@export var grove: Array[Texture2D] = []
-@export var tree: Texture2D
-@export var plum: Texture2D
-@export var bamboo: Texture2D
-@export var lantern: Texture2D
-@export var grass: Texture2D
-@export var flowers: Texture2D
-@export var rock: Texture2D
-@export var leaves: Texture2D
+@export var foreground_only := false:
+	set(value):
+		foreground_only = value
+		queue_redraw()
+@export var distant: Array[Texture2D] = []:
+	set(value):
+		distant = value
+		queue_redraw()
+@export var terrain: Array[Texture2D] = []:
+	set(value):
+		terrain = value
+		queue_redraw()
+@export var landmarks: Array[Texture2D] = []:
+	set(value):
+		landmarks = value
+		queue_redraw()
+@export var grove: Array[Texture2D] = []:
+	set(value):
+		grove = value
+		queue_redraw()
+@export var tree: Texture2D:
+	set(value):
+		tree = value
+		queue_redraw()
+@export var plum: Texture2D:
+	set(value):
+		plum = value
+		queue_redraw()
+@export var bamboo: Texture2D:
+	set(value):
+		bamboo = value
+		queue_redraw()
+@export var lantern: Texture2D:
+	set(value):
+		lantern = value
+		queue_redraw()
+@export var grass: Texture2D:
+	set(value):
+		grass = value
+		queue_redraw()
+@export var flowers: Texture2D:
+	set(value):
+		flowers = value
+		queue_redraw()
+@export var rock: Texture2D:
+	set(value):
+		rock = value
+		queue_redraw()
+@export var leaves: Texture2D:
+	set(value):
+		leaves = value
+		queue_redraw()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

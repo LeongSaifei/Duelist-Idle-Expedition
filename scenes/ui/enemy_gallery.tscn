@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="1_jh0n6"]
+[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="2_yi75d"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_e8e1cc9a8b76.tres" id="shared_0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_huu07"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_sisu1"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_6ffii"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.095, 0.115, 0.13, 1)
+border_color = Color(0.23, 0.25, 0.24, 1)
+border_width_bottom = 1
+
+[node name="EnemyGallery" type="HBoxContainer" unique_id=898245853]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("1_jh0n6")
+metadata/game_ref = "enemy_gallery"
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=398032694]
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_huu07")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2455725]
+layout_mode = 2
+
+[node name="Filter" type="OptionButton" parent="PanelContainer/VBoxContainer" unique_id=1483719587]
+layout_mode = 2
+selected = 0
+item_count = 4
+popup/item_0/text = "全部敌人"
+popup/item_0/id = 0
+popup/item_1/text = "沼泽"
+popup/item_1/id = 1
+popup/item_2/text = "亡灵"
+popup/item_2/id = 2
+popup/item_3/text = "虚空"
+popup/item_3/id = 3
+metadata/gallery_ref = "filter"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer" unique_id=2123635792]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CharacterGrid" type="GridContainer" parent="PanelContainer/VBoxContainer/ScrollContainer" unique_id=2051503367]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+metadata/gallery_ref = "grid"
+
+[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=1376657590]
+custom_minimum_size = Vector2(208, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_sisu1")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer2" unique_id=869199547]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=52741087]
+theme_type_variation = "DisplayLabel"
+layout_mode = 2
+text = "投弹手"
+metadata/gallery_ref = "title"
+
+[node name="Subtitle" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=1755965096]
+theme_type_variation = "BodyLabel"
+layout_mode = 2
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+text = "沼泽 · Bomber"
+text_overrun_behavior = 3
+metadata/gallery_ref = "subtitle"
+
+[node name="Preview" type="Control" parent="PanelContainer2/VBoxContainer" unique_id=557656612]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 40)
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2_yi75d")
+max_display_size = Vector2(160, 144)
+metadata/gallery_ref = "preview"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer2/VBoxContainer" unique_id=1682843568]
+layout_mode = 2
+
+[node name="ActionPicker" type="OptionButton" parent="PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1860900250]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 2
+item_count = 3
+popup/item_0/text = "攻击"
+popup/item_0/id = 0
+popup/item_1/text = "炸弹"
+popup/item_1/id = 1
+popup/item_2/text = "待机"
+popup/item_2/id = 2
+metadata/gallery_ref = "action_picker"
+
+[node name="Replay" type="Button" parent="PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1743369556]
+layout_mode = 2
+text = "重播"
+metadata/gallery_ref = "replay"
+
+[node name="PanelContainer3" type="PanelContainer" parent="." unique_id=737063764]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxTexture_6ffii")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3" unique_id=1116824762]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer3/VBoxContainer" unique_id=1250650251]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3/VBoxContainer/ScrollContainer" unique_id=1193968669]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1416970343]
+theme_type_variation = "HeadingLabel"
+layout_mode = 2
+text = "特点"
+
+[node name="Traits" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1496307950]
+theme_type_variation = "BodyLabel"
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+text = "—"
+autowrap_mode = 3
+metadata/gallery_ref = "traits"
+
+[node name="HSeparator" type="HSeparator" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1537378338]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1914873394]
+theme_type_variation = "HeadingLabel"
+layout_mode = 2
+text = "属性"
+
+[node name="AttributeRows" type="GridContainer" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=322879367]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+metadata/gallery_ref = "attribute_rows"

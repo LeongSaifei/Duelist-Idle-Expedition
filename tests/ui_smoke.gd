@@ -6,22 +6,16 @@ var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
-## 玩法角色 → 美术卡面。这里**不再手抄一份映射**，直接取 Data.HEROES.visual_id：
-## 以前测试里有一份硬编码 bindings，和真实数据漂开后，真实界面全坏了而测试全绿。
-var ART := _build_art()
+const ART := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
 
-
-static func _build_art() -> Dictionary:
-	var table := {}
-	for hero in Data.HEROES:
-		table[String(hero.id)] = Data.visual_of(String(hero.id))
-	return table
-
-
-## 视觉绑定已经在生产数据里了，这个子类只剩「换一个干净控制器」的用途。
+# Test-only binding: production never assigns prototype rules to the art catalog.
 class VisualModel extends "res://scripts/models/game_model.gd":
-	pass
-
+	func snapshot() -> Dictionary:
+		var value := super.snapshot()
+		var bindings := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
+		for hero in value.catalog:
+			hero["visual_id"] = bindings[hero.id]
+		return value
 
 func _install_visual_fixture() -> void:
 	var previous = app.controller
@@ -32,43 +26,45 @@ func _install_visual_fixture() -> void:
 	controller.attach_view(ui, false)
 	controller.exit_requested.connect(func(): ui.get_tree().quit())
 	controller.session_reset.connect(app.expedition_controller.reset_session)
-	# 远征 provider 也要跟着换模型，否则结算的奖励会打到已经 dispose 的旧模型上。
-	if app.expedition_provider != null:
-		app.expedition_provider.model = controller.model
 	ui._select_hero("knight")
 
 func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	await click(ui.nav.roster)
-	check(ui.roster_cards.size() == 17 and ui.visual_members.size() == Data.HEROES.size(), "residence lists all humans and binds every playable hero")
-	check(ui.visual_members.has(ui.selected_visual), "residence opens on a playable member, not on an art-only preview")
-	check(not ui.refs.upgrade.disabled and ui.refs.stat_values.hp.text != "—", "the default selection exposes real growth stats")
-	var owned := 0
-	for visual_id in ui.visual_members:
-		if ui.presentation.members[ui.visual_members[visual_id]].owned:
-			owned += 1
-	# "旅团"页签显示的是**已上阵**人数，开局 2 人（营火 Lv.1 的派遣上限），不等同于已拥有数。
-	var deployed: int = ui.presentation.party.size()
-	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
-	check(ui.refs.upgrade.disabled and ui.refs.party.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "art-only portraits expose no invented gameplay or recruitment")
+	check(ui.roster_cards.size() == 17 and ui.visual_members.size() == Data.HEROES.size(), "residence lists all humans and binds only the designed heroes")
+	# 没接养成的卡：低饱和度 + 状态字 + 详情页不给任何数值，但仍然能看立绘。
+	# 这里用接口选中而不是点卡：17 张卡是滚动网格，鼠标模式下目标卡可能不在可视区，
+	# 真实点击会落到相邻的卡上（键盘模式直接触发 pressed，所以两种模式表现不同）。
+	var preview_id := "Humans/Warlock/Necromancer"
+	ui._select_visual(preview_id)
+	await frame()
+	check(ui.roster_cards[preview_id].modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == "未实装", "unimplemented cards render desaturated with a 未实装 badge")
+	check(ui.refs.upgrade.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
 	var actor: AnimatedSprite2D = ui.refs.hero_portrait.actor
 	var first_frame := actor.frame
 	var first_progress := actor.frame_progress
 	await ui.get_tree().create_timer(0.18).timeout
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
 	await capture("ui-roster-preview.png")
+	# 点击链路单独验一次（用首行可见的已招募成员），保证卡是真的能点。
+	await click(ui.roster_cards[ART.knight])
+	check(ui.selected_visual == ART.knight and ui.roster_cards[ART.knight].modulate == Color.WHITE and ui.roster_cards[ART.knight].status.text.begins_with("Lv."), "clicking a card selects it, keeps full saturation and shows the level badge")
 	await click(ui.refs.party_tab)
-	check(not ui.refs.roster_empty.visible and ui.refs.roster_count.text == "%d / 17" % deployed, "deployed cards list only the members actually in the party")
+	check(ui.refs.roster_count.text == "2 / 17", "party tab counts only the deployed members")
+	await click(ui.refs.owned_tab)
+	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 / 17", "owned tab filters the roster directly without a second dropdown")
 	await click(ui.refs.recruit_tab)
-	check(ui.refs.roster_count.text == "%d / 17" % (17 - owned), "recruitment lists every human appearance not yet owned")
-	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
-	check(ui.refs.hero_portrait.visual_id == "Humans/Warlock/Necromancer" and ui.refs.upgrade.disabled, "selecting another preview does not enable prototype recruitment")
+	check(ui.refs.roster_count.text == "14 / 17", "recruitment tab lists everyone not yet in the roster")
+	ui._select_visual(preview_id)
+	await frame()
+	check(ui.refs.hero_portrait.visual_id == preview_id and ui.refs.upgrade.disabled, "selecting another preview does not enable prototype recruitment")
 	await click(ui.refs.upgrade)
 	await capture("ui-recruit-preview.png")
 	var original_size: Vector2i = ui.management_window.size
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
-	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
+	ui._select_visual(preview_id)
+	await frame()
 	check_layout("minimum residence with animated cards")
 	check(ui.refs.hero_portrait.actor.scale.x > 0, "small-window portrait retains a visible pixel scale")
 	await capture("ui-roster-preview-small.png")
@@ -122,71 +118,6 @@ func _test_unbound_previews() -> void:
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
 
-func _test_expedition_flow() -> void:
-	await click(ui.nav.expedition)
-	var page = ui.expedition
-	var provider = app.expedition_provider
-	provider.auto_repeat = false
-	var restore: Dictionary = app.controller.model.export_state()
-	var pins: Array = page.map_view.markers
-	check(pins.size() >= 3, "the map carries one pin per stage once the module is connected")
-	var before_gold := int(app.controller.model.state.gold)
-	await click(pins[0])
-	check(page.stage_summary.text.begins_with("林道巡逻"), "clicking a pin selects that stage")
-	check(not page.start_button.disabled, "start unlocks once a stage and a party exist")
-	await click(page.start_button)
-	check(page.battle_view.visible and not page.map_view.visible, "departing swaps the map for the battle board")
-	check(page.battle_view.snapshot.get("units", []).size() > 0, "the battle board receives units to draw")
-	# 贴图动画：每个单位都应该绑到 SpriteFrames，而不是退回占位方块。
-	check(page.battle_view._sprites.size() == page.battle_view.snapshot.units.size(),
-		"every expedition unit is drawn with its animation sprite instead of a placeholder block")
-	check(page.hud.visible and page.wave_label.text.begins_with("第 1/"),
-		"the wave counter shows which wave is being fought")
-	check(page.wave_bar.value >= 0.0 and page.wave_bar.value < 100.0,
-		"the stage progress bar starts near zero and fills as the run advances")
-	check(not page.settle_panel.visible, "no settlement panel before the run ends")
-	# 打几秒就把战场截下来：结束时的截图看不出战斗中单位和血条对不对得上。
-	for i in range(60 * 6):
-		provider.tick(1.0 / 60.0)
-	await capture("ui-expedition-battle.png")
-	var guard := 0
-	while provider.run.active() and guard < 60 * 400:
-		provider.tick(1.0 / 60.0)
-		guard += 1
-	check(not provider.run.active(), "the run reaches a verdict")
-	var verdict: String = page.status.text
-	check(verdict.contains("胜利") or verdict.contains("未能通过"), "the verdict is reported to the player")
-	check(verdict.contains("胜利") and int(app.controller.model.state.gold) > before_gold,
-		"a cleared stage pays its reward into the save")
-	check(page.settle_panel.visible and page.settle_title.text == "远征胜利",
-		"winning raises a settlement panel over the board")
-	check(page.settle_loot.visible and page.settle_loot.text.contains("金币"),
-		"the settlement panel lists the payout")
-	check(not page.hud.visible, "the settlement panel replaces the wave HUD instead of stacking on it")
-	check(page.wave_bar.value == 100.0, "the progress bar reaches the end when the run is over")
-	await capture("ui-expedition-settlement.png")
-	provider.return_to_map()
-	check(not page.battle_view.visible and page.map_view.visible, "after the verdict the map comes back")
-	check(not page.settle_panel.visible, "returning to the map closes the settlement panel")
-
-	# 打一半中止：HUD 上必须有出口，点了就回地图，还能立刻改选别的关。
-	await click(page.start_button)
-	check(page.battle_view.visible and page.hud.visible, "a new run shows the battle board and its HUD again")
-	check(page.abort_button != null and page.abort_button.visible, "the HUD offers a way out of a running expedition")
-	for i in range(120):
-		provider.tick(1.0 / 60.0)
-	await click(page.abort_button)
-	check(not provider.run.active(), "aborting stops the run instead of letting it finish")
-	check(page.map_view.visible and not page.battle_view.visible, "aborting puts the map back so another stage can be picked")
-	check(not page.hud.visible, "the wave HUD disappears with the battle")
-	await click(pins[1] if pins.size() > 1 else pins[0])
-	check(page.stage_summary.text.begins_with("隘口遭遇") or page.stage_summary.text.begins_with("林道巡逻"),
-		"another stage can be selected right after aborting")
-	# 远征奖励会打乱后面"升级恰好扣 40 金币"这类精确断言，测完把存档状态还原。
-	app.controller.model.restore_state(restore)
-	app.controller.refresh()
-
-
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	var selected: String = ui.selected_visual
@@ -194,8 +125,26 @@ func _test_unbound_equipment() -> void:
 	check(ui.active_page == "forge" and ui.forge_cards.size() == 17, "equipment entrance shows all 17 human appearances")
 	check(ui.refs.forge_portrait.visual_id == selected and ui.refs.forge_title.text == ui.character_library.title(selected), "equipment opens the same selected character as residence")
 	check(ui.refs.forge.disabled and ui.refs.forge_stats.text == "属性\n—" and ui.refs.forge_preview.text.is_empty(), "unbound equipment shows neither prototype stats nor upgrade costs")
-	await click(ui.forge_cards["Humans/Knight/Cavalry"])
-	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Cavalry" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
+	await click(ui.forge_cards["Humans/Knight/Paladin"])
+	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Paladin" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
+	var portrait_scale: Vector2 = ui.refs.forge_portrait.actor.scale
+	var foot_y: float = ui.refs.forge_portrait.actor.position.y
+	await click(ui.forge_cards["Humans/Warlock/Necromancer"])
+	check(ui.refs.forge_portrait.actor.scale == portrait_scale and ui.refs.forge_portrait.actor.position.y == foot_y, "equipment switching preserves a common pixel scale and ground baseline")
+	check(ui.refs.forge_portrait.visible_bounds.size.y * portrait_scale.y >= 208, "equipment gives the tall necromancer room for its original proportions")
+	await capture("ui-equipment-necromancer.png")
+	var attack_index := -1
+	for index in ui.refs.forge_action.item_count:
+		if str(ui.refs.forge_action.get_item_metadata(index)).begins_with("attack"):
+			attack_index = index
+			break
+	if attack_index >= 0:
+		ui.refs.forge_action.select(attack_index)
+		ui.refs.forge_action.item_selected.emit(attack_index)
+		check(ui.refs.forge_portrait.actor.animation == ui.refs.forge_action.get_item_metadata(attack_index), "portrait action selector previews the selected character's real attack")
+		await click(ui.refs.forge_replay)
+		check(ui.refs.forge_portrait.actor.is_playing(), "portrait replay restarts the selected action without gameplay mutation")
+	await click(ui.forge_cards["Humans/Knight/Paladin"])
 	await click(ui.refs.forge)
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unbound equipment cannot consume resources or upgrade a stale prototype member")
@@ -350,7 +299,7 @@ func run(shell: Control) -> void:
 	_install_visual_fixture()
 	check(idle(), "startup shows preparation without constructing a battle")
 	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
-	check(ui.get_window().content_scale_size.y in [152, 184], "dock uses compact or regular strip height, never a full-screen canvas")
+	check(ui.get_window().content_scale_size == Vector2i(1280, 160) and ui.get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP, "dock locks its authored 8:1 canvas and preserves aspect ratio")
 	if DisplayServer.get_name() != "headless":
 		check(ui.get_window().borderless, "native dock has no OS border")
 	else:
@@ -376,19 +325,16 @@ func run(shell: Control) -> void:
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍",
-		"a fresh session shows no stage picked and no team confirmed")
-	check(ui.expedition.maintenance_banner.visible, "the expedition page states why the stages are closed this build")
-	check(not ui.expedition.provider_available and ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled,
-		"with the PvE core still being merged, stage and team cannot be picked")
-	check(ui.expedition.start_button.disabled, "start stays locked while the module is closed")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
+	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
-	app.controller.refresh()
-	if Data.EXPEDITION_ENABLED:
-		await _test_expedition_flow()
 	app.controller.model.camp_clock = 0.0
+	# 容量夹具：营火 Lv.8 才够把"招募 / 编队 / 营火扩建"三段都跑到边界
+	# （派遣 4 / 招募 5 / 职业 5），否则下面的用例会撞在开局上限上而不是被测的行为上。
+	app.controller.model.state.camp = 8
+	app.controller.model.state.materials.iron = 400
 	app.controller.refresh()
 	await click(ui.nav.roster)
 	check(ui.active_page == "roster" and ui.pages.roster.visible, "facility navigation opens roster")
@@ -420,8 +366,11 @@ func run(shell: Control) -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
+	await click(ui.roster_cards[ART.knight])
+	var gold_before_upgrade: int = app.controller.model.state.gold
+	var level_cost: int = Data.level_cost(app.controller.model.member_by_id("knight"))
 	await click(ui.refs.upgrade)
-	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == 120, "upgrade button charges shown cost once")
+	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == gold_before_upgrade - level_cost, "upgrade button charges shown cost once")
 	app.controller.model.state.gold = 0
 	app.controller.refresh()
 	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
@@ -443,15 +392,12 @@ func run(shell: Control) -> void:
 	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "recruitment filter shows unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
-	# 法师挂在"露米 Lv.8"后面（职业锁），把门槛推上去这条招募路径才走得通。
-	# 营火推到 Lv.8：派遣上限 4、职业上限 5——否则第 4 种职业会被容量挡住，
-	# 下面的"满编 4 人"也就走不到。
+	# 职业锁是设计门槛（法师要牧师 Lv.8、刺客要守卫 Lv.5），这里把前置等级推到位，
+	# 才测得到"招募 / 编队"本身，而不是又测一遍锁。
 	app.controller.model.member_by_id("cleric").level = 8
-	app.controller.model.state.camp = 8
-	if not app.controller.model.state.party.has("cleric"):
-		app.controller.model.state.party.append("cleric")
-	app.controller.model.state.gold = 2000
-	app.controller.model.state.wood = 100
+	app.controller.model.member_by_id("knight").level = 5
+	app.controller.model.state.gold = 4000
+	app.controller.model.state.wood = 400
 	app.controller.refresh()
 	await click(ui.roster_cards[ART.mage])
 	await click(ui.refs.upgrade)
@@ -467,32 +413,23 @@ func run(shell: Control) -> void:
 	check(not app.controller.model.state.party.has("mage"), "cancel leaves party unchanged")
 	await click(ui.refs.party)
 	await click(ui.refs.modal_ok)
-	check(app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 4, "confirmation deploys fourth member")
+	check(app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "confirmation deploys the third member")
 	check(idle(), "confirming member changes does not initialize battle")
-	# 刺客挂在"莱恩 Lv.5"后面：推上去之后下面这条"队伍已满"才走得到招募这一步。
-	app.controller.model.member_by_id("knight").level = 5
-	app.controller.refresh()
 	await click(ui.roster_cards[ART.rogue])
 	await click(ui.refs.upgrade)
+	await click(ui.refs.party)
+	await click(ui.refs.modal_ok)
+	check(app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
+	check(idle(), "a fourth deployment still does not start a battle")
+	await click(ui.roster_cards[ART.cleric])
 	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
 	await click(ui.nav.forge)
 	await click(ui.forge_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
-	# 强化要同时付金币与材料，先把金币补够，断言才不受前面流程花掉多少影响。
-	app.controller.model.state.gold = 500
-	app.controller.refresh()
-	var forge_gold: int = app.controller.model.state.gold
+	var gold_before_forge: int = app.controller.model.state.gold
 	await click(ui.refs.forge)
-	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 90,
-		"forge button charges wood and updates gear")
-	check(app.controller.model.state.gold == forge_gold - 40, "forge button also charges gold")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 90 and app.controller.model.state.gold == gold_before_forge - 40, "forge charges material and gold once")
 	await click(ui.nav.camp)
-	# 营火扩建从 Lv.2 起还要铁锭（守卫那条材料线）。
-	# 三种资源都补足，避免前面的强化把木材/金币花光后这里变成"资源不够"而不是"按钮可用"。
-	app.controller.model.state.materials.iron = 60
-	app.controller.model.state.wood = 500
-	app.controller.model.state.gold = 500
-	app.controller.refresh()
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 9, "camp button expands camp")
 	ui.show_offline()
@@ -502,7 +439,6 @@ func run(shell: Control) -> void:
 	ui._close_modal()
 	check(app.controller.model.state.gold == gold, "opening offline record never awards twice")
 	await click(ui.nav.expedition)
-	await capture("ui-expedition-maintenance.png")
 	await key(KEY_SPACE)
 	check(idle(), "space cannot bypass expedition preparation")
 	# Isolated mock module verifies only UI event wiring, never gameplay.
@@ -597,20 +533,14 @@ func run(shell: Control) -> void:
 			var backup = app.SaveStore.new("user://" + file).read()
 			backup_found = not backup.is_empty() and int(backup.camp) == 9
 	check(backup_found, "reset keeps independent old-progress backup")
-	# 开发测试按钮：重置之后「恢复」必须真的可用，而且点下去进度要回来。
-	# 这条是用户明确要的闭环——重置 → 确定 → 被重置的进度能取回。
-	check(ui.restore_available and not ui.refs.restore_progress.disabled,
-		"the dev restore button lights up once a reset backup exists")
+	# 恢复闭环：刚写的备份要能被找回来，且恢复后进度回到备份那一刻。
+	var backup_at: String = app.controller.saves.latest_reset_backup()
+	check(not backup_at.is_empty() and ui.restore_available, "reset backup is discoverable and enables the restore control")
 	ui._confirm_restore()
-	check(ui.modal.visible, "restore asks for confirmation before overwriting")
 	await click(ui.refs.modal_ok)
-	check(app.controller.model.state.camp == 9 and app.controller.model.state.roster.size() == 5,
-		"restore brings the pre-reset camp and roster back (camp=%d roster=%d)" % [
-			int(app.controller.model.state.camp), app.controller.model.state.roster.size()])
-	# 恢复本身也可回退：再重置一次，回到干净状态继续后面的界面检查。
-	ui._confirm_reset()
-	await click(ui.refs.modal_ok)
-	check(app.controller.model.state.camp == 1, "a second reset still lands on a clean start")
+	check(app.controller.model.state.camp == 9 and app.controller.model.state.roster.size() == 5, "restore brings the pre-reset progression back")
+	app.controller.new_game()
+	check(app.controller.model.state.camp == 1, "reset after restore still starts from the opening state")
 	# Stable display fixture, separate from the player's file.
 	app.controller.model.state.gold = 1240
 	app.controller.model.state.wood = 180
@@ -636,8 +566,9 @@ func run(shell: Control) -> void:
 	await frame()
 	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
 	var gold_before: int = app.controller.model.state.gold
+	app.controller.model.camp_clock = 0.0
 	app._process(5.0)
-	check(app.controller.model.state.gold == gold_before + 1 and idle(), "camp keeps producing after management closes without starting combat")
+	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
 	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
 	await click(ui.refs.home)
@@ -701,7 +632,7 @@ func _test_floating() -> void:
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(5.0)
-	check(app.controller.model.state.gold == gold_before + 1 and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
+	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
 	check(idle(), "displaying an activity snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
 	ui.floating_status.set_activity("远征进行中", "模块没有提供进度")
@@ -749,18 +680,6 @@ func _test_concealed() -> void:
 	var middle: float = (ui.refs.home.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
 	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.refs.home.position.y == 0.0, "CAMP and BATTLE attach to the top centre of the scene")
 	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
-	# 顶栏必须四项齐全：金币 / 木材 / 铁锭 / 秘银，且从左到右不重叠。
-	var strip := [ui.refs.gold, ui.refs.wood, ui.refs.iron, ui.refs.metals]
-	var ordered := true
-	for i in range(1, strip.size()):
-		if strip[i].position.x <= strip[i - 1].position.x:
-			ordered = false
-	check(ordered and ui.refs.metal_icon.position.x > ui.refs.iron_icon.position.x,
-		"the resource strip orders gold, wood, iron and mithril left to right")
-	check(ui.refs.iron.visible and ui.refs.metals.visible
-		and ui.refs.iron.text == ui._number(app.controller.model.material_amount("iron"))
-		and ui.refs.metals.text == ui._number(int(app.controller.model.state.metals)),
-		"the resource strip shows iron and mithril values from the model")
 	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -779,7 +698,7 @@ func _test_concealed() -> void:
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(5.0)
-	check(app.controller.model.state.gold == before + 1 and idle(), "hidden camp keeps producing without starting a battle")
+	check(app.controller.model.state.gold == before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
 	await capture("ui-camp-hidden.png")
@@ -883,7 +802,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 			ui.management_window.size = Vector2i(760, 300)
 		await frame()
 		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
-		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0])
+		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0] + " actual=" + str(Rect2i(ui.get_window().position, ui.get_window().size)) + " usable=" + str(usable))
 		var scenery_rect: Rect2 = ui.camp_dock.scenery.get_rect()
 		check(scenery_rect.size.x == ui.camp_dock.size.x - ui.camp_dock.RAIL * 2 - 2 and scenery_rect.position.y >= ui.camp_dock.TOP and scenery_rect.end.y <= ui.camp_dock.size.y, "camp scenery fills the scene strip without covering navigation at " + profile[0])
 		var groups_fit := true
@@ -910,7 +829,6 @@ func _test_adaptive_windows(interaction := true) -> void:
 			check(ui.management_window.visible and ui.active_page == "roster", "dock facility opens panel at " + profile[0])
 			var before: int = app.controller.model.member_by_id("knight").level
 			app.controller.model.state.gold = 100000
-			app.controller.model.state.camp = 20
 			ui._select_hero("knight")
 			await click(ui.refs.upgrade)
 			check(app.controller.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])

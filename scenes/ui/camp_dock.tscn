@@ -1,0 +1,796 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_fff0c9a27a40.tres" id="shared_1"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_ddc6998c7359.tres" id="shared_11"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_bfb58c695d47.tres" id="shared_12"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_d7cb9d695d47.tres" id="shared_13"]
+
+[ext_resource type="Script" path="res://scripts/views/camp_dock.gd" id="1_hy3a6"]
+[ext_resource type="PackedScene" path="res://scenes/camp_scenery.tscn" id="2_6syqt"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/town_lantern.tres" id="19_cnwr6"]
+[ext_resource type="Script" path="res://scripts/views/camp_facility.gd" id="24_0buih"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/barracks.tres" id="25_epsjq"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/inn.tres" id="26_6q0lf"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/stone_well.tres" id="27_okm3i"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/grain_store.tres" id="28_u63hs"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/forge.tres" id="29_688qs"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/cart.tres" id="30_rnbb4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/near/barrel_pile.tres" id="31_rvp15"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/tea_house.tres" id="32_dfpng"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/thatch_house.tres" id="33_od3us"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/mid/parasol_bench.tres" id="34_68lqi"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/watchtower.tres" id="35_4vyuu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/town/palisade_gate.tres" id="36_qnhl5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/near/barrel_stack.tres" id="37_aollr"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/near/weapons.tres" id="38_wovpg"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_home.tres" id="shared_7"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_weapon.tres" id="shared_8"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_coin.tres" id="shared_9"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_wood.tres" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_compact.tres" id="shared_14"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_save.tres" id="shared_15"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_eye.tres" id="shared_16"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_move.tres" id="shared_17"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_settings.tres" id="shared_18"]
+[ext_resource type="Texture2D" path="res://assets/ui/skin/icon_exit.tres" id="shared_19"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cwjsx"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xtypw"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86ign"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_66dp2"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sa4p"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7laq"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5w43g"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1sqko"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0crex"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_43fs1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wwy78"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wwuhe"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vn2j6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7xclf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wab1i"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6ijby"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_so1js"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_30vkh"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_skkuo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g10hv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k2fc1"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1bltm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tcqxn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hvqc7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wriau"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_os2y8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sttlr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_msner"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rbfgg"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ylyd2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tk3ni"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_syn4p"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_x45h3"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dys4u"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bbiev"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_umipg"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6w16l"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a5g5u"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bxmxn"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_juw4i"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mytx8"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_capbg"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_x4yhm"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_48747"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qptj6"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sjnix"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1nb40"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_06nq7"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jqd24"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nj32a"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jruh4"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2sfce"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_beia5"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_11")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_q1eim"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_12")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_87vh7"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_1")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_44tbs"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("shared_13")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[node name="CampDock" type="Control" unique_id=841014373]
+texture_filter = 1
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("shared_6")
+script = ExtResource("1_hy3a6")
+metadata/game_ref = "dock"
+metadata/dock_ref = "dock"
+
+[node name="Scenery" type="Control" parent="." unique_id=86915135 instance=ExtResource("2_6syqt")]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -2.0
+
+[node name="Home" type="Button" parent="." unique_id=402003009]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -176.0
+offset_bottom = 32.0
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_nerfn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_cwjsx")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_xtypw")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_86ign")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_66dp2")
+toggle_mode = true
+button_pressed = true
+text = "CAMP"
+icon = ExtResource("shared_7")
+icon_alignment = 2
+metadata/game_ref = "home"
+metadata/dock_ref = "home"
+
+[node name="Expedition" type="Button" parent="." unique_id=455443918]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_right = 176.0
+offset_bottom = 32.0
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
+toggle_mode = true
+text = "BATTLE"
+icon = ExtResource("shared_8")
+metadata/dock_nav = "expedition"
+
+[node name="CampBadge" type="Label" parent="." unique_id=1940238818]
+theme_type_variation = "CaptionLabel"
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
+text = "营地 Lv.1 · 休整中"
+text_overrun_behavior = 3
+metadata/game_ref = "camp_badge"
+metadata/dock_ref = "camp_badge"
+
+[node name="Toast" type="Label" parent="." unique_id=511255357]
+theme_type_variation = "CaptionLabel"
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.20392157, 0.26666668, 0.24313726, 1)
+text_overrun_behavior = 3
+metadata/game_ref = "toast"
+metadata/dock_ref = "toast"
+
+[node name="SaveStatus" type="Label" parent="." unique_id=327743609]
+theme_type_variation = "CaptionLabel"
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
+text_overrun_behavior = 3
+metadata/game_ref = "save_status"
+metadata/dock_ref = "save_status"
+
+[node name="DockParty" type="Label" parent="." unique_id=1471094759]
+theme_type_variation = "CaptionLabel"
+visible = false
+layout_mode = 0
+theme_override_colors/font_color = Color(0.48235294, 0.50980395, 0.4509804, 1)
+text = "成员 3 · 编队 3/4"
+text_overrun_behavior = 3
+metadata/game_ref = "dock_party"
+metadata/dock_ref = "dock_party"
+
+[node name="Gold" type="Label" parent="." unique_id=147467276]
+theme_type_variation = "CaptionLabel"
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 9.0
+offset_right = -112.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
+text = "160"
+text_overrun_behavior = 3
+metadata/game_ref = "gold"
+metadata/dock_ref = "gold"
+
+[node name="Wood" type="Label" parent="." unique_id=33506062]
+theme_type_variation = "CaptionLabel"
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -84.0
+offset_top = 9.0
+offset_right = -4.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
+text = "25"
+text_overrun_behavior = 3
+metadata/game_ref = "wood"
+metadata/dock_ref = "wood"
+
+[node name="GoldIcon" type="TextureRect" parent="." unique_id=865825300]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -212.0
+offset_top = 12.0
+offset_right = -196.0
+offset_bottom = 28.0
+tooltip_text = "金币"
+texture = ExtResource("shared_9")
+expand_mode = 1
+stretch_mode = 5
+metadata/game_ref = "gold_icon"
+metadata/dock_ref = "gold_icon"
+
+[node name="WoodIcon" type="TextureRect" parent="." unique_id=2127100613]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -106.0
+offset_top = 12.0
+offset_right = -90.0
+offset_bottom = 28.0
+tooltip_text = "木材"
+texture = ExtResource("shared_10")
+expand_mode = 1
+stretch_mode = 5
+metadata/game_ref = "wood_icon"
+metadata/dock_ref = "wood_icon"
+
+[node name="Roster" type="Button" parent="." unique_id=1636525714]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.0375
+anchor_right = 0.2725
+anchor_bottom = 1.0
+offset_left = 33.3
+offset_top = 35.0
+offset_right = 16.38
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0crex")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_43fs1")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_wwy78")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_wwuhe")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_vn2j6")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_7xclf")
+toggle_mode = true
+script = ExtResource("24_0buih")
+pieces = [[ExtResource("25_epsjq"), Vector2(164, 136), Vector2(169, 61)], [ExtResource("26_6q0lf"), Vector2(76, 140), Vector2(106, 126)], [ExtResource("27_okm3i"), Vector2(213, 144), Vector2(44, 43)]]
+metadata/dock_nav = "roster"
+
+[node name="Forge" type="Button" parent="." unique_id=1861333410]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.2775
+anchor_right = 0.4925
+anchor_bottom = 1.0
+offset_left = 16.02
+offset_top = 35.0
+offset_right = 0.5400009
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_wab1i")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_6ijby")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_so1js")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_30vkh")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_skkuo")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_g10hv")
+toggle_mode = true
+script = ExtResource("24_0buih")
+kind = "forge"
+caption = "工坊"
+pieces = [[ExtResource("28_u63hs"), Vector2(169, 136), Vector2(110, 99)], [ExtResource("29_688qs"), Vector2(91, 140), Vector2(144, 113)], [ExtResource("30_rnbb4"), Vector2(202, 144), Vector2(72, 46)], [ExtResource("31_rvp15"), Vector2(32, 144), Vector2(38, 29)]]
+metadata/dock_nav = "forge"
+
+[node name="Camp" type="Button" parent="." unique_id=1334673403]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5175
+anchor_right = 0.7725
+anchor_bottom = 1.0
+offset_left = -1.26
+offset_top = 35.0
+offset_right = -19.62
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_k2fc1")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_1bltm")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tcqxn")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_hvqc7")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_wriau")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_os2y8")
+toggle_mode = true
+script = ExtResource("24_0buih")
+kind = "camp"
+caption = "营火"
+pieces = [[ExtResource("32_dfpng"), Vector2(172, 136), Vector2(150, 92)], [ExtResource("33_od3us"), Vector2(90, 140), Vector2(146, 112)], [ExtResource("19_cnwr6"), Vector2(24, 143), Vector2(23, 52)], [ExtResource("34_68lqi"), Vector2(207, 144), Vector2(61, 57)]]
+metadata/dock_nav = "camp"
+
+[node name="Pvp" type="Button" parent="." unique_id=13650968]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.775
+anchor_right = 0.985
+anchor_bottom = 1.0
+offset_left = -19.8
+offset_top = 35.0
+offset_right = -34.92
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_sttlr")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_msner")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_rbfgg")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_ylyd2")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tk3ni")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_syn4p")
+toggle_mode = true
+script = ExtResource("24_0buih")
+kind = "pvp"
+caption = "竞技场"
+pieces = [[ExtResource("35_4vyuu"), Vector2(184, 136), Vector2(48, 121)], [ExtResource("36_qnhl5"), Vector2(110, 140), Vector2(180, 97)], [ExtResource("37_aollr"), Vector2(36, 144), Vector2(29, 32)], [ExtResource("38_wovpg"), Vector2(224, 144), Vector2(32, 37)]]
+metadata/dock_nav = "pvp"
+
+[node name="ForegroundScenery" type="Control" parent="." unique_id=1825590372 instance=ExtResource("2_6syqt")]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -2.0
+foreground_only = true
+
+[node name="CompactDock" type="Button" parent="." unique_id=12255588]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_bottom = 0.33333334
+offset_left = 2.0
+offset_top = 34.0
+offset_right = 34.0
+offset_bottom = 22.0
+tooltip_text = "悬浮窗"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_x45h3")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_dys4u")
+theme_override_styles/hover = SubResource("StyleBoxTexture_bbiev")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_umipg")
+icon = ExtResource("shared_14")
+icon_alignment = 1
+metadata/game_ref = "compact_dock"
+metadata/dock_ref = "compact_dock"
+
+[node name="Save" type="Button" parent="." unique_id=1329943181]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_top = 0.33333334
+anchor_bottom = 0.6666667
+offset_left = 2.0
+offset_top = 22.0
+offset_right = 34.0
+offset_bottom = 10.0
+tooltip_text = "保存"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_6w16l")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_a5g5u")
+theme_override_styles/hover = SubResource("StyleBoxTexture_bxmxn")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_juw4i")
+icon = ExtResource("shared_15")
+icon_alignment = 1
+metadata/game_ref = "save"
+metadata/dock_ref = "save"
+
+[node name="HideDock" type="Button" parent="." unique_id=1104287823]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_top = 0.6666667
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 10.0
+offset_right = 34.0
+offset_bottom = -2.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_mytx8")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_capbg")
+theme_override_styles/hover = SubResource("StyleBoxTexture_x4yhm")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_48747")
+icon = ExtResource("shared_16")
+icon_alignment = 1
+metadata/game_ref = "hide_dock"
+metadata/dock_ref = "hide_dock"
+
+[node name="DockDrag" type="Button" parent="." unique_id=910450213]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 0.33333334
+offset_left = -34.0
+offset_top = 34.0
+offset_right = -2.0
+offset_bottom = 22.0
+mouse_default_cursor_shape = 13
+theme_override_styles/normal = SubResource("StyleBoxTexture_qptj6")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_sjnix")
+theme_override_styles/hover = SubResource("StyleBoxTexture_1nb40")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_06nq7")
+icon = ExtResource("shared_17")
+icon_alignment = 1
+metadata/game_ref = "dock_drag"
+metadata/dock_ref = "dock_drag"
+
+[node name="Settings" type="Button" parent="." unique_id=1053695795]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.33333334
+anchor_right = 1.0
+anchor_bottom = 0.6666667
+offset_left = -34.0
+offset_top = 22.0
+offset_right = -2.0
+offset_bottom = 10.0
+tooltip_text = "设置"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_jqd24")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_nj32a")
+theme_override_styles/hover = SubResource("StyleBoxTexture_jruh4")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_2sfce")
+toggle_mode = true
+icon = ExtResource("shared_18")
+icon_alignment = 1
+metadata/dock_nav = "settings"
+
+[node name="Quit" type="Button" parent="." unique_id=245157130]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.6666667
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -34.0
+offset_top = 10.0
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_beia5")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_q1eim")
+theme_override_styles/hover = SubResource("StyleBoxTexture_87vh7")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_44tbs")
+icon = ExtResource("shared_19")
+icon_alignment = 1
+metadata/game_ref = "quit"
+metadata/dock_ref = "quit"
+
+[node name="MessageTimer" type="Timer" parent="." unique_id=1239836941]
+wait_time = 4.0
+one_shot = true

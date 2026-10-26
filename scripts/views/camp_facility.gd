@@ -1,25 +1,31 @@
+@tool
 extends Button
 ## A building group is one entrance; decorations never create extra click targets.
+const Typography = preload("res://scripts/views/typography.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const DESIGN_SIZE := Vector2(260, 144)
-var kind := "roster"
-var caption := "居所"
+@export var kind := "roster"
+@export var caption := "居所":
+	set(value):
+		caption = value
+		queue_redraw()
 # Supplied by the dock in local coordinates so resizing cannot detach the feet.
 var ground_y := -1.0
 # Preserve the existing single-texture handoff; null restores the default group.
-var artwork: Texture2D:
+@export var artwork: Texture2D:
 	set(value):
 		artwork = value
 		queue_redraw()
 # Back-to-front pieces: texture, ground anchor, maximum drawing size.
-var pieces: Array = []
+@export var pieces: Array = []:
+	set(value):
+		pieces = value
+		queue_redraw()
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	toggle_mode = true
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	focus_entered.connect(queue_redraw)
@@ -61,4 +67,6 @@ func _draw() -> void:
 	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 19), Vector2(60, 18))
 	var highlight := is_hovered() or has_focus() or button_pressed
 	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
-	draw_string(get_theme_font("font"), Vector2(sign.position.x, sign.position.y + 13), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 11, UI.INK)
+	var font: Font = Typography.CAPTION
+	var baseline := sign.position.y + floorf((sign.size.y - font.get_height(12)) / 2) + font.get_ascent(12)
+	draw_string(font, Vector2(sign.position.x, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 12, Color("34443e"))

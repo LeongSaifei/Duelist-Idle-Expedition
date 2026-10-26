@@ -1,4 +1,5 @@
 extends Button
+const Typography = preload("res://scripts/views/typography.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
 var preview := PixelActor.new()
@@ -15,17 +16,26 @@ func _init() -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		label.add_theme_font_size_override("font_size", 11 if label == caption else 10)
+		Typography.apply(label, &"caption")
 		add_child(label)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status.add_theme_color_override("font_outline_color", Color("f9f5e7"))
-	status.add_theme_constant_override("outline_size", 3)
+	status.add_theme_color_override("font_outline_color", Color("111519"))
+	status.add_theme_constant_override("outline_size", 1)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var style := UI.pixel_box("d6e4c7" if state in ["pressed", "hover_pressed"] else "e6dfc9", "547758" if state in ["pressed", "hover_pressed"] else "968779", 4)
+		var selected: bool = state in ["pressed", "hover_pressed"]
+		var style := UI.box("392b28" if selected else ("272d30" if state == "hover" else "181d21"), "555043" if selected else "242b2e", 0, 4)
+		style.set_border_width_all(0)
+		style.border_width_bottom = 1
+		if selected:
+			style.border_width_left = 2
+			style.border_color = Color("bc7860")
 		if state == "focus":
-			style = UI.pixel_box("fff0c9", "b48a42", 4)
-			style.draw_center = false
+			style.bg_color = Color.TRANSPARENT
+			style.border_color = Color("bfa16c")
+			style.set_border_width_all(1)
 		add_theme_stylebox_override(state, style)
+	caption.add_theme_color_override("font_color", UI.INK)
+	status.add_theme_color_override("font_color", UI.GREEN)
 	resized.connect(_arrange)
 
 func _arrange() -> void:
