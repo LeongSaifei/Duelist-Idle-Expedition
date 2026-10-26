@@ -38,6 +38,7 @@ func _run() -> void:
 	_test_offline()
 	_test_growth()
 	_test_economy_balance()
+	_test_walls()
 	_test_unlocks()
 	_test_materials()
 	_test_art_binding()
@@ -123,24 +124,30 @@ func _test_economy() -> void:
 	model.state.gold = 39
 	check(not model.forge("ranger") and model.member_by_id("ranger").gear == 1,
 		"forge rejects insufficient gold even with materials")
-	# 招募改成刺客（工会锁在"莱恩 Lv.5"后面）；法师要走营火 Lv.4，会把下面营火用例的起手等级弄脏。
+	# 招募改成刺客（工会锁在"莱恩 Lv.5"后面）；法师要走露米 Lv.8，会把下面营火用例的起手等级弄脏。
+	# 刺客是第 4 种职业，所以营火得先到 Lv.4（职业容量 3 → 4），招完再退回去测扩建价目。
 	model.member_by_id("knight").level = 5
+	model.state.camp = 4
 	model.state.gold = 180
 	check(model.recruit("rogue") and model.state.gold == 0, "recruit spends the advertised amount")
 	check(not model.recruit("rogue") and model.state.roster.size() == 4, "duplicate recruitment rejected")
 	check(not model.recruit("unknown"), "unknown class rejected")
+	model.state.camp = 1
 	model.state.gold = 120
 	model.state.wood = 60
 	model.state.materials.iron = 4
 	check(model.upgrade_camp() and model.state.camp == 2 and model.state.gold == 0 and model.state.wood == 0 and model.material_amount("iron") == 0,
 		"camp upgrade charges gold, wood and iron")
-	model.state.gold = 100000
-	model.state.wood = 100000
-	model.state.materials.iron = 100000
-	model.member_by_id("knight").level = Data.MAX_LEVEL
+	model.state.gold = 100000000
+	model.state.wood = 100000000
+	model.state.materials.iron = 100000000
+	# 等级硬墙跟着营火走：营火推到很高时，上限撞到绝对上限 MAX_LEVEL。
+	model.state.camp = 60
+	model.member_by_id("knight").level = Data.level_cap(60)
 	model.member_by_id("knight").gear = Data.MAX_GEAR
-	model.state.camp = Data.MAX_CAMP
-	check(not model.upgrade("knight") and not model.forge("knight") and not model.upgrade_camp(), "growth caps enforced")
+	check(not model.upgrade("knight") and not model.forge("knight"), "level and gear caps enforced")
+	check(Data.level_cap(60) == Data.MAX_LEVEL and model.upgrade_camp() and model.state.camp == 61,
+		"camp has no hard ceiling: only an exponential soft wall")
 
 func _test_combat() -> void:
 	var model := Model.new(true)
@@ -187,9 +194,12 @@ func _test_combat() -> void:
 	advance(model, 8.5)
 	check(model.allies[0].health > 0, "party revives automatically after retreat")
 	var healer := Model.new(true)
+	# 开局只派 2 人（营火 Lv.1 的派遣上限），这里显式把露米换进来再测治疗。
+	healer.state.party = ["knight", "cleric"]
+	healer.begin_battle()
 	healer.allies[0].health = 30
-	healer.allies[2].turns = 2
-	healer.allies[2].timer = 0
+	healer.allies[1].turns = 2
+	healer.allies[1].timer = 0
 	healer.tick(0.05)
 	check(healer.allies[0].health > 30, "cleric heals the weakest living teammate")
 	var mage := Model.new(true)
@@ -198,27 +208,53 @@ func _test_combat() -> void:
 	mage.state.camp = 4
 	mage.recruit("mage")
 	mage.toggle_party("mage")
-	mage.allies[3].turns = 2
-	mage.allies[3].timer = 0
+	mage.begin_battle()
+	mage.allies[2].turns = 2
+	mage.allies[2].timer = 0
 	mage.tick(0.05)
 	check(mage.enemies[1].health < mage.enemies[1].hp and mage.enemies[2].health < mage.enemies[2].hp, "mage skill damages multiple enemies")
 
 func _test_party() -> void:
 	var model := Model.new(true)
 	model.state.gold = 10000
-	check(model.toggle_party("ranger") and model.toggle_party("cleric"), "can remove members")
+	# 开局编队 2 人（营火 Lv.1 的上限）：先拆到只剩 1 人，再验证"不能拆空"。
+	check(model.toggle_party("ranger") and model.state.party.size() == 1, "can remove members")
 	check(not model.toggle_party("knight"), "cannot remove last member")
 	check(not model.toggle_party("mage"), "cannot deploy an unowned hero")
-	model.toggle_party("ranger")
-	model.toggle_party("cleric")
-	# 法师与刺客各自的解锁门槛
+	check(model.toggle_party("cleric") and model.state.party.size() == 2, "camp 1 allows a second member")
+	check(not model.toggle_party("ranger") and model.state.party.size() == 2,
+		"camp 1 caps the party at two")
+
+	# 三条容量曲线：派遣 2→3→4（封顶 4）、招募 4→5→6、职业 3→4→5→6。
+	check(Data.party_cap(1) == 2 and Data.party_cap(4) == 3 and Data.party_cap(8) == 4 and Data.party_cap(99) == 4,
+		"party capacity steps 2 -> 3 -> 4 with camp, never past 4")
+	check(Data.roster_cap(1) == 4 and Data.roster_cap(6) == 5 and Data.roster_cap(12) == 6,
+		"roster capacity steps 4 -> 5 -> 6 with camp")
+	check(Data.job_cap(1) == 3 and Data.job_cap(4) == 4 and Data.job_cap(8) == 5 and Data.job_cap(12) == 6,
+		"job capacity steps 3 -> 4 -> 5 -> 6 with camp")
+	model.state.camp = 3
+	check(not model.toggle_party("ranger") and model.state.party.size() == 2,
+		"camp 3 still caps the party at two")
+	model.state.camp = 4
+	check(model.toggle_party("ranger") and model.state.party.size() == 3, "camp 4 unlocks a third slot")
+
+	# 法师与刺客各自的解锁门槛；刺客是第 5 种职业，要营火 Lv.8 才装得下。
 	model.member_by_id("knight").level = 5
 	model.member_by_id("cleric").level = 8
-	model.state.camp = 4
+	model.state.gold = 100000
+	model.state.camp = 8
 	model.recruit("mage")
 	model.recruit("rogue")
+	check(model.roster_cap() == 5 and model.state.roster.size() == 5, "camp 8 lets the roster grow to five")
 	check(model.toggle_party("mage") and model.state.party.size() == 4, "can deploy fourth member")
 	check(not model.toggle_party("rogue") and model.state.party.size() == 4, "party limit enforced")
+
+	# 职业上限要自己说出来：营火 Lv.3 时第 4 种职业招不进来，原因不能是"还差金币"。
+	var gated := Model.new()
+	gated.state.gold = 100000
+	gated.member_by_id("knight").level = 5
+	var reason := String(gated.availability("recruit", "rogue").reason)
+	check(reason.contains("职业"), "job cap explains itself instead of hiding behind gold")
 
 func _test_offline() -> void:
 	var model := Model.new(true)
@@ -264,20 +300,24 @@ func _test_growth() -> void:
 	check(Data.level_cost({"id": "rogue", "level": 20}) > Data.level_cost({"id": "rogue", "level": 10}) * 3,
 		"growth: level cost is exponential, not linear")
 
-	# 4) v2：等级上限固定为 20，进度改由秘银控制
+	# 4) 等级是"指数墙 + 硬墙"：硬墙挂营火（营火 Lv.+10），封顶 MAX_LEVEL
 	var gated := Model.new()
 	gated.state.gold = 100000
-	check(Data.level_cap(1) == 20 and Data.level_cap(20) == 20, "growth: level cap is 20 regardless of camp")
-	gated.member_by_id("knight").level = 20
+	check(Data.level_cap(1) == 11 and Data.level_cap(10) == 20 and Data.level_cap(200) == Data.MAX_LEVEL,
+		"growth: level cap follows the camp (+10) and stops at the absolute ceiling")
+	gated.member_by_id("knight").level = 11
 	var capped: Dictionary = gated.availability("upgrade", "knight")
-	check(not capped.ok and String(capped.reason).contains("最高等级"), "growth: level 20 is the hard ceiling")
+	check(not capped.ok and String(capped.reason).contains("扩建营火"),
+		"growth: the camp wall names its own cure instead of saying 'max level'")
+	gated.state.camp = 10
+	check(gated.availability("upgrade", "knight").ok, "growth: raising the camp re-opens the same upgrade")
 
 	# 4b) 突破与专精：秘银驱动
 	var rising := Model.new()
 	rising.state.gold = 100000
-	rising.member_by_id("knight").level = 9
-	check(not rising.availability("breakthrough", "knight").ok, "growth: breakthrough needs level 10")
-	rising.member_by_id("knight").level = 10
+	rising.member_by_id("knight").level = 4
+	check(not rising.availability("breakthrough", "knight").ok, "growth: breakthrough needs level 5")
+	rising.member_by_id("knight").level = 5
 	check(String(rising.availability("breakthrough", "knight").reason).contains("秘银"),
 		"growth: breakthrough is gated by metal, not gold")
 	rising.state.metals = 1
@@ -345,6 +385,8 @@ func _test_unlocks() -> void:
 	check(not model.recruit("rogue"), "unlock: gold alone never bypasses the class gate")
 	model.member_by_id("knight").level = 5
 	check(model.hero_unlocked("rogue"), "unlock: reaching the prerequisite opens the class")
+	# 刺客是第 4 种职业，营火得先到 Lv.4——职业容量和解锁条件是两道独立的门。
+	model.state.camp = 4
 	check(model.recruit("rogue") and not model.member_by_id("rogue").is_empty(), "unlock: an unlocked class can be recruited")
 	# 森卫要两个条件：游侠 Lv.12 与营火 Lv.6，缺一个都不行。
 	model.member_by_id("cleric").level = 8
@@ -391,13 +433,16 @@ func _test_materials() -> void:
 	check(int(model.state.gold) == 1000 - 80, "material: gold is charged per forge regardless of the line")
 
 	# 招到刺客才开始产兽皮：解锁一个职业 = 打通一条材料线。
+	# 刺客是第 4 种职业，营火要先到 Lv.4；测完把营火退回 Lv.1，好让下面的扩建价目从 Lv.1 起算。
 	model.member_by_id("knight").level = 5
+	model.state.camp = 4
 	model.state.gold = 1000
 	model.recruit("rogue")
 	model.tick(15.0)
 	check(int(model.material_amount("hide")) == 1, "material: hiring the assassin starts the hide line")
 
 	# 营火扩建也从 Lv.2 起要铁锭
+	model.state.camp = 1
 	model.state.gold = 1000
 	model.state.wood = 1000
 	model.state.materials.iron = 0
@@ -511,12 +556,16 @@ func _test_migration() -> void:
 
 func _test_expedition() -> void:
 	var state := Data.starting_state()
+	# 第 1 关是按 3 人队调的：开局只能派 2 人（营火 Lv.1 的派遣上限），
+	# 2 人队要练到 Lv.6 左右才过得去——这是"派遣上限"带来的预期门槛，
+	# 这里用营火 Lv.4 之后的 3 人阵容测关卡本身。
+	var crew := ["knight", "ranger", "cleric"]
 	var battle := Expedition.new()
 	check(Expedition.stage_list().size() == 3, "expedition: three stages ship in v1")
 	check(not battle.active(), "expedition: nothing runs before an explicit start")
-	check(not battle.begin(99, state.party, state.roster, 1).is_empty(), "expedition: unknown stage is rejected")
+	check(not battle.begin(99, crew, state.roster, 1).is_empty(), "expedition: unknown stage is rejected")
 	check(not battle.begin(0, [], state.roster, 1).is_empty(), "expedition: empty party is rejected")
-	check(battle.begin(0, state.party, state.roster, 7).is_empty(), "expedition: a valid start reports no errors")
+	check(battle.begin(0, crew, state.roster, 7).is_empty(), "expedition: a valid start reports no errors")
 	check(battle.active(), "expedition: the simulation becomes active after start")
 	var guard := 0
 	while battle.active() and guard < 60 * 60:
@@ -538,7 +587,7 @@ func _test_expedition() -> void:
 
 	# 同一份 seed 必须复现同一结果
 	var again := Expedition.new()
-	again.begin(0, state.party, state.roster, 7)
+	again.begin(0, crew, state.roster, 7)
 	var again_guard := 0
 	while again.active() and again_guard < 60 * 60:
 		again.tick(1.0 / 60.0)
@@ -558,10 +607,15 @@ func _test_expedition() -> void:
 
 ## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
 ## 以前出现过两种失衡：强化只吃材料（金币不参与）、材料 1 小时吃满而金币要 35 小时
-## （材料线等于不存在）。这里用解析口径（营火满级 + 在线速率）守住比例。
+## （材料线等于不存在）。这里用解析口径（营火参考水位 + 在线速率）守住比例。
+##
+## 营火 Lv.20 是"旧版本封顶"的水位，不是现在的上限——新版本营火可以一直往上推，
+## 所以拿它当统一的比较基准，才能和"难度翻倍前"的数字对齐着看。
 func _test_economy_balance() -> void:
+	var ref_camp := 20
 	var levels := 0
-	for level in range(1, Data.MAX_LEVEL):
+	# 等级按"练到当前的觉醒门槛"算：曲线收紧后 Lv.10 就是旧 Lv.20 的花费水位。
+	for level in range(1, Data.AWAKEN_LEVEL):
 		levels += Data.level_cost({"id": "knight", "level": level})
 	var recruits := 0
 	for i in range(3):
@@ -569,7 +623,7 @@ func _test_economy_balance() -> void:
 	var camp_gold := 0
 	var camp_wood := 0
 	var camp_iron := 0
-	for camp in range(1, Data.MAX_CAMP):
+	for camp in range(1, ref_camp):
 		camp_gold += Data.camp_upgrade_gold(camp)
 		camp_wood += Data.camp_upgrade_wood(camp)
 		camp_iron += Data.camp_upgrade_iron(camp)
@@ -588,13 +642,13 @@ func _test_economy_balance() -> void:
 		"iron": float(camp_iron + forge_iron),
 		"spec": float(forge_spec),
 	}
-	# 营火满级的在线速率：金币/木材每 5 秒一跳，专属料每 3 跳一次。
+	# 营火参考水位的在线速率：金币/木材每 5 秒一跳，专属料每 3 跳一次。
 	var camp_ticks_per_hour := 3600.0 / 5.0
 	var rates := {
-		"gold": float(Data.camp_gold(Data.MAX_CAMP)) * camp_ticks_per_hour,
-		"wood": float(Data.camp_wood(Data.MAX_CAMP)) * camp_ticks_per_hour,
-		"iron": float(Data.material_income("iron", Data.MAX_CAMP)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
-		"spec": float(Data.material_income("amber", Data.MAX_CAMP)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+		"gold": float(Data.camp_gold(ref_camp)) * camp_ticks_per_hour,
+		"wood": float(Data.camp_wood(ref_camp)) * camp_ticks_per_hour,
+		"iron": float(Data.material_income("iron", ref_camp)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+		"spec": float(Data.material_income("amber", ref_camp)) * camp_ticks_per_hour / float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
 	}
 	var slowest := 0.0
 	var fastest := 1e9
@@ -609,6 +663,41 @@ func _test_economy_balance() -> void:
 		"economy: resource lines stay within 8x of each other (fastest %.0f h, slowest %.0f h)" % [fastest, slowest])
 	check(float(needs.gold) > float(needs.wood) + float(needs.iron),
 		"economy: gold remains the main axis, materials are the secondary gates")
+
+
+## 两条墙的形状：等级成本每级贵近一倍（把"20 级的花费压成 10 级"），
+## 营火成本每级贵 22%（Lv.20 之前与旧的线性价目等价，之后才真正变成软墙）。
+func _test_walls() -> void:
+	# 1) 等级：0→10 级的花费必须落在旧曲线 0→20 级的量级上（±3%）。
+	var old_total := 0
+	for level in range(1, 20):
+		old_total += int(round(40.0 * pow(1.28, level - 1)))
+	var new_total := 0
+	for level in range(1, 10):
+		new_total += Data.level_cost({"id": "knight", "level": level})
+	check(absf(float(new_total) / float(old_total) - 1.0) <= 0.03,
+		"walls: ten new levels cost about what twenty old levels did (%d vs %d)" % [new_total, old_total])
+	# 2) 每一级都接近翻倍：第 10 级的单级价必须是第 1 级的百倍以上。
+	check(Data.level_cost({"id": "knight", "level": 10}) > Data.level_cost({"id": "knight", "level": 1}) * 100,
+		"walls: the level curve really is a wall, not a slope")
+	# 3) 营火：Lv.1→20 的总价与旧线性价目同量级，但 20 级之后继续指数上升。
+	var camp_total := 0
+	for camp in range(1, 20):
+		camp_total += Data.camp_upgrade_gold(camp)
+	check(absf(float(camp_total) / 22800.0 - 1.0) <= 0.05,
+		"walls: camp pricing to Lv.20 matches the old linear table (%d vs 22,800)" % camp_total)
+	check(Data.camp_upgrade_gold(40) > Data.camp_upgrade_gold(20) * 10,
+		"walls: camp cost keeps climbing past the old ceiling (%d at Lv.40)" % Data.camp_upgrade_gold(40))
+	# 4) 三档资源同比收紧：木材恒为金币的一半，铁锭恒为金币的 1/30。
+	var ratio_ok := true
+	for camp in [1, 5, 12, 20, 33, 45]:
+		ratio_ok = ratio_ok and absi(Data.camp_upgrade_wood(camp) * 2 - Data.camp_upgrade_gold(camp)) <= 1
+	check(ratio_ok, "walls: wood always tracks gold at half, so no line gates alone")
+	# 5) 容量台阶与门槛：开局 2 人 / 4 人 / 3 职业，突破 5 觉醒 10。
+	check(Data.party_cap(1) == 2 and Data.roster_cap(1) == 4 and Data.job_cap(1) == 3,
+		"walls: a level-1 camp can only field two, hire four and hold three jobs")
+	check(Data.BREAK_LEVEL == 5 and Data.AWAKEN_LEVEL == 10,
+		"walls: milestones followed the halved level scale")
 
 
 ## 内核同步：PvE 现在跑的是 point_circle 那套内核，这里守住"同步过来的规则"本身。
@@ -675,6 +764,9 @@ func _test_expedition_payout() -> void:
 	var provider = Provider.new(model)
 	provider.auto_repeat = false
 	provider._seed = 7
+	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
 	provider.request_stage("road_1")
 	check(provider.stage_index == 0, "provider: selecting a stage by id lands on it")
 	check(not model.expedition_cleared("road_1"), "provider: a fresh save has not cleared the stage yet")
@@ -725,6 +817,9 @@ func _test_expedition_abort() -> void:
 	var model := Model.new()
 	var provider = Provider.new(model)
 	provider.auto_repeat = false
+	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
 	provider.request_stage("road_1")
 	var gold := int(model.state.gold)
 	provider.request_start()
@@ -737,6 +832,9 @@ func _test_expedition_abort() -> void:
 		"abort: an interrupted run pays nothing and does not count as cleared")
 	check(not provider.abort_run(), "abort: aborting again has nothing left to stop")
 	# 直接改选另一关：旧的那场必须被丢掉，不能两个 run 叠着跑
+	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
 	provider.request_stage("road_1")
 	provider.request_start()
 	for i in range(60 * 2):

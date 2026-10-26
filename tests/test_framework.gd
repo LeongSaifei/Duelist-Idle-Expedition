@@ -101,7 +101,7 @@ func _test_snapshots(check: Callable) -> void:
 	data.members.knight.member.level = 999
 	data.catalog[0].name = "edited"
 	data.party.clear()
-	check.call(model.member_by_id("knight").level == 1 and model.state.party.size() == 3 and model.snapshot().catalog[0].name != "edited", "view snapshots cannot mutate model state or configuration")
+	check.call(model.member_by_id("knight").level == 1 and model.state.party.size() == 2 and model.snapshot().catalog[0].name != "edited", "view snapshots cannot mutate model state or configuration")
 	var exported := model.export_state()
 	exported.gold = 0
 	check.call(model.state.gold == 160, "save export cannot mutate live progression")
@@ -113,7 +113,7 @@ func _test_snapshots(check: Callable) -> void:
 	model.begin_battle()
 	model.restore_state(saved)
 	saved.party.clear()
-	check.call(not model.running and model.allies.is_empty() and model.state.party.size() == 3, "restoring state is isolated and never starts combat")
+	check.call(not model.running and model.allies.is_empty() and model.state.party.size() == 2, "restoring state is isolated and never starts combat")
 
 func _test_injection(check: Callable) -> void:
 	var gameplay := StubGameplay.new()

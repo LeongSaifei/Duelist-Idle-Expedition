@@ -181,17 +181,29 @@ const ACHIEVEMENTS = [
 	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10}
 ]
 
-const MAX_LEVEL := 20
+## 等级改成「指数墙 + 硬墙」两层：
+## - 指数墙：成本 40 × 1.92^L，每级贵一倍，是真正让人慢下来的东西；
+## - 硬墙：`level_cap(camp)`，天花板挂在营火等级上，想练得更高级必须先扩营火。
+## MAX_LEVEL 只是"指数墙已经彻底走不动"的绝对上限，留给存档校验用，不是玩法天花板。
+const MAX_LEVEL := 40
+const LEVEL_CAP_BASE := 10
 const MAX_GEAR := 10
-const MAX_CAMP := 20
+
+## 大本营不再有硬上限：成本按 1.22 的指数往上走，Lv.20 前和旧的线性价目基本等价，
+## 之后每一级都贵 ~22%，于是"停在哪一级"由玩家自己决定，而不是被一个常量卡住。
+## 这个水位只给文档和成就引用，代码里没有任何地方拿它当 gate。
+const CAMP_SOFT_WALL := 40
 
 ## 护甲：每级 +0.5，折算成有效生命。战斗核心没有防御属性，
 ## 所以防御在这里被重新定义为"等价生命"，映射见 stat_mapper.gd。
 const ARMOR_PER_LEVEL := 0.5
 
 ## 突破与觉醒：两个里程碑各消耗 1 枚秘银；突破同时解锁专精（免费选择一次）。
-const BREAK_LEVEL := 10
-const AWAKEN_LEVEL := 20
+## 门槛从 10/20 改成 5/10：等级曲线整体收紧一倍（原来够 20 级的资源现在只够 10 级），
+## 这两个门槛按**同样的花费水位**平移——新 Lv.10 的花费（15,373）就是旧 Lv.20 的（15,412）。
+## 门槛不动的话觉醒会落在 1,050 万金币上，直接变成不可达的死内容。
+const BREAK_LEVEL := 5
+const AWAKEN_LEVEL := 10
 const METAL_PER_MILESTONE := 1
 const RESPEC_COST := 1
 
@@ -201,13 +213,24 @@ const METAL_CAP := 3
 
 const CAMP_GOLD_PER_LEVEL := 0.15
 const CAMP_WOOD_PER_LEVEL := 0.08
-const CAMP_UPGRADE_GOLD_PER_LEVEL := 120
-const CAMP_UPGRADE_WOOD_PER_LEVEL := 60
+## 营火扩建改为指数软墙：第 c 级的价格是 `底数 × 1.22^(c-1)`。
+## 三档用同一个增长率、只差底数，所以金币/木材/铁锭三条约束永远同比例收紧。
+const CAMP_UPGRADE_RATE := 1.22
+const CAMP_UPGRADE_GOLD := 120.0
+const CAMP_UPGRADE_WOOD := 60.0
 ## 营火扩建从 Lv.2 起还要吃铁锭：铁锭是守卫那条线，等于"想扩建就得养一个前排"。
-const CAMP_UPGRADE_IRON_PER_LEVEL := 4
+const CAMP_UPGRADE_IRON := 4.0
 ## 专属料比木材贵这么多：专属料只喂一个角色，按木材的量会瞬间吃满。
 const SPECIALTY_FORGE_RATE := 1.35
+
+## 队伍容量是**三条独立的曲线**，都挂在大本营上：
+## - 派遣：一次能带几个人出征（2 → 4）
+## - 招募：旅团里最多能有几个人（4 → 6）
+## - 职业：最多同时拥有几种职业（3 → 6，一职业一人，所以实践中它等于招募上限）
+## 分开定是为了以后同职业出第二个角色时不用改结构。
 const PARTY_LIMIT := 4
+const ROSTER_LIMIT := 6
+const JOB_LIMIT := 6
 
 
 static func curve() -> RefCounted:
@@ -234,21 +257,45 @@ static func spec_of(id: String, spec_id: String) -> Dictionary:
 	return {}
 
 
+## 开局只派 2 人上阵：营火 Lv.1 的派遣上限就是 2（`party_cap(1)` = 2），
+## 露米留在旅团待命——"带谁出门"从第一秒就是个决定，不是把三个人都塞进去。
+## 想带 3 人要营火 Lv.4，带 4 人要 Lv.8。
 static func starting_state() -> Dictionary:
 	var roster: Array = []
 	for id in ["knight", "ranger", "cleric"]:
 		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
 	return {"version": 2, "gold": 160, "wood": 25, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster,
-		"party": ["knight", "ranger", "cleric"], "auto_advance": true,
+		"party": ["knight", "ranger"], "auto_advance": true,
 		"achievements": [], "metal_clock": 0.0, "cleared": [],
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
 
 
-## 20 级是硬上限；营地不再限制等级，进度由秘银（突破/觉醒）控制。
-static func level_cap(_camp_level: int) -> int:
-	return MAX_LEVEL
+## 硬墙：营火每升 1 级，角色等级上限 +1，封顶 MAX_LEVEL。
+## 营火 Lv.1 时只能练到 Lv.11，想让主力练到 Lv.20 得先把营火推到 Lv.10。
+static func level_cap(camp_level: int) -> int:
+	return mini(MAX_LEVEL, LEVEL_CAP_BASE + maxi(0, camp_level))
+
+
+static func party_cap(camp_level: int) -> int:
+	return mini(PARTY_LIMIT, 2 + int(maxi(0, camp_level) / 4))
+
+
+static func roster_cap(camp_level: int) -> int:
+	return mini(ROSTER_LIMIT, 4 + int(maxi(0, camp_level) / 6))
+
+
+static func job_cap(camp_level: int) -> int:
+	return mini(JOB_LIMIT, 3 + int(maxi(0, camp_level) / 4))
+
+
+## 某个容量要到第几级营火才会再涨一档（已经到顶时返回 -1）。
+## 界面用它显示"再把营火推到 Lv.8 就能派 4 个人"，避免玩家猜门槛。
+static func next_tier_camp(camp_level: int, cap_value: int, limit: int, step: int) -> int:
+	if cap_value >= limit:
+		return -1
+	return (int(maxi(0, camp_level) / step) + 1) * step
 
 
 static func armor(level: int) -> float:
@@ -318,7 +365,7 @@ static func forge_amount(member: Dictionary) -> int:
 
 
 static func camp_upgrade_iron(camp_level: int) -> int:
-	return camp_level * CAMP_UPGRADE_IRON_PER_LEVEL
+	return maxi(1, int(round(CAMP_UPGRADE_IRON * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1)))))
 
 
 static func recruit_cost(roster_size: int) -> int:
@@ -334,8 +381,8 @@ static func camp_wood(camp_level: int) -> int:
 
 
 static func camp_upgrade_gold(camp_level: int) -> int:
-	return camp_level * CAMP_UPGRADE_GOLD_PER_LEVEL
+	return int(round(CAMP_UPGRADE_GOLD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))
 
 
 static func camp_upgrade_wood(camp_level: int) -> int:
-	return camp_level * CAMP_UPGRADE_WOOD_PER_LEVEL
+	return int(round(CAMP_UPGRADE_WOOD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))

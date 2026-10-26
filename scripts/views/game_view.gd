@@ -15,6 +15,7 @@ const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
 signal new_game_requested
+signal restore_requested
 signal quit_requested
 signal preferences_changed(values: Dictionary)
 var presentation: Dictionary = {}
@@ -40,6 +41,9 @@ var roster_filter := 0
 var modal: Control
 var modal_action: Callable
 var offline_reward := {}
+## 由 controller 在挂载视图 / 重置 / 恢复之后写入：磁盘上到底有没有"重置前备份"。
+## 视图不碰磁盘，所以这个状态只能由外面推进来。
+var restore_available := false
 var save_status := "每 10 秒自动保存"
 var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
 
@@ -633,6 +637,8 @@ func _build_camp(page: VBoxContainer) -> void:
 	camp.add_child(refs.camp_title)
 	refs.camp_income = _paragraph("")
 	camp.add_child(refs.camp_income)
+	refs.camp_caps = _paragraph("")
+	camp.add_child(refs.camp_caps)
 	refs.camp_timer = _label("", 13, UI.GREEN)
 	camp.add_child(refs.camp_timer)
 	refs.camp_progress = ProgressBar.new()
@@ -721,8 +727,19 @@ func _build_settings(page: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	progress.add_child(row)
 	row.add_child(_button("立即保存", func(): save_requested.emit(), true))
-	row.add_child(_button("开始新旅团…", _confirm_new_game))
+	row.add_child(_button("开始新旅团…", _confirm_reset))
 	row.add_child(_button("保存并退出游戏", _request_quit))
+	var dev := _panel(content, "fbeeee")
+	dev.add_child(_label("开发测试", 18))
+	dev.add_child(_paragraph("重置进度 = 把当前旅团连同存档一起换回开局状态。\n重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
+	refs.reset_progress = _button("重置进度（测试）…", _confirm_reset)
+	dev.add_child(refs.reset_progress)
+	refs.restore_progress = _button("恢复重置前的进度…", _confirm_restore)
+	dev.add_child(refs.restore_progress)
+	refs.restore_progress = _button("恢复重置前的进度…", _confirm_restore)
+	dev.add_child(refs.restore_progress)
+	refs.restore_hint = _paragraph("", UI.ORANGE)
+	dev.add_child(refs.restore_hint)
 	var achieve := _panel(content, "eef0ea")
 	achieve.add_child(_label("成就", 18))
 	refs.achievement_summary = _paragraph("")
@@ -844,18 +861,27 @@ func _refresh() -> void:
 	var lines: Array[String] = []
 	for row in presentation.get("material_rows", []):
 		lines.append("%s %s（每 15 秒 +%d）" % [row.name, _number(int(row.amount)), int(row.income)])
-	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n材料线：%s\n\n扩建后每轮增加 %d 金币和 %d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [
+	refs.camp_income.text = "每 %s 秒自动到账\n金币 +%d    木材 +%d\n\n材料线：%s\n\n扩建后每 5 秒 +%d 金币 / +%d 木材。\n星台每 12 小时凝出 1 枚秘银（现有 %d/%d）。" % [
 		str(camp.period), camp.gold_per_tick, camp.wood_per_tick,
 		"，".join(lines) if not lines.is_empty() else "暂无",
-		camp.gold_growth, camp.wood_growth,
+		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
+		int(camp.get("next_wood_per_tick", camp.wood_per_tick)),
 		int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 3))]
-	refs.camp_upgrade.text = "营地已满级" if camp.at_limit else "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
+	refs.camp_caps.text = "容量随营火提升（没有上限，只有越来越贵的成本）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s" % [
+		int(presentation.level_cap), int(camp.get("next_level_cap", presentation.level_cap)),
+		presentation.party.size(), int(presentation.party_limit), _next_hint(presentation.party_next_camp, "可多派 1 人"),
+		int(presentation.roster_count), int(presentation.roster_limit), _next_hint(presentation.roster_next_camp, "可多招 1 人"),
+		int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业")]
+	refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
 		camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0))]
 	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
 	var achieved: Dictionary = presentation.get("achievements", {})
 	if refs.has("achievement_summary"):
 		refs.achievement_summary.text = "已达成 %d / %d。\n成就只记录旅程，不改动任何属性。" % [
 			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
+	if refs.has("restore_progress"):
+		refs.restore_progress.disabled = not restore_available
+		refs.restore_hint.text = "最近一次重置前的备份：可恢复。" if restore_available else "还没有重置备份——先重置一次，这里才会亮。"
 	var names: Array[String] = []
 	for id in presentation.party:
 		var hero: Dictionary = presentation.members[id].hero
@@ -981,8 +1007,11 @@ func _refresh_details() -> void:
 	var available: Dictionary = data.actions[action]
 	refs.upgrade.text = "升级 · %d 金币" % available.cost if owned else "招募 · %d 金币" % available.cost
 	if owned and data.level_at_limit:
-		refs.upgrade.text = "已达最高等级 Lv.%d" % int(data.get("level_cap", 20))
-	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else ("已练到当前等级上限。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
+		# 撞的是营火硬墙还是绝对上限，按钮上就要说清楚——不然玩家会以为角色练到头了。
+		var wall := int(data.get("level_cap", 40))
+		var ceiling := int(presentation.get("level_cap_max", 40))
+		refs.upgrade.text = ("已达绝对上限 Lv.%d" % wall) if wall >= ceiling else ("营火 Lv.%d 上限 · 扩建营火" % presentation.camp.level)
+	refs.upgrade_preview.text = _growth_preview(data.level_growth) if owned and not data.level_at_limit else ("已练到当前营火允许的上限。" if owned else "招募后可上阵。新成员初始为 Lv.1。")
 	_refresh_advance(data, owned)
 	_bind_availability(refs.upgrade, refs.hero_reason, available)
 	refs.party.text = "撤下成员" if presentation.party.has(selected_hero) else "安排上阵"
@@ -1235,7 +1264,7 @@ func _show_menu() -> void:
 	refs.modal_cancel.text = "继续游戏"
 
 func _show_help() -> void:
-	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与离线收益记录。\n\n金币用于升级、招募、营火扩建与装备强化。\n强化还要吃成员自己的材料线：木材（游侠）／铁锭（守卫）／兽皮（刺客）／晶尘（法师）／圣灰（牧师）／琥珀脂（森卫）。\n铁锭同时是营火扩建的料，秘银只用于突破与觉醒。\n打开游戏、调整成员或切页都不会开始战斗。\n\n1—6 切换页面；Esc 关闭／返回。")
+	show_modal("旅团操作指南", "远征：选择关卡、选择队伍，再主动开始。\n当前仅提供准备框架，远征功能暂未开放。\n旅团：查看技能、升级、招募与成员配置。\n工坊：选择成员，预览并强化装备。\n营地：查看产出、扩建与容量上限。\n\n金币用于升级、招募、营火扩建与装备强化。\n强化还要吃成员自己的材料线：木材（游侠）／铁锭（守卫）／兽皮（刺客）／晶尘（法师）／圣灰（牧师）／琥珀脂（森卫）。\n铁锭同时是营火扩建的料，秘银只用于突破与觉醒。\n\n营火没有满级，但每升一级都贵 22%——推得动就继续推，推不动就是该练角色了。\n角色等级的总上限由营火决定（营火 Lv.+10，封顶 Lv.40），等级成本本身又是每级贵近一倍，所以真正卡你的是钱，不是天花板。\n派遣人数、招募人数、职业种类都随营火提升：开局只能派 2 人、招 4 人、3 种职业。\n\n打开游戏、调整成员或切页都不会开始战斗。\n1—6 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:
@@ -1244,7 +1273,22 @@ func show_offline() -> void:
 		show_modal("欢迎回来，收益已到账", "有效离线时长：%d 分 %d 秒\n金币 +%d    木材 +%d\n\n最多结算 8 小时，仅包括营地产出。\n这些资源已加入余额，查看记录不会重复领取。" % [int(offline_reward.seconds) / 60, int(offline_reward.seconds) % 60, offline_reward.gold, offline_reward.wood])
 
 func _confirm_new_game() -> void:
-	show_modal("开始新的旅团？", "当前角色、资源和地区进度将被替换。\n开始前会保留一份不会被自动存档覆盖的备份。\n\n此操作不会重置窗口与显示设置。", "备份并重新开始", func(): new_game_requested.emit(), true)
+	_confirm_reset()
+
+## 测试期的「重置进度」：两步确认（点按钮 → 确定重置），重置前的进度会被单独备份。
+## 备份文件名带时间戳，不会被每 10 秒的自动存档覆盖，所以「恢复」永远找得回来。
+func _confirm_reset() -> void:
+	show_modal("确定重置吗？",
+		"当前旅团的金币、木材、材料、秘银、角色等级与强化、营火等级、招募记录、成就与远征进度都会被换回开局状态。\n\n重置前会自动写一份独立备份（不会被自动存档覆盖），可以随时用「恢复重置前的进度」取回。\n\n窗口与显示设置不受影响。",
+		"确定", func(): new_game_requested.emit(), true)
+
+func _confirm_restore() -> void:
+	if not restore_available:
+		show_modal("没有可恢复的备份", "这个存档还没有被重置过，或者重置时没写出备份。\n先点一次「重置进度」，之后就能从这里取回。")
+		return
+	show_modal("恢复重置前的进度？",
+		"会把最近一次重置前的旅团整个读回来，当前进度会被覆盖。\n\n覆盖前引擎会先把当前进度复制成 .bak，所以这一步也不是不可逆的。",
+		"确定恢复", func(): restore_requested.emit(), true)
 
 func reset_session() -> void:
 	expedition.reset_preparation()
@@ -1378,6 +1422,14 @@ func _number(value: int) -> String:
 	if value >= 10000:
 		return "%.1fk" % (value / 1000.0)
 	return str(value)
+
+
+## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。
+func _next_hint(next_camp: Variant, text: String) -> String:
+	var value := int(next_camp)
+	if value <= 0:
+		return "（已到顶）"
+	return "（营火 Lv.%d 后%s）" % [value, text]
 
 func has_active_dialog() -> bool:
 	return modal != null and modal.visible

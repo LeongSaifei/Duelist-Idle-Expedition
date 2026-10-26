@@ -75,6 +75,31 @@ func hero_unlocked(id: String) -> bool:
 	return bool(Data.unlock_state(id, state.roster, int(state.camp)).ok)
 
 
+## 三种容量都是营火的派生量，不写存档：营火涨了容量自动涨，营火不会降所以也不会缩。
+func party_cap() -> int:
+	return Data.party_cap(int(state.camp))
+
+
+func roster_cap() -> int:
+	return Data.roster_cap(int(state.camp))
+
+
+func job_cap() -> int:
+	return Data.job_cap(int(state.camp))
+
+
+func job_count(extra := "") -> int:
+	## 一职业一人，所以职业数就是人数；extra 用来"假如再招一个"地试算。
+	var jobs: Array[String] = []
+	for member in state.roster:
+		var job := String(Data.hero(String(member.id)).job)
+		if not jobs.has(job):
+			jobs.append(job)
+	if not extra.is_empty() and not jobs.has(String(Data.hero(extra).job)):
+		jobs.append(String(Data.hero(extra).job))
+	return jobs.size()
+
+
 ## 未拥有 + 条件没满足 = 锁定。已拥有的角色永远算解锁（防止撤下队伍后被锁回去）。
 func hero_locked(id: String) -> bool:
 	return member_by_id(id).is_empty() and not hero_unlocked(id)
@@ -260,7 +285,7 @@ func grant_expedition_reward(gold: int, wood: int, metals := 0, stage_id := "") 
 
 func upgrade(id: String) -> bool:
 	var member := member_by_id(id)
-	if member.is_empty() or int(member.level) >= Data.MAX_LEVEL:
+	if member.is_empty() or int(member.level) >= Data.level_cap(int(state.camp)):
 		return false
 	var cost := Data.level_cost(member)
 	if int(state.gold) < cost:
@@ -268,7 +293,10 @@ func upgrade(id: String) -> bool:
 	state.gold -= cost
 	member.level += 1
 	_refresh_stats(id)
-	message.emit("%s 升至 Lv.%d" % [Data.hero(id).name, member.level])
+	if int(member.level) >= Data.level_cap(int(state.camp)):
+		message.emit("%s 升至 Lv.%d，已到当前营火允许的上限（扩建营火可继续提升）。" % [Data.hero(id).name, member.level])
+	else:
+		message.emit("%s 升至 Lv.%d" % [Data.hero(id).name, member.level])
 	changed.emit()
 	return true
 
@@ -306,6 +334,8 @@ func recruit(id: String) -> bool:
 	if Data.hero(id).is_empty() or not member_by_id(id).is_empty():
 		return false
 	if hero_locked(id):
+		return false
+	if state.roster.size() >= roster_cap() or job_count(id) > job_cap():
 		return false
 	var cost := Data.recruit_cost(state.roster.size())
 	if int(state.gold) < cost:
@@ -382,7 +412,7 @@ func toggle_party(id: String) -> bool:
 			return false
 		state.party.erase(id)
 	else:
-		if state.party.size() >= 4:
+		if state.party.size() >= party_cap():
 			return false
 		state.party.append(id)
 	if battle_started:
@@ -394,8 +424,9 @@ func toggle_party(id: String) -> bool:
 	return true
 
 func upgrade_camp() -> bool:
-	if int(state.camp) >= Data.MAX_CAMP:
-		return false
+	var before_party := party_cap()
+	var before_roster := roster_cap()
+	var before_cap := Data.level_cap(int(state.camp))
 	var gold_cost := Data.camp_upgrade_gold(int(state.camp))
 	var wood_cost := Data.camp_upgrade_wood(int(state.camp))
 	var iron_cost := Data.camp_upgrade_iron(int(state.camp))
@@ -406,8 +437,17 @@ func upgrade_camp() -> bool:
 	_spend_material("iron", iron_cost)
 	state.camp += 1
 	changed.emit()
-	message.emit("营地升级！每 5 秒产出 %d 金币和 %d 木材，队伍上限提升到 Lv.%d。" % [
-		Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)), Data.level_cap(int(state.camp))])
+	# 只报"这次真的变了"的东西，别每级都刷一遍同样的三行。
+	var gains: Array[String] = []
+	if Data.level_cap(int(state.camp)) > before_cap:
+		gains.append("等级上限 Lv.%d" % Data.level_cap(int(state.camp)))
+	if party_cap() > before_party:
+		gains.append("可派 %d 人" % party_cap())
+	if roster_cap() > before_roster:
+		gains.append("可招募 %d 人" % roster_cap())
+	var tail := ("提升：" + "、".join(gains) + "。") if not gains.is_empty() else ""
+	message.emit("营地升级！每 5 秒产出 %d 金币和 %d 木材。%s" % [
+		Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)), tail])
 	return true
 
 func select_region(index: int) -> bool:
@@ -465,12 +505,17 @@ func availability(action: String, id := "") -> Dictionary:
 			if member.is_empty():
 				reason = "请先招募这位成员"
 			else:
+				var camp_cap := Data.level_cap(int(state.camp))
 				var level := int(member.level) if action == "upgrade" else int(member.gear)
-				var limit := Data.MAX_LEVEL if action == "upgrade" else Data.MAX_GEAR
+				var limit := camp_cap if action == "upgrade" else Data.MAX_GEAR
 				if action == "upgrade":
 					cost = Data.level_cost(member)
 					if level >= limit:
-						reason = "已达到最高等级 Lv.%d" % limit
+						# 两种墙要分开说：营火硬墙可以靠扩建解开，绝对上限解不开。
+						if camp_cap < Data.MAX_LEVEL:
+							reason = "营火 Lv.%d 只能练到 Lv.%d，扩建营火后继续" % [int(state.camp), camp_cap]
+						else:
+							reason = "已达到最高等级 Lv.%d" % limit
 					elif int(state.gold) < cost:
 						reason = "还差 %d 金币" % (cost - int(state.gold))
 				else:
@@ -529,6 +574,14 @@ func availability(action: String, id := "") -> Dictionary:
 			elif hero_locked(id):
 				var gate: Dictionary = Data.unlock_state(id, state.roster, int(state.camp))
 				reason = "%s（%s）" % [String(gate.text), String(gate.hint)]
+			elif state.roster.size() >= roster_cap():
+				var next_camp := Data.next_tier_camp(int(state.camp), roster_cap(), Data.ROSTER_LIMIT, 6)
+				reason = "旅团已满 %d 人%s" % [roster_cap(),
+					("，营火 Lv.%d 后可再招" % next_camp) if next_camp > 0 else ""]
+			elif job_count(id) > job_cap():
+				var next_camp := Data.next_tier_camp(int(state.camp), job_cap(), Data.JOB_LIMIT, 4)
+				reason = "营火 Lv.%d 时最多只能拥有 %d 种职业%s" % [int(state.camp), job_cap(),
+					("，升到 Lv.%d 后可招第 %d 种" % [next_camp, job_cap() + 1]) if next_camp > 0 else ""]
 			elif int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party":
@@ -536,15 +589,15 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "请先招募这位成员"
 			elif state.party.has(id) and state.party.size() == 1:
 				reason = "至少保留 1 名出战成员"
-			elif not state.party.has(id) and state.party.size() >= 4:
-				reason = "队伍已满，请先撤下一名成员"
+			elif not state.party.has(id) and state.party.size() >= party_cap():
+				var next_camp := Data.next_tier_camp(int(state.camp), party_cap(), Data.PARTY_LIMIT, 4)
+				reason = "营火 Lv.%d 最多派出 %d 人%s" % [int(state.camp), party_cap(),
+					("，升到 Lv.%d 后可派 %d 人" % [next_camp, party_cap() + 1]) if next_camp > 0 else ""]
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
 			var need_iron := Data.camp_upgrade_iron(int(state.camp))
-			if int(state.camp) >= Data.MAX_CAMP:
-				reason = "营地已达到最高等级"
-			elif int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
+			if int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
 				var missing: Array[String] = []
 				if int(state.gold) < cost:
 					missing.append("金币 %d" % (cost - int(state.gold)))
@@ -613,6 +666,11 @@ func restore_state(value: Dictionary) -> void:
 	camp_clock = 0.0
 	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
 	material_carry = 0
+	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍。这里只裁编队不裁成员：
+	# 把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
+	var allowed := party_cap()
+	while state.party.size() > allowed:
+		state.party.pop_back()
 	stop_battle()
 
 func progress() -> Dictionary:
@@ -630,7 +688,9 @@ func _growth(member: Dictionary, field: String) -> Dictionary:
 func snapshot() -> Dictionary:
 	# Detached projection: views cannot mutate the saved state or definitions.
 	var members := {}
-	var cap := Data.MAX_LEVEL
+	var camp := int(state.camp)
+	# 这是"当前营火允许练到几级"，不是绝对上限；界面所有等级提示都该用它。
+	var cap := Data.level_cap(camp)
 	for hero in Data.HEROES:
 		var member := member_by_id(hero.id)
 		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""}
@@ -657,7 +717,6 @@ func snapshot() -> Dictionary:
 			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
 			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
 			"gear_interval_growth": _gear_interval_growth(display)}
-	var camp := int(state.camp)
 	var metals := int(state.metals)
 	var remaining := 0.0 if metals >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
 	# 材料面板只列"在产出"的线 + 主线木材；没招的职业不该在营地面板上占一行。
@@ -674,13 +733,27 @@ func snapshot() -> Dictionary:
 		"iron": material_amount("iron"),
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
 		"party": state.party,
-		"party_limit": Data.PARTY_LIMIT, "roster_count": state.roster.size(), "catalog": Data.HEROES,
-		"members": members, "level_cap": cap, "achievements": achievement_snapshot(),
+		# 三条容量曲线：当前值 + 上限 + "再升到哪级营火会涨一档"（-1 表示已到顶）。
+		"party_limit": party_cap(), "party_limit_max": Data.PARTY_LIMIT,
+		"party_next_camp": Data.next_tier_camp(camp, party_cap(), Data.PARTY_LIMIT, 4),
+		"roster_limit": roster_cap(), "roster_limit_max": Data.ROSTER_LIMIT,
+		"roster_next_camp": Data.next_tier_camp(camp, roster_cap(), Data.ROSTER_LIMIT, 6),
+		"job_limit": job_cap(), "job_limit_max": Data.JOB_LIMIT, "job_count": job_count(),
+		"job_next_camp": Data.next_tier_camp(camp, job_cap(), Data.JOB_LIMIT, 4),
+		"roster_count": state.roster.size(), "catalog": Data.HEROES,
+		"members": members, "level_cap": cap, "level_cap_max": Data.MAX_LEVEL,
+		"achievements": achievement_snapshot(),
 		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,
 		"camp": {"level": camp, "period": 5.0, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),
+			# 产出是按 ceil 的台阶走的，所以"扩建后加多少"要直接给下一级的绝对值，
+			# 不能拿 CAMP_GOLD_PER_LEVEL 去乘——那会显示一个玩家永远看不到的小数。
+			"next_gold_per_tick": Data.camp_gold(camp + 1),
+			"next_wood_per_tick": Data.camp_wood(camp + 1),
 			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
-			"at_limit": camp >= Data.MAX_CAMP,
+			# 营火没有满级：只有"下一级贵多少"，没有 at_limit。
+			"upgrade_rate": Data.CAMP_UPGRADE_RATE,
+			"next_level_cap": Data.level_cap(camp + 1),
 			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp),
 				"iron": Data.camp_upgrade_iron(camp)},
 			"action": availability("camp")}}.duplicate(true)

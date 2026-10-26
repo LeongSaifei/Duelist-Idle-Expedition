@@ -47,6 +47,8 @@ func _test_unbound_previews() -> void:
 	for visual_id in ui.visual_members:
 		if ui.presentation.members[ui.visual_members[visual_id]].owned:
 			owned += 1
+	# "旅团"页签显示的是**已上阵**人数，开局 2 人（营火 Lv.1 的派遣上限），不等同于已拥有数。
+	var deployed: int = ui.presentation.party.size()
 	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
 	check(ui.refs.upgrade.disabled and ui.refs.party.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "art-only portraits expose no invented gameplay or recruitment")
 	var actor: AnimatedSprite2D = ui.refs.hero_portrait.actor
@@ -56,7 +58,7 @@ func _test_unbound_previews() -> void:
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
 	await capture("ui-roster-preview.png")
 	await click(ui.refs.party_tab)
-	check(not ui.refs.roster_empty.visible and ui.refs.roster_count.text == "%d / 17" % owned, "deployed cards list only the members actually in the party")
+	check(not ui.refs.roster_empty.visible and ui.refs.roster_count.text == "%d / 17" % deployed, "deployed cards list only the members actually in the party")
 	await click(ui.refs.recruit_tab)
 	check(ui.refs.roster_count.text == "%d / 17" % (17 - owned), "recruitment lists every human appearance not yet owned")
 	await click(ui.roster_cards["Humans/Warlock/Necromancer"])
@@ -442,7 +444,12 @@ func run(shell: Control) -> void:
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
 	# 法师挂在"露米 Lv.8"后面（职业锁），把门槛推上去这条招募路径才走得通。
+	# 营火推到 Lv.8：派遣上限 4、职业上限 5——否则第 4 种职业会被容量挡住，
+	# 下面的"满编 4 人"也就走不到。
 	app.controller.model.member_by_id("cleric").level = 8
+	app.controller.model.state.camp = 8
+	if not app.controller.model.state.party.has("cleric"):
+		app.controller.model.state.party.append("cleric")
 	app.controller.model.state.gold = 2000
 	app.controller.model.state.wood = 100
 	app.controller.refresh()
@@ -467,7 +474,7 @@ func run(shell: Control) -> void:
 	app.controller.refresh()
 	await click(ui.roster_cards[ART.rogue])
 	await click(ui.refs.upgrade)
-	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("队伍已满"), "full team prevents another deployment")
+	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
 	await click(ui.nav.forge)
 	await click(ui.forge_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
@@ -482,12 +489,12 @@ func run(shell: Control) -> void:
 	await click(ui.nav.camp)
 	# 营火扩建从 Lv.2 起还要铁锭（守卫那条材料线）。
 	# 三种资源都补足，避免前面的强化把木材/金币花光后这里变成"资源不够"而不是"按钮可用"。
-	app.controller.model.state.materials.iron = 10
+	app.controller.model.state.materials.iron = 60
 	app.controller.model.state.wood = 500
 	app.controller.model.state.gold = 500
 	app.controller.refresh()
 	await click(ui.refs.camp_upgrade)
-	check(app.controller.model.state.camp == 2, "camp button expands camp")
+	check(app.controller.model.state.camp == 9, "camp button expands camp")
 	ui.show_offline()
 	var gold: int = app.controller.model.state.gold
 	ui._close_modal()
@@ -573,11 +580,11 @@ func run(shell: Control) -> void:
 	await _test_pinned_input()
 	ui._confirm_new_game()
 	await key(KEY_ESCAPE)
-	check(not ui.modal.visible and app.controller.model.state.camp == 2, "escape cancels destructive reset")
+	check(not ui.modal.visible and app.controller.model.state.camp == 9, "escape cancels destructive reset")
 	app.controller.saves.writable = false
 	check(not app.controller.save(true) and ui.refs.save_status.text.contains("保存失败"), "save failures are visible")
 	app.controller.new_game()
-	check(app.controller.model.state.camp == 2, "protected save blocks reset")
+	check(app.controller.model.state.camp == 9, "protected save blocks reset")
 	app.controller.saves.writable = true
 	check(app.controller.save(true) and not app.controller.saves.read().is_empty(), "save can be read back")
 	ui._confirm_new_game()
@@ -588,8 +595,22 @@ func run(shell: Control) -> void:
 	for file in DirAccess.get_files_at("user://"):
 		if file.begins_with(app.controller.saves.path.get_file() + ".before-reset-"):
 			var backup = app.SaveStore.new("user://" + file).read()
-			backup_found = not backup.is_empty() and int(backup.camp) == 2
+			backup_found = not backup.is_empty() and int(backup.camp) == 9
 	check(backup_found, "reset keeps independent old-progress backup")
+	# 开发测试按钮：重置之后「恢复」必须真的可用，而且点下去进度要回来。
+	# 这条是用户明确要的闭环——重置 → 确定 → 被重置的进度能取回。
+	check(ui.restore_available and not ui.refs.restore_progress.disabled,
+		"the dev restore button lights up once a reset backup exists")
+	ui._confirm_restore()
+	check(ui.modal.visible, "restore asks for confirmation before overwriting")
+	await click(ui.refs.modal_ok)
+	check(app.controller.model.state.camp == 9 and app.controller.model.state.roster.size() == 5,
+		"restore brings the pre-reset camp and roster back (camp=%d roster=%d)" % [
+			int(app.controller.model.state.camp), app.controller.model.state.roster.size()])
+	# 恢复本身也可回退：再重置一次，回到干净状态继续后面的界面检查。
+	ui._confirm_reset()
+	await click(ui.refs.modal_ok)
+	check(app.controller.model.state.camp == 1, "a second reset still lands on a clean start")
 	# Stable display fixture, separate from the player's file.
 	app.controller.model.state.gold = 1240
 	app.controller.model.state.wood = 180
