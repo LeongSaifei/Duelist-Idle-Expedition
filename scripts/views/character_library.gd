@@ -1,7 +1,7 @@
 extends RefCounted
 ## Art catalog only. Gameplay modules bind members with hero.visual_id.
-const CATALOG := "res://assets/pixel_style/samurai_dark_v1/catalog.json"
-const GALLERY_CATALOG := "res://assets/pixel_style/samurai_dark_v1/gallery_catalog.json"
+const CATALOG := "res://assets/animations/characters/catalog.json"
+const GALLERY_CATALOG := "res://assets/animations/characters/gallery_catalog.json"
 const CATEGORIES := {"Humans": "人类", "Monsters": "怪物", "Familiars": "灵宠"}
 const NAMES := {
 	"Berserker": "狂战", "Blademaster": "剑客", "Executioner": "判官", "SwordSaint": "剑圣", "Warlord": "战将",
@@ -134,7 +134,7 @@ func preview_extent(category: String) -> Vector2:
 	if not _preview_extents.has(category):
 		var extent := Vector2.ONE
 		for role in roles(category):
-			extent = extent.max(bounds(str(role.id), default_action(str(role.id))).size)
+			extent = extent.max(bounds(str(role.id), default_action(str(role.id))).size / pixel_density(str(role.id)))
 		_preview_extents[category] = extent
 	return _preview_extents[category]
 
@@ -153,3 +153,7 @@ func effects(id: String) -> Array:
 		if entry.get("parent_id", "") == id:
 			result.append(entry)
 	return result
+
+
+func pixel_density(id: String) -> float:
+	return maxf(1.0, float(entries.get(id, {}).get("pixel_density", 1.0)))

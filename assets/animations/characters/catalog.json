@@ -94,7 +94,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Assassin/Assassin/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Assassin/Assassin/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Assassin/Assassin/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Assassin/Rogue",
@@ -168,7 +169,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Assassin/Rogue/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Assassin/Rogue/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Assassin/Rogue/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Knight/Bulwark",
@@ -275,7 +277,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Knight/Bulwark/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Knight/Bulwark/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Knight/Bulwark/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Knight/Cavalry",
@@ -371,7 +374,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Knight/Cavalry/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Knight/Cavalry/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Knight/Cavalry/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Knight/Commander",
@@ -467,7 +471,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Knight/Commander/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Knight/Commander/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Knight/Commander/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Knight/Paladin",
@@ -563,7 +568,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Knight/Paladin/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Knight/Paladin/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Knight/Paladin/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Ranger/Marksman",
@@ -670,7 +676,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Ranger/Marksman/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Ranger/Marksman/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Ranger/Marksman/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Ranger/Skirmisher",
@@ -799,7 +806,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Ranger/Skirmisher/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Ranger/Skirmisher/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Ranger/Skirmisher/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Samurai/Berserker",
@@ -906,7 +914,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Samurai/Berserker/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Samurai/Berserker/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Samurai/Berserker/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Samurai/Blademaster",
@@ -1013,7 +1022,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Samurai/Blademaster/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Samurai/Blademaster/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Samurai/Blademaster/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Samurai/Executioner",
@@ -1142,7 +1152,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Samurai/Executioner/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Samurai/Executioner/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Samurai/Executioner/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Samurai/SwordSaint",
@@ -1249,7 +1260,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Samurai/SwordSaint/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Samurai/SwordSaint/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Samurai/SwordSaint/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Samurai/Warlord",
@@ -1367,7 +1379,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Samurai/Warlord/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Samurai/Warlord/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Samurai/Warlord/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Warlock/Evoker",
@@ -1485,7 +1498,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Warlock/Evoker/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Warlock/Evoker/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Warlock/Evoker/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Warlock/Necromancer",
@@ -1581,7 +1595,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Warlock/Necromancer/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Warlock/Necromancer/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Warlock/Necromancer/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Warlock/Sorcerer",
@@ -1677,7 +1692,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Warlock/Sorcerer/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Warlock/Sorcerer/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Warlock/Sorcerer/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Humans/Warlock/Warlock",
@@ -1740,7 +1756,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Humans/Warlock/Warlock/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Humans/Warlock/Warlock/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Humans/Warlock/Warlock/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Swamp/Bomber",
@@ -1781,7 +1798,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Swamp/Bomber/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Swamp/Bomber/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Swamp/Bomber/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Swamp/Divider",
@@ -1844,7 +1862,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Swamp/Divider/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Swamp/Divider/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Swamp/Divider/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Swamp/Infiltrator",
@@ -1907,7 +1926,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Swamp/Shaman",
@@ -1948,7 +1968,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Swamp/Shaman/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Swamp/Shaman/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Swamp/Shaman/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Undead/BladeCaller",
@@ -1989,7 +2010,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Undead/BladeCaller/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Undead/BladeCaller/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Undead/BladeCaller/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Undead/Scout",
@@ -2074,7 +2096,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Undead/Scout/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Undead/Scout/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Undead/Scout/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Void/Colossus",
@@ -2159,7 +2182,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Void/Colossus/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Void/Colossus/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Void/Colossus/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Void/Trickster",
@@ -2288,7 +2312,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Void/Trickster/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Void/Trickster/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Void/Trickster/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Monsters/Void/VoidMage",
@@ -2329,7 +2354,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Monsters/Void/VoidMage/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Monsters/Void/VoidMage/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Monsters/Void/VoidMage/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/Disruptor",
@@ -2469,7 +2495,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/Disruptor/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/Disruptor/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/Disruptor/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/Enchanter",
@@ -2598,7 +2625,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/Enchanter/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/Enchanter/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/Enchanter/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/FortunePriest",
@@ -2749,7 +2777,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/FortunePriest/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/FortunePriest/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/FortunePriest/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/NightBlade",
@@ -2889,7 +2918,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/NightBlade/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/NightBlade/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/NightBlade/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/ShadowBlade",
@@ -3029,7 +3059,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/ShadowBlade/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/ShadowBlade/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/ShadowBlade/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Feline/Titan",
@@ -3169,7 +3200,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Feline/Titan/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Feline/Titan/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Feline/Titan/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/Bodyguard",
@@ -3298,7 +3330,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/Bodyguard/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/Bodyguard/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/Bodyguard/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/IcePaladin",
@@ -3427,7 +3460,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/IcePaladin/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/IcePaladin/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/IcePaladin/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/Priest",
@@ -3556,7 +3590,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/Priest/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/Priest/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/Priest/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/ShockTrooper",
@@ -3685,7 +3720,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/ShockTrooper/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/ShockTrooper/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/ShockTrooper/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/WarBrawler",
@@ -3814,7 +3850,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/WarBrawler/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/WarBrawler/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/WarBrawler/animated_sprite.tscn",
+      "pixel_density": 1
     },
     {
       "id": "Familiars/Warhound/WarRanger",
@@ -3943,7 +3980,8 @@
         }
       ],
       "resource": "res://assets/animations/characters/Familiars/Warhound/WarRanger/sprite_frames.tres",
-      "scene": "res://assets/animations/characters/Familiars/Warhound/WarRanger/animated_sprite.tscn"
+      "scene": "res://assets/animations/characters/Familiars/Warhound/WarRanger/animated_sprite.tscn",
+      "pixel_density": 1
     }
   ],
   "role_count": 38,

@@ -1,0 +1,184 @@
+{
+  "name": "RiftStalker",
+  "cn": "裂隙刃魔",
+  "sub": "Void",
+  "height": 42,
+  "skill": "相位刺客",
+  "mechanic": "双臂螳螂紫刃，闪烁至后排无视护甲暴击",
+  "actions": "Idle, Attack1(双刃剪切), Run, Roll(相位翻滚), Hit, Death",
+  "desc": "RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword",
+  "poses": [
+    [
+      "Idle/001",
+      "low ready stance, paired arm-blades lifted slightly, subtle breathing"
+    ],
+    [
+      "Attack1/001",
+      "both mantis arm-blades spread wide in anticipation of scissor cut"
+    ],
+    [
+      "Attack1/002",
+      "both violet arm-blades cross and scissor forward to right, body lunges"
+    ],
+    [
+      "Run/000",
+      "sprinting right low, left leg forward, mantis blades trailing"
+    ],
+    [
+      "Run/001",
+      "sprinting right low, right leg forward, mantis blades trailing"
+    ],
+    [
+      "Roll/000",
+      "tucked phase roll, curled insect body rotated forward, short violet pixel rift wisps"
+    ],
+    [
+      "Roll/001",
+      "emerging from phase roll in low forward crouch, one arm-blade braces"
+    ],
+    [
+      "Hit/000",
+      "torso jolts backward, chitin cracks faintly purple"
+    ],
+    [
+      "Death/001",
+      "insect assassin collapsed on its side, blades slack, dim violet cracks"
+    ]
+  ],
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d2e991a1-7f13-4b18-9ff7-d47ebbcdfc17.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a1924dc9-52cf-48f0-840c-6ee09f8eb1bf.png",
+    "Attack1/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-8aaa10e9-74d1-4e77-b595-fa0397fd0a70.png",
+    "Attack1/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-743b86af-392e-444f-9b6a-1f66f79b4eb0.png",
+    "Run/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-657084d3-f8b5-4c9f-bba2-da23dc898c27.png",
+    "Run/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-36189581-7e97-4ca5-84c6-167da636616c.png",
+    "Roll/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-8b507b5d-75e1-47df-8119-5ae9f9a87096.png",
+    "Roll/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-655104db-edc5-4971-b9b4-c40f003220c1.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c332ff54-efd1-4ec0-b857-bd4c1f71b91d.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-aadeb6ea-5ea5-4b57-8b53-bfc9ed306746.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Character: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. Single neutral ready pose, both feet grounded, arm-blades folded close to body but visible. Full body including legs. Compose small in center with room for slashing. Head crown around (0.50W,0.25H), soles support root (0.50W,0.82H), neutral body height0.57H. True alpha.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: low ready stance, paired arm-blades lifted slightly, subtle breathing. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Attack1/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: both mantis arm-blades spread wide in anticipation of scissor cut. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Attack1/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: both violet arm-blades cross and scissor forward to right, body lunges. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Run/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: sprinting right low, left leg forward, mantis blades trailing. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Run/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: sprinting right low, right leg forward, mantis blades trailing. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Roll/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: tucked phase roll, curled insect body rotated forward, short violet pixel rift wisps. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Roll/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: emerging from phase roll in low forward crouch, one arm-blade braces. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: torso jolts backward, chitin cracks faintly purple. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference is exact identity/costume and anatomical scale: RiftStalker, agile 3-head insectoid yokai assassin, two arms ending in mantis-like violet scythe blades, obsidian chitin, purple rift glow, slim waist, crouched legs, small tattered Japanese ninja waistcloth, no handheld sword. CURRENT INSTANT: insect assassin collapsed on its side, blades slack, dim violet cracks. Keep reference head and torso size, neutral head crown excluding antenna around0.25H, ground virtual root (0.53W,0.83H). No automatic enlargement for crouch, roll or death: keep their reduced height in lower part of canvas; airborne roll may rise slightly. Full scythe blades inside canvas."
+  },
+  "anchors": {
+    "Idle/000": [
+      670,
+      1040
+    ],
+    "Idle/001": [
+      680,
+      1140
+    ],
+    "Attack1/001": [
+      680,
+      1120
+    ],
+    "Attack1/002": [
+      480,
+      1100
+    ],
+    "Run/000": [
+      650,
+      1070
+    ],
+    "Run/001": [
+      780,
+      1130
+    ],
+    "Roll/000": [
+      660,
+      1100
+    ],
+    "Roll/001": [
+      660,
+      1110
+    ],
+    "Hit/000": [
+      720,
+      1130
+    ],
+    "Death/001": [
+      650,
+      1040
+    ]
+  },
+  "groups": [
+    {
+      "source_height": 740,
+      "target_height": 42,
+      "notes": "Manual reference landmarks: crown of head excluding antenna y300 to foot support y1040. Explicit roots from ground support and hip projection. Phase-roll root is virtual ground, death uses same ground plane. Fixed shared scale without per-pose fit.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack1": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack1/001",
+            "Attack1/002",
+            "Idle/000"
+          ]
+        },
+        "Run": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "Run/000",
+            "Run/001"
+          ]
+        },
+        "Roll": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Roll/000",
+            "Roll/001",
+            "Idle/000"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              3
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

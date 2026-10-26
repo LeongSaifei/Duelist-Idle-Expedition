@@ -9,10 +9,10 @@ const Preparation = preload("res://scenes/ui/expedition_preparation.tscn")
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	var pages := Bindings.collect(game, "game_page")
-	check.call(pages.size() == 6, "all six management pages exist in the saved scene before ready")
+	check.call(pages.size() == 5 and not pages.has("forge"), "five management pages with integrated equipment exist in the saved scene before ready")
 	check.call(pages.roster.scene_file_path.ends_with("roster_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
 	var refs := Bindings.collect(game, "game_ref")
-	check.call(refs.roster_grid.get_child_count() == 0 and refs.forge_grid.get_child_count() == 0, "saved scenes contain empty data-driven card hosts")
+	check.call(refs.roster_grid.get_child_count() == 0 and refs.has("gear_panel") and not refs.has("forge_grid"), "roster owns one card host and an integrated equipment panel")
 	game.free()
 
 	var floating := Floating.instantiate()

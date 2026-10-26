@@ -4,7 +4,8 @@
 
 [node name="Poisoner" type="AnimatedSprite2D"]
 texture_filter = 1
+scale = Vector2(0.5, 0.5)
 centered = false
-offset = Vector2(-32, -16)
+offset = Vector2(-64, -32)
 sprite_frames = ExtResource("frames")
 animation = &"dart_move"

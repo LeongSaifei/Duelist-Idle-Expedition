@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Familiars/Dragonkin/FrostWyrmling/Flying_Idle/001.png" id="tex_1"]
 
 [resource]
+metadata/pixel_density = 2.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")}],

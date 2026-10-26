@@ -4,7 +4,8 @@
 
 [node name="AstralDevourer" type="AnimatedSprite2D"]
 texture_filter = 1
+scale = Vector2(0.5, 0.5)
 centered = false
-offset = Vector2(-48, -48)
+offset = Vector2(-96, -96)
 sprite_frames = ExtResource("frames")
 animation = &"fireball_move"

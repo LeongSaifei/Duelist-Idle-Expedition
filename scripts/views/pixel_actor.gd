@@ -56,12 +56,13 @@ func arrange() -> void:
 		room.x = minf(room.x, max_display_size.x)
 	if max_display_size.y > 0:
 		room.y = minf(room.y, max_display_size.y)
-	var reference := visible_bounds.size
+	var density := library.pixel_density(visual_id) if library != null else 1.0
+	var reference := visible_bounds.size / density
 	if preserve_relative_size and library != null:
 		reference = library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
 	var fit := minf(room.x / reference.x, room.y / reference.y)
 	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
-	actor.scale = Vector2.ONE * factor
+	actor.scale = Vector2.ONE * factor / density
 	actor.offset = -Vector2(floorf(visible_bounds.get_center().x), visible_bounds.end.y)
 	actor.position = Vector2(floorf(size.x / 2), floorf((size.y + reference.y * factor) / 2))
 

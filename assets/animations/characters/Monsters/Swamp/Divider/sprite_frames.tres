@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://bqtt1ql4486il"]
+[gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://dv185ngj7b3u" path="res://assets/sprites/Monsters/Swamp/Divider/Attack.png" id="tex_0"]
-[ext_resource type="Texture2D" uid="uid://coddxmr5ybq1l" path="res://assets/sprites/Monsters/Swamp/Divider/Death.png" id="tex_1"]
-[ext_resource type="Texture2D" uid="uid://c7wk3t3cl3hku" path="res://assets/sprites/Monsters/Swamp/Divider/Divider_Idle.png" id="tex_2"]
-[ext_resource type="Texture2D" uid="uid://cqmalkgy2de4o" path="res://assets/sprites/Monsters/Swamp/Divider/Hit.png" id="tex_3"]
-[ext_resource type="Texture2D" uid="uid://3ux0yh33l806" path="res://assets/sprites/Monsters/Swamp/Divider/Walk.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/Divider/Attack.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/Divider/Death.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/Divider/Divider_Idle.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/Divider/Hit.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/Divider/Walk.png" id="tex_4"]
 
 [sub_resource type="AtlasTexture" id="frame_0_0"]
 atlas = ExtResource("tex_0")
@@ -219,6 +219,7 @@ atlas = ExtResource("tex_4")
 region = Rect2(780, 0, 156, 156)
 
 [resource]
+metadata/pixel_density = 1.0
 animations = [{
 "frames": [{
 "duration": 1.0,

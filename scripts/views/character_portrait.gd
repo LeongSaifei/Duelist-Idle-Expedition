@@ -1,0 +1,83 @@
+extends PanelContainer
+## Shared visual-only animation player. No recruitment or battle actions.
+signal page_requested(direction: int)
+const Library = preload("res://scripts/views/character_library.gd")
+@onready var title: Label = $Content/Title
+@onready var subtitle: Label = $Content/Subtitle
+@onready var badge: Label = $Content/Badge
+@onready var stage: PanelContainer = $Content/Stage
+@onready var preview: Control = $Content/Stage/Preview
+@onready var action_picker: OptionButton = $Content/ActionRow/Action
+@onready var replay: Button = $Content/ActionRow/Replay
+@onready var extras: HBoxContainer = $Content/ActionRow/Extras
+@onready var playback: Button = $Content/PlaybackRow/Playback
+@onready var speed: OptionButton = $Content/PlaybackRow/Speed
+@onready var navigation: HBoxContainer = $Content/Navigation
+@onready var previous: Button = $Content/Navigation/Previous
+@onready var next: Button = $Content/Navigation/Next
+@onready var page_number: Label = $Content/Navigation/Page
+@onready var animation_info: Label = $Content/AnimationInfo
+var library: RefCounted
+var character_id := ""
+var paused := false
+var motion_enabled := true
+
+func _ready() -> void:
+	action_picker.item_selected.connect(func(_index): play_selected())
+	replay.pressed.connect(play_selected)
+	playback.pressed.connect(func():
+		paused = not paused
+		sync_motion())
+	speed.item_selected.connect(func(index): preview.actor.speed_scale = [0.5, 1.0, 2.0][index])
+	previous.pressed.connect(func(): page_requested.emit(-1))
+	next.pressed.connect(func(): page_requested.emit(1))
+
+func set_character(source: RefCounted, id: String, include_effects := false, force := false) -> void:
+	if not force and library == source and character_id == id:
+		return
+	library = source
+	character_id = id
+	preview.set_visual(library, id)
+	action_picker.set_meta("visual_id", id)
+	action_picker.clear()
+	var chosen := 0
+	for entry in library.entries[id].animations:
+		var index := action_picker.item_count
+		action_picker.add_item(str(Library.ACTIONS.get(entry.name, entry.name)))
+		action_picker.set_item_metadata(index, str(entry.name))
+		if entry.name == library.default_action(id):
+			chosen = index
+	if include_effects:
+		for effect in library.effects(id):
+			for entry in effect.animations:
+				action_picker.add_item("特效 · " + str(effect.name) + " / " + str(Library.ACTIONS.get(entry.name, entry.name)))
+				action_picker.set_item_metadata(action_picker.item_count - 1, str(effect.id) + "::" + str(entry.name))
+	action_picker.select(chosen)
+	play_selected()
+
+func play_selected() -> void:
+	if library == null or action_picker.selected < 0:
+		return
+	var value := str(action_picker.get_selected_metadata())
+	var id := value.get_slice("::", 0) if value.contains("::") else character_id
+	var action := value.get_slice("::", 1) if value.contains("::") else value
+	preview.set_visual(library, id)
+	preview.play_action(action)
+	preview.actor.speed_scale = [0.5, 1.0, 2.0][speed.selected]
+	var frames: SpriteFrames = preview.actor.sprite_frames
+	animation_info.text = "%d 帧 · %s fps · %s" % [frames.get_frame_count(action), frames.get_animation_speed(action), "循环" if frames.get_animation_loop(action) else "单次"]
+	sync_motion()
+
+func set_motion_enabled(enabled: bool) -> void:
+	motion_enabled = enabled
+	sync_motion()
+
+func sync_motion() -> void:
+	preview.set_motion_enabled(motion_enabled and not paused)
+	playback.text = "继续" if paused else "暂停"
+
+func adapt(short: bool) -> void:
+	navigation.visible = not short
+	badge.visible = not short
+	$Content/PlaybackRow.visible = not short
+	animation_info.visible = not short

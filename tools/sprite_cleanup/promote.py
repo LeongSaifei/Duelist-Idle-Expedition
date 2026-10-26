@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 import re
 import shutil
+from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, WORK, uri
 
 ROOT = Path(__file__).resolve().parents[2]
-DEST = ROOT / 'assets/pixel_style/samurai_dark_v1'
-URI = 'res://assets/pixel_style/samurai_dark_v1'
+DEST = WORK / 'samurai_dark_v1'
+URI = uri(DEST)
 
 
 def digest(path):
@@ -26,7 +27,7 @@ def main():
     parser.add_argument('--input', type=Path, default=ROOT / 'outputs/sprite_cleanup/v1')
     args = parser.parse_args()
     report = json.loads((args.input / 'report.json').read_text())
-    gallery = json.loads((ROOT / 'assets/animations/characters/gallery_catalog.json').read_text())
+    gallery = json.loads((SOURCE_ANIMATIONS / 'gallery_catalog.json').read_text())
     expected = {r['id'] for r in gallery['roles'] if 'parent_id' not in r}
     if {r['id'] for r in report['roles']} != expected:
         raise ValueError('Promotion requires a full cleanup report: run cleanup.py --all first')
@@ -40,7 +41,7 @@ def main():
             source, cleaned = ROOT / image['source'], Path(image['output'])
             if digest(source) != image['source_sha256'] or digest(cleaned) != image['output_sha256']:
                 raise ValueError('Image changed since cleanup: ' + image['source'])
-            relative = source.relative_to(ROOT / 'assets/sprites')
+            relative = source.relative_to(SOURCE_SPRITES)
             textures['res://' + cleaned.relative_to(ROOT).as_posix()] = (cleaned, relative)
         for resource in role['resources']:
             path = Path(resource)
@@ -62,12 +63,12 @@ def main():
         target = DEST / 'animations' / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
-        original_scene = ROOT / 'assets/animations/characters' / role / 'animated_sprite.tscn'
+        original_scene = SOURCE_ANIMATIONS / role / 'animated_sprite.tscn'
         text = without_uids(original_scene.read_text())
         text = text.replace('res://assets/animations/characters/' + role + '/sprite_frames.tres', URI + '/animations/' + role + '/sprite_frames.tres')
         target.with_name('animated_sprite.tscn').write_text(text)
     for filename in ['catalog.json', 'gallery_catalog.json']:
-        catalog = json.loads((ROOT / 'assets/animations/characters' / filename).read_text())
+        catalog = json.loads((SOURCE_ANIMATIONS / filename).read_text())
         for role in catalog['roles']:
             role['resource'] = URI + '/animations/' + role['id'] + '/sprite_frames.tres'
             role['scene'] = URI + '/animations/' + role['id'] + '/animated_sprite.tscn'

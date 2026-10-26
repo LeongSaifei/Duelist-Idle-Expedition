@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "PitLord",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Impact/000.png",
+    "body_height_px": 1100,
+    "target_height_px": 44
+  },
+  "calibration_notes": "Explicit main eruption vertical span, source root at impact ground contact for both phases, independent scale.",
+  "animations": {
+    "Meteor_Impact": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Impact/000.png",
+          "anchor": [
+            650,
+            970
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Impact/001.png",
+          "anchor": [
+            650,
+            850
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

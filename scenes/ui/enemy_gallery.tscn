@@ -1,42 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="gallery"]
-[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
-[ext_resource type="Script" path="res://scripts/views/codex_stage.gd" id="stage_script"]
-[ext_resource type="Theme" path="res://assets/ui/codex/theme.tres" id="theme"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/index.tres" id="index"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/paper.tres" id="paper"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/stage.tres" id="stage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
+[ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="script"]
 
-[node name="EnemyGallery" type="HBoxContainer"]
-layout_mode = 2
-theme = ExtResource("theme")
-size_flags_vertical = 3
-theme_override_constants/separation = 10
-script = ExtResource("gallery")
+[node name="EnemyGallery" instance=ExtResource("browser")]
+script = ExtResource("script")
 metadata/game_ref = "enemy_gallery"
 
-[node name="Index" type="PanelContainer" parent="."]
-layout_mode = 2
-custom_minimum_size = Vector2(264, 0)
-theme_override_styles/panel = ExtResource("index")
-
-[node name="List" type="VBoxContainer" parent="Index"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="IndexTitle" type="Label" parent="Index/List"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = "卷目  /  旅团异闻录"
-theme_override_colors/font_color = Color(0.56, 0.28, 0.19, 1)
-metadata/gallery_ref = "index_title"
-
-[node name="Categories" type="HBoxContainer" parent="Index/List"]
+[node name="Categories" type="HBoxContainer" parent="Index/Content/Header"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Humans" type="Button" parent="Index/List/Categories"]
+
+[node name="Humans" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
 text = "人类"
 mouse_default_cursor_shape = 2
@@ -45,7 +21,8 @@ toggle_mode = true
 theme_type_variation = "TabButton"
 metadata/gallery_ref = "human_tab"
 
-[node name="Monsters" type="Button" parent="Index/List/Categories"]
+
+[node name="Monsters" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
 text = "妖异"
 mouse_default_cursor_shape = 2
@@ -54,7 +31,8 @@ toggle_mode = true
 theme_type_variation = "TabButton"
 metadata/gallery_ref = "monster_tab"
 
-[node name="Familiars" type="Button" parent="Index/List/Categories"]
+
+[node name="Familiars" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
 text = "灵宠"
 mouse_default_cursor_shape = 2
@@ -63,207 +41,42 @@ toggle_mode = true
 theme_type_variation = "TabButton"
 metadata/gallery_ref = "familiar_tab"
 
-[node name="Search" type="LineEdit" parent="Index/List"]
-layout_mode = 2
-placeholder_text = "搜索名称 / 系谱"
-clear_button_enabled = true
-metadata/gallery_ref = "search"
 
-[node name="FilterRow" type="HBoxContainer" parent="Index/List"]
-layout_mode = 2
-
-[node name="Filter" type="OptionButton" parent="Index/List/FilterRow"]
+[node name="Filter" type="OptionButton" parent="Index/Content/Filters"]
 layout_mode = 2
 size_flags_horizontal = 3
 metadata/gallery_ref = "filter"
 
-[node name="Count" type="Label" parent="Index/List/FilterRow"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = ""
-metadata/gallery_ref = "count"
 
-[node name="Empty" type="Label" parent="Index/List"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = "未找到条目，试试其他关键词"
-visible = false
-autowrap_mode = 3
-metadata/gallery_ref = "empty"
-
-[node name="Scroll" type="ScrollContainer" parent="Index/List"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-metadata/gallery_ref = "scroll"
-
-[node name="Grid" type="GridContainer" parent="Index/List/Scroll"]
-layout_mode = 2
-columns = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-metadata/gallery_ref = "grid"
-
-[node name="Portrait" type="PanelContainer" parent="."]
-layout_mode = 2
-custom_minimum_size = Vector2(208, 0)
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.5
-theme_override_styles/panel = ExtResource("paper")
-
-[node name="Content" type="VBoxContainer" parent="Portrait"]
-layout_mode = 2
-theme_override_constants/separation = 6
-metadata/gallery_ref = "details"
-
-[node name="Title" type="Label" parent="Portrait/Content"]
-layout_mode = 2
-theme_type_variation = "DisplayLabel"
-text = "角色图鉴"
-text_overrun_behavior = 3
-metadata/gallery_ref = "title"
-
-[node name="Subtitle" type="Label" parent="Portrait/Content"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = ""
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.51, 0.41, 0.31, 1)
-metadata/gallery_ref = "subtitle"
-
-[node name="Badge" type="Label" parent="Portrait/Content"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = ""
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-metadata/gallery_ref = "role_badge"
-
-[node name="Stage" type="PanelContainer" parent="Portrait/Content"]
-layout_mode = 2
-size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 24)
-theme_override_styles/panel = ExtResource("stage")
-script = ExtResource("stage_script")
-
-[node name="Preview" type="Control" parent="Portrait/Content/Stage"]
-layout_mode = 2
-script = ExtResource("actor")
-custom_minimum_size = Vector2(0, 8)
-texture_filter = 1
-mouse_filter = 2
-preserve_relative_size = true
-metadata/gallery_ref = "preview"
-
-[node name="ActionRow" type="HBoxContainer" parent="Portrait/Content"]
-layout_mode = 2
-
-[node name="ActionPicker" type="OptionButton" parent="Portrait/Content/ActionRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-fit_to_longest_item = false
-clip_text = true
-metadata/gallery_ref = "action_picker"
-
-[node name="Replay" type="Button" parent="Portrait/Content/ActionRow"]
-layout_mode = 2
-text = "重播"
-mouse_default_cursor_shape = 2
-metadata/gallery_ref = "replay"
-
-[node name="PlaybackRow" type="HBoxContainer" parent="Portrait/Content"]
-layout_mode = 2
-
-[node name="Playback" type="Button" parent="Portrait/Content/PlaybackRow"]
-layout_mode = 2
-text = "暂停"
-mouse_default_cursor_shape = 2
-size_flags_horizontal = 3
-metadata/gallery_ref = "playback"
-
-[node name="Speed" type="OptionButton" parent="Portrait/Content/PlaybackRow"]
-layout_mode = 2
-selected = 1
-item_count = 3
-popup/item_0/text = "0.5×"
-popup/item_0/id = 0
-popup/item_1/text = "1×"
-popup/item_1/id = 1
-popup/item_2/text = "2×"
-popup/item_2/id = 2
-metadata/gallery_ref = "speed"
-
-[node name="PageNavigation" type="HBoxContainer" parent="Portrait/Content"]
-layout_mode = 2
-alignment = 1
-metadata/gallery_ref = "page_navigation"
-
-[node name="Previous" type="Button" parent="Portrait/Content/PageNavigation"]
-layout_mode = 2
-text = "←"
-mouse_default_cursor_shape = 2
-theme_type_variation = "CaptionQuietButton"
-metadata/gallery_ref = "previous_entry"
-
-[node name="PageNumber" type="Label" parent="Portrait/Content/PageNavigation"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = ""
-horizontal_alignment = 1
-size_flags_horizontal = 3
-metadata/gallery_ref = "page_number"
-
-[node name="Next" type="Button" parent="Portrait/Content/PageNavigation"]
-layout_mode = 2
-text = "→"
-mouse_default_cursor_shape = 2
-theme_type_variation = "CaptionQuietButton"
-metadata/gallery_ref = "next_entry"
-
-[node name="Journal" type="PanelContainer" parent="."]
-layout_mode = 2
-custom_minimum_size = Vector2(210, 0)
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.1
-theme_override_styles/panel = ExtResource("paper")
-metadata/gallery_ref = "info_panel"
-
-[node name="Scroll" type="ScrollContainer" parent="Journal"]
-layout_mode = 2
-horizontal_scroll_mode = 0
-size_flags_vertical = 3
-metadata/gallery_ref = "journal_scroll"
-
-[node name="Entry" type="VBoxContainer" parent="Journal/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="Serial" type="Label" parent="Journal/Scroll/Entry"]
+[node name="Serial" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 text = ""
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 metadata/gallery_ref = "entry_number"
 
-[node name="NotesHeading" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="NotesHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "HeadingLabel"
 text = "本传"
 metadata/gallery_ref = "notes_heading"
 
-[node name="Traits" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="Traits" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
 text = ""
 autowrap_mode = 3
 metadata/gallery_ref = "traits"
 
-[node name="NotesRule" type="HSeparator" parent="Journal/Scroll/Entry"]
+
+[node name="NotesRule" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 metadata/gallery_ref = "notes_separator"
 
-[node name="Attributes" type="GridContainer" parent="Journal/Scroll/Entry"]
+
+[node name="Attributes" type="GridContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 columns = 2
 size_flags_horizontal = 3
@@ -271,30 +84,35 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 5
 metadata/gallery_ref = "attribute_rows"
 
-[node name="Rule1" type="HSeparator" parent="Journal/Scroll/Entry"]
+
+[node name="Rule1" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="SkillHeading" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 text = "拿手招式"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="SkillName" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="SkillName" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "HeadingLabel"
 text = ""
 autowrap_mode = 3
 metadata/gallery_ref = "skill_name"
 
-[node name="SkillDescription" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="SkillDescription" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
 text = ""
 autowrap_mode = 3
 metadata/gallery_ref = "skill_description"
 
-[node name="Demonstrate" type="Button" parent="Journal/Scroll/Entry"]
+
+[node name="Demonstrate" type="Button" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 text = "演示招式 →"
 mouse_default_cursor_shape = 2
@@ -302,32 +120,38 @@ theme_type_variation = "CaptionQuietButton"
 size_flags_horizontal = 0
 metadata/gallery_ref = "signature_play"
 
-[node name="Rule2" type="HSeparator" parent="Journal/Scroll/Entry"]
+
+[node name="Rule2" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="AdviceHeading" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="AdviceHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 text = "交战心得"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="Advice" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="Advice" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
 text = ""
 autowrap_mode = 3
 metadata/gallery_ref = "advice"
 
-[node name="Rule3" type="HSeparator" parent="Journal/Scroll/Entry"]
+
+[node name="Rule3" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="StoryHeading" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="StoryHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 text = "旅人手记"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="Story" type="Label" parent="Journal/Scroll/Entry"]
+
+[node name="Story" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
 text = ""
@@ -335,13 +159,6 @@ autowrap_mode = 3
 theme_override_colors/font_color = Color(0.48, 0.38, 0.28, 1)
 metadata/gallery_ref = "story"
 
-[node name="Rule4" type="HSeparator" parent="Journal/Scroll/Entry"]
-layout_mode = 2
 
-[node name="AnimationInfo" type="Label" parent="Journal/Scroll/Entry"]
+[node name="Rule4" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = ""
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.54, 0.44, 0.34, 1)
-metadata/gallery_ref = "animation_info"

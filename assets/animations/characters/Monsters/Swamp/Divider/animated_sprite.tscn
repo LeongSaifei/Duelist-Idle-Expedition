@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dcnmjjfwscdip"]
+[gd_scene format=3]
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Monsters/Swamp/Divider/sprite_frames.tres" id="frames"]
 

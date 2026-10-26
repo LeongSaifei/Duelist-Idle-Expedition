@@ -112,6 +112,7 @@ atlas = ExtResource("tex_5")
 region = Rect2(184, 0, 184, 137)
 
 [resource]
+metadata/pixel_density = 1.0
 animations = [{
 "frames": [{"duration": 1.0, "texture": SubResource("frame_0_0")}, {"duration": 1.0, "texture": SubResource("frame_0_1")}, {"duration": 1.0, "texture": SubResource("frame_0_2")}, {"duration": 1.0, "texture": SubResource("frame_0_3")}],
 "loop": false,

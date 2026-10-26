@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Poisoner/Death/001.png" id="tex_17"]
 
 [resource]
+metadata/pixel_density = 2.0
 animations = [
 {"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
 {"duration": 2, "texture": ExtResource("tex_1")}],

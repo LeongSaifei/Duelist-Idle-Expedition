@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "unit_name": "Poisoner",
+  "canvas": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    72
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Smoke_Cloud/000.png",
+    "body_height_px": 1080,
+    "target_height_px": 36
+  },
+  "calibration_notes": "Independent ground-rooted smoke, early puff main height1080sourcepixels mapped36px; expansion retains source scale. Anchors at emission origin. Empty terminal frame for disappearance.",
+  "animations": {
+    "Smoke_Cloud": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Smoke_Cloud/000.png",
+          "anchor": [
+            640,
+            1160
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Smoke_Cloud/001.png",
+          "anchor": [
+            640,
+            1190
+          ],
+          "duration": 3
+        },
+        {
+          "source": "raw_single_pose_20261025/Smoke_Cloud/002.png",
+          "anchor": [
+            640,
+            1190
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

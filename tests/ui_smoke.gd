@@ -31,30 +31,63 @@ func _install_visual_fixture() -> void:
 func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	await click(ui.nav.roster)
-	check(ui.roster_cards.size() == 17 and ui.visual_members.size() == Data.HEROES.size(), "residence lists all humans and binds only the designed heroes")
+	var human_roles: Array = ui.refs.enemy_gallery.library.roles("Humans")
+	var human_count := human_roles.size()
+	check(ui.roster_cards.size() == human_count and ui.visual_members.size() == Data.HEROES.size(), "roster lists the same complete human catalog as the codex and binds only designed heroes")
+	var complete := true
+	for entry in human_roles:
+		complete = complete and ui.roster_cards.has(str(entry.id))
+	check(complete and human_count == 33, "all 33 original and newly generated human characters appear in the roster")
+	ui._select_visual("Humans/Monk/IronFist")
+	await frame()
+	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
+	ui.refs.search.text = "铁拳"
+	ui.refs.search.text_changed.emit(ui.refs.search.text)
+	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 / %d" % human_count, "new characters participate in roster search")
+	_choose_roster_filter(0)
 	# 没接养成的卡：低饱和度 + 状态字 + 详情页不给任何数值，但仍然能看立绘。
-	# 这里用接口选中而不是点卡：17 张卡是滚动网格，鼠标模式下目标卡可能不在可视区，
+	# 这里用接口选中而不是点卡：角色卡是滚动网格，鼠标模式下目标卡可能不在可视区，
 	# 真实点击会落到相邻的卡上（键盘模式直接触发 pressed，所以两种模式表现不同）。
 	var preview_id := "Humans/Warlock/Necromancer"
 	ui._select_visual(preview_id)
 	await frame()
-	check(ui.roster_cards[preview_id].modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == "未实装", "unimplemented cards render desaturated with a 未实装 badge")
+	check(ui.roster_cards[preview_id].preview.modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == "未实装", "unimplemented cards render desaturated with a 未实装 badge")
 	check(ui.refs.upgrade.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
 	var actor: AnimatedSprite2D = ui.refs.hero_portrait.actor
 	var first_frame := actor.frame
 	var first_progress := actor.frame_progress
 	await ui.get_tree().create_timer(0.18).timeout
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
+	var browser = ui.refs.roster_browser
+	var codex = ui.refs.enemy_gallery
+	check(browser.index_view.get_script() == codex.index_view.get_script() and browser.portrait_view.get_script() == codex.portrait_view.get_script() and browser.journal_view.get_script() == codex.journal_view.get_script(), "roster and codex use the same index, portrait and journal components")
+	browser.portrait_view.playback.pressed.emit()
+	app.controller.refresh()
+	check(browser.paused and not actor.is_playing(), "roster data refresh preserves the shared player's paused state")
+	browser.portrait_view.playback.pressed.emit()
+	check(actor.is_playing(), "shared player resumes the roster portrait")
+	browser.speed.select(2)
+	browser.speed.item_selected.emit(2)
+	check(actor.speed_scale == 2.0, "shared player applies roster preview speed")
+	browser.next_entry.pressed.emit()
+	check(ui.selected_visual != preview_id and browser.current_selection == ui.selected_visual, "shared next-page navigation selects a roster entry through the controller")
+	ui._select_visual(preview_id)
+	browser.speed.select(1)
+	browser.speed.item_selected.emit(1)
+	await frame()
 	await capture("ui-roster-preview.png")
 	# 点击链路单独验一次（用首行可见的已招募成员），保证卡是真的能点。
 	await click(ui.roster_cards[ART.knight])
-	check(ui.selected_visual == ART.knight and ui.roster_cards[ART.knight].modulate == Color.WHITE and ui.roster_cards[ART.knight].status.text.begins_with("Lv."), "clicking a card selects it, keeps full saturation and shows the level badge")
-	await click(ui.refs.party_tab)
-	check(ui.refs.roster_count.text == "2 / 17", "party tab counts only the deployed members")
-	await click(ui.refs.owned_tab)
-	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 / 17", "owned tab filters the roster directly without a second dropdown")
-	await click(ui.refs.recruit_tab)
-	check(ui.refs.roster_count.text == "14 / 17", "recruitment tab lists everyone not yet in the roster")
+	check(ui.selected_visual == ART.knight and ui.roster_cards[ART.knight].preview.modulate == Color.WHITE and ui.roster_cards[ART.knight].status.text.begins_with("Lv."), "clicking a card selects it, keeps full saturation and shows the level badge")
+	ui.refs.roster_browser.journal_scroll.scroll_vertical = 0
+	await capture("ui-roster-integrated.png")
+	check(ui.refs.roster_browser.lineup.members.size() == 2, "deployed lineup shows two current members without a duplicate page")
+	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
+	check(ui.roster_filter == 1 and app.controller.model.state.party.has(str(ui.visual_members[ui.selected_visual])), "lineup shortcut selects an owned deployed character")
+	_choose_roster_filter(1)
+	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 / %d" % human_count, "owned filter narrows the single roster list")
+	_choose_roster_filter(2)
+	check(ui.refs.roster_count.text == "%d / %d" % [human_count - 3, human_count], "recruitment filter lists unowned appearances")
 	ui._select_visual(preview_id)
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == preview_id and ui.refs.upgrade.disabled, "selecting another preview does not enable prototype recruitment")
@@ -70,7 +103,7 @@ func _test_unbound_previews() -> void:
 	await capture("ui-roster-preview-small.png")
 	ui.management_window.size = original_size
 	await frame()
-	await click(ui.refs.members_tab)
+	_choose_roster_filter(0)
 	await _test_unbound_equipment()
 	await click(ui.nav.expedition)
 	await click(ui.expedition.codex_button)
@@ -135,51 +168,38 @@ func _test_unbound_previews() -> void:
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
 
+func _choose_roster_filter(index: int) -> void:
+	ui.refs.filter.select(index)
+	ui.refs.filter.item_selected.emit(index)
+
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	var selected: String = ui.selected_visual
-	await click(ui.refs.equipment)
-	check(ui.active_page == "forge" and ui.forge_cards.size() == 17, "equipment entrance shows all 17 human appearances")
-	check(ui.refs.forge_portrait.visual_id == selected and ui.refs.forge_title.text == ui.character_library.title(selected), "equipment opens the same selected character as residence")
-	check(ui.refs.forge.disabled and ui.refs.forge_stats.text == "属性\n—" and ui.refs.forge_preview.text.is_empty(), "unbound equipment shows neither prototype stats nor upgrade costs")
-	await click(ui.forge_cards["Humans/Knight/Paladin"])
-	check(ui.refs.forge_portrait.visual_id == "Humans/Knight/Paladin" and ui.refs.forge_portrait.actor.is_playing(), "equipment card selects an animated pixel portrait")
-	var portrait_scale: Vector2 = ui.refs.forge_portrait.actor.scale
-	var foot_y: float = ui.refs.forge_portrait.actor.position.y
-	await click(ui.forge_cards["Humans/Warlock/Necromancer"])
-	check(ui.refs.forge_portrait.actor.scale == portrait_scale and ui.refs.forge_portrait.actor.position.y == foot_y, "equipment switching preserves a common pixel scale and ground baseline")
-	check(ui.refs.forge_portrait.visible_bounds.size.y * portrait_scale.y >= 208, "equipment gives the tall necromancer room for its original proportions")
-	await capture("ui-equipment-necromancer.png")
-	var attack_index := -1
-	for index in ui.refs.forge_action.item_count:
-		if str(ui.refs.forge_action.get_item_metadata(index)).begins_with("attack"):
-			attack_index = index
-			break
-	if attack_index >= 0:
-		ui.refs.forge_action.select(attack_index)
-		ui.refs.forge_action.item_selected.emit(attack_index)
-		check(ui.refs.forge_portrait.actor.animation == ui.refs.forge_action.get_item_metadata(attack_index), "portrait action selector previews the selected character's real attack")
-		await click(ui.refs.forge_replay)
-		check(ui.refs.forge_portrait.actor.is_playing(), "portrait replay restarts the selected action without gameplay mutation")
-	await click(ui.forge_cards["Humans/Knight/Paladin"])
-	await click(ui.refs.forge)
+	check(not ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "equipment shares the roster's single list and animation player")
+	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "unimplemented artwork exposes no equipment upgrade")
 	ui._forge_selected()
-	check(app.controller.model.export_state() == before, "unbound equipment cannot consume resources or upgrade a stale prototype member")
-	await capture("ui-equipment-preview.png")
+	check(app.controller.model.export_state() == before, "unimplemented equipment never spends on a stale member")
+	await click(ui.nav.forge)
+	check(ui.active_page == "roster" and ui.refs.gear_panel.visible and ui.roster_filter == 1, "camp smith entrance focuses owned equipment inside the roster")
+	check(ui.refs.roster_browser.journal_scroll.get_global_rect().has_point(ui.refs.forge.get_global_rect().get_center()), "smith shortcut scrolls its integrated forge button into view")
+	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
+	var data: Dictionary = ui.presentation.members[ui.visual_members[ui.selected_visual]]
+	check(ui.refs.forge_preview.text.contains(str(data.material_name)) and ui.refs.forge_preview.text.contains("金币"), "equipment shows the character's actual material and gold costs")
+	await capture("ui-integrated-equipment.png")
 	var original_size: Vector2i = ui.management_window.size
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
-	await click(ui.forge_cards["Humans/Warlock/Warlock"])
-	check(ui.selected_visual == "Humans/Warlock/Warlock", "small equipment list scroll reaches its final character")
-	ui.refs.forge_scroll.scroll_vertical = 0
+	ui.refs.roster_browser.journal_scroll.ensure_control_visible(ui.refs.forge)
 	await frame()
-	check_layout("minimum equipment gallery")
-	await capture("ui-equipment-preview-small.png")
+	check(ui.refs.roster_browser.journal_scroll.get_global_rect().has_point(ui.refs.forge.get_global_rect().get_center()), "small roster can scroll to its integrated forge action")
+	check_layout("minimum integrated equipment")
+	await capture("ui-integrated-equipment-small.png")
 	ui.management_window.size = original_size
+	_choose_roster_filter(0)
+	ui._select_visual(selected)
 	await frame()
-	await click(ui.refs.forge_back)
-	check(ui.active_page == "roster" and ui.refs.hero_portrait.visual_id == "Humans/Warlock/Warlock", "returning from equipment keeps the selected character")
-	check(not ui.refs.forge_portrait.actor.is_playing(), "hidden equipment portrait pauses")
+	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "switching back to unimplemented artwork hides stale equipment offers")
+	check(app.controller.model.export_state() == before, "equipment navigation never mutates gameplay")
 
 func idle() -> bool:
 	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
@@ -364,11 +384,11 @@ func run(shell: Control) -> void:
 	await frame()
 	check(ui.get_window().position == dock_position and ui.get_window().size == dock_size, "moving management leaves dock position and size unchanged")
 	ui.management_window.position = management_position
-	await click(ui.refs.party_tab)
-	check(ui.roster_filter == 2 and not ui.roster_cards[ART.mage].visible, "residence tab filters to deployed members")
-	await click(ui.refs.recruit_tab)
-	check(ui.roster_filter == 3 and ui.roster_cards[ART.mage].visible, "residence recruitment tab reveals available members")
-	await click(ui.refs.members_tab)
+	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
+	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible, "deployed shortcut narrows the roster to owned members")
+	_choose_roster_filter(2)
+	check(ui.roster_filter == 2 and ui.roster_cards[ART.mage].visible, "residence recruitment tab reveals available members")
+	_choose_roster_filter(0)
 	await click(ui.refs.close_window)
 	check(not ui.management_window.visible and ui.refs.dock.visible, "close removes native residence window and leaves only dock")
 	if DisplayServer.get_name() != "headless":
@@ -404,8 +424,8 @@ func run(shell: Control) -> void:
 	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "search filters by job")
 	ui.refs.search.text = ""
 	ui.refs.search.text_changed.emit("")
-	ui.refs.filter.select(3)
-	ui.refs.filter.item_selected.emit(3)
+	ui.refs.filter.select(2)
+	ui.refs.filter.item_selected.emit(2)
 	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "recruitment filter shows unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
@@ -441,7 +461,7 @@ func run(shell: Control) -> void:
 	await click(ui.roster_cards[ART.cleric])
 	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
 	await click(ui.nav.forge)
-	await click(ui.forge_cards[ART.ranger])
+	await click(ui.roster_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
 	await click(ui.refs.forge)
@@ -518,7 +538,7 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(not ui.refs.hero_portrait.actor.is_playing(), "reduced-motion portrait remains paused when opened")
 	await click(ui.nav.forge)
-	check(not ui.refs.forge_portrait.actor.is_playing() and not ui.forge_cards[ui.selected_visual].preview.actor.is_playing(), "reduced motion pauses equipment portrait and cards")
+	check(not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "reduced motion also applies through the integrated equipment shortcut")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	await click(ui.nav.roster)
@@ -587,7 +607,7 @@ func run(shell: Control) -> void:
 	app._process(5.0)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
-	check(ui.active_page == "forge" and ui.management_window.visible, "facility reopens the correct independent panel")
+	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "smith shortcut reopens the roster with equipment")
 	await click(ui.refs.home)
 	check(not ui.management_window.visible, "camp button closes management native window")
 	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "dock remains unchanged through all open and close operations")

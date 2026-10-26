@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "unit_name": "Siren",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Water/000.png",
+    "body_height_px": 500,
+    "target_height_px": 12
+  },
+  "calibration_notes": "Water projectile main circular orb diameter about 500 source pixels maps to 12 pixels, tail excluded; impact root manually placed at splash center.",
+  "animations": {
+    "Water_Move": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Water/000.png",
+          "anchor": [
+            1250,
+            540
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Water_Impact": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Water/001.png",
+          "anchor": [
+            640,
+            950
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

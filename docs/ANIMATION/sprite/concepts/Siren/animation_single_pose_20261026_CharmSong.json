@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "Siren",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Song/000.png",
+    "body_height_px": 1200,
+    "target_height_px": 48
+  },
+  "calibration_notes": "Long diameter of first charm ring about 1200 source pixels maps to 48 pixels; ring centers manually anchored, later expanding wave uses common scale.",
+  "animations": {
+    "Charm_Song": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Song/000.png",
+          "anchor": [
+            512,
+            770
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Song/001.png",
+          "anchor": [
+            620,
+            660
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

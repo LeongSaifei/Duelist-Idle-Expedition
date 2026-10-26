@@ -1,0 +1,179 @@
+{
+  "name": "ShadowBat",
+  "cn": "幽影灵蝠",
+  "height": 22,
+  "desc": "Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters. ",
+  "actions": "Hanging, Fly, Attack, Sonic_Wave",
+  "mechanic": "环形声波混乱仇恨，撕咬吸血自愈",
+  "skill": "仇恨混乱与自愈",
+  "poses": {
+    "Hanging/000": "sleeping UPSIDE DOWN, hooked feet at top attached to no visible prop, wings wrapped around body eyes closed",
+    "Fly/000": "wings raised high upstroke hovering talons tucked",
+    "Fly/001": "wings extended downward downstroke hovering",
+    "Attack/000": "forward flying bite lunge to right mouth open showing fangs, wings swept backward",
+    "Sonic_Cast/000": "hovering wings spread mouth wide open emitting small violet arc"
+  },
+  "effects": {
+    "Sonic/000": "One thin violet elliptical ultrasonic ring, right-facing propagation, empty center transparent, no bat.",
+    "Sonic/001": "One larger expanded broken violet ultrasonic ring with faint smaller inner arc, empty center transparent, no bat."
+  },
+  "sub": "Wilderness",
+  "concept_source": "Idle/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-af0c1e01-db49-4adf-98e2-7a445379f6c7.png",
+    "Hanging/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-b9246c82-8b19-4e95-a35b-4a2b19258fa3.png",
+    "Fly/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-74d75add-68b6-42e0-92e5-2c6d4cd817a2.png",
+    "Fly/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ae9da02c-8986-44d6-9b8f-5527fe9b9a84.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-36c75a6f-9da9-4162-b6a4-1e5f26f70171.png",
+    "Sonic_Cast/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-fca839fc-9b33-4e21-a47c-c23b8377fa3b.png",
+    "Sonic/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-6741283e-f671-4d22-b262-ea2ab3326d29.png",
+    "Sonic/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-59dbd02d-c8a9-4f02-ac0e-868072bccb48.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Canonical neutral idle stance, relaxed alert posture and clear support feet.",
+    "Hanging/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: sleeping UPSIDE DOWN, hooked feet at top attached to no visible prop, wings wrapped around body eyes closed.",
+    "Fly/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: wings raised high upstroke hovering talons tucked.",
+    "Fly/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: wings extended downward downstroke hovering.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: forward flying bite lunge to right mouth open showing fangs, wings swept backward.",
+    "Sonic_Cast/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small one-and-half-head-proportion shadow bat yokai familiar, charcoal fur violet membranous wings, large alert ears tiny red eyes small ivory fangs, compact body and hooked little feet. No clothing or weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: hovering wings spread mouth wide open emitting small violet arc.",
+    "Sonic/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One thin violet elliptical ultrasonic ring, right-facing propagation, empty center transparent, no bat.",
+    "Sonic/001": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One larger expanded broken violet ultrasonic ring with faint smaller inner arc, empty center transparent, no bat."
+  },
+  "anchors": {
+    "Idle/000": [
+      900,
+      980
+    ],
+    "Hanging/000": [
+      800,
+      990
+    ],
+    "Fly/000": [
+      900,
+      990
+    ],
+    "Fly/001": [
+      900,
+      990
+    ],
+    "Attack/000": [
+      900,
+      950
+    ],
+    "Sonic_Cast/000": [
+      850,
+      980
+    ],
+    "Sonic/000": [
+      920,
+      510
+    ],
+    "Sonic/001": [
+      770,
+      510
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 610,
+      "target_height": 22,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Hanging": {
+          "frames": [
+            [
+              "Hanging/000",
+              4
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Fly": {
+          "frames": [
+            "Fly/000",
+            "Fly/001"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "Attack": {
+          "frames": [
+            "Fly/000",
+            "Attack/000",
+            "Fly/001"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "Sonic_Wave": {
+          "frames": [
+            "Fly/000",
+            [
+              "Sonic_Cast/000",
+              2
+            ],
+            "Fly/001"
+          ],
+          "fps": 6,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "SonicWave",
+      "reference": "Sonic/000",
+      "source_height": 720,
+      "target_height": 22,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "notes": "First sonic ring vertical diameter about 720 source pixels to 22 pixels; ring centers manually marked. Expanded ring uses same scale, trails excluded.",
+      "animations": {
+        "Sonic_Wave": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Sonic/000",
+            [
+              "Sonic/001",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

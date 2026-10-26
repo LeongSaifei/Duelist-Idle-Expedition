@@ -237,7 +237,7 @@ theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-text = "1—6：打开管理窗口
+text = "1—5：远征 / 旅团 / 营地 / 竞技场 / 设置
 Esc：关闭确认弹窗或管理窗口
 右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"
 autowrap_mode = 3

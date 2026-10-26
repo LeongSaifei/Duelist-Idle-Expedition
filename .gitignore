@@ -5,3 +5,11 @@ artifacts/
 *.tmp
 *.log
 .DS_Store
+
+# Rebuildable working outputs and local high-resolution authoring images.
+outputs/
+__pycache__/
+*.py[cod]
+.agents/skills/*.zip
+docs/ANIMATION/sprite/concepts/**/*.png
+docs/ANIMATION/sprite/concepts/**/*.png.import

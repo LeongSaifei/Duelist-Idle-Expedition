@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var contents := JSON.stringify({"roles": roles, "character_count": character_count, "effect_count": roles.size() - character_count, "animation_count": animation_count}, "\t") + "\n"
 	var path := ROOT + "gallery_catalog.json"
 	if OS.get_cmdline_user_args().has("--check"):
-		if FileAccess.get_file_as_string(path) != contents:
+		if JSON.parse_string(FileAccess.get_file_as_string(path)) != JSON.parse_string(contents):
 			push_error("Gallery catalog is stale; run tools/generate_gallery_catalog.gd")
 			quit(1)
 			return
@@ -35,7 +35,7 @@ func _scan(path: String, roles: Array) -> void:
 			quit(1)
 			return
 		var id := path.trim_prefix(ROOT)
-		var role := {"id": id, "name": id.get_file(), "resource": resource_path, "animations": []}
+		var role := {"id": id, "name": id.get_file(), "resource": resource_path, "scene": path + "/animated_sprite.tscn", "pixel_density": frames.get_meta("pixel_density", 1.0), "animations": []}
 		if id.get_slice_count("/") > 3:
 			role["parent_id"] = "/".join(id.split("/").slice(0, 3))
 		for action in frames.get_animation_names():

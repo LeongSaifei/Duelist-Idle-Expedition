@@ -1,0 +1,129 @@
+{
+  "name": "IronBoar",
+  "cn": "铁鬃野猪",
+  "height": 26,
+  "desc": "One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate.",
+  "actions": "Idle, Attack, Charge, Run, Hit",
+  "skill": "开局冲锋",
+  "mechanic": "开局直撞敌方前排并击退眩晕",
+  "poses": {
+    "Attack/000": "head lowered, neck compressed, tusks preparing upward strike",
+    "Attack/001": "head and tusks driven upward, front hooves raised slightly",
+    "Charge/000": "full sprint head lowered tusks aimed forward, legs extended",
+    "Charge/001": "sprint head low, legs tucked compressed under body",
+    "Hit/000": "recoiling backward, head turned slightly, braced legs"
+  },
+  "sub": "Wilderness",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c38a7dfe-3ae1-4322-bf35-22442d1b0b17.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-1a87e641-ddac-495f-b533-c6ad9af6014c.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c7a012e1-2990-4d54-be25-e12dea7e7db0.png",
+    "Charge/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-71daf6a4-e4fc-4c93-8c0c-39b909efb8fd.png",
+    "Charge/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a9518711-d668-4366-ac5d-c082a3113de4.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d492680b-0b67-42aa-8630-7b970774f5c7.png"
+  },
+  "prompts": {
+    "Idle/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Neutral standing idle, all support feet clearly visible. Canonical reference pose.",
+    "Attack/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: head lowered, neck compressed, tusks preparing upward strike.",
+    "Attack/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: head and tusks driven upward, front hooves raised slightly.",
+    "Charge/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: full sprint head lowered tusks aimed forward, legs extended.",
+    "Charge/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: sprint head low, legs tucked compressed under body.",
+    "Hit/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One squat Japanese wild boar yokai, exactly one boar head and four short animal legs, body height of two head lengths, charcoal hide, jagged iron grey mane, ivory curved tusks, red rope harness with a small battered iron forehead plate. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: recoiling backward, head turned slightly, braced legs."
+  },
+  "anchors": {
+    "Idle/000": [
+      700,
+      960
+    ],
+    "Attack/000": [
+      750,
+      960
+    ],
+    "Attack/001": [
+      650,
+      970
+    ],
+    "Charge/000": [
+      750,
+      985
+    ],
+    "Charge/001": [
+      750,
+      985
+    ],
+    "Hit/000": [
+      750,
+      970
+    ]
+  },
+  "concept_source": "Idle/000",
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 770,
+      "target_height": 26,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Manual semantic body ruler, excluding antlers/wings/effects. Source root coordinates manually annotated at support center or virtual action root; no alpha-box alignment. Airborne poses retain lift relative to virtual root.",
+      "animations": {
+        "Idle": {
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "Attack/000",
+            "Attack/001",
+            "Idle/000"
+          ]
+        },
+        "Charge": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "Charge/000",
+            "Charge/001"
+          ]
+        },
+        "Run": {
+          "fps": 7,
+          "loop": true,
+          "frames": [
+            "Charge/000",
+            "Charge/001"
+          ]
+        },
+        "Hit": {
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        }
+      }
+    }
+  ]
+}

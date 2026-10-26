@@ -1,0 +1,251 @@
+{
+  "name": "ShadowBlade",
+  "cn": "影刃",
+  "sub": "Assassin",
+  "height": 38,
+  "skill": "残影分身",
+  "mechanic": "夜行蒙面，暴击时留下残影嘲讽敌人",
+  "actions": "Idle, Attack1, Attack2, Crouch, Slide(滑铲), Hit, Death",
+  "desc": "agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit",
+  "poses": [
+    [
+      "Idle/001",
+      "subtle breathing in low guarded stance, twin daggers held close"
+    ],
+    [
+      "Attack1/001",
+      "right dagger drawn back for fast forward stab, knees bent"
+    ],
+    [
+      "Attack1/002",
+      "maximum forward dagger thrust RIGHT, low front knee, rear dagger guards"
+    ],
+    [
+      "Attack2/001",
+      "two dagger arms crossed close to torso preparing reverse cut"
+    ],
+    [
+      "Attack2/002",
+      "wide low reverse twin-dagger slash to RIGHT, short violet edge trail"
+    ],
+    [
+      "Crouch/000",
+      "deep compact crouch, knees folded, both daggers low, same body scale"
+    ],
+    [
+      "Slide/000",
+      "sliding kick toward RIGHT, leading leg stretched low, rear knee folded, torso leaning back, daggers tucked safely"
+    ],
+    [
+      "Slide/001",
+      "end of slide, recovering into low crouch with one knee under torso"
+    ],
+    [
+      "Hit/000",
+      "upper body recoils back, daggers guarding"
+    ],
+    [
+      "Death/001",
+      "shinobi fallen on side low on ground, daggers slack"
+    ],
+    [
+      "Afterimage/000",
+      "EFFECT ONLY. ONE translucent indigo-violet spectral duplicate of this EXACT shinobi in low taunting guard stance, masked face, twin daggers, broken pixel contours and clear transparent alpha edges. No solid original, one silhouette only."
+    ]
+  ],
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0a8ce100-c988-4684-a5a0-f7379af58b6f.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0e02014e-7232-4b2d-a1f7-90629a857e27.png",
+    "Attack1/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ddfc8020-f06a-40e6-9d07-b64eb2296bda.png",
+    "Attack1/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-68fad6bb-09ba-4e7d-bd6d-462f50ca4b79.png",
+    "Attack2/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0940c781-ac46-4050-a9df-24e339dd117f.png",
+    "Attack2/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7f075588-56a9-46a7-9321-afa11e50e5fc.png",
+    "Crouch/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9858c5f7-ebba-4f7d-8029-cae1a38f0c89.png",
+    "Slide/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-3ac2e15a-f343-4e8c-a5dc-063a2038b47c.png",
+    "Slide/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-23ae1343-ff99-40f1-bf1a-8c824d741db0.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-bec44acd-6616-4e21-9912-936b9a64d7f5.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-203d4a41-8a85-4a33-9b6c-25c61d7daf46.png",
+    "Afterimage/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-741609d7-16ba-4f39-8348-41170f490037.png",
+    "Afterimage/001": "/tmp/forge-transparent-terminal.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Character: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Single low neutral guarded idle, twin daggers angled down close to torso, both feet planted. Three-head compact agile proportions, hood crown0.24H, ground root(0.5W,0.84H). No glowing scenery. Entire body and weapons in frame.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: subtle breathing in low guarded stance, twin daggers held close. One silhouette only, no backdrop or shadow.",
+    "Attack1/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: right dagger drawn back for fast forward stab, knees bent. One silhouette only, no backdrop or shadow.",
+    "Attack1/002": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: maximum forward dagger thrust RIGHT, low front knee, rear dagger guards. One silhouette only, no backdrop or shadow.",
+    "Attack2/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: two dagger arms crossed close to torso preparing reverse cut. One silhouette only, no backdrop or shadow.",
+    "Attack2/002": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: wide low reverse twin-dagger slash to RIGHT, short violet edge trail. One silhouette only, no backdrop or shadow.",
+    "Crouch/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: deep compact crouch, knees folded, both daggers low, same body scale. One silhouette only, no backdrop or shadow.",
+    "Slide/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: sliding kick toward RIGHT, leading leg stretched low, rear knee folded, torso leaning back, daggers tucked safely. One silhouette only, no backdrop or shadow.",
+    "Slide/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: end of slide, recovering into low crouch with one knee under torso. One silhouette only, no backdrop or shadow.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: upper body recoils back, daggers guarding. One silhouette only, no backdrop or shadow.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: shinobi fallen on side low on ground, daggers slack. One silhouette only, no backdrop or shadow.",
+    "Afterimage/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Use reference as EXACT character identity and anatomical size: agile 3-head masked Japanese shinobi assassin, matte charcoal navy hood and face mask, light fitted ninja cloth, indigo waist sash, forearm wraps, two short steel daggers, narrow pale violet eye slit. Reference is portrait: do not copy ANY atmospheric glow/backdrop; output true alpha0 around figure. Preserve character proportions and head/torso scale relative to original canvas, hood crowny0.06H, sole planey0.95H, virtual root(0.5W,0.95H). Keep canvas aspect of reference. Crouch, slide, curled body or fallen silhouette must become shorter in lower image without enlarging. CURRENT SINGLE INSTANT: EFFECT ONLY. ONE translucent indigo-violet spectral duplicate of this EXACT shinobi in low taunting guard stance, masked face, twin daggers, broken pixel contours and clear transparent alpha edges. No solid original, one silhouette only.. One silhouette only, no backdrop or shadow.",
+    "Afterimage/001": "Deterministic transparent terminal frame: clone disappears."
+  },
+  "anchors": {
+    "Idle/000": [
+      510,
+      1450
+    ],
+    "Idle/001": [
+      510,
+      1440
+    ],
+    "Attack1/001": [
+      520,
+      1440
+    ],
+    "Attack1/002": [
+      510,
+      1380
+    ],
+    "Attack2/001": [
+      530,
+      1460
+    ],
+    "Attack2/002": [
+      520,
+      1350
+    ],
+    "Crouch/000": [
+      500,
+      1400
+    ],
+    "Slide/000": [
+      560,
+      1300
+    ],
+    "Slide/001": [
+      510,
+      1410
+    ],
+    "Hit/000": [
+      510,
+      1460
+    ],
+    "Death/001": [
+      520,
+      1250
+    ],
+    "Afterimage/000": [
+      520,
+      1460
+    ],
+    "Afterimage/001": [
+      520,
+      1460
+    ]
+  },
+  "empty_sources": [
+    "Afterimage/001"
+  ],
+  "groups": [
+    {
+      "source_height": 1350,
+      "target_height": 38,
+      "notes": "Portrait source1024x1536: hood crowny100 to support planey1450. Source anchors annotated under pelvis projected to supporting foot/knee or ground for slide/fall. Fixed1350->38scale, no per-frame height fit. Original generated alpha, including soft edge aura, preserved.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack1": {
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack1/001",
+            "Attack1/002",
+            "Idle/000"
+          ]
+        },
+        "Attack2": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack2/001",
+            "Attack2/002",
+            "Idle/000"
+          ]
+        },
+        "Crouch": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Crouch/000"
+          ]
+        },
+        "Slide": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Crouch/000",
+            "Slide/000",
+            "Slide/001",
+            "Crouch/000"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "Afterimage",
+      "reference": "Afterimage/000",
+      "source_height": 1350,
+      "target_height": 38,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Independent clone silhouette: same anatomical scale and virtual root as character, hood-to-support height about1350px, mapped38px. Preserve generated translucent alpha; empty terminal frame removes clone.",
+      "animations": {
+        "Afterimage": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            [
+              "Afterimage/000",
+              3
+            ],
+            "Afterimage/001"
+          ]
+        }
+      }
+    }
+  ]
+}

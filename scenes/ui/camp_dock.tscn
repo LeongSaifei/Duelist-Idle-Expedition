@@ -602,7 +602,8 @@ theme_override_styles/focus = SubResource("StyleBoxEmpty_g10hv")
 toggle_mode = true
 script = ExtResource("24_0buih")
 kind = "forge"
-caption = "工坊"
+caption = "兵装"
+tooltip_text = "兵装强化 · 打开旅团整备"
 pieces = [[ExtResource("28_u63hs"), Vector2(169, 136), Vector2(110, 99)], [ExtResource("29_688qs"), Vector2(91, 140), Vector2(144, 113)], [ExtResource("30_rnbb4"), Vector2(202, 144), Vector2(72, 46)], [ExtResource("31_rvp15"), Vector2(32, 144), Vector2(38, 29)]]
 metadata/dock_nav = "forge"
 

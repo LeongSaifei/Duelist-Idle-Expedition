@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "unit_name": "Hydra",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    20,
+    81
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/PoisonSpray/000.png",
+    "body_height_px": 100,
+    "target_height_px": 8
+  },
+  "calibration_notes": "Main central acid jet thickness approx100 sourcepx mapped to8px; emission origin50,520 intentionally placed at20,81 to reserve forward projectile reach. Full fan retains scale.",
+  "animations": {
+    "PoisonSpray_Move": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/PoisonSpray/000.png",
+          "anchor": [
+            50,
+            520
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

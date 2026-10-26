@@ -20,7 +20,7 @@
 
 `data/character_almanac.json` 是 96 个角色按完整 ID 区分的展示文案：`summary`、`role`、`skill_name`、`skill`、`advice`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。已有战斗系统可继续通过 `set_enemy_details` 提供真实属性。
 
-运行时图录与清理后的动画位于 `assets/pixel_style/samurai_dark_v1/`。角色目录为 `类别/系谱/角色`，更深层目录是附属特效。当前包含 55 套附属特效，共 682 个动作。成员和装备仍使用原有成员绑定，不会因查看图鉴而改变招募或战斗数据。
+完整图鉴运行时使用 `assets/animations/characters/gallery_catalog.json`；所有当前贴图统一位于 `assets/sprites/`，动画与独立场景统一位于 `assets/animations/characters/`。早期多帧图集保持原样，后期独立帧使用二倍精度和统一调色锐化，显示时按 pixel_density 保持体型比例。旧原图和 V1/V2/V3 已归档到 `archive/character_assets_20261026/`，不导入或打包。当前共 96 个角色、55 套附属特效、682 个动作。
 
 新增资源后依次运行：
 
@@ -29,6 +29,8 @@ Godot --headless --path . --script tools/generate_gallery_catalog.gd
 ./tools/cleanup_sprites.sh --all
 # 使用带 Pillow/numpy 的 Python
 python3 tools/sprite_cleanup/promote.py
+./tools/cleanup_sprites.sh --hd --rebuild
+./tools/cleanup_sprites.sh --tone --rebuild
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_gallery.gd
 ```
@@ -42,3 +44,7 @@ Godot --headless --path . --script tests/test_gallery.gd
 - `scripts/tools/build_codex_theme.gd`：重建图鉴主题；不修改全局游戏主题。
 
 专项测试遍历所有角色、动作与文案，检查像素比例、播放、搜索、代表招式、短窗口可达性。界面冒烟测试额外检查翻页、滚动阅读、原生鼠标交互及退出图鉴后的主题恢复。
+
+## 与武者名录共用
+
+图鉴与名录继承同一个 `CharacterBrowser`，组合相同的索引、角色播放器和资料面板子场景。图鉴仅添加分类和本传内容；名录添加出阵快捷选择、养成属性、招募/升级/兵装强化及上阵按钮。暂停、倍速、重播、翻页、像素比例和小窗口适配由共用组件负责。编辑路径与扩展点见 [场景编辑规范](scene-editing.md#武者名录与图鉴的共用组件)。

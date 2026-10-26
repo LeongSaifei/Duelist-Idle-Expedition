@@ -1,0 +1,123 @@
+{
+  "skill": "sprite-forge",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "name": "LanternDjinn",
+  "cn": "古灯神怪",
+  "sub": "Spirits",
+  "height": 26,
+  "actions": "Float_Idle, Attack, Wish_Buff, Hit, Death",
+  "mechanic": "魔幻光弹，每6秒随机强化友军攻击力",
+  "desc": "One tiny jovial TEAL SMOKE Japanese lamp spirit familiar, 2-head chibi proportions, rounded friendly male oni face, tiny ivory horns, dark topknot gold band, gold wrist bangles russet short vest. Upper torso made of smoke, NO LEGS, lower swirling teal cloud continuously tethered to spout of ONE small floating antique brass oil lamp directly below, lamp included. No separate human figure or rider. Canonical hover arms relaxed smoke curl. ",
+  "poses": {
+    "Idle/001": "alternate smoke curl and arm float pose, same torso and lamp scale",
+    "Attack/000": "torso leans RIGHT open hand extended casting tiny violet-gold spark, smoke tether and lamp visible, projectile separate",
+    "Wish_Buff/000": "both arms raised presenting small golden wish star, friendly grin smoke curls lamp below",
+    "Hit/000": "smoke torso recoils arms cross defensively lamp tilts tether connected",
+    "Death/000": "head arms shrink into LOW teal smoke curl toward lamp spout, eyes closed intact lamp visible",
+    "Death/001": "only spent antique brass oil lamp tilted and tiny dim teal wisp at spout, no humanoid upper body"
+  },
+  "effects": {
+    "Orb/000": "Independent round violet-gold LIGHT ORB flying RIGHT, warm bright core short teal sparkle tail LEFT, no lamp spirit",
+    "Orb/001": "Independent magical orb IMPACT small gold-violet starburst teal motes, no lamp spirit",
+    "Wish/000": "Independent golden WISH blessing sigil, five-point star in thin gold circle short upward rays teal motes, no character"
+  },
+  "concept_source": "Idle/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-e01c1b46-a295-44d9-9dc6-d33f39615320.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0eecbb62-a90d-431d-b621-6f91c1de6e37.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7449082e-0ccf-493f-8374-cf2aa5ffabc9.png",
+    "Wish_Buff/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-90ad9c61-a6c8-408a-87e8-07589f2ac6bf.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One tiny jovial TEAL SMOKE Japanese lamp spirit familiar, 2-head chibi proportions, rounded friendly male oni face, tiny ivory horns, dark topknot gold band, gold wrist bangles russet short vest. Upper torso made of smoke, NO LEGS, lower swirling teal cloud continuously tethered to spout of ONE small floating antique brass oil lamp directly below, lamp included. No separate human figure or rider. Canonical hover arms relaxed smoke curl.  Canonical standard floating idle pose as specified. Entire wings and tail inside transparent margins.",
+    "Idle/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One tiny jovial TEAL SMOKE Japanese lamp spirit familiar, 2-head chibi proportions, rounded friendly male oni face, tiny ivory horns, dark topknot gold band, gold wrist bangles russet short vest. Upper torso made of smoke, NO LEGS, lower swirling teal cloud continuously tethered to spout of ONE small floating antique brass oil lamp directly below, lamp included. No separate human figure or rider. Canonical hover arms relaxed smoke curl.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: alternate smoke curl and arm float pose, same torso and lamp scale.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One tiny jovial TEAL SMOKE Japanese lamp spirit familiar, 2-head chibi proportions, rounded friendly male oni face, tiny ivory horns, dark topknot gold band, gold wrist bangles russet short vest. Upper torso made of smoke, NO LEGS, lower swirling teal cloud continuously tethered to spout of ONE small floating antique brass oil lamp directly below, lamp included. No separate human figure or rider. Canonical hover arms relaxed smoke curl.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: torso leans RIGHT open hand extended casting tiny violet-gold spark, smoke tether and lamp visible, projectile separate.",
+    "Wish_Buff/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One tiny jovial TEAL SMOKE Japanese lamp spirit familiar, 2-head chibi proportions, rounded friendly male oni face, tiny ivory horns, dark topknot gold band, gold wrist bangles russet short vest. Upper torso made of smoke, NO LEGS, lower swirling teal cloud continuously tethered to spout of ONE small floating antique brass oil lamp directly below, lamp included. No separate human figure or rider. Canonical hover arms relaxed smoke curl.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: both arms raised presenting small golden wish star, friendly grin smoke curls lamp below."
+  },
+  "anchors": {
+    "Idle/000": [
+      560,
+      1280
+    ],
+    "Idle/001": [
+      560,
+      1280
+    ],
+    "Attack/000": [
+      450,
+      1240
+    ],
+    "Wish_Buff/000": [
+      560,
+      1280
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 850,
+      "target_height": 26,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Float_Idle": {
+          "frames": [
+            "Idle/000",
+            [
+              "Idle/001",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 5,
+          "loop": true
+        },
+        "Attack": {
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Idle/001",
+            "Idle/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Wish_Buff": {
+          "frames": [
+            "Idle/000",
+            [
+              "Wish_Buff/000",
+              3
+            ],
+            "Idle/001"
+          ],
+          "fps": 6,
+          "loop": false
+        }
+      }
+    }
+  ],
+  "status": "partial",
+  "delivery_notes": "已交付待机、攻击、祝福姿势；Hit、Death与独立光弹、祝福符号待补。",
+  "pending_record": "pending_generation_20261026.json"
+}

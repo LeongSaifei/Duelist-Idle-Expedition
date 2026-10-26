@@ -1,14 +1,14 @@
 # Duelist-Idle-Expedition · 远征旅团
 
-Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框架，保留原型养成功能；关卡选择、战斗、PvP 联网和正式美术待成员接入。
+Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框架，保留原型养成功能；远征准备与玩法模块通过接口接入，角色美术与图鉴持续扩充。
 
-成员对接见 [接口清单](docs/INTERFACES.md)。仓库说明文档仅保留本 README 和接口清单，未经明确允许不新增文档。
+成员对接见 [接口清单](docs/INTERFACES.md)。完整说明按主题收录在 [文档索引](docs/README.md)，界面维护见 [场景编辑规范](docs/UI/scene-editing.md)。
 
 ## 启动
 
 双击 `Start-Game.cmd`。优先使用项目内 `.tools/Godot-4.7.2/` 的引擎；缺失时查找 `GODOT_PATH` 和系统 PATH，再自动下载并校验固定版本。首次准备需要联网。
 
-也可用 Godot 4.7.2 标准版导入 `project.godot`，按 F5 运行。中文字体优先使用 Microsoft YaHei。
+也可用 Godot 4.7.2 标准版导入 `project.godot`，按 F5 运行。默认字体为仓库内的方正像素系列，字号与字重见 [字体规范](docs/UI/typography.md)。
 
 ```powershell
 .\tools\Start-Game.ps1 -Editor
@@ -19,10 +19,11 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 
 - CAMP／BATTLE 在营地上沿正中，金币／木材在右上角；点击设施打开独立管理窗口。
 - 左侧：悬浮窗、保存、眼睛隐藏／恢复。右侧：拖动、设置、电源退出。
-- 按 1—6 切换页面，Esc 关闭弹窗或管理窗口；关闭面板和隐藏营地不暂停产出。
+- 按 1—5 切换页面，Esc 关闭弹窗或管理窗口；关闭面板和隐藏营地不暂停产出。
 - 已接通招募、升级、上下阵、原型装备强化、营地扩建及离线收益；没有独立装备背包。
 - 远征准备和 PvP 提供界面入口，未接入的按钮禁用。启动、读档、切页和调整成员均不开始战斗。
-- 风景、设施剪影和角色展示为占位，可通过接口替换。
+- 旅团整备将名录、出阵选择、招募、修习和兵装强化整合为一页；工坊建筑直接定位到强化区域。
+- 角色图鉴覆盖人类、怪物和灵宠，采用与旅团共用组件的纸色绘卷界面。
 
 ## 代码位置
 
@@ -40,36 +41,16 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 
 ## 角色动画资源
 
-`assets/sprites/Humans`、`Monsters`、`Familiars` 的 331 张动作图集已生成
-38 套角色动画，共 1933 帧。资源位于 `assets/animations/characters/<分类>/<系列>/<角色>/`：
+当前正式目录为 `assets/sprites/`（PNG）和 `assets/animations/characters/`（SpriteFrames、角色场景及图录）。共有 **96 个角色、55 套附属效果、682 个动作、1,169 张 PNG**；人类 33、怪物 35、灵宠 28。旅团名录自动读取完整人类目录，只有已绑定玩法数据的成员开放招募、升级和强化。
 
-角色清单、思维导图、预览图及可编辑原稿见 [角色素材资料](docs/ANIMATION/sprite/)。
+- `gallery_catalog.json` 是完整图录，`catalog.json` 保留早期图集目录供兼容。
+- 将对应角色的 `animated_sprite.tscn` 拖入场景即可播放，或把 `sprite_frames.tres` 赋给已有 AnimatedSprite2D。
+- 早期多帧图集保留原有效果；后期独立帧采用二倍精度、统一调色及锐化。正式场景自带缩放，逻辑体型与锚点不变。
+- `asset_manifest.json` 记录图片哈希、动画规格与像素密度。旧素材及历史处理版本保存在 `archive/character_assets_20261026/`，不导入和打包。
+- 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/ANIMATION/README.md)。
+- 打开 `scenes/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
 
-- 将 `animated_sprite.tscn` 拖入场景，即可使用 AnimatedSprite2D，默认循环播放 `idle`。
-- 也可以将 `sprite_frames.tres` 赋给已有 AnimatedSprite2D 的 Sprite Frames 属性。
-- 动作名称为 `idle`、`attack1`、`run_fast`、`idle_transformed` 等；用 `play("attack1")` 播放。
-  单次动作完成后的切换由使用方控制；投射物和特效供独立特效节点使用。
-- 打开 `scenes/sprite_animation_preview.tscn` 按 F6，可选择角色、动作、暂停、重播、镜像、缩放和倍速。
-  这是独立预览窗口，启动时使用普通 1280×800 窗口，不继承主游戏的桌面停靠尺寸。
-
-图集通过 AtlasTexture 引用，保留原始透明画布。长方形角色与投射物使用明确的帧尺寸；
-帧尺寸、播放速度和循环规则在 `tools/sprite_animation_settings.json` 配置，完整清单见
-`assets/animations/characters/catalog.json`。默认 10 FPS，待机和死亡 8 FPS，跑步 12 FPS；
-这些是可调整的预览初值，不是素材作者提供的逐帧时长。待机、移动等循环，攻击、受击、死亡等播放一次。
-
-使用 Python 3 标准库重新生成；生成文件的修改会被覆盖，应通过设置文件调整：
-
-```sh
-python3 tools/generate_sprite_animations.py
-python3 tools/generate_sprite_animations.py --check
-godot --headless --path . --script tests/sprites/test_sprite_animations.gd
-godot --path . scenes/sprite_animation_preview.tscn -- --smoke-test
-```
-
-首次先导入 Godot 项目。macOS 可将 `godot` 替换为 `/Applications/Godot.app/Contents/MacOS/Godot`。
-预览自检遍历全部动作并保存 `artifacts/sprite-animation-preview.png`。新素材按
-`assets/sprites/<分类>/<系列>/<角色>/` 放置；非整除图集需显式配置帧尺寸。
-删除角色后手动清理其旧生成目录。
+旧横向图集生成器用于兼容制作流程，不应覆盖当前双精度正式资源。
 
 ## 背景素材与横版示例
 

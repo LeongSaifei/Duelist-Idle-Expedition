@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/party_lineup.gd" id="script"]
+
+[node name="PartyLineup" type="VBoxContainer"]
+layout_mode = 2
+script = ExtResource("script")
+theme_override_constants/separation = 4
+
+[node name="Summary" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "出阵 0 / 3"
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Slots" type="GridContainer" parent="."]
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4

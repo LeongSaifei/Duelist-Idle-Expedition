@@ -1,0 +1,177 @@
+{
+  "name": "ThunderFox",
+  "cn": "雷光灵狐",
+  "height": 24,
+  "desc": "Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider. ",
+  "actions": "Sitting, Idle, Attack, Lightning_VFX, Run",
+  "mechanic": "暴击连锁闪电传导三个目标并麻痹",
+  "skill": "闪电弹射",
+  "poses": {
+    "Sitting/000": "sitting upright front paws together three tails fanned behind",
+    "Attack/000": "low crouch jaws parted electric energy at mouth, hindlegs coiled",
+    "Attack/001": "forward airborne bite lunge jaws open short cyan electricity crackles, three tails trail left",
+    "Run/000": "sprint airborne body extended forepaws reaching forward hindpaws back",
+    "Run/001": "sprint gathered paws under torso three tails trailing",
+    "Standing/000": "fox ALONE standing on all four paws in calm alert idle stance, three tails visible"
+  },
+  "effects": {
+    "Lightning/000": "One horizontal jagged cyan-white chain lightning bolt segment with branching tips, no creatures.",
+    "Lightning/001": "One expanded horizontal jagged cyan lightning bolt segment and tiny electric sparks, no creatures."
+  },
+  "sub": "Wilderness",
+  "ref": "Standing/000",
+  "concept_source": "Standing/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-00397acc-0b93-4552-bee2-5f388f599c7d.png",
+    "Sitting/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ea5e72eb-a532-4ef9-995f-9f1c5d49c5c3.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c03766da-3bd3-41b4-be0d-7a7fe13e8307.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0c080272-e3e2-4a36-8607-da860c310fa9.png",
+    "Run/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-385eab40-1404-4395-ac5b-f83b6d31715d.png",
+    "Run/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a6e3cea2-77ca-489e-a74e-f6e692e7b327.png",
+    "Standing/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-074ec572-a1ed-47c7-9f6f-9529f8addd6f.png",
+    "Lightning/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-07301349-1c8e-4ffa-9618-84006784eac9.png",
+    "Lightning/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-74b4d7be-551f-4d60-886c-b2b4e688c888.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons.  Canonical neutral idle stance, relaxed alert posture and clear support feet.",
+    "Sitting/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: sitting upright front paws together three tails fanned behind.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: low crouch jaws parted electric energy at mouth, hindlegs coiled.",
+    "Attack/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: forward airborne bite lunge jaws open short cyan electricity crackles, three tails trail left.",
+    "Run/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: sprint airborne body extended forepaws reaching forward hindpaws back.",
+    "Run/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: sprint gathered paws under torso three tails trailing.",
+    "Standing/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion Japanese kitsune familiar, exactly THREE distinct fluffy tails, white silver fur, golden ear tips and dark blue paws, electric cyan streaks in tails, alert fox face. No clothes or weapons. Only the ANIMAL FOX is the subject, exclude the reference human entirely, no human handler, no samurai person, no rider.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: fox ALONE standing on all four paws in calm alert idle stance, three tails visible.",
+    "Lightning/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One horizontal jagged cyan-white chain lightning bolt segment with branching tips, no creatures.",
+    "Lightning/001": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One expanded horizontal jagged cyan lightning bolt segment and tiny electric sparks, no creatures."
+  },
+  "anchors": {
+    "Idle/000": [
+      700,
+      1300
+    ],
+    "Standing/000": [
+      800,
+      1260
+    ],
+    "Sitting/000": [
+      820,
+      1240
+    ],
+    "Attack/000": [
+      800,
+      1180
+    ],
+    "Attack/001": [
+      950,
+      1050
+    ],
+    "Run/000": [
+      1000,
+      920
+    ],
+    "Run/001": [
+      980,
+      1000
+    ],
+    "Lightning/000": [
+      1000,
+      440
+    ],
+    "Lightning/001": [
+      1000,
+      440
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Standing/000",
+      "source_height": 780,
+      "target_height": 24,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Standing/000",
+              2
+            ],
+            [
+              "Standing/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Sitting": {
+          "frames": [
+            [
+              "Sitting/000",
+              4
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Attack": {
+          "frames": [
+            "Standing/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Attack/001",
+            "Standing/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Run": {
+          "frames": [
+            "Run/000",
+            "Run/001"
+          ],
+          "fps": 10,
+          "loop": true
+        }
+      }
+    },
+    {
+      "suffix": "Lightning",
+      "reference": "Lightning/000",
+      "source_height": 80,
+      "target_height": 2,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "notes": "Main lightning channel thickness about 80 source pixels to 2 pixels; segment midpoints anchored; branches excluded from thickness ruler.",
+      "animations": {
+        "Lightning_VFX": {
+          "fps": 12,
+          "loop": false,
+          "frames": [
+            "Lightning/000",
+            "Lightning/001",
+            "Lightning/000"
+          ]
+        }
+      }
+    }
+  ]
+}

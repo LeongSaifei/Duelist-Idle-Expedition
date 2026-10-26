@@ -1,0 +1,287 @@
+{
+  "name": "Poisoner",
+  "cn": "剧毒使",
+  "sub": "Assassin",
+  "height": 38,
+  "skill": "毒素暗杀",
+  "mechanic": "淬毒双匕与吹筒，附带叠加中毒扣血",
+  "actions": "Idle, Attack(吹箭), Roll(翻滚), Smoke(烟幕), Hit, Death",
+  "desc": "agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes",
+  "poses": [
+    [
+      "Idle/001",
+      "breathing low ready stance, bamboo blowpipe lowered, toxin vials on belt"
+    ],
+    [
+      "Attack/001",
+      "raises bamboo blowpipe to masked mouth, aims straight RIGHT, cheeks prepare breath"
+    ],
+    [
+      "Attack/002",
+      "blows dart RIGHT, blowpipe level at mouth, short green breath puff at muzzle"
+    ],
+    [
+      "Roll/000",
+      "tucked forward somersault, compact curled body, daggers sheathed and blowpipe held close"
+    ],
+    [
+      "Roll/001",
+      "emerges from roll in low forward crouch, one foot under torso"
+    ],
+    [
+      "Smoke/001",
+      "reaches to belt and draws small green smoke bomb, low stance"
+    ],
+    [
+      "Smoke/002",
+      "throws smoke bomb down-right, hand released, short green smoke begins around feet"
+    ],
+    [
+      "Hit/000",
+      "torso recoils backward, blowpipe lowered protectively"
+    ],
+    [
+      "Death/001",
+      "poison shinobi fallen on side low on ground, toxin glow fades"
+    ],
+    [
+      "Dart_Move/000",
+      "PROJECTILE ONLY. ONE tiny poison blowdart traveling RIGHT, short bamboo shaft, sharp dark tip on right with green toxin bead, small feather tail left; no person or blowpipe."
+    ],
+    [
+      "Smoke_Cloud/000",
+      "EFFECT ONLY. ONE compact olive-green poisonous smoke puff with chunky pixel lobes, early eruption from ground point, transparent background, no character or bomb."
+    ],
+    [
+      "Smoke_Cloud/001",
+      "EFFECT ONLY. ONE expanded olive-green smoke cloud with separated fading pixel curls and spores, same ground origin, transparent background, no person or scenery."
+    ]
+  ],
+  "concept_source": "Idle/001",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-54ec5211-c73e-49d9-9b40-3596feb2b450.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-cb58c487-0bdd-443d-8878-75517617ac6b.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9e452fbe-a3b3-4df4-b504-4b8088c0ec11.png",
+    "Attack/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-bf623fb6-b637-4455-8e4a-a3148fb96d55.png",
+    "Roll/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-406b46f0-07ff-4fe0-bff5-d139753e5ce6.png",
+    "Roll/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-de1eac81-b3e5-4c95-a88e-29d575f0716a.png",
+    "Smoke/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7299365d-4c9b-472e-a1d3-57bc8eb7485b.png",
+    "Smoke/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-12e87dbd-8351-49cf-9c8c-1aa4e2a3d003.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-fa246d2b-66a3-449b-9fbb-73cf099976f2.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-51e66267-e19b-4dce-a819-b69a1398d238.png",
+    "Dart_Move/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-de0a1de7-b4cf-438f-ba32-a23613b52583.png",
+    "Smoke_Cloud/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-da8104ed-8e6d-40b5-b795-6de5405211de.png",
+    "Smoke_Cloud/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-825e1fdb-74d2-4f02-9bc0-18a6523a4f40.png",
+    "Smoke_Cloud/002": "/tmp/forge-transparent-terminal.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Character: agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Single neutral low ready idle, bamboo blowpipe held down near waist, twin sheathed daggers and green toxin vials visible. True Alpha0 transparent empty background with absolutely NO atmospheric glow or backdrop. Three-head compact proportions, full body on square canvas, hood crown0.22H, feet(0.50W,0.84H). Crisp pixels.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: breathing low ready stance, bamboo blowpipe lowered, toxin vials on belt. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Attack/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: raises bamboo blowpipe to masked mouth, aims straight RIGHT, cheeks prepare breath. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Attack/002": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: blows dart RIGHT, blowpipe level at mouth, short green breath puff at muzzle. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Roll/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: tucked forward somersault, compact curled body, daggers sheathed and blowpipe held close. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Roll/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: emerges from roll in low forward crouch, one foot under torso. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Smoke/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: reaches to belt and draws small green smoke bomb, low stance. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Smoke/002": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: throws smoke bomb down-right, hand released, short green smoke begins around feet. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: torso recoils backward, blowpipe lowered protectively. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies CENTRAL human's costume and equipment only. agile 3-head Japanese poison shinobi, olive-black hood and face scarf, dark green short kimono and light leather harness, toxin vial belt, two sheathed poison-coated daggers and a short bamboo blowpipe, amber eyes. Exactly ONE normal human head on one neck, ONE face, TWO eyes, TWO arms and TWO legs; no extra shoulder heads, no clones, no spectral doubles. Proportions means body height equals THREE head lengths, never three actual heads. Ignore all extra head shapes in reference. Preserve central head/torso size and root(0.50W,0.97H), hood crowny0.04H, sole planey0.97H. Rolled/fallen poses stay lower without zooming. CURRENT SINGLE INSTANT: poison shinobi fallen on side low on ground, toxin glow fades. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Dart_Move/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies green toxin colors and bamboo material ONLY. Output solely item/effect requested, NO human heads or character. CURRENT SINGLE INSTANT: PROJECTILE ONLY. ONE tiny poison blowdart traveling RIGHT, short bamboo shaft, sharp dark tip on right with green toxin bead, small feather tail left; no person or blowpipe.. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Smoke_Cloud/000": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies green toxin colors and bamboo material ONLY. Output solely item/effect requested, NO human heads or character. CURRENT SINGLE INSTANT: EFFECT ONLY. ONE compact olive-green poisonous smoke puff with chunky pixel lobes, early eruption from ground point, transparent background, no character or bomb.. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Smoke_Cloud/001": "Use case: stylized-concept. Asset: ONE single-pose character sprite for a dark-fantasy game. Japanese samurai-inspired PIXEL ART, deliberate large crisp pixel clusters, limited palette, hard edges, no smooth rendering or painted illustration. True transparent PNG, no shadow, ground, background, text, grid, borders, other figures or multiple poses. Full character three-quarter side facing RIGHT, entire equipment visible with transparent margins. Reference supplies green toxin colors and bamboo material ONLY. Output solely item/effect requested, NO human heads or character. CURRENT SINGLE INSTANT: EFFECT ONLY. ONE expanded olive-green smoke cloud with separated fading pixel curls and spores, same ground origin, transparent background, no person or scenery.. True alpha background, NO atmospheric backdrop, no shadow.",
+    "Smoke_Cloud/002": "Deterministic transparent terminal frame: smoke disappears."
+  },
+  "anchors": {
+    "Idle/000": [
+      650,
+      1210
+    ],
+    "Idle/001": [
+      650,
+      1210
+    ],
+    "Attack/001": [
+      600,
+      1210
+    ],
+    "Attack/002": [
+      580,
+      1190
+    ],
+    "Roll/000": [
+      650,
+      1180
+    ],
+    "Roll/001": [
+      650,
+      1130
+    ],
+    "Smoke/001": [
+      650,
+      1190
+    ],
+    "Smoke/002": [
+      600,
+      1180
+    ],
+    "Hit/000": [
+      650,
+      1200
+    ],
+    "Death/001": [
+      800,
+      920
+    ],
+    "Dart_Move/000": [
+      832,
+      500
+    ],
+    "Smoke_Cloud/000": [
+      640,
+      1160
+    ],
+    "Smoke_Cloud/001": [
+      640,
+      1190
+    ],
+    "Smoke_Cloud/002": [
+      640,
+      1190
+    ]
+  },
+  "empty_sources": [
+    "Smoke_Cloud/002"
+  ],
+  "groups": [
+    {
+      "reference": "Idle/001",
+      "source_height": 1170,
+      "target_height": 38,
+      "notes": "Canonical reference is planned single-head Idle/001 pose, hood crowny40 to ground supporty1210. Initial design source Idle/000 archived but not used in exported animation. Idle uses same source with explicit1px breathing offset. Fixed reference scale with anatomical roots, no per-frame fitting.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/001",
+              2
+            ],
+            [
+              "Idle/001",
+              2,
+              [
+                0,
+                -1
+              ]
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/001",
+            "Attack/001",
+            "Attack/002",
+            "Idle/001"
+          ]
+        },
+        "Roll": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Idle/001",
+            "Roll/000",
+            "Roll/001",
+            "Idle/001"
+          ]
+        },
+        "Smoke": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Idle/001",
+            "Smoke/001",
+            [
+              "Smoke/002",
+              2
+            ],
+            "Idle/001"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/001"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "Dart",
+      "reference": "Dart_Move/000",
+      "source_height": 240,
+      "target_height": 2,
+      "canvas": [
+        64,
+        32
+      ],
+      "pivot": [
+        32,
+        16
+      ],
+      "notes": "Independent poison dart; feather spread about240sourcepixels mapped2px. Anchor on bamboo shaft axis, pointed right.",
+      "animations": {
+        "Dart_Move": {
+          "fps": 1,
+          "loop": true,
+          "frames": [
+            "Dart_Move/000"
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "SmokeCloud",
+      "reference": "Smoke_Cloud/000",
+      "source_height": 1080,
+      "target_height": 36,
+      "canvas": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        72
+      ],
+      "notes": "Independent ground-rooted smoke, early puff main height1080sourcepixels mapped36px; expansion retains source scale. Anchors at emission origin. Empty terminal frame for disappearance.",
+      "animations": {
+        "Smoke_Cloud": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Smoke_Cloud/000",
+            [
+              "Smoke_Cloud/001",
+              3
+            ],
+            "Smoke_Cloud/002"
+          ]
+        }
+      }
+    }
+  ]
+}

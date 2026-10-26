@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "unit_name": "Falconer",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Arrow/000.png",
+    "body_height_px": 40,
+    "target_height_px": 1
+  },
+  "calibration_notes": "Arrow shaft thickness about 40 source pixels maps to one pixel, shaft midpoint anchor; tip and fletching retain source proportions.",
+  "animations": {
+    "Arrow_Move": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Arrow/000.png",
+          "anchor": [
+            1080,
+            360
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

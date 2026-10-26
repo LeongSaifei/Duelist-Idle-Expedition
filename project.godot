@@ -1,27 +1,36 @@
-; Open with Godot 4.7.2 or a compatible Godot 4 release.
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="远征旅团 · Expedition Guild"
-config/version="0.1"
 config/description="A desktop idle expedition prototype"
+config/version="0.1"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/icon.svg"
 
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=160
-window/size/window_width_override=1280
-window/size/window_height_override=160
 window/size/resizable=false
 window/size/borderless=true
 window/size/always_on_top=true
 window/size/transparent=true
-window/per_pixel_transparency/allowed=true
+window/size/window_width_override=1280
+window/size/window_height_override=160
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+window/per_pixel_transparency/allowed=true
 
 [gui]
 
@@ -29,9 +38,9 @@ theme/custom="res://assets/ui/game_theme.tres"
 theme/custom_font="res://assets/fonts/profiles/body.tres"
 
 [rendering]
-viewport/transparent_background=true
+
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-textures/canvas_textures/default_texture_filter=0
 environment/defaults/default_clear_color=Color(0.047, 0.075, 0.098, 1)
+viewport/transparent_background=true

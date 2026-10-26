@@ -1,0 +1,273 @@
+{
+  "name": "BogHag",
+  "cn": "沼泽巫妪",
+  "sub": "Swamp",
+  "height": 56,
+  "skill": "毒辅",
+  "mechanic": "枯木杖与毒药瓶，制造泥潭降低敌人全防御",
+  "actions": "Idle, Attack(药瓶投掷), Spore(毒雾), Walk, Hit, Death, Bottle_Move, Bottle_Explode",
+  "desc": "BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand",
+  "poses": [
+    [
+      "Idle/001",
+      "breathing hunched idle, staff planted, bottle near waist"
+    ],
+    [
+      "Attack/001",
+      "right hand with corked green bottle drawn back ready to throw, staff supports body"
+    ],
+    [
+      "Attack/002",
+      "throwing follow-through right arm extended toward RIGHT, right hand now empty, staff held in left"
+    ],
+    [
+      "Spore/001",
+      "staff raised toward right, small toxic green spore cluster gathering at crooked tip"
+    ],
+    [
+      "Spore/002",
+      "staff thrust right, short green poison cloud leaves staff tip, keep cloud within frame"
+    ],
+    [
+      "Walk/000",
+      "hunched step to right, left foot forward, uses planted staff"
+    ],
+    [
+      "Walk/001",
+      "hunched step to right, right foot forward, staff advances"
+    ],
+    [
+      "Hit/000",
+      "hunched torso jolts back, bottle hand held close"
+    ],
+    [
+      "Death/001",
+      "witch collapsed onto ground at right, staff fallen beside kimono, bottle dropped"
+    ],
+    [
+      "Bottle_Move/000",
+      "PROJECTILE ONLY no character. One small corked round glass vial containing bright poisonous green liquid, tilted 30 degrees clockwise, centered, about 0.30H tall."
+    ],
+    [
+      "Bottle_Move/001",
+      "PROJECTILE ONLY no character. Same corked round green poison vial rotated 110 degrees clockwise, centered, about 0.30H tall."
+    ],
+    [
+      "Bottle_Explode/000",
+      "EFFECT ONLY no character. Green potion vial shattering on impact, short bright green splash with small glass fragments, centered about 0.35H tall."
+    ],
+    [
+      "Bottle_Explode/001",
+      "EFFECT ONLY no character. Expanded low green poisonous puddle with rising toxic spores and fading glass fragments, centered, about 0.55W wide."
+    ]
+  ],
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-292c8122-6d99-4cce-b6bf-c4103a26beb6.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-17b43555-0182-471a-a16f-264aa0840fde.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5733eacb-0de0-4581-b8a2-231595faf42f.png",
+    "Attack/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-446bb22d-ae75-44b2-8ae7-a46c0659dfbd.png",
+    "Spore/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9578827d-6303-43bb-9c3e-85fb6eb5b7a7.png",
+    "Spore/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5fbe774e-8d3a-49ee-9924-3430f6afdcd2.png",
+    "Walk/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9ff3189b-b3cc-4dac-8116-4f8056d00726.png",
+    "Walk/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c43d4130-743d-4d09-88a0-d191185ddd93.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-07c56d28-a5e5-4239-b592-b44e6771efc3.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0349b162-073c-4775-a469-8528f660d18c.png",
+    "Bottle_Move/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-325ed7f6-3c12-45b6-88c8-2ce3c797a065.png",
+    "Bottle_Move/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a9ad55bc-94c7-41d6-b7d6-91a1e1ca05a9.png",
+    "Bottle_Explode/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-f14b4d76-3c8b-4f1a-b2d2-49bd48fb289b.png",
+    "Bottle_Explode/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5a024026-5871-4b9d-a2a2-f90d816183a2.png",
+    "Bottle_Explode/002": "/tmp/forge-transparent-terminal.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Character: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. One neutral idle, slight stoop, both feet planted, left-hand crooked staff planted beside her, right hand holds green poison vial. Full figure, five-head slender proportions despite stoop. Head crown around(0.5W,0.22H), foot support root(0.50W,0.84H). Leave clear transparent margin for staff and tossing arm. No scenery.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: breathing hunched idle, staff planted, bottle near waist. Single instant only. No text or scene.",
+    "Attack/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: right hand with corked green bottle drawn back ready to throw, staff supports body. Single instant only. No text or scene.",
+    "Attack/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: throwing follow-through right arm extended toward RIGHT, right hand now empty, staff held in left. Single instant only. No text or scene.",
+    "Spore/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: staff raised toward right, small toxic green spore cluster gathering at crooked tip. Single instant only. No text or scene.",
+    "Spore/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: staff thrust right, short green poison cloud leaves staff tip, keep cloud within frame. Single instant only. No text or scene.",
+    "Walk/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: hunched step to right, left foot forward, uses planted staff. Single instant only. No text or scene.",
+    "Walk/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: hunched step to right, right foot forward, staff advances. Single instant only. No text or scene.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: hunched torso jolts back, bottle hand held close. Single instant only. No text or scene.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT reference identity: BogHag, slender 5-head slightly hunched elderly swamp witch yokai, wrinkled grey-green face, long hooked nose, ragged moss-green Japanese kimono, dark rope obi, twisted deadwood staff in left hand, small corked toxic green potion bottle in right hand. Keep same head/torso source size, crown hair mass abouty0.09H, foot world root (0.48W,0.96H). Death lies low along same ground; do not zoom collapsed pose. Keep entire staff inside canvas. CURRENT INSTANT: witch collapsed onto ground at right, staff fallen beside kimono, bottle dropped. Single instant only. No text or scene.",
+    "Bottle_Move/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference provides glass-vial design and green poison colors only. Generate ONLY item/effect described, no witch, hands, staff or figure. CURRENT INSTANT: PROJECTILE ONLY no character. One small corked round glass vial containing bright poisonous green liquid, tilted 30 degrees clockwise, centered, about 0.30H tall.. Single instant only. No text or scene.",
+    "Bottle_Move/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference provides glass-vial design and green poison colors only. Generate ONLY item/effect described, no witch, hands, staff or figure. CURRENT INSTANT: PROJECTILE ONLY no character. Same corked round green poison vial rotated 110 degrees clockwise, centered, about 0.30H tall.. Single instant only. No text or scene.",
+    "Bottle_Explode/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference provides glass-vial design and green poison colors only. Generate ONLY item/effect described, no witch, hands, staff or figure. CURRENT INSTANT: EFFECT ONLY no character. Green potion vial shattering on impact, short bright green splash with small glass fragments, centered about 0.35H tall.. Single instant only. No text or scene.",
+    "Bottle_Explode/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference provides glass-vial design and green poison colors only. Generate ONLY item/effect described, no witch, hands, staff or figure. CURRENT INSTANT: EFFECT ONLY no character. Expanded low green poisonous puddle with rising toxic spores and fading glass fragments, centered, about 0.55W wide.. Single instant only. No text or scene.",
+    "Bottle_Explode/002": "Deterministic transparent terminal frame for disappeared poison splash."
+  },
+  "anchors": {
+    "Idle/000": [
+      590,
+      1210
+    ],
+    "Idle/001": [
+      590,
+      1210
+    ],
+    "Attack/001": [
+      580,
+      1210
+    ],
+    "Attack/002": [
+      580,
+      1200
+    ],
+    "Spore/001": [
+      500,
+      1210
+    ],
+    "Spore/002": [
+      350,
+      1190
+    ],
+    "Walk/000": [
+      600,
+      1210
+    ],
+    "Walk/001": [
+      650,
+      1210
+    ],
+    "Hit/000": [
+      610,
+      1210
+    ],
+    "Death/001": [
+      650,
+      1100
+    ],
+    "Bottle_Move/000": [
+      620,
+      760
+    ],
+    "Bottle_Move/001": [
+      590,
+      750
+    ],
+    "Bottle_Explode/000": [
+      700,
+      800
+    ],
+    "Bottle_Explode/001": [
+      650,
+      960
+    ],
+    "Bottle_Explode/002": [
+      650,
+      960
+    ]
+  },
+  "empty_sources": [
+    "Bottle_Explode/002"
+  ],
+  "groups": [
+    {
+      "source_height": 1100,
+      "target_height": 56,
+      "notes": "Reference semantic body height: head/hair crown y110 to soles y1210, excluding staff and loose twig decoration. Roots at foot support/hip projection, death uses ground support under fallen torso. Same base scale preserves stoop and collapse.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack/001",
+            "Attack/002",
+            "Idle/000"
+          ]
+        },
+        "Spore": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Spore/001",
+            [
+              "Spore/002",
+              2
+            ],
+            "Idle/000"
+          ]
+        },
+        "Walk": {
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "Walk/000",
+            "Walk/001"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "Bottle",
+      "reference": "Bottle_Move/000",
+      "source_height": 800,
+      "target_height": 12,
+      "canvas": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        64
+      ],
+      "notes": "Independent potion. Stopper-to-vial length approximately800 source pixels mapped to12px. Flight anchors at vial bulb center; impact anchor at collision center, puddle at ground contact. Shared scale retains splash expansion, explicit empty terminal frame.",
+      "animations": {
+        "Bottle_Move": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "Bottle_Move/000",
+            "Bottle_Move/001"
+          ]
+        },
+        "Bottle_Explode": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Bottle_Explode/000",
+            [
+              "Bottle_Explode/001",
+              3
+            ],
+            "Bottle_Explode/002"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "unit_name": "AstralDevourer",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261024/Idle/000.png",
+    "body_height_px": 1000,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Reference skull/helmet crown excluding horns y190 to soles y1190. Shared reference body scale across poses. Roots from foot support/hip projection. No alpha-box positioning or fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            700,
+            1190
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/001.png",
+          "anchor": [
+            700,
+            1190
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            700,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack/001.png",
+          "anchor": [
+            650,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack/002.png",
+          "anchor": [
+            610,
+            1150
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            700,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            750,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            700,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            750,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Death/001.png",
+          "anchor": [
+            700,
+            1200
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

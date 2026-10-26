@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "unit_name": "RiftStalker",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261024/Idle/000.png",
+    "body_height_px": 740,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Manual reference landmarks: crown of head excluding antenna y300 to foot support y1040. Explicit roots from ground support and hip projection. Phase-roll root is virtual ground, death uses same ground plane. Fixed shared scale without per-pose fit.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/001.png",
+          "anchor": [
+            680,
+            1140
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack1/001.png",
+          "anchor": [
+            680,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack1/002.png",
+          "anchor": [
+            480,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Run/000.png",
+          "anchor": [
+            650,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Run/001.png",
+          "anchor": [
+            780,
+            1130
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Roll": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Roll/000.png",
+          "anchor": [
+            660,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Roll/001.png",
+          "anchor": [
+            660,
+            1110
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            720,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            670,
+            1040
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            720,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Death/001.png",
+          "anchor": [
+            650,
+            1040
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "name": "Hydra",
+  "cn": "毒沼九头",
+  "sub": "Swamp",
+  "height": 50,
+  "skill": "断头重生",
+  "mechanic": "多头蛇蜥三重酸液喷射，死亡时留一颗头并可复活一次",
+  "actions": "Idle, Attack, Hit, Death, Revive",
+  "desc": "ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness.",
+  "poses": {
+    "Idle/001": "nine necks swaying in an alternate gentle wave, four feet planted, all nine heads visible",
+    "Attack/000": "three foremost heads pulled back with swollen lime throat sacs, six other heads held behind, preparing triple poison breath",
+    "Attack/001": "three foremost heads lunged forward with open jaws and three short lime acid jets at mouths, six other heads held back",
+    "Hit/000": "body recoiling, nine necks curling backward defensively",
+    "Death/000": "body slumped and eight necks limp against body, exactly one surviving head lifted weakly, no gore",
+    "Revive/000": "one surviving head lifted alertly, eight small regrowing neck buds raised from collapsed neck bases, body braced to rise, non-graphic magical regrowth"
+  },
+  "effects": {
+    "PoisonSpray/000": "ONE isolated fan-shaped triple stream of lime green acid traveling right, exactly three tapering jets diverging slightly from one origin, angular droplets, no creature no floor."
+  },
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9bcd24bb-57f6-48cc-afb2-c41af476a556.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-83d7b49c-5e07-4bee-b765-94b4069f4642.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-028fce5e-1543-4857-8f01-d6c846b68a5e.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5ea84f82-c0fb-4ab1-8c75-0e6e2deb2fb0.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9430a8e7-8e71-4ee8-b8e4-e83b1844523b.png",
+    "Death/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-12f44944-b9f9-4c7b-adeb-90d352a733b9.png",
+    "Revive/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-cc9af422-3472-4d0d-ac21-0233fedc3ae3.png",
+    "PoisonSpray/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c941e490-bf6e-486c-839b-00dfc157f9fa.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Canonical neutral idle pose, full body. Standing with supporting feet or limbs clearly visible.",
+    "Idle/001": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: nine necks swaying in an alternate gentle wave, four feet planted, all nine heads visible.",
+    "Attack/000": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: three foremost heads pulled back with swollen lime throat sacs, six other heads held behind, preparing triple poison breath.",
+    "Attack/001": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: three foremost heads lunged forward with open jaws and three short lime acid jets at mouths, six other heads held back.",
+    "Hit/000": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: body recoiling, nine necks curling backward defensively.",
+    "Death/000": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: body slumped and eight necks limp against body, exactly one surviving head lifted weakly, no gore.",
+    "Revive/000": "Use case: stylized-concept. Asset: single pixel-art game animation pose. Create exactly ONE isolated creature, one pose only. No sprite sheets, no multiple panels, no duplicates. Japanese dark fantasy yokai aesthetic; deliberate COARSE pixel clusters, limited colors, crisp hard pixel edges, minimal readable small-sprite detail. True alpha transparent PNG, no background, no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT, full creature and held objects entirely visible with generous transparent margins. Preserve limb count and anatomy exactly. ONE Japanese swamp hydra yokai, one low stocky reptilian body with four clawed legs and one tail, exactly NINE slender snake necks ending in nine separate small reptilian heads in a clearly separated fan. The nine necks originate from one torso, not nine creatures. Body crown-to-feet height about three and a half individual head lengths, mossy olive scales, pale stone belly, toxic lime throat sacs and purple frills, small weathered shimenawa harness. Input image is canonical identity and scale reference. Match the SAME body scale and camera; do not enlarge a crouched pose to fill frame. CURRENT SINGLE POSE: one surviving head lifted alertly, eight small regrowing neck buds raised from collapsed neck bases, body braced to rise, non-graphic magical regrowth.",
+    "PoisonSpray/000": "Use case: stylized-concept. Independent game VFX or object asset, ONE state only. Coarse Japanese dark-fantasy pixel art matching the supplied reference palette. True alpha transparent PNG, no backdrop no scene no floor no text no panels. ONE isolated fan-shaped triple stream of lime green acid traveling right, exactly three tapering jets diverging slightly from one origin, angular droplets, no creature no floor."
+  },
+  "anchors": {
+    "Idle/000": [
+      850,
+      960
+    ],
+    "Idle/001": [
+      850,
+      960
+    ],
+    "Attack/000": [
+      850,
+      960
+    ],
+    "Attack/001": [
+      800,
+      940
+    ],
+    "Hit/000": [
+      900,
+      960
+    ],
+    "Death/000": [
+      850,
+      930
+    ],
+    "Revive/000": [
+      900,
+      950
+    ],
+    "PoisonSpray/000": [
+      50,
+      520
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 910,
+      "target_height": 50,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Manually annotated semantic crown-to-sole or equivalent body ruler, excluding held objects/VFX and decorative outer edges. Root at support center or explicit virtual airborne action root. Common nearest-neighbor scale, no per-pose alpha-box fitting or alignment.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ],
+          "fps": 4,
+          "loop": true
+        },
+        "Attack": {
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Attack/001",
+            "Idle/000"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "Hit": {
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "Death": {
+          "frames": [
+            [
+              "Death/000",
+              5
+            ]
+          ],
+          "fps": 4,
+          "loop": false
+        },
+        "Revive": {
+          "frames": [
+            "Death/000",
+            [
+              "Revive/000",
+              3
+            ],
+            "Idle/000"
+          ],
+          "fps": 5,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "PoisonSpray",
+      "reference": "PoisonSpray/000",
+      "source_height": 100,
+      "target_height": 8,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        20,
+        81
+      ],
+      "notes": "Main central acid jet thickness approx100 sourcepx mapped to8px; emission origin50,520 intentionally placed at20,81 to reserve forward projectile reach. Full fan retains scale.",
+      "animations": {
+        "PoisonSpray_Move": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "PoisonSpray/000"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "Lich",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/FrostStorm/000.png",
+    "body_height_px": 800,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Effect ruler: approximately 800 source pixels across the vertical diameter of the reference snow ring, mapped to 64px. Anchor is storm ground-ring center, not alpha-box center; tall peak rises above it.",
+  "animations": {
+    "FrostStorm": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/FrostStorm/000.png",
+          "anchor": [
+            768,
+            512
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/FrostStorm/001.png",
+          "anchor": [
+            650,
+            1050
+          ],
+          "duration": 2
+        }
+      ]
+    }
+  }
+}

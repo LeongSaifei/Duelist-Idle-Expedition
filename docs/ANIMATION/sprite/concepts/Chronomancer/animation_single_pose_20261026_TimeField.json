@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "Chronomancer",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/TimeField/000.png",
+    "body_height_px": 950,
+    "target_height_px": 45
+  },
+  "calibration_notes": "Bronze main ring diameter about 950 source pixels maps to 45 pixels; source roots mark hourglass centers, expanded stream trails remain free.",
+  "animations": {
+    "Time_Rewind": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/TimeField/000.png",
+          "anchor": [
+            650,
+            620
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/TimeField/001.png",
+          "anchor": [
+            650,
+            650
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Swamp/BogHag/Bottle/Bottle_Explode/002.png" id="tex_4"]
 
 [resource]
+metadata/pixel_density = 2.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")}],

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "unit_name": "FungalGiant",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Idle/000.png",
+    "body_height_px": 1010,
+    "target_height_px": 54
+  },
+  "calibration_notes": "Manually annotated semantic crown-to-sole or equivalent body ruler, excluding held objects/VFX and decorative outer edges. Root at support center or explicit virtual airborne action root. Common nearest-neighbor scale, no per-pose alpha-box fitting or alignment.",
+  "animations": {
+    "Idle": {
+      "fps": 3,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1,
+          "offset": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/000.png",
+          "anchor": [
+            600,
+            1250
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/001.png",
+          "anchor": [
+            750,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            750,
+            1230
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Death/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Death/001.png",
+          "anchor": [
+            700,
+            1000
+          ],
+          "duration": 4
+        }
+      ]
+    },
+    "Spore_Aura": {
+      "fps": 4,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Spore_Aura/000.png",
+          "anchor": [
+            750,
+            1160
+          ],
+          "duration": 4
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1230
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

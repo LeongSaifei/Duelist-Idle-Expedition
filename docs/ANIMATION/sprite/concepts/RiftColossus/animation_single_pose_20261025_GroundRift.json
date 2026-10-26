@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "unit_name": "RiftColossus",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/GroundRift/000.png",
+    "body_height_px": 400,
+    "target_height_px": 28
+  },
+  "calibration_notes": "Independent fissure stone-lip vertical depth approximately400 sourcepx mapped to28px; root is crack center880,500 in both wide sources. Rising spikes keep their additional height.",
+  "animations": {
+    "Rift_Open": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/GroundRift/000.png",
+          "anchor": [
+            880,
+            500
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/GroundRift/001.png",
+          "anchor": [
+            880,
+            500
+          ],
+          "duration": 3
+        }
+      ]
+    },
+    "Rift_Static": {
+      "fps": 2,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/GroundRift/001.png",
+          "anchor": [
+            880,
+            500
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
+from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, resolve_source
 
 ROOT = Path(__file__).resolve().parents[2]
 STYLE = Path(__file__).with_name("style.json")
@@ -125,7 +126,7 @@ def process_image(image, palette, config, frame_size=None):
 
 
 def discover(characters, categories, all_characters):
-    base = ROOT / "assets/animations/characters"
+    base = SOURCE_ANIMATIONS
     selected = []
     found = set()
     for resource in sorted(base.rglob("sprite_frames.tres")):
@@ -151,10 +152,10 @@ def png_paths(resources):
     paths = set()
     for resource in resources:
         for uri in re.findall(r'path="(res://[^"]+\.png)"', resource.read_text()):
-            path = ROOT / uri.removeprefix("res://")
+            path = resolve_source(uri)
             if not path.is_file():
                 raise ValueError(f"Missing texture: {uri}")
-            if not path.resolve().is_relative_to((ROOT / "assets/sprites").resolve()):
+            if not path.resolve().is_relative_to(SOURCE_SPRITES.resolve()):
                 raise ValueError(f"Texture outside sprite source: {uri}")
             paths.add(path)
     return sorted(paths)
@@ -213,7 +214,7 @@ def run(args):
     registry = json.loads(registry_path.read_text()) if registry_path.exists() else {"style_sha256": signature, "roles": {}}
     if registry["style_sha256"] != signature:
         raise ValueError("Style changed: choose a new output directory to avoid mixing styles")
-    original = json.loads((ROOT / "assets/animations/characters/catalog.json").read_text())
+    original = json.loads((SOURCE_ANIMATIONS / "catalog.json").read_text())
     sizes = {a["source"]: a["frame_size"] for r in original["roles"] for a in r["animations"]}
     report = {"style": config["name"], "style_sha256": signature, "roles": [], "originals_modified": False}
     samples = []
@@ -222,7 +223,7 @@ def run(args):
         # so bright sparse particles cannot disappear into the owner's dark colors.
         groups = defaultdict(list)
         for path in paths:
-            relative = path.relative_to(ROOT / "assets/sprites")
+            relative = path.relative_to(SOURCE_SPRITES)
             group = "/".join(relative.parts[:4]) if len(relative.parts) > 5 else role
             groups[group].append(path)
         subsets = {}
@@ -236,13 +237,13 @@ def run(args):
         for group, files in groups.items():
             for path in files:
                 before = Image.open(path).convert("RGBA")
-                relative = path.relative_to(ROOT / "assets/sprites")
+                relative = path.relative_to(SOURCE_SPRITES)
                 target = output / "sprites" / relative
-                frame_size = sizes.get("res://" + path.relative_to(ROOT).as_posix())
+                frame_size = sizes.get("res://assets/sprites/" + relative.as_posix())
                 after, changed = process_image(before, subsets[group], config, frame_size)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 after.save(target)
-                remap["res://" + path.relative_to(ROOT).as_posix()] = target
+                remap["res://assets/sprites/" + relative.as_posix()] = target
                 role_report["images"].append({"source": str(path.relative_to(ROOT)), "output": str(target), "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "output_sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "size": list(before.size), "colors_before": visible_colors(before), "colors_after": visible_colors(after), "changed_pixels": changed, "alpha_unchanged": np.array_equal(np.asarray(before)[:, :, 3], np.asarray(after)[:, :, 3])})
                 if group == role and ("idle" in path.as_posix().lower()) and not any(s[0] == role for s in samples):
                     box = next(frame_regions(before, frame_size))
@@ -252,7 +253,7 @@ def run(args):
                 contents = resource.read_text()
                 for source, target in remap.items():
                     contents = contents.replace('path="' + source + '"', 'path="res://' + target.relative_to(ROOT).as_posix() + '"')
-                target = output / "animations" / resource.relative_to(ROOT / "assets/animations/characters")
+                target = output / "animations" / resource.relative_to(SOURCE_ANIMATIONS)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(contents)
                 role_report["resources"].append(str(target))

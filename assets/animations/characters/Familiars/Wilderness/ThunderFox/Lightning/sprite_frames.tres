@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Familiars/Wilderness/ThunderFox/Lightning/Lightning_VFX/002.png" id="tex_2"]
 
 [resource]
+metadata/pixel_density = 2.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},

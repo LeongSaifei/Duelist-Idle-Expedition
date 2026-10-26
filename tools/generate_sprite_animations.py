@@ -13,8 +13,8 @@ import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / "assets/sprites"
-OUTPUT = ROOT / "assets/animations/characters"
+SOURCES = ROOT / "archive/character_assets_20261026/source/sprites"
+OUTPUT = ROOT / ".tools/sprite_cleanup/legacy_generated"
 SETTINGS = Path(__file__).with_name("sprite_animation_settings.json")
 GROUPS = ("Humans", "Monsters", "Familiars")
 
@@ -47,7 +47,7 @@ def collect(settings):
             # Character directories are exactly Group / Category / Character.
             relative = folder.relative_to(SOURCES)
             if len(relative.parts) != 3:
-                raise ValueError(f"Unexpected PNG folder (refusing to guess): {relative}")
+                continue  # Independent-pose folders are handled by the C exporter.
             role_id = relative.as_posix()
             animations = []
             names = set()

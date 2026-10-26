@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "unit_name": "DreadKnight",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261024/Idle/000.png",
+    "body_height_px": 820,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Manual reference body landmarks: helmet dome y260 to sole y1080, excluding tall horns, sword and ghostfire. Source roots annotated at foot support/projection of hip to ground; death keeps ground y1080. Shared source scale, no bounding-box fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/001.png",
+          "anchor": [
+            510,
+            1130
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack1/001.png",
+          "anchor": [
+            780,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack1/002.png",
+          "anchor": [
+            430,
+            1080
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack2/001.png",
+          "anchor": [
+            820,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Attack2/002.png",
+          "anchor": [
+            430,
+            1010
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Run/000.png",
+          "anchor": [
+            900,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Run/001.png",
+          "anchor": [
+            880,
+            1110
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            510,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Idle/000.png",
+          "anchor": [
+            590,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hit/000.png",
+          "anchor": [
+            510,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261024/Death/001.png",
+          "anchor": [
+            550,
+            1080
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

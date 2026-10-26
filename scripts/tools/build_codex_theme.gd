@@ -16,7 +16,7 @@ func _initialize() -> void:
 	for type in theme.get_type_list():
 		for name in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color", "font_placeholder_color", "font_disabled_color"]:
 			theme.set_color(name, type, muted if name in ["font_disabled_color", "font_placeholder_color"] else ink)
-	for type in ["Button", "QuietButton", "PrimaryButton", "TabButton", "OptionButton"]:
+	for type in ["Button", "QuietButton", "CaptionQuietButton", "PrimaryButton", "TabButton", "OptionButton"]:
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 			var style: StyleBoxFlat
 			if state in ["pressed", "hover_pressed"]:
@@ -31,6 +31,11 @@ func _initialize() -> void:
 		for color in ["font_pressed_color", "font_hover_pressed_color"]:
 			theme.set_color(color, type, Color("fff0d3"))
 		theme.set_color("arrow_color", type, ink)
+	# Primary commands share the codex seal color; disabled actions remain paper gray.
+	theme.set_stylebox("normal", "PrimaryButton", box("914b3c", "783e32"))
+	theme.set_stylebox("hover", "PrimaryButton", box("a95742", "783e32"))
+	for color in ["font_color", "font_hover_color", "font_focus_color"]:
+		theme.set_color(color, "PrimaryButton", Color("fff0d3"))
 	for state in ["normal", "focus", "read_only"]:
 		theme.set_stylebox(state, "LineEdit", box("f3ead4", "b5a080"))
 	theme.set_color("caret_color", "LineEdit", ink)

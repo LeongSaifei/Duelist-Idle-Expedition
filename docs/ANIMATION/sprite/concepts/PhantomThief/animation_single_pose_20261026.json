@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "unit_name": "PhantomThief",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Idle/000.png",
+    "body_height_px": 1330,
+    "target_height_px": 38
+  },
+  "calibration_notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 3,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 1,
+          "offset": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Hit/000.png",
+          "anchor": [
+            590,
+            1440
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Death/000.png",
+          "anchor": [
+            650,
+            1320
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Death/001.png",
+          "anchor": [
+            800,
+            810
+          ],
+          "duration": 4
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 9,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/000.png",
+          "anchor": [
+            500,
+            1370
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/001.png",
+          "anchor": [
+            500,
+            1330
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Vanish": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            570,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Vanish/000.png",
+          "anchor": [
+            580,
+            1480
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Blank/000.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

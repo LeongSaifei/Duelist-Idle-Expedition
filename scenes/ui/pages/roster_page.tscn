@@ -1,367 +1,205 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/plain.tres" id="plain"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/surface.tres" id="surface"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/frame.tres" id="frame"]
-[ext_resource type="PackedScene" path="res://scenes/ui/portrait_stage.tscn" id="stage"]
-[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
+[ext_resource type="Script" path="res://scripts/views/roster_page.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/party_lineup.tscn" id="party"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
 
-[node name="RosterPage" type="VBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme = ExtResource("theme")
+[node name="RosterPage" instance=ExtResource("browser")]
+script = ExtResource("script")
+card_height = 104.0
+index_caption = "武者名录"
 metadata/game_page = "roster"
+metadata/game_ref = "roster_browser"
 
-[node name="RosterScroll" type="ScrollContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-metadata/game_ref = "roster_scroll"
-
-[node name="Content" type="VBoxContainer" parent="RosterScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="RosterBody" type="HBoxContainer" parent="RosterScroll/Content"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 22
-metadata/game_ref = "roster_body"
-
-[node name="RosterListing" type="PanelContainer" parent="RosterScroll/Content/RosterBody"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("plain")
-size_flags_horizontal = 0
-custom_minimum_size = Vector2(260, 0)
-metadata/game_ref = "roster_listing"
-
-[node name="Listing" type="VBoxContainer" parent="RosterScroll/Content/RosterBody/RosterListing"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 12
-
-[node name="Heading" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/RosterListing/Listing"]
+[node name="PartyLineup" parent="Index/Content/Header" instance=ExtResource("party")]
 layout_mode = 2
 
-[node name="ListTitle" type="Label" parent="RosterScroll/Content/RosterBody/RosterListing/Listing/Heading"]
-theme_type_variation = "BodyLabel"
+[node name="Filter" type="OptionButton" parent="Index/Content/Filters"]
 layout_mode = 2
-text = "旅团名录"
-size_flags_horizontal = 3
-
-[node name="RosterCount" type="Label" parent="RosterScroll/Content/RosterBody/RosterListing/Listing/Heading"]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
-text = "17 / 17"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-metadata/game_ref = "roster_count"
-
-[node name="Filter" type="OptionButton" parent="RosterScroll/Content/RosterBody/RosterListing/Listing"]
-visible = false
-layout_mode = 2
-item_count = 4
-popup/item_0/text = "全部成员"
-popup/item_1/text = "已招募"
-popup/item_2/text = "已编队"
-popup/item_3/text = "待招募"
+item_count = 3
+selected = 0
+popup/item_0/text = "全部武者"
+popup/item_1/text = "已加入旅团"
+popup/item_2/text = "待招募"
 metadata/game_ref = "filter"
 
-[node name="Search" type="LineEdit" parent="RosterScroll/Content/RosterBody/RosterListing/Listing"]
+[node name="Seal" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 34)
-placeholder_text = "搜索武者 / 流派"
-clear_button_enabled = true
-metadata/game_ref = "search"
-
-[node name="Members" type="ScrollContainer" parent="RosterScroll/Content/RosterBody/RosterListing/Listing"]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_horizontal = 3
-horizontal_scroll_mode = 0
-
-[node name="Cards" type="VBoxContainer" parent="RosterScroll/Content/RosterBody/RosterListing/Listing/Members"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="RosterEmpty" type="Label" parent="RosterScroll/Content/RosterBody/RosterListing/Listing/Members/Cards"]
-theme_type_variation = "BodyLabel"
-layout_mode = 2
-text = "暂无符合条件的武者。"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-autowrap_mode = 3
-metadata/game_ref = "roster_empty"
-
-[node name="RosterGrid" type="GridContainer" parent="RosterScroll/Content/RosterBody/RosterListing/Listing/Members/Cards"]
-layout_mode = 2
-columns = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 8
-metadata/game_ref = "roster_grid"
-
-[node name="DetailScroll" type="ScrollContainer" parent="RosterScroll/Content/RosterBody"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="RosterDetails" type="BoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 22
-metadata/game_ref = "roster_details"
-
-[node name="Character" type="VBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.55
-custom_minimum_size = Vector2(232, 0)
-theme_override_constants/separation = 8
-
-[node name="Name" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character"]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-text = ""
-metadata/game_ref = "hero_name"
-
-[node name="Role" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character"]
 theme_type_variation = "CaptionLabel"
-layout_mode = 2
-text = ""
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-metadata/game_ref = "hero_role"
-
-[node name="PortraitStage" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character" instance=ExtResource("stage")]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-metadata/game_ref = "portrait_panel"
-
-[node name="Portrait" type="Control" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character/PortraitStage"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
-clip_contents = true
-script = ExtResource("actor")
-max_display_size = Vector2(240, 272)
-preserve_relative_size = true
-metadata/game_ref = "hero_portrait"
-
-[node name="PortraitFooter" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character"]
-layout_mode = 2
-
-[node name="State" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character/PortraitFooter"]
-theme_type_variation = "CaptionLabel"
-visible = false
-layout_mode = 2
-text = "外观预览"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-size_flags_horizontal = 3
-metadata/game_ref = "member_status"
-
-[node name="Animation" type="OptionButton" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character/PortraitFooter"]
-theme_type_variation = "CaptionOption"
-layout_mode = 2
-custom_minimum_size = Vector2(96, 36)
-size_flags_horizontal = 3
-tooltip_text = "选择招式，仅预览外观"
-metadata/game_ref = "portrait_action"
-
-[node name="Replay" type="Button" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character/PortraitFooter"]
-theme_type_variation = "CaptionQuietButton"
-layout_mode = 2
-custom_minimum_size = Vector2(44, 36)
-text = "重播"
-tooltip_text = "重播当前招式"
-mouse_default_cursor_shape = 2
-metadata/game_ref = "portrait_replay"
-
-[node name="Equipment" type="Button" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Character/PortraitFooter"]
-theme_type_variation = "CaptionQuietButton"
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-text = "兵装"
-mouse_default_cursor_shape = 2
-metadata/game_ref = "equipment"
-
-[node name="Dossier" type="VBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails"]
-layout_mode = 2
-custom_minimum_size = Vector2(208, 0)
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="DossierTitle" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-theme_type_variation = "SectionLabel"
-layout_mode = 2
 text = "武者档案"
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="Divider" type="HSeparator" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="Heading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+layout_mode = 2
+visible = false
+theme_type_variation = "HeadingLabel"
+text = "战场资质"
+
+[node name="HpRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="HpRow" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/HpRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 25)
-
-[node name="Caption" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/HpRow"]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
+theme_type_variation = "BodyLabel"
 text = "生命"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/HpRow"]
-theme_type_variation = "ValueLabel"
+[node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/HpRow"]
 layout_mode = 2
+theme_type_variation = "ValueLabel"
 text = "—"
 metadata/game_ref = "stat_values.hp"
 
-[node name="AtkRow" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="AtkRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 25)
 
-[node name="Caption" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/AtkRow"]
-theme_type_variation = "CaptionLabel"
+[node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
 layout_mode = 2
+theme_type_variation = "BodyLabel"
 text = "攻击"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/AtkRow"]
-theme_type_variation = "ValueLabel"
+[node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
 layout_mode = 2
+theme_type_variation = "ValueLabel"
 text = "—"
 metadata/game_ref = "stat_values.atk"
 
-[node name="DefRow" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="DefRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 25)
 
-[node name="Caption" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/DefRow"]
-theme_type_variation = "CaptionLabel"
+[node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/DefRow"]
 layout_mode = 2
+theme_type_variation = "BodyLabel"
 text = "防御"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/DefRow"]
-theme_type_variation = "ValueLabel"
+[node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/DefRow"]
 layout_mode = 2
+theme_type_variation = "ValueLabel"
 text = "—"
 metadata/game_ref = "stat_values.def"
 
-[node name="IntervalRow" type="HBoxContainer" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="IntervalRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 25)
 
-[node name="Caption" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/IntervalRow"]
-theme_type_variation = "CaptionLabel"
+[node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
 layout_mode = 2
+theme_type_variation = "BodyLabel"
 text = "行动间隔"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier/IntervalRow"]
-theme_type_variation = "ValueLabel"
+[node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
 layout_mode = 2
+theme_type_variation = "ValueLabel"
 text = "—"
 metadata/game_ref = "stat_values.interval"
 
-[node name="SkillDivider" type="HSeparator" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
+[node name="Rule1" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="SkillTitle" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-theme_type_variation = "CaptionLabel"
+[node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
+theme_type_variation = "CaptionLabel"
 text = "固有战技"
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="HeroSkill" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-theme_type_variation = "CaptionLabel"
+[node name="Skill" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-text = "—"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_type_variation = "BodyLabel"
+text = ""
 autowrap_mode = 3
-size_flags_horizontal = 3
 metadata/game_ref = "hero_skill"
 
-[node name="Growth" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-theme_type_variation = "CaptionLabel"
+[node name="Training" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
 layout_mode = 2
-text = ""
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-autowrap_mode = 3
-size_flags_horizontal = 3
+metadata/game_ref = "training_panel"
+
+[node name="Title" parent="Details/Journal/Body/Scroll/Content/Training"]
+text = "修习"
+metadata/game_ref = "training_title"
+
+[node name="Preview" parent="Details/Journal/Body/Scroll/Content/Training"]
 metadata/game_ref = "upgrade_preview"
 
-[node name="BreathingRoom" type="Control" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-layout_mode = 2
-size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 12)
-
-[node name="Reason" type="Label" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
-text = ""
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-autowrap_mode = 3
-size_flags_horizontal = 3
+[node name="Reason" parent="Details/Journal/Body/Scroll/Content/Training"]
 metadata/game_ref = "hero_reason"
 
-[node name="Party" type="Button" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-text = "安排上阵"
-mouse_default_cursor_shape = 2
-theme_type_variation = "QuietButton"
-metadata/game_ref = "party"
-
-[node name="PrimaryAction" type="Button" parent="RosterScroll/Content/RosterBody/DetailScroll/RosterDetails/Dossier"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
+[node name="Action" parent="Details/Journal/Body/Scroll/Content/Training"]
 text = "招募武者"
-mouse_default_cursor_shape = 2
 theme_type_variation = "PrimaryButton"
-custom_minimum_size = Vector2(0, 40)
 metadata/game_ref = "upgrade"
 
-
-[node name="EmptySelection" type="CenterContainer" parent="RosterScroll/Content/RosterBody"]
-visible = false
+[node name="Equipment" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
+metadata/game_ref = "gear_panel"
+
+[node name="Title" parent="Details/Journal/Body/Scroll/Content/Equipment"]
+text = "兵装"
+metadata/game_ref = "gear_title"
+
+[node name="Preview" parent="Details/Journal/Body/Scroll/Content/Equipment"]
+metadata/game_ref = "forge_preview"
+
+[node name="Reason" parent="Details/Journal/Body/Scroll/Content/Equipment"]
+metadata/game_ref = "forge_reason"
+
+[node name="Action" parent="Details/Journal/Body/Scroll/Content/Equipment"]
+text = "强化兵装"
+metadata/game_ref = "forge"
+
+[node name="Party" type="Button" parent="Details/Journal/Body/Actions"]
+layout_mode = 2
+text = "安排上阵"
+theme_type_variation = "QuietButton"
+mouse_default_cursor_shape = 2
+metadata/game_ref = "party"
+
+[node name="Index" parent="."]
+metadata/game_ref = "roster_listing"
+
+[node name="Count" parent="Index/Content/Heading"]
+metadata/game_ref = "roster_count"
+
+[node name="Search" parent="Index/Content"]
+metadata/game_ref = "search"
+
+[node name="Scroll" parent="Index/Content"]
+metadata/game_ref = "roster_scroll"
+
+[node name="Empty" parent="Index/Content/Scroll/Cards"]
+metadata/game_ref = "roster_empty"
+
+[node name="Grid" parent="Index/Content/Scroll/Cards"]
+metadata/game_ref = "roster_grid"
+
+[node name="Details" parent="."]
+metadata/game_ref = "roster_details"
+
+[node name="Title" parent="Details/Portrait/Content"]
+metadata/game_ref = "hero_name"
+
+[node name="Subtitle" parent="Details/Portrait/Content"]
+metadata/game_ref = "hero_role"
+
+[node name="Badge" parent="Details/Portrait/Content"]
+metadata/game_ref = "member_status"
+
+[node name="Stage" parent="Details/Portrait/Content"]
+metadata/game_ref = "portrait_panel"
+
+[node name="Preview" parent="Details/Portrait/Content/Stage"]
+metadata/game_ref = "hero_portrait"
+
+[node name="Action" parent="Details/Portrait/Content/ActionRow"]
+metadata/game_ref = "portrait_action"
+
+[node name="Replay" parent="Details/Portrait/Content/ActionRow"]
+metadata/game_ref = "portrait_replay"
+
+[node name="EmptySelection" parent="."]
 metadata/game_ref = "selection_empty"
 
-[node name="Message" type="VBoxContainer" parent="RosterScroll/Content/RosterBody/EmptySelection"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="Title" type="Label" parent="RosterScroll/Content/RosterBody/EmptySelection/Message"]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-text = "此处暂无武者"
-horizontal_alignment = 1
-
-[node name="Hint" type="Label" parent="RosterScroll/Content/RosterBody/EmptySelection/Message"]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
-text = "切换名录或调整搜索，继续寻找你的同伴。"
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-
-[node name="ShowAll" type="Button" parent="RosterScroll/Content/RosterBody/EmptySelection/Message"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 40)
-theme_type_variation = "QuietButton"
-text = "查看全部武者"
-mouse_default_cursor_shape = 2
-metadata/game_action = {"method": "_roster_tab", "arguments": [0]}
+[node name="Content" parent="Details/Journal/Body/Scroll"]
+theme_override_constants/separation = 6

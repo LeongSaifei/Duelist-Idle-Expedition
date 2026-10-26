@@ -50,6 +50,7 @@ func _arrange() -> void:
 
 
 func apply_codex_skin() -> void:
+	status.add_theme_constant_override("outline_size", 0)
 	caption.add_theme_color_override("font_color", Color("493b2d"))
 	status.add_theme_color_override("font_color", Color("934e3c"))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:

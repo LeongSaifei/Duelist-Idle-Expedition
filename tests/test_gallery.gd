@@ -55,8 +55,10 @@ func _run() -> void:
 	await process_frame
 	var paladin = gallery.cards["Humans/Knight/Paladin"].preview
 	var iron_fist = gallery.cards["Humans/Monk/IronFist"].preview
-	check(paladin.actor.scale == iron_fist.actor.scale, "human thumbnails share the same pixel ruler")
-	check(is_equal_approx((paladin.visible_bounds.size.y * paladin.actor.scale.y) / (iron_fist.visible_bounds.size.y * iron_fist.actor.scale.y), paladin.visible_bounds.size.y / iron_fist.visible_bounds.size.y), "thumbnail size ratio matches source pixels, including weapon extents")
+	var paladin_density: float = gallery.library.pixel_density(paladin.visual_id)
+	var iron_density: float = gallery.library.pixel_density(iron_fist.visual_id)
+	check(paladin.actor.scale * paladin_density == iron_fist.actor.scale * iron_density, "legacy and high-density thumbnails share the same logical pixel ruler")
+	check(is_equal_approx((paladin.visible_bounds.size.y * paladin.actor.scale.y) / (iron_fist.visible_bounds.size.y * iron_fist.actor.scale.y), (paladin.visible_bounds.size.y / paladin_density) / (iron_fist.visible_bounds.size.y / iron_density)), "thumbnail size ratio matches normalized source pixels, including weapon extents")
 	check(paladin.actor.position.y == iron_fist.actor.position.y, "thumbnail feet share the same baseline")
 	root.content_scale_size = Vector2i(1120, 556)
 	root.size = Vector2i(1120, 556)

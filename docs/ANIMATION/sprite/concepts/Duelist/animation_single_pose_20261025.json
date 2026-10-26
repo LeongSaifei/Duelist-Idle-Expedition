@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "unit_name": "Duelist",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Idle/000.png",
+    "body_height_px": 1040,
+    "target_height_px": 48
+  },
+  "calibration_notes": "Manual anatomical hair crowny150 to sole support planey1190, excludes hat feather and rapier. Root below hip x400. Lunge/fall anchors use load-bearing ground projections, not alpha bbox. Fixed reference scale preserves posture height changes.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/001.png",
+          "anchor": [
+            400,
+            1200
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack1/001.png",
+          "anchor": [
+            500,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack1/002.png",
+          "anchor": [
+            520,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack2/001.png",
+          "anchor": [
+            560,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack2/002.png",
+          "anchor": [
+            400,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            550,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            400,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            550,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Death/001.png",
+          "anchor": [
+            650,
+            940
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

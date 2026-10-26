@@ -1,0 +1,82 @@
+{
+  "skill": "sprite-forge",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "name": "FrostWyrmling",
+  "cn": "冰霜雏龙",
+  "sub": "Dragonkin",
+  "height": 26,
+  "actions": "Flying_Idle, Attack, Frost_Shield, Walk, Hit",
+  "mechanic": "寒气冻结刺客，为最低血量友军附冰盾",
+  "desc": "One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted. ",
+  "poses": {
+    "Idle/001": "hover alternate wing UPSTROKE, same torso scale and camera, paws lifted",
+    "Attack/000": "hover wings braced, head stretches RIGHT mouth open with tiny white-blue frost puff, full breath separate",
+    "Frost_Shield/000": "hover front paws cupped around tiny snowflake rune, wings balanced open, protective casting",
+    "Walk/000": "GROUNDED four leg step wings folded, near front paw forward opposite hind paw forward",
+    "Walk/001": "GROUNDED opposite step wings folded, near front paw back opposite hind paw back",
+    "Hit/000": "airborne recoil eyes shut wings inward paws raised"
+  },
+  "effects": {
+    "Breath/000": "Independent white-cyan freezing dragon breath plume pointing RIGHT from narrow left emitter, ice crystals inside mist, no dragon",
+    "Shield/000": "Independent translucent pale blue spherical ICE SHIELD thin faceted hexagonal crystal rim, almost transparent empty center so ally visible, snowflake at top, no character"
+  },
+  "ref": "Idle/001",
+  "concept_source": "Idle/001",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d7e8041f-dc6e-42a5-9432-dcd5c3a3fa24.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-b80e30c2-85e2-4859-9c37-f469176aac3c.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Canonical standard floating idle pose as specified. Entire wings and tail inside transparent margins.",
+    "Idle/001": "Exactly ONE isolated pet, no human companion, no other figure, no scene, true alpha transparent PNG, crisp coarse pixel art, single pose. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  CURRENT POSE: hover alternate wing UPSTROKE, same torso scale and camera, paws lifted. Exactly ONE head on ONE baby dragon, one neck, four paws, two wings, no second head. Use reference colors and crystal design only."
+  },
+  "anchors": {
+    "Idle/001": [
+      830,
+      950
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/001",
+      "source_height": 740,
+      "target_height": 26,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Flying_Idle": {
+          "frames": [
+            "Idle/001",
+            [
+              "Idle/001",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 5,
+          "loop": true
+        }
+      }
+    }
+  ],
+  "status": "partial",
+  "delivery_notes": "仅已交付Flying_Idle；Attack、Frost_Shield、Walk、Hit及独立冰息冰盾待补。",
+  "pending_record": "pending_generation_20261026.json"
+}
