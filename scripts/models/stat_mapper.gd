@@ -1,0 +1,68 @@
+extends RefCounted
+## 养成属性 → 2D 战斗属性的映射层（唯一接缝）。
+##
+## 基准直接取自战斗内核的 config.gd，不再自己抄一份镜像。
+##
+## 规则：
+## - 只有生命、伤害、攻击间隔随养成变化，其余字段是职业身份，恒定。
+## - 护甲（原防御）折算成有效生命：hp × (1 + (防御 - 1 级基础防御)/100)。
+##   用"相对 1 级基础防御"的差值，保证 1 级时倍率正好是 1.0。
+## - 射程要加一个受击半径再交给内核：养成里的 number 是「格」的口径
+##   （旧内核按边缘到边缘判定，实际中心距 = 射程 + 双方半径），
+##   新内核按「中心 → 目标受击圆表面」判定，所以存进去的射程要补上自己这一侧半径，
+##   两种口径算出来的可攻击距离才一致。
+
+const Data = preload("res://scripts/models/game_data.gd")
+const BATTLE_CONFIG = preload("res://scripts/battle_core/point_circle/config.gd")
+
+const CLASS_OF := {
+	"knight": "tank",
+	"warden": "tank",
+	"ranger": "archer",
+	"rogue": "warrior",
+	"mage": "mage",
+	"cleric": "mage",
+}
+
+## body_size 0.6 的半径。旧核心的 radius 也是 0.3，所以射程口径的差值正好是它。
+const HURT_RADIUS := 0.3
+
+
+static func battle_class(hero_id: String) -> String:
+	return String(CLASS_OF.get(hero_id, "warrior"))
+
+
+## 某个战斗职业的基准数值（内核 config.gd 的真相，不在这里另存一份）。
+static func baseline(class_id: String) -> Dictionary:
+	return BATTLE_CONFIG.classes().get(class_id, BATTLE_CONFIG.classes()["warrior"])
+
+
+## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
+## 专精也在这里生效：射程/溅射/后摇/移速都是内核已有的字段。
+static func definition(hero_id: String, member: Dictionary) -> Dictionary:
+	var base_hero: Dictionary = Data.hero(hero_id)
+	var result := baseline(battle_class(hero_id)).duplicate(true)
+	if base_hero.is_empty():
+		return result
+	var mult: Dictionary = Data.growth_multipliers(member)
+	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
+	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0))
+	if spec.has("backswing"):
+		result["backswing"] = float(spec.backswing)
+	if spec.has("move_speed"):
+		result["move_speed"] = float(spec.move_speed)
+	if spec.has("aoe_radius"):
+		result["aoe_radius"] = float(spec.aoe_radius)
+	result["range"] = snappedf(float(Data.stats_precise(member).range) + HURT_RADIUS, 0.01)
+	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
+	result["damage"] = snappedf(float(result.damage) * float(mult.damage), 0.01)
+	var interval: float = float(result.attack_interval) * float(mult.interval)
+	var floor_interval: float = float(result.windup) + float(result.backswing)
+	result["attack_interval"] = snappedf(maxf(interval, floor_interval), 0.01)
+	return result
+
+
+## 战力粗估：攻击 × 生命，用于界面显示成长幅度（同归于尽时两者相等）。
+static func power(hero_id: String, member: Dictionary) -> int:
+	var definition_row := definition(hero_id, member)
+	return int(round(float(definition_row.damage) * float(definition_row.hp) / maxf(0.01, float(definition_row.attack_interval))))

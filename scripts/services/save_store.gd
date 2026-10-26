@@ -1,6 +1,14 @@
 extends RefCounted
 ## Versioned JSON saves. A validated prior save is kept as a recovery copy.
 const Data = preload("res://scripts/models/game_data.gd")
+const Achievements = preload("res://scripts/models/achievements.gd")
+## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
+const MAX_CLEARED := 64
+## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
+## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
+const MAX_CAMP_SAVED := 200
+## 重置前保留的备份格式：`<存档名>.before-reset-<时间戳>-<usec>.json`
+const RESET_PREFIX := ".before-reset-"
 var path: String
 var warning := ""
 var writable := true
@@ -22,6 +30,54 @@ func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
 		warning = "新存档写入失败，当前旅团保持不变。"
 	return result
 
+## 恢复最近一次"重置前"的备份。恢复本身也可回退：write() 会先把当前主存档复制成 .bak，
+## 所以"重置 → 恢复 → 又想回到重置后的状态"这条路没有断。
+func restore_latest() -> Dictionary:
+	if not writable:
+		return {"ok": false, "reason": "当前存档受到版本保护，未做恢复。", "state": {}}
+	var file := latest_reset_backup()
+	if file.is_empty():
+		return {"ok": false, "reason": "找不到可恢复的重置备份。", "state": {}}
+	var data := validate(_decode(file))
+	if data.is_empty():
+		return {"ok": false, "reason": "备份文件无法通过校验，未做恢复。", "state": {}}
+	var error := write(data)
+	if error != OK:
+		return {"ok": false, "reason": "恢复写入失败（错误码 %d），当前进度未变。" % error, "state": {}}
+	return {"ok": true, "reason": "", "state": data, "file": file}
+
+
+## 重置前备份是 `<存档名>.before-reset-<unix>-<usec>.json`，这里取最近的一份。
+## 用文件名里的时间戳排序，而不是文件 mtime：连点两次重置时 mtime 可能落在同一秒。
+func latest_reset_backup() -> String:
+	var folder := path.get_base_dir()
+	var prefix := path.get_file() + RESET_PREFIX
+	var best := ""
+	var best_stamp := -1
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		return ""
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		if not dir.current_is_dir() and entry.begins_with(prefix) and entry.ends_with(".json"):
+			var stamp := _stamp_of(entry.trim_prefix(prefix))
+			if stamp > best_stamp:
+				best_stamp = stamp
+				best = folder.path_join(entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	return best
+
+
+## 把 `<unix>-<usec>.json` 拼成单调可比的一串：unix 秒 × 1e6 + usec。
+static func _stamp_of(tail: String) -> int:
+	var parts := String(tail).split(".")[0].split("-")
+	if parts.size() < 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return -1
+	return int(parts[0]) * 1000000 + int(parts[1])
+
+
 func read() -> Dictionary:
 	warning = ""
 	if not FileAccess.file_exists(path):
@@ -32,7 +88,7 @@ func read() -> Dictionary:
 				return backup
 		return {}
 	var raw: Variant = _decode(path)
-	if raw is Dictionary and _whole(raw.get("version"), 2, 100000):
+	if raw is Dictionary and _whole(raw.get("version"), 3, 100000):
 		warning = "存档来自较新版本，已暂停自动保存以保护原存档。"
 		writable = false
 		return {}
@@ -80,36 +136,111 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return is_finite(float(value)) and float(value) == floor(float(value)) and value >= low and value <= high
 
 static func validate(raw: Variant) -> Dictionary:
-	if not raw is Dictionary or not _whole(raw.get("version"), 1, 1):
+	if not raw is Dictionary or not _whole(raw.get("version"), 1, 2):
 		return {}
-	var bounds := {"gold": [0, 1000000000000], "wood": [0, 1000000000000], "camp": [1, Data.MAX_CAMP],
-		"region": [0, 2], "unlocked": [0, 2], "stage": [1, 5], "wins": [0, 1000000000], "last_seen": [0, 4102444800]}
+	# v1 存档（50 级制、无秘银/专精字段）读入时先迁移，不要求玩家手动处理。
+	var source: Dictionary = _migrate(raw) if int(raw.get("version")) == 1 else raw
+	var bounds := {"gold": [0, 1000000000000], "wood": [0, 1000000000000],
+		"metals": [0, Data.METAL_CAP], "camp": [1, MAX_CAMP_SAVED],
+		"region": [0, 2], "unlocked": [0, 2], "stage": [1, 5], "wins": [0, 1000000000],
+		"last_seen": [0, 4102444800]}
 	var result := Data.starting_state()
 	for key in bounds:
-		if not _whole(raw.get(key), bounds[key][0], bounds[key][1]):
+		if not _whole(source.get(key), bounds[key][0], bounds[key][1]):
 			return {}
-		result[key] = int(raw[key])
-	if result.region > result.unlocked or not raw.get("auto_advance") is bool:
+		result[key] = int(source[key])
+	# 星台计时是小数秒，不能用整数校验。
+	var clock: Variant = source.get("metal_clock", 0.0)
+	if not (clock is int or clock is float) or not is_finite(float(clock)):
 		return {}
-	result.auto_advance = raw.auto_advance
-	if not raw.get("roster") is Array or raw.roster.is_empty() or raw.roster.size() > Data.HEROES.size():
+	if float(clock) < 0.0 or float(clock) >= float(Data.METAL_PERIOD):
+		return {}
+	result.metal_clock = float(clock)
+	if result.region > result.unlocked or not source.get("auto_advance") is bool:
+		return {}
+	result.auto_advance = source.auto_advance
+	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.HEROES.size():
 		return {}
 	var ids: Array = []
 	result.roster = []
-	for member in raw.roster:
+	for member in source.roster:
 		if not member is Dictionary or not member.get("id") is String:
 			return {}
 		if Data.hero(member.id).is_empty() or ids.has(member.id):
 			return {}
 		if not _whole(member.get("level"), 1, Data.MAX_LEVEL) or not _whole(member.get("gear"), 0, Data.MAX_GEAR):
 			return {}
+		if not member.get("broken", false) is bool or not member.get("awakened", false) is bool:
+			return {}
+		var spec := String(member.get("spec", ""))
+		if not spec.is_empty() and Data.spec_of(member.id, spec).is_empty():
+			return {}
 		ids.append(member.id)
-		result.roster.append({"id": member.id, "level": int(member.level), "gear": int(member.gear)})
-	if not raw.get("party") is Array or raw.party.is_empty() or raw.party.size() > 4:
+		result.roster.append({"id": member.id, "level": int(member.level), "gear": int(member.gear),
+			"broken": bool(member.get("broken", false)), "awakened": bool(member.get("awakened", false)),
+			"spec": spec})
+	if not source.get("party") is Array or source.party.is_empty() or source.party.size() > Data.PARTY_LIMIT:
 		return {}
 	result.party = []
-	for id in raw.party:
+	for id in source.party:
 		if not id is String or not ids.has(id) or result.party.has(id):
 			return {}
 		result.party.append(id)
+	# 成就字段是后加的：旧存档没有它，按"未达成任何成就"处理，不判损坏。
+	var unlocked: Array = []
+	if source.has("achievements"):
+		if not source.get("achievements") is Array:
+			return {}
+		for id in source.achievements:
+			if not id is String or not Achievements.is_known(id) or unlocked.has(id):
+				return {}
+			unlocked.append(id)
+	result.achievements = unlocked
+	# 远征「已通关」记录同样是后加的：旧存档没有它，按"一关都没打过"处理。
+	# 只校验形状（字符串数组 / 去重 / 上限），**不校验关卡 id 是否还在当前关卡表里**：
+	# 以后加关卡、改关卡 id 时，旧存档里那个过期的 id 不该让整份存档报废。
+	var cleared: Array = []
+	if source.has("cleared"):
+		if not source.get("cleared") is Array or source.cleared.size() > MAX_CLEARED:
+			return {}
+		for id in source.cleared:
+			if not id is String or id.is_empty() or cleared.has(id):
+				return {}
+			cleared.append(id)
+	result.cleared = cleared
+	# 职业专属材料同样是后加的：旧存档没有 materials 字段，按"一份都没有"处理；
+	# 只认 MATERIALS 表里存在的 id，多出来的键直接忽略（不像天赋那样会决定数值，不必判损坏）。
+	var mats: Dictionary = {}
+	var stored: Variant = source.get("materials", {})
+	if not stored is Dictionary:
+		return {}
+	for entry in Data.MATERIALS:
+		var mat_id := String(entry.id)
+		if mat_id == "wood":
+			continue
+		if not _whole(stored.get(mat_id, 0), 0, 1000000000000):
+			return {}
+		mats[mat_id] = int(stored.get(mat_id, 0))
+	result.materials = mats
 	return result
+
+
+## v1→v2：50 级压到 20 级（按 2.5 折算），补上秘银与专精字段。
+## 迁移不赠予突破：等级到了 10 级仍需要花 1 枚秘银突破后才能选专精。
+static func _migrate(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 2
+	migrated["metals"] = 0
+	migrated["metal_clock"] = 0.0
+	var roster: Array = []
+	if migrated.get("roster") is Array:
+		for member in migrated.roster:
+			if not member is Dictionary:
+				continue
+			var scaled := 1
+			if member.get("level") is int or member.get("level") is float:
+				scaled = clampi(int(round(float(member.level) / 2.5)), 1, Data.MAX_LEVEL)
+			roster.append({"id": String(member.get("id", "")), "level": scaled,
+				"gear": int(member.get("gear", 0)), "broken": false, "awakened": false, "spec": ""})
+	migrated["roster"] = roster
+	return migrated

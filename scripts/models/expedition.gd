@@ -1,0 +1,356 @@
+extends RefCounted
+## 养成战斗（远征）：把养成的队伍丢进 2D 战斗核心，和电脑刷出来的敌人打一场。
+##
+## 战斗规则、地图格式、受击形状全部来自 scripts/battle_core/point_circle——
+## 这里只负责「从养成状态生成双方单位」「关卡数据」「波次编排」「结算奖励」。
+##
+## 一关 = 若干波，波与波之间回满血再打下一波（"补给"）。
+## 挂机游戏要的是"一段固定的时间"，所以单关目标时长 60~100 秒而不是 10 秒：
+## 时间靠**波数**堆，难度靠**敌方血量/伤害系数**调，两者互不干扰。
+##
+## 单单位数值：内核的 definitions 以职业为键（只认四个职业），同职业的敌我单位会
+## 共用一套数值。远征给每个 placement 单独带一份 definition 覆盖职业数值
+## （sim.gd 里标了 [PvE 扩展] 的那几行），所以同职业的两个己方角色、以及敌方的
+## 逐关成长都不会互相污染。
+
+const Data = preload("res://scripts/models/game_data.gd")
+const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
+const Config = preload("res://scripts/battle_core/point_circle/config.gd")
+const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+
+const STEP := 1.0 / 60.0
+## 单波硬上限，直接作为内核的 timeout 传下去：
+## 到点内核自己判和（result = "draw"），我们按"没赢就是输"处理。
+const WAVE_SECONDS := 90.0
+## 波次之间的补给停顿（回满血的"喘息"）。
+const WAVE_PAUSE := 1.5
+
+## 敌方数值随队伍平均等级成长：挂机游戏要的是"每关都打这么久"，
+## 而不是"练高了之后 16 秒横扫"——那样关卡时间会随养成崩掉。
+## 血量跟得紧（接近我方攻击成长），伤害跟得松（我方生命成长更快），
+## 于是"等级越高，越站得住"，进度体现在能打更后面的关，而不是把前面的关刷更快。
+const LEVEL_HP_STEP := 0.09
+const LEVEL_DMG_STEP := 0.05
+
+## 地图一律用内核的地图格式（point-circle-battle-v1）：
+##   deployment → "1" 红方部署位 / "2" 蓝方部署位 / "0" 不可部署
+##   terrain    → "." 地面 / "#" 墙（只挡移动，不挡弹道）/ "F" 固定远程位（只允许法师与射手）
+## 省略 terrain 时整张图都是地面。墙格不允许同时是可部署格，这条由内核校验。
+const MAPS := {
+	"camp_road": {"id": "camp_road", "name": "营地外道", "width": 10, "height": 8,
+		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222", "1110000222"]},
+	# 隘口：正中一道墙，只在第 2、5 行留缺口。远程单位隔着墙照样打得到，
+	# 近战得先绕到缺口——这是墙"只挡移动、不挡弹道"唯一看得见的地方。
+	"pass": {"id": "pass", "name": "碎石隘口", "width": 10, "height": 8,
+		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222", "1110000222"],
+		"terrain": ["....#.....", "....#.....", "..........", "....#.....",
+			"....#.....", "..........", "....#.....", "....#....."]},
+}
+
+## 敌方单位：hp / dmg 是**相对职业基准**的倍数；cell 是格子坐标（会补成格心）。
+## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
+const STAGES := [
+	{"id": "road_1", "name": "林道巡逻", "desc": "三波散兵 · 约 70 秒", "map": "camp_road", "waves": [
+		{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.1, "dmg": 0.38},
+			{"class_id": "warrior", "cell": [8, 5], "hp": 2.1, "dmg": 0.38}]},
+		{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.5, "dmg": 0.42},
+			{"class_id": "archer", "cell": [9, 6], "hp": 2.3, "dmg": 0.36}]},
+		{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.9, "dmg": 0.46},
+			{"class_id": "archer", "cell": [9, 2], "hp": 2.7, "dmg": 0.40}]}
+	], "reward": {"gold": 90, "wood": 18}},
+
+	{"id": "road_2", "name": "隘口遭遇", "desc": "三波混编 · 墙后对射", "map": "pass", "waves": [
+		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.40},
+			{"class_id": "warrior", "cell": [8, 1], "hp": 3.4, "dmg": 0.44}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.9, "dmg": 0.42},
+			{"class_id": "archer", "cell": [9, 5], "hp": 3.6, "dmg": 0.42}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 3.2, "dmg": 0.44},
+			{"class_id": "warrior", "cell": [8, 2], "hp": 3.8, "dmg": 0.48},
+			{"class_id": "archer", "cell": [9, 1], "hp": 3.8, "dmg": 0.46}]}
+	], "reward": {"gold": 150, "wood": 30}},
+
+	{"id": "road_3", "name": "废墟守望", "desc": "三波重编 · 约 100 秒", "map": "camp_road", "waves": [
+		{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.8, "dmg": 0.40},
+			{"class_id": "mage", "cell": [9, 2], "hp": 3.0, "dmg": 0.34},
+			{"class_id": "warrior", "cell": [8, 5], "hp": 3.4, "dmg": 0.44}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 3.0, "dmg": 0.42},
+			{"class_id": "mage", "cell": [9, 4], "hp": 3.4, "dmg": 0.36},
+			{"class_id": "archer", "cell": [9, 1], "hp": 3.6, "dmg": 0.44}]},
+		{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 3.4, "dmg": 0.46},
+			{"class_id": "mage", "cell": [9, 3], "hp": 3.8, "dmg": 0.38},
+			{"class_id": "archer", "cell": [9, 5], "hp": 4.0, "dmg": 0.48},
+			{"class_id": "warrior", "cell": [8, 1], "hp": 4.0, "dmg": 0.50}]}
+	], "reward": {"gold": 240, "wood": 48}}
+]
+
+## 敌方职业 → 怪物造型（Monsters 目录下的九个之一）。
+const ENEMY_VISUALS := {
+	"warrior": "Monsters/Swamp/Infiltrator",
+	"archer": "Monsters/Undead/Scout",
+	"mage": "Monsters/Void/VoidMage",
+	"tank": "Monsters/Void/Colossus",
+}
+
+## 奖励结构（和营地挂机刻意做出区别）：
+## - 营地挂机：每次胜利都给全额金币/木材，并推进区域/关卡指针 → 稳定、可预期的细水长流。
+## - 远征：单关时间长（70~100 秒），首通给满额 + 秘银（一次性大额），
+##   之后重复刷只给 55% 的金币/木材、不再给秘银 → 鼓励往前推，而不是把第一关刷到天荒地老。
+## 秘银是突破/觉醒的唯一货币（星台 12 小时 1 枚，上限 3 枚），
+## 所以首通给 1 枚约等于 12 小时的挂机产出，是真正有分量的"首通大奖"。
+const REPEAT_RATE := 0.55
+const FIRST_CLEAR_METALS := 1
+
+## 我方四个上阵格（格心）。地图 10×8，摆在第 3、5 行是为了让战场上下留白匀称，
+## 不然单位全挤在上半屏，下半屏空着像没画完。第 0~1 列必须是红方部署位。
+const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4)]
+
+var _sim: RefCounted = null
+var _stage := -1
+var _wave := 0
+var _elapsed := 0.0
+var _wave_elapsed := 0.0
+var _accum := 0.0
+var _pause := 0.0
+var _finished := false
+var _result := ""
+var _party: Array = []
+var _roster: Array = []
+var _visuals: Dictionary = {}
+var _events: Array = []
+
+
+static func stage_list() -> Array:
+	var rows: Array = []
+	for i in STAGES.size():
+		var stage: Dictionary = STAGES[i]
+		var enemies := 0
+		for wave in stage.waves:
+			enemies += wave.enemies.size()
+		rows.append({"index": i, "id": String(stage.id), "name": String(stage.name),
+			"desc": String(stage.desc), "reward": stage.reward,
+			"repeat": reward_for(i, false),
+			"waves": stage.waves.size(), "enemies": enemies})
+	return rows
+
+
+## 结算用的实际到手奖励。first_clear 由存档里的「已通关」列表决定。
+## 失败时不给任何东西，这里只算"如果赢了会拿多少"。
+static func reward_for(stage_index: int, first_clear: bool) -> Dictionary:
+	if stage_index < 0 or stage_index >= STAGES.size():
+		return {"gold": 0, "wood": 0, "metals": 0, "first_clear": false}
+	var base: Dictionary = STAGES[stage_index].reward
+	var gold := int(base.get("gold", 0))
+	var wood := int(base.get("wood", 0))
+	if not first_clear:
+		gold = int(floor(float(gold) * REPEAT_RATE))
+		wood = int(floor(float(wood) * REPEAT_RATE))
+	return {"gold": gold, "wood": wood,
+		"metals": FIRST_CLEAR_METALS if first_clear else 0, "first_clear": first_clear}
+
+
+static func wave_count(stage_index: int) -> int:
+	if stage_index < 0 or stage_index >= STAGES.size():
+		return 0
+	return STAGES[stage_index].waves.size()
+
+
+## 某一关用的地图（内核格式：deployment + 可选 terrain）。
+static func map_of(stage_index: int) -> Dictionary:
+	if stage_index < 0 or stage_index >= STAGES.size():
+		return {}
+	return MAPS.get(String(STAGES[stage_index].map), MAPS["camp_road"])
+
+
+func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> Array[String]:
+	var errors: Array[String] = []
+	if stage_index < 0 or stage_index >= STAGES.size():
+		errors.append("没有这一关")
+		return errors
+	if party.is_empty():
+		errors.append("队伍里没有人")
+		return errors
+	var definitions := _definitions()
+	errors.append_array(Config.validate_classes(definitions))
+	errors.append_array(Config.validate_map(map_of(stage_index)))
+	if not errors.is_empty():
+		return errors
+	_stage = stage_index
+	_party = party.duplicate()
+	_roster = roster
+	_wave = 0
+	_elapsed = 0.0
+	_wave_elapsed = 0.0
+	_pause = 0.0
+	_finished = false
+	_result = ""
+	_events.clear()
+	_visuals.clear()
+	var started := _start_wave(0, random_seed)
+	if not started.is_empty():
+		_stage = -1
+	return started
+
+
+func active() -> bool:
+	return _stage >= 0 and not _finished and (_sim != null or _pause > 0.0)
+
+
+func tick(delta: float) -> void:
+	if _stage < 0 or _finished:
+		return
+	var budget := minf(delta, 0.25)
+	_elapsed += budget
+	if _pause > 0.0:
+		_pause -= budget
+		if _pause <= 0.0:
+			_advance_wave()
+		return
+	if _sim == null:
+		return
+	_accum += budget
+	while _accum >= STEP and not _finished:
+		_accum -= STEP
+		_sim.step()
+		_wave_elapsed += STEP
+		_drain()
+		if _sim.get_status() != "finished":
+			continue
+		# 内核用 timeout 兜底单波时长，到点判和（result = "draw"）。
+		# 对远征来说"没赢就是输"——超时、全灭、同归于尽都按失败结算。
+		if String(_sim.get_result()) == "red":
+			if _wave + 1 >= wave_count(_stage):
+				_finish("victory")
+			else:
+				# 波间补给：回满血再打下一波，所以这里只记一个停顿。
+				_pause = WAVE_PAUSE
+		else:
+			_finish("defeat")
+	_events = _events.slice(maxi(0, _events.size() - 8))
+
+
+func _advance_wave() -> void:
+	_wave += 1
+	_wave_elapsed = 0.0
+	var errors := _start_wave(_wave, 0)
+	if not errors.is_empty():
+		_finish("defeat")
+
+
+func _finish(result: String) -> void:
+	_finished = true
+	_result = result
+
+
+func _start_wave(index: int, random_seed: int) -> Array[String]:
+	var stage: Dictionary = STAGES[_stage]
+	var wave: Dictionary = stage.waves[index]
+	var definitions := _definitions()
+	var placements: Array = []
+	for i in mini(_party.size(), SLOTS.size()):
+		var hero_id := String(_party[i])
+		var slot: Vector2i = SLOTS[i]
+		var unit := {"id": "p%d" % i, "team": "red",
+			"class_id": StatMapper.battle_class(hero_id),
+			"position": Vector2(float(slot.x) + 0.5, float(slot.y) + 0.5)}
+		# 同职业的两个角色（守卫/森卫、法师/牧师）会共用 definitions 里的同一套数值，
+		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
+		var member := _member(_roster, hero_id)
+		if not member.is_empty():
+			unit["definition"] = StatMapper.definition(hero_id, member)
+		_visuals["p%d" % i] = Data.visual_of(hero_id)
+		placements.append(unit)
+	var order := 0
+	var factors := _level_factor()
+	for enemy in wave.enemies:
+		var cell: Array = enemy.cell
+		placements.append({"id": "e%02d" % order, "team": "blue",
+			"class_id": String(enemy.class_id),
+			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
+			"definition": _enemy_definition(String(enemy.class_id),
+				float(enemy.get("hp", 1.0)) * factors[0],
+				float(enemy.get("dmg", 1.0)) * factors[1])})
+		_visuals["e%02d" % order] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
+		order += 1
+	var sim: RefCounted = Sim.new()
+	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
+		{"random_seed": random_seed, "max_units": SLOTS.size(),
+			"timeout": WAVE_SECONDS})
+	if started.is_empty():
+		_sim = sim
+	return started
+
+
+func _drain() -> void:
+	for event in _sim.drain_events():
+		var kind := String(event.get("type", event.get("kind", "")))
+		if kind in ["death", "result"]:
+			_events.append(event)
+
+
+func snapshot() -> Dictionary:
+	var waves := wave_count(_stage)
+	var map_data: Dictionary = map_of(_stage) if _stage >= 0 else {}
+	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
+		"elapsed": _elapsed, "finished": _finished, "result": _result,
+		"reward": STAGES[_stage].reward if _stage >= 0 else {},
+		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
+		"map": map_data.duplicate(true),
+		"stage_id": String(STAGES[_stage].id) if _stage >= 0 else "",
+		"stage_name": String(STAGES[_stage].name) if _stage >= 0 else "",
+		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。
+		"wave_elapsed": _wave_elapsed, "wave_seconds": WAVE_SECONDS}
+	if _sim == null:
+		base["units"] = []
+		base["projectiles"] = []
+		return base
+	var snap: Dictionary = _sim.snapshot()
+	var units: Array = snap.get("units", [])
+	for unit in units:
+		# 战斗核心不认识美术，交给界面渲染时补一个 visual 字段。
+		unit["visual"] = String(_visuals.get(String(unit.get("id", "")), ""))
+	base["units"] = units
+	base["projectiles"] = snap.get("projectiles", [])
+	return base
+
+
+## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。
+## 攻击形态仍由 class_id 决定，这里只动数值。
+func _enemy_definition(class_id: String, hp_scale: float, dmg_scale: float) -> Dictionary:
+	var base: Dictionary = Config.classes().get(class_id, {})
+	if base.is_empty():
+		return {}
+	var result := base.duplicate(true)
+	result["hp"] = float(base.hp) * maxf(0.1, hp_scale)
+	result["damage"] = float(base.damage) * maxf(0.1, dmg_scale)
+	return result
+
+
+## [生命系数, 伤害系数]，由队伍平均等级决定。
+func _level_factor() -> Array:
+	var total := 0
+	var count := 0
+	for hero_id in _party:
+		var member := _member(_roster, String(hero_id))
+		if member.is_empty():
+			continue
+		total += int(member.get("level", 1))
+		count += 1
+	var avg := float(total) / float(maxi(1, count))
+	var steps := maxf(0.0, avg - 1.0)
+	return [1.0 + LEVEL_HP_STEP * steps, 1.0 + LEVEL_DMG_STEP * steps]
+
+
+## 传给战斗核心的"职业配置"只用来通过契约校验、并给敌人当数值基准。
+## 我方每个单位的真实数值通过 placement.definition 单独携带，
+## 这样同职业的两个角色（守卫/森卫、法师/牧师）不会互相覆盖。
+func _definitions() -> Dictionary:
+	return Config.classes()
+
+
+static func _member(roster: Array, id: String) -> Dictionary:
+	for member in roster:
+		if String(member.get("id", "")) == id:
+			return member
+	return {}

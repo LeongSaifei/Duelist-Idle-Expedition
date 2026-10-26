@@ -7,10 +7,13 @@ const GameView = preload("res://scripts/views/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
+const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
+const Data = preload("res://scripts/models/game_data.gd")
 const SmokeTest = preload("res://tests/ui_smoke.gd")
 @onready var view: GameView = $GameView
 var controller: GameController
 var expedition_controller: ExpeditionController
+var expedition_provider: ExpeditionProvider
 
 # Keep the team's existing shell entry points while relocating implementation.
 var expedition: VBoxContainer:
@@ -37,6 +40,14 @@ func _ready() -> void:
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
 	controller.session_reset.connect(expedition_controller.reset_session)
+	# 远征这一版整体关闭：不绑定 provider，界面就停在"暂未开放"的禁用状态，
+	# 也没有任何东西去 tick 战斗模型。关卡表、奖励表、首通记录都还在，
+	# 把 GameData.EXPEDITION_ENABLED 改回 true 就能原样恢复。
+	if Data.EXPEDITION_ENABLED:
+		expedition_provider = ExpeditionProvider.new(controller.model)
+		bind_expedition(expedition_provider)
+	else:
+		view.show_message("远征关卡暂停开放，等战斗内核合并完成后再恢复。")
 	get_tree().auto_accept_quit = false
 	if smoke:
 		call_deferred("_run_smoke")
@@ -46,6 +57,8 @@ func bind_expedition(provider: ExpeditionModule) -> void:
 
 func _process(delta: float) -> void:
 	controller.tick(delta)
+	if expedition_provider != null:
+		expedition_provider.tick(delta)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and controller != null:
