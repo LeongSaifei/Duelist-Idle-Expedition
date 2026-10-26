@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/far_02.png" id="source"]
+
+[resource]
+resource_name = "水上鸟居"
+atlas = ExtResource("source")
+region = Rect2(35, 428, 634, 313)
+filter_clip = true

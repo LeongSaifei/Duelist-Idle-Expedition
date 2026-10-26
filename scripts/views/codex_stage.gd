@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Code-native paper and faded scenery; shared by every almanac entry.
-const SHRINE := preload("res://assets/animations/backgrounds/far/shrine_island.tres")
+const SHRINE := preload("res://assets/animations/backgrounds/textures/far/shrine_island.tres")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

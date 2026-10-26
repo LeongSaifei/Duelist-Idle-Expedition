@@ -1,9 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/far/castle_city.tres" id="animation"]
-
-[node name="CastleCity" type="Sprite2D"]
-texture_filter = 1
-texture = ExtResource("animation")
-offset = Vector2(0, -162.5)
-metadata/background_id = "far/castle_city"

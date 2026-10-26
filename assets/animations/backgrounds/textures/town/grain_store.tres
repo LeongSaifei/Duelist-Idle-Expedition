@@ -1,0 +1,151 @@
+[gd_resource type="AnimatedTexture" load_steps=49 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/000.png" id="frame_0"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/001.png" id="frame_1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/002.png" id="frame_2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/003.png" id="frame_3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/004.png" id="frame_4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/005.png" id="frame_5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/006.png" id="frame_6"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/007.png" id="frame_7"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/008.png" id="frame_8"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/009.png" id="frame_9"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/010.png" id="frame_10"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/011.png" id="frame_11"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/012.png" id="frame_12"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/013.png" id="frame_13"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/014.png" id="frame_14"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/015.png" id="frame_15"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/016.png" id="frame_16"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/017.png" id="frame_17"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/018.png" id="frame_18"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/019.png" id="frame_19"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/020.png" id="frame_20"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/021.png" id="frame_21"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/022.png" id="frame_22"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/023.png" id="frame_23"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/024.png" id="frame_24"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/025.png" id="frame_25"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/026.png" id="frame_26"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/027.png" id="frame_27"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/028.png" id="frame_28"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/029.png" id="frame_29"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/030.png" id="frame_30"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/031.png" id="frame_31"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/032.png" id="frame_32"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/033.png" id="frame_33"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/034.png" id="frame_34"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/035.png" id="frame_35"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/036.png" id="frame_36"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/037.png" id="frame_37"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/038.png" id="frame_38"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/039.png" id="frame_39"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/040.png" id="frame_40"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/041.png" id="frame_41"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/042.png" id="frame_42"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/043.png" id="frame_43"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/044.png" id="frame_44"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/045.png" id="frame_45"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/046.png" id="frame_46"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/town/grain_store/047.png" id="frame_47"]
+
+[resource]
+resource_name = "粮仓"
+frames = 48
+speed_scale = 1.0
+frame_0/texture = ExtResource("frame_0")
+frame_0/duration = 0.125000
+frame_1/texture = ExtResource("frame_1")
+frame_1/duration = 0.125000
+frame_2/texture = ExtResource("frame_2")
+frame_2/duration = 0.125000
+frame_3/texture = ExtResource("frame_3")
+frame_3/duration = 0.125000
+frame_4/texture = ExtResource("frame_4")
+frame_4/duration = 0.125000
+frame_5/texture = ExtResource("frame_5")
+frame_5/duration = 0.125000
+frame_6/texture = ExtResource("frame_6")
+frame_6/duration = 0.125000
+frame_7/texture = ExtResource("frame_7")
+frame_7/duration = 0.125000
+frame_8/texture = ExtResource("frame_8")
+frame_8/duration = 0.125000
+frame_9/texture = ExtResource("frame_9")
+frame_9/duration = 0.125000
+frame_10/texture = ExtResource("frame_10")
+frame_10/duration = 0.125000
+frame_11/texture = ExtResource("frame_11")
+frame_11/duration = 0.125000
+frame_12/texture = ExtResource("frame_12")
+frame_12/duration = 0.125000
+frame_13/texture = ExtResource("frame_13")
+frame_13/duration = 0.125000
+frame_14/texture = ExtResource("frame_14")
+frame_14/duration = 0.125000
+frame_15/texture = ExtResource("frame_15")
+frame_15/duration = 0.125000
+frame_16/texture = ExtResource("frame_16")
+frame_16/duration = 0.125000
+frame_17/texture = ExtResource("frame_17")
+frame_17/duration = 0.125000
+frame_18/texture = ExtResource("frame_18")
+frame_18/duration = 0.125000
+frame_19/texture = ExtResource("frame_19")
+frame_19/duration = 0.125000
+frame_20/texture = ExtResource("frame_20")
+frame_20/duration = 0.125000
+frame_21/texture = ExtResource("frame_21")
+frame_21/duration = 0.125000
+frame_22/texture = ExtResource("frame_22")
+frame_22/duration = 0.125000
+frame_23/texture = ExtResource("frame_23")
+frame_23/duration = 0.125000
+frame_24/texture = ExtResource("frame_24")
+frame_24/duration = 0.125000
+frame_25/texture = ExtResource("frame_25")
+frame_25/duration = 0.125000
+frame_26/texture = ExtResource("frame_26")
+frame_26/duration = 0.125000
+frame_27/texture = ExtResource("frame_27")
+frame_27/duration = 0.125000
+frame_28/texture = ExtResource("frame_28")
+frame_28/duration = 0.125000
+frame_29/texture = ExtResource("frame_29")
+frame_29/duration = 0.125000
+frame_30/texture = ExtResource("frame_30")
+frame_30/duration = 0.125000
+frame_31/texture = ExtResource("frame_31")
+frame_31/duration = 0.125000
+frame_32/texture = ExtResource("frame_32")
+frame_32/duration = 0.125000
+frame_33/texture = ExtResource("frame_33")
+frame_33/duration = 0.125000
+frame_34/texture = ExtResource("frame_34")
+frame_34/duration = 0.125000
+frame_35/texture = ExtResource("frame_35")
+frame_35/duration = 0.125000
+frame_36/texture = ExtResource("frame_36")
+frame_36/duration = 0.125000
+frame_37/texture = ExtResource("frame_37")
+frame_37/duration = 0.125000
+frame_38/texture = ExtResource("frame_38")
+frame_38/duration = 0.125000
+frame_39/texture = ExtResource("frame_39")
+frame_39/duration = 0.125000
+frame_40/texture = ExtResource("frame_40")
+frame_40/duration = 0.125000
+frame_41/texture = ExtResource("frame_41")
+frame_41/duration = 0.125000
+frame_42/texture = ExtResource("frame_42")
+frame_42/duration = 0.125000
+frame_43/texture = ExtResource("frame_43")
+frame_43/duration = 0.125000
+frame_44/texture = ExtResource("frame_44")
+frame_44/duration = 0.125000
+frame_45/texture = ExtResource("frame_45")
+frame_45/duration = 0.125000
+frame_46/texture = ExtResource("frame_46")
+frame_46/duration = 0.125000
+frame_47/texture = ExtResource("frame_47")
+frame_47/duration = 0.125000

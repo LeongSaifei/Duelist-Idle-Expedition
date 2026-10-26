@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/pine_peak.tres" id="texture"]
+
+[node name="PinePeak" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -125.0)
+metadata/background_id = "far/pine_peak"
+metadata/label = "松树山峰"

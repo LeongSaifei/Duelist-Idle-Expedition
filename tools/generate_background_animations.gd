@@ -1,7 +1,6 @@
 extends SceneTree
 ## Generated art supplies moving details; the original atlas supplies all architecture.
-const ROOT := "res://assets/animations/backgrounds/"
-const IMAGES := "res://assets/backgrounds/animated/"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 const ITEMS := ["town/row_house", "town/cloth_shop", "town/tea_shop", "town/plaster_storehouse", "town/forge"]
 const CLOTH_CROPS := [Rect2i(600, 180, 102, 38), Rect2i(600, 430, 108, 39), Rect2i(600, 680, 102, 39), Rect2i(594, 895, 108, 33)]
 const FIRE_CROPS := [Rect2i(250, 342, 135, 126), Rect2i(961, 342, 135, 126), Rect2i(250, 900, 135, 126), Rect2i(961, 900, 135, 126)]
@@ -12,12 +11,12 @@ func _initialize() -> void:
 	quit()
 
 func _generate_seed() -> void:
-	var town := Image.load_from_file("res://assets/backgrounds/town_01.png")
-	var forge := Image.load_from_file("res://assets/backgrounds/town_02.png")
-	var cloth_art := Image.load_from_file(IMAGES + "source/town_01-generated.png")
-	var fire_art := Image.load_from_file(IMAGES + "source/forge-generated.png")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(IMAGES + "town_01"))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(IMAGES + "town_02"))
+	var town := Image.load_from_file(Paths.ORIGINALS + "town_01.png")
+	var forge := Image.load_from_file(Paths.ORIGINALS + "town_02.png")
+	var cloth_art := Image.load_from_file(Paths.SOURCE + "town_01-generated.png")
+	var fire_art := Image.load_from_file(Paths.SOURCE + "forge-generated.png")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Paths.SEEDS + "town_01"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Paths.SEEDS + "town_02"))
 	for i in 4:
 		var town_frame := town.duplicate() as Image
 		# Blue-only extraction excludes model-generated walls and woodwork.
@@ -29,7 +28,7 @@ func _generate_seed() -> void:
 		_light(town_frame, Rect2i(1510, 227, 7, 38), warmth)
 		_light(town_frame, Rect2i(1523, 227, 7, 38), warmth)
 		_light(town_frame, Rect2i(1536, 227, 6, 38), warmth)
-		assert(town_frame.save_png(IMAGES + "town_01/%03d.png" % i) == OK)
+		assert(town_frame.save_png(Paths.SEEDS + "town_01/%03d.png" % i) == OK)
 		var forge_frame := forge.duplicate() as Image
 		var patch := fire_art.get_region(FIRE_CROPS[i])
 		patch.resize(78, 73, Image.INTERPOLATE_NEAREST)
@@ -42,7 +41,7 @@ func _generate_seed() -> void:
 				if base.a > 0.99 and base.r > base.g * 1.20 and base.r > 0.20 and ink.a > 0.99:
 					ink.a = base.a
 					forge_frame.set_pixelv(point, ink)
-		assert(forge_frame.save_png(IMAGES + "town_02/%03d.png" % i) == OK)
+		assert(forge_frame.save_png(Paths.SEEDS + "town_02/%03d.png" % i) == OK)
 	for id in ITEMS:
 		_write_texture(id)
 	print("BACKGROUND_ANIMATIONS generated: 5 assets, 4 frames, original atlas dimensions preserved")
@@ -74,21 +73,21 @@ func _light(frame: Image, rect: Rect2i, strength: float) -> void:
 				frame.set_pixel(x, y, ink.lerp(Color("d79139"), strength))
 
 func _write_texture(id: String) -> void:
-	var original := load("res://assets/backgrounds/godot/" + id + ".tres") as AtlasTexture
+	var original := load(Paths.STATIC + id + ".tres") as AtlasTexture
 	var sheet := "town_02" if id.ends_with("forge") else "town_01"
-	var folder := IMAGES + id + "/"
+	var folder := Paths.FRAMES + id + "/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var text := '[gd_resource type="AnimatedTexture" load_steps=5 format=3]\n\n'
 	for i in 4:
 		# AnimatedTexture proxies require standalone textures; AtlasTexture regions
 		# are ignored by the renderer when used as frames of an AnimatedTexture.
-		var image := Image.load_from_file(IMAGES + "%s/%03d.png" % [sheet, i])
+		var image := Image.load_from_file(Paths.SEEDS + "%s/%03d.png" % [sheet, i])
 		assert(image.get_region(Rect2i(original.region)).save_png(folder + "%03d.png" % i) == OK)
 		text += '[ext_resource type="Texture2D" path="%s%03d.png" id="frame_%d"]\n' % [folder, i, i]
 	text += '\n[resource]\nresource_name = "%s · ambient loop"\nframes = 4\nspeed_scale = 1.0\n' % original.resource_name
 	for i in 4:
 		text += 'frame_%d/texture = ExtResource("frame_%d")\n' % [i, i]
 		text += 'frame_%d/duration = %.6f\n' % [i, 1.0 / (6.0 if sheet == "town_02" else 4.0)]
-	var path := ROOT + id + ".tres"
+	var path := Paths.TEXTURES + id + ".tres"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	FileAccess.open(path, FileAccess.WRITE).store_string(text)

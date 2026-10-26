@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/five_pagoda.tres" id="texture"]
+
+[node name="FivePagoda" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -185.5)
+metadata/background_id = "mid/five_pagoda"
+metadata/label = "五重塔"

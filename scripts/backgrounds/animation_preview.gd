@@ -1,6 +1,6 @@
 extends Node2D
 ## All 98 assets, paginated, with original/animated comparisons in each card.
-const IMAGES := "res://assets/backgrounds/animated/"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 const PAGE_SIZE := 12
 const Typography = preload("res://scripts/views/typography.gd")
 const FEATURED := ["far/waterfall_cliff", "far/cloud_fuji", "mid/cherry_tree", "mid/watermill", "near/banner", "near/curtain", "mid/stone_lantern", "town/inn", "town/forge", "mid/tea_house", "deco/grass", "deco/rock_pile"]
@@ -29,7 +29,7 @@ func _ready() -> void:
 	window.content_scale_size = Vector2i(1400, 880)
 	window.size = Vector2i(1400, 880)
 	window.move_to_center()
-	_assets = JSON.parse_string(FileAccess.get_file_as_string(IMAGES + "manifest.json"))["assets"]
+	_assets = JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST))["assets"]
 	_label(self, "宿场町生活动画 / 15 个物件 · 48 帧 · 6 秒循环" if _life_mode else "背景动画 / 环境 8 帧 · town 生活 48 帧", Vector2(24, 14), true)
 	_label(self, "每格左侧原图、右侧动画；居民进出、店主递茶、打铁、提桶、参拜、守卫值守。" if _life_mode else "每格左侧原图、右侧动画；保持画布尺寸与底部锚点。城镇含居民活动。", Vector2(24, 49))
 	var controls := HBoxContainer.new()
@@ -94,7 +94,7 @@ func _show_page() -> void:
 		_cards.add_child(card)
 		_label(card, asset.label, Vector2(4, 0))
 		_label(card, "原图             动画", Vector2(26, 25))
-		var original := load("res://assets/backgrounds/godot/" + asset.id + ".tres") as Texture2D
+		var original := load(Paths.STATIC + asset.id + ".tres") as Texture2D
 		for column in 2:
 			var sprite := Sprite2D.new()
 			sprite.texture = original if column == 0 else load(asset.texture)

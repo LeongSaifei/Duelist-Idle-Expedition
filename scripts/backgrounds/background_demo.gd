@@ -3,7 +3,8 @@ const Typography = preload("res://scripts/views/typography.gd")
 
 const WORLD_WIDTH := 6000.0
 const DemoPlayer = preload("res://scripts/backgrounds/demo_player.gd")
-const CATALOG := "res://assets/backgrounds/godot/catalog.json"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
+const CATALOG := Paths.CATALOG
 var _catalog: Array = []
 var _gallery: PanelContainer
 var _grid: GridContainer

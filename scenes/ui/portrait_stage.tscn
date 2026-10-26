@@ -1,6 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/portrait.tres" id="frame"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/far/shrine_island.tres" id="shrine"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/shrine_island.tres" id="shrine"]
 [sub_resource type="Gradient" id="InkGradient"]
 offsets = PackedFloat32Array(0, 0.55, 1)
 colors = PackedColorArray(0.055, 0.065, 0.08, 1, 0.13, 0.16, 0.18, 1, 0.075, 0.09, 0.1, 1)

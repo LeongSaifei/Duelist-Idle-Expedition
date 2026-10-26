@@ -1,12 +1,12 @@
 extends RefCounted
 ## Compose AI-authored actors with fixed building art. All positions are source pixels.
-const MEDIA := "res://assets/backgrounds/animated/"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 const FRAME_COUNT := 48
 var actors := {}
 
 func prepare() -> void:
 	for role in ["traveler", "smith", "merchant", "visitor", "guard", "worker"]:
-		var source := Image.load_from_file(MEDIA + "source/town-life/" + role + ".png")
+		var source := Image.load_from_file(Paths.SOURCE + "town-life/" + role + ".png")
 		var poses: Array = []
 		var max_height := 1
 		# The generator left a slightly wider gap between rows than a strict half split.

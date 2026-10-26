@@ -4,7 +4,7 @@ var failures := 0
 
 
 func _initialize() -> void:
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/godot/catalog.json"))
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/metadata/catalog.json"))
 	var seen := {}
 	var categories := {}
 	for asset in catalog["assets"]:

@@ -348,7 +348,7 @@ func run(shell: Control) -> void:
 	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.pvp]:
 		facility_art_ready = facility_art_ready and facility.pieces.size() >= 2
 		for piece in facility.pieces:
-			facility_art_ready = facility_art_ready and piece[0] is AtlasTexture and piece[0].resource_path.begins_with("res://assets/backgrounds/godot/")
+			facility_art_ready = facility_art_ready and piece[0] is AnimatedTexture and piece[0].resource_path.begins_with("res://assets/animations/backgrounds/textures/")
 	check(facility_art_ready, "all four camp entrances compose the team's supplied building textures")
 	ui.nav.roster.artwork = ui.nav.forge.pieces[1][0]
 	check(ui.nav.roster.piece_rects().size() == 1, "existing single-texture facility handoff replaces the default group")

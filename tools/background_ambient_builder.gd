@@ -1,7 +1,6 @@
 extends RefCounted
 ## Offline PNG authoring. Runtime uses only the generated AnimatedTexture resources.
-const ROOT := "res://assets/animations/backgrounds/"
-const IMAGES := "res://assets/backgrounds/animated/"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 const COUNT := 8
 var effects := {}
 var manifest: Array = []
@@ -9,16 +8,16 @@ var profiles: Dictionary
 var town_life: RefCounted
 
 func generate(only_town := false) -> void:
-	profiles = JSON.parse_string(FileAccess.get_file_as_string(IMAGES + "profiles.json"))["profiles"]
+	profiles = JSON.parse_string(FileAccess.get_file_as_string(Paths.PROFILES))["profiles"]
 	town_life = preload("res://tools/town_life_builder.gd").new()
 	town_life.prepare()
 	if only_town:
-		var previous: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(IMAGES + "manifest.json"))
+		var previous: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST))
 		for entry in previous.assets:
 			if not entry.id.begins_with("town/"):
 				manifest.append(entry)
 	for effect in ["water-flow", "mist", "dappled-light"]:
-		var image := Image.load_from_file(IMAGES + "source/" + effect + "-generated.png")
+		var image := Image.load_from_file(Paths.SOURCE + effect + "-generated.png")
 		var cells: Array[Image] = []
 		var cell := Vector2i(image.get_width() / 4, image.get_height() / 2)
 		for i in COUNT:
@@ -31,7 +30,7 @@ func generate(only_town := false) -> void:
 						tile.set_pixel(x, y, Color.TRANSPARENT)
 			cells.append(tile)
 		effects[effect] = cells
-	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/godot/catalog.json"))["assets"]
+	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(Paths.CATALOG))["assets"]
 	var sheets := {}
 	for asset in catalog:
 		if only_town and not asset.id.begins_with("town/"):
@@ -46,7 +45,7 @@ func generate(only_town := false) -> void:
 		for entry in manifest:
 			if entry.id == asset.id:
 				ordered.append(entry)
-	FileAccess.open(IMAGES + "manifest.json", FileAccess.WRITE).store_string(JSON.stringify({"version": 3, "asset_count": manifest.size(), "frame_count": COUNT, "town_frame_count": 48, "assets": ordered}, "\t", false) + "\n")
+	FileAccess.open(Paths.MANIFEST, FileAccess.WRITE).store_string(JSON.stringify({"version": 3, "asset_count": manifest.size(), "frame_count": COUNT, "town_frame_count": 48, "assets": ordered}, "\t", false) + "\n")
 	print("BACKGROUND_AMBIENT_COMPLETE assets=%d town_frames=48 rebuilt_atlases=%d" % [manifest.size(), sheets.size()])
 
 func _build_sheet(source: String, assets: Array) -> void:
@@ -66,7 +65,7 @@ func _build_sheet(source: String, assets: Array) -> void:
 		if "seed" in profile.effects:
 			var seeds: Array[Image] = []
 			for i in 4:
-				seeds.append(Image.load_from_file(IMAGES + id + "/%03d.png" % i))
+				seeds.append(Image.load_from_file(Paths.FRAMES + id + "/%03d.png" % i))
 			for i in COUNT:
 				frames.append(seeds[i / 2] if i % 2 == 0 else _mix(seeds[i / 2], seeds[(i / 2 + 1) % 4]))
 		else:
@@ -74,16 +73,16 @@ func _build_sheet(source: String, assets: Array) -> void:
 				frames.append(_render(base, profile, i))
 		if profile.has("life"):
 			frames = town_life.compose(frames, profile.life)
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(IMAGES + id))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Paths.FRAMES + id))
 		for i in frames.size():
 			var frame: Image = frames[i % frames.size()]
 			assert(frame.get_size() == base.get_size())
-			assert(frame.save_png(IMAGES + id + "/%03d.png" % i) == OK)
+			assert(frame.save_png(Paths.FRAMES + id + "/%03d.png" % i) == OK)
 			# Copy, not alpha-blend: moving leaves must clear their previous location.
 			sheet_frames[i].blit_rect(frame, Rect2i(Vector2i.ZERO, frame.get_size()), region.position)
 		_write_resources(asset, profile, frames.size())
-		manifest.append({"id": id, "label": asset.label, "source": source, "region": r, "size": [base.get_width(), base.get_height()], "sheet_size": [original.get_width(), original.get_height()], "frames": frames.size(), "fps": profile.fps, "effects": profile.effects, "description": profile.description, "texture": ROOT + id + ".tres", "scene": ROOT + id + ".tscn", "atlas_folder": IMAGES + "atlases/" + sheet_name})
-	var atlas_folder := IMAGES + "atlases/" + sheet_name
+		manifest.append({"id": id, "label": asset.label, "source": source, "region": r, "size": [base.get_width(), base.get_height()], "sheet_size": [original.get_width(), original.get_height()], "frames": frames.size(), "fps": profile.fps, "effects": profile.effects, "description": profile.description, "texture": Paths.TEXTURES + id + ".tres", "scene": Paths.SCENES + id + ".tscn", "atlas_folder": Paths.ATLASES + sheet_name})
+	var atlas_folder := Paths.ATLASES + sheet_name
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(atlas_folder))
 	for i in sheet_count:
 		assert(sheet_frames[i].save_png(atlas_folder + "/%03d.png" % i) == OK)
@@ -202,14 +201,12 @@ func _glow(frame: Image, rect: Rect2i, phase: float) -> void:
 
 func _write_resources(asset: Dictionary, profile: Dictionary, frame_count: int) -> void:
 	var id: String = asset.id
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path((ROOT + id).get_base_dir()))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path((Paths.TEXTURES + id).get_base_dir()))
 	var text := '[gd_resource type="AnimatedTexture" load_steps=%d format=3]\n\n' % (frame_count + 1)
 	for i in frame_count:
-		text += '[ext_resource type="Texture2D" path="%s%s/%03d.png" id="frame_%d"]\n' % [IMAGES, id, i, i]
+		text += '[ext_resource type="Texture2D" path="%s%s/%03d.png" id="frame_%d"]\n' % [Paths.FRAMES, id, i, i]
 	text += '\n[resource]\nresource_name = %s\nframes = %d\nspeed_scale = 1.0\n' % [JSON.stringify(asset.label), frame_count]
 	for i in frame_count:
 		text += 'frame_%d/texture = ExtResource("frame_%d")\nframe_%d/duration = %.6f\n' % [i, i, i, 1.0 / float(profile.fps)]
-	FileAccess.open(ROOT + id + ".tres", FileAccess.WRITE).store_string(text)
-	var scene := '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Texture2D" path="%s%s.tres" id="animation"]\n\n' % [ROOT, id]
-	scene += '[node name=%s type="Sprite2D"]\ntexture_filter = 1\ntexture = ExtResource("animation")\noffset = Vector2(0, %.1f)\nmetadata/background_id = %s\n' % [JSON.stringify(id.get_file().to_pascal_case()), -float(asset.region[3]) / 2, JSON.stringify(id)]
-	FileAccess.open(ROOT + id + ".tscn", FileAccess.WRITE).store_string(scene)
+	FileAccess.open(Paths.TEXTURES + id + ".tres", FileAccess.WRITE).store_string(text)
+	# Canonical scenes and static crops are owned by generate_background_assets.gd.

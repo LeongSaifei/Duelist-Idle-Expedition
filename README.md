@@ -59,15 +59,16 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 使用 A/D 或方向键行走、空格跳跃、R 回到起点、G 查看素材图鉴（Esc 关闭）。
 场景是美术搭建与移动示例，未接入战斗和存档，也不更改主游戏入口或桌面窗口配置。
 
-`assets/backgrounds/` 的 18 张透明 PNG 已整理为 98 个独立素材：
-远景 16、中景 42、前景 19、城镇 15、装饰 6。资源在 `assets/backgrounds/godot/<分类>/`：
+`assets/backgrounds/originals/` 的 18 张原始透明 PNG 已整理为 98 个独立素材：
+远景 16、中景 42、前景 19、城镇 15、装饰 6。目录导航见 [背景素材说明](assets/backgrounds/README.md)。
 
 完整背景预览图和可编辑 Sketch 原稿见 [背景素材资料](docs/ANIMATION/background/)。
 
-- 将 `.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
-- 同名 `.tres` 为 AtlasTexture，保留原 PNG 透明度并使用最近邻过滤，无需白底去色材质。
-- `catalog.json` 记录名称、来源、切片区域、纹理和场景路径。
-- `assets/backgrounds/layout.json` 记录人工核对的分割区域。未使用规则网格，避免切断宽建筑；
+- 将 `assets/animations/backgrounds/scenes/<分类>/*.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
+- `static/` 保存原图的 AtlasTexture，`textures/` 保存引用动画帧图的 AnimatedTexture；静态和动画分开。
+- 所有图片保存在 `assets/backgrounds/`，其中 `frames/` 是独立动画帧，`atlases/` 是完整动画图集。
+- `assets/backgrounds/metadata/catalog.json` 记录名称、来源、切片区域、纹理和唯一场景路径。
+- `assets/backgrounds/metadata/layout.json` 记录人工核对的分割区域。未使用规则网格，避免切断宽建筑；
   生成器只在各物件范围内按 Alpha 收紧区域，不改动原 PNG。部分剪影的原图顶部已截断，保留原样。
 
 编辑示例场景中的 Far、Distant、Middle、Foreground 节点即可调整物件位置和视差。

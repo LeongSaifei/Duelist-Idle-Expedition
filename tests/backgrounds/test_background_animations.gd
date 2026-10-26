@@ -1,14 +1,13 @@
 extends SceneTree
 
-const ROOT := "res://assets/animations/backgrounds/"
-const IMAGES := "res://assets/backgrounds/animated/"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 var failures := 0
 var checks := 0
 
 func _initialize() -> void:
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(IMAGES + "manifest.json"))
-	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(IMAGES + "profiles.json"))["profiles"]
-	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/godot/catalog.json"))["assets"]
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST))
+	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Paths.PROFILES))["profiles"]
+	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/metadata/catalog.json"))["assets"]
 	check(manifest.asset_count == 98 and manifest.assets.size() == catalog.size(), "all 98 backgrounds covered")
 	var seen := {}
 	var atlases := {}
@@ -16,7 +15,7 @@ func _initialize() -> void:
 		var id: String = entry.id
 		check(not seen.has(id), id + " unique")
 		seen[id] = true
-		var original := load("res://assets/backgrounds/godot/" + id + ".tres") as AtlasTexture
+		var original := load(Paths.STATIC + id + ".tres") as AtlasTexture
 		var original_image := original.get_image()
 		var animated := load(entry.texture) as AnimatedTexture
 		check(animated != null and animated.frames == int(entry.frames), id + " declared frame count")
@@ -76,7 +75,7 @@ func _initialize() -> void:
 		check(hashes.size() >= 3, id + " at least three distinct animation images")
 		if has_life:
 			check(max_activity >= (6 if profile.life.mode == "lantern" else 200), id + " prominent activity beyond subtle surface tint")
-		for path in ["res://assets/backgrounds/godot/" + id + ".tscn", entry.scene]:
+		for path in [entry.scene]:
 			var prefab := load(path) as PackedScene
 			check(prefab != null, id + " prefab loads")
 			if prefab != null:
@@ -91,7 +90,7 @@ func _initialize() -> void:
 				check(texture.get_size() == original.atlas.get_size(), id + " complete atlas dimensions")
 	for entry in catalog:
 		check(seen.has(entry.id), entry.id + " catalog covered")
-		check(entry.animation.begins_with(ROOT), entry.id + " canonical animation directory")
+		check(entry.animation.begins_with(Paths.TEXTURES), entry.id + " canonical animation directory")
 	for path in ["res://scenes/ui/camp_dock.tscn", "res://scenes/camp_scenery.tscn", "res://scenes/background_side_scroller.tscn"]:
 		var packed := load(path) as PackedScene
 		check(packed != null, path + " scene loads")

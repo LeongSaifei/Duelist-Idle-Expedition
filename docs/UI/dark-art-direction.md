@@ -14,7 +14,7 @@
 
 ## 素材与场景
 
-背景使用项目已有的 `assets/backgrounds/godot/far/shrine_island.tres`，由共用 `character_portrait.tscn` 的 `codex_stage.gd` 处理纸纹与淡墨透明度，无需额外生图。
+背景使用项目已有的 `assets/animations/backgrounds/static/far/shrine_island.tres`，由共用 `character_portrait.tscn` 的 `codex_stage.gd` 处理纸纹与淡墨透明度，无需额外生图。
 
 核心可编辑场景：
 
