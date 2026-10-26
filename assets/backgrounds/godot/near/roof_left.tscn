@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/backgrounds/godot/near/roof_left.tres" id="texture"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/near/roof_left.tres" id="texture"]
 
 [node name="RoofLeft" type="Sprite2D"]
 texture_filter = 1

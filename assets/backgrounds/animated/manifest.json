@@ -1,0 +1,2801 @@
+{
+	"version": 3,
+	"asset_count": 98,
+	"frame_count": 8,
+	"town_frame_count": 48,
+	"assets": [
+		{
+			"id": "far/hill_castle",
+			"label": "山城远景",
+			"source": "res://assets/backgrounds/far_01.png",
+			"region": [
+				76.0,
+				66.0,
+				541.0,
+				251.0
+			],
+			"size": [
+				541.0,
+				251.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/hill_castle.tres",
+			"scene": "res://assets/animations/backgrounds/far/hill_castle.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_01"
+		},
+		{
+			"id": "far/pine_peak",
+			"label": "松树山峰",
+			"source": "res://assets/backgrounds/far_01.png",
+			"region": [
+				752.0,
+				67.0,
+				547.0,
+				250.0
+			],
+			"size": [
+				547.0,
+				250.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/pine_peak.tres",
+			"scene": "res://assets/animations/backgrounds/far/pine_peak.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_01"
+		},
+		{
+			"id": "far/sand_hills",
+			"label": "沙色山丘",
+			"source": "res://assets/backgrounds/far_01.png",
+			"region": [
+				70.0,
+				496.0,
+				565.0,
+				167.0
+			],
+			"size": [
+				565.0,
+				167.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/sand_hills.tres",
+			"scene": "res://assets/animations/backgrounds/far/sand_hills.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_01"
+		},
+		{
+			"id": "far/waterfall_cliff",
+			"label": "瀑布断崖",
+			"source": "res://assets/backgrounds/far_01.png",
+			"region": [
+				901.0,
+				388.0,
+				301.0,
+				341.0
+			],
+			"size": [
+				301.0,
+				341.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 8.0,
+			"effects": [
+				"water",
+				"mist"
+			],
+			"description": "瀑布水流循环，底部薄雾变化；崖壁与佛塔固定",
+			"texture": "res://assets/animations/backgrounds/far/waterfall_cliff.tres",
+			"scene": "res://assets/animations/backgrounds/far/waterfall_cliff.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_01"
+		},
+		{
+			"id": "far/fuji",
+			"label": "远山",
+			"source": "res://assets/backgrounds/far_02.png",
+			"region": [
+				24.0,
+				86.0,
+				667.0,
+				221.0
+			],
+			"size": [
+				667.0,
+				221.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/fuji.tres",
+			"scene": "res://assets/animations/backgrounds/far/fuji.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_02"
+		},
+		{
+			"id": "far/castle_city",
+			"label": "城郭远景",
+			"source": "res://assets/backgrounds/far_02.png",
+			"region": [
+				780.0,
+				32.0,
+				516.0,
+				325.0
+			],
+			"size": [
+				516.0,
+				325.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/castle_city.tres",
+			"scene": "res://assets/animations/backgrounds/far/castle_city.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_02"
+		},
+		{
+			"id": "far/shrine_island",
+			"label": "水上鸟居",
+			"source": "res://assets/backgrounds/far_02.png",
+			"region": [
+				35.0,
+				428.0,
+				634.0,
+				313.0
+			],
+			"size": [
+				634.0,
+				313.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/shrine_island.tres",
+			"scene": "res://assets/animations/backgrounds/far/shrine_island.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_02"
+		},
+		{
+			"id": "far/cliff_temple",
+			"label": "悬崖寺院",
+			"source": "res://assets/backgrounds/far_02.png",
+			"region": [
+				786.0,
+				411.0,
+				554.0,
+				330.0
+			],
+			"size": [
+				554.0,
+				330.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/cliff_temple.tres",
+			"scene": "res://assets/animations/backgrounds/far/cliff_temple.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_02"
+		},
+		{
+			"id": "far/cloud_fuji",
+			"label": "云雾远山",
+			"source": "res://assets/backgrounds/far_03.png",
+			"region": [
+				24.0,
+				55.0,
+				748.0,
+				328.0
+			],
+			"size": [
+				748.0,
+				328.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/cloud_fuji.tres",
+			"scene": "res://assets/animations/backgrounds/far/cloud_fuji.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_03"
+		},
+		{
+			"id": "far/pagoda_waterfall",
+			"label": "瀑布佛塔",
+			"source": "res://assets/backgrounds/far_03.png",
+			"region": [
+				860.0,
+				20.0,
+				411.0,
+				363.0
+			],
+			"size": [
+				411.0,
+				363.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 8.0,
+			"effects": [
+				"water",
+				"mist"
+			],
+			"description": "瀑布水流循环，底部薄雾变化；崖壁与佛塔固定",
+			"texture": "res://assets/animations/backgrounds/far/pagoda_waterfall.tres",
+			"scene": "res://assets/animations/backgrounds/far/pagoda_waterfall.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_03"
+		},
+		{
+			"id": "far/bonsai_islands",
+			"label": "松岛",
+			"source": "res://assets/backgrounds/far_03.png",
+			"region": [
+				24.0,
+				462.0,
+				663.0,
+				267.0
+			],
+			"size": [
+				663.0,
+				267.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/bonsai_islands.tres",
+			"scene": "res://assets/animations/backgrounds/far/bonsai_islands.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_03"
+		},
+		{
+			"id": "far/terrace_slope",
+			"label": "梯田山坡",
+			"source": "res://assets/backgrounds/far_03.png",
+			"region": [
+				711.0,
+				436.0,
+				641.0,
+				294.0
+			],
+			"size": [
+				641.0,
+				294.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/terrace_slope.tres",
+			"scene": "res://assets/animations/backgrounds/far/terrace_slope.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_03"
+		},
+		{
+			"id": "far/mountain_monastery",
+			"label": "山间寺院",
+			"source": "res://assets/backgrounds/far_04.png",
+			"region": [
+				25.0,
+				39.0,
+				638.0,
+				324.0
+			],
+			"size": [
+				638.0,
+				324.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/mountain_monastery.tres",
+			"scene": "res://assets/animations/backgrounds/far/mountain_monastery.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_04"
+		},
+		{
+			"id": "far/twin_waterfall",
+			"label": "双瀑远景",
+			"source": "res://assets/backgrounds/far_04.png",
+			"region": [
+				786.0,
+				26.0,
+				491.0,
+				337.0
+			],
+			"size": [
+				491.0,
+				337.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 8.0,
+			"effects": [
+				"water",
+				"mist"
+			],
+			"description": "瀑布水流循环，底部薄雾变化；崖壁与佛塔固定",
+			"texture": "res://assets/animations/backgrounds/far/twin_waterfall.tres",
+			"scene": "res://assets/animations/backgrounds/far/twin_waterfall.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_04"
+		},
+		{
+			"id": "far/terrace_hills",
+			"label": "层叠梯田",
+			"source": "res://assets/backgrounds/far_04.png",
+			"region": [
+				24.0,
+				456.0,
+				639.0,
+				297.0
+			],
+			"size": [
+				639.0,
+				297.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/terrace_hills.tres",
+			"scene": "res://assets/animations/backgrounds/far/terrace_hills.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_04"
+		},
+		{
+			"id": "far/golden_hall",
+			"label": "金色殿堂",
+			"source": "res://assets/backgrounds/far_04.png",
+			"region": [
+				713.0,
+				404.0,
+				636.0,
+				349.0
+			],
+			"size": [
+				636.0,
+				349.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"mist"
+			],
+			"description": "远景薄雾流动；山体与建筑固定",
+			"texture": "res://assets/animations/backgrounds/far/golden_hall.tres",
+			"scene": "res://assets/animations/backgrounds/far/golden_hall.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/far_04"
+		},
+		{
+			"id": "mid/torii",
+			"label": "鸟居",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				54.0,
+				43.0,
+				350.0,
+				303.0
+			],
+			"size": [
+				350.0,
+				303.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/torii.tres",
+			"scene": "res://assets/animations/backgrounds/mid/torii.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/stone_lantern",
+			"label": "石灯笼",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				608.0,
+				49.0,
+				160.0,
+				297.0
+			],
+			"size": [
+				160.0,
+				297.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"glow",
+				"dapple"
+			],
+			"description": "灯室光亮缓慢变化；石座与外框固定",
+			"texture": "res://assets/animations/backgrounds/mid/stone_lantern.tres",
+			"scene": "res://assets/animations/backgrounds/mid/stone_lantern.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/thatch_house",
+			"label": "茅草屋",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				943.0,
+				52.0,
+				409.0,
+				289.0
+			],
+			"size": [
+				409.0,
+				289.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/thatch_house.tres",
+			"scene": "res://assets/animations/backgrounds/mid/thatch_house.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/stone_pagoda",
+			"label": "石塔",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				137.0,
+				407.0,
+				184.0,
+				329.0
+			],
+			"size": [
+				184.0,
+				329.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/stone_pagoda.tres",
+			"scene": "res://assets/animations/backgrounds/mid/stone_pagoda.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/shrine_well",
+			"label": "神社井台",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				508.0,
+				436.0,
+				369.0,
+				277.0
+			],
+			"size": [
+				369.0,
+				277.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"swing",
+				"dapple"
+			],
+			"description": "悬挂物轻摆；井架、钟亭与支座固定",
+			"texture": "res://assets/animations/backgrounds/mid/shrine_well.tres",
+			"scene": "res://assets/animations/backgrounds/mid/shrine_well.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/boulder",
+			"label": "山石",
+			"source": "res://assets/backgrounds/mid_01.png",
+			"region": [
+				986.0,
+				444.0,
+				332.0,
+				262.0
+			],
+			"size": [
+				332.0,
+				262.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/boulder.tres",
+			"scene": "res://assets/animations/backgrounds/mid/boulder.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_01"
+		},
+		{
+			"id": "mid/white_castle",
+			"label": "白色城堡",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				49.0,
+				22.0,
+				380.0,
+				353.0
+			],
+			"size": [
+				380.0,
+				353.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/white_castle.tres",
+			"scene": "res://assets/animations/backgrounds/mid/white_castle.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/golden_pavilion",
+			"label": "金阁",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				471.0,
+				52.0,
+				394.0,
+				323.0
+			],
+			"size": [
+				394.0,
+				323.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/golden_pavilion.tres",
+			"scene": "res://assets/animations/backgrounds/mid/golden_pavilion.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/hillside_temple",
+			"label": "山坡寺院",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				900.0,
+				67.0,
+				432.0,
+				308.0
+			],
+			"size": [
+				432.0,
+				308.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/hillside_temple.tres",
+			"scene": "res://assets/animations/backgrounds/mid/hillside_temple.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/ceremonial_torii",
+			"label": "仪式鸟居",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				46.0,
+				419.0,
+				386.0,
+				312.0
+			],
+			"size": [
+				386.0,
+				312.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/ceremonial_torii.tres",
+			"scene": "res://assets/animations/backgrounds/mid/ceremonial_torii.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/torii_corridor",
+			"label": "鸟居回廊",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				486.0,
+				474.0,
+				390.0,
+				257.0
+			],
+			"size": [
+				390.0,
+				257.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/torii_corridor.tres",
+			"scene": "res://assets/animations/backgrounds/mid/torii_corridor.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/stone_bridge",
+			"label": "石桥",
+			"source": "res://assets/backgrounds/mid_02.png",
+			"region": [
+				918.0,
+				499.0,
+				402.0,
+				232.0
+			],
+			"size": [
+				402.0,
+				232.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/stone_bridge.tres",
+			"scene": "res://assets/animations/backgrounds/mid/stone_bridge.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_02"
+		},
+		{
+			"id": "mid/buddha",
+			"label": "佛像",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				71.0,
+				31.0,
+				337.0,
+				353.0
+			],
+			"size": [
+				337.0,
+				353.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/buddha.tres",
+			"scene": "res://assets/animations/backgrounds/mid/buddha.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/temple_gate",
+			"label": "寺院门楼",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				516.0,
+				47.0,
+				408.0,
+				337.0
+			],
+			"size": [
+				408.0,
+				337.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/temple_gate.tres",
+			"scene": "res://assets/animations/backgrounds/mid/temple_gate.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/five_pagoda",
+			"label": "五重塔",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				1078.0,
+				13.0,
+				213.0,
+				371.0
+			],
+			"size": [
+				213.0,
+				371.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/five_pagoda.tres",
+			"scene": "res://assets/animations/backgrounds/mid/five_pagoda.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/black_castle",
+			"label": "黑色城堡",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				37.0,
+				411.0,
+				398.0,
+				331.0
+			],
+			"size": [
+				398.0,
+				331.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/black_castle.tres",
+			"scene": "res://assets/animations/backgrounds/mid/black_castle.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/steep_roof_house",
+			"label": "合掌屋",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				545.0,
+				476.0,
+				355.0,
+				266.0
+			],
+			"size": [
+				355.0,
+				266.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/steep_roof_house.tres",
+			"scene": "res://assets/animations/backgrounds/mid/steep_roof_house.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/watermill",
+			"label": "水磨坊",
+			"source": "res://assets/backgrounds/mid_03.png",
+			"region": [
+				1044.0,
+				553.0,
+				277.0,
+				192.0
+			],
+			"size": [
+				277.0,
+				192.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 8.0,
+			"effects": [
+				"wheel",
+				"dapple"
+			],
+			"description": "水车内圈与辐条转动；屋顶、外轮缘与轮轴固定",
+			"texture": "res://assets/animations/backgrounds/mid/watermill.tres",
+			"scene": "res://assets/animations/backgrounds/mid/watermill.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_03"
+		},
+		{
+			"id": "mid/cherry_tree",
+			"label": "樱花树",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				30.0,
+				24.0,
+				429.0,
+				351.0
+			],
+			"size": [
+				429.0,
+				351.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/mid/cherry_tree.tres",
+			"scene": "res://assets/animations/backgrounds/mid/cherry_tree.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/maple_tree",
+			"label": "枫树",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				521.0,
+				20.0,
+				381.0,
+				354.0
+			],
+			"size": [
+				381.0,
+				354.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/mid/maple_tree.tres",
+			"scene": "res://assets/animations/backgrounds/mid/maple_tree.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/snow_pine",
+			"label": "雪松",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				953.0,
+				20.0,
+				394.0,
+				352.0
+			],
+			"size": [
+				394.0,
+				352.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/mid/snow_pine.tres",
+			"scene": "res://assets/animations/backgrounds/mid/snow_pine.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/wisteria",
+			"label": "紫藤架",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				32.0,
+				502.0,
+				449.0,
+				251.0
+			],
+			"size": [
+				449.0,
+				251.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"cloth",
+				"dapple"
+			],
+			"description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
+			"texture": "res://assets/animations/backgrounds/mid/wisteria.tres",
+			"scene": "res://assets/animations/backgrounds/mid/wisteria.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/plum_tree",
+			"label": "梅树",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				556.0,
+				408.0,
+				406.0,
+				345.0
+			],
+			"size": [
+				406.0,
+				345.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/mid/plum_tree.tres",
+			"scene": "res://assets/animations/backgrounds/mid/plum_tree.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/ginkgo",
+			"label": "银杏",
+			"source": "res://assets/backgrounds/mid_04.png",
+			"region": [
+				1069.0,
+				394.0,
+				237.0,
+				359.0
+			],
+			"size": [
+				237.0,
+				359.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/mid/ginkgo.tres",
+			"scene": "res://assets/animations/backgrounds/mid/ginkgo.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_04"
+		},
+		{
+			"id": "mid/guardian_lion",
+			"label": "石狮",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				86.0,
+				52.0,
+				189.0,
+				289.0
+			],
+			"size": [
+				189.0,
+				289.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/guardian_lion.tres",
+			"scene": "res://assets/animations/backgrounds/mid/guardian_lion.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/purification_pavilion",
+			"label": "净手亭",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				410.0,
+				46.0,
+				455.0,
+				295.0
+			],
+			"size": [
+				455.0,
+				295.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/purification_pavilion.tres",
+			"scene": "res://assets/animations/backgrounds/mid/purification_pavilion.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/bell_pavilion",
+			"label": "钟亭",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				998.0,
+				49.0,
+				314.0,
+				295.0
+			],
+			"size": [
+				314.0,
+				295.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"swing",
+				"dapple"
+			],
+			"description": "悬挂物轻摆；井架、钟亭与支座固定",
+			"texture": "res://assets/animations/backgrounds/mid/bell_pavilion.tres",
+			"scene": "res://assets/animations/backgrounds/mid/bell_pavilion.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/votive_board",
+			"label": "绘马架",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				46.0,
+				436.0,
+				329.0,
+				272.0
+			],
+			"size": [
+				329.0,
+				272.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/votive_board.tres",
+			"scene": "res://assets/animations/backgrounds/mid/votive_board.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/lantern_rack",
+			"label": "灯笼架",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				476.0,
+				436.0,
+				292.0,
+				272.0
+			],
+			"size": [
+				292.0,
+				272.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"glow",
+				"dapple"
+			],
+			"description": "灯室光亮缓慢变化；石座与外框固定",
+			"texture": "res://assets/animations/backgrounds/mid/lantern_rack.tres",
+			"scene": "res://assets/animations/backgrounds/mid/lantern_rack.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/wooden_bridge",
+			"label": "木桥",
+			"source": "res://assets/backgrounds/mid_05.png",
+			"region": [
+				849.0,
+				493.0,
+				475.0,
+				215.0
+			],
+			"size": [
+				475.0,
+				215.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/wooden_bridge.tres",
+			"scene": "res://assets/animations/backgrounds/mid/wooden_bridge.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_05"
+		},
+		{
+			"id": "mid/tea_house",
+			"label": "茶屋",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				43.0,
+				43.0,
+				487.0,
+				297.0
+			],
+			"size": [
+				487.0,
+				297.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"cloth",
+				"dapple"
+			],
+			"description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
+			"texture": "res://assets/animations/backgrounds/mid/tea_house.tres",
+			"scene": "res://assets/animations/backgrounds/mid/tea_house.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/parasol_bench",
+			"label": "伞与长凳",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				614.0,
+				46.0,
+				326.0,
+				295.0
+			],
+			"size": [
+				326.0,
+				295.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/parasol_bench.tres",
+			"scene": "res://assets/animations/backgrounds/mid/parasol_bench.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/wooden_well",
+			"label": "木井",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				1052.0,
+				60.0,
+				251.0,
+				280.0
+			],
+			"size": [
+				251.0,
+				280.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"swing",
+				"dapple"
+			],
+			"description": "悬挂物轻摆；井架、钟亭与支座固定",
+			"texture": "res://assets/animations/backgrounds/mid/wooden_well.tres",
+			"scene": "res://assets/animations/backgrounds/mid/wooden_well.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/cart",
+			"label": "木车",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				57.0,
+				473.0,
+				452.0,
+				263.0
+			],
+			"size": [
+				452.0,
+				263.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/cart.tres",
+			"scene": "res://assets/animations/backgrounds/mid/cart.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/storehouse",
+			"label": "仓库",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				556.0,
+				413.0,
+				373.0,
+				323.0
+			],
+			"size": [
+				373.0,
+				323.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/storehouse.tres",
+			"scene": "res://assets/animations/backgrounds/mid/storehouse.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/village_gate",
+			"label": "村口木门",
+			"source": "res://assets/backgrounds/mid_06.png",
+			"region": [
+				969.0,
+				473.0,
+				366.0,
+				263.0
+			],
+			"size": [
+				366.0,
+				263.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/village_gate.tres",
+			"scene": "res://assets/animations/backgrounds/mid/village_gate.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_06"
+		},
+		{
+			"id": "mid/temple_complex",
+			"label": "寺院建筑群",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				19.0,
+				106.0,
+				649.0,
+				232.0
+			],
+			"size": [
+				649.0,
+				232.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/temple_complex.tres",
+			"scene": "res://assets/animations/backgrounds/mid/temple_complex.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "mid/silver_pavilion",
+			"label": "银阁",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				702.0,
+				55.0,
+				316.0,
+				289.0
+			],
+			"size": [
+				316.0,
+				289.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/silver_pavilion.tres",
+			"scene": "res://assets/animations/backgrounds/mid/silver_pavilion.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "mid/white_keep",
+			"label": "白色天守",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				1034.0,
+				30.0,
+				320.0,
+				322.0
+			],
+			"size": [
+				320.0,
+				322.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/white_keep.tres",
+			"scene": "res://assets/animations/backgrounds/mid/white_keep.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "mid/ornate_gate",
+			"label": "雕饰门楼",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				36.0,
+				462.0,
+				391.0,
+				280.0
+			],
+			"size": [
+				391.0,
+				280.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/ornate_gate.tres",
+			"scene": "res://assets/animations/backgrounds/mid/ornate_gate.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "mid/black_keep",
+			"label": "黑色天守",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				457.0,
+				394.0,
+				386.0,
+				348.0
+			],
+			"size": [
+				386.0,
+				348.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/black_keep.tres",
+			"scene": "res://assets/animations/backgrounds/mid/black_keep.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "mid/raised_walkway",
+			"label": "高架栈道",
+			"source": "res://assets/backgrounds/mid_07.png",
+			"region": [
+				876.0,
+				632.0,
+				473.0,
+				110.0
+			],
+			"size": [
+				473.0,
+				110.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/mid/raised_walkway.tres",
+			"scene": "res://assets/animations/backgrounds/mid/raised_walkway.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/mid_07"
+		},
+		{
+			"id": "near/weapons",
+			"label": "兵器架剪影",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				29.0,
+				27.0,
+				344.0,
+				371.0
+			],
+			"size": [
+				344.0,
+				371.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/weapons.tres",
+			"scene": "res://assets/animations/backgrounds/near/weapons.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/barrel_pile",
+			"label": "横放木桶",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				452.0,
+				132.0,
+				368.0,
+				266.0
+			],
+			"size": [
+				368.0,
+				266.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/barrel_pile.tres",
+			"scene": "res://assets/animations/backgrounds/near/barrel_pile.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/barrel_stack",
+			"label": "叠放木桶",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				895.0,
+				47.0,
+				321.0,
+				351.0
+			],
+			"size": [
+				321.0,
+				351.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/barrel_stack.tres",
+			"scene": "res://assets/animations/backgrounds/near/barrel_stack.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/well_silhouette",
+			"label": "水井剪影",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				52.0,
+				457.0,
+				313.0,
+				370.0
+			],
+			"size": [
+				313.0,
+				370.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"swing",
+				"dapple"
+			],
+			"description": "悬挂物轻摆；井架、钟亭与支座固定",
+			"texture": "res://assets/animations/backgrounds/near/well_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/well_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/broken_wheel",
+			"label": "破损车轮",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				488.0,
+				546.0,
+				296.0,
+				281.0
+			],
+			"size": [
+				296.0,
+				281.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/broken_wheel.tres",
+			"scene": "res://assets/animations/backgrounds/near/broken_wheel.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/bamboo",
+			"label": "竹林剪影",
+			"source": "res://assets/backgrounds/near_01.png",
+			"region": [
+				896.0,
+				427.0,
+				315.0,
+				400.0
+			],
+			"size": [
+				315.0,
+				400.0
+			],
+			"sheet_size": [
+				1264.0,
+				848.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/near/bamboo.tres",
+			"scene": "res://assets/animations/backgrounds/near/bamboo.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_01"
+		},
+		{
+			"id": "near/shimenawa",
+			"label": "注连绳",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				60.0,
+				112.0,
+				390.0,
+				252.0
+			],
+			"size": [
+				390.0,
+				252.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"cloth",
+				"dapple"
+			],
+			"description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
+			"texture": "res://assets/animations/backgrounds/near/shimenawa.tres",
+			"scene": "res://assets/animations/backgrounds/near/shimenawa.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/banner",
+			"label": "旗帜",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				636.0,
+				26.0,
+				138.0,
+				338.0
+			],
+			"size": [
+				138.0,
+				338.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"cloth",
+				"dapple"
+			],
+			"description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
+			"texture": "res://assets/animations/backgrounds/near/banner.tres",
+			"scene": "res://assets/animations/backgrounds/near/banner.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/stakes",
+			"label": "木桩",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				952.0,
+				83.0,
+				357.0,
+				281.0
+			],
+			"size": [
+				357.0,
+				281.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/stakes.tres",
+			"scene": "res://assets/animations/backgrounds/near/stakes.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/curtain",
+			"label": "布帘",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				60.0,
+				444.0,
+				386.0,
+				298.0
+			],
+			"size": [
+				386.0,
+				298.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"cloth",
+				"dapple"
+			],
+			"description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
+			"texture": "res://assets/animations/backgrounds/near/curtain.tres",
+			"scene": "res://assets/animations/backgrounds/near/curtain.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/small_barricade",
+			"label": "小拒马",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				556.0,
+				507.0,
+				326.0,
+				235.0
+			],
+			"size": [
+				326.0,
+				235.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/small_barricade.tres",
+			"scene": "res://assets/animations/backgrounds/near/small_barricade.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/dead_tree",
+			"label": "枯树",
+			"source": "res://assets/backgrounds/near_02.png",
+			"region": [
+				1022.0,
+				404.0,
+				266.0,
+				338.0
+			],
+			"size": [
+				266.0,
+				338.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/near/dead_tree.tres",
+			"scene": "res://assets/animations/backgrounds/near/dead_tree.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_02"
+		},
+		{
+			"id": "near/torii_silhouette",
+			"label": "鸟居剪影（顶部截断）",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				29.0,
+				0.0,
+				401.0,
+				378.0
+			],
+			"size": [
+				401.0,
+				378.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/torii_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/torii_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/lantern_silhouette",
+			"label": "石灯剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				490.0,
+				32.0,
+				198.0,
+				332.0
+			],
+			"size": [
+				198.0,
+				332.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 6.0,
+			"effects": [
+				"glow",
+				"dapple"
+			],
+			"description": "灯室光亮缓慢变化；石座与外框固定",
+			"texture": "res://assets/animations/backgrounds/near/lantern_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/lantern_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/bell_silhouette",
+			"label": "钟楼剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				740.0,
+				28.0,
+				269.0,
+				336.0
+			],
+			"size": [
+				269.0,
+				336.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"swing",
+				"dapple"
+			],
+			"description": "悬挂物轻摆；井架、钟亭与支座固定",
+			"texture": "res://assets/animations/backgrounds/near/bell_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/bell_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/roof_right",
+			"label": "右侧屋檐剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				1061.0,
+				26.0,
+				291.0,
+				338.0
+			],
+			"size": [
+				291.0,
+				338.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/roof_right.tres",
+			"scene": "res://assets/animations/backgrounds/near/roof_right.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/roof_left",
+			"label": "左侧屋檐剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				60.0,
+				410.0,
+				341.0,
+				332.0
+			],
+			"size": [
+				341.0,
+				332.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/near/roof_left.tres",
+			"scene": "res://assets/animations/backgrounds/near/roof_left.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/pine_silhouette",
+			"label": "松树剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				482.0,
+				410.0,
+				406.0,
+				332.0
+			],
+			"size": [
+				406.0,
+				332.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/near/pine_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/pine_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "near/cherry_silhouette",
+			"label": "樱树剪影",
+			"source": "res://assets/backgrounds/near_03.png",
+			"region": [
+				943.0,
+				410.0,
+				406.0,
+				332.0
+			],
+			"size": [
+				406.0,
+				332.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/near/cherry_silhouette.tres",
+			"scene": "res://assets/animations/backgrounds/near/cherry_silhouette.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/near_03"
+		},
+		{
+			"id": "town/row_house",
+			"label": "町屋",
+			"source": "res://assets/backgrounds/town_01.png",
+			"region": [
+				61.0,
+				66.0,
+				355.0,
+				418.0
+			],
+			"size": [
+				355,
+				418
+			],
+			"sheet_size": [
+				1743,
+				545
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"seed",
+				"town_life"
+			],
+			"description": "住户拉门、走出停留、返回屋内",
+			"texture": "res://assets/animations/backgrounds/town/row_house.tres",
+			"scene": "res://assets/animations/backgrounds/town/row_house.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_01"
+		},
+		{
+			"id": "town/cloth_shop",
+			"label": "布店",
+			"source": "res://assets/backgrounds/town_01.png",
+			"region": [
+				536.0,
+				141.0,
+				264.0,
+				343.0
+			],
+			"size": [
+				264,
+				343
+			],
+			"sheet_size": [
+				1743,
+				545
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"seed",
+				"town_life"
+			],
+			"description": "客人掀帘出店、停步、返回",
+			"texture": "res://assets/animations/backgrounds/town/cloth_shop.tres",
+			"scene": "res://assets/animations/backgrounds/town/cloth_shop.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_01"
+		},
+		{
+			"id": "town/tea_shop",
+			"label": "茶铺",
+			"source": "res://assets/backgrounds/town_01.png",
+			"region": [
+				921.0,
+				146.0,
+				331.0,
+				338.0
+			],
+			"size": [
+				331,
+				338
+			],
+			"sheet_size": [
+				1743,
+				545
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"seed",
+				"town_life"
+			],
+			"description": "茶铺店主递茶、收盘、致意",
+			"texture": "res://assets/animations/backgrounds/town/tea_shop.tres",
+			"scene": "res://assets/animations/backgrounds/town/tea_shop.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_01"
+		},
+		{
+			"id": "town/plaster_storehouse",
+			"label": "白墙仓房",
+			"source": "res://assets/backgrounds/town_01.png",
+			"region": [
+				1373.0,
+				61.0,
+				309.0,
+				423.0
+			],
+			"size": [
+				309,
+				423
+			],
+			"sheet_size": [
+				1743,
+				545
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"seed",
+				"town_life"
+			],
+			"description": "仓房伙计开门、提桶出入",
+			"texture": "res://assets/animations/backgrounds/town/plaster_storehouse.tres",
+			"scene": "res://assets/animations/backgrounds/town/plaster_storehouse.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_01"
+		},
+		{
+			"id": "town/barracks",
+			"label": "长屋",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				60.0,
+				106.0,
+				628.0,
+				224.0
+			],
+			"size": [
+				628,
+				224
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "长屋守卫走出、巡视、返回",
+			"texture": "res://assets/animations/backgrounds/town/barracks.tres",
+			"scene": "res://assets/animations/backgrounds/town/barracks.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/forge",
+			"label": "铁匠铺",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				810.0,
+				60.0,
+				346.0,
+				270.0
+			],
+			"size": [
+				346,
+				270
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"seed",
+				"town_life"
+			],
+			"description": "铁匠举锤、落锤、休息；炉火与火星呼应",
+			"texture": "res://assets/animations/backgrounds/town/forge.tres",
+			"scene": "res://assets/animations/backgrounds/town/forge.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/stone_well",
+			"label": "石井",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				1278.0,
+				146.0,
+				192.0,
+				184.0
+			],
+			"size": [
+				192,
+				184
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"swing",
+				"dapple",
+				"town_life"
+			],
+			"description": "井边居民提桶取水",
+			"texture": "res://assets/animations/backgrounds/town/stone_well.tres",
+			"scene": "res://assets/animations/backgrounds/town/stone_well.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/mini_shrine",
+			"label": "小祠",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				1590.0,
+				147.0,
+				222.0,
+				183.0
+			],
+			"size": [
+				222,
+				183
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "小祠前合掌、鞠躬、收手",
+			"texture": "res://assets/animations/backgrounds/town/mini_shrine.tres",
+			"scene": "res://assets/animations/backgrounds/town/mini_shrine.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/wayside_shrine",
+			"label": "路边神社",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				1934.0,
+				150.0,
+				214.0,
+				180.0
+			],
+			"size": [
+				214,
+				180
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "路边神社前参拜致意",
+			"texture": "res://assets/animations/backgrounds/town/wayside_shrine.tres",
+			"scene": "res://assets/animations/backgrounds/town/wayside_shrine.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/palisade_gate",
+			"label": "寨门",
+			"source": "res://assets/backgrounds/town_02.png",
+			"region": [
+				2271.0,
+				92.0,
+				450.0,
+				237.0
+			],
+			"size": [
+				450,
+				237
+			],
+			"sheet_size": [
+				2783,
+				390
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "寨门启闭、守卫巡查",
+			"texture": "res://assets/animations/backgrounds/town/palisade_gate.tres",
+			"scene": "res://assets/animations/backgrounds/town/palisade_gate.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_02"
+		},
+		{
+			"id": "town/inn",
+			"label": "旅馆",
+			"source": "res://assets/backgrounds/town_03.png",
+			"region": [
+				60.0,
+				78.0,
+				412.0,
+				578.0
+			],
+			"size": [
+				412,
+				578
+			],
+			"sheet_size": [
+				1909,
+				717
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"cloth",
+				"glow",
+				"dapple",
+				"town_life"
+			],
+			"description": "旅客从暖帘下走出，停留后回店",
+			"texture": "res://assets/animations/backgrounds/town/inn.tres",
+			"scene": "res://assets/animations/backgrounds/town/inn.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_03"
+		},
+		{
+			"id": "town/grain_store",
+			"label": "粮仓",
+			"source": "res://assets/backgrounds/town_03.png",
+			"region": [
+				594.0,
+				342.0,
+				343.0,
+				314.0
+			],
+			"size": [
+				343,
+				314
+			],
+			"sheet_size": [
+				1909,
+				717
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "粮仓伙计提货、搬运、放下",
+			"texture": "res://assets/animations/backgrounds/town/grain_store.tres",
+			"scene": "res://assets/animations/backgrounds/town/grain_store.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_03"
+		},
+		{
+			"id": "town/watchtower",
+			"label": "瞭望塔",
+			"source": "res://assets/backgrounds/town_03.png",
+			"region": [
+				1058.0,
+				61.0,
+				212.0,
+				595.0
+			],
+			"size": [
+				212,
+				595
+			],
+			"sheet_size": [
+				1909,
+				717
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "瞭望窗内探身、遮目远望、收手",
+			"texture": "res://assets/animations/backgrounds/town/watchtower.tres",
+			"scene": "res://assets/animations/backgrounds/town/watchtower.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_03"
+		},
+		{
+			"id": "town/market_stall",
+			"label": "市集摊位",
+			"source": "res://assets/backgrounds/town_03.png",
+			"region": [
+				1390.0,
+				410.0,
+				236.0,
+				246.0
+			],
+			"size": [
+				236,
+				246
+			],
+			"sheet_size": [
+				1909,
+				717
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"dapple",
+				"town_life"
+			],
+			"description": "摊主在柜台后摆盘、递茶、招呼",
+			"texture": "res://assets/animations/backgrounds/town/market_stall.tres",
+			"scene": "res://assets/animations/backgrounds/town/market_stall.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_03"
+		},
+		{
+			"id": "town/town_lantern",
+			"label": "町灯",
+			"source": "res://assets/backgrounds/town_03.png",
+			"region": [
+				1746.0,
+				440.0,
+				102.0,
+				216.0
+			],
+			"size": [
+				102,
+				216
+			],
+			"sheet_size": [
+				1909,
+				717
+			],
+			"frames": 48,
+			"fps": 8.0,
+			"effects": [
+				"glow",
+				"dapple",
+				"town_life"
+			],
+			"description": "灯室火光跳动，小飞虫绕灯盘旋",
+			"texture": "res://assets/animations/backgrounds/town/town_lantern.tres",
+			"scene": "res://assets/animations/backgrounds/town/town_lantern.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/town_03"
+		},
+		{
+			"id": "deco/grass",
+			"label": "草丛",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				112.0,
+				63.0,
+				228.0,
+				211.0
+			],
+			"size": [
+				228.0,
+				211.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/deco/grass.tres",
+			"scene": "res://assets/animations/backgrounds/deco/grass.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		},
+		{
+			"id": "deco/flowers",
+			"label": "花丛",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				564.0,
+				120.0,
+				246.0,
+				154.0
+			],
+			"size": [
+				246.0,
+				154.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/deco/flowers.tres",
+			"scene": "res://assets/animations/backgrounds/deco/flowers.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		},
+		{
+			"id": "deco/rock_pile",
+			"label": "碎石",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				1017.0,
+				113.0,
+				257.0,
+				172.0
+			],
+			"size": [
+				257.0,
+				172.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/deco/rock_pile.tres",
+			"scene": "res://assets/animations/backgrounds/deco/rock_pile.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		},
+		{
+			"id": "deco/bamboo_shoots",
+			"label": "竹笋",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				118.0,
+				464.0,
+				210.0,
+				223.0
+			],
+			"size": [
+				210.0,
+				223.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/deco/bamboo_shoots.tres",
+			"scene": "res://assets/animations/backgrounds/deco/bamboo_shoots.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		},
+		{
+			"id": "deco/moss_rock",
+			"label": "苔石",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				564.0,
+				549.0,
+				246.0,
+				138.0
+			],
+			"size": [
+				246.0,
+				138.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"dapple"
+			],
+			"description": "局部斑驳光影掠过表面；结构固定",
+			"texture": "res://assets/animations/backgrounds/deco/moss_rock.tres",
+			"scene": "res://assets/animations/backgrounds/deco/moss_rock.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		},
+		{
+			"id": "deco/leaves",
+			"label": "落叶",
+			"source": "res://assets/backgrounds/deco_01.png",
+			"region": [
+				977.0,
+				585.0,
+				343.0,
+				113.0
+			],
+			"size": [
+				343.0,
+				113.0
+			],
+			"sheet_size": [
+				1376.0,
+				768.0
+			],
+			"frames": 8.0,
+			"fps": 4.0,
+			"effects": [
+				"sway",
+				"dapple"
+			],
+			"description": "上部枝叶随风轻摆；根部固定",
+			"texture": "res://assets/animations/backgrounds/deco/leaves.tres",
+			"scene": "res://assets/animations/backgrounds/deco/leaves.tscn",
+			"atlas_folder": "res://assets/backgrounds/animated/atlases/deco_01"
+		}
+	]
+}

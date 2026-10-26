@@ -7,6 +7,8 @@
 			"source": "res://assets/backgrounds/far_01.png",
 			"texture": "res://assets/backgrounds/godot/far/hill_castle.tres",
 			"scene": "res://assets/backgrounds/godot/far/hill_castle.tscn",
+			"animation": "res://assets/animations/backgrounds/far/hill_castle.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/hill_castle.tscn",
 			"region": [
 				76,
 				66,
@@ -20,6 +22,8 @@
 			"source": "res://assets/backgrounds/far_01.png",
 			"texture": "res://assets/backgrounds/godot/far/pine_peak.tres",
 			"scene": "res://assets/backgrounds/godot/far/pine_peak.tscn",
+			"animation": "res://assets/animations/backgrounds/far/pine_peak.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/pine_peak.tscn",
 			"region": [
 				752,
 				67,
@@ -33,6 +37,8 @@
 			"source": "res://assets/backgrounds/far_01.png",
 			"texture": "res://assets/backgrounds/godot/far/sand_hills.tres",
 			"scene": "res://assets/backgrounds/godot/far/sand_hills.tscn",
+			"animation": "res://assets/animations/backgrounds/far/sand_hills.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/sand_hills.tscn",
 			"region": [
 				70,
 				496,
@@ -46,6 +52,8 @@
 			"source": "res://assets/backgrounds/far_01.png",
 			"texture": "res://assets/backgrounds/godot/far/waterfall_cliff.tres",
 			"scene": "res://assets/backgrounds/godot/far/waterfall_cliff.tscn",
+			"animation": "res://assets/animations/backgrounds/far/waterfall_cliff.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/waterfall_cliff.tscn",
 			"region": [
 				901,
 				388,
@@ -59,6 +67,8 @@
 			"source": "res://assets/backgrounds/far_02.png",
 			"texture": "res://assets/backgrounds/godot/far/fuji.tres",
 			"scene": "res://assets/backgrounds/godot/far/fuji.tscn",
+			"animation": "res://assets/animations/backgrounds/far/fuji.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/fuji.tscn",
 			"region": [
 				24,
 				86,
@@ -72,6 +82,8 @@
 			"source": "res://assets/backgrounds/far_02.png",
 			"texture": "res://assets/backgrounds/godot/far/castle_city.tres",
 			"scene": "res://assets/backgrounds/godot/far/castle_city.tscn",
+			"animation": "res://assets/animations/backgrounds/far/castle_city.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/castle_city.tscn",
 			"region": [
 				780,
 				32,
@@ -85,6 +97,8 @@
 			"source": "res://assets/backgrounds/far_02.png",
 			"texture": "res://assets/backgrounds/godot/far/shrine_island.tres",
 			"scene": "res://assets/backgrounds/godot/far/shrine_island.tscn",
+			"animation": "res://assets/animations/backgrounds/far/shrine_island.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/shrine_island.tscn",
 			"region": [
 				35,
 				428,
@@ -98,6 +112,8 @@
 			"source": "res://assets/backgrounds/far_02.png",
 			"texture": "res://assets/backgrounds/godot/far/cliff_temple.tres",
 			"scene": "res://assets/backgrounds/godot/far/cliff_temple.tscn",
+			"animation": "res://assets/animations/backgrounds/far/cliff_temple.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/cliff_temple.tscn",
 			"region": [
 				786,
 				411,
@@ -111,6 +127,8 @@
 			"source": "res://assets/backgrounds/far_03.png",
 			"texture": "res://assets/backgrounds/godot/far/cloud_fuji.tres",
 			"scene": "res://assets/backgrounds/godot/far/cloud_fuji.tscn",
+			"animation": "res://assets/animations/backgrounds/far/cloud_fuji.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/cloud_fuji.tscn",
 			"region": [
 				24,
 				55,
@@ -124,6 +142,8 @@
 			"source": "res://assets/backgrounds/far_03.png",
 			"texture": "res://assets/backgrounds/godot/far/pagoda_waterfall.tres",
 			"scene": "res://assets/backgrounds/godot/far/pagoda_waterfall.tscn",
+			"animation": "res://assets/animations/backgrounds/far/pagoda_waterfall.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/pagoda_waterfall.tscn",
 			"region": [
 				860,
 				20,
@@ -137,6 +157,8 @@
 			"source": "res://assets/backgrounds/far_03.png",
 			"texture": "res://assets/backgrounds/godot/far/bonsai_islands.tres",
 			"scene": "res://assets/backgrounds/godot/far/bonsai_islands.tscn",
+			"animation": "res://assets/animations/backgrounds/far/bonsai_islands.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/bonsai_islands.tscn",
 			"region": [
 				24,
 				462,
@@ -150,6 +172,8 @@
 			"source": "res://assets/backgrounds/far_03.png",
 			"texture": "res://assets/backgrounds/godot/far/terrace_slope.tres",
 			"scene": "res://assets/backgrounds/godot/far/terrace_slope.tscn",
+			"animation": "res://assets/animations/backgrounds/far/terrace_slope.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/terrace_slope.tscn",
 			"region": [
 				711,
 				436,
@@ -163,6 +187,8 @@
 			"source": "res://assets/backgrounds/far_04.png",
 			"texture": "res://assets/backgrounds/godot/far/mountain_monastery.tres",
 			"scene": "res://assets/backgrounds/godot/far/mountain_monastery.tscn",
+			"animation": "res://assets/animations/backgrounds/far/mountain_monastery.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/mountain_monastery.tscn",
 			"region": [
 				25,
 				39,
@@ -176,6 +202,8 @@
 			"source": "res://assets/backgrounds/far_04.png",
 			"texture": "res://assets/backgrounds/godot/far/twin_waterfall.tres",
 			"scene": "res://assets/backgrounds/godot/far/twin_waterfall.tscn",
+			"animation": "res://assets/animations/backgrounds/far/twin_waterfall.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/twin_waterfall.tscn",
 			"region": [
 				786,
 				26,
@@ -189,6 +217,8 @@
 			"source": "res://assets/backgrounds/far_04.png",
 			"texture": "res://assets/backgrounds/godot/far/terrace_hills.tres",
 			"scene": "res://assets/backgrounds/godot/far/terrace_hills.tscn",
+			"animation": "res://assets/animations/backgrounds/far/terrace_hills.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/terrace_hills.tscn",
 			"region": [
 				24,
 				456,
@@ -202,6 +232,8 @@
 			"source": "res://assets/backgrounds/far_04.png",
 			"texture": "res://assets/backgrounds/godot/far/golden_hall.tres",
 			"scene": "res://assets/backgrounds/godot/far/golden_hall.tscn",
+			"animation": "res://assets/animations/backgrounds/far/golden_hall.tres",
+			"animated_scene": "res://assets/animations/backgrounds/far/golden_hall.tscn",
 			"region": [
 				713,
 				404,
@@ -215,6 +247,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/torii.tres",
 			"scene": "res://assets/backgrounds/godot/mid/torii.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/torii.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/torii.tscn",
 			"region": [
 				54,
 				43,
@@ -228,6 +262,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/stone_lantern.tres",
 			"scene": "res://assets/backgrounds/godot/mid/stone_lantern.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/stone_lantern.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/stone_lantern.tscn",
 			"region": [
 				608,
 				49,
@@ -241,6 +277,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/thatch_house.tres",
 			"scene": "res://assets/backgrounds/godot/mid/thatch_house.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/thatch_house.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/thatch_house.tscn",
 			"region": [
 				943,
 				52,
@@ -254,6 +292,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/stone_pagoda.tres",
 			"scene": "res://assets/backgrounds/godot/mid/stone_pagoda.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/stone_pagoda.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/stone_pagoda.tscn",
 			"region": [
 				137,
 				407,
@@ -267,6 +307,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/shrine_well.tres",
 			"scene": "res://assets/backgrounds/godot/mid/shrine_well.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/shrine_well.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/shrine_well.tscn",
 			"region": [
 				508,
 				436,
@@ -280,6 +322,8 @@
 			"source": "res://assets/backgrounds/mid_01.png",
 			"texture": "res://assets/backgrounds/godot/mid/boulder.tres",
 			"scene": "res://assets/backgrounds/godot/mid/boulder.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/boulder.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/boulder.tscn",
 			"region": [
 				986,
 				444,
@@ -293,6 +337,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/white_castle.tres",
 			"scene": "res://assets/backgrounds/godot/mid/white_castle.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/white_castle.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/white_castle.tscn",
 			"region": [
 				49,
 				22,
@@ -306,6 +352,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/golden_pavilion.tres",
 			"scene": "res://assets/backgrounds/godot/mid/golden_pavilion.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/golden_pavilion.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/golden_pavilion.tscn",
 			"region": [
 				471,
 				52,
@@ -319,6 +367,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/hillside_temple.tres",
 			"scene": "res://assets/backgrounds/godot/mid/hillside_temple.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/hillside_temple.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/hillside_temple.tscn",
 			"region": [
 				900,
 				67,
@@ -332,6 +382,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/ceremonial_torii.tres",
 			"scene": "res://assets/backgrounds/godot/mid/ceremonial_torii.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/ceremonial_torii.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/ceremonial_torii.tscn",
 			"region": [
 				46,
 				419,
@@ -345,6 +397,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/torii_corridor.tres",
 			"scene": "res://assets/backgrounds/godot/mid/torii_corridor.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/torii_corridor.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/torii_corridor.tscn",
 			"region": [
 				486,
 				474,
@@ -358,6 +412,8 @@
 			"source": "res://assets/backgrounds/mid_02.png",
 			"texture": "res://assets/backgrounds/godot/mid/stone_bridge.tres",
 			"scene": "res://assets/backgrounds/godot/mid/stone_bridge.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/stone_bridge.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/stone_bridge.tscn",
 			"region": [
 				918,
 				499,
@@ -371,6 +427,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/buddha.tres",
 			"scene": "res://assets/backgrounds/godot/mid/buddha.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/buddha.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/buddha.tscn",
 			"region": [
 				71,
 				31,
@@ -384,6 +442,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/temple_gate.tres",
 			"scene": "res://assets/backgrounds/godot/mid/temple_gate.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/temple_gate.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/temple_gate.tscn",
 			"region": [
 				516,
 				47,
@@ -397,6 +457,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/five_pagoda.tres",
 			"scene": "res://assets/backgrounds/godot/mid/five_pagoda.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/five_pagoda.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/five_pagoda.tscn",
 			"region": [
 				1078,
 				13,
@@ -410,6 +472,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/black_castle.tres",
 			"scene": "res://assets/backgrounds/godot/mid/black_castle.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/black_castle.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/black_castle.tscn",
 			"region": [
 				37,
 				411,
@@ -423,6 +487,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/steep_roof_house.tres",
 			"scene": "res://assets/backgrounds/godot/mid/steep_roof_house.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/steep_roof_house.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/steep_roof_house.tscn",
 			"region": [
 				545,
 				476,
@@ -436,6 +502,8 @@
 			"source": "res://assets/backgrounds/mid_03.png",
 			"texture": "res://assets/backgrounds/godot/mid/watermill.tres",
 			"scene": "res://assets/backgrounds/godot/mid/watermill.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/watermill.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/watermill.tscn",
 			"region": [
 				1044,
 				553,
@@ -449,6 +517,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/cherry_tree.tres",
 			"scene": "res://assets/backgrounds/godot/mid/cherry_tree.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/cherry_tree.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/cherry_tree.tscn",
 			"region": [
 				30,
 				24,
@@ -462,6 +532,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/maple_tree.tres",
 			"scene": "res://assets/backgrounds/godot/mid/maple_tree.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/maple_tree.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/maple_tree.tscn",
 			"region": [
 				521,
 				20,
@@ -475,6 +547,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/snow_pine.tres",
 			"scene": "res://assets/backgrounds/godot/mid/snow_pine.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/snow_pine.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/snow_pine.tscn",
 			"region": [
 				953,
 				20,
@@ -488,6 +562,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/wisteria.tres",
 			"scene": "res://assets/backgrounds/godot/mid/wisteria.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/wisteria.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/wisteria.tscn",
 			"region": [
 				32,
 				502,
@@ -501,6 +577,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/plum_tree.tres",
 			"scene": "res://assets/backgrounds/godot/mid/plum_tree.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/plum_tree.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/plum_tree.tscn",
 			"region": [
 				556,
 				408,
@@ -514,6 +592,8 @@
 			"source": "res://assets/backgrounds/mid_04.png",
 			"texture": "res://assets/backgrounds/godot/mid/ginkgo.tres",
 			"scene": "res://assets/backgrounds/godot/mid/ginkgo.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/ginkgo.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/ginkgo.tscn",
 			"region": [
 				1069,
 				394,
@@ -527,6 +607,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/guardian_lion.tres",
 			"scene": "res://assets/backgrounds/godot/mid/guardian_lion.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/guardian_lion.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/guardian_lion.tscn",
 			"region": [
 				86,
 				52,
@@ -540,6 +622,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/purification_pavilion.tres",
 			"scene": "res://assets/backgrounds/godot/mid/purification_pavilion.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/purification_pavilion.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/purification_pavilion.tscn",
 			"region": [
 				410,
 				46,
@@ -553,6 +637,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/bell_pavilion.tres",
 			"scene": "res://assets/backgrounds/godot/mid/bell_pavilion.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/bell_pavilion.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/bell_pavilion.tscn",
 			"region": [
 				998,
 				49,
@@ -566,6 +652,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/votive_board.tres",
 			"scene": "res://assets/backgrounds/godot/mid/votive_board.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/votive_board.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/votive_board.tscn",
 			"region": [
 				46,
 				436,
@@ -579,6 +667,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/lantern_rack.tres",
 			"scene": "res://assets/backgrounds/godot/mid/lantern_rack.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/lantern_rack.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/lantern_rack.tscn",
 			"region": [
 				476,
 				436,
@@ -592,6 +682,8 @@
 			"source": "res://assets/backgrounds/mid_05.png",
 			"texture": "res://assets/backgrounds/godot/mid/wooden_bridge.tres",
 			"scene": "res://assets/backgrounds/godot/mid/wooden_bridge.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/wooden_bridge.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/wooden_bridge.tscn",
 			"region": [
 				849,
 				493,
@@ -605,6 +697,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/tea_house.tres",
 			"scene": "res://assets/backgrounds/godot/mid/tea_house.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/tea_house.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/tea_house.tscn",
 			"region": [
 				43,
 				43,
@@ -618,6 +712,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/parasol_bench.tres",
 			"scene": "res://assets/backgrounds/godot/mid/parasol_bench.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/parasol_bench.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/parasol_bench.tscn",
 			"region": [
 				614,
 				46,
@@ -631,6 +727,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/wooden_well.tres",
 			"scene": "res://assets/backgrounds/godot/mid/wooden_well.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/wooden_well.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/wooden_well.tscn",
 			"region": [
 				1052,
 				60,
@@ -644,6 +742,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/cart.tres",
 			"scene": "res://assets/backgrounds/godot/mid/cart.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/cart.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/cart.tscn",
 			"region": [
 				57,
 				473,
@@ -657,6 +757,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/storehouse.tres",
 			"scene": "res://assets/backgrounds/godot/mid/storehouse.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/storehouse.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/storehouse.tscn",
 			"region": [
 				556,
 				413,
@@ -670,6 +772,8 @@
 			"source": "res://assets/backgrounds/mid_06.png",
 			"texture": "res://assets/backgrounds/godot/mid/village_gate.tres",
 			"scene": "res://assets/backgrounds/godot/mid/village_gate.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/village_gate.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/village_gate.tscn",
 			"region": [
 				969,
 				473,
@@ -683,6 +787,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/temple_complex.tres",
 			"scene": "res://assets/backgrounds/godot/mid/temple_complex.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/temple_complex.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/temple_complex.tscn",
 			"region": [
 				19,
 				106,
@@ -696,6 +802,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/silver_pavilion.tres",
 			"scene": "res://assets/backgrounds/godot/mid/silver_pavilion.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/silver_pavilion.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/silver_pavilion.tscn",
 			"region": [
 				702,
 				55,
@@ -709,6 +817,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/white_keep.tres",
 			"scene": "res://assets/backgrounds/godot/mid/white_keep.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/white_keep.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/white_keep.tscn",
 			"region": [
 				1034,
 				30,
@@ -722,6 +832,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/ornate_gate.tres",
 			"scene": "res://assets/backgrounds/godot/mid/ornate_gate.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/ornate_gate.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/ornate_gate.tscn",
 			"region": [
 				36,
 				462,
@@ -735,6 +847,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/black_keep.tres",
 			"scene": "res://assets/backgrounds/godot/mid/black_keep.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/black_keep.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/black_keep.tscn",
 			"region": [
 				457,
 				394,
@@ -748,6 +862,8 @@
 			"source": "res://assets/backgrounds/mid_07.png",
 			"texture": "res://assets/backgrounds/godot/mid/raised_walkway.tres",
 			"scene": "res://assets/backgrounds/godot/mid/raised_walkway.tscn",
+			"animation": "res://assets/animations/backgrounds/mid/raised_walkway.tres",
+			"animated_scene": "res://assets/animations/backgrounds/mid/raised_walkway.tscn",
 			"region": [
 				876,
 				632,
@@ -761,6 +877,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/weapons.tres",
 			"scene": "res://assets/backgrounds/godot/near/weapons.tscn",
+			"animation": "res://assets/animations/backgrounds/near/weapons.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/weapons.tscn",
 			"region": [
 				29,
 				27,
@@ -774,6 +892,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/barrel_pile.tres",
 			"scene": "res://assets/backgrounds/godot/near/barrel_pile.tscn",
+			"animation": "res://assets/animations/backgrounds/near/barrel_pile.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/barrel_pile.tscn",
 			"region": [
 				452,
 				132,
@@ -787,6 +907,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/barrel_stack.tres",
 			"scene": "res://assets/backgrounds/godot/near/barrel_stack.tscn",
+			"animation": "res://assets/animations/backgrounds/near/barrel_stack.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/barrel_stack.tscn",
 			"region": [
 				895,
 				47,
@@ -800,6 +922,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/well_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/well_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/well_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/well_silhouette.tscn",
 			"region": [
 				52,
 				457,
@@ -813,6 +937,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/broken_wheel.tres",
 			"scene": "res://assets/backgrounds/godot/near/broken_wheel.tscn",
+			"animation": "res://assets/animations/backgrounds/near/broken_wheel.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/broken_wheel.tscn",
 			"region": [
 				488,
 				546,
@@ -826,6 +952,8 @@
 			"source": "res://assets/backgrounds/near_01.png",
 			"texture": "res://assets/backgrounds/godot/near/bamboo.tres",
 			"scene": "res://assets/backgrounds/godot/near/bamboo.tscn",
+			"animation": "res://assets/animations/backgrounds/near/bamboo.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/bamboo.tscn",
 			"region": [
 				896,
 				427,
@@ -839,6 +967,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/shimenawa.tres",
 			"scene": "res://assets/backgrounds/godot/near/shimenawa.tscn",
+			"animation": "res://assets/animations/backgrounds/near/shimenawa.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/shimenawa.tscn",
 			"region": [
 				60,
 				112,
@@ -852,6 +982,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/banner.tres",
 			"scene": "res://assets/backgrounds/godot/near/banner.tscn",
+			"animation": "res://assets/animations/backgrounds/near/banner.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/banner.tscn",
 			"region": [
 				636,
 				26,
@@ -865,6 +997,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/stakes.tres",
 			"scene": "res://assets/backgrounds/godot/near/stakes.tscn",
+			"animation": "res://assets/animations/backgrounds/near/stakes.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/stakes.tscn",
 			"region": [
 				952,
 				83,
@@ -878,6 +1012,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/curtain.tres",
 			"scene": "res://assets/backgrounds/godot/near/curtain.tscn",
+			"animation": "res://assets/animations/backgrounds/near/curtain.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/curtain.tscn",
 			"region": [
 				60,
 				444,
@@ -891,6 +1027,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/small_barricade.tres",
 			"scene": "res://assets/backgrounds/godot/near/small_barricade.tscn",
+			"animation": "res://assets/animations/backgrounds/near/small_barricade.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/small_barricade.tscn",
 			"region": [
 				556,
 				507,
@@ -904,6 +1042,8 @@
 			"source": "res://assets/backgrounds/near_02.png",
 			"texture": "res://assets/backgrounds/godot/near/dead_tree.tres",
 			"scene": "res://assets/backgrounds/godot/near/dead_tree.tscn",
+			"animation": "res://assets/animations/backgrounds/near/dead_tree.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/dead_tree.tscn",
 			"region": [
 				1022,
 				404,
@@ -917,6 +1057,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/torii_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/torii_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/torii_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/torii_silhouette.tscn",
 			"region": [
 				29,
 				0,
@@ -930,6 +1072,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/lantern_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/lantern_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/lantern_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/lantern_silhouette.tscn",
 			"region": [
 				490,
 				32,
@@ -943,6 +1087,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/bell_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/bell_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/bell_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/bell_silhouette.tscn",
 			"region": [
 				740,
 				28,
@@ -956,6 +1102,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/roof_right.tres",
 			"scene": "res://assets/backgrounds/godot/near/roof_right.tscn",
+			"animation": "res://assets/animations/backgrounds/near/roof_right.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/roof_right.tscn",
 			"region": [
 				1061,
 				26,
@@ -969,6 +1117,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/roof_left.tres",
 			"scene": "res://assets/backgrounds/godot/near/roof_left.tscn",
+			"animation": "res://assets/animations/backgrounds/near/roof_left.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/roof_left.tscn",
 			"region": [
 				60,
 				410,
@@ -982,6 +1132,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/pine_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/pine_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/pine_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/pine_silhouette.tscn",
 			"region": [
 				482,
 				410,
@@ -995,6 +1147,8 @@
 			"source": "res://assets/backgrounds/near_03.png",
 			"texture": "res://assets/backgrounds/godot/near/cherry_silhouette.tres",
 			"scene": "res://assets/backgrounds/godot/near/cherry_silhouette.tscn",
+			"animation": "res://assets/animations/backgrounds/near/cherry_silhouette.tres",
+			"animated_scene": "res://assets/animations/backgrounds/near/cherry_silhouette.tscn",
 			"region": [
 				943,
 				410,
@@ -1008,6 +1162,8 @@
 			"source": "res://assets/backgrounds/town_01.png",
 			"texture": "res://assets/backgrounds/godot/town/row_house.tres",
 			"scene": "res://assets/backgrounds/godot/town/row_house.tscn",
+			"animation": "res://assets/animations/backgrounds/town/row_house.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/row_house.tscn",
 			"region": [
 				61,
 				66,
@@ -1021,6 +1177,8 @@
 			"source": "res://assets/backgrounds/town_01.png",
 			"texture": "res://assets/backgrounds/godot/town/cloth_shop.tres",
 			"scene": "res://assets/backgrounds/godot/town/cloth_shop.tscn",
+			"animation": "res://assets/animations/backgrounds/town/cloth_shop.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/cloth_shop.tscn",
 			"region": [
 				536,
 				141,
@@ -1034,6 +1192,8 @@
 			"source": "res://assets/backgrounds/town_01.png",
 			"texture": "res://assets/backgrounds/godot/town/tea_shop.tres",
 			"scene": "res://assets/backgrounds/godot/town/tea_shop.tscn",
+			"animation": "res://assets/animations/backgrounds/town/tea_shop.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/tea_shop.tscn",
 			"region": [
 				921,
 				146,
@@ -1047,6 +1207,8 @@
 			"source": "res://assets/backgrounds/town_01.png",
 			"texture": "res://assets/backgrounds/godot/town/plaster_storehouse.tres",
 			"scene": "res://assets/backgrounds/godot/town/plaster_storehouse.tscn",
+			"animation": "res://assets/animations/backgrounds/town/plaster_storehouse.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/plaster_storehouse.tscn",
 			"region": [
 				1373,
 				61,
@@ -1060,6 +1222,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/barracks.tres",
 			"scene": "res://assets/backgrounds/godot/town/barracks.tscn",
+			"animation": "res://assets/animations/backgrounds/town/barracks.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/barracks.tscn",
 			"region": [
 				60,
 				106,
@@ -1073,6 +1237,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/forge.tres",
 			"scene": "res://assets/backgrounds/godot/town/forge.tscn",
+			"animation": "res://assets/animations/backgrounds/town/forge.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/forge.tscn",
 			"region": [
 				810,
 				60,
@@ -1086,6 +1252,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/stone_well.tres",
 			"scene": "res://assets/backgrounds/godot/town/stone_well.tscn",
+			"animation": "res://assets/animations/backgrounds/town/stone_well.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/stone_well.tscn",
 			"region": [
 				1278,
 				146,
@@ -1099,6 +1267,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/mini_shrine.tres",
 			"scene": "res://assets/backgrounds/godot/town/mini_shrine.tscn",
+			"animation": "res://assets/animations/backgrounds/town/mini_shrine.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/mini_shrine.tscn",
 			"region": [
 				1590,
 				147,
@@ -1112,6 +1282,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/wayside_shrine.tres",
 			"scene": "res://assets/backgrounds/godot/town/wayside_shrine.tscn",
+			"animation": "res://assets/animations/backgrounds/town/wayside_shrine.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/wayside_shrine.tscn",
 			"region": [
 				1934,
 				150,
@@ -1125,6 +1297,8 @@
 			"source": "res://assets/backgrounds/town_02.png",
 			"texture": "res://assets/backgrounds/godot/town/palisade_gate.tres",
 			"scene": "res://assets/backgrounds/godot/town/palisade_gate.tscn",
+			"animation": "res://assets/animations/backgrounds/town/palisade_gate.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/palisade_gate.tscn",
 			"region": [
 				2271,
 				92,
@@ -1138,6 +1312,8 @@
 			"source": "res://assets/backgrounds/town_03.png",
 			"texture": "res://assets/backgrounds/godot/town/inn.tres",
 			"scene": "res://assets/backgrounds/godot/town/inn.tscn",
+			"animation": "res://assets/animations/backgrounds/town/inn.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/inn.tscn",
 			"region": [
 				60,
 				78,
@@ -1151,6 +1327,8 @@
 			"source": "res://assets/backgrounds/town_03.png",
 			"texture": "res://assets/backgrounds/godot/town/grain_store.tres",
 			"scene": "res://assets/backgrounds/godot/town/grain_store.tscn",
+			"animation": "res://assets/animations/backgrounds/town/grain_store.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/grain_store.tscn",
 			"region": [
 				594,
 				342,
@@ -1164,6 +1342,8 @@
 			"source": "res://assets/backgrounds/town_03.png",
 			"texture": "res://assets/backgrounds/godot/town/watchtower.tres",
 			"scene": "res://assets/backgrounds/godot/town/watchtower.tscn",
+			"animation": "res://assets/animations/backgrounds/town/watchtower.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/watchtower.tscn",
 			"region": [
 				1058,
 				61,
@@ -1177,6 +1357,8 @@
 			"source": "res://assets/backgrounds/town_03.png",
 			"texture": "res://assets/backgrounds/godot/town/market_stall.tres",
 			"scene": "res://assets/backgrounds/godot/town/market_stall.tscn",
+			"animation": "res://assets/animations/backgrounds/town/market_stall.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/market_stall.tscn",
 			"region": [
 				1390,
 				410,
@@ -1190,6 +1372,8 @@
 			"source": "res://assets/backgrounds/town_03.png",
 			"texture": "res://assets/backgrounds/godot/town/town_lantern.tres",
 			"scene": "res://assets/backgrounds/godot/town/town_lantern.tscn",
+			"animation": "res://assets/animations/backgrounds/town/town_lantern.tres",
+			"animated_scene": "res://assets/animations/backgrounds/town/town_lantern.tscn",
 			"region": [
 				1746,
 				440,
@@ -1203,6 +1387,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/grass.tres",
 			"scene": "res://assets/backgrounds/godot/deco/grass.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/grass.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/grass.tscn",
 			"region": [
 				112,
 				63,
@@ -1216,6 +1402,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/flowers.tres",
 			"scene": "res://assets/backgrounds/godot/deco/flowers.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/flowers.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/flowers.tscn",
 			"region": [
 				564,
 				120,
@@ -1229,6 +1417,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/rock_pile.tres",
 			"scene": "res://assets/backgrounds/godot/deco/rock_pile.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/rock_pile.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/rock_pile.tscn",
 			"region": [
 				1017,
 				113,
@@ -1242,6 +1432,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/bamboo_shoots.tres",
 			"scene": "res://assets/backgrounds/godot/deco/bamboo_shoots.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/bamboo_shoots.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/bamboo_shoots.tscn",
 			"region": [
 				118,
 				464,
@@ -1255,6 +1447,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/moss_rock.tres",
 			"scene": "res://assets/backgrounds/godot/deco/moss_rock.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/moss_rock.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/moss_rock.tscn",
 			"region": [
 				564,
 				549,
@@ -1268,6 +1462,8 @@
 			"source": "res://assets/backgrounds/deco_01.png",
 			"texture": "res://assets/backgrounds/godot/deco/leaves.tres",
 			"scene": "res://assets/backgrounds/godot/deco/leaves.tscn",
+			"animation": "res://assets/animations/backgrounds/deco/leaves.tres",
+			"animated_scene": "res://assets/animations/backgrounds/deco/leaves.tscn",
 			"region": [
 				977,
 				585,

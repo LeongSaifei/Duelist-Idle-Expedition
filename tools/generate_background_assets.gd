@@ -3,6 +3,7 @@ extends SceneTree
 ## Deterministic atlas and Sprite2D resources, retaining the source PNG alpha.
 const LAYOUT := "res://assets/backgrounds/layout.json"
 const OUTPUT := "res://assets/backgrounds/godot/"
+const ANIMATIONS := "res://assets/animations/backgrounds/"
 var _check_only := false
 var _stale: Array[String] = []
 
@@ -30,6 +31,7 @@ func _initialize() -> void:
 			var region := Rect2i(cell.position + used.position, used.size)
 			var texture_path: String = OUTPUT + item["id"] + ".tres"
 			var scene_path: String = OUTPUT + item["id"] + ".tscn"
+			var scene_texture: String = ANIMATIONS + item["id"] + ".tres"
 			outputs[texture_path] = (
 				'[gd_resource type="AtlasTexture" load_steps=2 format=3]\n\n'
 				+ '[ext_resource type="Texture2D" path=%s id="source"]\n\n' % JSON.stringify(sheet["source"])
@@ -37,7 +39,7 @@ func _initialize() -> void:
 				+ 'region = Rect2(%d, %d, %d, %d)\nfilter_clip = true\n' % [region.position.x, region.position.y, region.size.x, region.size.y])
 			outputs[scene_path] = (
 				'[gd_scene load_steps=2 format=3]\n\n'
-				+ '[ext_resource type="Texture2D" path=%s id="texture"]\n\n' % JSON.stringify(texture_path)
+				+ '[ext_resource type="Texture2D" path=%s id="texture"]\n\n' % JSON.stringify(scene_texture)
 				+ '[node name=%s type="Sprite2D"]\n' % JSON.stringify(item["id"].get_file().to_pascal_case())
 				+ 'texture_filter = 1\ntexture = ExtResource("texture")\n'
 				+ 'offset = Vector2(0, %.1f)\n' % (-region.size.y / 2.0)
@@ -45,6 +47,7 @@ func _initialize() -> void:
 				+ 'metadata/label = %s\n' % JSON.stringify(item["label"]))
 			catalog.append({"id": item["id"], "label": item["label"],
 				"source": sheet["source"], "texture": texture_path, "scene": scene_path,
+				"animation": scene_texture, "animated_scene": ANIMATIONS + item["id"] + ".tscn",
 				"region": [region.position.x, region.position.y, region.size.x, region.size.y]})
 	outputs[OUTPUT + "catalog.json"] = JSON.stringify({"asset_count": catalog.size(), "assets": catalog}, "\t", false) + "\n"
 	# Validate the whole input before writing any output.

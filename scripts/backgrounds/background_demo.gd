@@ -175,7 +175,7 @@ func _fill_gallery(category: String) -> void:
 		card.tooltip_text = asset["scene"]
 		_grid.add_child(card)
 		var texture := TextureRect.new()
-		texture.texture = load(asset["texture"])
+		texture.texture = load(asset["animation"])
 		texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
