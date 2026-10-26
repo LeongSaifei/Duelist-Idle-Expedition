@@ -1,0 +1,266 @@
+{
+  "unit_name": "SpiritStag",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/animation_single_pose_20261025.json",
+  "reference_scale": 0.035555555555555556,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 10,
+  "frames": [
+    {
+      "action": "Sitting",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Sitting/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Sitting/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        25,
+        23,
+        60,
+        65
+      ]
+    },
+    {
+      "action": "Laying",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Laying/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Laying/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        25,
+        26,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        29,
+        24,
+        66,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        29,
+        23,
+        66,
+        64
+      ]
+    },
+    {
+      "action": "Cast",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Cast/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        29,
+        24,
+        66,
+        65
+      ]
+    },
+    {
+      "action": "Cast",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Cast/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Cast/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        30,
+        24,
+        71,
+        65
+      ]
+    },
+    {
+      "action": "Cast",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Cast/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Cast/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        30,
+        23,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Cast",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Cast/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        29,
+        24,
+        66,
+        65
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Walk/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Walk/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        28,
+        24,
+        66,
+        65
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SpiritStag/raw_single_pose_20261025/Walk/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SpiritStag/Walk/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.035555555555555556,
+      "visible_bounds": [
+        26,
+        24,
+        68,
+        64
+      ]
+    }
+  ]
+}

@@ -236,10 +236,15 @@ func _roster_tab(filter_index: int) -> void:
 		_navigate("roster")
 	_refresh_roster()
 
+func _set_codex_chrome(enabled: bool) -> void:
+	refs.management.theme = preload("res://assets/ui/codex/theme.tres") if enabled else null
+	refs.management.add_theme_stylebox_override("panel", preload("res://assets/ui/codex/frame.tres") if enabled else preload("res://assets/ui/dark/frame.tres"))
+
 func _show_codex(enabled: bool) -> void:
+	_set_codex_chrome(enabled)
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
-	refs.window_title.text = "敌人图鉴" if enabled else "远征地图"
+	refs.window_title.text = "角色图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
 
 func _navigate(key: String) -> void:
@@ -247,6 +252,8 @@ func _navigate(key: String) -> void:
 		return
 	if window_mode.concealed:
 		_set_concealed(false)
+	if key != "expedition":
+		_set_codex_chrome(false)
 	active_page = key
 	refs.local_tabs.visible = key in ["roster", "forge"]
 	refs.forge_tab.set_pressed_no_signal(key == "forge")

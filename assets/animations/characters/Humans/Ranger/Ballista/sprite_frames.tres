@@ -1,0 +1,32 @@
+[gd_resource type="SpriteFrames" load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Idle/000.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Idle/001.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Attack/000.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Attack/001.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Attack/002.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Attack/003.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Attack/004.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Hit/000.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Hit/001.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Death/000.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Ballista/Death/001.png" id="tex_10"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
+{"duration": 2, "texture": ExtResource("tex_1")}],
+"loop": true, "name": &"idle", "speed": 4},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_2")},
+{"duration": 1, "texture": ExtResource("tex_3")},
+{"duration": 1, "texture": ExtResource("tex_4")},
+{"duration": 2, "texture": ExtResource("tex_5")},
+{"duration": 1, "texture": ExtResource("tex_6")}],
+"loop": false, "name": &"attack", "speed": 8},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_7")},
+{"duration": 1, "texture": ExtResource("tex_8")}],
+"loop": false, "name": &"hit", "speed": 10},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_9")},
+{"duration": 3, "texture": ExtResource("tex_10")}],
+"loop": false, "name": &"death", "speed": 6}
+]

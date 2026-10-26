@@ -1,0 +1,66 @@
+{
+  "unit_name": "Siren",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/animation_single_pose_20261026_WaterOrb.json",
+  "reference_scale": 0.024,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Water_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/raw_single_pose_20261026/Water/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/Siren/WaterOrb/Water_Move/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1250,
+        540
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.024,
+      "visible_bounds": [
+        23,
+        42,
+        56,
+        62
+      ]
+    },
+    {
+      "action": "Water_Impact",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Siren/raw_single_pose_20261026/Water/001.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/Siren/WaterOrb/Water_Impact/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.024,
+      "visible_bounds": [
+        36,
+        29,
+        65,
+        56
+      ]
+    }
+  ]
+}

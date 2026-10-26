@@ -1,0 +1,341 @@
+{
+  "unit_name": "CosmicWeaver",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/animation_single_pose_20261025.json",
+  "reference_scale": 0.06451612903225806,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        23,
+        116,
+        99
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        25,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        680,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        37,
+        24,
+        122,
+        100
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        58,
+        27,
+        108,
+        99
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        40,
+        50,
+        123,
+        115
+      ]
+    },
+    {
+      "action": "Gravity_Net",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Gravity_Net/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        25,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Gravity_Net",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Gravity_Net/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Gravity_Net/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        118,
+        100
+      ]
+    },
+    {
+      "action": "Gravity_Net",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/Gravity_Net/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06451612903225806,
+      "visible_bounds": [
+        34,
+        24,
+        116,
+        100
+      ]
+    }
+  ]
+}

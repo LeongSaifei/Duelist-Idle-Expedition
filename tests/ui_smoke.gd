@@ -65,12 +65,18 @@ func _test_unbound_previews() -> void:
 	await click(ui.expedition.codex_button)
 	await frame()
 	var gallery = ui.refs.enemy_gallery
-	check(gallery.cards.size() == 9, "battle map codex contains all nine monsters")
+	check(gallery.cards.size() == gallery.library.roles("Humans").size() + gallery.library.roles("Monsters").size() + gallery.library.roles("Familiars").size(), "codex contains all characters in three categories")
 	for id in gallery.cards:
+		if not gallery.cards[id].visible:
+			continue
 		await click(gallery.cards[id])
-		check(gallery.preview.visual_id == id and gallery.action_picker.item_count == ui.character_library.entries[id].animations.size(), "enemy selection exposes its own actions: " + str(id))
-	gallery.filter.select(2)
-	gallery.filter.item_selected.emit(2)
+		check(gallery.preview.visual_id == id and gallery.action_picker.item_count == gallery.library.entries[id].animations.size() + _effect_action_count(gallery, id), "enemy selection exposes its own actions: " + str(id))
+	var undead_index := 0
+	for index in gallery.filter.item_count:
+		if gallery.filter.get_item_metadata(index) == "Undead":
+			undead_index = index
+	gallery.filter.select(undead_index)
+	gallery.filter.item_selected.emit(undead_index)
 	check(gallery.selected.begins_with("Monsters/Undead/") and not gallery.cards["Monsters/Swamp/Bomber"].visible, "enemy category filter updates selection")
 	gallery.filter.select(0)
 	gallery.filter.item_selected.emit(0)
@@ -81,14 +87,21 @@ func _test_unbound_previews() -> void:
 	await click(gallery.replay)
 	check(gallery.preview.actor.is_playing(), "enemy replay button restarts its action")
 	var drawn_size: Vector2 = gallery.preview.visible_bounds.size * gallery.preview.actor.scale
-	check(drawn_size.x <= 160 and drawn_size.y <= 144, "enemy art stays compact in a large window")
-	check(gallery.traits.text == "—" and gallery.attribute_rows.get_child(0).text == "—", "enemy details remain blank until a designer supplies data")
+	check(drawn_size.x <= gallery.preview.size.x - 8 and drawn_size.y <= gallery.preview.size.y - 8, "codex art uses the available portrait area without clipping")
+	check(gallery.traits.text == gallery.almanac[gallery.selected].summary and gallery.attribute_rows.get_child_count() == 8, "almanac shows authored descriptions and qualitative roles without invented combat stats")
 	gallery.set_enemy_details({"Monsters/Void/Colossus": {"traits": "Interface test", "attributes": {"Test attribute": "pending"}}})
 	check(gallery.traits.text == "Interface test" and gallery.attribute_rows.get_child_count() == 2 and gallery.attribute_rows.get_child(1).text == "pending", "enemy details accept supplied descriptions and attribute rows")
 	await click(gallery.cards["Monsters/Swamp/Bomber"])
-	check(gallery.traits.text == "—" and gallery.attribute_rows.get_child_count() == 1, "selecting another enemy clears the previous enemy details")
+	check(gallery.traits.text == gallery.almanac[gallery.selected].summary and gallery.attribute_rows.get_child_count() == 8, "selecting another character restores its own almanac description")
 	gallery.set_enemy_details({})
 	await click(gallery.cards["Monsters/Void/Colossus"])
+	await click(gallery.signature_play)
+	check(gallery.preview.action != "idle" and gallery.preview.action == gallery.action_picker.get_selected_metadata(), "signature demonstration plays a real character animation")
+	await click(gallery.previous_entry)
+	check(gallery.selected != "Monsters/Void/Colossus", "previous entry turns the almanac page")
+	await click(gallery.next_entry)
+	check(gallery.selected == "Monsters/Void/Colossus", "next entry returns to the selected page")
+	check(ui.refs.management.theme != null, "almanac applies warm-paper chrome to the native management window")
 	await capture("ui-enemy-gallery.png")
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
@@ -96,13 +109,17 @@ func _test_unbound_previews() -> void:
 	check(gallery.selected == "Monsters/Void/VoidMage", "small gallery scroll reaches the last enemy")
 	check_layout("minimum enemy gallery")
 	check(ui.management_window.get_visible_rect().encloses(gallery.preview.get_global_rect()) and ui.management_window.get_visible_rect().encloses(gallery.replay.get_global_rect()), "small gallery keeps the portrait and playback controls on screen")
-	check(ui.management_window.get_visible_rect().encloses(gallery.traits.get_global_rect()) and ui.management_window.get_visible_rect().encloses(gallery.attribute_rows.get_global_rect()), "small gallery keeps traits and attributes alongside the portrait")
+	check(ui.management_window.get_visible_rect().encloses(gallery.journal_scroll.get_global_rect()), "small almanac keeps its scrolling journal on screen")
+	gallery.journal_scroll.ensure_control_visible(gallery.story)
+	await frame()
+	check(gallery.journal_scroll.get_global_rect().has_point(gallery.story.get_global_rect().get_center()), "small almanac can scroll to the travel note")
 	await capture("ui-enemy-gallery-small.png")
 	ui.management_window.size = original_size
 	await frame()
 	await click(ui.refs.codex_back)
 	await frame()
 	check(not gallery.preview.actor.is_playing(), "returning to the map hides the codex and pauses animations")
+	check(ui.refs.management.theme == null, "leaving the almanac restores other management pages to their existing theme")
 	ui._return_to_camp()
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
@@ -939,3 +956,9 @@ func capture(filename: String) -> void:
 	DirAccess.make_dir_recursive_absolute("res://artifacts")
 	var result: Error = active_viewport().get_texture().get_image().save_png("res://artifacts/" + filename)
 	check(result == OK, "screenshot " + filename)
+
+func _effect_action_count(gallery: Control, id: String) -> int:
+	var total := 0
+	for effect in gallery.library.effects(id):
+		total += effect.animations.size()
+	return total

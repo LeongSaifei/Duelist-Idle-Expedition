@@ -1,0 +1,341 @@
+{
+  "unit_name": "Lich",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/animation_single_pose_20261025.json",
+  "reference_scale": 0.06019417475728155,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        26,
+        110,
+        98
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        820,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        28,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        44,
+        27,
+        120,
+        99
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        900,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        30,
+        27,
+        105,
+        98
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        35,
+        30,
+        111,
+        100
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        43,
+        61,
+        119,
+        110
+      ]
+    },
+    {
+      "action": "Frost_Cast",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Frost_Cast/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    },
+    {
+      "action": "Frost_Cast",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Frost_Cast/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Frost_Cast/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        36,
+        27,
+        110,
+        100
+      ]
+    },
+    {
+      "action": "Frost_Cast",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/Frost_Cast/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06019417475728155,
+      "visible_bounds": [
+        34,
+        27,
+        110,
+        99
+      ]
+    }
+  ]
+}

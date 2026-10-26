@@ -1,174 +1,347 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="1_jh0n6"]
-[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="2_yi75d"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_e8e1cc9a8b76.tres" id="shared_0"]
+[ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="gallery"]
+[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://scripts/views/codex_stage.gd" id="stage_script"]
+[ext_resource type="Theme" path="res://assets/ui/codex/theme.tres" id="theme"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/index.tres" id="index"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/paper.tres" id="paper"]
+[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/stage.tres" id="stage"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_huu07"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_sisu1"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_6ffii"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[node name="EnemyGallery" type="HBoxContainer" unique_id=898245853]
+[node name="EnemyGallery" type="HBoxContainer"]
 layout_mode = 2
+theme = ExtResource("theme")
 size_flags_vertical = 3
-script = ExtResource("1_jh0n6")
+theme_override_constants/separation = 10
+script = ExtResource("gallery")
 metadata/game_ref = "enemy_gallery"
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=398032694]
+[node name="Index" type="PanelContainer" parent="."]
+layout_mode = 2
 custom_minimum_size = Vector2(264, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_huu07")
+theme_override_styles/panel = ExtResource("index")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2455725]
+[node name="List" type="VBoxContainer" parent="Index"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="IndexTitle" type="Label" parent="Index/List"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "卷目  /  旅团异闻录"
+theme_override_colors/font_color = Color(0.56, 0.28, 0.19, 1)
+metadata/gallery_ref = "index_title"
+
+[node name="Categories" type="HBoxContainer" parent="Index/List"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Humans" type="Button" parent="Index/List/Categories"]
+layout_mode = 2
+text = "人类"
+mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = "TabButton"
+metadata/gallery_ref = "human_tab"
+
+[node name="Monsters" type="Button" parent="Index/List/Categories"]
+layout_mode = 2
+text = "妖异"
+mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = "TabButton"
+metadata/gallery_ref = "monster_tab"
+
+[node name="Familiars" type="Button" parent="Index/List/Categories"]
+layout_mode = 2
+text = "灵宠"
+mouse_default_cursor_shape = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = "TabButton"
+metadata/gallery_ref = "familiar_tab"
+
+[node name="Search" type="LineEdit" parent="Index/List"]
+layout_mode = 2
+placeholder_text = "搜索名称 / 系谱"
+clear_button_enabled = true
+metadata/gallery_ref = "search"
+
+[node name="FilterRow" type="HBoxContainer" parent="Index/List"]
 layout_mode = 2
 
-[node name="Filter" type="OptionButton" parent="PanelContainer/VBoxContainer" unique_id=1483719587]
+[node name="Filter" type="OptionButton" parent="Index/List/FilterRow"]
 layout_mode = 2
-selected = 0
-item_count = 4
-popup/item_0/text = "全部敌人"
-popup/item_0/id = 0
-popup/item_1/text = "沼泽"
-popup/item_1/id = 1
-popup/item_2/text = "亡灵"
-popup/item_2/id = 2
-popup/item_3/text = "虚空"
-popup/item_3/id = 3
+size_flags_horizontal = 3
 metadata/gallery_ref = "filter"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer" unique_id=2123635792]
+[node name="Count" type="Label" parent="Index/List/FilterRow"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = ""
+metadata/gallery_ref = "count"
+
+[node name="Empty" type="Label" parent="Index/List"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "未找到条目，试试其他关键词"
+visible = false
+autowrap_mode = 3
+metadata/gallery_ref = "empty"
+
+[node name="Scroll" type="ScrollContainer" parent="Index/List"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+metadata/gallery_ref = "scroll"
 
-[node name="CharacterGrid" type="GridContainer" parent="PanelContainer/VBoxContainer/ScrollContainer" unique_id=2051503367]
+[node name="Grid" type="GridContainer" parent="Index/List/Scroll"]
 layout_mode = 2
+columns = 3
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
-columns = 3
 metadata/gallery_ref = "grid"
 
-[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=1376657590]
+[node name="Portrait" type="PanelContainer" parent="."]
+layout_mode = 2
 custom_minimum_size = Vector2(208, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_sisu1")
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_styles/panel = ExtResource("paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer2" unique_id=869199547]
+[node name="Content" type="VBoxContainer" parent="Portrait"]
 layout_mode = 2
+theme_override_constants/separation = 6
+metadata/gallery_ref = "details"
 
-[node name="Title" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=52741087]
+[node name="Title" type="Label" parent="Portrait/Content"]
+layout_mode = 2
 theme_type_variation = "DisplayLabel"
-layout_mode = 2
-text = "投弹手"
+text = "角色图鉴"
+text_overrun_behavior = 3
 metadata/gallery_ref = "title"
 
-[node name="Subtitle" type="Label" parent="PanelContainer2/VBoxContainer" unique_id=1755965096]
-theme_type_variation = "BodyLabel"
+[node name="Subtitle" type="Label" parent="Portrait/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-text = "沼泽 · Bomber"
+theme_type_variation = "CaptionLabel"
+text = ""
 text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.51, 0.41, 0.31, 1)
 metadata/gallery_ref = "subtitle"
 
-[node name="Preview" type="Control" parent="PanelContainer2/VBoxContainer" unique_id=557656612]
-texture_filter = 1
-custom_minimum_size = Vector2(0, 40)
-clip_contents = true
+[node name="Badge" type="Label" parent="Portrait/Content"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = ""
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+metadata/gallery_ref = "role_badge"
+
+[node name="Stage" type="PanelContainer" parent="Portrait/Content"]
 layout_mode = 2
 size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 24)
+theme_override_styles/panel = ExtResource("stage")
+script = ExtResource("stage_script")
+
+[node name="Preview" type="Control" parent="Portrait/Content/Stage"]
+layout_mode = 2
+script = ExtResource("actor")
+custom_minimum_size = Vector2(0, 8)
+texture_filter = 1
 mouse_filter = 2
-script = ExtResource("2_yi75d")
-max_display_size = Vector2(160, 144)
+preserve_relative_size = true
 metadata/gallery_ref = "preview"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer2/VBoxContainer" unique_id=1682843568]
+[node name="ActionRow" type="HBoxContainer" parent="Portrait/Content"]
 layout_mode = 2
 
-[node name="ActionPicker" type="OptionButton" parent="PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1860900250]
+[node name="ActionPicker" type="OptionButton" parent="Portrait/Content/ActionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-selected = 2
-item_count = 3
-popup/item_0/text = "攻击"
-popup/item_0/id = 0
-popup/item_1/text = "炸弹"
-popup/item_1/id = 1
-popup/item_2/text = "待机"
-popup/item_2/id = 2
+fit_to_longest_item = false
+clip_text = true
 metadata/gallery_ref = "action_picker"
 
-[node name="Replay" type="Button" parent="PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1743369556]
+[node name="Replay" type="Button" parent="Portrait/Content/ActionRow"]
 layout_mode = 2
 text = "重播"
+mouse_default_cursor_shape = 2
 metadata/gallery_ref = "replay"
 
-[node name="PanelContainer3" type="PanelContainer" parent="." unique_id=737063764]
-custom_minimum_size = Vector2(180, 0)
+[node name="PlaybackRow" type="HBoxContainer" parent="Portrait/Content"]
 layout_mode = 2
+
+[node name="Playback" type="Button" parent="Portrait/Content/PlaybackRow"]
+layout_mode = 2
+text = "暂停"
+mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_6ffii")
+metadata/gallery_ref = "playback"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3" unique_id=1116824762]
+[node name="Speed" type="OptionButton" parent="Portrait/Content/PlaybackRow"]
 layout_mode = 2
+selected = 1
+item_count = 3
+popup/item_0/text = "0.5×"
+popup/item_0/id = 0
+popup/item_1/text = "1×"
+popup/item_1/id = 1
+popup/item_2/text = "2×"
+popup/item_2/id = 2
+metadata/gallery_ref = "speed"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer3/VBoxContainer" unique_id=1250650251]
+[node name="PageNavigation" type="HBoxContainer" parent="Portrait/Content"]
 layout_mode = 2
-size_flags_vertical = 3
+alignment = 1
+metadata/gallery_ref = "page_navigation"
+
+[node name="Previous" type="Button" parent="Portrait/Content/PageNavigation"]
+layout_mode = 2
+text = "←"
+mouse_default_cursor_shape = 2
+theme_type_variation = "CaptionQuietButton"
+metadata/gallery_ref = "previous_entry"
+
+[node name="PageNumber" type="Label" parent="Portrait/Content/PageNavigation"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = ""
+horizontal_alignment = 1
+size_flags_horizontal = 3
+metadata/gallery_ref = "page_number"
+
+[node name="Next" type="Button" parent="Portrait/Content/PageNavigation"]
+layout_mode = 2
+text = "→"
+mouse_default_cursor_shape = 2
+theme_type_variation = "CaptionQuietButton"
+metadata/gallery_ref = "next_entry"
+
+[node name="Journal" type="PanelContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(210, 0)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.1
+theme_override_styles/panel = ExtResource("paper")
+metadata/gallery_ref = "info_panel"
+
+[node name="Scroll" type="ScrollContainer" parent="Journal"]
+layout_mode = 2
 horizontal_scroll_mode = 0
+size_flags_vertical = 3
+metadata/gallery_ref = "journal_scroll"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer3/VBoxContainer/ScrollContainer" unique_id=1193968669]
+[node name="Entry" type="VBoxContainer" parent="Journal/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="Label" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1416970343]
+[node name="Serial" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = ""
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+metadata/gallery_ref = "entry_number"
+
+[node name="NotesHeading" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
 theme_type_variation = "HeadingLabel"
-layout_mode = 2
-text = "特点"
+text = "本传"
+metadata/gallery_ref = "notes_heading"
 
-[node name="Traits" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1496307950]
-theme_type_variation = "BodyLabel"
+[node name="Traits" type="Label" parent="Journal/Scroll/Entry"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
-text = "—"
+theme_type_variation = "BodyLabel"
+text = ""
 autowrap_mode = 3
 metadata/gallery_ref = "traits"
 
-[node name="HSeparator" type="HSeparator" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1537378338]
+[node name="NotesRule" type="HSeparator" parent="Journal/Scroll/Entry"]
 layout_mode = 2
+metadata/gallery_ref = "notes_separator"
 
-[node name="Label2" type="Label" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=1914873394]
-theme_type_variation = "HeadingLabel"
+[node name="Attributes" type="GridContainer" parent="Journal/Scroll/Entry"]
 layout_mode = 2
-text = "属性"
-
-[node name="AttributeRows" type="GridContainer" parent="PanelContainer3/VBoxContainer/ScrollContainer/VBoxContainer" unique_id=322879367]
-layout_mode = 2
+columns = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 8
-columns = 2
+theme_override_constants/v_separation = 5
 metadata/gallery_ref = "attribute_rows"
+
+[node name="Rule1" type="HSeparator" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+
+[node name="SkillHeading" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "拿手招式"
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="SkillName" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "HeadingLabel"
+text = ""
+autowrap_mode = 3
+metadata/gallery_ref = "skill_name"
+
+[node name="SkillDescription" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+text = ""
+autowrap_mode = 3
+metadata/gallery_ref = "skill_description"
+
+[node name="Demonstrate" type="Button" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+text = "演示招式 →"
+mouse_default_cursor_shape = 2
+theme_type_variation = "CaptionQuietButton"
+size_flags_horizontal = 0
+metadata/gallery_ref = "signature_play"
+
+[node name="Rule2" type="HSeparator" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+
+[node name="AdviceHeading" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "交战心得"
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Advice" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+text = ""
+autowrap_mode = 3
+metadata/gallery_ref = "advice"
+
+[node name="Rule3" type="HSeparator" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+
+[node name="StoryHeading" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "旅人手记"
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Story" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+text = ""
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.48, 0.38, 0.28, 1)
+metadata/gallery_ref = "story"
+
+[node name="Rule4" type="HSeparator" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+
+[node name="AnimationInfo" type="Label" parent="Journal/Scroll/Entry"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = ""
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.54, 0.44, 0.34, 1)
+metadata/gallery_ref = "animation_info"

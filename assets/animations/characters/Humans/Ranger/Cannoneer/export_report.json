@@ -1,0 +1,266 @@
+{
+  "unit_name": "Cannoneer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/animation_single_pose_20261026.json",
+  "reference_scale": 0.040336134453781515,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 10,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        65,
+        50,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        65,
+        49,
+        109,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        490,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        63,
+        51,
+        108,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        65,
+        50,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        63,
+        54,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        550,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        60,
+        73,
+        107,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        65,
+        50,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        64,
+        50,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        530,
+        1240
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        62,
+        55,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        460,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.040336134453781515,
+      "visible_bounds": [
+        65,
+        50,
+        109,
+        102
+      ]
+    }
+  ]
+}

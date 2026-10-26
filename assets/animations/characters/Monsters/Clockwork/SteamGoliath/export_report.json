@@ -1,0 +1,341 @@
+{
+  "unit_name": "SteamGoliath",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/animation_single_pose_20261026.json",
+  "reference_scale": 0.05663716814159292,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        29,
+        119,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        51,
+        34,
+        117,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        680,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        44,
+        31,
+        111,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1230
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        53,
+        31,
+        121,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1160
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        49,
+        38,
+        115,
+        107
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        770,
+        900
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        38,
+        57,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Steam_Burst",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Steam_Burst/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Steam_Burst",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Steam_Burst/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Steam_Burst/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    },
+    {
+      "action": "Steam_Burst",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SteamGoliath/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/SteamGoliath/Steam_Burst/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05663716814159292,
+      "visible_bounds": [
+        50,
+        30,
+        119,
+        103
+      ]
+    }
+  ]
+}

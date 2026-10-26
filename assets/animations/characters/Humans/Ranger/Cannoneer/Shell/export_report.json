@@ -1,0 +1,41 @@
+{
+  "unit_name": "Cannoneer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/animation_single_pose_20261026_Shell.json",
+  "reference_scale": 0.02127659574468085,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Shell_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Cannoneer/raw_single_pose_20261026/Shell/000.png",
+      "output": "res://assets/sprites/Humans/Ranger/Cannoneer/Shell/Shell_Move/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1250,
+        510
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02127659574468085,
+      "visible_bounds": [
+        25,
+        44,
+        57,
+        55
+      ]
+    }
+  ]
+}

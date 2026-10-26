@@ -1,0 +1,311 @@
+{
+  "unit_name": "AbyssTentacle",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/animation_single_pose_20261024.json",
+  "reference_scale": 0.07231638418079096,
+  "canvas": [
+	162,
+	162
+  ],
+  "pivot": [
+	81,
+	101
+  ],
+  "frame_count": 12,
+  "frames": [
+	{
+	  "action": "Idle",
+	  "frame": 0,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Idle/000.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1090
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		56,
+		27,
+		111,
+		112
+	  ]
+	},
+	{
+	  "action": "Idle",
+	  "frame": 1,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/001.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Idle/001.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		640,
+		1100
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		54,
+		22,
+		105,
+		108
+	  ]
+	},
+	{
+	  "action": "Attack",
+	  "frame": 0,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Attack/000.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1090
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		56,
+		27,
+		111,
+		112
+	  ]
+	},
+	{
+	  "action": "Attack",
+	  "frame": 1,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Attack/001.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Attack/001.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		820,
+		1110
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		26,
+		32,
+		106,
+		110
+	  ]
+	},
+	{
+	  "action": "Attack",
+	  "frame": 2,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Attack/002.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Attack/002.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		700,
+		1120
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		42,
+		50,
+		119,
+		110
+	  ]
+	},
+	{
+	  "action": "Attack",
+	  "frame": 3,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Attack/003.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1090
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		56,
+		27,
+		111,
+		112
+	  ]
+	},
+	{
+	  "action": "Hit",
+	  "frame": 0,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Hit/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Hit/000.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		660,
+		1130
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		53,
+		50,
+		110,
+		109
+	  ]
+	},
+	{
+	  "action": "Hit",
+	  "frame": 1,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Hit/001.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1090
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		56,
+		27,
+		111,
+		112
+	  ]
+	},
+	{
+	  "action": "Death",
+	  "frame": 0,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Idle/000.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Death/000.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1090
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		56,
+		27,
+		111,
+		112
+	  ]
+	},
+	{
+	  "action": "Death",
+	  "frame": 1,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Death/001.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Death/001.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		640,
+		1100
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		55,
+		43,
+		109,
+		109
+	  ]
+	},
+	{
+	  "action": "Death",
+	  "frame": 2,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Death/002.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Death/002.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1100
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": [
+		66,
+		71,
+		98,
+		111
+	  ]
+	},
+	{
+	  "action": "Death",
+	  "frame": 3,
+	  "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AbyssTentacle/raw_single_pose_20261024/Death/003.png",
+	  "output": "res://assets/sprites/Monsters/Void/AbyssTentacle/Death/003.png",
+	  "canvas": [
+		162,
+		162
+	  ],
+	  "source_anchor": [
+		650,
+		1100
+	  ],
+	  "offset": [
+		0,
+		0
+	  ],
+	  "scale": 0.07231638418079096,
+	  "visible_bounds": null
+	}
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "unit_name": "WarBear",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/animation_single_pose_20261025.json",
+  "reference_scale": 0.036585365853658534,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 12,
+  "frames": [
+    {
+      "action": "Sitting",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Sitting/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Sitting/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        30,
+        30,
+        72,
+        64
+      ]
+    },
+    {
+      "action": "Sleeping",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Sleeping/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Sleeping/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        855
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        35,
+        75,
+        69
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        30,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        29,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        30,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        28,
+        29,
+        73,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        760,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        24,
+        31,
+        78,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        30,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Walk/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        30,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Walk/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Walk/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        25,
+        31,
+        73,
+        64
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Run/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        945
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        31,
+        76,
+        65
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/WarBear/raw_single_pose_20261025/Run/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/WarBear/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036585365853658534,
+      "visible_bounds": [
+        22,
+        31,
+        74,
+        65
+      ]
+    }
+  ]
+}

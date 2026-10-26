@@ -1,0 +1,341 @@
+{
+  "unit_name": "FlameDrake",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/animation_single_pose_20261026.json",
+  "reference_scale": 0.03170731707317073,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Flying_Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Flying_Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Flying_Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Flying_Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        30,
+        67,
+        67
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        32,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        67,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        32,
+        67,
+        68
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Walk/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Walk/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        27,
+        31,
+        64,
+        64
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Walk/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Walk/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        830,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        30,
+        63,
+        64
+      ]
+    },
+    {
+      "action": "Dragon_Roar",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Dragon_Roar/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        66,
+        68
+      ]
+    },
+    {
+      "action": "Dragon_Roar",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Dragon_Roar/000.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Dragon_Roar/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        25,
+        31,
+        67,
+        68
+      ]
+    },
+    {
+      "action": "Dragon_Roar",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameDrake/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FlameDrake/Dragon_Roar/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03170731707317073,
+      "visible_bounds": [
+        26,
+        31,
+        67,
+        68
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/pixel_style/samurai_dark_v1/animations/Familiars/Feline/NightBlade/sprite_frames.tres" id="frames"]
+
+[node name="NightBlade" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"

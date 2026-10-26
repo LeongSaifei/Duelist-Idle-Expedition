@@ -1,0 +1,311 @@
+{
+  "unit_name": "VoidLarva",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/animation_single_pose_20261025.json",
+  "reference_scale": 0.028169014084507043,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 12,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        35,
+        44,
+        63,
+        65
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        35,
+        43,
+        63,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        35,
+        44,
+        63,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        31,
+        41,
+        63,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        31,
+        45,
+        63,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        35,
+        44,
+        63,
+        65
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        31,
+        44,
+        63,
+        68
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        35,
+        44,
+        63,
+        65
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        29,
+        39,
+        62,
+        69
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Blank/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        627,
+        627
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": null
+    },
+    {
+      "action": "Infest",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Infest/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        31,
+        41,
+        63,
+        68
+      ]
+    },
+    {
+      "action": "Infest",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/VoidLarva/raw_single_pose_20261025/Infest/000.png",
+      "output": "res://assets/sprites/Monsters/Void/VoidLarva/Infest/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        1030
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.028169014084507043,
+      "visible_bounds": [
+        31,
+        37,
+        64,
+        65
+      ]
+    }
+  ]
+}

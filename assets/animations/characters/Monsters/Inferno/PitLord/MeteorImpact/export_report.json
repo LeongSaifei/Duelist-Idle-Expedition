@@ -1,0 +1,66 @@
+{
+  "unit_name": "PitLord",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/animation_single_pose_20261026_MeteorImpact.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Meteor_Impact",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Impact/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/MeteorImpact/Meteor_Impact/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        56,
+        62,
+        106,
+        109
+      ]
+    },
+    {
+      "action": "Meteor_Impact",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Impact/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/MeteorImpact/Meteor_Impact/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        850
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        56,
+        69,
+        105,
+        114
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Monk/IronFist/sprite_frames.tres" id="frames"]
+
+[node name="IronFist" type="AnimatedSprite2D"]
+texture_filter = 1
+centered = false
+offset = Vector2(-81, -101)
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"

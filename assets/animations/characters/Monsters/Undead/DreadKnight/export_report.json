@@ -1,0 +1,416 @@
+{
+  "unit_name": "DreadKnight",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/animation_single_pose_20261024.json",
+  "reference_scale": 0.06097560975609756,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 16,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        56,
+        39,
+        125,
+        107
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Attack1/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        34,
+        29,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Attack1/002.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        430,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        56,
+        40,
+        131,
+        109
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Attack2/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        820,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        31,
+        28,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Attack2/002.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        430,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        55,
+        47,
+        131,
+        103
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Run/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Run/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        900,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        27,
+        47,
+        100,
+        108
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Run/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Run/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        880,
+        1110
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        28,
+        38,
+        102,
+        105
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        52,
+        37,
+        125,
+        111
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        54,
+        38,
+        119,
+        106
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        52,
+        37,
+        125,
+        111
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DreadKnight/raw_single_pose_20261024/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/DreadKnight/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        550,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06097560975609756,
+      "visible_bounds": [
+        49,
+        64,
+        123,
+        108
+      ]
+    }
+  ]
+}

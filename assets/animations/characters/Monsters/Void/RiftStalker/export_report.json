@@ -1,0 +1,416 @@
+{
+  "unit_name": "RiftStalker",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/animation_single_pose_20261024.json",
+  "reference_scale": 0.05675675675675676,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 16,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        680,
+        1140
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        46,
+        39,
+        111,
+        107
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Attack1/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        680,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        46,
+        48,
+        109,
+        107
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Attack1/002.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        480,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        57,
+        53,
+        124,
+        110
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Run/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Run/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1070
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        45,
+        111,
+        110
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Run/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Run/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        44,
+        55,
+        107,
+        108
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Roll/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Roll/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Roll/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        660,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        48,
+        49,
+        110,
+        104
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Roll/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Roll/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        660,
+        1110
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        45,
+        50,
+        111,
+        108
+      ]
+    },
+    {
+      "action": "Roll",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Roll/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        720,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        44,
+        48,
+        108,
+        108
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        49,
+        53,
+        97,
+        108
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        720,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        44,
+        48,
+        108,
+        108
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftStalker/raw_single_pose_20261024/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftStalker/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05675675675675676,
+      "visible_bounds": [
+        46,
+        74,
+        114,
+        105
+      ]
+    }
+  ]
+}

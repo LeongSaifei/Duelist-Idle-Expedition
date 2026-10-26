@@ -1,0 +1,41 @@
+{
+  "unit_name": "IronFist",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/animation_single_pose_20261026_FistTrail.json",
+  "reference_scale": 0.03142857142857143,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Fist_Impact",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronFist/raw_single_pose_20261026/FistTrail/000.png",
+      "output": "res://assets/sprites/Humans/Monk/IronFist/FistTrail/Fist_Impact/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        520
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03142857142857143,
+      "visible_bounds": [
+        19,
+        37,
+        58,
+        63
+      ]
+    }
+  ]
+}

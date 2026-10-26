@@ -1,0 +1,66 @@
+{
+  "unit_name": "DrownedCaptain",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DrownedCaptain/animation_single_pose_20261026_GhostAnchor.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Ghost_Anchor_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DrownedCaptain/raw_single_pose_20261026/Anchor/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/DrownedCaptain/GhostAnchor/Ghost_Anchor_Move/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        1100,
+        510
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        37,
+        62,
+        98,
+        101
+      ]
+    },
+    {
+      "action": "Ghost_Anchor_Impact",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DrownedCaptain/raw_single_pose_20261026/Anchor/001.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/DrownedCaptain/GhostAnchor/Ghost_Anchor_Impact/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        920,
+        850
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        45,
+        48,
+        98,
+        92
+      ]
+    }
+  ]
+}
