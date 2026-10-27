@@ -36,6 +36,32 @@ func run(tree: SceneTree, check: Callable) -> void:
 				valid = valid and Rect2(Vector2.ZERO, extent).encloses(rect)
 				valid = valid and (is_equal_approx(factor, roundf(factor)) or is_equal_approx(1.0 / factor, roundf(1.0 / factor)))
 		check.call(valid, category + " previews fit thumbnails and portraits using pixel steps")
+	# Generated bosses and high-density artwork must not shrink other portraits.
+	var complete_library := Library.new(true)
+	for category in Library.CATEGORIES:
+		var fits := true
+		var readable := true
+		for role in complete_library.roles(category):
+			preview.set_visual(complete_library, role.id)
+			for extent in [Vector2(54, 48), Vector2(180, 84), Vector2(330, 300)]:
+				preview.size = extent
+				preview.arrange()
+				var drawn := preview.visible_bounds.size * preview.actor.scale
+				var origin := preview.actor.position + (preview.actor.offset + preview.visible_bounds.position) * preview.actor.scale
+				fits = fits and Rect2(Vector2.ZERO, extent).encloses(Rect2(origin, drawn))
+				var room: Vector2 = extent - Vector2(8, 8)
+				readable = readable and maxf(drawn.x / room.x, drawn.y / room.y) >= 0.49
+		check.call(fits and readable, category + " complete catalog fills individual previews without clipping, including generated artwork")
+	card = Card.new()
+	grid = GridContainer.new()
+	tree.root.add_child(grid)
+	grid.add_child(card)
+	card.status.text = "未解锁"
+	card.preview.set_visual(complete_library, "Humans/Knight/Bulwark")
+	await tree.process_frame
+	await tree.process_frame
+	check.call(card.preview.position.y >= card.status.position.y + card.status.size.y and card.preview.get_rect().end.y <= card.caption.position.y, "enlarged thumbnails reserve separate areas for status and name")
+	grid.queue_free()
 	preview.preserve_relative_size = true
 	preview.max_display_size = Vector2(192, 224)
 	for extent in [Vector2(58, 69), Vector2(144, 232), Vector2(280, 248)]:

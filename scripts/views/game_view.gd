@@ -37,6 +37,7 @@ var selected_hero := ""
 var roster_filter := 0
 var modal: Control
 var modal_action: Callable
+var modal_previous_focus: WeakRef
 var offline_reward := {}
 var save_status := "每 10 秒自动保存"
 var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
@@ -236,10 +237,12 @@ func _build_dev_panel() -> void:
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
 	reset_button = _extra_button("重置进度（测试）…", _confirm_reset)
 	UI.button_icon(reset_button, "reset")
-	column.add_child(reset_button)
+	var actions := HFlowContainer.new()
+	column.add_child(actions)
+	actions.add_child(reset_button)
 	restore_button = _extra_button("恢复重置前的进度…", _confirm_restore)
 	UI.button_icon(restore_button, "restore")
-	column.add_child(restore_button)
+	actions.add_child(restore_button)
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
 
@@ -364,8 +367,11 @@ func _focus_equipment(id: String) -> void:
 func _show_codex(enabled: bool) -> void:
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
+	refs.codex_back.visible = enabled
 	refs.window_title.text = "角色图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
+	if management_window.visible:
+		(refs.codex_back if enabled else expedition.codex_button).grab_focus()
 	if motion_feedback != null:
 		motion_feedback.reveal(refs.codex_page if enabled else expedition)
 
@@ -380,6 +386,7 @@ func _navigate(key: String) -> void:
 		_set_concealed(false)
 	var page_changed := active_page != key or not management_window.visible
 	active_page = key
+	refs.codex_back.hide()
 	nav.forge.set_pressed_no_signal(false)
 	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
 	if key == "expedition":
@@ -674,6 +681,10 @@ func _request_party() -> void:
 	action_requested.emit("party", selected_hero)
 
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false) -> void:
+	if not modal.visible:
+		var source_window := management_window if management_window.visible else get_window()
+		var focused := source_window.gui_get_focus_owner()
+		modal_previous_focus = weakref(focused) if focused != null else null
 	refs.modal_scroll.scroll_vertical = 0
 	refs.modal_title.text = title
 	refs.modal_body.text = body
@@ -688,12 +699,10 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 	window_mode.open_dialog(get_window(), management_window, dialog_window)
 	if motion_feedback != null:
 		motion_feedback.reveal(modal.get_node("MarginContainer"), 0.14)
-	for button in find_children("*", "BaseButton", true, false):
-		if not modal.is_ancestor_of(button) and not button.has_meta("previous_focus_mode"):
-			button.set_meta("previous_focus_mode", button.focus_mode)
-			button.focus_mode = Control.FOCUS_NONE
-	for input in [refs.search, refs.room_address]:
-		input.focus_mode = Control.FOCUS_NONE
+	for control in find_children("*", "Control", true, false):
+		if not modal.is_ancestor_of(control) and control.focus_mode != Control.FOCUS_NONE and not control.has_meta("previous_focus_mode"):
+			control.set_meta("previous_focus_mode", control.focus_mode)
+			control.focus_mode = Control.FOCUS_NONE
 	if cancel:
 		refs.modal_cancel.grab_focus()
 	else:
@@ -705,18 +714,21 @@ func _close_modal() -> void:
 	refs.dock_blocker.hide()
 	refs.management_blocker.hide()
 	modal_action = Callable()
-	for button in find_children("*", "BaseButton", true, false):
-		if button.has_meta("previous_focus_mode"):
-			button.focus_mode = button.get_meta("previous_focus_mode")
-			button.remove_meta("previous_focus_mode")
-	refs.search.focus_mode = Control.FOCUS_ALL
-	refs.room_address.focus_mode = Control.FOCUS_ALL
+	for control in find_children("*", "Control", true, false):
+		if control.has_meta("previous_focus_mode"):
+			control.focus_mode = control.get_meta("previous_focus_mode")
+			control.remove_meta("previous_focus_mode")
 	if management_window.visible:
 		management_window.call_deferred("grab_focus")
 		refs.management_surface.grab_focus()
 	else:
 		get_window().call_deferred("grab_focus")
 		_focus_dock()
+	var previous: Control = modal_previous_focus.get_ref() if modal_previous_focus != null else null
+	modal_previous_focus = null
+	if is_instance_valid(previous) and previous.is_visible_in_tree() and previous.focus_mode != Control.FOCUS_NONE:
+		if not previous is BaseButton or not previous.disabled:
+			previous.grab_focus()
 
 func _accept_modal() -> void:
 	var callback := modal_action
@@ -732,7 +744,7 @@ func _show_menu() -> void:
 
 func _show_help() -> void:
 	show_modal("旅团操作指南",
-		"远征：选择关卡、选择队伍，再主动开始。（战斗内核正在与组员的 PvE 分支合并，入口暂时关闭）\n"
+		"远征：选择关卡、选择队伍，再主动开始。当前关卡暂未开放。\n"
 		+ "旅团整备：招募、升级、强化兵装与安排出阵。\n"
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n\n"
@@ -818,7 +830,8 @@ func set_save_status(text: String, failed: bool) -> void:
 	_refresh_save_status()
 
 func _refresh_save_status() -> void:
-	refs.settings_save.text = save_status + "。游戏每 10 秒及正常关闭时保存。\n新旅团会替换当前进度，开始前会保留一份独立备份。"
+	var status := "" if save_status == "每 10 秒自动保存" else save_status + "\n"
+	refs.settings_save.text = status + "每 10 秒及正常退出时自动保存。\n开始新旅团前会备份当前进度。"
 
 func apply_preferences(values: Dictionary) -> void:
 	var pinned: Variant = values.get("pinned", false)
@@ -871,6 +884,8 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 	if event.keycode == KEY_ESCAPE:
 		if modal.visible:
 			_close_modal()
+		elif management_window.visible and active_page == "expedition" and refs.codex_page.visible:
+			_show_codex(false)
 		elif management_window.visible:
 			_return_to_camp()
 		else:

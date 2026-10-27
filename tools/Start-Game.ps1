@@ -3,6 +3,7 @@ param(
     [switch]$Editor,
     [switch]$Test,
     [switch]$SmokeTest,
+    [switch]$Reimport,
     [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
@@ -20,6 +21,7 @@ function Test-GodotBinary([string]$Candidate) {
 }
 
 try {
+    . (Join-Path $PSScriptRoot 'Project-ImportCache.ps1')
     if ($GodotPath) {
         if (-not (Test-GodotBinary $GodotPath)) {
             throw "The specified Godot executable (or its companion engine) does not exist: $GodotPath"
@@ -49,10 +51,17 @@ try {
     }
     if (-not (Test-GodotBinary $GodotPath)) { throw 'Godot setup did not produce a usable engine.' }
     $launchArguments = @('--path', $projectRoot)
-    if (-not $Editor -or $Test -or $SmokeTest) {
-        # Runtime cannot create imported textures. Let the editor update the cache
-        # on every launch so fresh downloads, pulled assets and lost caches work.
+    $needsImport = $Test -or $SmokeTest -or $Reimport
+    if (-not $Editor -and -not $needsImport) {
+        $needsImport = -not (Test-ProjectImportCache $projectRoot $GodotPath)
+    }
+    if ($needsImport) {
+        # Runtime cannot create textures. Import when inputs/cache change, while
+        # unchanged play sessions can skip the editor's full filesystem scan.
+        $stampPath = Join-Path $projectRoot '.godot/launcher-import.json'
+        if ([IO.File]::Exists($stampPath)) { [IO.File]::Delete($stampPath) }
         Write-Host 'Preparing project assets...'
+        Reset-FailedProjectImports $projectRoot
         $previousErrorPreference = $ErrorActionPreference
         try {
             $ErrorActionPreference = 'Continue'
@@ -80,6 +89,11 @@ try {
             $importOutput | ForEach-Object { Write-Host "$_" }
             throw 'Project asset import failed. The game was not started.'
         }
+        # Failed imports can be remembered as valid=false without an error on
+        # the next editor scan. Never stamp or launch that incomplete cache.
+        $fingerprint = Get-ProjectImportFingerprint $projectRoot $GodotPath -ValidateImports
+        if (-not $fingerprint) { throw 'Project asset import failed. Cached imports are incomplete or invalid.' }
+        Save-ProjectImportCache $projectRoot $GodotPath $fingerprint
     }
     if ($Test) {
         Write-Host "Using Godot: $GodotPath"

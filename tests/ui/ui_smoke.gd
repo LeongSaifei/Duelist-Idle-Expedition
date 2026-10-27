@@ -41,6 +41,7 @@ func _test_unbound_previews() -> void:
 	ui._select_visual("Humans/Monk/IronFist")
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
+	check(_preview_is_readable(ui.refs.hero_portrait), "residence fits an individual character instead of the largest human in the catalog")
 	ui.refs.search.text = "铁拳"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 / %d" % human_count, "new characters participate in roster search")
@@ -167,6 +168,48 @@ func _test_unbound_previews() -> void:
 	ui._return_to_camp()
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
+
+func _test_window_usability() -> void:
+	ui._navigate("expedition")
+	ui._show_codex(true)
+	ui.management_window.size = ui.management_window.min_size
+	await frame()
+	var gallery = ui.refs.enemy_gallery
+	var viewport: Rect2 = ui.management_window.get_visible_rect()
+	var accessible := true
+	for control in [gallery.playback, gallery.previous_entry, gallery.next_entry, gallery.replay, ui.refs.codex_back]:
+		accessible = accessible and control.is_visible_in_tree() and viewport.encloses(control.get_global_rect())
+		accessible = accessible and control.size.x >= 32 and control.size.y >= 32
+	check(accessible, "minimum codex keeps playback, paging and back controls visible with usable hit areas")
+	check(viewport.encloses(ui.refs.management.get_global_rect()), "minimum codex does not stretch the window horizontally")
+	check(_preview_is_readable(gallery.preview), "minimum codex keeps smaller enemies readable beside large catalog creatures")
+	await click(gallery.playback)
+	check(gallery.paused and not gallery.preview.actor.is_playing(), "minimum codex can pause its animation")
+	await click(gallery.playback)
+	var selected: String = gallery.selected
+	await click(gallery.next_entry)
+	check(gallery.selected != selected, "minimum codex can page without enlarging the window")
+	gallery.search.grab_focus()
+	ui.show_modal("操作说明", "检查关闭后返回原输入框。")
+	await frame()
+	check(gallery.search.focus_mode == Control.FOCUS_NONE, "dialog also blocks the codex search field from keyboard focus")
+	await key(KEY_ESCAPE)
+	check(ui.management_window.gui_get_focus_owner() == gallery.search, "closing a dialog restores the original search focus")
+	await key(KEY_ESCAPE)
+	check(ui.management_window.visible and not ui.refs.codex_page.visible and ui.expedition.codex_button.has_focus(), "Escape returns from codex to map and restores its entry focus")
+	ui.management_window.size = ui.management_window.min_size
+	await frame()
+	check(ui.management_window.get_visible_rect().encloses(ui.refs.management.get_global_rect()), "unavailable expedition fits minimum height without stretching the panel")
+	check_layout("minimum unavailable expedition")
+	await key(KEY_ESCAPE)
+	check(not ui.management_window.visible, "a second Escape closes the map")
+	ui.window_mode.reset_layout()
+	await frame()
+
+func _preview_is_readable(preview: Control) -> bool:
+	var drawn: Vector2 = preview.visible_bounds.size * preview.actor.scale
+	var room := preview.size - Vector2(8, 8)
+	return maxf(drawn.x / room.x, drawn.y / room.y) >= 0.49
 
 func _choose_roster_filter(index: int) -> void:
 	ui.refs.filter.select(index)
@@ -329,6 +372,7 @@ func run(shell: Control) -> void:
 	if DisplayServer.get_name() == "headless":
 		ui.get_viewport().notify_mouse_entered()
 	await _test_unbound_previews()
+	await _test_window_usability()
 	if OS.get_cmdline_user_args().has("--portraits-only"):
 		print("PORTRAITS_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
 		ui.get_tree().quit(failures)
