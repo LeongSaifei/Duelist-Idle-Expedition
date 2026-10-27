@@ -157,6 +157,21 @@ var _party: Array = []
 var _roster: Array = []
 var _visuals: Dictionary = {}
 var _events: Array = []
+## 最近的命中反馈（谁被谁打到了）。内核的 hit 事件是一次性的，
+## 界面需要它停留几百毫秒才看得见，所以这里带一个会衰减的寿命。
+## 不做"伤害数字"是刻意的：挂机游戏里数字会糊满屏幕，闪一下 + 火花足够读懂。
+var _hits: Array = []
+## 命中反馈在界面上停留多久（真实秒）。
+const HIT_LIFE := 0.26
+## 每个人出手了多少次（单调递增的流水号），界面靠它判断"这是新的一刀"。
+##
+## 为什么不让界面自己看 phase：近战职业（tank/warrior）的 windup 是 0、后摇只有 0.15 秒，
+## 而美术的攻击动作有 0.4~1.6 秒。界面若是"只在 windup/backswing 期间播攻击"，
+## 动作刚开个头就被切回 idle，屏幕上几乎看不出他出手过 —— 这就是"攻击动画没效果"。
+## 改成由内核的 attack 事件打一个递增的号，界面看到号变了就整段播完，与快照频率无关。
+## 计数器**不随 begin() 归零**：同一次会话里号只会变大，界面就不会把旧号误判成新的一刀。
+var _swings: Dictionary = {}
+var _swing_count: int = 0
 
 
 ## ── 关卡索引 ────────────────────────────────────────────────────────────────
@@ -270,6 +285,9 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_result = ""
 	_events.clear()
 	_visuals.clear()
+	_hits.clear()
+	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
+	_swings.clear()
 	var started := _start_wave(0, random_seed)
 	if not started.is_empty():
 		_stage = -1
@@ -281,9 +299,20 @@ func active() -> bool:
 
 
 func tick(delta: float) -> void:
-	if _stage < 0 or _finished:
+	if _stage < 0:
 		return
 	var budget := minf(delta, 0.25)
+	# 命中反馈按真实时间衰减：内核已经把它当瞬时事件抛出来了，
+	# 界面要靠这点余晖才看得见"打到了"，否则每一帧都是一闪而过。
+	#
+	# 这一步必须排在 _finished 的提前返回之前：最后一击打死首领时会留下一条没走完的余晖，
+	# 战斗一结束就不再 tick 的话，胜利画面上那颗火花会永远糊在那里。
+	for i in range(_hits.size() - 1, -1, -1):
+		_hits[i]["life"] = float(_hits[i]["life"]) - budget
+		if float(_hits[i]["life"]) <= 0.0:
+			_hits.remove_at(i)
+	if _finished:
+		return
 	_elapsed += budget
 	if _pause > 0.0:
 		_pause -= budget
@@ -375,6 +404,17 @@ func _drain() -> void:
 		var kind := String(event.get("type", event.get("kind", "")))
 		if kind in ["death", "result"]:
 			_events.append(event)
+		elif kind == "attack":
+			# 出手了。记一个递增的号，界面据此整段播放攻击动作。
+			_swing_count += 1
+			_swings[String(event.get("source_id", ""))] = _swing_count
+		elif kind == "hit":
+			# 命中：位置是受击点，界面据此闪一下并画一个小火花。
+			_hits.append({"position": event.get("position", Vector2.ZERO),
+				"target_id": String(event.get("target_id", "")),
+				"source_id": String(event.get("source_id", "")),
+				"kind": String(event.get("kind", "melee")),
+				"life": HIT_LIFE})
 
 
 func snapshot() -> Dictionary:
@@ -390,7 +430,11 @@ func snapshot() -> Dictionary:
 		"region": region_of(maxi(0, _stage)), "stage_no": stage_of(maxi(0, _stage)),
 		"duel": is_duel(_stage) if _stage >= 0 else false,
 		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。
-		"wave_elapsed": _wave_elapsed, "wave_seconds": WAVE_SECONDS}
+		"wave_elapsed": _wave_elapsed, "wave_seconds": WAVE_SECONDS,
+		# 命中反馈：带剩余寿命，界面按它做闪白与火花，不需要自己算时间。
+		"hits": _hits.duplicate(true), "hit_life": HIT_LIFE,
+		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
+		"swings": _swings.duplicate()}
 	if _sim == null:
 		base["units"] = []
 		base["projectiles"] = []

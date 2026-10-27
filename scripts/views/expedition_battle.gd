@@ -26,9 +26,38 @@ var _rows := 8
 var _library := Library.new()
 var _sprites: Dictionary = {}
 var _actions: Dictionary = {}
+## 每个单位的基础染色（红/蓝阵营）。受击闪白是在它上面叠加的，所以必须留底。
+var _tints: Dictionary = {}
 ## 已经播完的一次性动作（死亡）：快照每帧都会重来一次，
 ## 不看这个标记就会把播完的死亡动画每帧 restart 一遍，看起来像在循环播放。
 var _finished: Dictionary = {}
+## 连击序号：有 attack1/2/3 的角色按次数轮换，连续出手才不会像在原地抽搐。
+var _combo: Dictionary = {}
+## 已经见过的最新出手流水号（见 Expedition._swings）。号变大了 = 这是新的一刀。
+var _swing_seen: Dictionary = {}
+## 当前快照里的出手流水号表。
+var _swings: Dictionary = {}
+## 受击闪白的剩余时间（秒）。由命中的"余晖"驱动，不依赖快照频率。
+var _flash: Dictionary = {}
+## 没有死亡动画的角色（少数怪物只有 attack/idle）在阵亡时淡出，别站着装活人。
+var _fade: Dictionary = {}
+## 上一帧还是死的（hp <= 0）。下一波同一个 id 会带着满血回来，
+## 靠这个标记区分"刚复活"与"一直活着"——前者要清掉淡出与连击序号。
+var _was_dead: Dictionary = {}
+## 这一刀还占着多久（真实秒）。**不问 AnimatedSprite2D 播完没有**：
+## 贴图被隐藏、被暂停、或节点不在树里时 is_playing() 都会变，
+## 动作就会被提前切走 —— 那是同一类"看不见攻击"的老毛病换个入口复发。
+var _attack_hold: Dictionary = {}
+
+## 一次出招在时间上跨 windup → backswing → cooldown 三个阶段。
+## 美术资源里 attack 是非循环的，通常 4 帧 @10fps ≈ 0.4 秒，而近战职业的
+## windup 是 0、后摇只有 0.15 秒：只按 phase 切动画的话，出招会在第一两帧就被切回 idle，
+## 玩家什么都看不到 —— "攻击动画没做出来效果"就是这么来的。
+## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
+const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
+const FLASH_LIFE := 0.16
+## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
+const ATTACK_MIN_HOLD := 0.30
 
 
 func set_snapshot(value: Dictionary) -> void:
@@ -36,8 +65,46 @@ func set_snapshot(value: Dictionary) -> void:
 	var map_data: Dictionary = snapshot.get("map", {})
 	_cols = int(map_data.get("width", _cols))
 	_rows = int(map_data.get("height", _rows))
+	_swings = snapshot.get("swings", {})
 	_sync_sprites()
+	# 命中余晖 → 受击闪白。内核的 hit 只在那一帧存在，界面靠这点寿命把它变成"看得见的一下"。
+	for hit in snapshot.get("hits", []):
+		if not hit is Dictionary:
+			continue
+		var target := String(hit.get("target_id", ""))
+		if not target.is_empty() and _sprites.has(target):
+			_flash[target] = FLASH_LIFE
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _flash.is_empty() and _fade.is_empty() and _attack_hold.is_empty():
+		return
+	for id in _flash.keys():
+		_flash[id] = float(_flash[id]) - delta
+		if float(_flash[id]) <= 0.0:
+			_flash.erase(id)
+	for id in _fade.keys():
+		_fade[id] = float(_fade[id]) - delta * 1.8
+		if float(_fade[id]) <= 0.0:
+			_fade[id] = 0.0
+	for id in _attack_hold.keys():
+		_attack_hold[id] = float(_attack_hold[id]) - delta
+		if float(_attack_hold[id]) <= 0.0:
+			_attack_hold.erase(id)
+	_apply_tint()
+	queue_redraw()
+
+
+## 染色 = 阵营底色 → 受击时闪白 → 阵亡淡出。
+func _apply_tint() -> void:
+	for id in _sprites:
+		var sprite: AnimatedSprite2D = _sprites[id]
+		var base: Color = _tints.get(id, Color.WHITE)
+		var flash := clampf(float(_flash.get(id, 0.0)) / FLASH_LIFE, 0.0, 1.0)
+		var tint := base.lerp(Color(1.0, 0.97, 0.90), flash * 0.85)
+		tint.a = clampf(float(_fade.get(id, 1.0)), 0.0, 1.0)
+		sprite.modulate = tint
 
 
 func clear() -> void:
@@ -47,7 +114,15 @@ func clear() -> void:
 		sprite.queue_free()
 	_sprites.clear()
 	_actions.clear()
+	_tints.clear()
 	_finished.clear()
+	_combo.clear()
+	_swing_seen.clear()
+	_swings.clear()
+	_flash.clear()
+	_fade.clear()
+	_was_dead.clear()
+	_attack_hold.clear()
 	queue_redraw()
 
 
@@ -82,7 +157,14 @@ func _sync_sprites() -> void:
 		stale.queue_free()
 		_sprites.erase(id)
 		_actions.erase(id)
+		_tints.erase(id)
 		_finished.erase(id)
+		_combo.erase(id)
+		_swing_seen.erase(id)
+		_flash.erase(id)
+		_fade.erase(id)
+		_was_dead.erase(id)
+		_attack_hold.erase(id)
 
 
 func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
@@ -95,7 +177,9 @@ func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	sprite.centered = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# 敌方整体压一点冷色，红蓝阵营一眼分得开（不改原图资源）。
-	sprite.modulate = BLUE_TINT if String(unit.get("team", "red")) == "blue" else RED_TINT
+	var tint := BLUE_TINT if String(unit.get("team", "red")) == "blue" else RED_TINT
+	sprite.modulate = tint
+	_tints[String(unit.get("id", ""))] = tint
 	return sprite
 
 
@@ -111,35 +195,88 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	sprite.scale = Vector2.ONE * (target / maxf(1.0, height))
 	sprite.flip_h = String(unit.get("team", "red")) == "blue"
 	sprite.z_index = 1 if String(unit.get("team", "red")) == "red" else 0
+	var id := String(unit.get("id", ""))
+	if float(unit.get("hp", 1.0)) > 0.0 and _was_dead.has(id):
+		# 换波次时同一个 id 会带着血回来：清掉上一波留下的淡出与连击序号，
+		# 但**只在刚复活这一帧清**——每帧都清会让连击序号永远停在 1，attack2/3 播不出来。
+		_was_dead.erase(id)
+		_fade.erase(id)
+		_combo.erase(id)
+		_attack_hold.erase(id)
 
 
 ## phase → 动画名。美术目录里不同角色的动作命名不统一：
-## 有人有 attack1/attack2，有人只有 attack；怪物的行走叫 walk 或 run。
+## 有人有 attack1/attack2/attack3，有人只有 attack；怪物的行走叫 walk 或 run。
 func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 	var phase := String(unit.get("phase", "idle"))
 	var hp := float(unit.get("hp", 0.0))
 	var dying := hp <= 0.0 or phase == "dead"
-	var wanted := &"idle"
 	if dying:
-		wanted = _first_animation(sprite, [&"death", &"fall", &"idle"])
-	elif phase == "windup":
-		wanted = _first_animation(sprite, [&"attack1", &"attack", &"attack2", &"idle"])
-	elif phase == "moving":
+		_was_dead[id] = true
+		_play_once(sprite, id, _first_animation(sprite, [&"death", &"fall", &"idle"]))
+		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
+		# 让它原地淡出，总比死了还站着像活人强。
+		if not sprite.sprite_frames.has_animation(&"death"):
+			_fade[id] = 1.0
+		return
+	# 出招：认出手流水号，不看 phase。
+	var swing := int(_swings.get(id, 0))
+	if swing > int(_swing_seen.get(id, 0)):
+		_swing_seen[id] = swing
+		var swing_anim := _attack_animation(sprite, id)
+		_actions[id] = swing_anim
+		_finished.erase(id)
+		_attack_hold[id] = _animation_span(sprite, swing_anim)
+		sprite.play(swing_anim)
+		return
+	# 这一刀还没演完就别切走：美术的攻击动作最长 1.6 秒（虚空巨像），
+	# 内核的出手节奏不可能等它，但观感上必须让动作走完，否则永远是残影。
+	if float(_attack_hold.get(id, 0.0)) > 0.0:
+		return
+	var wanted := &"idle"
+	if phase == "moving":
 		wanted = _first_animation(sprite, [&"run", &"walk", &"idle"])
 	else:
-		wanted = _first_animation(sprite, [&"idle", &"run"])
-	var current := String(_actions.get(id, ""))
-	if current == String(wanted):
-		# 同一个动作：循环动作接着放，一次性动作（死亡）已经停住了就别再重启。
+		wanted = _first_animation(sprite, [&"idle", &"run", &"walk"])
+	_play_once(sprite, id, wanted)
+
+
+## 这个动作播完要多久。0 帧或帧率标成 0 的资源直接兜到最小占位时间。
+func _animation_span(sprite: AnimatedSprite2D, name: StringName) -> float:
+	var frames := sprite.sprite_frames
+	if not frames.has_animation(name):
+		return ATTACK_MIN_HOLD
+	var speed := maxf(0.01, frames.get_animation_speed(name))
+	return maxf(ATTACK_MIN_HOLD, float(frames.get_frame_count(name)) / speed)
+
+
+## 切到某个动作。一次性动作（死亡）播完就停住，不重播。
+func _play_once(sprite: AnimatedSprite2D, id: String, wanted: StringName) -> void:
+	if String(_actions.get(id, "")) == String(wanted):
+		# 同一个动作：循环动作接着放，一次性动作已经停住了就别再重启。
 		if sprite.is_playing() or _finished.has(id):
 			return
 	_actions[id] = wanted
 	_finished.erase(id)
-	# 死亡只演一次：播完停在最后一帧（美术资源里 death 本身就是非循环的）。
-	# 兜底再记一个标记，避免内核换帧/换波次时同一个动作被重播。
 	if not sprite.sprite_frames.get_animation_loop(wanted):
 		sprite.animation_finished.connect(_mark_finished.bind(id, sprite), CONNECT_ONE_SHOT)
 	sprite.play(wanted)
+
+
+## 这一次出招播哪一套。只有一套攻击动作的角色永远播它自己；
+## 有 attack1/2/3 的角色按出手次数轮换，连续攻击才不会每刀都一样。
+func _attack_animation(sprite: AnimatedSprite2D, id: String) -> StringName:
+	var pool: Array[StringName] = []
+	for candidate in ATTACK_CANDIDATES:
+		if sprite.sprite_frames.has_animation(candidate):
+			pool.append(candidate)
+	if pool.is_empty():
+		return _first_animation(sprite, [&"idle"])
+	if pool.size() == 1:
+		return pool[0]
+	var combo := int(_combo.get(id, 0)) + 1
+	_combo[id] = combo
+	return pool[(combo - 1) % pool.size()]
 
 
 ## 一次性动作播完了：记住它，等下一次真的切到别的动作时再清掉。
@@ -195,6 +332,58 @@ func _row_of(rows: Variant, index: int) -> String:
 	return String(rows[index])
 
 
+## 弹道：箭矢是一小段带方向的线，火球是一团带光晕的橙球。
+## 以前这里什么都不画 —— 游侠、法师、牧师和敌方的射手/法师出手时，
+## 屏幕上只有"站了一下"，看不出攻击发生过。这正是"攻击动画没效果"的主体。
+func _draw_projectiles(cell: Vector2) -> void:
+	for projectile in snapshot.get("projectiles", []):
+		if not projectile is Dictionary:
+			continue
+		var position: Vector2 = projectile.get("position", Vector2.ZERO)
+		var destination: Vector2 = projectile.get("destination", position)
+		var from := Vector2(position.x * cell.x, position.y * cell.y)
+		var to := Vector2(destination.x * cell.x, destination.y * cell.y)
+		var kind := String(projectile.get("kind", "arrow"))
+		var ally := String(projectile.get("team", "red")) == "red"
+		if kind == "fireball":
+			var radius := maxf(2.5, cell.x * 0.10)
+			draw_circle(from, radius * 2.0, Color(1.0, 0.70, 0.30, 0.20))
+			draw_circle(from, radius, Color(1.0, 0.84, 0.46, 0.95))
+			draw_circle(from, radius * 0.48, Color(1.0, 0.98, 0.88, 1.0))
+		else:
+			# 箭矢要够长才看得出方向，又不能长到糊住格子。
+			var length := maxf(6.0, cell.x * 0.34)
+			var heading := (to - from)
+			var step := heading.normalized() if heading.length() > 0.001 else Vector2.RIGHT
+			var shaft := Color("f6efdc") if ally else Color("d8e4f0")
+			draw_line(from - step * length, from, shaft, maxf(1.5, cell.x * 0.05))
+			draw_circle(from, maxf(1.2, cell.x * 0.035), shaft)
+
+
+## 命中：近战是一道斜散开的刃光，远程是一个扩散的环。
+## 余晖由战斗模型按真实时间衰减（见 Expedition.HIT_LIFE），这里只负责把 ratio 画成大小与透明度。
+func _draw_hits(cell: Vector2) -> void:
+	var life := maxf(0.01, float(snapshot.get("hit_life", 0.26)))
+	for hit in snapshot.get("hits", []):
+		if not hit is Dictionary:
+			continue
+		var position: Vector2 = hit.get("position", Vector2.ZERO)
+		var center := Vector2(position.x * cell.x, position.y * cell.y)
+		var ratio := clampf(float(hit.get("life", 0.0)) / life, 0.0, 1.0)
+		var grow := 1.0 - ratio
+		if String(hit.get("kind", "melee")) == "melee":
+			var reach := cell.x * (0.14 + 0.30 * grow)
+			var alpha := 0.80 * ratio
+			draw_line(center + Vector2(-reach, -reach * 0.5), center + Vector2(reach, reach * 0.5),
+				Color(1.0, 0.95, 0.86, alpha), maxf(1.5, cell.x * 0.06))
+			draw_line(center + Vector2(-reach * 0.5, reach * 0.9), center + Vector2(reach * 0.5, -reach * 0.9),
+				Color(1.0, 0.95, 0.86, alpha * 0.65), maxf(1.0, cell.x * 0.04))
+		else:
+			var radius := cell.x * (0.08 + 0.26 * grow)
+			draw_arc(center, radius, 0.0, TAU, 24, Color(1.0, 0.86, 0.55, 0.85 * ratio),
+				maxf(1.5, cell.x * 0.05))
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), FLOOR)
 	var cell := _cell_size()
@@ -205,6 +394,10 @@ func _draw() -> void:
 	for y in range(_rows + 1):
 		var py := y * cell.y
 		draw_line(Vector2(0.0, py), Vector2(cell.x * _cols, py), GRID, 1.0)
+	# 弹道与命中都画在单位贴图之下（贴图是子节点，天然盖在上面），
+	# 但它们在格子之间飞行/爆开，玩家照样看得见 —— 这里要的是"有东西飞过去"，不是精确遮挡。
+	_draw_projectiles(cell)
+	_draw_hits(cell)
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary:
 			continue

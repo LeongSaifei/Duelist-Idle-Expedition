@@ -13,6 +13,7 @@ const Framework = preload("res://tests/test_framework.gd")
 const SceneTests = preload("res://tests/test_ui_scenes.gd")
 const TypographyTests = preload("res://tests/test_typography.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
+const BattleView = preload("res://scripts/views/expedition_battle.gd")
 var failures := 0
 var checks := 0
 
@@ -54,6 +55,8 @@ func _run() -> void:
 	_test_expedition()
 	_test_expedition_ladder()
 	_test_battle_sync()
+	_test_battle_feedback()
+	_test_battle_animation()
 	_test_expedition_payout()
 	_test_expedition_abort()
 	_test_saves()
@@ -1019,6 +1022,172 @@ func _test_battle_sync() -> void:
 		timed.step()
 		timed_guard += 1
 	check(String(timed.get_result()) == "draw", "sync: the core's timeout resolves the match as a draw")
+
+
+## 界面只能照着快照画东西：快照里没有弹道，屏幕上的远程攻击就"看起来什么也没发生"；
+## 没有命中余晖，近战砍上去也看不出打中了。这两样都是"攻击动画没效果"的直接成因，
+## 所以在这里钉住契约 —— 内核改了事件名而界面没跟上时，这里会立刻报出来。
+func _test_battle_feedback() -> void:
+	var state := Data.starting_state()
+	# 近战 + 弓箭 + 火球三种攻击形态齐全，才测得到三条反馈路径。
+	var crew := ["knight", "ranger", "mage"]
+	var battle := Expedition.new()
+	check(battle.begin(0, crew, state.roster, 5).is_empty(), "feedback: a mixed party starts a stage")
+	var saw_projectile := false
+	var saw_melee := false
+	var saw_ranged := false
+	var saw_targeted := false
+	var life_ok := true
+	# 出手流水号：每出手一次号就变大，界面靠"号变了"整段播放攻击动作。
+	var swing_hits: Dictionary = {}
+	var swing_ids: Dictionary = {}
+	var swing_ok := true
+	var guard := 0
+	while battle.active() and guard < 60 * 60:
+		battle.tick(1.0 / 60.0)
+		guard += 1
+		var snap: Dictionary = battle.snapshot()
+		if not snap.has("hit_life"):
+			life_ok = false
+		if not (snap.get("projectiles", []) as Array).is_empty():
+			saw_projectile = true
+		for hit in snap.get("hits", []):
+			if float(hit.get("life", 0.0)) <= 0.0:
+				life_ok = false
+			var kind := String(hit.get("kind", ""))
+			saw_melee = saw_melee or kind == "melee"
+			saw_ranged = saw_ranged or kind == "arrow" or kind == "fireball"
+			saw_targeted = saw_targeted or not String(hit.get("target_id", "")).is_empty()
+		var swings: Dictionary = snap.get("swings", {})
+		for id in swings:
+			if String(id).is_empty():
+				swing_ok = false
+				continue
+			var serial := int(swings[id])
+			if serial <= 0:
+				swing_ok = false
+			if serial > int(swing_hits.get(id, 0)):
+				swing_hits[id] = serial
+				swing_ids[id] = int(swing_ids.get(id, 0)) + 1
+	check(saw_projectile, "feedback: ranged shots reach the snapshot as projectiles the view can draw")
+	check(saw_melee, "feedback: melee hits are reported instead of being dropped")
+	check(saw_ranged, "feedback: projectile impacts keep their own kind, so the view can vary the spark")
+	check(saw_targeted, "feedback: a hit names who it landed on, so that unit can flash")
+	check(life_ok, "feedback: every hit carries a positive lifetime and the view is told how long it lasts")
+	check(swing_ok, "feedback: every swing is filed under a real unit id with a positive serial")
+	# 关键是"出手能被独立观察到"：近战职业的 windup 是 0、后摇 0.15 秒，
+	# 而美术的攻击动作有 0.4~1.6 秒，界面靠 phase 根本抓不到这一刀。
+	var repeated := false
+	for id in swing_ids:
+		if int(swing_ids[id]) >= 2:
+			repeated = true
+	check(repeated, "feedback: the same unit's swing serial advances, so every attack replays the animation")
+
+	# 最后一击打完，余晖还得继续走完 —— 否则胜利画面上会留着一条永远不散的刀光。
+	var tail := Expedition.new()
+	tail.begin(0, ["knight", "ranger", "cleric"], state.roster, 7)
+	var tail_guard := 0
+	while tail.active() and tail_guard < 60 * 60:
+		tail.tick(1.0 / 60.0)
+		tail_guard += 1
+	for _i in range(30):
+		tail.tick(1.0 / 60.0)
+	check((tail.snapshot().get("hits", []) as Array).is_empty(),
+		"feedback: the hit trail finishes after the battle ends, not frozen on the victory screen")
+
+
+## "有些角色出手时屏幕上什么也没有" —— 这条用假 SpriteFrames 直接驱动播放决策，
+## 不依赖真实帧推进，所以能把「近战 windup=0、后摇 0.15 秒而美术动作 0.4~1.6 秒」这个
+## 必然丢失动作的场景钉成回归用例。
+func _test_battle_animation() -> void:
+	# add_frame 收 null 贴图会直接失败（帧数不涨），所以造一张 1x1 的空贴图充数。
+	var blank := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	var frames := SpriteFrames.new()
+	for name in [&"idle", &"run", &"walk", &"death"]:
+		frames.add_animation(name)
+		frames.set_animation_loop(name, name != &"death")
+	for name in [&"attack1", &"attack2", &"attack3"]:
+		frames.add_animation(name)
+		frames.set_animation_loop(name, false)
+		# 照抄真实美术的规格：4 帧 @10fps = 0.4 秒。
+		frames.set_animation_speed(name, 10.0)
+		for _extra in range(4):
+			frames.add_frame(name, blank)
+	var view = BattleView.new()
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = frames
+	view._sprites["p0"] = sprite
+	view._tints["p0"] = Color.WHITE
+
+	view._play(sprite, "p0", {"phase": "idle", "hp": 10.0})
+	check(String(view._actions["p0"]) == "idle", "animation: a waiting unit shows its idle loop")
+
+	# 关键用例：出手事件到达时 phase 已经走到 cooldown（近战的后摇只有 0.15 秒），
+	# 旧写法只认 windup/backswing，这一刀会整个丢掉。
+	view._swings = {"p0": 1}
+	view._play(sprite, "p0", {"phase": "cooldown", "hp": 10.0})
+	check(String(view._actions["p0"]) == "attack1",
+		"animation: a swing plays even though the phase already moved on to cooldown")
+
+	# 一刀没演完不许切走：下一帧内核可能已经让他走起来或站着。
+	view._play(sprite, "p0", {"phase": "moving", "hp": 10.0})
+	check(String(view._actions["p0"]) == "attack1",
+		"animation: an unfinished swing is not cut off by moving or idling")
+	check(is_equal_approx(float(view._attack_hold.get("p0", 0.0)), 0.4),
+		"animation: the hold covers the clip's own length (0.4s for a 4-frame attack)")
+
+	# 演完了就该回到该有的状态，不能一直卡在攻击动作上。
+	view._attack_hold.erase("p0")
+	view._play(sprite, "p0", {"phase": "moving", "hp": 10.0})
+	check(String(view._actions["p0"]) == "run", "animation: movement resumes once the swing is over")
+
+	# 第二次出手换下一套，连续攻击不会每刀一个样。
+	view._swings = {"p0": 2}
+	view._play(sprite, "p0", {"phase": "backswing", "hp": 10.0})
+	check(String(view._actions["p0"]) == "attack2",
+		"animation: consecutive swings rotate through attack1/2/3")
+
+	# 只有一套攻击动作的角色永远播它自己，不会因为轮换而空转。
+	var single := AnimatedSprite2D.new()
+	var single_frames := SpriteFrames.new()
+	single_frames.add_animation(&"idle")
+	single_frames.add_animation(&"attack")
+	single_frames.set_animation_loop(&"attack", false)
+	single.sprite_frames = single_frames
+	view._sprites["e00"] = single
+	view._tints["e00"] = Color.WHITE
+	for serial in [1, 2, 3, 4]:
+		view._swings["e00"] = serial
+		view._play(single, "e00", {"phase": "idle", "hp": 10.0})
+	check(String(view._actions["e00"]) == "attack",
+		"animation: a single-attack monster keeps swinging its only attack clip")
+
+	# 阵亡切成死亡动作，且只播一次。
+	view._play(sprite, "p0", {"phase": "dead", "hp": 0.0})
+	check(String(view._actions["p0"]) == "death", "animation: a dying unit switches to its death clip")
+	view._finished["p0"] = true
+	var before_name := String(sprite.animation)
+	view._play(sprite, "p0", {"phase": "dead", "hp": 0.0})
+	check(String(sprite.animation) == before_name and view._finished.has("p0"),
+		"animation: a finished death clip is not restarted every frame")
+
+	# 没有死亡帧的怪物（虚空法师只有 attack/idle）：淡出，别原样站着装活人。
+	var mute := AnimatedSprite2D.new()
+	var mute_frames := SpriteFrames.new()
+	mute_frames.add_animation(&"idle")
+	mute_frames.add_animation(&"attack")
+	mute.sprite_frames = mute_frames
+	view._play(mute, "e01", {"phase": "dead", "hp": 0.0})
+	check(float(view._fade.get("e01", 0.0)) > 0.0,
+		"animation: a monster without a death clip fades out instead of standing there alive")
+
+	# 换波次时同一个 id 会满血回来：淡出与连击序号要复位，否则它会凭空消失、或者永远只播 attack1。
+	view._play(sprite, "p0", {"phase": "idle", "hp": 10.0})
+	view._place(sprite, {"id": "p0", "team": "red", "hp": 10.0, "position": Vector2(1.0, 1.0),
+		"body_size": Vector2(0.6, 0.6)}, Vector2(60.0, 60.0))
+	check(not view._was_dead.has("p0") and not view._fade.has("p0"),
+		"animation: a revived unit comes back fully opaque instead of staying faded")
+	view.free()
 
 
 func _test_expedition_payout() -> void:
