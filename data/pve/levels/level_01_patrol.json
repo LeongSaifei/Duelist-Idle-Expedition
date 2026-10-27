@@ -1,0 +1,105 @@
+{
+	"schema_version": 1,
+	"id": "lvl_01_patrol",
+	"name": "第一关：蜂群与重装",
+	"description": "策略样例①：群攻 vs 单体取舍。三波密集蜂群（低血量、同格同速、彼此重叠）夹着两名高 HP 重装兵。法师火球 AOE 一次覆盖多只蜂群，射手单体只能逐个点杀；重装兵则相反，单体输出更快。地图 10x7，max_units=4，布阵最多四人，超时 60 秒，最后一波在 29.7 秒登场。",
+	"map": {
+		"width": 10,
+		"height": 7,
+		"deployment": [
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000"
+		]
+	},
+	"rules": {
+		"max_units": 4,
+		"timeout": 60,
+		"revives": 1,
+		"revive_delay": 3,
+		"default_seed": 20261018
+	},
+	"enemy_templates": {
+		"swarmling": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 12,
+				"damage": 4,
+				"attack_interval": 1.0,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.1,
+				"move_speed": 1.7,
+				"radius": 0.3,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		},
+		"brute": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 300,
+				"damage": 8,
+				"attack_interval": 1.8,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.2,
+				"move_speed": 0.9,
+				"radius": 0.45,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		}
+	},
+	"spawns": [
+		{
+			"id": "swarm_pack_a",
+			"time": 1.0,
+			"template_id": "swarmling",
+			"cell": [8, 2],
+			"count": 12,
+			"interval": 0.15,
+			"wave": "swarm_a"
+		},
+		{
+			"id": "brute_a",
+			"time": 9.0,
+			"template_id": "brute",
+			"cell": [8, 4],
+			"count": 1,
+			"interval": 0,
+			"wave": "brute_a"
+		},
+		{
+			"id": "swarm_pack_b",
+			"time": 15.0,
+			"template_id": "swarmling",
+			"cell": [8, 5],
+			"count": 10,
+			"interval": 0.2,
+			"wave": "swarm_b"
+		},
+		{
+			"id": "brute_b",
+			"time": 21.0,
+			"template_id": "brute",
+			"cell": [8, 3],
+			"count": 1,
+			"interval": 0,
+			"wave": "brute_b"
+		},
+		{
+			"id": "swarm_pack_c",
+			"time": 28.0,
+			"template_id": "swarmling",
+			"cell": [8, 6],
+			"count": 12,
+			"interval": 0.15,
+			"wave": "swarm_c"
+		}
+	]
+}
