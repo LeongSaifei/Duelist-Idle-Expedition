@@ -1,0 +1,240 @@
+extends RefCounted
+## 大厅与随机新人。
+##
+## 这一层要守住的东西很具体：
+## 1. 每局掷出来的那批人**真的不一样**（名字不重复、职业是排列、开局两人能打）；
+## 2. 天赋**跟随角色**不跟随大厅：招募之后，换多少批新人都不能动他；
+## 3. 重置 = 一切归零：连"谁在这个旅团里"都换掉，天赋跟着换；
+## 4. 存档往返与 v4 老档迁移都不能把人搞丢、搞错职业。
+##
+## 这三条只要有一条松了，玩家看到的就会是"天赋能刷"或"重置跟没重置一样"。
+
+const Data = preload("res://scripts/models/game_data.gd")
+const Model = preload("res://scripts/models/game_model.gd")
+const SaveStore = preload("res://scripts/services/save_store.gd")
+const Game = preload("res://scenes/ui/game_view.tscn")
+
+
+func run(tree: SceneTree, check: Callable) -> void:
+	_roll_is_deterministic(check)
+	_roll_shape(check)
+	_opening_is_playable(check)
+	_slot_hero_merges(check)
+	_talent_follows_the_person(check)
+	_lobby_refresh_rerolls_talents(check)
+	_reset_starts_over(check)
+	_save_round_trip(check)
+	_migrates_v4(check)
+	await _panel_is_mounted(tree, check)
+
+
+## 同种子必须完全一致（否则存档重放和测试都没法复现），不同种子必须不一样。
+func _roll_is_deterministic(check: Callable) -> void:
+	var a := Data.roll_slots(12345)
+	var b := Data.roll_slots(12345)
+	check.call(JSON.stringify(a) == JSON.stringify(b), "slots: the same seed rolls the same batch")
+	var c := Data.roll_slots(999)
+	var differs := false
+	for slot_id in Data.SLOTS:
+		if String(a[slot_id].name) != String(c[slot_id].name) or String(a[slot_id].archetype) != String(c[slot_id].archetype):
+			differs = true
+	check.call(differs, "slots: a different seed rolls a different batch")
+
+
+## 六个槽位 = 六个职业的一个排列，名字不重复，而且名字不是职业模板里写死的那个。
+func _roll_shape(check: Callable) -> void:
+	var seen_jobs: Array = []
+	var seen_names: Array = []
+	var ok := true
+	for seed_value in [7, 88, 1234, 555555, 987654321]:
+		var batch := Data.roll_slots(seed_value)
+		seen_jobs.clear()
+		seen_names.clear()
+		for slot_id in Data.SLOTS:
+			var archetype := String(batch[slot_id].archetype)
+			var hero_name := String(batch[slot_id].name)
+			if Data.hero(archetype).is_empty() or seen_jobs.has(archetype) or seen_names.has(hero_name):
+				ok = false
+			seen_jobs.append(archetype)
+			seen_names.append(hero_name)
+	check.call(ok, "slots: every batch is a permutation of the six jobs with unique names")
+	check.call(seen_jobs.size() == 6 and seen_names.size() == 6,
+		"slots: each batch fills all six slots")
+
+
+## 开局送的三个人是可以直接上阵的：一号位前排、二号位输出。
+## 掷出"牧师 + 牧师"开局连第一关都过不去，而这三个人是不能刷新的。
+func _opening_is_playable(check: Callable) -> void:
+	var ok := true
+	for seed_value in [3, 31, 314, 3141, 27182, 123456]:
+		var batch := Data.roll_slots(seed_value)
+		var first := String(batch[Data.SLOTS[0]].archetype)
+		var second := String(batch[Data.SLOTS[1]].archetype)
+		if not Data.OPENING_TANKS.has(first) or not Data.OPENING_DPS.has(second):
+			ok = false
+	check.call(ok, "slots: slot one is always a front-line job and slot two always deals damage")
+
+
+## slot_hero 是"槽位 + 职业模板"的合体：id/name 来自槽位，其余来自模板。
+func _slot_hero_merges(check: Callable) -> void:
+	var batch := Data.roll_slots(2024)
+	var slot_id := String(Data.SLOTS[3])
+	var row := Data.slot_hero(batch, slot_id)
+	var template := Data.hero(String(batch[slot_id].archetype))
+	check.call(String(row.id) == slot_id and String(row.slot) == slot_id,
+		"slots: a slot hero keeps its slot id")
+	check.call(String(row.name) == String(batch[slot_id].name), "slots: a slot hero carries this run's name")
+	check.call(String(row.job) == String(template.job) and int(row.hp) == int(template.hp),
+		"slots: a slot hero takes job and stats from the job template")
+
+
+## 天赋跟随角色：招募之后换多少批新人都不能动他。
+## 这是"重置进度才重置一切"的唯一例外面 —— 大厅刷新不算重置。
+func _talent_follows_the_person(check: Callable) -> void:
+	var model := Model.new()
+	var state := Data.starting_state(4242)
+	# 身份映射钉死，不靠运气：刺客/法师/森卫各自有"前置职业到几级"的解锁门槛，
+	# 掷到谁就是谁的档期，测"招募与天赋锁定"不该被那道门挡住。
+	# 4 号位故意放成第二个游侠 —— 游侠没有解锁门槛，而且顺带钉住
+	# "模型层允许两个槽位是同一职业"（界面那层还不允许，见 roll_slots 的注释）。
+	state.slots = {
+		"knight": {"archetype": "knight", "name": "莱恩"},
+		"ranger": {"archetype": "ranger", "name": "希尔"},
+		"cleric": {"archetype": "cleric", "name": "露米"},
+		"mage": {"archetype": "ranger", "name": "陶恩"},
+		"rogue": {"archetype": "rogue", "name": "夜雀"},
+		"warden": {"archetype": "warden", "name": "奥恩"},
+	}
+	for member in state.roster:
+		member["archetype"] = String(state.slots[member.id].archetype)
+	model.restore_state(state)
+	# 营火 Lv.1 只允许三种职业，第 4 个人会被上限挡住 —— 先扩建再招。
+	model.state.camp = 12
+	model.state.gold = 100000
+	var target := String(Data.SLOTS[3])
+	var before_archetype := model.archetype_of(target)
+	var before_row := model.talent_of(target)
+	var before_tiers := JSON.stringify({"hp": float(before_row.get("hp", 1.0)),
+		"atk": float(before_row.get("atk", 1.0)), "spd": float(before_row.get("spd", 1.0))})
+	check.call(model.recruit(target), "lobby: a newcomer from the lobby can be recruited")
+	var hired := model.member_by_id(target)
+	check.call(not hired.is_empty() and String(hired.archetype) == before_archetype,
+		"lobby: the recruit keeps the job he was shown with")
+	var frozen := JSON.stringify(hired.talent)
+	check.call(frozen == before_tiers, "lobby: the recruit's talent is the one shown before hiring")
+	# 连刷三批：已入队的人一样都不许变。
+	var changed_others := false
+	for i in range(3):
+		model.state["talent_free_at"] = 0
+		check.call(model.refresh_lobby(), "lobby: the hall can be refreshed while someone is hired")
+		if JSON.stringify(hired.talent) != frozen or String(hired.archetype) != before_archetype:
+			changed_others = true
+	check.call(not changed_others, "lobby: refreshing the hall never touches a hired member")
+	check.call(model.member_by_id(target).is_empty() == false, "lobby: the hired member stays in the roster")
+
+
+## 换一批 = 换人 + 重掷天赋。salt 里如果只掺了本局 seed，
+## 同一个槽位不管换多少批都会抽到同一组倍率 —— 换人只是个名字在变。
+func _lobby_refresh_rerolls_talents(check: Callable) -> void:
+	check.call(Data.talent_salt("mage", 5, 0) != Data.talent_salt("mage", 5, 1),
+		"lobby: the talent seed carries the batch number, not just the run seed")
+	var model := Model.new()
+	model.restore_state(Data.starting_state(555))
+	model.state.gold = 100000
+	var before := JSON.stringify(model.state.talents)
+	check.call(model.refresh_lobby(), "lobby: the hall refresh runs on a fresh save")
+	check.call(int(model.state.lobby_rolled) == 1, "lobby: each refresh advances the batch number")
+	check.call(JSON.stringify(model.state.talents) != before,
+		"lobby: refreshing the hall re-rolls the talents of the people waiting")
+
+
+## 重置 = 换一个种子 = 换一批人 = 天赋跟着重来。步数、资源全部回到开局。
+func _reset_starts_over(check: Callable) -> void:
+	var model := Model.new()
+	model.restore_state(Data.starting_state(777))
+	model.state.gold = 9999
+	model.state.camp = 6
+	var fresh := model.initial_state()
+	check.call(int(fresh.gold) == 27 and int(fresh.camp) == 1,
+		"reset: gold and camp go back to the opening values")
+	check.call((fresh.roster as Array).size() == 3, "reset: the opening roster is three people again")
+	check.call(int(fresh.seed) != 0, "reset: a fresh run always carries a rolled seed")
+	var archetype_after := String(fresh.slots[Data.SLOTS[0]].archetype)
+	var archetype_before := String(Data.starting_state(777).slots[Data.SLOTS[0]].archetype)
+	var names_after := JSON.stringify(fresh.slots)
+	var names_before := JSON.stringify(Data.starting_state(777).slots)
+	check.call(names_after != names_before or archetype_after != archetype_before,
+		"reset: the new run does not inherit the old batch of people")
+	# 天赋也必须跟着换：同一局里第 0 次测定的结果应该和上一局完全不同。
+	var old_talent := JSON.stringify(Data.starting_state(777).talents[Data.SLOTS[0]])
+	var new_talent := JSON.stringify(fresh.talents[Data.SLOTS[0]])
+	check.call(old_talent != new_talent, "reset: talents are re-rolled with the new batch")
+
+
+## 存档往返：槽位映射和成员职业都要原样回来。
+func _save_round_trip(check: Callable) -> void:
+	var store := SaveStore.new("user://test_lobby_round_trip.json")
+	var state := Data.starting_state(31337)
+	var model := Model.new()
+	model.restore_state(state)
+	model.state.gold = 400
+	check.call(store.write(model.export_state()) == OK, "save: the v5 state writes cleanly")
+	var loaded := store.read()
+	check.call(not loaded.is_empty(), "save: the v5 state reads back")
+	if loaded.is_empty():
+		return
+	check.call(JSON.stringify(loaded.slots) == JSON.stringify(state.slots),
+		"save: the slot mapping survives a round trip")
+	var same_jobs := true
+	for member in loaded.roster:
+		var original := {}
+		for row in state.roster:
+			if String(row.id) == String(member.id):
+				original = row
+		if String(member.get("archetype", "")) != String(original.get("archetype", "")):
+			same_jobs = false
+	check.call(same_jobs, "save: every member keeps the job he was rolled with")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(store.path))
+
+
+## v4 老档：没有 slots / archetype，迁移之后必须补成恒等映射，而不是把档判坏。
+func _migrates_v4(check: Callable) -> void:
+	var legacy := Data.starting_state()
+	legacy["version"] = 4
+	legacy.erase("slots")
+	legacy.erase("seed")
+	legacy.erase("lobby_rolled")
+	for member in legacy.roster:
+		member.erase("archetype")
+	var migrated := SaveStore.validate(legacy)
+	check.call(not migrated.is_empty(), "save: a v4 save still validates after migration")
+	if migrated.is_empty():
+		return
+	check.call(int(migrated.version) == 5, "save: migration bumps the version to 5")
+	check.call(String(migrated.slots[Data.SLOTS[0]].archetype) == String(Data.SLOTS[0]),
+		"save: migration maps every old job onto its own slot")
+	var ok := true
+	for member in migrated.roster:
+		if String(member.get("archetype", "")) != String(member.id):
+			ok = false
+	check.call(ok, "save: migration gives every old member its own job back")
+
+
+## 大厅面板必须挂在营地页上：挂在别处、或者根本没挂上，玩家就还是找不到招募入口。
+func _panel_is_mounted(tree: SceneTree, check: Callable) -> void:
+	var game := Game.instantiate()
+	tree.root.add_child(game)
+	await tree.process_frame
+	# 先喂一份真实快照：没有 presentation 的话面板会保持空壳，测不到内容。
+	var model := Model.new()
+	model.restore_state(Data.starting_state(1234))
+	game.render(model.snapshot())
+	await tree.process_frame
+	var rows: Node = game.lobby_rows
+	check.call(rows != null, "lobby: the newcomer panel is mounted at all")
+	if rows != null:
+		check.call(game.pages.camp.is_ancestor_of(rows), "lobby: the newcomer panel lives on the camp page")
+		check.call(game.lobby_header != null and not bool(game.lobby_header.text.is_empty()),
+			"lobby: the refresh button carries a price label")
+	game.queue_free()
+	await tree.process_frame

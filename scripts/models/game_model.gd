@@ -41,6 +41,44 @@ func member_by_id(id: String) -> Dictionary:
 	return {}
 
 
+## 槽位 →「这局这个人是谁」。职业、数值、立绘都从这里取；
+## 直接写 hero_of(slot_id) 会拿到"同名职业模板"，随机化之后就是错的。
+func hero_of(id: String) -> Dictionary:
+	return Data.slot_hero(state.get("slots", {}), id)
+
+
+## 槽位 → 这局的职业 id。所有按职业查表的地方（解锁规则、专精、战斗职业）都用它。
+func archetype_of(id: String) -> String:
+	return Data.archetype_of_slot(state.get("slots", {}), id)
+
+
+## 大厅里还没入队的人（界面用来列"这批新人"）。
+func lobby() -> Array:
+	var rows: Array = []
+	for slot_id in Data.SLOTS:
+		var id := String(slot_id)
+		if not member_by_id(id).is_empty():
+			continue
+		var hero := hero_of(id)
+		var talent := talent_of(id)
+		rows.append({"id": id, "hero": hero, "archetype": String(hero.get("archetype", id)),
+			"talent": {"hp": float(talent.get("hp", 1.0)), "atk": float(talent.get("atk", 1.0)),
+				"spd": float(talent.get("spd", 1.0))},
+			"talent_tiers": _talent_tiers_of(talent),
+			"talent_attempt": int(talent.get("attempt", 0)),
+			"cost": Data.recruit_cost(state.roster.size()),
+			"unlocked": bool(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).ok),
+			"unlock_text": String(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).text)})
+	return rows
+
+
+func _talent_tiers_of(talent: Dictionary) -> Dictionary:
+	var tiers := {}
+	for key in Data.TALENT_KEYS:
+		tiers[key] = Data.talent_tier(float(talent.get(key, 1.0)))
+	return tiers
+
+
 ## 材料：木材存在 state.wood（v1 起就有这个字段，不动它），
 ## 其余五种放在 state.materials 里，旧存档缺这个字段时按 0 处理。
 func material_amount(mat_id: String) -> int:
@@ -72,7 +110,7 @@ func _spend_material(mat_id: String, amount: int) -> bool:
 
 ## 职业锁：条件是单调量，所以这里是纯派生查询，不写存档。
 func hero_unlocked(id: String) -> bool:
-	return bool(Data.unlock_state(id, state.roster, int(state.camp)).ok)
+	return bool(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).ok)
 
 
 ## 三种容量都是营火的派生量，不写存档：营火涨了容量自动涨，营火不会降所以也不会缩。
@@ -139,11 +177,11 @@ func job_count(extra := "") -> int:
 	## 一职业一人，所以职业数就是人数；extra 用来"假如再招一个"地试算。
 	var jobs: Array[String] = []
 	for member in state.roster:
-		var job := String(Data.hero(String(member.id)).job)
+		var job := String(hero_of(String(member.id)).job)
 		if not jobs.has(job):
 			jobs.append(job)
-	if not extra.is_empty() and not jobs.has(String(Data.hero(extra).job)):
-		jobs.append(String(Data.hero(extra).job))
+	if not extra.is_empty() and not jobs.has(String(hero_of(extra).job)):
+		jobs.append(String(hero_of(extra).job))
 	return jobs.size()
 
 
@@ -360,9 +398,9 @@ func upgrade(id: String) -> bool:
 	member.level += 1
 	_refresh_stats(id)
 	if int(member.level) >= Data.level_cap(int(state.camp)):
-		message.emit("%s 升至 Lv.%d，已到当前营火允许的上限（扩建营火可继续提升）。" % [Data.hero(id).name, member.level])
+		message.emit("%s 升至 Lv.%d，已到当前营火允许的上限（扩建营火可继续提升）。" % [hero_of(id).name, member.level])
 	else:
-		message.emit("%s 升至 Lv.%d" % [Data.hero(id).name, member.level])
+		message.emit("%s 升至 Lv.%d" % [hero_of(id).name, member.level])
 	changed.emit()
 	return true
 
@@ -384,7 +422,7 @@ func forge(id: String) -> bool:
 	member.gear += 1
 	_refresh_stats(id)
 	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
-		Data.hero(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
+		hero_of(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -397,7 +435,7 @@ func _refresh_stats(id: String) -> void:
 			unit.merge(updated, true)
 
 func recruit(id: String) -> bool:
-	if Data.hero(id).is_empty() or not member_by_id(id).is_empty():
+	if hero_of(id).is_empty() or not member_by_id(id).is_empty():
 		return false
 	if hero_locked(id):
 		return false
@@ -409,10 +447,12 @@ func recruit(id: String) -> bool:
 	state.gold -= cost
 	# 天赋随人：把这张待招募表上的天赋焊进成员本身，之后不能再刷新。
 	var talent := talent_of(id)
-	state.roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
+	# archetype 必须跟着成员走：招募之后这个人就"定型"了，换大厅也不会变职业。
+	state.roster.append({"id": id, "archetype": archetype_of(id), "level": 1, "gear": 0,
+		"broken": false, "awakened": false, "spec": "",
 		"talent": {"hp": float(talent.hp), "atk": float(talent.atk), "spd": float(talent.spd)}})
-	var mat_id := Data.material_of(id)
-	message.emit("%s 加入旅团！营地开始产出%s，在成员面板安排出战。" % [Data.hero(id).name, Data.material_name(mat_id)])
+	var mat_id := Data.material_of(archetype_of(id))
+	message.emit("%s 加入旅团！营地开始产出%s，在成员面板安排出战。" % [hero_of(id).name, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -426,7 +466,7 @@ func talent_of(id: String) -> Dictionary:
 		state["talents"] = {}
 	if not state.talents.has(id):
 		state.talents[id] = {"attempt": 0}
-		state.talents[id].merge(Data.roll_talent(id, 0, int(state.camp)), true)
+		state.talents[id].merge(Data.roll_talent(_talent_salt(id), 0, int(state.camp)), true)
 	var entry: Dictionary = state.talents[id]
 	# 旧存档迁移：老成员没有 talent 字段时，按天赋表补一份。
 	var member := member_by_id(id)
@@ -447,7 +487,7 @@ func talent_locked(id: String) -> bool:
 ## 刷新天赋：只对"还没招募"的人开放，10 金币一次。
 ## 花的是金币而不是秘银——秘银是突破/觉醒的唯一货币，不该被抽卡稀释。
 func refresh_talent(id: String) -> bool:
-	if Data.hero(id).is_empty() or talent_locked(id):
+	if hero_of(id).is_empty() or talent_locked(id):
 		return false
 	var now := int(Time.get_unix_time_from_system())
 	var free := talent_free_ready(now)
@@ -460,13 +500,65 @@ func refresh_talent(id: String) -> bool:
 	else:
 		state.gold = int(state.gold) - Data.TALENT_REFRESH_COST
 	# 抽的时候用当前营火：营火越高，候选池里才会出现更高的档位。
-	var rolled := Data.roll_talent(id, attempt, int(state.camp))
+	var rolled := Data.roll_talent(_talent_salt(id), attempt, int(state.camp))
 	rolled["attempt"] = attempt
 	state.talents[id] = rolled
 	message.emit("%s 的天赋重新测定（第 %d 次%s）。" % [
-		Data.hero(id).name, attempt, "，每日免费" if free else ""])
+		hero_of(id).name, attempt, "，每日免费" if free else ""])
 	changed.emit()
 	return true
+
+
+## 天赋种子里的本局 salt。和 Data.starting_state(seed) 用的是同一套口径，
+## 所以"重置 → 新的一批人"之后，天赋一定跟上一局不一样。
+func _talent_salt(id: String) -> String:
+	var seed_value := int(state.get("seed", 0))
+	if seed_value == 0:
+		return id
+	return Data.talent_salt(id, seed_value, int(state.get("lobby_rolled", 0)))
+
+
+## 刷新大厅：**换一批人**。
+##
+## 只换还没入队的人——已经招募的人职业和天赋都定型了，否则"天赋跟随角色"
+## 就变成"天赋跟随大厅"，玩家可以靠反复刷大厅把一个人洗成绝世。
+## 一次刷新换整批（而不是一个个刷），所以价格按一次算，复用的是每日免费那套额度。
+func refresh_lobby() -> bool:
+	var now := int(Time.get_unix_time_from_system())
+	var free := talent_free_ready(now)
+	if not free and int(state.gold) < Data.LOBBY_REFRESH_COST:
+		return false
+	var slots: Dictionary = state.get("slots", {})
+	var rolled := Data.roll_slots(_next_lobby_seed())
+	# 批次号要先推进：天赋的 salt 里掺的就是它，晚一步推就等于按旧批次掷。
+	state["lobby_rolled"] = int(state.get("lobby_rolled", 0)) + 1
+	var changed_any := false
+	for slot_id in Data.SLOTS:
+		var id := String(slot_id)
+		if not member_by_id(id).is_empty():
+			continue
+		slots[id] = (rolled[id] as Dictionary).duplicate(true)
+		# 换人 = 天赋重来：旧人的天赋不该留给新人。次数从 0 起算。
+		state.talents[id] = {"attempt": 0}
+		state.talents[id].merge(Data.roll_talent(_talent_salt(id), 0, int(state.camp)), true)
+		changed_any = true
+	if not changed_any:
+		return false
+	state["slots"] = slots
+	if free:
+		state["talent_free_at"] = now
+	else:
+		state.gold = int(state.gold) - Data.LOBBY_REFRESH_COST
+	message.emit("大厅换了一批新人（第 %d 批），天赋一并重掷。" % (int(state["lobby_rolled"]) + 1))
+	changed.emit()
+	return true
+
+
+## 每次刷大厅都要掷出真正不同的一批：拿时间戳 + 已刷次数当种子，
+## 而不是拿固定值，否则第二次刷新跟第一次一模一样。
+func _next_lobby_seed() -> int:
+	var stamp := int(Time.get_unix_time_from_system())
+	return absi((stamp * 2654435761 + int(state.get("lobby_rolled", 0)) * 40503) & 0x7FFFFFFF) + 1
 
 
 ## 秘银推进：12 小时 1 枚，存满 3 枚后停表，避免离线回来一次补发一堆。
@@ -493,7 +585,7 @@ func breakthrough(id: String) -> bool:
 		return false
 	state.metals = int(state.metals) - Data.METAL_PER_MILESTONE
 	member["broken"] = true
-	message.emit("%s 完成突破，可在两条专精中择一。" % Data.hero(id).name)
+	message.emit("%s 完成突破，可在两条专精中择一。" % hero_of(id).name)
 	_check_achievements()
 	changed.emit()
 	return true
@@ -507,7 +599,7 @@ func awaken(id: String) -> bool:
 		return false
 	state.metals = int(state.metals) - Data.METAL_PER_MILESTONE
 	member["awakened"] = true
-	message.emit("%s 完成觉醒。" % Data.hero(id).name)
+	message.emit("%s 完成觉醒。" % hero_of(id).name)
 	_check_achievements()
 	changed.emit()
 	return true
@@ -517,10 +609,10 @@ func specialize(id: String, spec_id: String) -> bool:
 	var member := member_by_id(id)
 	if member.is_empty() or not bool(member.get("broken", false)) or not String(member.get("spec", "")).is_empty():
 		return false
-	if Data.spec_of(id, spec_id).is_empty():
+	if Data.spec_of(archetype_of(id), spec_id).is_empty():
 		return false
 	member["spec"] = spec_id
-	message.emit("%s 选择了专精：%s" % [Data.hero(id).name, String(Data.spec_of(id, spec_id).name)])
+	message.emit("%s 选择了专精：%s" % [hero_of(id).name, String(Data.spec_of(archetype_of(id), spec_id).name)])
 	_check_achievements()
 	changed.emit()
 	return true
@@ -688,16 +780,22 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "已经选定专精"
 			elif option.is_empty():
 				reason = "请选择一条专精"
-			elif Data.spec_of(id, option).is_empty():
+			elif Data.spec_of(archetype_of(id), option).is_empty():
 				reason = "找不到这条专精"
+		"lobby":
+			cost = Data.LOBBY_REFRESH_COST
+			if lobby().is_empty():
+				reason = "大厅里已经没有待招募的人"
+			elif not talent_free_ready() and int(state.gold) < cost:
+				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"recruit":
 			cost = Data.recruit_cost(state.roster.size())
-			if Data.hero(id).is_empty():
+			if hero_of(id).is_empty():
 				reason = "找不到这位成员"
 			elif not member.is_empty():
 				reason = "这位成员已经加入旅团"
 			elif hero_locked(id):
-				var gate: Dictionary = Data.unlock_state(id, state.roster, int(state.camp))
+				var gate: Dictionary = Data.unlock_state(archetype_of(id), state.roster, int(state.camp))
 				reason = "%s（%s）" % [String(gate.text), String(gate.hint)]
 			elif state.roster.size() >= roster_cap():
 				var next_camp := Data.next_tier_camp(int(state.camp), roster_cap(), Data.ROSTER_LIMIT, 6)
@@ -713,10 +811,10 @@ func availability(action: String, id := "") -> Dictionary:
 			# 刷新天赋只对"还没招募"的人开放：招进来之后天赋就锁在成员身上了。
 			# 每天第一次免费，之后每次 20 金币。
 			cost = 0 if talent_free_ready() else Data.TALENT_REFRESH_COST
-			if Data.hero(id).is_empty():
+			if hero_of(id).is_empty():
 				reason = "找不到这位成员"
 			elif not member.is_empty():
-				reason = "%s 已入队，天赋从此固定" % String(Data.hero(id).name)
+				reason = "%s 已入队，天赋从此固定" % String(hero_of(id).name)
 			elif cost > 0 and int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party":
@@ -730,7 +828,7 @@ func availability(action: String, id := "") -> Dictionary:
 					("，升到 Lv.%d 后可派 %d 人" % [next_camp, party_cap() + 1]) if next_camp > 0 else ""]
 			elif not state.party.has(id) and party_cost(id) > party_budget():
 				reason = "队伍费用会到 %d，超过上限 %d（%s 的费用是 %d）" % [
-					party_cost(id), party_budget(), String(Data.hero(id).name), Data.member_cost(member)]
+					party_cost(id), party_budget(), String(hero_of(id).name), Data.member_cost(member)]
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
@@ -766,6 +864,7 @@ func execute(action: String, id := "") -> Dictionary:
 		"breakthrough": result.ok = breakthrough(hero_id)
 		"awaken": result.ok = awaken(hero_id)
 		"talent": result.ok = refresh_talent(hero_id)
+		"lobby": result.ok = refresh_lobby()
 		"spec": result.ok = specialize(hero_id, option)
 	if not result.ok:
 		result.reason = "状态已变化，请重试"
@@ -799,7 +898,9 @@ func export_state() -> Dictionary:
 	return state.duplicate(true)
 
 func initial_state() -> Dictionary:
-	return Data.starting_state()
+	# 新的一局 = 新的一批人。reset 之后连"谁在这个旅团里"都换掉，
+	# 天赋跟着换 —— 这才是"重置进度意味着一切回到初始状态"。
+	return Data.starting_state(Data.new_run_seed())
 
 func restore_state(value: Dictionary) -> void:
 	state = value.duplicate(true)
@@ -837,42 +938,54 @@ func _growth(member: Dictionary, field: String) -> Dictionary:
 func snapshot() -> Dictionary:
 	# Detached projection: views cannot mutate the saved state or definitions.
 	var members := {}
+	# 界面按 catalog 建旅团网格（和立绘一一对应），所以这里给的是"本局的六个人"，
+	# 不是职业模板表 —— 否则换了一局，卡片上的职业还是原来那六个。
+	var catalog: Array = []
 	var camp := int(state.camp)
 	# 这是"当前营火允许练到几级"，不是绝对上限；界面所有等级提示都该用它。
 	var cap := Data.level_cap(camp)
-	for hero in Data.HEROES:
-		var member := member_by_id(hero.id)
-		var talent := talent_of(hero.id)
+	# 遍历的是**槽位**不是职业模板：同一局里两个槽位可能是同一个职业，
+	# 谁是哪一行完全由 state.slots 决定（slot_hero 负责把模板和这局的名字拼起来）。
+	for slot_id in Data.SLOTS:
+		var id := String(slot_id)
+		var hero: Dictionary = Data.slot_hero(state.get("slots", {}), id)
+		if hero.is_empty():
+			continue
+		var archetype := String(hero.archetype)
+		var member := member_by_id(id)
+		var talent := talent_of(id)
 		var talent_values := {"hp": float(talent.get("hp", 1.0)), "atk": float(talent.get("atk", 1.0)),
 			"spd": float(talent.get("spd", 1.0))}
 		# 没招募的人也要带着天赋预览：否则"看一眼属性"和"招进来之后"数字对不上。
-		var display: Dictionary = member if not member.is_empty() else {"id": hero.id, "level": 1, "gear": 0,
-			"broken": false, "awakened": false, "spec": "", "talent": talent_values}
+		var display: Dictionary = member if not member.is_empty() else {"id": id, "archetype": archetype,
+			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "", "talent": talent_values}
 		var commands := {}
 		for action in ["upgrade", "recruit", "party", "forge", "breakthrough", "awaken"]:
-			commands[action] = availability(action, hero.id)
+			commands[action] = availability(action, id)
 		var spec_choices: Array = []
-		for entry in Data.specs_for(hero.id):
+		for entry in Data.specs_for(archetype):
 			spec_choices.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
-				"ready": availability("spec", "%s@%s" % [hero.id, entry.id]).ok})
+				"ready": availability("spec", "%s@%s" % [id, entry.id]).ok})
 		var spec_id := String(display.get("spec", ""))
-		var gate: Dictionary = Data.unlock_state(hero.id, state.roster, int(state.camp))
+		var gate: Dictionary = Data.unlock_state(archetype, state.roster, int(state.camp))
 		var mat_id := Data.forge_material(display)
 		var talent_tiers := {}
 		for talent_key in Data.TALENT_KEYS:
 			talent_tiers[talent_key] = Data.talent_tier(float(talent.get(talent_key, 1.0)))
-		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
+		catalog.append(hero)
+		members[id] = {"hero": hero, "slot": id, "archetype": archetype,
+			"member": member, "display_member": display,
 			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
-			"level_cap": cap, "battle_class": StatMapper.battle_class(hero.id),
+			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype),
 			"talent": talent_values, "cost": Data.member_cost(display),
 			"talent_tiers": talent_tiers, "talent_attempt": int(talent.get("attempt", 0)),
-			"talent_locked": talent_locked(hero.id),
+			"talent_locked": talent_locked(id),
 			# 每天第一次刷新免费，所以按钮上的价码要跟着免费状态走，不能写死一个数。
 			"talent_cost": 0 if talent_free_ready() else Data.TALENT_REFRESH_COST,
-			"talent_refresh": availability("talent", hero.id),
-			"power": StatMapper.power(hero.id, display),
+			"talent_refresh": availability("talent", id),
+			"power": StatMapper.power(archetype, display),
 			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
-			"spec": spec_id, "spec_name": String(Data.spec_of(hero.id, spec_id).get("name", "")),
+			"spec": spec_id, "spec_name": String(Data.spec_of(archetype, spec_id).get("name", "")),
 			"spec_choices": spec_choices,
 			"unlocked": bool(gate.ok), "unlock_text": String(gate.text), "unlock_hint": String(gate.hint),
 			"material": mat_id, "material_name": Data.material_name(mat_id),
@@ -904,6 +1017,12 @@ func snapshot() -> Dictionary:
 		"followers": followers(), "duel_followers": Data.DUEL_FOLLOWERS,
 		"duel_ready": duel_ready(), "talent_free": talent_free_ready(),
 		"talent_gate": Data.next_talent_gate(camp),
+		# 大厅：还没入队的人（名字/职业/天赋都是本局掷出来的）+ 换一批的入口。
+		"lobby": lobby(), "lobby_cost": Data.LOBBY_REFRESH_COST,
+		"lobby_free": talent_free_ready(), "lobby_refresh": availability("lobby"),
+		"recruit_cost": Data.recruit_cost(state.roster.size()),
+		"lobby_rolled": int(state.get("lobby_rolled", 0)),
+		"run_seed": int(state.get("seed", 0)),
 		# 铁锭同时是守卫的强化料与营火扩建料，顶栏要单独显示，所以给一个直接字段。
 		"iron": material_amount("iron"),
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
@@ -915,7 +1034,7 @@ func snapshot() -> Dictionary:
 		"roster_next_camp": Data.next_tier_camp(camp, roster_cap(), Data.ROSTER_LIMIT, 6),
 		"job_limit": job_cap(), "job_limit_max": Data.JOB_LIMIT, "job_count": job_count(),
 		"job_next_camp": Data.next_tier_camp(camp, job_cap(), Data.JOB_LIMIT, 4),
-		"roster_count": state.roster.size(), "catalog": Data.HEROES,
+		"roster_count": state.roster.size(), "catalog": catalog,
 		"members": members, "level_cap": cap, "level_cap_max": Data.MAX_LEVEL,
 		"achievements": achievement_snapshot(),
 		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,

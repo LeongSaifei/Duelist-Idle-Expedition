@@ -19,6 +19,7 @@ const TypographyTests = preload("res://tests/test_typography.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
 const BattleView = preload("res://scripts/views/expedition_battle.gd")
 const GrowthPanels = preload("res://tests/test_growth_panels.gd")
+const LobbyTests = preload("res://tests/test_lobby.gd")
 var failures := 0
 var checks := 0
 
@@ -68,6 +69,7 @@ func _run() -> void:
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
+	await LobbyTests.new().run(self, check)
 	await GrowthPanels.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	IconTests.new().run(self, check)

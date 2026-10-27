@@ -335,7 +335,8 @@ func _party_ids() -> Array:
 func _team_text() -> String:
 	var names: Array[String] = []
 	for id in _party_ids():
-		var hero: Dictionary = Data.hero(String(id))
+		# 队伍里存的是槽位号，职业要按本局的映射取（谁是哪一行每局都在变）。
+		var hero: Dictionary = model.hero_of(String(id))
 		if hero.is_empty():
 			continue
 		names.append("%s(%s)" % [String(hero.name), String(hero.job)])

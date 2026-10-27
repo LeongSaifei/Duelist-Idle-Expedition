@@ -16,6 +16,9 @@ const CURVE_KIND := Growth.KIND_EXPONENTIAL
 ##
 ## 注意：美术目录里没有牧师，露米（牧师）借用「统帅」的外形，这只是贴图对齐，
 ## 不影响 job / role / 数值。角色数值永远是玩法侧说了算。
+##
+## ⚠️ `HEROES` 是**职业模板**，不是"这局有哪六个角色"。旅团里具体是谁、叫什么、
+## 干哪一行，由存档里的 `slots` 决定（见 roll_slots）。改这里 = 改职业本身。
 const HEROES = [
 	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "visual_id": "Humans/Knight/Bulwark", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "每第 4 次攻击造成双倍伤害。", "material": "iron"},
 	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "visual_id": "Humans/Ranger/Marksman", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "每第 4 次攻击连射，造成双倍伤害。", "material": "wood"},
@@ -24,6 +27,120 @@ const HEROES = [
 	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "visual_id": "Humans/Assassin/Assassin", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "每第 4 次攻击造成三倍伤害。", "material": "hide"},
 	{"id": "warden", "name": "奥恩", "job": "森卫", "role": "前排 · 厚甲", "visual_id": "Humans/Knight/Commander", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "树皮恢复", "detail": "每第 3 次攻击恢复自身生命。", "material": "amber"}
 ]
+
+
+## ── 槽位与新人 ───────────────────────────────────────────────────────────────
+## 六个**槽位号**。存档里旅团成员的 id 就是这六个号，它表示"旅团第几号位"，
+## 不再等于职业：这个号这局是什么职业、叫什么，存在存档的 `slots` 里，每局重掷。
+##
+## 槽位号刻意沿用了旧的角色 id（knight 等），这样旧存档和测试里的 "knight"
+## 还能直接用，不必做一次全量改名。代价是同一个字符串有两层含义，
+## 所以**凡是读职业的代码都必须走 archetype_of_member / archetype_of_slot**，
+## 不许再写 Data.hero(member.id)。
+const SLOTS := ["knight", "ranger", "cleric", "mage", "rogue", "warden"]
+
+## 名字池。名字不带任何数值，它只负责让"这批人"看起来真的是另一批人。
+const HIRE_NAMES := [
+	"莱恩", "希尔", "露米", "薇拉", "夜雀", "奥恩", "陶恩", "米拉", "塞琳", "柯尔",
+	"诺娅", "格里姆", "伊莎", "洛肯", "瑟拉", "阿尔文", "黛丝", "卡伊", "梅芙", "洛尔",
+	"希雅", "维恩", "塔娜", "艾德", "芙蕾", "莱戈", "宁芙", "铎尔", "薇恩", "桑达",
+]
+
+## 开局那两个人不许交给运气：一号位永远是前排（守卫 / 森卫），
+## 二号位永远是输出（游侠 / 刺客 / 法师）。否则掷出"牧师 + 牧师"开局连第一关都过不去，
+## 而开局这三个人是不能刷新的（刷新大厅只换没入队的人）。
+const OPENING_TANKS := ["knight", "warden"]
+const OPENING_DPS := ["ranger", "rogue", "mage"]
+
+
+## 槽位的职业。member 上带了 archetype 就直接用，否则回落到 id
+## （旧存档 / 测试里没绑定的场合，等于"槽位号就是职业"）。
+static func archetype_of_member(member: Dictionary) -> String:
+	var stored := String(member.get("archetype", ""))
+	if not stored.is_empty():
+		return stored
+	return String(member.get("id", ""))
+
+
+static func archetype_of_slot(slots: Dictionary, slot_id: String) -> String:
+	var entry: Dictionary = slots.get(slot_id, {})
+	return String(entry.get("archetype", slot_id))
+
+
+static func slot_name(slots: Dictionary, slot_id: String) -> String:
+	var entry: Dictionary = slots.get(slot_id, {})
+	return String(entry.get("name", String(hero(slot_id).get("name", slot_id))))
+
+
+## 把「槽位」和「职业模板」拼成界面/战斗要的那一条：
+## 职业、数值、立绘、专精全来自模板，只有 id 和 name 被槽位覆盖。
+static func slot_hero(slots: Dictionary, slot_id: String) -> Dictionary:
+	var template: Dictionary = hero(archetype_of_slot(slots, slot_id)).duplicate(true)
+	if template.is_empty():
+		return {}
+	template["id"] = slot_id
+	template["slot"] = slot_id
+	template["archetype"] = archetype_of_slot(slots, slot_id)
+	template["name"] = slot_name(slots, slot_id)
+	return template
+
+
+## 掷一批新人。
+##
+## 职业**不重复**（六个槽位是六个职业的一个排列），名字不重复。
+## 为什么不做成"可重复"：旅团界面是**按美术素材**建卡的（一个立绘一张卡，
+## 见 character_browser.gd::add_character），两个槽位抽到同一职业就会挤在同一张卡上，
+## 后一个把前一个顶掉、直接看不见。所以"这局两个牧师"要等旅团网格改成按槽位建卡
+## 之后才能放出来 —— 模型这边 roll_slots 换成可重复抽样就行，界面那层得先跟上。
+static func roll_slots(seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var pool: Array = []
+	for entry in HEROES:
+		pool.append(String(entry.id))
+	var remaining_names: Array = HIRE_NAMES.duplicate()
+	var result := {}
+	for slot_index in SLOTS.size():
+		var slot_id := String(SLOTS[slot_index])
+		var archetype := ""
+		if slot_index == 0:
+			archetype = _take_from(pool, OPENING_TANKS, rng)
+		elif slot_index == 1:
+			archetype = _take_from(pool, OPENING_DPS, rng)
+		else:
+			archetype = _take_any(pool, rng)
+		var name_index := rng.randi_range(0, remaining_names.size() - 1)
+		result[slot_id] = {"archetype": archetype, "name": String(remaining_names[name_index])}
+		remaining_names.remove_at(name_index)
+	return result
+
+
+## 从候选里优先取一个"池子里还有"的，没有就退化成随便取一个。
+static func _take_from(pool: Array, preferred: Array, rng: RandomNumberGenerator) -> String:
+	var candidates: Array = []
+	for archetype in preferred:
+		if pool.has(archetype):
+			candidates.append(archetype)
+	if candidates.is_empty():
+		return _take_any(pool, rng)
+	var pick := String(candidates[rng.randi_range(0, candidates.size() - 1)])
+	pool.erase(pick)
+	return pick
+
+
+static func _take_any(pool: Array, rng: RandomNumberGenerator) -> String:
+	var pick := String(pool[rng.randi_range(0, pool.size() - 1)])
+	pool.erase(pick)
+	return pick
+
+
+## 没掷过槽位时的身份映射：槽位号 == 职业，名字用模板里的。
+## 测试和旧存档都落在这里，行为与"随机之前"完全一致。
+static func identity_slots() -> Dictionary:
+	var result := {}
+	for slot_id in SLOTS:
+		result[slot_id] = {"archetype": slot_id, "name": String(hero(slot_id).get("name", slot_id))}
+	return result
 
 ## 材料分两条线：
 ## - 木材是营地通用工料：营火每 30 秒产一次，同时供营火扩建和游侠的装备强化；
@@ -95,7 +212,7 @@ static func material_income(mat_id: String, camp: int) -> int:
 static func material_lines(roster: Array, camp: int) -> Dictionary:
 	var lines := {}
 	for member in roster:
-		var mat_id := material_of(String(member.get("id", "")))
+		var mat_id := material_of(archetype_of_member(member))
 		if lines.has(mat_id):
 			continue
 		lines[mat_id] = material_income(mat_id, camp)
@@ -104,22 +221,28 @@ static func material_lines(roster: Array, camp: int) -> Dictionary:
 
 ## 解锁进度。返回 {"ok", "text", "hint"}：
 ## text 是"怎么解锁"的一句话，hint 是"现在到哪了"，界面直接显示这两句。
-static func unlock_state(id: String, roster: Array, camp: int) -> Dictionary:
-	var rule: Dictionary = UNLOCKS.get(id, {})
+##
+## 形参是**职业**不是槽位：解锁规则挂在职业上（"有守卫练到 Lv.5 就解锁刺客"），
+## 而旅团里谁是哪一行每局都在变，所以这里按 archetype 汇总等级，不认具体的人。
+## 文案一律用职业名（"守卫"）而不是人名（"莱恩"），否则随机命名之后提示会指错人。
+static func unlock_state(archetype: String, roster: Array, camp: int) -> Dictionary:
+	var rule: Dictionary = UNLOCKS.get(archetype, {})
 	if rule.is_empty():
 		return {"ok": true, "text": "", "hint": ""}
 	var levels := {}
 	for member in roster:
-		levels[String(member.get("id", ""))] = int(member.get("level", 1))
+		var key := archetype_of_member(member)
+		levels[key] = maxi(int(levels.get(key, 0)), int(member.get("level", 1)))
 	var need_level := int(rule.get("level", 1))
 	var of_id := String(rule.get("of", ""))
+	var of_job := String(hero(of_id).get("job", of_id))
 	var have_level := int(levels.get(of_id, 0))
 	var need_camp := int(rule.get("camp", 0))
 	var parts: Array[String] = []
 	var hints: Array[String] = []
 	if have_level < need_level:
-		parts.append("%s 达到 Lv.%d" % [String(hero(of_id).get("name", of_id)), need_level])
-		hints.append("%s 现在 Lv.%d" % [String(hero(of_id).get("name", of_id)), have_level])
+		parts.append("%s 达到 Lv.%d" % [of_job, need_level])
+		hints.append("旅团里还没有 %s" % of_job if have_level <= 0 else "%s 现在 Lv.%d" % [of_job, have_level])
 	if camp < need_camp:
 		parts.append("营火扩建到 Lv.%d" % need_camp)
 		hints.append("营火现在 Lv.%d" % camp)
@@ -283,27 +406,48 @@ static func spec_of(id: String, spec_id: String) -> Dictionary:
 ## 开局只派 2 人上阵：营火 Lv.1 的派遣上限就是 2（`party_cap(1)` = 2），
 ## 露米留在旅团待命——"带谁出门"从第一秒就是个决定，不是把三个人都塞进去。
 ## 想带 3 人要营火 Lv.4，带 4 人要 Lv.8。
-static func starting_state() -> Dictionary:
+## `seed_value` = 0 表示**不随机**（槽位号 == 职业、名字用模板里的）：
+## 测试和旧存档都靠这个默认值保持可复现，行为跟随机之前完全一致。
+## 真正开新局时由 GameModel 传一个随机种子进来，那才掷出一批新人。
+static func starting_state(seed_value := 0) -> Dictionary:
+	var slots := identity_slots() if seed_value == 0 else roll_slots(seed_value)
 	var roster: Array = []
 	var talents := {}
 	# 全员先roll一遍：没招募的人也要有天赋，"待招募天赋随人"就是从这里来的。
-	for hero_entry in HEROES:
-		var hero_id := String(hero_entry.id)
-		talents[hero_id] = {"attempt": 0}
+	for slot_id in SLOTS:
+		talents[slot_id] = {"attempt": 0}
 		# 开局营火 Lv.1，只能抽到"偏弱 / 普通"两档：高天赋是推到营火之后才有的东西。
-		talents[hero_id].merge(roll_talent(hero_id, 0, 1), true)
-	for id in ["knight", "ranger", "cleric"]:
-		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
-			"talent": _talent_values(talents[id])})
-	return {"version": 4, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+		# 种子掺进本局随机的 salt：换了人，天赋当然要重掷。
+		# seed 0 不加 salt —— 那样"不随机的一局"跟随机化之前逐位一致，测试才好守。
+		var salt: String = slot_id if seed_value == 0 else talent_salt(slot_id, seed_value)
+		talents[slot_id].merge(roll_talent(salt, 0, 1), true)
+	# 开局送三个槽位，上阵两个。这两个位置由 roll_slots 保证是"前排 + 输出"。
+	for slot_id in SLOTS.slice(0, 3):
+		roster.append({"id": slot_id, "archetype": archetype_of_slot(slots, slot_id),
+			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
+			"talent": _talent_values(talents[slot_id])})
+	return {"version": 5, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
-		"party": ["knight", "ranger"], "auto_advance": true,
+		"party": SLOTS.slice(0, 2), "auto_advance": true,
 		"achievements": [], "metal_clock": 0.0, "cleared": [],
+		# 本局的随机身份：slots 决定"这个槽位是哪个职业、叫什么"，
+		# seed 是重掷大厅的依据。重置进度 = 换一个 seed = 换一批人 = 天赋跟着重来。
+		"slots": slots, "seed": seed_value, "lobby_rolled": 0,
 		# 区域进度：每个区域累积了多少场可刷胜场（满 PROGRESS_FULL 解锁该区域决斗）。
 		# 追随者不单独存：它就是「已首通关卡」列表的长度，少一个可以写错的字段。
 		"progress": {}, "talent_free_at": 0,
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
+
+
+## 天赋种子里的 salt：同一个人在同一批人里第 n 次测定的结果要稳定，
+## 但**换一局**（seed 变了）或**换一批大厅**（batch 变了）就该完全不同。
+##
+## batch 这一项是必须的：只掺 seed 的话，同一个槽位在大厅里换了多少批，
+## 抽出来的三项倍率永远是同一组数 —— 换人只是换了个名字，天赋纹丝不动，
+## 那"刷大厅追求更好的天赋"这个动机就根本不存在。
+static func talent_salt(slot_id: String, seed_value: int, batch := 0) -> String:
+	return "%s#%d#%d" % [slot_id, seed_value, batch]
 
 
 ## 从天赋表里抽出"只有三项倍率"的那部分，成员身上存的就是它。
@@ -346,8 +490,9 @@ static func armor(level: int) -> float:
 
 static func growth_multipliers(member: Dictionary) -> Dictionary:
 	var strategy := curve()
-	var base: Dictionary = hero(String(member.get("id", "")))
-	var spec: Dictionary = spec_of(String(member.get("id", "")), String(member.get("spec", "")))
+	var archetype := archetype_of_member(member)
+	var base: Dictionary = hero(archetype)
+	var spec: Dictionary = spec_of(archetype, String(member.get("spec", "")))
 	var steps := maxi(0, int(member.get("level", 1)) - 1)
 	var hp_mult: float = strategy.growth_mult(steps, float(base.get("hp_step", 1.09)))
 	var atk_mult: float = strategy.growth_mult(steps, float(base.get("atk_step", 1.09)))
@@ -373,11 +518,12 @@ static func stats(member: Dictionary) -> Dictionary:
 ## 未取整的属性，供成长预览使用：低攻击力的角色每级增量不足 1 点时，
 ## 直接显示整数会变成"+0"，看起来像没成长。
 static func stats_precise(member: Dictionary) -> Dictionary:
-	var base: Dictionary = hero(String(member.get("id", "")))
+	var archetype := archetype_of_member(member)
+	var base: Dictionary = hero(archetype)
 	if base.is_empty():
 		return {"hp": 0.0, "atk": 0.0, "def": 0.0, "interval": 1.0, "range": 0.0}
 	var mult: Dictionary = growth_multipliers(member)
-	var spec: Dictionary = spec_of(String(member.get("id", "")), String(member.get("spec", "")))
+	var spec: Dictionary = spec_of(archetype, String(member.get("spec", "")))
 	return {"hp": float(base.hp) * float(mult.hp),
 		"atk": float(base.atk) * float(mult.damage),
 		"def": float(base.def) + armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)),
@@ -401,7 +547,7 @@ static func forge_gold_cost(member: Dictionary) -> int:
 ## 强化吃哪条线。木材那条（游侠）沿用原来的低成本曲线，其余五条用专属料系数：
 ## 专属料只喂一个角色，如果还按木材的量，六个角色会在一小时内全部吃满。
 static func forge_material(member: Dictionary) -> String:
-	return material_of(String(member.get("id", "")))
+	return material_of(archetype_of_member(member))
 
 
 static func forge_amount(member: Dictionary) -> int:
@@ -443,7 +589,7 @@ static func party_budget(camp_level: int) -> int:
 
 
 static func member_cost(member: Dictionary) -> int:
-	var base := int(HERO_COST.get(String(member.get("id", "")), 3))
+	var base := int(HERO_COST.get(archetype_of_member(member), 3))
 	var talent: Dictionary = member.get("talent", {})
 	var bonus := 0
 	for key in TALENT_KEYS:
@@ -533,6 +679,16 @@ const TALENT_TIERS := [
 ## 每日免费刷一次人选；再想刷就付这个价。
 const TALENT_REFRESH_COST := 20
 const TALENT_FREE_PERIOD := 86400
+## 刷整批新人比刷一个人贵一档：一次换掉大厅里所有还没入队的人（连职业一起换），
+## 所以不能按单人的价收。每日免费额度是共用的（talent_free_at 只有一份）。
+const LOBBY_REFRESH_COST := 60
+
+
+## 新开一局用的随机种子。0 是保留值（=不随机），所以这里必须避开 0。
+static func new_run_seed() -> int:
+	var stamp := int(Time.get_unix_time_from_system() * 1000.0)
+	var jitter := int(Time.get_ticks_usec() & 0xFFFF)
+	return absi((stamp + jitter) & 0x7FFFFFFF) + 1
 
 
 ## 天赋是「随人」的：同一个人每次重开世界都会roll出同一组，

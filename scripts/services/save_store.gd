@@ -7,7 +7,7 @@ const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-const CURRENT_VERSION := 4
+const CURRENT_VERSION := 5
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -170,22 +170,38 @@ static func validate(raw: Variant) -> Dictionary:
 	result.auto_advance = source.auto_advance
 	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.HEROES.size():
 		return {}
+	# 身份映射（槽位 → 职业 + 名字）先落位：成员里的 spec 校验要靠它才知道这人是哪一行。
+	var slots := _slots_block(source.get("slots", null))
+	if slots.is_empty():
+		return {}
+	result.slots = slots
+	if not _whole(source.get("seed", 0), 0, 2147483647):
+		return {}
+	result.seed = int(source.get("seed", 0))
+	if not _whole(source.get("lobby_rolled", 0), 0, 1000000000):
+		return {}
+	result.lobby_rolled = int(source.get("lobby_rolled", 0))
 	var ids: Array = []
 	result.roster = []
 	for member in source.roster:
 		if not member is Dictionary or not member.get("id") is String:
 			return {}
-		if Data.hero(member.id).is_empty() or ids.has(member.id):
+		# id 现在是**槽位号**，不是职业；职业在 archetype 上，且必须是存在的模板。
+		if not Data.SLOTS.has(member.id) or ids.has(member.id):
+			return {}
+		var archetype := String(member.get("archetype", member.id))
+		if Data.hero(archetype).is_empty():
 			return {}
 		if not _whole(member.get("level"), 1, Data.MAX_LEVEL) or not _whole(member.get("gear"), 0, Data.MAX_GEAR):
 			return {}
 		if not member.get("broken", false) is bool or not member.get("awakened", false) is bool:
 			return {}
 		var spec := String(member.get("spec", ""))
-		if not spec.is_empty() and Data.spec_of(member.id, spec).is_empty():
+		if not spec.is_empty() and Data.spec_of(archetype, spec).is_empty():
 			return {}
 		ids.append(member.id)
-		var member_row := {"id": member.id, "level": int(member.level), "gear": int(member.gear),
+		var member_row := {"id": member.id, "archetype": archetype,
+			"level": int(member.level), "gear": int(member.gear),
 			"broken": bool(member.get("broken", false)), "awakened": bool(member.get("awakened", false)),
 			"spec": spec}
 		# 天赋是 v3 加的：旧存档没有就留空，读进模型后由 talent_of() 按 hero_id 补一份，
@@ -259,8 +275,8 @@ static func validate(raw: Variant) -> Dictionary:
 	# 形状不对就整份丢掉重roll（天赋是体验向的，不值得让存档因此报废）。
 	var talents: Dictionary = {}
 	if source.get("talents") is Dictionary:
-		for hero in Data.HEROES:
-			var key := String(hero.id)
+		for slot_id in Data.SLOTS:
+			var key := String(slot_id)
 			var entry: Variant = source.talents.get(key, null)
 			if not entry is Dictionary:
 				continue
@@ -276,6 +292,27 @@ static func validate(raw: Variant) -> Dictionary:
 	# 而这条规则在两个地方已经生效了 —— upgrade_camp() 撞天花板就拒绝、
 	# restore_state() 保证读进来的状态自洽。存档层只挡"结构坏了"，不替玩家做减法。
 	return result
+
+
+## 身份映射的形状检查：六个槽位都必须在、职业必须是存在的模板、名字非空。
+## 任何一处不对就返回空字典 —— 调用方据此判"整份存档坏了"。
+## 这里不做"缺的就补恒等映射"的兜底：补出来的名字和职业是假的，
+## 玩家会看到"莱恩变成了牧师"这种没发生过的事，不如老实报损坏走备份。
+static func _slots_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var block := {}
+	for slot_id in Data.SLOTS:
+		var key := String(slot_id)
+		var entry: Variant = source.get(key, null)
+		if not entry is Dictionary:
+			return {}
+		var archetype := String(entry.get("archetype", ""))
+		var hero_name := String(entry.get("name", ""))
+		if Data.hero(archetype).is_empty() or hero_name.strip_edges().is_empty():
+			return {}
+		block[key] = {"archetype": archetype, "name": hero_name}
+	return block
 
 
 ## 天赋三项必须是 [0.5, 2.0] 内的有限数；任何一项缺失或不合法就整块作废。
@@ -304,6 +341,8 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		migrated = _migrate_v2(migrated)
 	if int(migrated.get("version", 3)) <= 3:
 		migrated = _migrate_v3(migrated)
+	if int(migrated.get("version", 4)) <= 4:
+		migrated = _migrate_v4(migrated)
 	return migrated
 
 
@@ -333,6 +372,25 @@ static func _migrate_v1(raw: Dictionary) -> Dictionary:
 static func _migrate_v2(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 3
+	return migrated
+
+
+## v4→v5：角色身份从"固定六人"变成"六个人形坑位"。
+## 老档里 id 就是职业，所以身份映射直接取恒等映射（槽位号 == 职业、名字沿用模板名），
+## 每个成员身上补一个 archetype 字段。老档不会凭空换人，也不会重掷天赋。
+static func _migrate_v4(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 5
+	if not migrated.get("slots") is Dictionary:
+		migrated["slots"] = Data.identity_slots()
+	if not migrated.get("seed") is int:
+		migrated["seed"] = 0
+	if not migrated.get("lobby_rolled") is int:
+		migrated["lobby_rolled"] = 0
+	if migrated.get("roster") is Array:
+		for member in migrated.roster:
+			if member is Dictionary and not member.has("archetype"):
+				member["archetype"] = String(member.get("id", ""))
 	return migrated
 
 

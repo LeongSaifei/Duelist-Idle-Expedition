@@ -54,6 +54,10 @@ var restore_available := false
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
 var forge_materials: HBoxContainer
+## 大厅面板：还没入队的那批人（名字/职业/天赋都是本局掷的）。
+var lobby_rows: VBoxContainer
+var lobby_header: Button
+var lobby_signature := ""
 var forge_material_signature := ""
 ## 居所详情里的天赋块（见 _build_talent_block）。
 var talent_block: VBoxContainer
@@ -191,6 +195,7 @@ func _connect_scene_actions(node: Node) -> void:
 ## 组员照旧编辑他们的 .tscn，我们的面板照样存在，合并时不会再打架。
 func _build_extras() -> void:
 	_build_camp_caps()
+	_build_lobby()
 	_build_forge_materials()
 	_build_talent_block()
 	_build_dev_panel()
@@ -375,6 +380,117 @@ func _build_forge_materials() -> void:
 	host.move_child(strip, 0)
 	forge_materials = row
 	forge_material_signature = ""
+
+
+## ── 大厅：还没入队的人 ──────────────────────────────────────────────────────
+## 这批人是**本局掷出来的**：名字从名字池抽、职业是六个模板的一个排列。
+## 所以面板上写的是"陶恩 · 牧师"，而不是"这里应该有个游侠"。
+## 换一批 = refresh_lobby，会连名字、职业、天赋一起重掷；
+## 已经入队的人不受影响（天赋跟随角色，不跟随大厅）。
+func _build_lobby() -> void:
+	var page: Node = pages.get("camp")
+	var host: Node = _page_content(page)
+	if host == null or host == page:
+		return
+	var panel := PanelContainer.new()
+	panel.name = "Lobby"
+	panel.add_theme_stylebox_override("panel", UI.ornament("efe6cf"))
+	var column := VBoxContainer.new()
+	column.name = "Rows"
+	column.add_theme_constant_override("separation", 6)
+	panel.add_child(column)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	column.add_child(header)
+	var heading := Label.new()
+	heading.text = "大厅 · 新人在等"
+	heading.theme_type_variation = "SectionLabel"
+	heading.add_theme_color_override("font_color", UI.ORANGE)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
+	var swap := Button.new()
+	swap.name = "Swap"
+	swap.theme_type_variation = &"CaptionQuietButton"
+	swap.pressed.connect(func(): action_requested.emit("lobby", ""))
+	header.add_child(swap)
+	lobby_header = swap
+	lobby_rows = VBoxContainer.new()
+	lobby_rows.add_theme_constant_override("separation", 4)
+	column.add_child(lobby_rows)
+	host.add_child(panel)
+	# 材料栏挂在营地页最前面，大厅紧跟其后：先看"家里有什么"，再看"能招谁"。
+	host.move_child(panel, mini(1, host.get_child_count() - 1))
+	lobby_signature = ""
+
+
+func _refresh_lobby() -> void:
+	if lobby_rows == null or presentation.is_empty():
+		return
+	var rows: Array = presentation.get("lobby", [])
+	var cost := int(presentation.get("lobby_cost", Data.LOBBY_REFRESH_COST))
+	var free := bool(presentation.get("lobby_free", false))
+	var swap_state: Dictionary = presentation.get("lobby_refresh", {})
+	if lobby_header != null:
+		lobby_header.text = "换一批 · 免费" if free else "换一批 · %s 金币" % _number(cost)
+		lobby_header.disabled = rows.is_empty() or not bool(swap_state.get("ok", false))
+		lobby_header.tooltip_text = str(swap_state.get("reason", "")) if not bool(swap_state.get("ok", false)) \
+			else "把大厅里还没入队的人整批换掉：名字、职业、天赋都重新掷一次。（已入队的人不受影响）"
+	var signature := JSON.stringify(rows)
+	if signature == lobby_signature:
+		return
+	lobby_signature = signature
+	for child in lobby_rows.get_children():
+		lobby_rows.remove_child(child)
+		child.queue_free()
+	if rows.is_empty():
+		var empty := Label.new()
+		empty.text = "大厅空了：能招的人都已经入队。扩建营火可以放开更多名额。"
+		empty.theme_type_variation = "CaptionLabel"
+		empty.add_theme_color_override("font_color", UI.MUTED)
+		lobby_rows.add_child(empty)
+		return
+	var recruit_cost := int(presentation.get("recruit_cost", 0))
+	for entry in rows:
+		lobby_rows.add_child(_lobby_card(entry, recruit_cost))
+
+
+## 一张新人卡：左边是"这个人是谁 + 天赋三档"，右边是招募按钮。
+## 天赋写成三档的名字（普通/良好/出众），不写小数点 —— 档位是离散的，
+## 玩家要能一眼看出"这个人体质出众"，而不是去比 1.05 和 1.12。
+func _lobby_card(entry: Dictionary, cost: int) -> Control:
+	var hero: Dictionary = entry.get("hero", {})
+	var card := HBoxContainer.new()
+	card.add_theme_constant_override("separation", 10)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 1)
+	card.add_child(text)
+	var title := Label.new()
+	title.text = "%s · %s" % [String(hero.get("name", "?")), String(hero.get("job", ""))]
+	title.theme_type_variation = "BodyLabel"
+	title.add_theme_color_override("font_color", UI.INK)
+	text.add_child(title)
+	var tiers: Dictionary = entry.get("talent_tiers", {})
+	var talent := Label.new()
+	talent.text = "体质 %s · 力量 %s · 敏捷 %s" % [
+		String(tiers.get("hp", "")), String(tiers.get("atk", "")), String(tiers.get("spd", ""))]
+	talent.theme_type_variation = "CaptionLabel"
+	talent.add_theme_color_override("font_color", UI.MUTED)
+	text.add_child(talent)
+	var action := Button.new()
+	action.theme_type_variation = &"CaptionQuietButton"
+	action.text = "招募 · %s" % _number(cost)
+	var unlocked := bool(entry.get("unlocked", true))
+	action.disabled = not unlocked
+	if not unlocked:
+		action.text = "未解锁"
+		action.tooltip_text = String(entry.get("unlock_text", ""))
+	else:
+		action.tooltip_text = "%s 加入旅团，营地随后开始产出他那一行材料。" % String(hero.get("name", ""))
+	# 招募就是普通的 recruit 动作，走的是同一条 _perform 通路，不另开一套规则。
+	action.pressed.connect(func(): action_requested.emit("recruit", String(entry.get("id", ""))))
+	card.add_child(action)
+	return card
 
 
 ## 材料栏只在内容真的变了才重建：_refresh 会被每次数值推送触发，
@@ -676,6 +792,7 @@ func _refresh() -> void:
 	_refresh_roster()
 	_refresh_details()
 	_refresh_talent()
+	_refresh_lobby()
 	_refresh_forge_materials()
 	_refresh_equipment()
 	var camp: Dictionary = presentation.camp
@@ -754,7 +871,9 @@ func _refresh_roster() -> void:
 		# （牧师、森卫）本来就是两套语言；两个名字同时出现在界面上，
 		# 玩家就会问"露米到底是圣骑士还是牧师"。这里统一成角色名 + 职业。
 		if not member_id.is_empty():
-			var hero_row: Dictionary = Data.hero(member_id)
+			# 职业和名字都在快照里：Data.hero(member_id) 拿到的是"同名职业模板"，
+			# 随机化之后那就不是这个人了。
+			var hero_row: Dictionary = data.get("hero", {})
 			button.caption.text = String(hero_row.get("name", title))
 			button.status.text = String(hero_row.get("job", "")) if state.is_empty() else _card_status(state, data)
 		else:
@@ -1035,7 +1154,8 @@ func _show_menu() -> void:
 func _show_help() -> void:
 	show_modal("旅团操作指南",
 		"远征：选择关卡、选择队伍，再主动开始。（战斗内核正在与组员的 PvE 分支合并，入口暂时关闭）\n"
-		+ "旅团整备：招募、升级、强化兵装与安排出阵。\n"
+		+ "旅团整备：升级、强化兵装与安排出阵。\n"
+		+ "大厅：营地页上那一栏是还没入队的新人（名字、职业、天赋都是这一局掷出来的）。点「招募」入队，点「换一批」整批换掉；天赋在入队那一刻定型，之后换大厅也不会变。\n"
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n\n"
 		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 游侠强化）、铁锭（扩建 · 守卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
@@ -1058,7 +1178,7 @@ func _confirm_new_game() -> void:
 ## 备份文件名带时间戳，不会被每 10 秒的自动存档覆盖，所以「恢复」永远找得回来。
 func _confirm_reset() -> void:
 	show_modal("确定重置吗？",
-		"当前旅团的金币、木材、材料、秘银、角色等级与强化、营火等级、招募记录、成就与远征进度都会被换回开局状态。\n\n重置前会自动写一份独立备份（不会被自动存档覆盖），可以随时用「恢复重置前的进度」取回。\n\n窗口与显示设置不受影响。",
+		"重置会把一切换回开局状态：金币、木材、材料、秘银、角色等级与强化、营火等级、招募记录、成就与远征进度。\n\n连大厅里的人都换一批 —— 名字、职业、天赋全部重新掷。天赋跟着角色走，角色随重置消失，所以上一局刷到的天赋不会留下。\n\n重置前会自动写一份独立备份（不会被自动存档覆盖），可以随时用「恢复重置前的进度」取回。\n\n窗口与显示设置不受影响。",
 		"确定", func(): new_game_requested.emit(), true)
 
 
