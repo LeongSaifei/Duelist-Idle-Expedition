@@ -3,7 +3,7 @@ extends RefCounted
 const UI = preload("res://scripts/views/ui_theme.gd")
 const BANK: SpriteFrames = preload("res://assets/animation/icons/icon_animations.tres")
 static var frame_cache := {}
-const PREFIX := "res://assets/ui/icons/"
+const PREFIX := "res://assets/ui/icons/source/"
 var owner_ref: WeakRef
 var property := "icon"
 var symbol := ""

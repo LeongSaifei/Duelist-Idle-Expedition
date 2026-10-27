@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/views/expedition_page.gd" id="1_amm4t"]
 [ext_resource type="Script" path="res://scripts/views/expedition_map.gd" id="2_pxfms"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/book.svg" id="shared_0"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/book.svg" id="shared_0"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/map.svg" id="samurai_map"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/map.svg" id="samurai_map"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/party.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/start.svg" id="samurai_start"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/start.svg" id="samurai_start"]
 
 [node name="ExpeditionPreparation" type="VBoxContainer" unique_id=982220401]
 layout_mode = 2

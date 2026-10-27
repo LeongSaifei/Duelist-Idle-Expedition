@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'assets/ui/icons'
+OUT = ROOT / 'assets/ui/icons/source'
 INK, GOLD, LIGHT, RED, STEEL = '#302b2b', '#c5aa76', '#efe0ba', '#ab5748', '#91aaa5'
 
 def path(d, fill=GOLD):

@@ -9,9 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/help.svg" id="samurai_help"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3

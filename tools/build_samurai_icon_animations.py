@@ -6,6 +6,7 @@ import json, math, hashlib, xml.etree.ElementTree as ET
 from generate_samurai_icons import icons, path, rect, line, INK, GOLD, LIGHT, RED, STEEL
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/animation/icons'
+FRAMES_OUT=ROOT/'assets/ui/icons/frames'
 FRAMES=16
 # Per-icon gestures and timings are authored explicitly, never chosen at random.
 GESTURES={
@@ -157,6 +158,7 @@ def motion(key,raw,t):
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
+ FRAMES_OUT.mkdir(parents=True,exist_ok=True)
  jobs=[];manifest={}
  for key,(caption,raw) in icons.items():
   description,duration=GESTURES[key]
@@ -168,10 +170,10 @@ def main():
   manifest[key]={'caption':caption,'gesture':description,'duration':duration,'frames':FRAMES,'frame_size':24,'atlas':key+'.png'}
  (ROOT/'artifacts').mkdir(exist_ok=True)
  (ROOT/'artifacts/icon-animation-build.json').write_text(json.dumps(jobs,ensure_ascii=False))
- (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+ (FRAMES_OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  # A single SpriteFrames bank keeps every atlas statically referenced for export.
  text='[gd_resource type="SpriteFrames" format=3]\n\n'
- for key in icons:text+=f'[ext_resource type="Texture2D" path="res://assets/animation/icons/{key}.png" id="atlas_{key}"]\n'
+ for key in icons:text+=f'[ext_resource type="Texture2D" path="res://assets/ui/icons/frames/{key}.png" id="atlas_{key}"]\n'
  for key in icons:
   for i in range(FRAMES):
    text+=f'\n[sub_resource type="AtlasTexture" id="{key}_{i}"]\natlas = ExtResource("atlas_{key}")\nregion = Rect2({i%4*24}, {i//4*24}, 24, 24)\nfilter_clip = true\n'
@@ -183,9 +185,9 @@ def main():
  (OUT/'icon_animations.tres').write_text(text)
  # Atlas colors must never bleed between neighboring animation frames.
  for key in icons:
-  source=f'res://assets/animation/icons/{key}.png'
+  source=f'res://assets/ui/icons/frames/{key}.png'
   cached=f'res://.godot/imported/{key}.png-{hashlib.md5(source.encode()).hexdigest()}.ctex'
-  config=OUT/f'{key}.png.import'
+  config=FRAMES_OUT/f'{key}.png.import'
   if config.exists():
    config.write_text(config.read_text().replace('process/fix_alpha_border=true','process/fix_alpha_border=false'))
   else:

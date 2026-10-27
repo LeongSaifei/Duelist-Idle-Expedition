@@ -2,19 +2,19 @@
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/restore.svg" id="samurai_restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/restore.svg" id="samurai_restore"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/compact.svg" id="samurai_compact"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/compact.svg" id="samurai_compact"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/save.svg" id="samurai_save"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/save.svg" id="samurai_save"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/recruit.svg" id="samurai_recruit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/recruit.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/exit.svg" id="samurai_exit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="samurai_exit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/help.svg" id="samurai_help"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 

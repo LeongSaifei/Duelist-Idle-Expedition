@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/views/floating_status.gd" id="1_vtilk"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/move.svg" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/settings.svg" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/exit.svg" id="shared_12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/move.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/settings.svg" id="shared_11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="shared_12"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/home.svg" id="samurai_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/home.svg" id="samurai_home"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/weapon.svg" id="samurai_weapon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/weapon.svg" id="samurai_weapon"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/floating.tres" id="samurai_floating"]
 

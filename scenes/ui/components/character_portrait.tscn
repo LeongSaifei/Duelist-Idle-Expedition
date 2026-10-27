@@ -6,13 +6,13 @@
 [ext_resource type="StyleBox" path="res://assets/ui/codex/paper.tres" id="paper"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/stage.tres" id="stage"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/restore.svg" id="samurai_restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/restore.svg" id="samurai_restore"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/pause.svg" id="samurai_pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/pause.svg" id="samurai_pause"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/previous.svg" id="samurai_previous"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/previous.svg" id="samurai_previous"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/next.svg" id="samurai_next"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/next.svg" id="samurai_next"]
 
 [node name="CharacterPortrait" type="PanelContainer"]
 layout_mode = 2

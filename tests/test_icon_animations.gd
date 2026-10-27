@@ -6,7 +6,7 @@ const Facility = preload("res://scripts/views/camp_facility.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var bank := Player.BANK
-	var descriptions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/animation/icons/manifest.json"))
+	var descriptions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/frames/manifest.json"))
 	check.call(bank.get_animation_names().size() == UI.ICONS.size() and descriptions.size() == UI.ICONS.size(), "every canonical samurai icon has an authored animation and semantic description")
 	var gestures := {}
 	for key in UI.ICONS:
@@ -15,7 +15,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var image := first.atlas.get_image()
 		var neutral := image.get_region(Rect2i(first.region))
 		var original := Image.new()
-		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/ui/icons/%s.svg" % key))
+		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/%s.svg" % key))
 		original.convert(Image.FORMAT_RGBA8)
 		var last: AtlasTexture = bank.get_frame_texture(key, count - 1)
 		var variants := {}

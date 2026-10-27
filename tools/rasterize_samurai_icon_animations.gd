@@ -14,7 +14,7 @@ func _initialize() -> void:
 				return
 			frame.convert(Image.FORMAT_RGBA8)
 			atlas.blit_rect(frame, Rect2i(0, 0, 24, 24), Vector2i(index % 4 * 24, index / 4 * 24))
-		var error := atlas.save_png("res://assets/animation/icons/%s.png" % job.key)
+		var error := atlas.save_png("res://assets/ui/icons/frames/%s.png" % job.key)
 		if error != OK:
 			quit(error)
 			return

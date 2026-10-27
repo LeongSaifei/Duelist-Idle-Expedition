@@ -1,14 +1,18 @@
-# 武士旅团 UI 图标
+# 图标图片素材
 
-45 枚项目原创 SVG 图标。透明背景、24 × 24 逻辑像素；采用太刀、兜甲、阵旗、鸟居、御守、卷轴等意象，统一墨色轮廓、旧金高光、朱红重点和铁青金属色。与现有像素角色及纸色图鉴搭配，同时支持深色管理页。
+本目录只存放图标图片与其素材清单，按用途区分：
 
-- 源素材：本目录的独立 SVG；`manifest.json` 对应语义名称。
-- 生成源：`tools/generate_samurai_icons.py`。在仓库根目录执行 `python3 tools/generate_samurai_icons.py` 可重建 SVG 与清单，不依赖外部包。
-- 运行时：`scripts/views/ui_theme.gd` 的 `ICONS` / `icon()` / `button_icon()`。固定控件直接在 `.tscn` 引用 SVG，Godot Inspector 可编辑。
-- 标准文字按钮图标宽 20，资源及紧凑入口使用 16–18；保留原有文字说明。只有帮助、关闭及翻页使用带提示的纯图标按钮。
-- 状态：招募 / 修习 / 未解锁分别显示阵旗 / 向上箭头 / 锁；暂停 / 继续切换图标。
-- 预览：`docs/UI/samurai-icons-preview.png`。使用 Godot 执行 `--path . --script tools/preview_samurai_icons.gd` 可重新渲染预览。
+```text
+assets/ui/icons/
+├── source/    原始 SVG 图标及静态图标清单
+└── frames/    PNG 动画帧图集及逐个动作清单
+```
 
-本套沿用项目原有的可编辑图标体系，由矢量绘图脚本生成，未使用生成式图像模型。旧 `assets/ui/skin/icon_*.tres` 保留作为历史资源，当前游戏界面已改为引用这套图标。
+- `source/`：45 枚原始 SVG，游戏中的静态图标也直接引用这些文件；`manifest.json` 对应图标名称。
+- `frames/`：45 张透明 PNG 帧图集，每张为 4 × 4 布局、每帧 24 × 24，共 720 帧；`manifest.json` 描述各自的动作和时长。
+- `.import` 是图片对应的 Godot 导入配置，随图片保存在同一目录。
+- Godot 的 `SpriteFrames` 动画资源单独位于 `assets/animation/icons/icon_animations.tres`，本目录不混放 `.tres` 动画资源。
 
-悬停动画已扩展为 45 枚逐个语义绘制的动作；帧图集、动作说明和重建方法见 [图标动画](../../animation/icons/README.md)。
+原图生成源：`tools/generate_samurai_icons.py`；逐个动作绘制源：`tools/build_samurai_icon_animations.py`；PNG 编译工具：`tools/rasterize_samurai_icon_animations.gd`。
+
+动画素材说明见 [frames/README.md](frames/README.md)，Godot 动画资源说明见 [assets/animation/icons](../../animation/icons/README.md)。

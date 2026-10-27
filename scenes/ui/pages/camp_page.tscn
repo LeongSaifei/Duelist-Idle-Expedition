@@ -2,9 +2,9 @@
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/expand.svg" id="samurai_expand"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expand.svg" id="samurai_expand"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/reward.svg" id="samurai_reward"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/reward.svg" id="samurai_reward"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 
