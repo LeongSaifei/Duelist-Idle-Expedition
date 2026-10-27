@@ -77,6 +77,11 @@ func _run() -> void:
 	TypographyTests.new().run(self, check)
 	ActiveStyleTests.new().run(self, check)
 	HDAssetTests.new().run(self, check)
+	# 单测同样会在 user:// 里建临时存档；跑完自己收拾，别让它们越攒越多。
+	for file in DirAccess.get_files_at("user://"):
+		var name := String(file)
+		if name.begins_with("unit_test_") or name.begins_with("unit_achievement_") or name.begins_with("unit_talent_"):
+			DirAccess.remove_absolute("user://" + name)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 
