@@ -8,4 +8,4 @@
 python3 tools/generate_samurai_icons.py
 ```
 
-PNG 动画图片放在同级 `../frames/`，Godot 动画资源放在 `assets/animation/icons/`。
+PNG 动画图片放在同级 `../frames/`，Godot 动画资源放在 `assets/animations/icons/`。

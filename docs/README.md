@@ -8,12 +8,14 @@
 | --- | --- |
 | [场景编辑与组件结构](UI/scene-editing.md) | Godot 可编辑场景、共用 CharacterBrowser、统一旅团整备、信号和控制器职责 |
 | [角色图鉴](UI/character-codex.md) | 全角色图录、动画演示、档案与资料来源 |
-| [界面美术方向](UI/dark-art-direction.md) | 绘卷主题、角色展示与其他页面的暗色主题 |
-| [字体规范](UI/typography.md) | 方正像素系列、字号、字重与应用方式 |
+| [界面美术方向](UI/samurai-theme.md) | 全界面武士绘卷主题、透明营地建筑与镶饰 |
+| [字体规范](UI/typography.md) | Ronin UI 数字英文、方正像素中文、字号与应用方式 |
 
 当前旅团只有一个整备页。左侧筛选与出阵快捷选择，中间动画展示，右侧招募、修习和兵装强化；不再维护独立锻造页或四套重复导航。与图鉴共用索引、预览与资料栏组件，修习/兵装共用培养操作组件。
 
 ## 美术素材
+
+- [素材整理规范](ASSET_ORGANIZATION.md)：图片与 Godot 动画资源的目录职责、命名、移动流程和自动检查。
 
 - [美术资料索引](ANIMATION/README.md)：角色与背景目录、正式资源入口和历史说明。
 - [素材处理工具](../tools/sprite_cleanup/README.md)：C 方案二倍精度、统一调色、锐化、发布及验证命令。

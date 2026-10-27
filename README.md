@@ -2,6 +2,8 @@
 
 Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框架，保留原型养成功能；远征准备与玩法模块通过接口接入，角色美术与图鉴持续扩充。
 
+素材存放、移动与生成遵循 [素材整理规范](docs/ASSET_ORGANIZATION.md)。
+
 成员对接见 [接口清单](docs/INTERFACES.md)。完整说明按主题收录在 [文档索引](docs/README.md)，界面维护见 [场景编辑规范](docs/UI/scene-editing.md)。
 
 ## 启动

@@ -52,6 +52,6 @@ python3 tools/encode_ui_motion.py
 
 45 枚图标各有 16 帧的独立动作（共 720 帧），支持悬停、键盘聚焦和点击重播。它们直接替换按钮的图标纹理，按钮和文字本身不移动；资源/属性图标、搜索框与营地牌匾也已接入。
 
-详见 [图标动画资产与重建](../../assets/animation/icons/README.md)，实际逐项预览为 `docs/UI/icon-animations-preview.gif`。
+详见 [图标动画资产与重建](../../assets/animations/icons/README.md)，实际逐项预览为 `docs/UI/icon-animations-preview.gif`。
 
 同类图标使用独立播放时钟；鼠标离开、窗口关闭和减少动态效果都会复位。按钮会为图标保留固定宽度，数值或等级变化不会挤掉图标。新增的 `tests/test_icon_animations.gd` 覆盖全部图标的帧变化、原图首尾、一致尺寸、独立播放、动态状态切换、减少动态效果和释放清理。

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Independent one-shot playback per icon owner; all frames share one atlas bank.
 const UI = preload("res://scripts/views/ui_theme.gd")
-const BANK: SpriteFrames = preload("res://assets/animation/icons/icon_animations.tres")
+const BANK: SpriteFrames = preload("res://assets/animations/icons/icon_animations.tres")
 static var frame_cache := {}
 const PREFIX := "res://assets/ui/icons/source/"
 var owner_ref: WeakRef
