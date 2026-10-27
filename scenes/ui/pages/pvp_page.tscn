@@ -2,10 +2,6 @@
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/room.svg" id="samurai_room"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/join.svg" id="samurai_join"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/party.svg" id="samurai_party"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
@@ -20,7 +16,7 @@ metadata/game_page = "pvp"
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "房间入口与出战阵容。"
+text = "出战名单可以在这里查看，房间对战还没有接入。"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=696807042]
 layout_mode = 2
@@ -44,84 +40,15 @@ layout_mode = 2
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
-text = "对战暂未开放"
+text = "对战还没有接入"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1590539100]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "双人对战正在准备中。现在可以先管理你的出战成员，房间开放后再邀请朋友来切磋。"
+text = "房间的创建、加入、准备、断线重连和消息结构都还没定下来，所以这一页暂时不放房间按钮 —— 按下去只会什么都不发生的按钮，比没有按钮更糟。\n现在能做的只有一件事：回旅团整备安排出阵名单，等对战接入后直接沿用这份名单。"
 autowrap_mode = 3
-
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer" unique_id=1760518959]
-layout_mode = 2
-
-[node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1377627773]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer" unique_id=2038401651]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1362214605]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "创建房间"
-
-[node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1626414800]
-theme_type_variation = "BodyLabel"
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "邀请一位朋友加入，双方准备后开始对战。"
-autowrap_mode = 3
-
-[node name="CreateRoom" type="Button" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=923082795]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-tooltip_text = "此版本暂不支持联网对战"
-mouse_default_cursor_shape = 2
-disabled = true
-text = "创建房间"
-metadata/game_ref = "create_room"
-icon = ExtResource("samurai_room")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
-
-[node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1711943196]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2" unique_id=107106620]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=1455220940]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "加入房间"
-
-[node name="RoomAddress" type="LineEdit" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=12141615]
-layout_mode = 2
-placeholder_text = "房主地址或房间码"
-max_length = 128
-metadata/game_ref = "room_address"
-
-[node name="JoinRoom" type="Button" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=1430893659]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-tooltip_text = "此版本暂不支持联网对战"
-mouse_default_cursor_shape = 2
-disabled = true
-text = "加入房间"
-metadata/game_ref = "join_room"
-icon = ExtResource("samurai_join")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
 
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=508208377]
 layout_mode = 2
@@ -165,5 +92,5 @@ theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "对战中的等级、装备与胜负规则将在模式开放时说明。"
+text = "对战接入后会沿用当前等级、兵装与出阵人数。"
 autowrap_mode = 3

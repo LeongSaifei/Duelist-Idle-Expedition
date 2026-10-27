@@ -398,6 +398,16 @@ func _draw() -> void:
 	# 但它们在格子之间飞行/爆开，玩家照样看得见 —— 这里要的是"有东西飞过去"，不是精确遮挡。
 	_draw_projectiles(cell)
 	_draw_hits(cell)
+	# 血条分两步：先统一排位，再画。
+	# 原因是两个人并排（甚至几乎重叠）站着时，各自头顶那条会直接盖在一起，
+	# 后画的把先画的挡掉，看起来就像某个人没有血条、或者两个人的血量混成一条。
+	# 排位规则：默认挂在头顶，只要和已经排好的条在横竖两个方向都撞上，就整体抬一层。
+	var bar_rects: Dictionary = {}
+	var placed: Array = []
+	for unit in snapshot.get("units", []):
+		if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		bar_rects[_unit_key(unit)] = _place_bar(unit, cell, placed)
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary:
 			continue
@@ -407,26 +417,23 @@ func _draw() -> void:
 		var max_hp := maxf(1.0, float(unit.get("max_hp", 1.0)))
 		var position: Vector2 = unit.get("position", Vector2.ZERO)
 		var center := Vector2(position.x * cell.x, position.y * cell.y)
-		# 血条要"一眼能读"：加高、加宽、加深色外框，再补一道顶部高光。
-		# 原来是 4 像素的细线，挂在贴图上方几乎看不出在掉血。
-		var width := cell.x * 0.78
-		var bar_height := maxf(5.0, cell.y * 0.075)
+		var bar: Rect2 = bar_rects.get(_unit_key(unit), Rect2())
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)
-		var bar := Rect2(center + Vector2(-width * 0.5, -cell.y * 0.66), Vector2(width, bar_height))
-		# 外框比底色大一圈，压在地形上也分得清边界。
-		draw_rect(bar.grow(1.5), Color("2f2b24"))
-		draw_rect(bar, Color("6c6a5f"))
-		var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
-		# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
-		if ratio <= 0.25:
-			fill = Color("c14a32")
-		elif ratio <= 0.5:
-			fill = Color("d8a03c")
-		draw_rect(Rect2(bar.position, Vector2(width * ratio, bar_height)), fill)
-		if bar_height >= 4.0:
-			draw_rect(Rect2(bar.position, Vector2(width * ratio, maxf(1.0, bar_height * 0.28))),
-				Color(1.0, 1.0, 1.0, 0.28))
-		if _sprites.has(String(unit.get("id", ""))):
+		if bar.has_area():
+			# 外框比底色大一圈：压在地形上也分得清边界，叠起来之后还负责把两条隔开。
+			draw_rect(bar.grow(1.5), Color("2f2b24"))
+			draw_rect(bar, Color("6c6a5f"))
+			var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
+			# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
+			if ratio <= 0.25:
+				fill = Color("c14a32")
+			elif ratio <= 0.5:
+				fill = Color("d8a03c")
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill)
+			if bar.size.y >= 4.0:
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, maxf(1.0, bar.size.y * 0.28))),
+					Color(1.0, 1.0, 1.0, 0.28))
+		if _sprites.has(_unit_key(unit)):
 			continue
 		# 没有对应美术资源的单位退回方块，至少还能看出战场局势。
 		# body_size 是显示范围（也是矩形受击尺寸），不是移动体积。
@@ -435,3 +442,30 @@ func _draw() -> void:
 		var box := Rect2(center - half, half * 2.0)
 		draw_rect(box, FALLBACK_RED if String(unit.get("team", "red")) == "red" else FALLBACK_BLUE)
 		draw_rect(box, Color("3d3a33"), false, 2.0)
+
+
+func _unit_key(unit: Dictionary) -> String:
+	return String(unit.get("id", ""))
+
+
+## 排一条血条的位置：默认挂在头顶，被占就往上抬一层。
+## 最多抬四层 —— 六个单位挤在同一格也够用；抬到顶还要撞就只能叠着了。
+func _place_bar(unit: Dictionary, cell: Vector2, placed: Array) -> Rect2:
+	var position: Vector2 = unit.get("position", Vector2.ZERO)
+	var center := Vector2(position.x * cell.x, position.y * cell.y)
+	var width := cell.x * 0.78
+	var bar_height := maxf(5.0, cell.y * 0.075)
+	var lift := bar_height + maxf(2.0, bar_height * 0.45)
+	var head := center + Vector2(-width * 0.5, -cell.y * 0.66)
+	var result := Rect2(head, Vector2(width, bar_height))
+	for level in range(1, 5):
+		var blocked := false
+		for other in placed:
+			if (other as Rect2).grow(2.0).intersects(result):
+				blocked = true
+				break
+		if not blocked:
+			break
+		result.position.y = maxf(2.0, head.y - lift * float(level))
+	placed.append(result)
+	return result

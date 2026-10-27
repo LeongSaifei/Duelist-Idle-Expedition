@@ -52,6 +52,7 @@ func _run() -> void:
 	_test_growth()
 	_test_economy_balance()
 	_test_walls()
+	_test_prices()
 	_test_unlocks()
 	_test_materials()
 	_test_talent()
@@ -966,11 +967,17 @@ func _test_walls() -> void:
 		"walls: camp Lv.1→10 costs about 3,360 gold (%d)" % camp_total)
 	check(Data.camp_upgrade_gold(40) > Data.camp_upgrade_gold(20) * 10,
 		"walls: camp cost keeps climbing past the soft wall (%d at Lv.40)" % Data.camp_upgrade_gold(40))
-	# 4) 三档资源同比收紧：木材恒为金币的一半，铁锭恒为金币的 1/30。
+	# 4) 三档资源同比收紧：木材跟着金币走（约一半），铁锭恒为金币的 1/30。
+	# 取整之后两条线不可能分毫不差（13,500 的一半 6,750 就不合规），
+	# 所以这里守的是"木柴不会单独卡人"——偏差在 5% 以内。
 	var ratio_ok := true
+	var worst := 0.0
 	for camp in [1, 5, 12, 20, 33, 45]:
-		ratio_ok = ratio_ok and absi(Data.camp_upgrade_wood(camp) * 2 - Data.camp_upgrade_gold(camp)) <= 1
-	check(ratio_ok, "walls: wood always tracks gold at half, so no line gates alone")
+		var gold := Data.camp_upgrade_gold(camp)
+		var off := absf(float(Data.camp_upgrade_wood(camp) * 2 - gold) / float(maxi(1, gold)))
+		worst = maxf(worst, off)
+		ratio_ok = ratio_ok and off <= 0.05
+	check(ratio_ok, "walls: wood always tracks gold at about half, so no line gates alone (off by %.1f%%)" % (worst * 100.0))
 	# 5) 容量台阶与门槛：开局 2 人 / 4 人 / 3 职业，突破 5 觉醒 10。
 	check(Data.party_cap(1) == 2 and Data.roster_cap(1) == 4 and Data.job_cap(1) == 3,
 		"walls: a level-1 camp can only field two, hire four and hold three jobs")
@@ -978,7 +985,75 @@ func _test_walls() -> void:
 		"walls: milestones followed the halved level scale")
 
 
-## 内核同步：PvE 现在跑的是 point_circle 那套内核，这里守住"同步过来的规则"本身。
+## 价格整齐化（用户口径）：
+## - 最高位 1：最多三位有效数字，第三位必须是 0 或 5；
+## - 最高位 2~4：最多两位有效数字；
+## - 最高位 ≥5：最多两位有效数字，且末位为偶数。
+##
+## 这里不只测 `Data.price()` 这个函数，还要把**游戏里真会出现的每一个价**都过一遍 ——
+## 取整口径写在成本函数里，将来谁新加一条成本线忘了套 `price()`，这条会先红。
+func _test_prices() -> void:
+	var bad: Array[String] = []
+	for n in range(10, 200000, 337):
+		var rounded := Data.price(n)
+		if not _price_is_tidy(rounded):
+			bad.append("%d -> %d" % [n, rounded])
+	check(bad.is_empty(), "prices: every rounded value keeps its significant digits (%s)" % [bad.slice(0, 6)])
+
+	var real: Array[String] = []
+	for level in range(1, 51):
+		var member := {"id": "knight", "archetype": "knight", "level": level, "gear": 0}
+		for pair in [["level", Data.level_cost(member)], ["forge", Data.forge_gold_cost(member)],
+			["amount", Data.forge_amount(member)]]:
+			if not _price_is_tidy(int(pair[1])):
+				real.append("%s@%d=%d" % [pair[0], level, int(pair[1])])
+	for camp in range(1, 41):
+		for pair in [["camp_gold", Data.camp_upgrade_gold(camp)], ["camp_wood", Data.camp_upgrade_wood(camp)],
+			["camp_iron", Data.camp_upgrade_iron(camp)]]:
+			if not _price_is_tidy(int(pair[1])):
+				real.append("%s@%d=%d" % [pair[0], camp, int(pair[1])])
+	for size in range(3, 14):
+		if not _price_is_tidy(Data.recruit_cost(size)):
+			real.append("recruit@%d=%d" % [size, Data.recruit_cost(size)])
+	check(real.is_empty(), "prices: every cost the game actually charges is tidy (%s)" % [real.slice(0, 6)])
+
+	# 木材必须跟着金币走（约一半）。两条线各自取整后不可能分毫不差，
+	# 所以容差按比例给 —— 要守的是"木材不会单独卡人"，不是小数点。
+	var drift := 0.0
+	for camp in range(1, 41):
+		var gold := Data.camp_upgrade_gold(camp)
+		drift = maxf(drift, absf(float(Data.camp_upgrade_wood(camp) * 2 - gold) / float(maxi(1, gold))))
+	check(drift <= 0.05, "prices: wood still tracks the rounded gold at about half (off by %.1f%%)" % (drift * 100.0))
+
+
+## 一个整数符不符合价格口径。个位数与 1~9 直接通过（"保留几位"对它们没有意义）。
+func _price_is_tidy(value: int) -> bool:
+	var text := str(absi(value))
+	var digits: Array = []
+	for i in text.length():
+		digits.append(int(text.substr(i, 1)))
+	if digits.size() == 1:
+		return true
+	if digits.size() == 2:
+		# 两位数最多两位有效数字，只剩"最高位 ≥5 时末位为偶数"这一条能管。
+		return int(digits[0]) < 5 or int(digits[1]) % 2 == 0
+	var lead := int(digits[0])
+	if lead == 1:
+		if int(digits[2]) != 0 and int(digits[2]) != 5:
+			return false
+		for i in range(3, digits.size()):
+			if int(digits[i]) != 0:
+				return false
+		return true
+	for i in range(2, digits.size()):
+		if int(digits[i]) != 0:
+			return false
+	if lead >= 5:
+		return int(digits[1]) % 2 == 0
+	return true
+
+
+
 ## 只留最能回归的几条：地图格式合法、单单位数值覆盖、固定位限制、墙与部署带互斥、超时判和。
 func _test_battle_sync() -> void:
 	var maps_ok := true

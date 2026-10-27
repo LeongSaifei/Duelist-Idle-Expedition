@@ -206,13 +206,19 @@ func _test_unbound_equipment() -> void:
 ## 工坊点一张被筛掉的角色卡，选中项不能被名录的过滤器打回首张——
 ## 曾经 _refresh_roster 每次数值刷新都做这件事，表现就是"工坊里点角色没反应"。
 func _test_forge_selection_after_filter() -> void:
-	await click(ui.refs.party_tab)
+	# 名录的筛选早就从"两个标签按钮"收成了一个下拉（refs.filter）；
+	# 工坊也不再是一个独立页面 —— 兵装面板就挂在旅团页里（见上面 179 行那条断言）。
+	# 这段原来还在点 refs.party_tab、ui.forge_cards、refs.forge_portrait，
+	# 三个节点都不存在，于是整个协程在第一条语句就抛错中断，
+	# 后面的窗口/设置用例全在半途状态上跑，报告一屏红 —— 那不是"功能坏了"，是测试自己烂了。
+	_choose_roster_filter(2)
 	check(ui.roster_filter == 2 and not ui.roster_cards[ART.mage].visible, "party tab hides members that are not deployed")
-	await click(ui.nav.forge)
-	await click(ui.forge_cards[ART.mage])
-	check(ui.selected_visual == ART.mage and ui.refs.forge_portrait.visual_id == ART.mage, "forge keeps a selection the roster filter would have hidden")
-	await click(ui.refs.members_tab)
-	check(ui.roster_filter == 0 and ui.selected_visual == ART.mage and ui.roster_cards[ART.mage].visible, "clearing the filter restores the card without stealing the forge selection")
+	# 意图不变：筛选把某张卡藏起来的情况下选中它，后续刷新不能把选中项打回首张。
+	ui._select_visual(ART.mage)
+	await frame()
+	check(ui.selected_visual == ART.mage, "a selection the filter hides is not reset by the next refresh")
+	_choose_roster_filter(0)
+	check(ui.roster_filter == 0 and ui.selected_visual == ART.mage and ui.roster_cards[ART.mage].visible, "clearing the filter restores the card without stealing the selection")
 
 func idle() -> bool:
 	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
@@ -521,7 +527,12 @@ func run(shell: Control) -> void:
 	ui.expedition.stage_location_requested.disconnect(location_handler)
 	await click(ui.expedition.stage_button)
 	await click(ui.expedition.team_button)
-	check(requests == ["stage", "team"] and idle(), "selection buttons only dispatch requests to the PvE module")
+	# 「选择队伍」不是空按钮：它除了问模块要编队信息，还真的把玩家切到旅团整备
+	# （远征沿用的就是那份出阵名单）。以前这里只 emit 一句话、页面原地不动。
+	check(requests == ["stage", "team"] and ui.active_page == "roster" and idle(),
+		"selection buttons dispatch requests, and the team button really opens the roster")
+	await click(ui.nav.expedition)
+	check(ui.active_page == "expedition", "the expedition page is still where the player left it")
 	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
 	await click(ui.expedition.start_button)
 	check(requests.size() == 2 and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
@@ -546,7 +557,16 @@ func run(shell: Control) -> void:
 	check(ui.active_page == "expedition", "page shortcut is blocked while dialog is open")
 	await key(KEY_ESCAPE)
 	await click(ui.nav.pvp)
-	check(ui.refs.create_room.disabled and ui.refs.join_room.disabled, "unavailable network buttons do not simulate success")
+	# 竞技场曾经摆着「创建房间」「加入房间」两个永远 disabled 的按钮和一个没人读的
+	# 房间码输入框 —— 点了什么都不会发生，比没有按钮更糟。这里钉住"页面里不许再有
+	# 按不动的控件"，而不是像以前那样断言那两个假按钮"仍然是禁用的"。
+	var dead: Array[String] = []
+	for node in ui.pages.pvp.find_children("*", "BaseButton", true, false):
+		if (node as BaseButton).disabled:
+			dead.append(str(node.name))
+	check(dead.is_empty(), "pvp page keeps no dead buttons: %s" % [dead])
+	check(not ui.refs.has("create_room") and not ui.refs.has("join_room") and not ui.refs.has("room_address"),
+		"placeholder room controls are gone instead of being left switched off")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	check(ui.refs.motion.button_pressed and not ui.refs.hero_portrait.motion_enabled, "reduce motion reaches character previews")

@@ -531,17 +531,47 @@ static func stats_precise(member: Dictionary) -> Dictionary:
 		"range": float(spec.get("range", base.range))}
 
 
+## ── 价格规范化 ─────────────────────────────────────────────────────────────
+## 所有"要花多少钱"的地方都过这一道，让价格看上去是整齐的数：
+## - 最高位是 1：最多三位有效数字，保留三位时末位必须是 0 或 5（167 → 165，1234 → 1,250）
+## - 最高位 2~4：最多两位有效数字（34,567 → 35,000）
+## - 最高位 5~9：最多两位有效数字，且末位为偶数（55,555 → 56,000，73 → 74）
+## - 个位数不动（7 就是 7，"保留几位"对一位数没有意义）
+##
+## 为什么在**成本函数里**收，而不是只在界面上收：按钮写 3,400、实际扣 3,360
+## 是最让人不信任的那类 bug。要整齐就连真正付的钱一起整齐。
+static func price(value: int) -> int:
+	if value < 10:
+		return maxi(0, value)
+	var text := str(value)
+	var digits := text.length()
+	var lead := int(text.substr(0, 1))
+	if digits == 2:
+		# 两位数最多也就两位有效数字，能管的只有"最高位 ≥5 时末位为偶数"。
+		return int(round(float(value) / 2.0)) * 2 if lead >= 5 else value
+	if lead == 1:
+		# 三位有效数字，末位限定 0/5 —— 等价于"必须是 5×步长 的整数倍"。
+		var unit := 5 * int(pow(10, maxi(0, digits - 3)))
+		return int(round(float(value) / float(unit))) * unit
+	var step := int(pow(10, maxi(0, digits - 2)))
+	if lead >= 5:
+		# 末位偶数 —— 等价于"必须是 2×步长 的整数倍"。
+		var even_unit := 2 * step
+		return int(round(float(value) / float(even_unit))) * even_unit
+	return int(round(float(value) / float(step))) * step
+
+
 static func level_cost(member: Dictionary) -> int:
-	return curve().level_cost(int(member.get("level", 1)))
+	return price(curve().level_cost(int(member.get("level", 1))))
 
 
 static func forge_cost(member: Dictionary) -> int:
-	return curve().forge_cost(int(member.get("gear", 0)))
+	return price(curve().forge_cost(int(member.get("gear", 0))))
 
 
 ## 强化要付的金币。材料是"哪条线"，金币是通用门票，两者同时扣。
 static func forge_gold_cost(member: Dictionary) -> int:
-	return curve().forge_gold_cost(int(member.get("gear", 0)))
+	return price(curve().forge_gold_cost(int(member.get("gear", 0))))
 
 
 ## 强化吃哪条线。木材那条（游侠）沿用原来的低成本曲线，其余五条用专属料系数：
@@ -554,7 +584,8 @@ static func forge_amount(member: Dictionary) -> int:
 	var base := forge_cost(member)
 	if forge_material(member) == "wood":
 		return base
-	return int(round(float(base) * SPECIALTY_FORGE_RATE))
+	# 专属料乘完系数之后再收一次：材料数量也是摆在按钮上的价格，同样要整齐。
+	return price(int(round(float(base) * SPECIALTY_FORGE_RATE)))
 
 
 ## 营火价格的指数：前 10 级走 1.7（前期标定不动），之后走 1.35（后段要能真的爬到）。
@@ -566,7 +597,7 @@ static func _camp_pow(camp_level: int) -> float:
 
 
 static func camp_upgrade_iron(camp_level: int) -> int:
-	return maxi(1, int(round(CAMP_UPGRADE_IRON * _camp_pow(camp_level))))
+	return maxi(1, price(int(round(CAMP_UPGRADE_IRON * _camp_pow(camp_level)))))
 
 
 ## 营火天花板：通关几个区域就能扩到第几级。
@@ -654,7 +685,7 @@ static func stage_payout(region: int, stage: int, first_clear: bool) -> Dictiona
 ## 第一个额外成员（第 4 人）30 金币 ≈ 4 分钟的营地收入，但它是"职业线 +1"，
 ## 后面的每个都是独立材料线，所以涨幅按人数而不是按营火。
 static func recruit_cost(roster_size: int) -> int:
-	return 30 + maxi(0, roster_size - 3) * 20
+	return price(30 + maxi(0, roster_size - 3) * 20)
 
 
 ## 天赋：体质（生命）/ 力量（伤害）/ 敏捷（攻速）三个**互相独立**的倍率，
@@ -786,8 +817,13 @@ static func camp_wood(camp_level: int) -> int:
 
 
 static func camp_upgrade_gold(camp_level: int) -> int:
-	return int(round(CAMP_UPGRADE_GOLD * _camp_pow(camp_level)))
+	return price(int(round(CAMP_UPGRADE_GOLD * _camp_pow(camp_level))))
 
 
+## 木材跟着金币走（恒为一半），但**自己也要过一遍取整**。
+## 直接用"金币的一半"会冒出不合规的数：13,500 的一半是 6,750（末位 7，最高位 6 要求偶数），
+## 165 的一半是 82.5。所以先按金币算比例，再走 `price()`，允许两边差个一两趴 ——
+## "木材只是金币的影子、不会单独卡人"这个设计意图还在，但价格先得整齐。
 static func camp_upgrade_wood(camp_level: int) -> int:
-	return int(round(CAMP_UPGRADE_WOOD * _camp_pow(camp_level)))
+	var ratio := CAMP_UPGRADE_WOOD / CAMP_UPGRADE_GOLD
+	return maxi(1, price(int(round(float(camp_upgrade_gold(camp_level)) * ratio))))

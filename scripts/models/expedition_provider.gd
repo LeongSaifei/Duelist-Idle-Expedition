@@ -175,10 +175,12 @@ func request_stage(id: String) -> void:
 
 
 func request_team_selection() -> void:
-	# 编队复用居所的那套流程，远征这边只负责说明去哪里改。
+	# 编队复用旅团那一套流程，远征这边只负责把话说准。
+	# 界面层会把玩家直接切到旅团页，所以这句话必须写"已经切过去了"；
+	# 以前写的是「到居所里调整」——居所这个页名早就不存在了。
 	var data := preparation()
 	preparation_changed.emit(str(data.stage), str(data.team), bool(data.valid),
-		"编队到「居所」里调整，远征沿用当前编队。")
+		"编队沿用旅团的出阵名单，已切到旅团页；调好回来点「出发」即可。")
 
 
 func request_start() -> void:

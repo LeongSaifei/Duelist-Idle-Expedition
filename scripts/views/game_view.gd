@@ -153,6 +153,10 @@ func _bind_scene() -> void:
 	refs.quit.pressed.connect(_request_quit)
 	expedition.codex_requested.connect(_show_codex.bind(true))
 	refs.codex_back.pressed.connect(_show_codex.bind(false))
+	# 「选择队伍」以前只让远征模块吐一句"到居所里调整"，页面原地不动 ——
+	# 玩家点了没反应，这就是个假按钮。远征确实沿用旅团的出阵名单，
+	# 所以这个按钮的真身就是"跳到旅团页"，让它真的跳。
+	expedition.team_selection_requested.connect(func(): _navigate("roster"))
 	refs.filter.item_selected.connect(_filter_roster)
 	refs.search.text_changed.connect(func(_text): _refresh_roster())
 	refs.party.pressed.connect(_request_party)
@@ -874,16 +878,37 @@ func _refresh_roster() -> void:
 			# 职业和名字都在快照里：Data.hero(member_id) 拿到的是"同名职业模板"，
 			# 随机化之后那就不是这个人了。
 			var hero_row: Dictionary = data.get("hero", {})
-			button.caption.text = String(hero_row.get("name", title))
-			button.status.text = String(hero_row.get("job", "")) if state.is_empty() else _card_status(state, data)
+			var hero_name := String(hero_row.get("name", title))
+			var hero_job := String(hero_row.get("job", ""))
+			# 卡面分成两行各管一件事：下面一行写"这个人是谁"（名字 · 职业），
+			# 上面那行小字留给等级与出阵状态。
+			# 之前这里把职业塞进状态行，等级就没地方写了 —— 养成游戏里卡面看不到
+			# 等级是要命的信息，所以两样都得留。
+			button.caption.text = hero_name if hero_job.is_empty() else "%s · %s" % [hero_name, hero_job]
+			button.status.text = _card_status(state, data)
 		else:
 			button.caption.text = title
 			button.status.text = _card_status(state, data)
 		# 只压低立绘饱和度，保留纸色卡面与可读的状态文字。
 		button.preview.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
-		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name) + ("" if state.is_empty() else "\n" + _card_hint(state, data))
+		# tooltip 也不许出现第二套职业名：已实装的成员只写"名字 · 职业"，
+		# 素材名（圣骑 / 统帅）只留给还没有养成数值的占位卡。
+		if not member_id.is_empty():
+			var row: Dictionary = data.get("hero", {})
+			button.tooltip_text = "%s · %s \n%s%s" % [String(row.get("name", title)),
+				String(row.get("job", "")), String(row.get("detail", "")),
+				"" if state.is_empty() else "\n" + _card_hint(state, data)]
+		else:
+			button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name)
 		button.set_pressed_no_signal(selected_visual == visual_id)
-		var matches: bool = query.is_empty() or (title + group + visual_id).to_lower().contains(query)
+		# 搜索要按"卡面上看到的字"匹配：卡面写的是名字 · 职业，这里就得能搜到它们。
+		# 只匹配素材名的话，搜"露米"或"牧师"会把这张卡筛掉，玩家会以为搜索坏了。
+		# 注意必须显式标 String —— 拼接里有 Variant，`:=` 会推不出类型、整个脚本编译失败。
+		var haystack: String = title + group + str(visual_id)
+		if not member_id.is_empty():
+			var hero_search: Dictionary = data.get("hero", {})
+			haystack += String(hero_search.get("name", "")) + String(hero_search.get("job", ""))
+		var matches: bool = query.is_empty() or haystack.to_lower().contains(query)
 		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and not owned))
 		if button.visible:
 			count += 1
@@ -909,7 +934,11 @@ func _refresh_roster() -> void:
 			if visual_members[id] == member_id:
 				visual = str(id)
 				break
-		deployed_entries.append({"id": visual, "name": character_library.title(visual) if not visual.is_empty() else str(presentation.members[member_id].hero.name)})
+		# 出阵条上要写的是"这个人是谁"，不是"他借用了哪张立绘"。
+		# 原来这里取的是 character_library.title(visual)，于是同一张卡上
+		# 左边写"牧师 · 露米"、上面写"圣骑"，玩家当然会问到底哪个才算数。
+		var hero_row: Dictionary = presentation.members.get(member_id, {}).get("hero", {})
+		deployed_entries.append({"id": visual, "name": str(hero_row.get("name", member_id))})
 	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual)
 
 
@@ -1113,7 +1142,7 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 		if not modal.is_ancestor_of(button) and not button.has_meta("previous_focus_mode"):
 			button.set_meta("previous_focus_mode", button.focus_mode)
 			button.focus_mode = Control.FOCUS_NONE
-	for input in [refs.search, refs.room_address]:
+	for input in [refs.search]:
 		input.focus_mode = Control.FOCUS_NONE
 	if cancel:
 		refs.modal_cancel.grab_focus()
@@ -1131,7 +1160,6 @@ func _close_modal() -> void:
 			button.focus_mode = button.get_meta("previous_focus_mode")
 			button.remove_meta("previous_focus_mode")
 	refs.search.focus_mode = Control.FOCUS_ALL
-	refs.room_address.focus_mode = Control.FOCUS_ALL
 	if management_window.visible:
 		management_window.call_deferred("grab_focus")
 		refs.management_surface.grab_focus()
@@ -1153,11 +1181,13 @@ func _show_menu() -> void:
 
 func _show_help() -> void:
 	show_modal("旅团操作指南",
-		"远征：选择关卡、选择队伍，再主动开始。（战斗内核正在与组员的 PvE 分支合并，入口暂时关闭）\n"
+		"远征：在地图上点一处关卡（或点「前往下一关」直接跳到下一个还没通关的点），再点「出发」。打完会按波数自动重复，想换关随时点别的钉子。\n"
+		+ "「选择队伍」不是摆设 —— 它会把你切到旅团整备，远征沿用那边的出阵名单。\n"
 		+ "旅团整备：升级、强化兵装与安排出阵。\n"
 		+ "大厅：营地页上那一栏是还没入队的新人（名字、职业、天赋都是这一局掷出来的）。点「招募」入队，点「换一批」整批换掉；天赋在入队那一刻定型，之后换大厅也不会变。\n"
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
-		+ "营地：查看产出、扩建与离线收益记录。\n\n"
+		+ "营地：查看产出、扩建与离线收益记录。\n"
+		+ "竞技场：房间对战还没接入，这一页只放着你的出战名单，不放按不动的假按钮。\n\n"
 		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 游侠强化）、铁锭（扩建 · 守卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
 		+ "营火没有满级，但有两道闸：一是**每级贵 70%**（Lv.11 之后放缓到 35%，否则后段根本爬不上去）；二是**天花板**，由已通关区域数决定（12 / 21 / 30），想继续扩建就得先打赢该区域的第 5 关。等级上限、派遣人数、招募名额、职业种类都跟着营火等级放开。\n"
 		+ "开局只能派 2 人、招 4 人、用 3 种职业；营火 Lv.4 起多 1 个派遣位和 1 种职业，Lv.8 派满 4 人，Lv.12 招满 6 人 / 6 种职业。\n"
@@ -1422,12 +1452,29 @@ func _request_quit() -> void:
 		return
 	quit_requested.emit()
 
+## 数字缩写：只换单位，不编造精度。
+## 价格都已经过 `Data.price()` 取整，所以这里写出来的必须就是那个整数本身。
+## 以前写死 "%.1fk / %.1fM"，于是营火 Lv.21 的 82,000 显示成 "82.0k"（多一个没用的 .0），
+## 3,447,055 显示成 "3.4M"——把 47,055 藏起来了，玩家看到的价和实际扣的钱对不上。
 func _number(value: int) -> String:
-	if value >= 1000000:
-		return "%.1fM" % (value / 1000000.0)
-	if value >= 10000:
-		return "%.1fk" % (value / 1000.0)
-	return str(value)
+	var magnitude := absi(value)
+	var sign_text := "-" if value < 0 else ""
+	for tier in [[1000000000, 1000000000, "B"], [1000000, 1000000, "M"], [10000, 1000, "k"]]:
+		var floor_value: int = tier[0]
+		var unit: int = tier[1]
+		var suffix: String = tier[2]
+		if magnitude < floor_value:
+			continue
+		var whole := magnitude / unit
+		var rest := magnitude % unit
+		if rest == 0:
+			return "%s%d%s" % [sign_text, whole, suffix]
+		# 只有一位小数足以精确表示时才写小数；否则宁可写完整整数，不做四舍五入。
+		var tenth := rest * 10 / unit
+		if tenth * unit == rest * 10:
+			return "%s%d.%d%s" % [sign_text, whole, tenth, suffix]
+		break
+	return sign_text + str(magnitude)
 
 func has_active_dialog() -> bool:
 	return modal != null and modal.visible
