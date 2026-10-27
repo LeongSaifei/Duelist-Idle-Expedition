@@ -28,6 +28,25 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verify_archived_files(self.archive)
 
+    def test_unlisted_finder_metadata_does_not_affect_assets(self):
+        self.file.write_bytes(self.data)
+        metadata = self.archive / '.DS_Store'
+        for contents in [b'Finder layout', b'updated layout']:
+            metadata.write_bytes(contents)
+            self.assertEqual(verify_archived_files(self.archive), 1)
+
+    def test_finder_metadata_cannot_enter_manifest(self):
+        self.file.write_bytes(self.data)
+        for relative in ['.DS_Store', 'source/sprites/.DS_Store']:
+            with self.subTest(relative=relative):
+                path = self.archive / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'Finder layout')
+                (self.archive / 'archive_manifest.json').write_text(json.dumps({
+                    'files': {relative: hashlib.sha256(path.read_bytes()).hexdigest()}}))
+                with self.assertRaisesRegex(AssertionError, 'Finder metadata must not be archived'):
+                    verify_archived_files(self.archive)
+
     def test_missing_file_names_the_missing_snapshot(self):
         with self.assertRaisesRegex(AssertionError, 'Archive file missing:.*sprite list.xlsx'):
             verify_archived_files(self.archive)
