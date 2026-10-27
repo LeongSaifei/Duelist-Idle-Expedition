@@ -1,0 +1,91 @@
+{
+  "unit_name": "RiftColossus",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/animation_single_pose_20261025_GroundRift.json",
+  "reference_scale": 0.07,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "Rift_Open",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/GroundRift/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/GroundRift/Rift_Open/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        880,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.07,
+      "visible_bounds": [
+        21,
+        70,
+        141,
+        126
+      ]
+    },
+    {
+      "action": "Rift_Open",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/GroundRift/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/GroundRift/Rift_Open/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        880,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.07,
+      "visible_bounds": [
+        19,
+        66,
+        143,
+        127
+      ]
+    },
+    {
+      "action": "Rift_Static",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/GroundRift/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/GroundRift/Rift_Static/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        880,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.07,
+      "visible_bounds": [
+        19,
+        66,
+        143,
+        127
+      ]
+    }
+  ]
+}

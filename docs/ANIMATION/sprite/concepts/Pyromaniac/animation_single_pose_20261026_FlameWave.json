@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "Pyromaniac",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    35,
+    81
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Flame/000.png",
+    "body_height_px": 900,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Explicit outer flame fan vertical span as effect ruler; left emission tip is source root, same scale for both tongue phases.",
+  "animations": {
+    "Fire_Wave": {
+      "fps": 9,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Flame/000.png",
+          "anchor": [
+            60,
+            545
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Flame/001.png",
+          "anchor": [
+            65,
+            550
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

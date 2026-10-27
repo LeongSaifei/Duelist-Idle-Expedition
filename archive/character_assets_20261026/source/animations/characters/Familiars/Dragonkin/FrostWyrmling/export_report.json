@@ -1,0 +1,66 @@
+{
+  "unit_name": "FrostWyrmling",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FrostWyrmling/animation_single_pose_20261026.json",
+  "reference_scale": 0.03513513513513514,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Flying_Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FrostWyrmling/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FrostWyrmling/Flying_Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        830,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03513513513513514,
+      "visible_bounds": [
+        22,
+        31,
+        72,
+        68
+      ]
+    },
+    {
+      "action": "Flying_Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FrostWyrmling/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Dragonkin/FrostWyrmling/Flying_Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        830,
+        950
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03513513513513514,
+      "visible_bounds": [
+        22,
+        30,
+        72,
+        67
+      ]
+    }
+  ]
+}

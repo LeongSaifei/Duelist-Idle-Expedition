@@ -3,7 +3,8 @@ const Typography = preload("res://scripts/views/typography.gd")
 
 const WORLD_WIDTH := 6000.0
 const DemoPlayer = preload("res://scripts/backgrounds/demo_player.gd")
-const CATALOG := "res://assets/backgrounds/godot/catalog.json"
+const Paths = preload("res://scripts/backgrounds/background_paths.gd")
+const CATALOG := Paths.CATALOG
 var _catalog: Array = []
 var _gallery: PanelContainer
 var _grid: GridContainer
@@ -175,7 +176,7 @@ func _fill_gallery(category: String) -> void:
 		card.tooltip_text = asset["scene"]
 		_grid.add_child(card)
 		var texture := TextureRect.new()
-		texture.texture = load(asset["texture"])
+		texture.texture = load(asset["animation"])
 		texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

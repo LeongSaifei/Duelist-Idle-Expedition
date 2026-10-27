@@ -1,0 +1,164 @@
+{
+  "name": "JadeMoth",
+  "pending": [],
+  "status": "complete",
+  "reset_time": "2026-10-26T23:07:55+08:00",
+  "tool": "built-in image_gen",
+  "reference": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Idle/001.png",
+  "spec": {
+    "skill": "sprite-forge",
+    "canvas": [
+      100,
+      100
+    ],
+    "pivot": [
+      50,
+      64
+    ],
+    "name": "JadeMoth",
+    "cn": "青翠仙蝶",
+    "sub": "Spirits",
+    "height": 20,
+    "actions": "Float_Idle, Attack, Healing_Flap, Hit, Death",
+    "mechanic": "磷粉散射与群体持续治疗",
+    "desc": "One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards. ",
+    "poses": {
+      "Idle/001": "hover with large jade wings raised UPSTROKE, same soft torso scale and camera",
+      "Attack/000": "leans forward-right, wings sweep forward dispersing few pale green pollen flecks, main cloud separate",
+      "Healing_Flap/000": "hover upright wings fully spread gentle DOWNSTROKE, small emerald thorax glow, main dust separate",
+      "Hit/000": "body recoils backwards wings inward protectively antennae droop",
+      "Death/000": "fading spirit droops midair wings fold down eyes closed few dim mint motes",
+      "Death/001": "spent spirit rests inert on side, soft wings folded eyes closed no injury gore"
+    },
+    "effects": {
+      "Pollen/000": "Independent small fan of pale jade magical pollen drifting RIGHT, wispy mint sparkles, no moth",
+      "Heal/000": "Independent gentle falling emerald-gold healing pollen cloud over low circular rune, sparse star motes pale green glow, no character floor"
+    },
+    "ref": "Idle/001"
+  },
+  "full_animation_plan": {
+    "Float_Idle": {
+      "frames": [
+        "Idle/001",
+        [
+          "Idle/001",
+          1,
+          [
+            0,
+            -1
+          ]
+        ]
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "Attack": {
+      "frames": [
+        "Idle/001",
+        [
+          "Attack/000",
+          2
+        ],
+        "Idle/001",
+        "Idle/001"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "Hit": {
+      "frames": [
+        "Hit/000",
+        "Idle/001"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "Death": {
+      "frames": [
+        "Death/000",
+        [
+          "Death/001",
+          4
+        ]
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "Healing_Flap": {
+      "frames": [
+        "Idle/001",
+        [
+          "Healing_Flap/000",
+          3
+        ],
+        "Idle/001"
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "source_ruler": 460,
+  "anchors": {
+    "Idle/001": [
+      740,
+      900
+    ],
+    "Hit/000": [
+      730,
+      900
+    ],
+    "Attack/000": [
+      730,
+      940
+    ],
+    "Healing_Flap/000": [
+      740,
+      900
+    ],
+    "Death/000": [
+      780,
+      900
+    ]
+  },
+  "existing_sources": {
+    "Idle/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Idle/000.png",
+    "Idle/001": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Idle/001.png",
+    "Attack/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Attack/000.png",
+    "Healing_Flap/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Healing_Flap/000.png",
+    "Hit/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Hit/000.png",
+    "Death/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261026/Death/000.png"
+  },
+  "notes": "原待补16项均已生成并导出；正式资源为200x200、逻辑尺寸100x100。 HealingDust包含仙蝶本体，作为完整治疗表现使用，不能当作无角色叠加特效。",
+  "failure_history_20261026": [
+    {
+      "pose": "Death/001",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: spent spirit rests inert on side, soft wings folded eyes closed no injury gore.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23261}}\")"
+    },
+    {
+      "pose": "Pollen/000",
+      "prompt": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent small fan of pale jade magical pollen drifting RIGHT, wispy mint sparkles, no moth",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23260}}\")"
+    },
+    {
+      "pose": "Heal/000",
+      "prompt": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent gentle falling emerald-gold healing pollen cloud over low circular rune, sparse star motes pale green glow, no character floor",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23259}}\")"
+    }
+  ],
+  "completed_on": "2026-10-27",
+  "completed_generation": [
+    {
+      "pose": "Death/001",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261027/Death/001.png"
+    },
+    {
+      "pose": "Pollen/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261027/Pollen/000.png"
+    },
+    {
+      "pose": "Heal/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/JadeMoth/raw_single_pose_20261027/Heal/000.png"
+    }
+  ]
+}

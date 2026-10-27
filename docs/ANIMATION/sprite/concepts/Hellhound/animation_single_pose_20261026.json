@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "unit_name": "Hellhound",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Idle/000.png",
+    "body_height_px": 950,
+    "target_height_px": 28
+  },
+  "calibration_notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 3,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 1,
+          "offset": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 9,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/000.png",
+          "anchor": [
+            740,
+            1080
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/001.png",
+          "anchor": [
+            730,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Hit/000.png",
+          "anchor": [
+            800,
+            1050
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Death/000.png",
+          "anchor": [
+            750,
+            1050
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Death/001.png",
+          "anchor": [
+            750,
+            960
+          ],
+          "duration": 4
+        }
+      ]
+    },
+    "Flame_Breath": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Attack/000.png",
+          "anchor": [
+            740,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Flame_Breath/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 4
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            730,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

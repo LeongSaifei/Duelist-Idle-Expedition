@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "FungalGiant",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/SporeCloud/000.png",
+    "body_height_px": 600,
+    "target_height_px": 44
+  },
+  "calibration_notes": "Independent spore effect ruler: approximately600 source pixels between upper and lower main elliptical cloud bands, mapped to44px. Ring emitter center768,600; expanded rising plume uses virtual emitter650,1000. Preserve plume growth and motes, no alpha-box fitting.",
+  "animations": {
+    "SporeCloud": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/SporeCloud/000.png",
+          "anchor": [
+            768,
+            600
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/SporeCloud/001.png",
+          "anchor": [
+            650,
+            1000
+          ],
+          "duration": 2
+        }
+      ]
+    }
+  }
+}

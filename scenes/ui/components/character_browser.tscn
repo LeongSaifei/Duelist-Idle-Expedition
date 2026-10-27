@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/character_browser.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_index.tscn" id="index"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_portrait.tscn" id="portrait"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_journal.tscn" id="journal"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/book.svg" id="samurai_book"]
+
+[node name="CharacterBrowser" type="HBoxContainer"]
+layout_mode = 2
+script = ExtResource("script")
+theme = ExtResource("theme")
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Index" parent="." instance=ExtResource("index")]
+layout_mode = 2
+
+[node name="Details" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Portrait" parent="Details" instance=ExtResource("portrait")]
+layout_mode = 2
+
+[node name="Journal" parent="Details" instance=ExtResource("journal")]
+layout_mode = 2
+
+[node name="EmptySelection" type="CenterContainer" parent="."]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Message" type="VBoxContainer" parent="EmptySelection"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="EmptySelection/Message"]
+layout_mode = 2
+theme_type_variation = "HeadingLabel"
+text = "暂无符合条件的角色"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="EmptySelection/Message"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+text = "调整搜索或切换分类，继续翻阅。"
+horizontal_alignment = 1
+
+[node name="Reset" type="Button" parent="EmptySelection/Message"]
+layout_mode = 2
+text = "查看全部"
+mouse_default_cursor_shape = 2
+theme_type_variation = "QuietButton"
+icon = ExtResource("samurai_book")
+theme_override_constants/icon_max_width = 20
+expand_icon = true

@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/far_04.png" id="source"]
-
-[resource]
-resource_name = "山间寺院"
-atlas = ExtResource("source")
-region = Rect2(25, 39, 638, 324)
-filter_clip = true

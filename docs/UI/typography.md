@@ -1,8 +1,10 @@
-# 字体规范 · 方正像素系列
+# 字体规范 · Ronin UI 与方正像素系列
 
-适用范围：营地条、悬浮窗、成员名录、工坊、远征、设置、图鉴、确认弹窗，以及脚本绘制的游戏文字。字体来源为项目 `assets/fonts/` 中的六个 `FZXIANGSU*.TTF` 文件。
+适用范围：营地条、悬浮窗、成员名录、工坊、远征、设置、图鉴、确认弹窗，以及脚本绘制的游戏文字。中文来源为项目 `assets/fonts/` 中的六个 `FZXIANGSU*.TTF` 文件；数字、英文与常用西文标点使用新绘制的 `assets/fonts/ronin/RoninUI-*.ttf`。
 
-![实际字体与字号样张](typography-specimen.png)
+![数字与英文新旧对比](ronin-latin-specimen.png)
+
+Ronin UI 是项目原创的比例英文字体，数字默认等宽；六个原生字号保持与现有中文相同的行高。绘制源、码位范围与重建命令见 [Ronin UI](../../assets/fonts/ronin/README.md)。
 
 ## 1. 字号版本与字重
 
@@ -27,7 +29,7 @@
 
 ## 3. 排版与状态
 
-- 中文、英文和数字统一使用同一角色资源。不要为英文单独换系统字体；确实缺字时才保留引擎回退。
+- 中文、英文和数字使用同一角色资源：角色优先选择 Ronin UI 的数字、英文与西文标点，中文回退到对应字号的方正像素。不要在控件中临时切换系统字体。
 - 不用全角空格、重复空格或拉伸文字来对齐。使用 Container、Margin、Separation 与对齐属性。标题中的 `·` 是语义分隔符。
 - 常规文字跟随公共主题色；标题与正文保持高对比，辅助信息采用主题的 muted 色，重要分区采用旧金色。朱红用于选中和主要操作，不额外制造“红色粗体”。
 - 描边不用于模拟字重。只有文字叠在角色图像上时允许 1px 暗色描边，例如卡片等级。
@@ -36,7 +38,7 @@
 
 ## 4. Godot 接入
 
-全局默认字体：`assets/fonts/profiles/body.tres`。六个 `profiles/*.tres` 是 `FontVariation` 包装资源，引用 `runtime/fz_pixel_*.res`。运行时资源仅封装对应原始 TTF 字节和渲染参数，不改变字形，保持零合成加粗、零合成倾斜。全局主题会在 Godot 首次导入缓存建立前加载，不能直接依赖缓存中的 `.fontdata`；这些原生资源保证新机器首次打开项目时也可加载字体。
+全局默认字体：`assets/fonts/profiles/body.tres`。六个 `profiles/*.tres` 是 `FontVariation` 包装资源，以 `runtime/ronin_ui_*.res` 为主字体，以 `runtime/fz_pixel_*.res` 为中文回退。两类运行时资源分别封装对应 TTF 字节和渲染参数，不修改源文件，保持零合成加粗、零合成倾斜。全局主题会在 Godot 首次导入缓存建立前加载，不能直接依赖缓存中的 `.fontdata`；这些原生资源保证新机器首次打开项目时也可加载字体。
 
 公共主题：`assets/ui/game_theme.tres`。在 Inspector 的 **Theme Type Variation** 中选择：
 
@@ -66,7 +68,7 @@ RichTextLabel 的普通、加粗、斜体槽位均使用 Body 14 Regular，不�
 
 ## 5. 像素渲染与维护
 
-六个 TTF 的导入设置统一为：抗锯齿 None、子像素定位 Disabled、Hinting Normal（标准字形校正）、Oversampling 1.0、MSDF 关闭、Mipmap 关闭。控件使用项目现有的最近邻纹理过滤。字体资源保持原始字形，不额外加粗或做水平压缩。18 像素版在关闭 Hinting 且采用单色栅格化时会出现空白字形，因此不能将该设置改为 None。
+六个中文 TTF 的导入设置统一为：抗锯齿 None、子像素定位 Disabled、Hinting Normal（标准字形校正）、Oversampling 1.0、MSDF 关闭、Mipmap 关闭。Ronin UI 的自绘轮廓已经对齐整数像素，使用 Hinting None，其他像素渲染设置相同。控件使用项目现有的最近邻纹理过滤。字体资源保持原始字形，不额外加粗或做水平压缩。18 像素版在关闭 Hinting 且采用单色栅格化时会出现空白字形，因此不能将该设置改为 None。
 
 在字体的原生字号或整数倍下检查字形最可靠；窗口按显示器缩放时，截图物理像素不一定等于表内字号。不得通过 `Control.scale` 对局部文字单独拉伸。
 
@@ -77,6 +79,6 @@ RichTextLabel 的普通、加粗、斜体槽位均使用 Body 14 Regular，不�
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script scripts/tools/build_typography_theme.gd
 ```
 
-第一条命令封装原始字体；第二条只重新应用字体、字号和行距，保留主题的颜色、边框、按钮样式。旧 Ark Pixel 字体、原位图字体资源和旧转换工具已移除。
+第一条命令封装 Ronin UI 与原始中文字体；第二条只重新应用字体、字号和行距，保留主题的颜色、边框、按钮样式。旧 Ark Pixel 字体、原位图字体资源和旧转换工具已移除。
 
 修改后检查：常用中文无需系统回退；主标题、正文、按钮和辅助信息确实来自不同的对应文件；222 项界面流程中的按钮仍可操作；小窗口中无横向溢出。`tests/test_typography.gd` 额外验证主题继承和常用中文覆盖。

@@ -77,7 +77,7 @@ func set_battle(snapshot: Dictionary) -> void:
 func _build_maintenance() -> void:
 	maintenance_banner = PanelContainer.new()
 	maintenance_banner.visible = false
-	maintenance_banner.add_theme_stylebox_override("panel", UI.box("fdf3e2", "c9a25e", 2, 10))
+	maintenance_banner.add_theme_stylebox_override("panel", UI.ornament("fdf3e2", "c9a25e", 10))
 	full_view.add_child(maintenance_banner)
 	full_view.move_child(maintenance_banner, 0)
 	var column := VBoxContainer.new()

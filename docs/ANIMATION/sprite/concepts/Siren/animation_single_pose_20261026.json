@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "unit_name": "Siren",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Idle/000.png",
+    "body_height_px": 1320,
+    "target_height_px": 60
+  },
+  "calibration_notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/001.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/001.png",
+          "anchor": [
+            630,
+            1450
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Hit/000.png",
+          "anchor": [
+            720,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Death/000.png",
+          "anchor": [
+            720,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Death/001.png",
+          "anchor": [
+            660,
+            1400
+          ],
+          "duration": 4
+        }
+      ]
+    },
+    "Charm_Song": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Charm_Song/000.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 4
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/001.png",
+          "anchor": [
+            700,
+            1480
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "unit_name": "ClockworkSniper",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/animation_single_pose_20261026.json",
+  "reference_scale": 0.047619047619047616,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        60,
+        46,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        60,
+        45,
+        121,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        56,
+        50,
+        114,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        60,
+        46,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        60,
+        46,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        62,
+        46,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        58,
+        48,
+        117,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        60,
+        46,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        58,
+        54,
+        118,
+        106
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        50,
+        58,
+        111,
+        110
+      ]
+    },
+    {
+      "action": "Laser_Aim",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkSniper/raw_single_pose_20261026/Laser_Aim/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/ClockworkSniper/Laser_Aim/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        580,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        53,
+        56,
+        115,
+        103
+      ]
+    }
+  ]
+}

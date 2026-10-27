@@ -9,10 +9,10 @@ const Preparation = preload("res://scenes/ui/expedition_preparation.tscn")
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	var pages := Bindings.collect(game, "game_page")
-	check.call(pages.size() == 6, "all six management pages exist in the saved scene before ready")
+	check.call(pages.size() == 5 and not pages.has("forge"), "five management pages with integrated equipment exist in the saved scene before ready")
 	check.call(pages.roster.scene_file_path.ends_with("roster_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
 	var refs := Bindings.collect(game, "game_ref")
-	check.call(refs.roster_grid.get_child_count() == 0 and refs.forge_grid.get_child_count() == 0, "saved scenes contain empty data-driven card hosts")
+	check.call(refs.roster_grid.get_child_count() == 0 and refs.has("gear_panel") and not refs.has("forge_grid"), "roster owns one card host and an integrated equipment panel")
 	game.free()
 
 	var floating := Floating.instantiate()
@@ -38,6 +38,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	facility.offset_left += 13.0
 	var authored_offset := facility.offset_left
 	tree.root.add_child(dock)
+	for key in ["roster", "forge", "camp", "pvp"]:
+		var entrance: Button = Bindings.collect(dock, "dock_nav")[key]
+		var transparent := true
+		for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+			transparent = transparent and entrance.get_theme_stylebox(state) is StyleBoxEmpty
+		check.call(transparent, "camp building stays transparent in every interaction state: " + key)
 	dock.size = Vector2(1200, 200)
 	dock.arrange()
 	check.call(is_equal_approx(facility.offset_left, authored_offset), "camp resize preserves editor-authored facility anchor offsets")

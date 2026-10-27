@@ -1,0 +1,366 @@
+{
+  "unit_name": "StaffMonkey",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/animation_single_pose_20261026.json",
+  "reference_scale": 0.026923076923076925,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 14,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        30,
+        36,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1090
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        30,
+        35,
+        67,
+        65
+      ]
+    },
+    {
+      "action": "Sitting",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Sitting/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Sitting/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        28,
+        39,
+        65,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        720,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        32,
+        37,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        590,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        35,
+        41,
+        71,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/002.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        33,
+        35,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        590,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        35,
+        41,
+        71,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 4,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/002.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/004.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        690,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        33,
+        35,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 5,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/005.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        590,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        35,
+        41,
+        71,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 6,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Attack/006.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        30,
+        36,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Jump_Smash",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Jump_Smash/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        720,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        32,
+        37,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Jump_Smash",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Jump_Smash/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Jump_Smash/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1100
+      ],
+      "offset": [
+        0,
+        -8
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        29,
+        26,
+        65,
+        56
+      ]
+    },
+    {
+      "action": "Jump_Smash",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Jump_Smash/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Jump_Smash/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        33,
+        38,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Jump_Smash",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StaffMonkey/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StaffMonkey/Jump_Smash/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.026923076923076925,
+      "visible_bounds": [
+        30,
+        36,
+        67,
+        66
+      ]
+    }
+  ]
+}

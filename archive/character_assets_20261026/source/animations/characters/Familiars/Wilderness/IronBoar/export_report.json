@@ -1,0 +1,291 @@
+{
+  "unit_name": "IronBoar",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/animation_single_pose_20261025.json",
+  "reference_scale": 0.033766233766233764,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        29,
+        33,
+        75,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        960
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        29,
+        32,
+        75,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        28,
+        34,
+        76,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        32,
+        32,
+        77,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        29,
+        33,
+        75,
+        66
+      ]
+    },
+    {
+      "action": "Charge",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Charge/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Charge/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        985
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        26,
+        33,
+        77,
+        64
+      ]
+    },
+    {
+      "action": "Charge",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Charge/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Charge/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        985
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        27,
+        32,
+        77,
+        64
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Charge/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        985
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        26,
+        33,
+        77,
+        64
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Charge/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        985
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        27,
+        32,
+        77,
+        64
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        970
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        28,
+        32,
+        74,
+        65
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/IronBoar/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/IronBoar/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.033766233766233764,
+      "visible_bounds": [
+        29,
+        33,
+        75,
+        66
+      ]
+    }
+  ]
+}

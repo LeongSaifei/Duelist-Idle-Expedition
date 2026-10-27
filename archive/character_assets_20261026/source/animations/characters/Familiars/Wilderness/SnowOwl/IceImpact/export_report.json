@@ -1,0 +1,41 @@
+{
+  "unit_name": "SnowOwl",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/animation_single_pose_20261026_IceImpact.json",
+  "reference_scale": 0.022222222222222223,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Ice_VFX",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Ice/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/IceImpact/Ice_VFX/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.022222222222222223,
+      "visible_bounds": [
+        37,
+        43,
+        62,
+        66
+      ]
+    }
+  ]
+}

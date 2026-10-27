@@ -1,13 +1,15 @@
 extends Control
+const Motion = preload("res://scripts/views/ui_motion.gd")
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
 ## View: display snapshots and emit user intentions; no gameplay or disk access.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const WindowMode = preload("res://scripts/views/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/character_library.gd")
-const CharacterCard = preload("res://scripts/views/character_card.gd")
 ## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
 const Data = preload("res://scripts/models/game_data.gd")
-const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "forge": "工坊", "camp": "营地", "pvp": "对战", "settings": "设置"}
+const CharacterBrowser = preload("res://scripts/views/character_browser.gd")
+## 工坊页并进旅团的兵装栏之后，页面表回到五页。
+const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
@@ -15,6 +17,8 @@ signal new_game_requested
 signal restore_requested
 signal quit_requested
 signal preferences_changed(values: Dictionary)
+var motion_feedback: Node
+var _resource_values := {}
 var presentation: Dictionary = {}
 var camp_progress := {"fraction": 0.0, "remaining": 0.0}
 var window_mode := WindowMode.new()
@@ -25,10 +29,9 @@ var pages := {}
 var nav := {}
 var refs := {}
 var roster_cards := {}
-var character_library := CharacterLibrary.new()
+var character_library := CharacterLibrary.new(true)
 var visual_members: Dictionary = {}
 var selected_visual := ""
-var forge_cards := {}
 var events: Array[String] = []
 var active_page := "expedition"
 var management_window: Window
@@ -62,6 +65,7 @@ var talent_signature := ""
 ## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
 ## 用 modulate 而不是灰度 shader：卡面是 Button + 子节点，shader 只作用于自身绘制，
 ## 盖不住里面的角色立绘；modulate 会连带子节点一起乘，才是整张卡变灰。
+## 未实装 / 未解锁仅灰化角色立绘，保留纸色卡面与状态文字的对比度。
 const LOCKED_TINT := Color(0.60, 0.65, 0.72)
 
 func render(snapshot: Dictionary) -> void:
@@ -89,6 +93,12 @@ func update_progress(progress: Dictionary) -> void:
 func _ready() -> void:
 	_bind_scene()
 	_build_extras()
+	motion_feedback = Motion.new()
+	motion_feedback.name = "InterfaceMotion"
+	add_child(motion_feedback)
+	motion_feedback.configure(self, func(): return management_window.visible or dialog_window.visible)
+	for browser in [refs.roster_browser, refs.enemy_gallery]:
+		browser.character_presented.connect(func(): motion_feedback.reveal(browser.portrait_view))
 	window_mode.layout_changed.connect(_adapt_layout)
 	window_mode.configure(get_window(), management_window, dialog_window)
 	window_mode.preferences_changed.connect(_save_settings)
@@ -126,23 +136,13 @@ func _bind_scene() -> void:
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
-	for entry in [["members_tab", 0], ["owned_tab", 1], ["party_tab", 2], ["recruit_tab", 3]]:
-		refs[entry[0]].pressed.connect(_roster_tab.bind(entry[1]))
-	refs.forge_tab.pressed.connect(_navigate.bind("forge"))
 	expedition.codex_requested.connect(_show_codex.bind(true))
 	refs.codex_back.pressed.connect(_show_codex.bind(false))
-	# 筛选/搜索是"名录自己的"动作，只有它们才该改写选中项（见 _keep_selection_visible）。
-	refs.filter.item_selected.connect(func(index): roster_filter = index; _refresh_roster(); _keep_selection_visible())
-	refs.search.text_changed.connect(func(_text): _refresh_roster(); _keep_selection_visible())
-	refs.equipment.pressed.connect(_navigate.bind("forge"))
+	refs.filter.item_selected.connect(_filter_roster)
+	refs.search.text_changed.connect(func(_text): _refresh_roster())
 	refs.party.pressed.connect(_request_party)
 	refs.upgrade.pressed.connect(_upgrade_selected)
-	refs.forge_back.pressed.connect(_navigate.bind("roster"))
 	refs.forge.pressed.connect(_forge_selected)
-	refs.portrait_action.item_selected.connect(_play_portrait_action.bind(refs.hero_portrait, refs.portrait_action))
-	refs.forge_action.item_selected.connect(_play_portrait_action.bind(refs.forge_portrait, refs.forge_action))
-	refs.portrait_replay.pressed.connect(_replay_portrait.bind(refs.hero_portrait, refs.portrait_action))
-	refs.forge_replay.pressed.connect(_replay_portrait.bind(refs.forge_portrait, refs.forge_action))
 	refs.camp_upgrade.pressed.connect(_perform.bind("camp"))
 	refs.ui_scale.item_selected.connect(func(index): window_mode.set_scale(SCALE_OPTIONS[index]); _save_settings())
 	refs.reset_windows.pressed.connect(window_mode.reset_layout)
@@ -157,15 +157,14 @@ func _bind_scene() -> void:
 			if event is InputEventMouseButton and event.pressed:
 				dialog_window.call_deferred("grab_focus"))
 	_connect_scene_actions(self)
-	for entry in [[refs.roster_grid, roster_cards], [refs.forge_grid, forge_cards]]:
-		for role in character_library.roles("Humans"):
-			var id := str(role.id)
-			var card := CharacterCard.new()
-			card.custom_minimum_size = Vector2(76, 104)
-			card.preview.set_visual(character_library, id)
-			card.pressed.connect(_select_visual.bind(id))
-			entry[1][id] = card
-			entry[0].add_child(card)
+	refs.roster_browser.character_selected.connect(_select_visual)
+	refs.roster_browser.selection_requested.connect(_select_visual)
+	refs.roster_browser.reset_requested.connect(_filter_roster.bind(0))
+	refs.roster_browser.deployed_selected.connect(_select_deployed)
+	roster_cards = refs.roster_browser.cards
+	for role in character_library.roles("Humans"):
+		var id := str(role.id)
+		refs.roster_browser.add_character(character_library, id, true)
 
 func _connect_scene_actions(node: Node) -> void:
 	if node.has_meta("game_action"):
@@ -199,16 +198,9 @@ func _page_content(page: Node) -> Node:
 	return page
 
 
-## 挂上来的面板一律走深色：组员把整个界面换成了深色皮肤，
-## 这里如果还用米色底 + UI.INK（浅米白正文），文字会直接糊在底色里——
-## 「营火容量」那一块就是这么变成一片白噪点的。
-const EXTRA_PANEL_BG := "1a2024"
-const EXTRA_PANEL_BORDER := "2b3236"
-
-
-func _extra_panel(host: Node, title: String, background := EXTRA_PANEL_BG) -> VBoxContainer:
+func _extra_panel(host: Node, title: String, background := "eee4cc") -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UI.box(background, EXTRA_PANEL_BORDER, 2, 10))
+	panel.add_theme_stylebox_override("panel", UI.ornament(background, "b6a17c", 10))
 	host.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -216,7 +208,7 @@ func _extra_panel(host: Node, title: String, background := EXTRA_PANEL_BG) -> VB
 	var heading := Label.new()
 	heading.text = title
 	heading.add_theme_font_size_override("font_size", 17)
-	heading.add_theme_color_override("font_color", Color("c5ab78"))
+	heading.add_theme_color_override("font_color", UI.ORANGE)
 	column.add_child(heading)
 	return column
 
@@ -242,13 +234,13 @@ func _extra_button(text: String, callback: Callable) -> Button:
 ## 居所详情里的「天赋」块：三项倍率 + 刷新按钮。
 ## 挂在兵装档案（Dossier）里、属性行之后——天赋本来就是"属性的来源"。
 func _build_talent_block() -> void:
-	var host: Node = refs.get("roster_details")
+	# 组员把旅团档案重排成 Details/Journal/Body/Scroll/Content，节点名不再是 Dossier。
+	# 所以按"属性值所在的父节点"定位，不按固定名字找 —— 以后再改名也不会挂错地方。
+	var stats: Dictionary = refs.get("stat_values", {})
+	var anchor: Node = stats.get("interval")
+	var host: Node = anchor.get_parent().get_parent() if anchor != null else refs.get("roster_details")
 	if host == null:
 		return
-	for child in host.get_children():
-		if child.name == "Dossier":
-			host = child
-			break
 	var block := VBoxContainer.new()
 	block.name = "TalentBlock"
 	block.add_theme_constant_override("separation", 2)
@@ -258,7 +250,7 @@ func _build_talent_block() -> void:
 	var title := Label.new()
 	title.text = "天赋"
 	title.theme_type_variation = "SectionLabel"
-	title.add_theme_color_override("font_color", Color("c5ab78"))
+	title.add_theme_color_override("font_color", UI.ORANGE)
 	heading.add_child(title)
 	talent_attempt = Label.new()
 	talent_attempt.theme_type_variation = "CaptionLabel"
@@ -278,7 +270,10 @@ func _build_talent_block() -> void:
 	block.add_child(talent_refresh)
 	host.add_child(block)
 	# 放在属性行（Hp/Atk/Def/Interval）之后、技能标题之前。
-	host.move_child(block, mini(host.get_child_count() - 1, 6))
+	var target := host.get_child_count() - 1
+	if anchor != null:
+		target = mini(target, anchor.get_parent().get_index() + 1)
+	host.move_child(block, maxi(0, target))
 	talent_block = block
 
 
@@ -335,29 +330,31 @@ func _refresh_talent() -> void:
 		else ("营火 Lv.%d 之后才会抽到「%s」" % [int(next_gate.get("camp", 0)), str(next_gate.get("name", ""))] if not next_gate.is_empty() else "")
 
 
+## 档位配色按组员的米色纸面重挑：原来的浅金/浅绿是给深色皮肤用的，
+## 压在 ded0af 上几乎看不见。现在只用"深一档的同色系"表达强弱，靠明度差辨高低。
 func _talent_color(value: float) -> Color:
 	if value >= 1.15:
-		return Color("f2c46b")
+		return Color("8f2f1e")
 	if value >= 1.10:
-		return Color("d9b06a")
+		return Color("9a5f27")
 	if value >= 1.03:
-		return Color("b7d3a8")
+		return Color("526448")
 	if value >= 1.0:
 		return UI.INK
-	return Color("b08a86")
+	return Color("8c5a54")
 
 
-## 工坊顶上的「材料栏」。合并到场景化界面时这块丢了 —— 工坊是消耗材料的地方，
-## 材料状态不在这里看，玩家就只剩顶栏几个数字。做成整页宽的一条横栏：
-## 挂在页面内容最前面，一行放得下全部材料线和秘银，也不会挤到下面的立绘列。
+## 营地顶上的「材料栏」。工坊页并进旅团的兵装栏之后，这里是唯一能一眼看全
+## 四条材料线 + 秘银的地方 —— 顶栏只有几个数字，不显示每条线的产出速度。
+## 材料本来就是营地产出，挂在营地页最前面顺理成章，也不挤占旅团的立绘列。
 func _build_forge_materials() -> void:
-	var page: Node = pages.get("forge")
+	var page: Node = pages.get("camp")
 	var host: Node = _page_content(page)
 	if host == null or host == page:
 		return
 	var strip := PanelContainer.new()
 	strip.name = "ForgeMaterials"
-	strip.add_theme_stylebox_override("panel", UI.box("161b1f", "2b3236", 2, 8))
+	strip.add_theme_stylebox_override("panel", UI.ornament("efe6cf"))
 	var row := HBoxContainer.new()
 	row.name = "Rows"
 	row.add_theme_constant_override("separation", 14)
@@ -399,7 +396,7 @@ func _refresh_forge_materials() -> void:
 	var heading := Label.new()
 	heading.text = "材料"
 	heading.theme_type_variation = "SectionLabel"
-	heading.add_theme_color_override("font_color", Color("c5ab78"))
+	heading.add_theme_color_override("font_color", UI.ORANGE)
 	forge_materials.add_child(heading)
 	for entry in entries:
 		var tone := String(entry.tone)
@@ -462,13 +459,15 @@ func _build_dev_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "开发测试")
+	var column := _extra_panel(host, "开发测试", "ead8bd")
 	column.add_child(_extra_paragraph(
 		"重置进度 = 把当前旅团连同存档一起换回开局状态。\n"
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
 	reset_button = _extra_button("重置进度（测试）…", _confirm_reset)
+	UI.button_icon(reset_button, "reset")
 	column.add_child(reset_button)
 	restore_button = _extra_button("恢复重置前的进度…", _confirm_restore)
+	UI.button_icon(restore_button, "restore")
 	column.add_child(restore_button)
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
@@ -478,7 +477,7 @@ func _build_achievement_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "成就")
+	var column := _extra_panel(host, "成就", "e9dec3")
 	achievement_summary = _extra_paragraph("")
 	column.add_child(achievement_summary)
 	column.add_child(_extra_button("查看成就列表", _show_achievements))
@@ -567,30 +566,54 @@ func _update_floating() -> void:
 		"金币 %s · 木材 %s" % [_number(presentation.gold), _number(presentation.wood)],
 		camp_progress.fraction, "下次产出 %.1f 秒" % camp_progress.remaining)
 
-func _roster_tab(filter_index: int) -> void:
-	roster_filter = filter_index
-	refs.filter.select(filter_index)
+func _filter_roster(index: int) -> void:
+	roster_filter = index
+	refs.filter.select(index)
 	refs.search.text = ""
-	if active_page != "roster":
-		_navigate("roster")
 	_refresh_roster()
 	_keep_selection_visible()
+
+func _select_deployed(id: String) -> void:
+	_filter_roster(1)
+	_select_visual(id)
+	refs.roster_scroll.ensure_control_visible(roster_cards[id])
+
+func _open_equipment() -> void:
+	if modal.visible:
+		return
+	_filter_roster(1)
+	_navigate("roster")
+	if refs.gear_panel.visible:
+		call_deferred("_focus_equipment", selected_visual)
+
+func _focus_equipment(id: String) -> void:
+	# Let container layout settle after opening/resizing the management window.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if active_page == "roster" and selected_visual == id and refs.gear_panel.is_visible_in_tree():
+		refs.roster_browser.journal_scroll.ensure_control_visible(refs.forge)
 
 func _show_codex(enabled: bool) -> void:
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
-	refs.window_title.text = "敌人图鉴" if enabled else "远征地图"
+	refs.window_title.text = "角色图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
+	if motion_feedback != null:
+		motion_feedback.reveal(refs.codex_page if enabled else expedition)
 
 func _navigate(key: String) -> void:
+	# Existing camp-building links resolve to the integrated character equipment.
+	if key == "forge":
+		_open_equipment()
+		return
 	if not pages.has(key) or modal.visible:
 		return
 	if window_mode.concealed:
 		_set_concealed(false)
+	var page_changed := active_page != key or not management_window.visible
 	active_page = key
-	refs.local_tabs.visible = key in ["roster", "forge"]
-	refs.forge_tab.set_pressed_no_signal(key == "forge")
-	refs.window_title.text = {"roster": "旅团 · 武者名录", "forge": "锻造 · 兵装整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
+	nav.forge.set_pressed_no_signal(false)
+	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
 	if key == "expedition":
 		_show_codex(false)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
@@ -603,6 +626,8 @@ func _navigate(key: String) -> void:
 	_adapt_layout()
 	window_mode.open_management(get_window(), management_window)
 	Engine.max_fps = 60
+	if motion_feedback != null and page_changed:
+		motion_feedback.reveal(pages[key])
 	refs.management_surface.grab_focus()
 
 func _select_hero(id: String) -> void:
@@ -639,8 +664,8 @@ func _refresh() -> void:
 	_refresh_roster()
 	_refresh_details()
 	_refresh_talent()
-	_refresh_forge()
 	_refresh_forge_materials()
+	_refresh_equipment()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
 	refs.camp_income.text = "每 %d 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 %d 秒 +%d 金币 / +%d 木材（成本每级贵 %d%%）。" % [
@@ -681,40 +706,67 @@ func _refresh() -> void:
 		names.append(str(hero.name) + " · " + str(hero.job))
 	refs.pvp_party.text = "出战 %d / %d 人\n%s" % [presentation.party.size(), presentation.party_limit, "  /  ".join(names)]
 	_refresh_save_status()
+	_animate_resource_changes()
+
+func _animate_resource_changes() -> void:
+	for key in ["gold", "wood", "iron", "metals"]:
+		var amount := int(presentation.get(key, 0))
+		if motion_feedback != null and _resource_values.has(key) and _resource_values[key] != amount:
+			if refs.has(key):
+				motion_feedback.pulse(refs[key])
+			if refs.has(key + "_icon"):
+				motion_feedback.pulse(refs[key + "_icon"])
+		_resource_values[key] = amount
 
 func _refresh_roster() -> void:
 	if not refs.has("search"):
 		return
 	var count := 0
+	# 筛选把当前选中的人筛掉时，要把选中项挪到第一个看得见的人身上。
+	var first_visible := ""
 	var query: String = refs.search.text.strip_edges().to_lower()
 	for visual_id in roster_cards:
 		var member_id := str(visual_members.get(visual_id, ""))
 		var data: Dictionary = presentation.members.get(member_id, {})
 		var owned := bool(data.get("owned", false))
-		var deployed: bool = owned and presentation.party.has(member_id)
 		var button: Button = roster_cards[visual_id]
 		var title: String = character_library.title(visual_id)
 		var group: String = character_library.group_title(visual_id)
 		var state := _card_state(member_id, data, owned)
 		button.caption.text = title
 		button.status.text = _card_status(state, data)
-		# 低饱和度：没实装 / 没解锁的卡整块压成冷灰，一眼就能和"能用的"分开。
-		button.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
+		# 只压低立绘饱和度，保留纸色卡面与可读的状态文字。
+		button.preview.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
 		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name) + ("" if state.is_empty() else "\n" + _card_hint(state, data))
 		button.set_pressed_no_signal(selected_visual == visual_id)
 		var matches: bool = query.is_empty() or (title + group + visual_id).to_lower().contains(query)
-		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and deployed) or (roster_filter == 3 and not owned))
+		button.visible = matches and (roster_filter == 0 or (roster_filter == 1 and owned) or (roster_filter == 2 and not owned))
 		if button.visible:
 			count += 1
-	refs.roster_details.get_parent().visible = count > 0
+			if first_visible.is_empty():
+				first_visible = visual_id
+	refs.roster_browser.set_has_results(count > 0)
 	refs.selection_empty.visible = count == 0
+	if count > 0 and not roster_cards[selected_visual].visible:
+		selected_visual = first_visible
+		for id in roster_cards:
+			roster_cards[id].set_pressed_no_signal(id == selected_visual)
+		_refresh_details()
+		_refresh_equipment()
+		_refresh_talent()
 	refs.roster_empty.visible = count == 0
-	refs.roster_empty.text = "暂无已编队成员。" if roster_filter == 2 else "没有符合条件的成员。"
+	refs.roster_empty.text = "没有符合条件的成员。"
 	refs.roster_count.text = "%d / %d" % [count, roster_cards.size()]
-	refs.members_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 0)
-	refs.owned_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 1)
-	refs.party_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 2)
-	refs.recruit_tab.set_pressed_no_signal(active_page == "roster" and roster_filter == 3)
+	refs.roster_browser.update_page_number(selected_visual)
+	var deployed_entries: Array = []
+	for member_id in presentation.party:
+		var visual := ""
+		for id in visual_members:
+			if visual_members[id] == member_id:
+				visual = str(id)
+				break
+		deployed_entries.append({"id": visual, "name": character_library.title(visual) if not visual.is_empty() else str(presentation.members[member_id].hero.name)})
+	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual)
 
 
 ## 筛选或搜索变了之后，如果选中的卡已经被筛掉，就跳到第一张还看得见的卡。
@@ -738,7 +790,6 @@ func _keep_selection_visible() -> void:
 		roster_cards[id].set_pressed_no_signal(id == selected_visual)
 	_refresh_details()
 	_refresh_talent()
-	_refresh_forge()
 
 
 ## 角色卡的三种状态：
@@ -764,7 +815,7 @@ func _card_status(state: String, data: Dictionary) -> String:
 			return "未解锁"
 		_:
 			if bool(data.get("owned", false)):
-				return "Lv.%d" % int(data.member.level)
+				return "Lv.%d%s" % [int(data.member.level), " · 阵" if presentation.party.has(str(data.hero.id)) else ""]
 			return "未招募" if not data.is_empty() else ""
 
 
@@ -780,16 +831,14 @@ func _card_hint(state: String, data: Dictionary) -> String:
 func _refresh_details() -> void:
 	if not character_library.entries.has(selected_visual):
 		return
-	refs.hero_portrait.set_visual(character_library, selected_visual)
-	_sync_portrait_actions(refs.portrait_action)
+	refs.roster_browser.show_character(character_library, selected_visual)
+	refs.training_title.text = "修习"
 	# 立绘跟着卡片一起变灰：卡是灰的、点开却是彩色，会让人以为解锁了。
 	refs.hero_portrait.modulate = Color.WHITE
 	if not visual_members.has(selected_visual):
+		UI.button_icon(refs.upgrade, "lock")
 		refs.hero_name.text = character_library.title(selected_visual)
 		refs.hero_role.text = character_library.group_title(selected_visual) + " · " + str(character_library.entries[selected_visual].name)
-		refs.equipment.text = "装备"
-		refs.equipment.disabled = false
-		refs.equipment.tooltip_text = "查看装备"
 		for value in refs.stat_values.values():
 			value.text = "—"
 		refs.hero_skill.text = "—"
@@ -810,13 +859,12 @@ func _refresh_details() -> void:
 	var hero: Dictionary = data.hero
 	var member: Dictionary = data.member
 	var owned: bool = data.owned
+	UI.button_icon(refs.upgrade, "upgrade" if owned else ("recruit" if bool(data.get("unlocked", true)) else "lock"))
 	refs.party.visible = owned
-	var display_member: Dictionary = data.display_member
+	refs.training_title.text = "修习 · Lv.%d" % int(member.level) if owned else "邀请入团"
 	var stats: Dictionary = data.stats
 	refs.hero_name.text = "%s · %s" % [hero.name, hero.job]
 	refs.hero_role.text = "%s   /   %s" % [hero.role, "Lv.%d" % member.level if owned else "尚未加入旅团"]
-	refs.equipment.disabled = not owned
-	refs.equipment.text = "装备 +%d" % int(display_member.gear)
 	for attribute in refs.stat_values:
 		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
 	refs.member_status.text = "已编队" if presentation.party.has(selected_hero) else ("待命" if owned else "未招募")
@@ -826,6 +874,7 @@ func _refresh_details() -> void:
 		refs.member_status.text = "未解锁"
 		refs.hero_portrait.modulate = LOCKED_TINT
 		refs.upgrade.text = "未解锁"
+		UI.button_icon(refs.upgrade, "lock")
 		refs.upgrade.disabled = true
 		refs.upgrade.tooltip_text = String(data.unlock_text)
 		refs.upgrade_preview.text = "条件满足后即可招募。"
@@ -852,70 +901,30 @@ func _refresh_details() -> void:
 	if not party_state.ok and owned:
 		refs.hero_reason.text += ("\n" if not refs.hero_reason.text.is_empty() else "") + str(party_state.reason)
 
-func _refresh_forge() -> void:
-	if not character_library.entries.has(selected_visual):
-		return
-	for visual_id in forge_cards:
-		var member_id := str(visual_members.get(visual_id, ""))
-		var card_data: Dictionary = presentation.members.get(member_id, {})
-		var card = forge_cards[visual_id]
-		var owned: bool = bool(card_data.get("owned", false))
-		var state := _card_state(member_id, card_data, owned)
-		card.caption.text = character_library.title(visual_id)
-		# 已招募的显示强化等级（工坊的主信息），其余显示为什么不能用。
-		card.status.text = ("+%d" % int(card_data.member.gear)) if owned else _card_status(state, card_data)
-		# 工坊与居所用同一套灰卡规则，否则同一张卡在两个页面颜色不一样。
-		card.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
-		card.tooltip_text = character_library.title(visual_id) + " · " + character_library.group_title(visual_id)
-		card.set_pressed_no_signal(visual_id == selected_visual)
-	refs.forge_portrait.set_visual(character_library, selected_visual)
-	_sync_portrait_actions(refs.forge_action)
-	refs.forge_role.text = character_library.group_title(selected_visual) + " · " + str(character_library.entries[selected_visual].name)
-	if not visual_members.has(selected_visual):
-		refs.forge_title.text = character_library.title(selected_visual)
-		refs.forge_stats.text = "属性\n—"
-		refs.forge_preview.text = ""
-		refs.forge.text = "强化"
+func _refresh_equipment() -> void:
+	var id := str(visual_members.get(selected_visual, ""))
+	var data: Dictionary = presentation.members.get(id, {})
+	refs.gear_panel.visible = bool(data.get("owned", false))
+	if not refs.gear_panel.visible:
 		refs.forge.disabled = true
-		refs.forge.tooltip_text = "强化暂未开放"
-		refs.forge_reason.text = "此武者暂未开放兵装强化。"
 		return
-	var data: Dictionary = presentation.members[visual_members[selected_visual]]
-	var hero: Dictionary = data.hero
-	var display_member: Dictionary = data.display_member
-	var stats: Dictionary = data.stats
-	refs.forge_title.text = "%s的装备  +%d" % [hero.name, display_member.gear]
-	refs.forge_stats.text = "当前总属性\n生命 %d   攻击 %d   防御 %d" % [stats.hp, stats.atk, stats.def]
-	refs.forge_preview.text = _growth_preview(data.gear_growth) if not data.gear_at_limit else "已达到最高强化等级。"
-	refs.forge.text = "强化 · %d 木材" % data.actions.forge.cost if not data.gear_at_limit else "已达最高强化等级"
-	_bind_availability(refs.forge, refs.forge_reason, data.actions.forge)
+	refs.gear_title.text = "兵装 · +%d" % int(data.member.gear)
+	var offer: Dictionary = data.actions.forge
+	refs.forge_preview.text = _growth_preview(data.gear_growth)
+	if not data.gear_at_limit:
+		refs.forge_preview.text += "\n消耗 %d 金币 · %d %s" % [int(offer.gold_cost), int(offer.cost), str(data.material_name)]
+	else:
+		refs.forge_preview.text = "已达到最高强化等级。"
+	refs.forge.text = "强化兵装" if not data.gear_at_limit else "兵装已满级"
+	_bind_availability(refs.forge, refs.forge_reason, offer)
 
 func _forge_selected() -> void:
 	if not visual_members.has(selected_visual):
 		return
 	action_requested.emit("forge", str(visual_members[selected_visual]))
 
-func _sync_portrait_actions(picker: OptionButton) -> void:
-	if picker.get_meta("visual_id", "") == selected_visual:
-		return
-	picker.set_meta("visual_id", selected_visual)
-	picker.clear()
-	for entry in character_library.entries[selected_visual].animations:
-		var index := picker.item_count
-		picker.add_item(str(CharacterLibrary.ACTIONS.get(entry.name, entry.name)))
-		picker.set_item_metadata(index, str(entry.name))
-		if entry.name == "idle":
-			picker.select(index)
-
-func _play_portrait_action(index: int, portrait: Control, picker: OptionButton) -> void:
-	portrait.play_action(picker.get_item_metadata(index))
-
-func _replay_portrait(portrait: Control, picker: OptionButton) -> void:
-	if picker.selected >= 0:
-		portrait.play_action(picker.get_selected_metadata())
-
 func _growth_preview(growth: Dictionary) -> String:
-	return "下一级提升\n生命 +%d   攻击 +%d   防御 +%d" % [growth.hp, growth.atk, growth.def]
+	return "下级：生命 +%d · 攻击 +%d · 防御 +%d" % [growth.hp, growth.atk, growth.def]
 
 func _bind_availability(button: Button, reason: Label, result: Dictionary) -> void:
 	button.disabled = not result.ok
@@ -948,6 +957,8 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 	refs.dock_blocker.show()
 	refs.management_blocker.show()
 	window_mode.open_dialog(get_window(), management_window, dialog_window)
+	if motion_feedback != null:
+		motion_feedback.reveal(modal.get_node("MarginContainer"), 0.14)
 	for button in find_children("*", "BaseButton", true, false):
 		if not modal.is_ancestor_of(button) and not button.has_meta("previous_focus_mode"):
 			button.set_meta("previous_focus_mode", button.focus_mode)
@@ -993,15 +1004,15 @@ func _show_menu() -> void:
 func _show_help() -> void:
 	show_modal("旅团操作指南",
 		"远征：选择关卡、选择队伍，再主动开始。（战斗内核正在与组员的 PvE 分支合并，入口暂时关闭）\n"
-		+ "旅团：查看技能、升级、招募与成员配置。\n"
-		+ "工坊：选择成员，预览并强化装备。\n"
+		+ "旅团整备：招募、升级、强化兵装与安排出阵。\n"
+		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n\n"
 		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 游侠强化）、铁锭（扩建 · 守卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
 		+ "营火没有满级：每扩建一级贵 22%，等级上限、派遣人数、招募名额、职业种类都跟着放开。\n"
 		+ "开局只能派 2 人、招 4 人、用 3 种职业；营火 Lv.4 起多 1 个派遣位和 1 种职业，Lv.8 派满 4 人，Lv.12 招满 6 人 / 6 种职业。\n"
 		+ "成员等级上限 = 营火等级 + 10（营火 Lv.1 时最多练到 Lv.11），升级成本每级贵 92%。\n"
 		+ "Lv.5 突破、Lv.10 觉醒后可以选专精。\n\n"
-		+ "1—6 切换页面；Esc 关闭／返回。")
+		+ "1—5 切换页面；Esc 关闭／返回。")
 
 func show_offline() -> void:
 	if int(offline_reward.get("seconds", 0)) < 5:
@@ -1067,6 +1078,8 @@ func show_message(value: String) -> void:
 		events.pop_front()
 	refs.history.text = "\n".join(events)
 	camp_dock.show_message(value)
+	if motion_feedback != null:
+		motion_feedback.reveal(refs.toast, 0.12)
 
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
@@ -1100,14 +1113,10 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
-	for card in roster_cards.values():
-		card.preview.set_motion_enabled(enabled)
-	for card in forge_cards.values():
-		card.preview.set_motion_enabled(enabled)
-	if refs.has("hero_portrait"):
-		refs.hero_portrait.set_motion_enabled(enabled)
-	if refs.has("forge_portrait"):
-		refs.forge_portrait.set_motion_enabled(enabled)
+	if motion_feedback != null:
+		motion_feedback.set_enabled(enabled)
+	if refs.has("roster_browser"):
+		refs.roster_browser.set_motion_enabled(enabled)
 	if refs.has("enemy_gallery"):
 		refs.enemy_gallery.set_motion_enabled(enabled)
 
@@ -1122,18 +1131,7 @@ func _adapt_layout() -> void:
 	call_deferred("_sync_window_shape")
 	var manager_size := management_window.content_scale_size
 	refs.management.offset_left = 0
-	for tab in refs.local_tabs.get_children():
-		if tab is Button:
-			tab.custom_minimum_size.y = 32 if manager_size.y < 400 else 36
-	var narrow := manager_size.x < 1000
-	refs.roster_details.vertical = manager_size.x < 740
-	refs.forge_details.vertical = manager_size.x < 740
-	refs.roster_grid.columns = 2 if narrow else 3
-	refs.roster_listing.custom_minimum_size.x = 164 if narrow else 260
-	refs.forge_grid.columns = 2 if narrow else 3
-	refs.forge_listing.custom_minimum_size.x = 164 if narrow else 260
-	refs.roster_body.custom_minimum_size.y = 0
-	refs.forge_body.custom_minimum_size.y = 0
+	refs.roster_browser.adapt_layout()
 
 func _input(event: InputEvent) -> void:
 	_handle_input(event, get_viewport())
@@ -1154,7 +1152,7 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 		return
 	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
 		return
-	if event.keycode >= KEY_1 and event.keycode <= KEY_6:
+	if event.keycode >= KEY_1 and event.keycode < KEY_1 + PAGE_NAMES.size():
 		_navigate(PAGE_NAMES.keys()[event.keycode - KEY_1])
 		viewport.set_input_as_handled()
 

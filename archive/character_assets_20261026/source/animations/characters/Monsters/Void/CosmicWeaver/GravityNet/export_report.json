@@ -1,0 +1,41 @@
+{
+  "unit_name": "CosmicWeaver",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/animation_single_pose_20261025_GravityNet.json",
+  "reference_scale": 0.08,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "GravityNet_Open",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/GravityNet/001.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/GravityNet/GravityNet_Open/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        768,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.08,
+      "visible_bounds": [
+        21,
+        42,
+        143,
+        122
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/far_01.png" id="source"]
+
+[resource]
+resource_name = "沙色山丘"
+atlas = ExtResource("source")
+region = Rect2(70, 496, 565, 167)
+filter_clip = true

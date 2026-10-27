@@ -1,0 +1,66 @@
+{
+  "unit_name": "ShadowBat",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/animation_single_pose_20261026_SonicWave.json",
+  "reference_scale": 0.030555555555555555,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Sonic_Wave",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Sonic/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/SonicWave/Sonic_Wave/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        920,
+        510
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030555555555555555,
+      "visible_bounds": [
+        34,
+        36,
+        56,
+        63
+      ]
+    },
+    {
+      "action": "Sonic_Wave",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Sonic/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/SonicWave/Sonic_Wave/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        770,
+        510
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.030555555555555555,
+      "visible_bounds": [
+        27,
+        34,
+        70,
+        65
+      ]
+    }
+  ]
+}

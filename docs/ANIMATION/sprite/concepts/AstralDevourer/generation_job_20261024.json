@@ -1,0 +1,212 @@
+{
+  "name": "AstralDevourer",
+  "cn": "星界噬者",
+  "sub": "Void",
+  "height": 50,
+  "skill": "法坦/魔免",
+  "mechanic": "胸腔异界裂口，可吞噬敌方法球并反弹",
+  "actions": "Idle, Attack, Fireball_Move, Fireball_Explode, Hit, Death",
+  "desc": "AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures",
+  "poses": [
+    [
+      "Idle/001",
+      "chest maw pulses slightly, shoulders rise, claws relax"
+    ],
+    [
+      "Attack/001",
+      "chest maw opened wider, arms spread, gathering a swallowed violet spell in chest"
+    ],
+    [
+      "Attack/002",
+      "arms thrust right, chest maw expels a short violet-cyan burst to RIGHT, projectile separate"
+    ],
+    [
+      "Hit/000",
+      "stone body braces under impact, chest maw clenches"
+    ],
+    [
+      "Death/001",
+      "shell collapses to ground inward toward dark chest rift, void light dwindles"
+    ],
+    [
+      "Fireball_Move/000",
+      "PROJECTILE ONLY, no character. One compact violet-cyan astral fireball traveling RIGHT with short leftward pixel tail. Core centered in square image, diameter about 0.30H."
+    ],
+    [
+      "Fireball_Move/001",
+      "PROJECTILE ONLY, no character. Same compact violet-cyan astral fireball traveling RIGHT, secondary flicker phase with tail curving slightly upward. Core centered, diameter 0.30H."
+    ],
+    [
+      "Fireball_Explode/000",
+      "EFFECT ONLY, no character. One compact violet-cyan astral impact burst, bright central core and short jagged radial pixel shards, centered, diameter about 0.28H."
+    ],
+    [
+      "Fireball_Explode/001",
+      "EFFECT ONLY, no character. Expanded fading violet-cyan astral explosion ring and separated pixel sparks, centered, diameter about 0.55H."
+    ]
+  ],
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7516378a-4c52-49d5-87e2-0336c227a04b.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-8952dc32-34fa-4441-9823-f0c0149e0336.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-b94623fc-8196-40c2-afba-2bac3f346afe.png",
+    "Attack/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-4540a830-ee14-45fb-8cf3-79d933a1d283.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a16be5b1-23ae-4157-8b7c-17ff9f8531b8.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-938675ed-1291-4815-8815-b6c698d17ca3.png",
+    "Fireball_Move/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-b343edab-dfdf-4282-815e-bf90dade7717.png",
+    "Fireball_Move/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-bb6786f7-8ffe-485a-a658-f1ff74597a0b.png",
+    "Fireball_Explode/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-995e2327-f818-40ff-80d6-b7f68d10f4f2.png",
+    "Fireball_Explode/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d97e6db5-edf7-4d4f-a934-b1d03fc38c1e.png",
+    "Fireball_Explode/002": "/tmp/forge-transparent-terminal.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Character: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Single neutral idle pose, legs grounded, arms lowered, starry chest rift clearly readable. Head crown at(0.5W,0.25H), sole root at(0.5W,0.82H), stocky 3.5-head body. Full arms and feet, compact silhouette, lots of transparent action margins.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT character from identity reference: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Preserve reference source torso/head size and virtual ground root (0.56W,0.95H). In neutral skull crown excluding horns about0.16H to sole0.95H. Death stays low along that ground and is not enlarged. CURRENT INSTANT: chest maw pulses slightly, shoulders rise, claws relax. One pose only, leave transparent margins; no graphic gore.",
+    "Attack/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT character from identity reference: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Preserve reference source torso/head size and virtual ground root (0.56W,0.95H). In neutral skull crown excluding horns about0.16H to sole0.95H. Death stays low along that ground and is not enlarged. CURRENT INSTANT: chest maw opened wider, arms spread, gathering a swallowed violet spell in chest. One pose only, leave transparent margins; no graphic gore.",
+    "Attack/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT character from identity reference: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Preserve reference source torso/head size and virtual ground root (0.56W,0.95H). In neutral skull crown excluding horns about0.16H to sole0.95H. Death stays low along that ground and is not enlarged. CURRENT INSTANT: arms thrust right, chest maw expels a short violet-cyan burst to RIGHT, projectile separate. One pose only, leave transparent margins; no graphic gore.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT character from identity reference: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Preserve reference source torso/head size and virtual ground root (0.56W,0.95H). In neutral skull crown excluding horns about0.16H to sole0.95H. Death stays low along that ground and is not enlarged. CURRENT INSTANT: stone body braces under impact, chest maw clenches. One pose only, leave transparent margins; no graphic gore.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Keep EXACT character from identity reference: AstralDevourer, 3.5-head broad hulking void yokai tank, obsidian stone shell and broken samurai shoulder lamellar, gaping vertical otherworldly maw in chest containing violet stars, squat horned faceless head, huge clawed arms, cyan-violet fissures. Preserve reference source torso/head size and virtual ground root (0.56W,0.95H). In neutral skull crown excluding horns about0.16H to sole0.95H. Death stays low along that ground and is not enlarged. CURRENT INSTANT: shell collapses to ground inward toward dark chest rift, void light dwindles. One pose only, leave transparent margins; no graphic gore.",
+    "Fireball_Move/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference supplies violet/cyan astral magic palette only; output ONLY the requested projectile or effect, NO character or armor. CURRENT INSTANT: PROJECTILE ONLY, no character. One compact violet-cyan astral fireball traveling RIGHT with short leftward pixel tail. Core centered in square image, diameter about 0.30H.. One pose only, leave transparent margins; no graphic gore.",
+    "Fireball_Move/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference supplies violet/cyan astral magic palette only; output ONLY the requested projectile or effect, NO character or armor. CURRENT INSTANT: PROJECTILE ONLY, no character. Same compact violet-cyan astral fireball traveling RIGHT, secondary flicker phase with tail curving slightly upward. Core centered, diameter 0.30H.. One pose only, leave transparent margins; no graphic gore.",
+    "Fireball_Explode/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference supplies violet/cyan astral magic palette only; output ONLY the requested projectile or effect, NO character or armor. CURRENT INSTANT: EFFECT ONLY, no character. One compact violet-cyan astral impact burst, bright central core and short jagged radial pixel shards, centered, diameter about 0.28H.. One pose only, leave transparent margins; no graphic gore.",
+    "Fireball_Explode/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference supplies violet/cyan astral magic palette only; output ONLY the requested projectile or effect, NO character or armor. CURRENT INSTANT: EFFECT ONLY, no character. Expanded fading violet-cyan astral explosion ring and separated pixel sparks, centered, diameter about 0.55H.. One pose only, leave transparent margins; no graphic gore.",
+    "Fireball_Explode/002": "Deterministic transparent terminal frame for disappeared explosion."
+  },
+  "anchors": {
+    "Idle/000": [
+      700,
+      1190
+    ],
+    "Idle/001": [
+      700,
+      1190
+    ],
+    "Attack/001": [
+      650,
+      1200
+    ],
+    "Attack/002": [
+      610,
+      1150
+    ],
+    "Hit/000": [
+      750,
+      1200
+    ],
+    "Death/001": [
+      700,
+      1200
+    ],
+    "Fireball_Move/000": [
+      900,
+      720
+    ],
+    "Fireball_Move/001": [
+      1000,
+      800
+    ],
+    "Fireball_Explode/000": [
+      670,
+      670
+    ],
+    "Fireball_Explode/001": [
+      640,
+      640
+    ],
+    "Fireball_Explode/002": [
+      640,
+      640
+    ]
+  },
+  "empty_sources": [
+    "Fireball_Explode/002"
+  ],
+  "groups": [
+    {
+      "source_height": 1000,
+      "target_height": 50,
+      "notes": "Reference skull/helmet crown excluding horns y190 to soles y1190. Shared reference body scale across poses. Roots from foot support/hip projection. No alpha-box positioning or fitting.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack/001",
+            [
+              "Attack/002",
+              2
+            ],
+            "Idle/000"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "Fireball",
+      "reference": "Fireball_Move/000",
+      "source_height": 500,
+      "target_height": 16,
+      "canvas": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "notes": "Independent magic asset. Approximate core diameter500 source pixels mapped to16px. Each anchor is annotated at luminous core/impact center, retaining left tail. Shared scale for explosion expansion, explicit empty terminal frame.",
+      "animations": {
+        "Fireball_Move": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "Fireball_Move/000",
+            "Fireball_Move/001"
+          ]
+        },
+        "Fireball_Explode": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Fireball_Explode/000",
+            "Fireball_Explode/001",
+            "Fireball_Explode/002"
+          ]
+        }
+      }
+    }
+  ]
+}

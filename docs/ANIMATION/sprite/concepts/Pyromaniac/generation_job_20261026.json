@@ -1,0 +1,230 @@
+{
+  "name": "Pyromaniac",
+  "cn": "纵火先锋",
+  "sub": "Alchemist",
+  "height": 48,
+  "actions": "Idle, Attack, Fire_Wave, Hit, Death",
+  "skill": "锥形持续喷火",
+  "mechanic": "铜制皮管双筒喷火枪，正前120度持续锥形灼烧",
+  "desc": "One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions. ",
+  "poses": {
+    "Attack/000": "legs braced leaning forward both hands aiming copper double flamethrower to RIGHT, tiny pilot light at nozzle, hoses connected",
+    "Attack/001": "firing sustained flame, tiny SHORT orange jet at twin nozzles, arms braced against pressure, no huge fire cone baked into body",
+    "Fire_Wave/000": "low wide stance thrusting double copper nozzle forward, fuel valves glowing, short bright flame at muzzle, hoses connected",
+    "Hit/000": "recoils backward both hands keep flamethrower across torso, mask and tanks intact",
+    "Death/000": "kneeling head bowed, double nozzle slipping down, pilot flame fading",
+    "Death/001": "inert flametrooper collapsed sideways with copper gun beside body and attached leather hoses, tanks dark"
+  },
+  "effects": {
+    "Flame/000": "One RIGHT-facing fan-shaped FLAME CONE jet, NARROW emission base at LEFT, widening orange-red outer tongues and yellow-white core toward RIGHT, roughly 120-degree spread, transparent background, NO gun no person.",
+    "Flame/001": "Same RIGHT-facing broad flame cone jet alternate dancing flame tongues, narrow emission base at LEFT, no gun no person.",
+    "Burn/000": "One low patch of orange ground fire embers and short flames in an ellipse, no floor no person."
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "concept_source": "Idle/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-20fcb39b-9eff-4176-b2f1-a02795e82c92.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-fab9b949-a9a7-4252-b51f-36bfb38fcad2.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7e332924-134a-4b3f-9866-3ba048e95f0f.png",
+    "Fire_Wave/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-85cc400c-fd33-4c3e-9df0-e9020269d60c.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-6c20dd07-dd7c-42a4-91fd-b3e88e28b272.png",
+    "Death/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-258250fb-980e-44b3-bcf9-c80876d1c345.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-453b5553-97fb-420c-b46f-df961494cb7b.png",
+    "Flame/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-251abedd-8e28-4893-9111-c0bf8cb65d06.png",
+    "Flame/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d44688ef-8b88-4381-9351-d993856de3dd.png",
+    "Burn/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-edc5f72d-edc5-4df9-a4e2-4f06f4fff3e9.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Canonical neutral idle pose, relaxed alert posture, clear support feet and full silhouette.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: legs braced leaning forward both hands aiming copper double flamethrower to RIGHT, tiny pilot light at nozzle, hoses connected.",
+    "Attack/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: firing sustained flame, tiny SHORT orange jet at twin nozzles, arms braced against pressure, no huge fire cone baked into body.",
+    "Fire_Wave/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: low wide stance thrusting double copper nozzle forward, fuel valves glowing, short bright flame at muzzle, hoses connected.",
+    "Hit/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: recoils backward both hands keep flamethrower across torso, mask and tanks intact.",
+    "Death/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: kneeling head bowed, double nozzle slipping down, pilot flame fading.",
+    "Death/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One brawny three-and-half-head-proportion adult Japanese alchemist flametrooper, soot-stained brass goggles and dark leather respirator, burnt orange short haori over charcoal lamellar protective vest, heavy gloves and boots, compact brass fuel tanks on back. BOTH hands hold a copper DOUBLE-BARREL portable FLAMETHROWER with two short parallel nozzles and dark leather fuel hoses clearly connecting to backpack. No gunpowder rifle, no companions.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: inert flametrooper collapsed sideways with copper gun beside body and attached leather hoses, tanks dark.",
+    "Flame/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One RIGHT-facing fan-shaped FLAME CONE jet, NARROW emission base at LEFT, widening orange-red outer tongues and yellow-white core toward RIGHT, roughly 120-degree spread, transparent background, NO gun no person.",
+    "Flame/001": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Same RIGHT-facing broad flame cone jet alternate dancing flame tongues, narrow emission base at LEFT, no gun no person.",
+    "Burn/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One low patch of orange ground fire embers and short flames in an ellipse, no floor no person."
+  },
+  "anchors": {
+    "Idle/000": [
+      460,
+      1470
+    ],
+    "Attack/000": [
+      480,
+      1380
+    ],
+    "Attack/001": [
+      450,
+      1430
+    ],
+    "Fire_Wave/000": [
+      510,
+      1380
+    ],
+    "Hit/000": [
+      560,
+      1380
+    ],
+    "Death/000": [
+      530,
+      1370
+    ],
+    "Death/001": [
+      500,
+      1270
+    ],
+    "Flame/000": [
+      60,
+      545
+    ],
+    "Flame/001": [
+      65,
+      550
+    ],
+    "Burn/000": [
+      620,
+      890
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 1380,
+      "target_height": 48,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Hit": {
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Death": {
+          "frames": [
+            "Death/000",
+            [
+              "Death/001",
+              4
+            ]
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "Attack": {
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Attack/001",
+            "Idle/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Fire_Wave": {
+          "frames": [
+            "Attack/000",
+            [
+              "Fire_Wave/000",
+              3
+            ],
+            "Attack/001"
+          ],
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "FlameWave",
+      "reference": "Flame/000",
+      "source_height": 900,
+      "target_height": 50,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        35,
+        81
+      ],
+      "notes": "Explicit outer flame fan vertical span as effect ruler; left emission tip is source root, same scale for both tongue phases.",
+      "animations": {
+        "Fire_Wave": {
+          "fps": 9,
+          "loop": true,
+          "frames": [
+            "Flame/000",
+            "Flame/001"
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "GroundFire",
+      "reference": "Burn/000",
+      "source_height": 470,
+      "target_height": 22,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Main flame tongue height excluding airborne sparks; manually marked ground patch center.",
+      "animations": {
+        "Ground_Fire": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Burn/000",
+              2
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

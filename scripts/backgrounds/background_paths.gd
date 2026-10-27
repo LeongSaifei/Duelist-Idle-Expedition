@@ -1,0 +1,16 @@
+extends RefCounted
+## One layout for source images, exported images, and Godot definitions.
+const ORIGINALS := "res://assets/backgrounds/originals/"
+const FRAMES := "res://assets/backgrounds/frames/"
+const ATLASES := "res://assets/backgrounds/atlases/"
+const SOURCE := "res://assets/backgrounds/authoring/source/"
+const SEEDS := "res://assets/backgrounds/authoring/seeds/"
+const PREVIEWS := "res://assets/backgrounds/previews/"
+const METADATA := "res://assets/backgrounds/metadata/"
+const STATIC := "res://assets/animations/backgrounds/static/"
+const TEXTURES := "res://assets/animations/backgrounds/textures/"
+const SCENES := "res://assets/animations/backgrounds/scenes/"
+const LAYOUT := METADATA + "layout.json"
+const CATALOG := METADATA + "catalog.json"
+const MANIFEST := METADATA + "manifest.json"
+const PROFILES := METADATA + "profiles.json"

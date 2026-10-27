@@ -1,0 +1,266 @@
+{
+  "unit_name": "StormHawk",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/animation_single_pose_20261025.json",
+  "reference_scale": 0.05434782608695652,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 10,
+  "frames": [
+    {
+      "action": "Fly",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Fly/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        16,
+        11,
+        81,
+        66
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Fly/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        800
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        17,
+        26,
+        80,
+        74
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        16,
+        11,
+        81,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1020
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        5,
+        10,
+        82,
+        63
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1020
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        14,
+        10,
+        85,
+        63
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        800
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        17,
+        26,
+        80,
+        74
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        9,
+        10,
+        83,
+        65
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        16,
+        11,
+        81,
+        66
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        900
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        20,
+        26,
+        74,
+        66
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/StormHawk/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/StormHawk/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        880
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05434782608695652,
+      "visible_bounds": [
+        8,
+        21,
+        85,
+        69
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "legacy-tone-match-sharpen-v2",
+  "engine": "Apple Core Image",
+  "radius_units": "logical_pixels",
+  "preserve_alpha": true,
+  "filters": [
+    {
+      "name": "CISepiaTone",
+      "parameters": {
+        "inputIntensity": 0.27
+      }
+    },
+    {
+      "name": "CIGloom",
+      "parameters": {
+        "inputRadius": 10.0,
+        "inputIntensity": 0.55
+      }
+    },
+    {
+      "name": "CIHueAdjust",
+      "parameters": {
+        "inputAngleDegrees": 30.0
+      }
+    },
+    {
+      "name": "CIBloom",
+      "parameters": {
+        "inputRadius": 15.0,
+        "inputIntensity": 0.8
+      }
+    },
+    {
+      "name": "CIUnsharpMask",
+      "parameters": {
+        "inputRadius": 2.5,
+        "inputIntensity": 0.3
+      }
+    }
+  ]
+}

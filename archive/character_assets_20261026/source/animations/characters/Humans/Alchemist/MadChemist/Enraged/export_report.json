@@ -1,0 +1,66 @@
+{
+  "unit_name": "MadChemist",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/animation_single_pose_20261026_Enraged.json",
+  "reference_scale": 0.04786324786324787,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/raw_single_pose_20261026/Enraged/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/MadChemist/Enraged/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04786324786324787,
+      "visible_bounds": [
+        56,
+        42,
+        102,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/raw_single_pose_20261026/Enraged/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/MadChemist/Enraged/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1260
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.04786324786324787,
+      "visible_bounds": [
+        56,
+        41,
+        102,
+        102
+      ]
+    }
+  ]
+}

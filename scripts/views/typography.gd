@@ -1,5 +1,5 @@
 extends RefCounted
-## Semantic roles use the matching optical pixel grid, all genuine Regular/400.
+## Native optical roles: original Ronin Latin first, unchanged Chinese fallback.
 const CAPTION = preload("res://assets/fonts/profiles/caption.tres")
 const BODY = preload("res://assets/fonts/profiles/body.tres")
 const ACTION = preload("res://assets/fonts/profiles/action.tres")

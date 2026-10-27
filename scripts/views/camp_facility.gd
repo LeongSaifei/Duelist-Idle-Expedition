@@ -10,6 +10,10 @@ const DESIGN_SIZE := Vector2(260, 144)
 		caption = value
 		queue_redraw()
 # Supplied by the dock in local coordinates so resizing cannot detach the feet.
+var plaque_icon: Texture2D:
+	set(value):
+		plaque_icon = value
+		queue_redraw()
 var ground_y := -1.0
 # Preserve the existing single-texture handoff; null restores the default group.
 @export var artwork: Texture2D:
@@ -64,9 +68,11 @@ func _draw() -> void:
 		draw_rect(shadow, Color("53634445"))
 	for i in visible_pieces.size():
 		draw_texture_rect(visible_pieces[i][0], rectangles[i], false)
-	var sign := Rect2(Vector2(roundf((size.x - 60) / 2), size.y - 19), Vector2(60, 18))
+	var sign := Rect2(Vector2(roundf((size.x - 82) / 2), size.y - 19), Vector2(82, 18))
 	var highlight := is_hovered() or has_focus() or button_pressed
 	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
 	var font: Font = Typography.CAPTION
 	var baseline := sign.position.y + floorf((sign.size.y - font.get_height(12)) / 2) + font.get_ascent(12)
-	draw_string(font, Vector2(sign.position.x, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 60, 12, Color("34443e"))
+	var symbol: String = {"roster": "member", "forge": "forge", "camp": "camp", "pvp": "pvp"}.get(kind, "home")
+	draw_texture_rect(plaque_icon if plaque_icon != null else UI.icon(symbol), Rect2(sign.position + Vector2(5, 1), Vector2(16, 16)), false)
+	draw_string(font, Vector2(sign.position.x + 24, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 54, 12, Color("34443e"))

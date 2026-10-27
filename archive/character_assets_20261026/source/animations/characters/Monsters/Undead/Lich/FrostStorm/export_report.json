@@ -1,0 +1,66 @@
+{
+  "unit_name": "Lich",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/animation_single_pose_20261025_FrostStorm.json",
+  "reference_scale": 0.08,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "FrostStorm",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/FrostStorm/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/FrostStorm/FrostStorm/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        768,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.08,
+      "visible_bounds": [
+        21,
+        60,
+        143,
+        142
+      ]
+    },
+    {
+      "action": "FrostStorm",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Lich/raw_single_pose_20261025/FrostStorm/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/Lich/FrostStorm/FrostStorm/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.08,
+      "visible_bounds": [
+        30,
+        17,
+        132,
+        114
+      ]
+    }
+  ]
+}

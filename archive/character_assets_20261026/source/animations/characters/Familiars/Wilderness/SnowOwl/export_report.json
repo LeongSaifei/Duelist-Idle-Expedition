@@ -1,0 +1,241 @@
+{
+  "unit_name": "SnowOwl",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/animation_single_pose_20261026.json",
+  "reference_scale": 0.03058823529411765,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 9,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Perch/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        720,
+        1040
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        34,
+        37,
+        60,
+        68
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Fly/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        26,
+        29,
+        59,
+        65
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Fly/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        870,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        24,
+        34,
+        62,
+        69
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        26,
+        29,
+        59,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        23,
+        30,
+        56,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        30,
+        36,
+        65,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        870,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        24,
+        34,
+        62,
+        69
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        720,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        33,
+        35,
+        61,
+        65
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/SnowOwl/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/SnowOwl/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03058823529411765,
+      "visible_bounds": [
+        26,
+        29,
+        59,
+        65
+      ]
+    }
+  ]
+}

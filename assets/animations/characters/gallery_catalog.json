@@ -1,0 +1,5651 @@
+{
+	"animation_count": 695,
+	"character_count": 96,
+	"effect_count": 61,
+	"roles": [
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "dragon_roar"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "flying_idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Dragonkin/FlameDrake",
+			"name": "FlameDrake",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "dragon_breath"
+				}
+			],
+			"id": "Familiars/Dragonkin/FlameDrake/DragonBreath",
+			"name": "DragonBreath",
+			"parent_id": "Familiars/Dragonkin/FlameDrake",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/DragonBreath/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/DragonBreath/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "roar_wave"
+				}
+			],
+			"id": "Familiars/Dragonkin/FlameDrake/RoarWave",
+			"name": "RoarWave",
+			"parent_id": "Familiars/Dragonkin/FlameDrake",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/RoarWave/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FlameDrake/RoarWave/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "flying_idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "frost_shield"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Dragonkin/FrostWyrmling",
+			"name": "FrostWyrmling",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "frost_breath"
+				}
+			],
+			"id": "Familiars/Dragonkin/FrostWyrmling/FrostBreath",
+			"name": "FrostBreath",
+			"parent_id": "Familiars/Dragonkin/FrostWyrmling",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/FrostBreath/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/FrostBreath/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "ice_shield"
+				}
+			],
+			"id": "Familiars/Dragonkin/FrostWyrmling/IceShield",
+			"name": "IceShield",
+			"parent_id": "Familiars/Dragonkin/FrostWyrmling",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/IceShield/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Dragonkin/FrostWyrmling/IceShield/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/Disruptor",
+			"name": "Disruptor",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/Disruptor/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/Disruptor/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/Enchanter",
+			"name": "Enchanter",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/Enchanter/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/Enchanter/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "meow_vfx"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/FortunePriest",
+			"name": "FortunePriest",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/FortunePriest/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/FortunePriest/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/NightBlade",
+			"name": "NightBlade",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/NightBlade/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/NightBlade/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/ShadowBlade",
+			"name": "ShadowBlade",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/ShadowBlade/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/ShadowBlade/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "meow"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping_alt"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Feline/Titan",
+			"name": "Titan",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Feline/Titan/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Feline/Titan/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "float_idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "healing_flap"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				}
+			],
+			"id": "Familiars/Spirits/JadeMoth",
+			"name": "JadeMoth",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "healing_dust"
+				}
+			],
+			"id": "Familiars/Spirits/JadeMoth/HealingDust",
+			"name": "HealingDust",
+			"parent_id": "Familiars/Spirits/JadeMoth",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/HealingDust/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/HealingDust/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "pollen"
+				}
+			],
+			"id": "Familiars/Spirits/JadeMoth/Pollen",
+			"name": "Pollen",
+			"parent_id": "Familiars/Spirits/JadeMoth",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/Pollen/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/JadeMoth/Pollen/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "float_idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "wish_buff"
+				}
+			],
+			"id": "Familiars/Spirits/LanternDjinn",
+			"name": "LanternDjinn",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "orb_impact"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "orb_move"
+				}
+			],
+			"id": "Familiars/Spirits/LanternDjinn/LightOrb",
+			"name": "LightOrb",
+			"parent_id": "Familiars/Spirits/LanternDjinn",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/LightOrb/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/LightOrb/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "wish_sigil"
+				}
+			],
+			"id": "Familiars/Spirits/LanternDjinn/WishSigil",
+			"name": "WishSigil",
+			"parent_id": "Familiars/Spirits/LanternDjinn",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/WishSigil/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Spirits/LanternDjinn/WishSigil/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/Bodyguard",
+			"name": "Bodyguard",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/Bodyguard/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/Bodyguard/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/IcePaladin",
+			"name": "IcePaladin",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/IcePaladin/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/IcePaladin/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/Priest",
+			"name": "Priest",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/Priest/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/Priest/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/ShockTrooper",
+			"name": "ShockTrooper",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/ShockTrooper/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/ShockTrooper/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/WarBrawler",
+			"name": "WarBrawler",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/WarBrawler/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/WarBrawler/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bark"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "itch"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "laying"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "licking_alt"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "stretching"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Warhound/WarRanger",
+			"name": "WarRanger",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Familiars/Warhound/WarRanger/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Warhound/WarRanger/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "roll_attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "stun_hit"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Wilderness/ArmoredPangolin",
+			"name": "ArmoredPangolin",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/ArmoredPangolin/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/ArmoredPangolin/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "charge"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Familiars/Wilderness/IronBoar",
+			"name": "IronBoar",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/IronBoar/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/IronBoar/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Wilderness/LavaLizard",
+			"name": "LavaLizard",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "fireball_explode"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "ground_fire"
+				}
+			],
+			"id": "Familiars/Wilderness/LavaLizard/FireImpact",
+			"name": "FireImpact",
+			"parent_id": "Familiars/Wilderness/LavaLizard",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/FireImpact/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/FireImpact/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "fireball_move"
+				}
+			],
+			"id": "Familiars/Wilderness/LavaLizard/Fireball",
+			"name": "Fireball",
+			"parent_id": "Familiars/Wilderness/LavaLizard",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/Fireball/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/LavaLizard/Fireball/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fly"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "hanging"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "sonic_wave"
+				}
+			],
+			"id": "Familiars/Wilderness/ShadowBat",
+			"name": "ShadowBat",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/ShadowBat/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/ShadowBat/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "sonic_wave"
+				}
+			],
+			"id": "Familiars/Wilderness/ShadowBat/SonicWave",
+			"name": "SonicWave",
+			"parent_id": "Familiars/Wilderness/ShadowBat",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/ShadowBat/SonicWave/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/ShadowBat/SonicWave/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "howl"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 9.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				}
+			],
+			"id": "Familiars/Wilderness/SilverWolf",
+			"name": "SilverWolf",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/SilverWolf/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/SilverWolf/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fly"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Familiars/Wilderness/SnowOwl",
+			"name": "SnowOwl",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "ice_move"
+				}
+			],
+			"id": "Familiars/Wilderness/SnowOwl/IceFeather",
+			"name": "IceFeather",
+			"parent_id": "Familiars/Wilderness/SnowOwl",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/IceFeather/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/IceFeather/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "ice_vfx"
+				}
+			],
+			"id": "Familiars/Wilderness/SnowOwl/IceImpact",
+			"name": "IceImpact",
+			"parent_id": "Familiars/Wilderness/SnowOwl",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/IceImpact/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/SnowOwl/IceImpact/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 5.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "cast"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "laying"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Wilderness/SpiritStag",
+			"name": "SpiritStag",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/SpiritStag/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/SpiritStag/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "jump_smash"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				}
+			],
+			"id": "Familiars/Wilderness/StaffMonkey",
+			"name": "StaffMonkey",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/StaffMonkey/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/StaffMonkey/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fly"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				}
+			],
+			"id": "Familiars/Wilderness/StormHawk",
+			"name": "StormHawk",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/StormHawk/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/StormHawk/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				}
+			],
+			"id": "Familiars/Wilderness/ThunderFox",
+			"name": "ThunderFox",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/ThunderFox/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/ThunderFox/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "lightning_vfx"
+				}
+			],
+			"id": "Familiars/Wilderness/ThunderFox/Lightning",
+			"name": "Lightning",
+			"parent_id": "Familiars/Wilderness/ThunderFox",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/ThunderFox/Lightning/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/ThunderFox/Lightning/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 5.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Familiars/Wilderness/Treant",
+			"name": "Treant",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/Treant/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/Treant/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sitting"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "sleeping"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Familiars/Wilderness/WarBear",
+			"name": "WarBear",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Familiars/Wilderness/WarBear/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Familiars/Wilderness/WarBear/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "drink_potion"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Alchemist/MadChemist",
+			"name": "MadChemist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/MadChemist/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/MadChemist/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "acid_puddle"
+				}
+			],
+			"id": "Humans/Alchemist/MadChemist/AcidPuddle",
+			"name": "AcidPuddle",
+			"parent_id": "Humans/Alchemist/MadChemist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/MadChemist/AcidPuddle/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/MadChemist/AcidPuddle/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "bottle_impact"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "bottle_move"
+				}
+			],
+			"id": "Humans/Alchemist/MadChemist/Bottle",
+			"name": "Bottle",
+			"parent_id": "Humans/Alchemist/MadChemist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/MadChemist/Bottle/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/MadChemist/Bottle/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Alchemist/MadChemist/Enraged",
+			"name": "Enraged",
+			"parent_id": "Humans/Alchemist/MadChemist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/MadChemist/Enraged/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/MadChemist/Enraged/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "fire_wave"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Alchemist/Pyromaniac",
+			"name": "Pyromaniac",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fire_wave"
+				}
+			],
+			"id": "Humans/Alchemist/Pyromaniac/FlameWave",
+			"name": "FlameWave",
+			"parent_id": "Humans/Alchemist/Pyromaniac",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/FlameWave/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/FlameWave/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 4.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "ground_fire"
+				}
+			],
+			"id": "Humans/Alchemist/Pyromaniac/GroundFire",
+			"name": "GroundFire",
+			"parent_id": "Humans/Alchemist/Pyromaniac",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/GroundFire/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/GroundFire/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Assassin/Assassin",
+			"name": "Assassin",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Assassin/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Assassin/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Assassin/Duelist",
+			"name": "Duelist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Duelist/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Duelist/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "vanish"
+				}
+			],
+			"id": "Humans/Assassin/PhantomThief",
+			"name": "PhantomThief",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/PhantomThief/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/PhantomThief/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "vanish"
+				}
+			],
+			"id": "Humans/Assassin/PhantomThief/VanishPuff",
+			"name": "VanishPuff",
+			"parent_id": "Humans/Assassin/PhantomThief",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/PhantomThief/VanishPuff/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/PhantomThief/VanishPuff/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "roll"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "smoke"
+				}
+			],
+			"id": "Humans/Assassin/Poisoner",
+			"name": "Poisoner",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Poisoner/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Poisoner/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "dart_move"
+				}
+			],
+			"id": "Humans/Assassin/Poisoner/Dart",
+			"name": "Dart",
+			"parent_id": "Humans/Assassin/Poisoner",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Poisoner/Dart/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Poisoner/Dart/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "smoke_cloud"
+				}
+			],
+			"id": "Humans/Assassin/Poisoner/SmokeCloud",
+			"name": "SmokeCloud",
+			"parent_id": "Humans/Assassin/Poisoner",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Poisoner/SmokeCloud/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Poisoner/SmokeCloud/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "crouch"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "roll"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run_fast"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "slide"
+				}
+			],
+			"id": "Humans/Assassin/Rogue",
+			"name": "Rogue",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/Rogue/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/Rogue/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "crouch"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "slide"
+				}
+			],
+			"id": "Humans/Assassin/ShadowBlade",
+			"name": "ShadowBlade",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "afterimage"
+				}
+			],
+			"id": "Humans/Assassin/ShadowBlade/Afterimage",
+			"name": "Afterimage",
+			"parent_id": "Humans/Assassin/ShadowBlade",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/Afterimage/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/Afterimage/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 9,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Knight/Bulwark",
+			"name": "Bulwark",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Bulwark/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Bulwark/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "dash"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 9,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Knight/Cavalry",
+			"name": "Cavalry",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Cavalry/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Cavalry/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Knight/Commander",
+			"name": "Commander",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Commander/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Commander/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "silence_cast"
+				}
+			],
+			"id": "Humans/Knight/Inquisitor",
+			"name": "Inquisitor",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Inquisitor/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Inquisitor/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "silenceseal"
+				}
+			],
+			"id": "Humans/Knight/Inquisitor/SilenceSeal",
+			"name": "SilenceSeal",
+			"parent_id": "Humans/Knight/Inquisitor",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Inquisitor/SilenceSeal/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Inquisitor/SilenceSeal/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Knight/Paladin",
+			"name": "Paladin",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Knight/Paladin/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Knight/Paladin/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 14.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 9.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "parry"
+				}
+			],
+			"id": "Humans/Monk/IronFist",
+			"name": "IronFist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Monk/IronFist/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Monk/IronFist/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "fist_impact"
+				}
+			],
+			"id": "Humans/Monk/IronFist/FistTrail",
+			"name": "FistTrail",
+			"parent_id": "Humans/Monk/IronFist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Monk/IronFist/FistTrail/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Monk/IronFist/FistTrail/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 11.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "step_dash"
+				}
+			],
+			"id": "Humans/Monk/WindDancer",
+			"name": "WindDancer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Monk/WindDancer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Monk/WindDancer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "wind_gust"
+				}
+			],
+			"id": "Humans/Monk/WindDancer/WindGust",
+			"name": "WindGust",
+			"parent_id": "Humans/Monk/WindDancer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Monk/WindDancer/WindGust/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Monk/WindDancer/WindGust/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Ranger/Ballista",
+			"name": "Ballista",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Ballista/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Ballista/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "arrow_move"
+				},
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "arrow_static"
+				}
+			],
+			"id": "Humans/Ranger/Ballista/Arrow",
+			"name": "Arrow",
+			"parent_id": "Humans/Ranger/Ballista",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Ballista/Arrow/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Ballista/Arrow/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Ranger/Cannoneer",
+			"name": "Cannoneer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Cannoneer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Cannoneer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "shell_move"
+				}
+			],
+			"id": "Humans/Ranger/Cannoneer/Shell",
+			"name": "Shell",
+			"parent_id": "Humans/Ranger/Cannoneer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Cannoneer/Shell/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Cannoneer/Shell/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "shell_explode"
+				}
+			],
+			"id": "Humans/Ranger/Cannoneer/ShellExplosion",
+			"name": "ShellExplosion",
+			"parent_id": "Humans/Ranger/Cannoneer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Cannoneer/ShellExplosion/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Cannoneer/ShellExplosion/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack_bow"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Ranger/Falconer",
+			"name": "Falconer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Falconer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Falconer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "arrow_move"
+				}
+			],
+			"id": "Humans/Ranger/Falconer/Arrow",
+			"name": "Arrow",
+			"parent_id": "Humans/Ranger/Falconer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Falconer/Arrow/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Falconer/Arrow/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "falcon_attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "falcon_fly"
+				}
+			],
+			"id": "Humans/Ranger/Falconer/Falcon",
+			"name": "Falcon",
+			"parent_id": "Humans/Ranger/Falconer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Falconer/Falcon/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Falconer/Falcon/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "arrow_move"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "arrow_static"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Ranger/Marksman",
+			"name": "Marksman",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Marksman/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Marksman/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "spear"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "spear_move"
+				}
+			],
+			"id": "Humans/Ranger/Skirmisher",
+			"name": "Skirmisher",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Skirmisher/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Skirmisher/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "trap_place"
+				}
+			],
+			"id": "Humans/Ranger/Trapper",
+			"name": "Trapper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Trapper/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Trapper/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "trap_close"
+				},
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "trap_open"
+				},
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "trap_poison"
+				}
+			],
+			"id": "Humans/Ranger/Trapper/Trap",
+			"name": "Trap",
+			"parent_id": "Humans/Ranger/Trapper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Trapper/Trap/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Trapper/Trap/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Ranger/Windrunner",
+			"name": "Windrunner",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Windrunner/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Windrunner/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "arrow_move"
+				}
+			],
+			"id": "Humans/Ranger/Windrunner/Arrow",
+			"name": "Arrow",
+			"parent_id": "Humans/Ranger/Windrunner",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Ranger/Windrunner/Arrow/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Ranger/Windrunner/Arrow/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/Berserker",
+			"name": "Berserker",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Berserker/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Berserker/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit_white_silhouette"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/Blademaster",
+			"name": "Blademaster",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Blademaster/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Blademaster/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack4"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit_white_silhouette"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/Executioner",
+			"name": "Executioner",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Executioner/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Executioner/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "dash"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Humans/Samurai/Spellblade",
+			"name": "Spellblade",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Spellblade/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Spellblade/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "elementburst"
+				}
+			],
+			"id": "Humans/Samurai/Spellblade/ElementBurst",
+			"name": "ElementBurst",
+			"parent_id": "Humans/Samurai/Spellblade",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Spellblade/ElementBurst/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Spellblade/ElementBurst/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 9,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": true,
+					"name": "going_down"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "going_up"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/SwordSaint",
+			"name": "SwordSaint",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/SwordSaint/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/SwordSaint/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack3"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit_white_silhouette"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/Warlord",
+			"name": "Warlord",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Warlord/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Warlord/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "time_rewind"
+				}
+			],
+			"id": "Humans/Warlock/Chronomancer",
+			"name": "Chronomancer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Chronomancer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Chronomancer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "time_rewind"
+				}
+			],
+			"id": "Humans/Warlock/Chronomancer/TimeField",
+			"name": "TimeField",
+			"parent_id": "Humans/Warlock/Chronomancer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Chronomancer/TimeField/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Chronomancer/TimeField/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 18,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "orb_explode"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "orb_move"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Humans/Warlock/Evoker",
+			"name": "Evoker",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Evoker/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Evoker/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Warlock/Necromancer",
+			"name": "Necromancer",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Necromancer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Necromancer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "jump"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Warlock/Sorcerer",
+			"name": "Sorcerer",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Sorcerer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Sorcerer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 5,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "move"
+				}
+			],
+			"id": "Humans/Warlock/Warlock",
+			"name": "Warlock",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Humans/Warlock/Warlock/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Warlock/Warlock/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "flash_blind"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Abyssal/AnglerCultist",
+			"name": "AnglerCultist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/AnglerCultist/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/AnglerCultist/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "flash_blind"
+				}
+			],
+			"id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+			"name": "BlindFlash",
+			"parent_id": "Monsters/Abyssal/AnglerCultist",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/AnglerCultist/BlindFlash/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/AnglerCultist/BlindFlash/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "shell_guard"
+				}
+			],
+			"id": "Monsters/Abyssal/CrabBrute",
+			"name": "CrabBrute",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/CrabBrute/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/CrabBrute/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "ghost_anchor"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Abyssal/DrownedCaptain",
+			"name": "DrownedCaptain",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/DrownedCaptain/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/DrownedCaptain/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "ghost_anchor_impact"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "ghost_anchor_move"
+				}
+			],
+			"id": "Monsters/Abyssal/DrownedCaptain/GhostAnchor",
+			"name": "GhostAnchor",
+			"parent_id": "Monsters/Abyssal/DrownedCaptain",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/DrownedCaptain/GhostAnchor/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/DrownedCaptain/GhostAnchor/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "charm_song"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Abyssal/Siren",
+			"name": "Siren",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/Siren/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/Siren/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "charm_song"
+				}
+			],
+			"id": "Monsters/Abyssal/Siren/CharmSong",
+			"name": "CharmSong",
+			"parent_id": "Monsters/Abyssal/Siren",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/Siren/CharmSong/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/Siren/CharmSong/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "water_impact"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "water_move"
+				}
+			],
+			"id": "Monsters/Abyssal/Siren/WaterOrb",
+			"name": "WaterOrb",
+			"parent_id": "Monsters/Abyssal/Siren",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Abyssal/Siren/WaterOrb/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Abyssal/Siren/WaterOrb/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "laser_aim"
+				}
+			],
+			"id": "Monsters/Clockwork/ClockworkSniper",
+			"name": "ClockworkSniper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "bolt_move"
+				}
+			],
+			"id": "Monsters/Clockwork/ClockworkSniper/Bolt",
+			"name": "Bolt",
+			"parent_id": "Monsters/Clockwork/ClockworkSniper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/Bolt/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/Bolt/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "laser_aim"
+				}
+			],
+			"id": "Monsters/Clockwork/ClockworkSniper/Laser",
+			"name": "Laser",
+			"parent_id": "Monsters/Clockwork/ClockworkSniper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/Laser/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/Laser/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "charge"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Clockwork/SawbladeScamp",
+			"name": "SawbladeScamp",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/SawbladeScamp/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/SawbladeScamp/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "death_explosion"
+				}
+			],
+			"id": "Monsters/Clockwork/SawbladeScamp/GearExplosion",
+			"name": "GearExplosion",
+			"parent_id": "Monsters/Clockwork/SawbladeScamp",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/SawbladeScamp/GearExplosion/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/SawbladeScamp/GearExplosion/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "steam_burst"
+				}
+			],
+			"id": "Monsters/Clockwork/SteamGoliath",
+			"name": "SteamGoliath",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/SteamGoliath/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/SteamGoliath/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "steam_burst"
+				}
+			],
+			"id": "Monsters/Clockwork/SteamGoliath/SteamCloud",
+			"name": "SteamCloud",
+			"parent_id": "Monsters/Clockwork/SteamGoliath",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/SteamGoliath/SteamCloud/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/SteamGoliath/SteamCloud/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "overload_pulse"
+				}
+			],
+			"id": "Monsters/Clockwork/TeslaCore",
+			"name": "TeslaCore",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 12.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "arc_attack"
+				}
+			],
+			"id": "Monsters/Clockwork/TeslaCore/Arc",
+			"name": "Arc",
+			"parent_id": "Monsters/Clockwork/TeslaCore",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/Arc/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/Arc/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "overload_pulse"
+				}
+			],
+			"id": "Monsters/Clockwork/TeslaCore/Pulse",
+			"name": "Pulse",
+			"parent_id": "Monsters/Clockwork/TeslaCore",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/Pulse/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/Pulse/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "flame_breath"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Inferno/Hellhound",
+			"name": "Hellhound",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/Hellhound/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/Hellhound/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death_blast"
+				}
+			],
+			"id": "Monsters/Inferno/Hellhound/DeathBlast",
+			"name": "DeathBlast",
+			"parent_id": "Monsters/Inferno/Hellhound",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/Hellhound/DeathBlast/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/Hellhound/DeathBlast/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "flame_breath"
+				}
+			],
+			"id": "Monsters/Inferno/Hellhound/FlameBreath",
+			"name": "FlameBreath",
+			"parent_id": "Monsters/Inferno/Hellhound",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/Hellhound/FlameBreath/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/Hellhound/FlameBreath/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 9.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "rain_of_fire"
+				}
+			],
+			"id": "Monsters/Inferno/PitLord",
+			"name": "PitLord",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/PitLord/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/PitLord/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "meteor_move"
+				}
+			],
+			"id": "Monsters/Inferno/PitLord/Meteor",
+			"name": "Meteor",
+			"parent_id": "Monsters/Inferno/PitLord",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/PitLord/Meteor/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/PitLord/Meteor/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "meteor_impact"
+				}
+			],
+			"id": "Monsters/Inferno/PitLord/MeteorImpact",
+			"name": "MeteorImpact",
+			"parent_id": "Monsters/Inferno/PitLord",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Inferno/PitLord/MeteorImpact/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Inferno/PitLord/MeteorImpact/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Monsters/Swamp/Basilisk",
+			"name": "Basilisk",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Basilisk/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Basilisk/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "spore"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Monsters/Swamp/BogHag",
+			"name": "BogHag",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/BogHag/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/BogHag/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "bottle_explode"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "bottle_move"
+				}
+			],
+			"id": "Monsters/Swamp/BogHag/Bottle",
+			"name": "Bottle",
+			"parent_id": "Monsters/Swamp/BogHag",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/BogHag/Bottle/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/BogHag/Bottle/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 12,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 19,
+					"loop": false,
+					"name": "bomb"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 12,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Swamp/Bomber",
+			"name": "Bomber",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Bomber/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Bomber/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 19,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 14,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Monsters/Swamp/Divider",
+			"name": "Divider",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Divider/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Divider/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "spore_aura"
+				}
+			],
+			"id": "Monsters/Swamp/FungalGiant",
+			"name": "FungalGiant",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/FungalGiant/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/FungalGiant/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "sporecloud"
+				}
+			],
+			"id": "Monsters/Swamp/FungalGiant/SporeCloud",
+			"name": "SporeCloud",
+			"parent_id": "Monsters/Swamp/FungalGiant",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/FungalGiant/SporeCloud/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/FungalGiant/SporeCloud/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 1,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "revive"
+				}
+			],
+			"id": "Monsters/Swamp/Hydra",
+			"name": "Hydra",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Hydra/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Hydra/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "poisonspray_move"
+				}
+			],
+			"id": "Monsters/Swamp/Hydra/PoisonSpray",
+			"name": "PoisonSpray",
+			"parent_id": "Monsters/Swamp/Hydra",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Hydra/PoisonSpray/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Hydra/PoisonSpray/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 12,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 10,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 8,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Monsters/Swamp/Infiltrator",
+			"name": "Infiltrator",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "spore"
+				}
+			],
+			"id": "Monsters/Swamp/Shaman",
+			"name": "Shaman",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Swamp/Shaman/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Swamp/Shaman/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Monsters/Undead/Abomination",
+			"name": "Abomination",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Abomination/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Abomination/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "hook_move"
+				}
+			],
+			"id": "Monsters/Undead/Abomination/Hook",
+			"name": "Hook",
+			"parent_id": "Monsters/Undead/Abomination",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Abomination/Hook/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Abomination/Hook/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "move"
+				}
+			],
+			"id": "Monsters/Undead/Banshee",
+			"name": "Banshee",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Banshee/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Banshee/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "sword"
+				}
+			],
+			"id": "Monsters/Undead/BladeCaller",
+			"name": "BladeCaller",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/BladeCaller/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/BladeCaller/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 9.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "spin"
+				}
+			],
+			"id": "Monsters/Undead/BoneReaper",
+			"name": "BoneReaper",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/BoneReaper/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/BoneReaper/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Monsters/Undead/DreadKnight",
+			"name": "DreadKnight",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/DreadKnight/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/DreadKnight/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "tomb_place"
+				}
+			],
+			"id": "Monsters/Undead/GraveDigger",
+			"name": "GraveDigger",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/GraveDigger/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/GraveDigger/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Undead/GraveDigger/Skeleton",
+			"name": "Skeleton",
+			"parent_id": "Monsters/Undead/GraveDigger",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/GraveDigger/Skeleton/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/GraveDigger/Skeleton/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 1.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "tomb_static"
+				}
+			],
+			"id": "Monsters/Undead/GraveDigger/Tombstone",
+			"name": "Tombstone",
+			"parent_id": "Monsters/Undead/GraveDigger",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/GraveDigger/Tombstone/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/GraveDigger/Tombstone/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "frost_cast"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Undead/Lich",
+			"name": "Lich",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Lich/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Lich/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "froststorm"
+				}
+			],
+			"id": "Monsters/Undead/Lich/FrostStorm",
+			"name": "FrostStorm",
+			"parent_id": "Monsters/Undead/Lich",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Lich/FrostStorm/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Lich/FrostStorm/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 11,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 5,
+					"loop": true,
+					"name": "fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 11,
+					"loop": true,
+					"name": "fly"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "fly_to_fall"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 11,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Undead/Scout",
+			"name": "Scout",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Undead/Scout/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Undead/Scout/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Void/AbyssTentacle",
+			"name": "AbyssTentacle",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/AbyssTentacle/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/AbyssTentacle/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Void/AstralDevourer",
+			"name": "AstralDevourer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/AstralDevourer/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/AstralDevourer/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "fireball_explode"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "fireball_move"
+				}
+			],
+			"id": "Monsters/Void/AstralDevourer/Fireball",
+			"name": "Fireball",
+			"parent_id": "Monsters/Void/AstralDevourer",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/AstralDevourer/Fireball/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/AstralDevourer/Fireball/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 16,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "fireball_explode"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "fireball_move"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 9,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 9,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Monsters/Void/Colossus",
+			"name": "Colossus",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/Colossus/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/Colossus/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "gravity_net"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				}
+			],
+			"id": "Monsters/Void/CosmicWeaver",
+			"name": "CosmicWeaver",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 4.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "gravitynet_open"
+				}
+			],
+			"id": "Monsters/Void/CosmicWeaver/GravityNet",
+			"name": "GravityNet",
+			"parent_id": "Monsters/Void/CosmicWeaver",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/GravityNet/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/GravityNet/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "starseed_move"
+				}
+			],
+			"id": "Monsters/Void/CosmicWeaver/StarSeed",
+			"name": "StarSeed",
+			"parent_id": "Monsters/Void/CosmicWeaver",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/StarSeed/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/StarSeed/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 5.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "rift_open"
+				}
+			],
+			"id": "Monsters/Void/RiftColossus",
+			"name": "RiftColossus",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/RiftColossus/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/RiftColossus/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "rift_open"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "rift_static"
+				}
+			],
+			"id": "Monsters/Void/RiftColossus/GroundRift",
+			"name": "GroundRift",
+			"parent_id": "Monsters/Void/RiftColossus",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/RiftColossus/GroundRift/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/RiftColossus/GroundRift/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 4.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "roll"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Monsters/Void/RiftStalker",
+			"name": "RiftStalker",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/RiftStalker/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/RiftStalker/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 14,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 13,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "idle_closed"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "idle_open"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 9,
+					"loop": true,
+					"name": "idle_transformed"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "opening"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 7,
+					"loop": false,
+					"name": "transform"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "walk"
+				}
+			],
+			"id": "Monsters/Void/Trickster",
+			"name": "Trickster",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/Trickster/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/Trickster/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 7.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 3.0,
+					"frame_count": 2,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 9.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "infest"
+				}
+			],
+			"id": "Monsters/Void/VoidLarva",
+			"name": "VoidLarva",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/VoidLarva/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/VoidLarva/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 8.0,
+					"frame_count": 2,
+					"loop": false,
+					"name": "acid_explode"
+				},
+				{
+					"fps": 2.0,
+					"frame_count": 1,
+					"loop": true,
+					"name": "acid_puddle"
+				}
+			],
+			"id": "Monsters/Void/VoidLarva/VoidAcid",
+			"name": "VoidAcid",
+			"parent_id": "Monsters/Void/VoidLarva",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/VoidLarva/VoidAcid/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/VoidLarva/VoidAcid/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 10.0,
+					"frame_count": 6,
+					"loop": false,
+					"name": "attack"
+				},
+				{
+					"fps": 8.0,
+					"frame_count": 6,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 8,
+					"loop": false,
+					"name": "poison"
+				}
+			],
+			"id": "Monsters/Void/VoidMage",
+			"name": "VoidMage",
+			"pixel_density": 1.0,
+			"resource": "res://assets/animations/characters/Monsters/Void/VoidMage/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Monsters/Void/VoidMage/animated_sprite.tscn"
+		}
+	]
+}

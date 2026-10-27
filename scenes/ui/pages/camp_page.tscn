@@ -1,102 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_edf5e99a8b76.tres" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_54866c3c6752.tres" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_39654f2b4f3f.tres" id="shared_9"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_fffbf09a8b76.tres" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_f6f2e39a8b76.tres" id="shared_12"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_a2fyq"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expand.svg" id="samurai_expand"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sm8k5"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.84313726, 0.8980392, 0.83137256, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-corner_detail = 1
-anti_aliasing = false
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/reward.svg" id="samurai_reward"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g6sbr"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34117648, 0.654902, 0.54509807, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-corner_detail = 1
-anti_aliasing = false
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_ivdgu"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_785gk"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_dhh6g"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_ulduh"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_8h7uu"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
 
 [node name="CampPage" type="VBoxContainer" unique_id=770041894]
 layout_mode = 2
@@ -120,7 +34,7 @@ layout_mode = 2
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1709293684]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_a2fyq")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer" unique_id=685755020]
 layout_mode = 2
@@ -128,7 +42,7 @@ layout_mode = 2
 [node name="CampTitle" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=725823036]
 theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "旅团营地  Lv.1"
 metadata/game_ref = "camp_title"
 
@@ -136,7 +50,7 @@ metadata/game_ref = "camp_title"
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "每 5.0 秒自动到账
 金币 +3    木材 +1
 
@@ -147,14 +61,14 @@ metadata/game_ref = "camp_income"
 [node name="CampTimer" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1328593490]
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 metadata/game_ref = "camp_timer"
 
 [node name="CampProgress" type="ProgressBar" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=770633816]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_sm8k5")
-theme_override_styles/fill = SubResource("StyleBoxFlat_g6sbr")
+theme_override_styles/background = ExtResource("samurai_progress_track")
+theme_override_styles/fill = ExtResource("samurai_progress_fill")
 show_percentage = false
 metadata/game_ref = "camp_progress"
 
@@ -162,29 +76,26 @@ metadata/game_ref = "camp_progress"
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBoxTexture_ivdgu")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_785gk")
-theme_override_styles/hover = SubResource("StyleBoxTexture_dhh6g")
 text = "扩建 · 120 金币 + 20 木材"
 metadata/game_ref = "camp_upgrade"
+icon = ExtResource("samurai_expand")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
+
+theme_type_variation = "PrimaryButton"
 
 [node name="CampReason" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=2025552563]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.90, 0.86, 0.78, 1)
+theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
 autowrap_mode = 3
 metadata/game_ref = "camp_reason"
 
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=467870208]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_ulduh")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2" unique_id=1961796075]
 layout_mode = 2
@@ -192,14 +103,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=891639166]
 theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "离线也有收获"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=399557784]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "下次回来时，自动结算离线期间的营地产出，最多累计 8 小时。
 
 暂停与战斗倍速不改变营地产量。"
@@ -213,11 +124,14 @@ text = "查看本次离线收益"
 metadata/game_action = {
 "method": "show_offline"
 }
+icon = ExtResource("samurai_reward")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=1071339152]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_8h7uu")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1672017185]
 layout_mode = 2
@@ -225,7 +139,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=654744659]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "旅途手记"
 
 [node name="History" type="RichTextLabel" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=51614154]

@@ -1,0 +1,10 @@
+[gd_resource type="SpriteFrames" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Clockwork/SawbladeScamp/GearExplosion/Death_Explosion/000.png" id="tex_0"]
+
+[resource]
+metadata/pixel_density = 2.0
+animations = [
+{"frames": [{"duration": 3, "texture": ExtResource("tex_0")}],
+"loop": false, "name": &"death_explosion", "speed": 8}
+]

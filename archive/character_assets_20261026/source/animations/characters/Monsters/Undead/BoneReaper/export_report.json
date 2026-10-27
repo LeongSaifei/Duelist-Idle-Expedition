@@ -1,0 +1,366 @@
+{
+  "unit_name": "BoneReaper",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/animation_single_pose_20261025.json",
+  "reference_scale": 0.052525252525252523,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 14,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        37,
+        112,
+        102
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Attack1/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        47,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Attack1/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        55,
+        42,
+        119,
+        105
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        730,
+        1220
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        37,
+        108,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1090
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        48,
+        58,
+        111,
+        108
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        850
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        50,
+        75,
+        114,
+        122
+      ]
+    },
+    {
+      "action": "Spin",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Attack1/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Spin/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        47,
+        38,
+        112,
+        103
+      ]
+    },
+    {
+      "action": "Spin",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Spin/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Spin/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        48,
+        37,
+        113,
+        103
+      ]
+    },
+    {
+      "action": "Spin",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Attack1/001.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Spin/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        520,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        55,
+        42,
+        119,
+        105
+      ]
+    },
+    {
+      "action": "Spin",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BoneReaper/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Undead/BoneReaper/Spin/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052525252525252523,
+      "visible_bounds": [
+        49,
+        38,
+        112,
+        103
+      ]
+    }
+  ]
+}

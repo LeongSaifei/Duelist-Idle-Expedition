@@ -1,0 +1,291 @@
+{
+  "unit_name": "ShadowBat",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/animation_single_pose_20261026.json",
+  "reference_scale": 0.036065573770491806,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 11,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        21,
+        29,
+        70,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        980
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        21,
+        28,
+        70,
+        65
+      ]
+    },
+    {
+      "action": "Hanging",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Hanging/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Hanging/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        40,
+        28,
+        58,
+        64
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Fly/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Fly/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        70,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        950
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        33,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        70,
+        65
+      ]
+    },
+    {
+      "action": "Sonic_Wave",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Sonic_Wave/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Sonic_Wave",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Sonic_Cast/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Sonic_Wave/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        980
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        21,
+        29,
+        72,
+        65
+      ]
+    },
+    {
+      "action": "Sonic_Wave",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShadowBat/raw_single_pose_20261026/Fly/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ShadowBat/Sonic_Wave/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        900,
+        990
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036065573770491806,
+      "visible_bounds": [
+        19,
+        28,
+        70,
+        65
+      ]
+    }
+  ]
+}

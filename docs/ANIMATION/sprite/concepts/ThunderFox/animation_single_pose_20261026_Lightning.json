@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "unit_name": "ThunderFox",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Lightning/000.png",
+    "body_height_px": 80,
+    "target_height_px": 2
+  },
+  "calibration_notes": "Main lightning channel thickness about 80 source pixels to 2 pixels; segment midpoints anchored; branches excluded from thickness ruler.",
+  "animations": {
+    "Lightning_VFX": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Lightning/000.png",
+          "anchor": [
+            1000,
+            440
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Lightning/001.png",
+          "anchor": [
+            1000,
+            440
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Lightning/000.png",
+          "anchor": [
+            1000,
+            440
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

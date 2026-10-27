@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" load_steps=15 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Idle/000.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Idle/001.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Attack1/000.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Attack1/001.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Attack1/002.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Attack1/003.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Hit/000.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Hit/001.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Death/000.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Death/001.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Spin/000.png" id="tex_10"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Spin/001.png" id="tex_11"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Spin/002.png" id="tex_12"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/BoneReaper/Spin/003.png" id="tex_13"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
+{"duration": 1, "texture": ExtResource("tex_1")}],
+"loop": true, "name": &"idle", "speed": 3},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_2")},
+{"duration": 2, "texture": ExtResource("tex_3")},
+{"duration": 1, "texture": ExtResource("tex_4")},
+{"duration": 1, "texture": ExtResource("tex_5")}],
+"loop": false, "name": &"attack1", "speed": 7},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_6")},
+{"duration": 1, "texture": ExtResource("tex_7")}],
+"loop": false, "name": &"hit", "speed": 7},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_8")},
+{"duration": 4, "texture": ExtResource("tex_9")}],
+"loop": false, "name": &"death", "speed": 5},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_10")},
+{"duration": 3, "texture": ExtResource("tex_11")},
+{"duration": 1, "texture": ExtResource("tex_12")},
+{"duration": 1, "texture": ExtResource("tex_13")}],
+"loop": false, "name": &"spin", "speed": 9}
+]

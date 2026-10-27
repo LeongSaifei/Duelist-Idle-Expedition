@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "unit_name": "Hydra",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Idle/000.png",
+    "body_height_px": 910,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Manually annotated semantic crown-to-sole or equivalent body ruler, excluding held objects/VFX and decorative outer edges. Root at support center or explicit virtual airborne action root. Common nearest-neighbor scale, no per-pose alpha-box fitting or alignment.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/001.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/001.png",
+          "anchor": [
+            800,
+            940
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            900,
+            960
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 4,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Death/000.png",
+          "anchor": [
+            850,
+            930
+          ],
+          "duration": 5
+        }
+      ]
+    },
+    "Revive": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Death/000.png",
+          "anchor": [
+            850,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Revive/000.png",
+          "anchor": [
+            900,
+            950
+          ],
+          "duration": 3
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            850,
+            960
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

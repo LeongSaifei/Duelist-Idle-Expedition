@@ -1,0 +1,199 @@
+{
+  "name": "SteamGoliath",
+  "cn": "蒸汽巨像",
+  "sub": "Clockwork",
+  "height": 64,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "actions": "Idle, Attack, Steam_Burst, Hit, Death",
+  "skill": "过载排汽护盾",
+  "mechanic": "机械精英：胸腔锅炉发红，重锤近战；低于40%生命高温白汽击退烫伤",
+  "desc": "One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion. ",
+  "poses": {
+    "Attack/000": "both hands lift heavy hammer above head, knees braced, red boiler dim glow",
+    "Attack/001": "deep forward weight shift, hammer head slammed onto invisible ground to right, small iron impact sparks",
+    "Steam_Burst/000": "chest boiler glows bright red, elbows spread and shoulder valves open, SHORT white steam jets around body",
+    "Hit/000": "torso rocked backward hammer pulled protectively close, sparks at chest",
+    "Death/000": "one knee fallen, head bowed, hammer slipping, red boiler fading",
+    "Death/001": "collapsed inert twisted iron chassis on its side, hammer on right, furnace black"
+  },
+  "effects": {
+    "Steam/000": "Single compact radial cloud of hot WHITE steam jets with pale cyan shadows, empty transparent center for a machine. No machine or person.",
+    "Steam/001": "Single expanded dissipating ring of hot WHITE steam wisps, sparse orange heat sparks, empty transparent center, no machine."
+  },
+  "concept_source": "Idle/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-253b6e75-472d-4d13-a6c3-9a2b2d690a7e.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-2bad74bb-a559-4f31-9381-cb1065dd28b2.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-6f23f3af-1939-4fdb-a3ff-ec0aceb392b5.png",
+    "Steam_Burst/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-618c9de4-0d92-4a8a-8a17-c88c6c3c3338.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9f70d28e-dfc7-4a29-a5eb-89ce53bf2311.png",
+    "Death/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-acb9b978-5453-49c0-8a85-9cf26de9d6f6.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a5488c3f-ae35-4796-bbf4-3b34a12c92ae.png",
+    "Steam/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-352e5553-180c-4921-8ff5-4b89ad15f1e1.png",
+    "Steam/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-dcd4fdb9-9814-4f72-a92d-c7e5e2a8fc79.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Canonical neutral idle stance, relaxed alert posture and clear support feet.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: both hands lift heavy hammer above head, knees braced, red boiler dim glow.",
+    "Attack/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: deep forward weight shift, hammer head slammed onto invisible ground to right, small iron impact sparks.",
+    "Steam_Burst/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: chest boiler glows bright red, elbows spread and shoulder valves open, SHORT white steam jets around body.",
+    "Hit/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: torso rocked backward hammer pulled protectively close, sparks at chest.",
+    "Death/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: one knee fallen, head bowed, hammer slipping, red boiler fading.",
+    "Death/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy karakuri mechanical monster pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One autonomous tall five-head-proportion massive ancient karakuri steam automaton monster, dark iron layered armor, aged brass pistons and rivets, compact iron oni-mask mechanical head, broad chest boiler furnace glowing red behind grill, chimney valves at shoulders, oversized steel hammer held in both mechanical hands. Dungeon clockwork boss, Japanese mechanical yokai design. No human pilot or companion.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: collapsed inert twisted iron chassis on its side, hammer on right, furnace black.",
+    "Steam/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Single compact radial cloud of hot WHITE steam jets with pale cyan shadows, empty transparent center for a machine. No machine or person.",
+    "Steam/001": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Single expanded dissipating ring of hot WHITE steam wisps, sparse orange heat sparks, empty transparent center, no machine."
+  },
+  "anchors": {
+    "Idle/000": [
+      540,
+      1250
+    ],
+    "Attack/000": [
+      680,
+      1230
+    ],
+    "Attack/001": [
+      520,
+      1230
+    ],
+    "Steam_Burst/000": [
+      540,
+      1250
+    ],
+    "Hit/000": [
+      590,
+      1200
+    ],
+    "Death/000": [
+      600,
+      1160
+    ],
+    "Death/001": [
+      770,
+      900
+    ],
+    "Steam/000": [
+      650,
+      650
+    ],
+    "Steam/001": [
+      650,
+      650
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 1130,
+      "target_height": 64,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Hit": {
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Attack": {
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Attack/001",
+            "Idle/000"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Death": {
+          "frames": [
+            "Death/000",
+            [
+              "Death/001",
+              4
+            ]
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "Steam_Burst": {
+          "frames": [
+            "Idle/000",
+            [
+              "Steam_Burst/000",
+              4
+            ],
+            "Idle/000"
+          ],
+          "fps": 6,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "SteamCloud",
+      "reference": "Steam/000",
+      "source_height": 1100,
+      "target_height": 70,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "notes": "Opposite steam plume head spacing about 1100 source pixels maps to 70 pixels; central emission void manually anchored. Later ring expands at same scale.",
+      "animations": {
+        "Steam_Burst": {
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "Steam/000",
+            [
+              "Steam/001",
+              3
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

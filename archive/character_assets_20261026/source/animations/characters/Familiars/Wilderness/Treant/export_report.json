@@ -1,0 +1,266 @@
+{
+  "unit_name": "Treant",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/animation_single_pose_20261025.json",
+  "reference_scale": 0.047619047619047616,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 10,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        51,
+        46,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Idle/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        57,
+        46,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        51,
+        46,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        44,
+        47,
+        104,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        550,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        56,
+        49,
+        116,
+        105
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        51,
+        46,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        750,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        46,
+        47,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        51,
+        46,
+        108,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        55,
+        48,
+        107,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Treant/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/Treant/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1110
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        53,
+        48,
+        113,
+        103
+      ]
+    }
+  ]
+}

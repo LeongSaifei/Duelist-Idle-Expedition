@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/plaster_storehouse.tres" id="texture"]
+
+[node name="PlasterStorehouse" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -211.5)
+metadata/background_id = "town/plaster_storehouse"
+metadata/label = "白墙仓房"

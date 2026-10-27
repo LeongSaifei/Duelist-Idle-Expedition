@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "unit_name": "Ballista",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Idle/000.png",
+    "body_height_px": 1100,
+    "target_height_px": 48
+  },
+  "calibration_notes": "Manual reference helmet crown y80 to foot-support plane y1180. Root below hip near x450. Poses use foot support or projected virtual root for fallen figure, with shared base scale. No alpha-box fit.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/001.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 2
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/001.png",
+          "anchor": [
+            440,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/002.png",
+          "anchor": [
+            460,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/003.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            470,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            450,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            470,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Death/001.png",
+          "anchor": [
+            620,
+            1000
+          ],
+          "duration": 3
+        }
+      ]
+    }
+  }
+}

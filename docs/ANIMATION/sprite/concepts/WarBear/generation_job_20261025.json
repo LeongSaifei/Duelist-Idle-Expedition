@@ -1,0 +1,153 @@
+{
+  "name": "WarBear",
+  "cn": "战熊",
+  "height": 30,
+  "desc": "One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance.",
+  "actions": "Sitting, Sleeping, Idle, Attack, Walk, Run",
+  "skill": "前排野兽",
+  "mechanic": "皮糙肉厚，怒吼为自身附加高额护盾",
+  "poses": {
+    "Sitting/000": "sitting on haunches, front paws grounded",
+    "Sleeping/000": "curled sleeping on side, eyes closed",
+    "Attack/000": "hind legs braced, near forepaw raised behind head, windup",
+    "Attack/001": "massive near forepaw swiping forward, open snarling mouth, weight shifted forward",
+    "Walk/000": "walking with near front leg forward and near rear leg back",
+    "Run/000": "running airborne with forelegs forward and hindlegs trailing",
+    "Run/001": "running compressed with legs tucked under torso"
+  },
+  "sub": "Wilderness",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-646e7136-f89d-4898-b83b-c79313bfdfca.png",
+    "Sitting/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-761064f1-d282-444c-8212-0aab653a6502.png",
+    "Sleeping/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a330afdb-a533-45e0-9789-ba8b91e71c4c.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-81dfbdb0-5935-465e-9a35-c04470e8b4ed.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-93d79c8c-787a-4a68-8af9-c64ffa589c80.png",
+    "Walk/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-771bbeb6-ddeb-4bec-ac20-e991c7c96856.png",
+    "Run/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-09a0c951-867c-4752-81bf-b11021887ad4.png",
+    "Run/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-245464f5-f765-4929-a75b-f1921c6a0560.png"
+  },
+  "prompts": {
+    "Idle/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Neutral standing idle on all four paws. Reference pose for a small game familiar; body and feet clear.",
+    "Sitting/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: sitting on haunches, front paws grounded.",
+    "Sleeping/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: curled sleeping on side, eyes closed.",
+    "Attack/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: hind legs braced, near forepaw raised behind head, windup.",
+    "Attack/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: massive near forepaw swiping forward, open snarling mouth, weight shifted forward.",
+    "Walk/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: walking with near front leg forward and near rear leg back.",
+    "Run/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: running airborne with forelegs forward and hindlegs trailing.",
+    "Run/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One stocky dark brown Japanese yokai war bear, exactly one bear head, four powerful animal legs, compact body height of two head lengths, russet fur, cream muzzle, scar over eye, small dark iron lamellar shoulder collar and red sacred rope. No humanoid stance. Match canonical reference. CURRENT SINGLE POSE: running compressed with legs tucked under torso."
+  },
+  "anchors": {
+    "Idle/000": [
+      800,
+      945
+    ],
+    "Sitting/000": [
+      800,
+      960
+    ],
+    "Sleeping/000": [
+      800,
+      855
+    ],
+    "Attack/000": [
+      800,
+      960
+    ],
+    "Attack/001": [
+      760,
+      950
+    ],
+    "Walk/000": [
+      800,
+      945
+    ],
+    "Run/000": [
+      800,
+      945
+    ],
+    "Run/001": [
+      800,
+      970
+    ]
+  },
+  "concept_source": "Idle/000",
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 820,
+      "target_height": 30,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Manual semantic body ruler, excluding antlers/wings/effects. Source root coordinates manually annotated at support center or virtual action root; no alpha-box alignment. Airborne poses retain lift relative to virtual root.",
+      "animations": {
+        "Sitting": {
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            "Sitting/000"
+          ]
+        },
+        "Sleeping": {
+          "fps": 2,
+          "loop": true,
+          "frames": [
+            "Sleeping/000"
+          ]
+        },
+        "Idle": {
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            "Attack/001",
+            "Idle/000"
+          ]
+        },
+        "Walk": {
+          "fps": 5,
+          "loop": true,
+          "frames": [
+            "Idle/000",
+            "Walk/000"
+          ]
+        },
+        "Run": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "Run/000",
+            "Run/001"
+          ]
+        }
+      }
+    }
+  ]
+}

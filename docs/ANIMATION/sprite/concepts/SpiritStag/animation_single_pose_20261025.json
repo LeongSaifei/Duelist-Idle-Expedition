@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "unit_name": "SpiritStag",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Idle/000.png",
+    "body_height_px": 900,
+    "target_height_px": 32
+  },
+  "calibration_notes": "Manual semantic body ruler, excluding antlers/wings/effects. Source root coordinates manually annotated at support center or virtual action root; no alpha-box alignment. Airborne poses retain lift relative to virtual root.",
+  "animations": {
+    "Sitting": {
+      "fps": 2,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Sitting/000.png",
+          "anchor": [
+            850,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Laying": {
+      "fps": 2,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Laying/000.png",
+          "anchor": [
+            800,
+            1130
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 3,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 1,
+          "offset": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    "Cast": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Cast/000.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261025/Cast/001.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 3
+        },
+        {
+          "source": "raw_single_pose_20261025/Idle/000.png",
+          "anchor": [
+            700,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 5,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Walk/000.png",
+          "anchor": [
+            750,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Walk/001.png",
+          "anchor": [
+            750,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

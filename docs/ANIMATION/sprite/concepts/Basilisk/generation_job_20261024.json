@@ -1,0 +1,171 @@
+{
+  "name": "Basilisk",
+  "cn": "石化巨蜥",
+  "sub": "Swamp",
+  "height": 46,
+  "skill": "控制坦",
+  "mechanic": "四足石肤鳞甲，怒视前方使其石化2.5秒",
+  "actions": "Idle, Attack(啮咬), Walk(爬行), Hit, Death(石化崩碎)",
+  "desc": "Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons",
+  "poses": [
+    [
+      "Idle/001",
+      "four-legged idle, head slightly raised, throat breathes, tail curves differently"
+    ],
+    [
+      "Attack/001",
+      "head pulled back, jaws wide open, front legs brace for bite"
+    ],
+    [
+      "Attack/002",
+      "head thrust to RIGHT, jaws snap shut at maximum bite reach, forebody lunges"
+    ],
+    [
+      "Walk/000",
+      "crawling right, front-left and rear-right legs advance, low heavy body"
+    ],
+    [
+      "Walk/001",
+      "crawling right, opposite diagonal pair advances, low heavy body"
+    ],
+    [
+      "Hit/000",
+      "neck recoils and limbs crouch under impact, stone scales chip slightly"
+    ],
+    [
+      "Death/001",
+      "body fully petrified stone, slumped low on ground with clear fractures"
+    ],
+    [
+      "Death/002",
+      "stone lizard collapsed into a low rubble silhouette, broken head and scale chunks retain identity"
+    ]
+  ],
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5bfb121b-33b9-4084-aa98-267e3bd51c76.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-8dbdef3c-f177-46d3-9012-4573c1d42a17.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-a6f306f1-c43a-44bb-9e77-c14e12240129.png",
+    "Attack/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-43f12037-f249-4163-99c5-a3cdf14d4941.png",
+    "Walk/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ddae2859-7a9f-49e0-a88c-3e3d6cadb1af.png",
+    "Walk/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c7d1f6db-5279-41f9-b310-c366f80c9682.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-448c4807-52ac-4e41-81d4-6826d1e8dee4.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d7f7351a-aa76-4cbe-8c69-aef200a47de9.png",
+    "Death/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ded9d27c-c2ef-4541-94dc-538edafc91e9.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Character: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. Single idle pose, all four stout legs visible in three-quarter side view, head facing right and long tail left. NOT a humanoid. Low broad reptile silhouette but large tank size: top of back/head y0.32H, foot support baseline y0.80H, root under torso at0.52W. Whole creature including tail within canvas; transparent margins.",
+    "Idle/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: four-legged idle, head slightly raised, throat breathes, tail curves differently. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Attack/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: head pulled back, jaws wide open, front legs brace for bite. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Attack/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: head thrust to RIGHT, jaws snap shut at maximum bite reach, forebody lunges. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Walk/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: crawling right, front-left and rear-right legs advance, low heavy body. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Walk/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: crawling right, opposite diagonal pair advances, low heavy body. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Hit/000": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: neck recoils and limbs crouch under impact, stone scales chip slightly. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Death/001": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: body fully petrified stone, slumped low on ground with clear fractures. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only.",
+    "Death/002": "Use case: stylized-concept. Asset: ONE single-pose game sprite, Japanese dark-fantasy samurai/yokai pixel art, limited palette, deliberate large crisp pixel clusters, no smooth painting, no antialiasing. True transparent PNG, no backdrop, shadow, text, grid, border, floor, extra character or multiple poses. Full figure, three-quarter side facing RIGHT. Square composition; leave transparent room for all weapons and effects. Coordinate layout uses fractions of total image size, not printed guides. Reference identity and source scale: Basilisk, large low four-legged stone-scaled monitor-lizard yokai tank, 2 to 3.5-head animal proportions, broad stone-plated back, mossy grey-green scales, amber petrifying eyes, stout clawed legs, long heavy tail trailing left, subtle Japanese sacred rope collar; remains a quadruped, no humanoid body or weapons. CURRENT INSTANT: stone lizard collapsed into a low rubble silhouette, broken head and scale chunks retain identity. Maintain same skull and torso scale as reference and quadruped anatomy. Head/back top in neutral about0.25H, ground support under torso about(0.66W,0.79H). During crawling keep body low; death slumps on same ground and must not be zoomed/enlarged. Keep entire tail, legs, head and rubble in canvas. Single pose only."
+  },
+  "anchors": {
+    "Idle/000": [
+      830,
+      990
+    ],
+    "Idle/001": [
+      830,
+      1010
+    ],
+    "Attack/001": [
+      830,
+      1010
+    ],
+    "Attack/002": [
+      830,
+      1030
+    ],
+    "Walk/000": [
+      830,
+      990
+    ],
+    "Walk/001": [
+      830,
+      1030
+    ],
+    "Hit/000": [
+      830,
+      1060
+    ],
+    "Death/001": [
+      830,
+      1040
+    ],
+    "Death/002": [
+      830,
+      1020
+    ]
+  },
+  "groups": [
+    {
+      "source_height": 680,
+      "target_height": 46,
+      "notes": "Quadruped user override46px: crown/back y310 to foot-support y990, excluding tail. Root under torso x830, ground from load-bearing feet, death projected to same ground plane. Tail never used as body-height ruler. Shared source scale preserves low crawl and collapsed height.",
+      "animations": {
+        "Idle": {
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            "Attack/001",
+            [
+              "Attack/002",
+              2
+            ],
+            "Idle/000"
+          ]
+        },
+        "Walk": {
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "Walk/000",
+            "Walk/001"
+          ]
+        },
+        "Hit": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            [
+              "Death/001",
+              2
+            ],
+            [
+              "Death/002",
+              3
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

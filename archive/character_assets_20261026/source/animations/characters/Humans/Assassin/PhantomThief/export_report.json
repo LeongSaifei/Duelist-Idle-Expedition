@@ -1,0 +1,336 @@
+{
+  "unit_name": "PhantomThief",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/animation_single_pose_20261026.json",
+  "reference_scale": 0.02857142857142857,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        59,
+        94,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        58,
+        94,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1440
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        64,
+        61,
+        93,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        59,
+        94,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1320
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        62,
+        66,
+        91,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        810
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        59,
+        81,
+        102,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        59,
+        94,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1370
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        67,
+        65,
+        96,
+        104
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1330
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        68,
+        68,
+        95,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        59,
+        94,
+        103
+      ]
+    },
+    {
+      "action": "Vanish",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Vanish/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        570,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        65,
+        59,
+        94,
+        103
+      ]
+    },
+    {
+      "action": "Vanish",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Vanish/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Vanish/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        580,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": [
+        64,
+        59,
+        93,
+        102
+      ]
+    },
+    {
+      "action": "Vanish",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PhantomThief/raw_single_pose_20261026/Blank/000.png",
+      "output": "res://assets/sprites/Humans/Assassin/PhantomThief/Vanish/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        627,
+        627
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02857142857142857,
+      "visible_bounds": null
+    }
+  ]
+}

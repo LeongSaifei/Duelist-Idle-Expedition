@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "unit_name": "VoidLarva",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/VoidAcid/000.png",
+    "body_height_px": 400,
+    "target_height_px": 16
+  },
+  "calibration_notes": "Independent ruptured central acid sac approx400 source px mapped to16px. Burst origin700,650; settled pool center700,730. Droplet extent does not define scale.",
+  "animations": {
+    "Acid_Explode": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/VoidAcid/000.png",
+          "anchor": [
+            700,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/VoidAcid/001.png",
+          "anchor": [
+            700,
+            730
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Acid_Puddle": {
+      "fps": 2,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/VoidAcid/001.png",
+          "anchor": [
+            700,
+            730
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

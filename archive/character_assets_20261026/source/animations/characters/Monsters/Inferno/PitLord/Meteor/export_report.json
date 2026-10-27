@@ -1,0 +1,41 @@
+{
+  "unit_name": "PitLord",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/animation_single_pose_20261026_Meteor.json",
+  "reference_scale": 0.03,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Meteor_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/PitLord/raw_single_pose_20261026/Meteor/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/PitLord/Meteor/Meteor_Move/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1030,
+        900
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03,
+      "visible_bounds": [
+        20,
+        24,
+        57,
+        58
+      ]
+    }
+  ]
+}

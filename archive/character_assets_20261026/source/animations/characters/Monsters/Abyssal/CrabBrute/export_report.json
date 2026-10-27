@@ -1,0 +1,341 @@
+{
+  "unit_name": "CrabBrute",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/animation_single_pose_20261026.json",
+  "reference_scale": 0.052,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        45,
+        124,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        640,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        121,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1060
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        48,
+        50,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        48,
+        119,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1010
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        52,
+        123,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        680,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        48,
+        53,
+        119,
+        104
+      ]
+    },
+    {
+      "action": "Shell_Guard",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Shell_Guard/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    },
+    {
+      "action": "Shell_Guard",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Shell_Guard/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Shell_Guard/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        48,
+        47,
+        121,
+        102
+      ]
+    },
+    {
+      "action": "Shell_Guard",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CrabBrute/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Abyssal/CrabBrute/Shell_Guard/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.052,
+      "visible_bounds": [
+        50,
+        46,
+        124,
+        103
+      ]
+    }
+  ]
+}

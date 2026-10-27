@@ -1,0 +1,134 @@
+{
+  "name": "Treant",
+  "cn": "树精守卫",
+  "height": 50,
+  "desc": "One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons.",
+  "actions": "Idle, Attack, Hit, Death",
+  "skill": "阵地缠绕",
+  "mechanic": "古树守护者，受到近战攻击时缠绕攻击者",
+  "poses": {
+    "Idle/001": "slight breathing sway, branch fingers opening",
+    "Attack/000": "trunk leaning back, branch arm raised, roots gathering at feet",
+    "Attack/001": "branch arm thrust forward and downward, several woody roots extending forward along ground",
+    "Hit/000": "trunk recoiling backward with branch arms drawn in, few small bark chips",
+    "Death/000": "body buckling and moss crown drooping, bark splitting",
+    "Death/001": "collapsed fallen broken trunk with limp branches and dim eyes"
+  },
+  "sub": "Wilderness",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-62e082b8-6f6e-4997-9b27-0cd9b54afc85.png",
+    "Idle/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c1e2655c-a928-4609-a7c8-2f078620bcc1.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-884bccba-8f25-4e58-b43a-a23be3202dcd.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-142ca746-ccc1-4e43-ae26-dc04ed019c31.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-5349b50c-9fd5-46fa-9476-d2c13a94059d.png",
+    "Death/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-aab23b3c-ce89-480f-ba6e-de17f421f313.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-18b9b7e5-c637-4167-862c-c1d835676979.png"
+  },
+  "prompts": {
+    "Idle/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Neutral standing idle, all support feet clearly visible. Canonical reference pose.",
+    "Idle/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: slight breathing sway, branch fingers opening.",
+    "Attack/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: trunk leaning back, branch arm raised, roots gathering at feet.",
+    "Attack/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: branch arm thrust forward and downward, several woody roots extending forward along ground.",
+    "Hit/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: trunk recoiling backward with branch arms drawn in, few small bark chips.",
+    "Death/000": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: body buckling and moss crown drooping, bark splitting.",
+    "Death/001": "Create exactly ONE isolated game animation key pose, a single creature only, no duplicates, no sprite sheet, no panels, no labels. Japanese dark-fantasy pixel art, chunky deliberate pixel clusters, limited palette, hard edges, no smooth painting. True transparent PNG background, no floor, no cast shadow, no checkerboard. Three-quarter side view facing RIGHT. Full creature, generous transparent margins, all limbs and effects completely visible. Keep source image scale consistent with supplied canonical reference, preserve identity and camera. One brawny Japanese kodama ancient tree guardian, exactly one carved face in massive trunk torso, two thick branch arms and two rooted legs, body height three and a half face-head lengths, twisted brown bark, moss green crown, pale green eyes, shimenawa sacred rope and paper shide on waist. No weapons. Match canonical reference, same anatomical scale. CURRENT SINGLE POSE: collapsed fallen broken trunk with limp branches and dim eyes."
+  },
+  "anchors": {
+    "Idle/000": [
+      700,
+      1150
+    ],
+    "Idle/001": [
+      700,
+      1150
+    ],
+    "Attack/000": [
+      780,
+      1150
+    ],
+    "Attack/001": [
+      550,
+      1100
+    ],
+    "Hit/000": [
+      750,
+      1150
+    ],
+    "Death/000": [
+      700,
+      1150
+    ],
+    "Death/001": [
+      600,
+      1110
+    ]
+  },
+  "concept_source": "Idle/000",
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 1050,
+      "target_height": 50,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Manual semantic body ruler, excluding antlers/wings/effects. Source root coordinates manually annotated at support center or virtual action root; no alpha-box alignment. Airborne poses retain lift relative to virtual root.",
+      "animations": {
+        "Idle": {
+          "fps": 3,
+          "loop": true,
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/001",
+              2
+            ]
+          ]
+        },
+        "Attack": {
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            [
+              "Attack/001",
+              3
+            ],
+            "Idle/000"
+          ]
+        },
+        "Hit": {
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ]
+        },
+        "Death": {
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "Death/000",
+            [
+              "Death/001",
+              4
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

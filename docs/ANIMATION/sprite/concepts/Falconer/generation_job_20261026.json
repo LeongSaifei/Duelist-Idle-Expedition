@@ -1,0 +1,239 @@
+{
+  "name": "Falconer",
+  "cn": "训鹰猎侠",
+  "sub": "Ranger",
+  "height": 42,
+  "skill": "双体协同",
+  "mechanic": "架鹰猎侠拉弓，猎鹰独立盘旋并啄咬最脆弱目标",
+  "actions": "Idle, Attack, Attack_Bow, Falcon_Fly, Falcon_Attack, Hit, Death",
+  "desc": "ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds.",
+  "poses": {
+    "Attack/000": "raising left gloved forearm, right hand with bow close to chest, lips pursed whistling, perched falcon preparing takeoff with wings lifted",
+    "Attack/001": "left glove extended upward after release, whistling face, wooden bow lowered in right hand, NO falcon remaining on arm and NO bird in this image",
+    "Attack_Bow/000": "drawing wooden bowstring to cheek and aiming arrow right, left forearm supporting bow, NO bird anywhere in this pose",
+    "Hit/000": "recoiling with gloved hand and bow guarding chest, NO bird in this image",
+    "Death/000": "kneeling with bow lowered, head bowed, NO bird in this image",
+    "Death/001": "collapsed on side with bow and quiver resting beside body, NO bird in this image"
+  },
+  "effects": {
+    "Falcon/000": "ONE isolated small brown trained falcon with cream breast and slate wing tips matching bird in reference. Three-quarter side view facing right, hovering with both wings raised and talons tucked. No human no scenery.",
+    "Falcon/001": "ONE isolated same small brown trained falcon, side three-quarter view facing right, hovering with wings swept downward and talons tucked. No human no scenery.",
+    "Falcon/002": "ONE isolated same brown trained falcon diving diagonally right, wings swept back, beak open and talons extended to peck an unseen target. No human no target no scenery.",
+    "Arrow/000": "ONE isolated slim wooden yumi arrow flying right, narrow iron arrowhead and three green-grey feather fletchings, straight horizontal shaft, no bow no person no scenery."
+  },
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-1d8479d0-db8a-489f-a9ed-e0fa03c5b591.png",
+    "Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-dc91e020-342f-437d-9b0c-e39cd748b17f.png",
+    "Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-7888e1dc-1d5b-4348-bd86-fdd7b9540a3f.png",
+    "Attack_Bow/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-c28be550-b79b-4d86-9243-22d4884d925c.png",
+    "Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d2540226-1d44-47f4-8693-db800cc59a06.png",
+    "Death/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-159c337c-b25d-44f5-96ed-7643f31cbf79.png",
+    "Death/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-2279c1d5-9f26-4844-9ee5-5f38ea38bfdb.png",
+    "Falcon/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-2b014264-feb8-4646-b75d-c0021d0fe4e0.png",
+    "Falcon/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-71811198-c2ba-40b0-87d8-10decd0d0bdd.png",
+    "Falcon/002": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-673414b5-96bd-4a3c-ba13-20d3058fa34c.png",
+    "Arrow/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-05c62225-0a90-4224-a053-8f32f4ea9269.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Canonical neutral idle stance, relaxed alert posture and clear support feet.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: raising left gloved forearm, right hand with bow close to chest, lips pursed whistling, perched falcon preparing takeoff with wings lifted.",
+    "Attack/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: left glove extended upward after release, whistling face, wooden bow lowered in right hand, NO falcon remaining on arm and NO bird in this image.",
+    "Attack_Bow/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: drawing wooden bowstring to cheek and aiming arrow right, left forearm supporting bow, NO bird anywhere in this pose.",
+    "Hit/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: recoiling with gloved hand and bow guarding chest, NO bird in this image.",
+    "Death/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: kneeling with bow lowered, head bowed, NO bird in this image.",
+    "Death/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. ONE agile Japanese falconer ranger, exactly one human head two arms two legs, body height three head lengths. Moss-green short haori, dark leather archery armor, feathered shoulder trim, tied brown hair, thick tan falconry glove on left forearm. Wooden yumi bow held in RIGHT hand, quiver on back. A SINGLE small brown falcon with cream breast and slate wing tips perched on left glove; falcon is a separate trained animal, no duplicate birds. Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: collapsed on side with bow and quiver resting beside body, NO bird in this image.",
+    "Falcon/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. ONE isolated small brown trained falcon with cream breast and slate wing tips matching bird in reference. Three-quarter side view facing right, hovering with both wings raised and talons tucked. No human no scenery.",
+    "Falcon/001": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. ONE isolated same small brown trained falcon, side three-quarter view facing right, hovering with wings swept downward and talons tucked. No human no scenery.",
+    "Falcon/002": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. ONE isolated same brown trained falcon diving diagonally right, wings swept back, beak open and talons extended to peck an unseen target. No human no target no scenery.",
+    "Arrow/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. ONE isolated slim wooden yumi arrow flying right, narrow iron arrowhead and three green-grey feather fletchings, straight horizontal shaft, no bow no person no scenery."
+  },
+  "anchors": {
+    "Idle/000": [
+      500,
+      1460
+    ],
+    "Attack/000": [
+      440,
+      1480
+    ],
+    "Attack/001": [
+      500,
+      1470
+    ],
+    "Attack_Bow/000": [
+      490,
+      1460
+    ],
+    "Hit/000": [
+      510,
+      1430
+    ],
+    "Death/000": [
+      520,
+      1380
+    ],
+    "Death/001": [
+      460,
+      1330
+    ],
+    "Falcon/000": [
+      800,
+      850
+    ],
+    "Falcon/001": [
+      640,
+      700
+    ],
+    "Falcon/002": [
+      1000,
+      700
+    ],
+    "Arrow/000": [
+      1080,
+      360
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 1360,
+      "target_height": 42,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Hit": {
+          "frames": [
+            "Hit/000",
+            "Idle/000"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "Death": {
+          "frames": [
+            "Death/000",
+            [
+              "Death/001",
+              4
+            ]
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "Attack": {
+          "frames": [
+            "Idle/000",
+            [
+              "Attack/000",
+              2
+            ],
+            [
+              "Attack/001",
+              2
+            ]
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "Attack_Bow": {
+          "frames": [
+            "Attack/001",
+            [
+              "Attack_Bow/000",
+              2
+            ],
+            "Attack/001"
+          ],
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "Falcon",
+      "reference": "Falcon/000",
+      "source_height": 550,
+      "target_height": 14,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "notes": "Falcon crown-to-talons about 550 source pixels maps to 14 pixels; body flight centers manually marked; wings and tail excluded from ruler.",
+      "animations": {
+        "Falcon_Fly": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "Falcon/000",
+            "Falcon/001"
+          ]
+        },
+        "Falcon_Attack": {
+          "fps": 9,
+          "loop": false,
+          "frames": [
+            "Falcon/000",
+            [
+              "Falcon/002",
+              2
+            ],
+            "Falcon/001"
+          ]
+        }
+      }
+    },
+    {
+      "suffix": "Arrow",
+      "reference": "Arrow/000",
+      "source_height": 40,
+      "target_height": 1,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "notes": "Arrow shaft thickness about 40 source pixels maps to one pixel, shaft midpoint anchor; tip and fletching retain source proportions.",
+      "animations": {
+        "Arrow_Move": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "Arrow/000"
+          ]
+        }
+      }
+    }
+  ]
+}

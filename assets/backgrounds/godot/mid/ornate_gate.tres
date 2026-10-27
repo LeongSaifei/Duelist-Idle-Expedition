@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/mid_07.png" id="source"]
-
-[resource]
-resource_name = "雕饰门楼"
-atlas = ExtResource("source")
-region = Rect2(36, 462, 391, 280)
-filter_clip = true

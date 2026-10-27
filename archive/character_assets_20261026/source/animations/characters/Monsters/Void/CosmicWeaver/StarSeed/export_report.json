@@ -1,0 +1,66 @@
+{
+  "unit_name": "CosmicWeaver",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/animation_single_pose_20261025_StarSeed.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "StarSeed_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/GravityNet/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/StarSeed/StarSeed_Move/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1040,
+        670
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        9,
+        24,
+        58,
+        65
+      ]
+    },
+    {
+      "action": "StarSeed_Move",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/GravityNet/000.png",
+      "output": "res://assets/sprites/Monsters/Void/CosmicWeaver/StarSeed/StarSeed_Move/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1040,
+        670
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        9,
+        23,
+        58,
+        64
+      ]
+    }
+  ]
+}

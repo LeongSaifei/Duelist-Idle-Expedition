@@ -1,0 +1,341 @@
+{
+  "unit_name": "Hellhound",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/animation_single_pose_20261026.json",
+  "reference_scale": 0.029473684210526315,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        32,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        740,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        34,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        29,
+        39,
+        68,
+        69
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        66
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        26,
+        34,
+        66,
+        67
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        66
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        35,
+        68,
+        67
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        750,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        38,
+        68,
+        70
+      ]
+    },
+    {
+      "action": "Flame_Breath",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Flame_Breath/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        740,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        34,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Flame_Breath",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Flame_Breath/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Flame_Breath/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        65
+      ]
+    },
+    {
+      "action": "Flame_Breath",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/Flame_Breath/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        730,
+        1080
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        28,
+        33,
+        68,
+        66
+      ]
+    }
+  ]
+}

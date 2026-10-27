@@ -1,0 +1,416 @@
+{
+  "unit_name": "BogHag",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/animation_single_pose_20261024.json",
+  "reference_scale": 0.05090909090909091,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 16,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        54,
+        40,
+        113,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        580,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        60,
+        39,
+        113,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Attack/002.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        580,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        52,
+        40,
+        111,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Spore",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Spore/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Spore",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Spore/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Spore/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        61,
+        40,
+        119,
+        102
+      ]
+    },
+    {
+      "action": "Spore",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Spore/002.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Spore/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        350,
+        1190
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        64,
+        41,
+        127,
+        103
+      ]
+    },
+    {
+      "action": "Spore",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Spore/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Walk/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Walk/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        57,
+        40,
+        110,
+        101
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Walk/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Walk/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        51,
+        41,
+        110,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        51,
+        40,
+        110,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        590,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        58,
+        40,
+        109,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1210
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        51,
+        40,
+        110,
+        102
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/BogHag/raw_single_pose_20261024/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Swamp/BogHag/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05090909090909091,
+      "visible_bounds": [
+        48,
+        58,
+        112,
+        108
+      ]
+    }
+  ]
+}

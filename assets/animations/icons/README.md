@@ -1,0 +1,14 @@
+# Godot 图标动画资源
+
+本目录仅存放 Godot 动画定义，不存放 PNG 或 SVG 图片素材。
+
+`icon_animations.tres` 是包含 45 个独立单次动画的 `SpriteFrames` 资源，每个动画有 16 帧。它通过 `AtlasTexture` 引用 `assets/ui/icons/frames/*.png`，名称和时长与该图片目录的 `manifest.json` 一致。
+
+- 原始图片：`assets/ui/icons/source/`。
+- 动画帧图集：`assets/ui/icons/frames/`。
+- 动画资源生成工具：`tools/build_samurai_icon_animations.py`，会同时更新图片清单、导入配置和本目录的 `.tres`。
+- 运行时：`scripts/views/icon_animation_player.gd`，每个按钮独立播放、共用帧纹理。
+
+支持悬停播放、点击重播、离开复位及减少动态效果；只移动图标像素，不改变文字、命中区域或营地建筑透明背景。
+
+素材编译和预览命令见 [PNG 帧图集说明](../../ui/icons/frames/README.md)。

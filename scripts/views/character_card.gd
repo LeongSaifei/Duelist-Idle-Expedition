@@ -19,23 +19,7 @@ func _init() -> void:
 		Typography.apply(label, &"caption")
 		add_child(label)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	status.add_theme_color_override("font_outline_color", Color("111519"))
-	status.add_theme_constant_override("outline_size", 1)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var selected: bool = state in ["pressed", "hover_pressed"]
-		var style := UI.box("392b28" if selected else ("272d30" if state == "hover" else "181d21"), "555043" if selected else "242b2e", 0, 4)
-		style.set_border_width_all(0)
-		style.border_width_bottom = 1
-		if selected:
-			style.border_width_left = 2
-			style.border_color = Color("bc7860")
-		if state == "focus":
-			style.bg_color = Color.TRANSPARENT
-			style.border_color = Color("bfa16c")
-			style.set_border_width_all(1)
-		add_theme_stylebox_override(state, style)
-	caption.add_theme_color_override("font_color", UI.INK)
-	status.add_theme_color_override("font_color", UI.GREEN)
+	apply_codex_skin()
 	resized.connect(_arrange)
 
 func _arrange() -> void:
@@ -47,3 +31,17 @@ func _arrange() -> void:
 	caption.size = Vector2(size.x - 6, 17)
 	status.position = Vector2(5, 3)
 	status.size = Vector2(size.x - 10, 15)
+
+
+func apply_codex_skin() -> void:
+	status.add_theme_constant_override("outline_size", 0)
+	caption.add_theme_color_override("font_color", Color("493b2d"))
+	status.add_theme_color_override("font_color", Color("934e3c"))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var selected: bool = state in ["pressed", "hover_pressed"]
+		var style := UI.ornament("d9c5a3" if selected else ("f2e7cc" if state == "hover" else "e9dec3"), "a8553e" if selected else "c5b28e", 4, "card")
+		style.selected = selected
+		if state == "focus":
+			style.kind = "focus"
+			style.bg_color = Color.TRANSPARENT
+		add_theme_stylebox_override(state, style)

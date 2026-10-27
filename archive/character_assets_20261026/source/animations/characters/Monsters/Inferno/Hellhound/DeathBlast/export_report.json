@@ -1,0 +1,66 @@
+{
+  "unit_name": "Hellhound",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/animation_single_pose_20261026_DeathBlast.json",
+  "reference_scale": 0.038181818181818185,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Death_Blast",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Blast/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/DeathBlast/Death_Blast/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        680,
+        700
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.038181818181818185,
+      "visible_bounds": [
+        25,
+        24,
+        76,
+        66
+      ]
+    },
+    {
+      "action": "Death_Blast",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Blast/001.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/DeathBlast/Death_Blast/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        680,
+        580
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.038181818181818185,
+      "visible_bounds": [
+        25,
+        30,
+        75,
+        71
+      ]
+    }
+  ]
+}

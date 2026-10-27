@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "unit_name": "Falconer",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Falcon/000.png",
+    "body_height_px": 550,
+    "target_height_px": 14
+  },
+  "calibration_notes": "Falcon crown-to-talons about 550 source pixels maps to 14 pixels; body flight centers manually marked; wings and tail excluded from ruler.",
+  "animations": {
+    "Falcon_Fly": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Falcon/000.png",
+          "anchor": [
+            800,
+            850
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Falcon/001.png",
+          "anchor": [
+            640,
+            700
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Falcon_Attack": {
+      "fps": 9,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Falcon/000.png",
+          "anchor": [
+            800,
+            850
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Falcon/002.png",
+          "anchor": [
+            1000,
+            700
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Falcon/001.png",
+          "anchor": [
+            640,
+            700
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

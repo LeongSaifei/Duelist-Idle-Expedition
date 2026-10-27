@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "unit_name": "Abomination",
+  "canvas": [
+    96,
+    64
+  ],
+  "pivot": [
+    48,
+    32
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261024/Hook_Move/000.png",
+    "body_height_px": 400,
+    "target_height_px": 15
+  },
+  "calibration_notes": "Independent projectile scale: hook metal curvature y450..850 about400 source pixels mapped to15px; pivot at hook core, chain extends left.",
+  "animations": {
+    "Hook_Move": {
+      "fps": 1,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261024/Hook_Move/000.png",
+          "anchor": [
+            1010,
+            650
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "unit_name": "Hydra",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/animation_single_pose_20261025_PoisonSpray.json",
+  "reference_scale": 0.08,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    20,
+    81
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "PoisonSpray_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hydra/raw_single_pose_20261025/PoisonSpray/000.png",
+      "output": "res://assets/sprites/Monsters/Swamp/Hydra/PoisonSpray/PoisonSpray_Move/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        50,
+        520
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.08,
+      "visible_bounds": [
+        17,
+        40,
+        139,
+        120
+      ]
+    }
+  ]
+}

@@ -43,6 +43,7 @@ func _rebuild() -> void:
 		marker.toggle_mode = true
 		marker.set_pressed_no_signal(str(entry.id) == selected_id)
 		marker.disabled = not available or not bool(entry.get("available", false))
+		UI.button_icon(marker, "lock" if marker.disabled else "map", 16)
 		marker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		marker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		marker.set_meta("map_position", entry.position)

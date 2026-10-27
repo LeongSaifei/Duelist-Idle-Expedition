@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "unit_name": "Hellhound",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Blast/000.png",
+    "body_height_px": 1100,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Explicit radial flame diameter and manually marked explosion epicenters; common effect scale across burst and dissipation.",
+  "animations": {
+    "Death_Blast": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Blast/000.png",
+          "anchor": [
+            680,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Blast/001.png",
+          "anchor": [
+            680,
+            580
+          ],
+          "duration": 2
+        }
+      ]
+    }
+  }
+}

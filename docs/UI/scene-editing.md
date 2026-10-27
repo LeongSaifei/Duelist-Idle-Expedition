@@ -8,14 +8,13 @@
 | `scenes/ui/camp_dock.tscn` | 营地条、资源显示、建筑入口、侧边按钮 |
 | `scenes/ui/floating_status.tscn` | 悬浮窗 |
 | `scenes/ui/management_panel.tscn` | 管理窗口边框、标题、横向标签、页面实例 |
-| `scenes/ui/pages/roster_page.tscn` | 成员列表和详情布局 |
-| `scenes/ui/pages/forge_page.tscn` | 装备列表和详情布局 |
+| `scenes/ui/pages/roster_page.tscn` | 统一旅团整备：名录、出阵成员、属性、招募/升级与兵装强化 |
 | `scenes/ui/pages/camp_page.tscn` | 营地产出和扩建 |
 | `scenes/ui/pages/pvp_page.tscn` | 对战占位页面 |
 | `scenes/ui/pages/settings_page.tscn` | 设置页面 |
 | `scenes/ui/pages/expedition_page.tscn` | 远征地图与图鉴切换 |
 | `scenes/ui/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/enemy_gallery.tscn` | 敌人图鉴布局 |
+| `scenes/ui/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
 | `scenes/ui/confirmation_dialog.tscn` | 通用确认弹窗 |
 
 ## 调整布局
@@ -24,7 +23,7 @@
 
 - 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。运行时只更新地面基线和装饰绘制，不重置建筑的位置。
 - 管理页面主要使用 Container 排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
-- 小窗口仍会切换详情区方向、卡片列数、列表宽度和导航标签高度。这些响应规则在 `game_view.gd::_adapt_layout()` 和 `expedition_page.gd::_arrange()`，窗口尺寸和缩放在 `window_mode.gd` / `window_layout.gd`。
+- 小窗口仍会切换详情区方向、卡片列数、列表宽度和导航标签高度。这些响应规则在 `character_browser.gd::adapt_layout()`、`game_view.gd::_adapt_layout()` 和 `expedition_page.gd::_arrange()`，窗口尺寸和缩放在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
 
 ## 替换素材
@@ -55,3 +54,29 @@ Scenery / ForegroundScenery 使用 `scenes/camp_scenery.tscn`，纹理在 Inspec
 ```
 
 场景回归检查覆盖固定节点在进入场景树前存在、修改文字和重排节点后绑定仍有效、不会重复创建固定控件，以及调整窗口大小后保留建筑的编辑位置。完整流程使用隔离存档。键盘模式检查真实焦点和键盘输入，不代表原生鼠标命中验证；当前无窗口模式的鼠标测试在迁移前后均有相同的 57 项失败。
+
+## 武者名录与图鉴的共用组件
+
+两页继承 `scenes/ui/components/character_browser.tscn`，脚本分别继承 `CharacterBrowser`（`scripts/views/character_browser.gd`）。布局、播放和响应式规则集中维护，不要在页面中另建同类控件。
+
+| 共用场景 | 职责与扩展点 |
+| --- | --- |
+| `character_index.tscn` | 搜索、数量、卡片网格、滚动与空状态；Header / Filters 容器接收页面专属分类控件 |
+| `character_portrait.tscn` | 标题、纸纹鸟居舞台、等比像素预览、动作、重播、暂停、倍速与翻页；Extras 接收页面专属按钮 |
+| `character_journal.tscn` | 可滚动资料与固定底部操作区；Content 接收属性/技能/本传，Actions 接收固定的上阵按钮 |
+
+`enemy_gallery.gd` 提供图鉴分类、条目和技能演示；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`GameView` 投影养成状态，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
+
+在上述共用子场景中调整间距、舞台和播放器会同时作用于两页。页面专属内容在各自继承场景中编辑。名录的 `game_ref` 绑定保存在场景中，进入场景树前即可读取。两页使用同一绘卷主题 `assets/ui/codex/theme.tres`，主操作采用朱印色，未解锁仅灰化立绘。
+
+## 旅团整备的信息架构
+
+![统一旅团整备：出阵、成长与兵装](roster-preparation.png)
+
+不再维护独立锻造页，也不再用四个顶部标签展示相同名录。左侧只有一份武者列表，搜索框下的筛选提供“全部武者 / 已加入旅团 / 待招募”；出阵成员由 `party_lineup.tscn` 显示为快捷按钮，点击后选中对应已拥有武者。卡片同时显示等级与出阵标记。
+
+右侧先显示属性和固有战技，随后是修习与兵装。两项培养操作复用 `growth_action.tscn`（标题、下级收益、不可用原因、操作按钮）。未拥有角色只显示招募，未实装素材不提供培养数值；兵装只对已拥有角色开放。上阵/撤下按钮固定在右侧底部，仍经过原有确认流程。
+
+营地 `nav.forge` 保留为旧调用方的兼容入口，重定向到同一旅团页并定位强化按钮；不再生成第二套卡片、动画播放器或管理页面。强化成本来自模型快照，显示角色对应材料与金币，不按木材写死。快捷键为 1—5（远征、旅团、营地、竞技场、设置）。
+
+旅团名录与图鉴共用 `gallery_catalog.json` 的完整人类目录（当前 33 人），通过 `roles("Humans")` 自动排除投射物等独立特效。`hero.visual_id` 只绑定已设计的养成成员；新增素材可搜索、选中和播放动画，未绑定数据时显示“未实装”。以后新增武者只需更新完整目录，不再另维护旅团的素材白名单。

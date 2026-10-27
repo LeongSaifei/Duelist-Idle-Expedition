@@ -1,0 +1,341 @@
+{
+  "unit_name": "RiftColossus",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/animation_single_pose_20261025.json",
+  "reference_scale": 0.05203252032520325,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        33,
+        106,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        54,
+        34,
+        108,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Attack/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1140
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        47,
+        42,
+        108,
+        111
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Death/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        47,
+        34,
+        108,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Death/001.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Rift_Open",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Rift_Open/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1290
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        54,
+        34,
+        108,
+        103
+      ]
+    },
+    {
+      "action": "Rift_Open",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Rift_Open/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Rift_Open/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        102
+      ]
+    },
+    {
+      "action": "Rift_Open",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/RiftColossus/raw_single_pose_20261025/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Void/RiftColossus/Rift_Open/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05203252032520325,
+      "visible_bounds": [
+        45,
+        34,
+        106,
+        103
+      ]
+    }
+  ]
+}

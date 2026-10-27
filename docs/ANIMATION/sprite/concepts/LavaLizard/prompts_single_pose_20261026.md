@@ -1,0 +1,31 @@
+## Idle/000
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Canonical neutral idle stance, relaxed alert posture and clear support feet.
+
+## Sitting/000
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: haunches seated and front legs straight, mouth closed.
+
+## Attack/000
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: neck drawn back cheeks glowing, inhale before fire breath.
+
+## Attack/001
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: head thrust forward mouth open breathing short narrow orange fire jet to right.
+
+## Walk/000
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: near foreleg and far hindleg lifted in forward crawling step.
+
+## Walk/001
+
+Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small stocky two-head-proportion red salamander yokai familiar on four feet, basalt plates along back with glowing orange magma fissures, short thick tapering tail, ember eyes. No clothes or weapons.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: opposite foreleg and hindleg lifted in return crawling step.
+
+## Fireball/000
+
+Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One orange molten fireball traveling RIGHT with short red ember tail trailing LEFT, no creature.
+
+## Fireball/001
+
+Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. One molten fireball impact splash on invisible ground, low orange fire tongues and embers, no creature, no floor.

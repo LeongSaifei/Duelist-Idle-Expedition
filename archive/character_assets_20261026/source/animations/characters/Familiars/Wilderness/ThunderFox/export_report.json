@@ -1,0 +1,241 @@
+{
+  "unit_name": "ThunderFox",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/animation_single_pose_20261026.json",
+  "reference_scale": 0.03076923076923077,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 9,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Standing/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        27,
+        30,
+        60,
+        67
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Standing/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1260
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        27,
+        29,
+        60,
+        66
+      ]
+    },
+    {
+      "action": "Sitting",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Sitting/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Sitting/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        1240
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        26,
+        30,
+        58,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Standing/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        27,
+        30,
+        60,
+        67
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1180
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        25,
+        34,
+        60,
+        68
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        950,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        21,
+        33,
+        63,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Standing/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        27,
+        30,
+        60,
+        67
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Run/000.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1000,
+        920
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        20,
+        38,
+        65,
+        66
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ThunderFox/raw_single_pose_20261026/Run/001.png",
+      "output": "res://assets/sprites/Familiars/Wilderness/ThunderFox/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        980,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03076923076923077,
+      "visible_bounds": [
+        21,
+        39,
+        61,
+        68
+      ]
+    }
+  ]
+}

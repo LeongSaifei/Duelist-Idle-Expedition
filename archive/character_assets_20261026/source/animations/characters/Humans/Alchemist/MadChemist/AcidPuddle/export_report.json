@@ -1,0 +1,66 @@
+{
+  "unit_name": "MadChemist",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/animation_single_pose_20261026_AcidPuddle.json",
+  "reference_scale": 0.05517241379310345,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Acid_Puddle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/raw_single_pose_20261026/Puddle/000.png",
+      "output": "res://assets/sprites/Humans/Alchemist/MadChemist/AcidPuddle/Acid_Puddle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        670
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05517241379310345,
+      "visible_bounds": [
+        34,
+        67,
+        127,
+        114
+      ]
+    },
+    {
+      "action": "Acid_Puddle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MadChemist/raw_single_pose_20261026/Puddle/001.png",
+      "output": "res://assets/sprites/Humans/Alchemist/MadChemist/AcidPuddle/Acid_Puddle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        770,
+        750
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05517241379310345,
+      "visible_bounds": [
+        39,
+        61,
+        124,
+        116
+      ]
+    }
+  ]
+}

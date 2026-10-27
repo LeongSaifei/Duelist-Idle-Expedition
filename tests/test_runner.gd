@@ -10,10 +10,15 @@ const BattleConfig = preload("res://scripts/battle_core/point_circle/config.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
+const IconTests = preload("res://tests/test_icon_animations.gd")
+const MotionTests = preload("res://tests/test_ui_motion.gd")
 const SceneTests = preload("res://tests/test_ui_scenes.gd")
+const HDAssetTests = preload("res://tests/test_hd_sprite_assets.gd")
+const ActiveStyleTests = preload("res://tests/test_active_sprite_style.gd")
 const TypographyTests = preload("res://tests/test_typography.gd")
 const PreviewTests = preload("res://tests/test_character_previews.gd")
 const BattleView = preload("res://scripts/views/expedition_battle.gd")
+const GrowthPanels = preload("res://tests/test_growth_panels.gd")
 var failures := 0
 var checks := 0
 
@@ -63,7 +68,12 @@ func _run() -> void:
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
+	await GrowthPanels.new().run(self, check)
+	await MotionTests.new().run(self, check)
+	IconTests.new().run(self, check)
 	TypographyTests.new().run(self, check)
+	ActiveStyleTests.new().run(self, check)
+	HDAssetTests.new().run(self, check)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
 

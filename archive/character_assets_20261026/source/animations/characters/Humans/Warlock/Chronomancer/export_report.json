@@ -1,0 +1,341 @@
+{
+  "unit_name": "Chronomancer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/animation_single_pose_20261026.json",
+  "reference_scale": 0.04055944055944056,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 13,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        41,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        -1
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        40,
+        103,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        540,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        59,
+        41,
+        101,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        41,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Death/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        490,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        62,
+        44,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Death/001.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        470,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        62,
+        59,
+        104,
+        108
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        41,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        62,
+        41,
+        102,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Attack/001.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        400,
+        1460
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        65,
+        44,
+        107,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        41,
+        103,
+        103
+      ]
+    },
+    {
+      "action": "Time_Rewind",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Time_Rewind/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        62,
+        41,
+        102,
+        103
+      ]
+    },
+    {
+      "action": "Time_Rewind",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Time_Rewind/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Time_Rewind/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        510,
+        1470
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        60,
+        41,
+        102,
+        102
+      ]
+    },
+    {
+      "action": "Time_Rewind",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/Time_Rewind/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        500,
+        1480
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04055944055944056,
+      "visible_bounds": [
+        61,
+        41,
+        103,
+        103
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "unit_name": "StormHawk",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261025/Fly/000.png",
+    "body_height_px": 460,
+    "target_height_px": 25
+  },
+  "calibration_notes": "Manual semantic body ruler, excluding antlers/wings/effects. Source root coordinates manually annotated at support center or virtual action root; no alpha-box alignment. Airborne poses retain lift relative to virtual root.",
+  "animations": {
+    "Fly": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Fly/000.png",
+          "anchor": [
+            850,
+            980
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Fly/001.png",
+          "anchor": [
+            850,
+            800
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Fly/000.png",
+          "anchor": [
+            850,
+            980
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/000.png",
+          "anchor": [
+            850,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Attack/001.png",
+          "anchor": [
+            850,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Fly/001.png",
+          "anchor": [
+            850,
+            800
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Hit/000.png",
+          "anchor": [
+            850,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Fly/000.png",
+          "anchor": [
+            850,
+            980
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261025/Death/000.png",
+          "anchor": [
+            850,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261025/Death/001.png",
+          "anchor": [
+            850,
+            880
+          ],
+          "duration": 4
+        }
+      ]
+    }
+  }
+}

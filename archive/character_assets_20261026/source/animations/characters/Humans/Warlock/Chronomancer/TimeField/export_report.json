@@ -1,0 +1,66 @@
+{
+  "unit_name": "Chronomancer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/animation_single_pose_20261026_TimeField.json",
+  "reference_scale": 0.04736842105263158,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "Time_Rewind",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/TimeField/000.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/TimeField/Time_Rewind/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        620
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04736842105263158,
+      "visible_bounds": [
+        54,
+        52,
+        108,
+        110
+      ]
+    },
+    {
+      "action": "Time_Rewind",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Chronomancer/raw_single_pose_20261026/TimeField/001.png",
+      "output": "res://assets/sprites/Humans/Warlock/Chronomancer/TimeField/Time_Rewind/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        650
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04736842105263158,
+      "visible_bounds": [
+        51,
+        51,
+        107,
+        111
+      ]
+    }
+  ]
+}

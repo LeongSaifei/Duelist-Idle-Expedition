@@ -1,0 +1,130 @@
+{
+  "name": "ArmoredPangolin",
+  "cn": "铁甲穿山",
+  "height": 24,
+  "desc": "Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters. ",
+  "actions": "Idle, Roll_Attack, Stun_Hit, Walk",
+  "mechanic": "蜷成鳞片球滚撞冲散阵型并反伤",
+  "skill": "滚动突击肉盾",
+  "poses": {
+    "Roll_Attack/000": "crouched tightly nose tucked toward belly preparing to curl",
+    "Roll_Attack/001": "fully curled into compact armored spherical spiked scale ball, face and limbs hidden",
+    "Stun_Hit/000": "dazed seated back onto haunches head tilted tiny gold dizzy sparks",
+    "Walk/000": "low quadruped walking near forepaw and far hindpaw lifted",
+    "Walk/001": "opposite walking forepaw and hindpaw lifted"
+  },
+  "effects": {},
+  "sub": "Wilderness",
+  "concept_source": "Idle/000",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-cec2577a-dcbe-4b4e-8d4f-29cc6d01d33e.png",
+    "Roll_Attack/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-0402d692-7fea-496d-942a-183f81740287.png",
+    "Roll_Attack/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-560e74bf-c7d4-4416-b35b-a9e53d1bb81f.png",
+    "Stun_Hit/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-cc1fdcd9-e4aa-4b34-a7a6-7c2c4e113240.png",
+    "Walk/000": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-29b93d25-f4b9-4291-a464-b1d090b20549.png",
+    "Walk/001": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ccffef81-bf2d-432b-82bd-701c4e4f48b8.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Canonical neutral idle stance, relaxed alert posture and clear support feet.",
+    "Roll_Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: crouched tightly nose tucked toward belly preparing to curl.",
+    "Roll_Attack/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: fully curled into compact armored spherical spiked scale ball, face and limbs hidden.",
+    "Stun_Hit/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: dazed seated back onto haunches head tilted tiny gold dizzy sparks.",
+    "Walk/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: low quadruped walking near forepaw and far hindpaw lifted.",
+    "Walk/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. Small two-head-proportion pangolin yokai familiar, overlapping dark iron gray scales edged warm bronze, cream muzzle and belly, little black eyes, short strong digging claws, long tapered armored tail. No clothing or held weapon. Only this animal, no human handler, no samurai human, no additional characters.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: opposite walking forepaw and hindpaw lifted."
+  },
+  "anchors": {
+    "Idle/000": [
+      1100,
+      880
+    ],
+    "Roll_Attack/000": [
+      1050,
+      830
+    ],
+    "Roll_Attack/001": [
+      780,
+      880
+    ],
+    "Stun_Hit/000": [
+      1100,
+      880
+    ],
+    "Walk/000": [
+      1100,
+      860
+    ],
+    "Walk/001": [
+      1100,
+      860
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/000",
+      "source_height": 680,
+      "target_height": 24,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Idle": {
+          "frames": [
+            [
+              "Idle/000",
+              2
+            ],
+            [
+              "Idle/000",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 3,
+          "loop": true
+        },
+        "Walk": {
+          "frames": [
+            "Walk/000",
+            "Walk/001"
+          ],
+          "fps": 6,
+          "loop": true
+        },
+        "Roll_Attack": {
+          "frames": [
+            "Idle/000",
+            "Roll_Attack/000",
+            [
+              "Roll_Attack/001",
+              4
+            ],
+            "Roll_Attack/000",
+            "Idle/000"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "Stun_Hit": {
+          "frames": [
+            [
+              "Stun_Hit/000",
+              3
+            ],
+            "Idle/000"
+          ],
+          "fps": 6,
+          "loop": false
+        }
+      }
+    }
+  ]
+}

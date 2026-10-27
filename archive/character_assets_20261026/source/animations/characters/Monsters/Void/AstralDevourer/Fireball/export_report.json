@@ -1,0 +1,136 @@
+{
+  "unit_name": "AstralDevourer",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/animation_single_pose_20261024_Fireball.json",
+  "reference_scale": 0.032,
+  "canvas": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    48
+  ],
+  "frame_count": 5,
+  "frames": [
+    {
+      "action": "Fireball_Move",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/raw_single_pose_20261024/Fireball_Move/000.png",
+      "output": "res://assets/sprites/Monsters/Void/AstralDevourer/Fireball/Fireball_Move/000.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        900,
+        720
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.032,
+      "visible_bounds": [
+        19,
+        31,
+        57,
+        61
+      ]
+    },
+    {
+      "action": "Fireball_Move",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/raw_single_pose_20261024/Fireball_Move/001.png",
+      "output": "res://assets/sprites/Monsters/Void/AstralDevourer/Fireball/Fireball_Move/001.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        1000,
+        800
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.032,
+      "visible_bounds": [
+        17,
+        25,
+        55,
+        62
+      ]
+    },
+    {
+      "action": "Fireball_Explode",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/raw_single_pose_20261024/Fireball_Explode/000.png",
+      "output": "res://assets/sprites/Monsters/Void/AstralDevourer/Fireball/Fireball_Explode/000.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        670,
+        670
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.032,
+      "visible_bounds": [
+        31,
+        32,
+        65,
+        65
+      ]
+    },
+    {
+      "action": "Fireball_Explode",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/raw_single_pose_20261024/Fireball_Explode/001.png",
+      "output": "res://assets/sprites/Monsters/Void/AstralDevourer/Fireball/Fireball_Explode/001.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        640,
+        640
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.032,
+      "visible_bounds": [
+        29,
+        29,
+        66,
+        67
+      ]
+    },
+    {
+      "action": "Fireball_Explode",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/AstralDevourer/raw_single_pose_20261024/Fireball_Explode/002.png",
+      "output": "res://assets/sprites/Monsters/Void/AstralDevourer/Fireball/Fireball_Explode/002.png",
+      "canvas": [
+        96,
+        96
+      ],
+      "source_anchor": [
+        640,
+        640
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.032,
+      "visible_bounds": null
+    }
+  ]
+}

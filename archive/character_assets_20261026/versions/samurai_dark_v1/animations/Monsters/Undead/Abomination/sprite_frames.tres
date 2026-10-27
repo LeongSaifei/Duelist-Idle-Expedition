@@ -1,0 +1,42 @@
+[gd_resource type="SpriteFrames" load_steps=16 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Idle/000.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Idle/001.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack1/000.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack1/001.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack1/002.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack1/003.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack2/000.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack2/001.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Attack2/002.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Run/000.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Run/001.png" id="tex_10"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Hit/000.png" id="tex_11"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Hit/001.png" id="tex_12"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Death/000.png" id="tex_13"]
+[ext_resource type="Texture2D" path="res://assets/pixel_style/samurai_dark_v1/sprites/Monsters/Undead/Abomination/Death/001.png" id="tex_14"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
+{"duration": 2, "texture": ExtResource("tex_1")}],
+"loop": true, "name": &"idle", "speed": 4},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_2")},
+{"duration": 1, "texture": ExtResource("tex_3")},
+{"duration": 2, "texture": ExtResource("tex_4")},
+{"duration": 1, "texture": ExtResource("tex_5")}],
+"loop": false, "name": &"attack1", "speed": 8},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_6")},
+{"duration": 2, "texture": ExtResource("tex_7")},
+{"duration": 1, "texture": ExtResource("tex_8")}],
+"loop": false, "name": &"attack2", "speed": 8},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_9")},
+{"duration": 1, "texture": ExtResource("tex_10")}],
+"loop": true, "name": &"run", "speed": 8},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_11")},
+{"duration": 1, "texture": ExtResource("tex_12")}],
+"loop": false, "name": &"hit", "speed": 10},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_13")},
+{"duration": 3, "texture": ExtResource("tex_14")}],
+"loop": false, "name": &"death", "speed": 6}
+]

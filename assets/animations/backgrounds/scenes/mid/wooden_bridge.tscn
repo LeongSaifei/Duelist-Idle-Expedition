@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/wooden_bridge.tres" id="texture"]
+
+[node name="WoodenBridge" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("texture")
+offset = Vector2(0, -107.5)
+metadata/background_id = "mid/wooden_bridge"
+metadata/label = "木桥"

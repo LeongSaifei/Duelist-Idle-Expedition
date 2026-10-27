@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "unit_name": "TeslaCore",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw_single_pose_20261026/Idle/000.png",
+    "body_height_px": 800,
+    "target_height_px": 26
+  },
+  "calibration_notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+  "animations": {
+    "Idle": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/001.png",
+          "anchor": [
+            610,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Hit/000.png",
+          "anchor": [
+            640,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Attack/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 2
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Overload_Pulse": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw_single_pose_20261026/Overload_Pulse/000.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 3
+        },
+        {
+          "source": "raw_single_pose_20261026/Idle/000.png",
+          "anchor": [
+            600,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

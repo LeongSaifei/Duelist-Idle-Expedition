@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[node name="GrowthAction" type="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Rule" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Preview" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+
+[node name="Reason" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Action" type="Button" parent="."]
+layout_mode = 2
+theme_type_variation = "QuietButton"
+mouse_default_cursor_shape = 2

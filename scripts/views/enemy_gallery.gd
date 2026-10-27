@@ -1,102 +1,166 @@
-extends HBoxContainer
+extends "res://scripts/views/character_browser.gd"
+## Read-only character codex. New artwork never assigns combat rules or roster jobs.
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
-const UI = preload("res://scripts/views/ui_theme.gd")
 const Library = preload("res://scripts/views/character_library.gd")
-const Card = preload("res://scripts/views/character_card.gd")
-const PixelActor = preload("res://scripts/views/pixel_actor.gd")
-var library := Library.new()
-var cards: Dictionary = {}
-var preview: Control
-var filter: OptionButton
-var action_picker: OptionButton
-var title: Label
-var subtitle: Label
-var replay: Button
+var library := Library.new(true)
+var skill_name: Label
+var skill_description: Label
+var advice: Label
+var story: Label
+var entry_number: Label
+var signature_play: Button
+var almanac: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_almanac.json"))
+var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_codex.json"))
 var selected := ""
 var traits: Label
 var attribute_rows: GridContainer
 var enemy_details: Dictionary = {}
+var notes_heading: Control
+var notes_separator: Control
+var human_tab: Button
+var monster_tab: Button
+var familiar_tab: Button
+var category := "Monsters"
+var _last_selection: Dictionary = {}
 
 func _ready() -> void:
+	super._ready()
+	character_selected.connect(select)
+	selection_requested.connect(select)
+	reset_requested.connect(func(): set_category(category))
 	var nodes := Bindings.collect(self, "gallery_ref")
 	for key in nodes:
 		if key != "grid":
 			set(key, nodes[key])
-	var grid: GridContainer = nodes.grid
+	signature_play.pressed.connect(_demonstrate_signature)
 	filter.item_selected.connect(_filter)
-	action_picker.item_selected.connect(func(index): preview.play_action(action_picker.get_item_metadata(index)))
-	replay.pressed.connect(func(): preview.play_action(action_picker.get_selected_metadata()))
-	for role in library.roles("Monsters"):
-		var id := str(role.id)
-		var card := Card.new()
-		card.custom_minimum_size.x = 78
-		card.caption.text = library.title(id)
-		card.status.text = ""
-		card.tooltip_text = library.title(id) + " · " + str(role.name)
-		card.preview.set_visual(library, id)
-		card.pressed.connect(select.bind(id))
-		cards[id] = card
-		grid.add_child(card)
-	select(str(library.roles("Monsters")[0].id))
+	search.text_changed.connect(func(_text): _filter(filter.selected))
+	for entry in [["Humans", human_tab], ["Monsters", monster_tab], ["Familiars", familiar_tab]]:
+		entry[1].pressed.connect(set_category.bind(entry[0]))
+	for group in Library.CATEGORIES:
+		for role in library.roles(group):
+			add_character(library, str(role.id))
+	set_category(category)
+
+func set_category(value: String) -> void:
+	if not Library.CATEGORIES.has(value):
+		return
+	if not selected.is_empty():
+		_last_selection[category] = selected
+	category = value
+	for entry in [["Humans", human_tab], ["Monsters", monster_tab], ["Familiars", familiar_tab]]:
+		entry[1].set_pressed_no_signal(entry[0] == category)
+	search.text = ""
+	filter.clear()
+	filter.add_item("全部" + str(Library.CATEGORIES[category]))
+	filter.set_item_metadata(0, "")
+	var groups: Array = []
+	for role in library.roles(category):
+		var group: String = role.id.get_slice("/", 1)
+		if not groups.has(group):
+			groups.append(group)
+	for group in groups:
+		filter.add_item(str(Library.GROUPS.get(group, group)))
+		filter.set_item_metadata(filter.item_count - 1, group)
+	filter.select(0)
+	selected = str(_last_selection.get(category, ""))
+	_filter(0)
+
+func _filter(index: int) -> void:
+	var first := ""
+	var visible_count := 0
+	var query := search.text.strip_edges().to_lower()
+	var group := str(filter.get_item_metadata(index)) if index >= 0 else ""
+	for id in cards:
+		var card = cards[id]
+		var matches: bool = id.begins_with(category + "/") and (group.is_empty() or id.get_slice("/", 1) == group)
+		matches = matches and (query.is_empty() or (library.title(id) + " " + str(id) + " " + library.group_title(id)).to_lower().contains(query))
+		card.visible = matches
+		if matches:
+			visible_count += 1
+			index_view.prepare_card(library, id)
+			if first.is_empty():
+				first = id
+	count.text = "%d / %d" % [visible_count, library.roles(category).size()]
+	empty.visible = first.is_empty()
+	set_has_results(not first.is_empty())
+	info_panel.visible = not first.is_empty()
+	if not cards.has(selected) or not cards[selected].visible:
+		selected = first
+	if not first.is_empty():
+		select(selected)
+	else:
+		preview.set_motion_enabled(false)
 
 func select(id: String) -> void:
-	if not cards.has(id):
+	if not cards.has(id) or not cards[id].visible:
 		return
 	selected = id
-	for key in cards:
-		cards[key].set_pressed_no_signal(key == id)
+	_last_selection[category] = id
 	title.text = library.title(id)
 	subtitle.text = library.group_title(id) + " · " + str(library.entries[id].name)
-	preview.set_visual(library, id)
-	action_picker.clear()
-	var idle_index := 0
-	for entry in library.entries[id].animations:
-		var index := action_picker.item_count
-		action_picker.add_item(str(Library.ACTIONS.get(entry.name, entry.name)))
-		action_picker.set_item_metadata(index, str(entry.name))
-		if entry.name == "idle":
-			idle_index = index
-	action_picker.select(idle_index)
-	preview.play_action("idle")
+	show_character(library, id, true, true)
 	_refresh_details()
+	_update_page_number()
+	journal_scroll.scroll_vertical = 0
 
-## Presentation data keyed by visual_id: traits is text; attributes maps labels to values.
+## Optional authored gameplay descriptions; no stats are invented from artwork.
 func set_enemy_details(values: Dictionary) -> void:
 	enemy_details = values.duplicate(true)
 	if is_node_ready():
 		_refresh_details()
 
 func _refresh_details() -> void:
-	var details: Dictionary = enemy_details.get(selected, {})
-	var description := str(details.get("traits", "")).strip_edges()
-	traits.text = description if not description.is_empty() else "—"
+	var data: Dictionary = enemy_details.get(selected, {})
+	var profile: Dictionary = almanac.get(selected, {})
+	traits.text = str(data.get("traits", profile.get("summary", notes.get(selected, ""))))
+	skill_name.text = str(profile.get("skill_name", ""))
+	skill_description.text = str(profile.get("skill", ""))
+	advice.text = str(profile.get("advice", ""))
+	story.text = "「%s」" % str(profile.get("story", ""))
+	role_badge.text = str(profile.get("role", ""))
+	var signature_index := _signature_index()
+	signature_play.disabled = signature_index < 0
+	var gesture := str(action_picker.get_item_metadata(signature_index)) if signature_index >= 0 else ""
+	signature_play.text = "演示招式 →" if gesture not in ["meow", "meow_vfx", "bark"] else "查看动作 →"
+	if signature_index < 0:
+		signature_play.text = "暂无招式演示"
+
+	var position := library.roles(category).find(library.entries.get(selected, {})) + 1
+	entry_number.text = "%s卷  /  第 %02d 号" % [Library.CATEGORIES[category], position]
+	traits.visible = not traits.text.is_empty()
+	notes_heading.visible = traits.visible
+	notes_separator.visible = traits.visible
 	for child in attribute_rows.get_children():
 		attribute_rows.remove_child(child)
 		child.queue_free()
-	var attributes: Dictionary = details.get("attributes", {})
-	if attributes.is_empty():
-		var empty := Label.new()
-		empty.text = "—"
-		empty.add_theme_color_override("font_color", UI.MUTED)
-		attribute_rows.add_child(empty)
+	var attributes: Dictionary = data.get("attributes", {})
+	if attributes.is_empty() and library.entries.has(selected):
+		attributes = {"归属": Library.CATEGORIES[category], "系谱": library.group_title(selected), "定位": str(profile.get("role", "")), "招式": "%d 类" % library.entries[selected].animations.size()}
 	for key in attributes:
 		for value in [str(key), str(attributes[key])]:
 			var label := Label.new()
 			label.text = value
+			label.theme_type_variation = "BodyLabel"
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			attribute_rows.add_child(label)
 
-func _filter(index: int) -> void:
-	var first := ""
-	for id in cards:
-		cards[id].visible = index == 0 or library.group_title(id) == filter.get_item_text(index)
-		if cards[id].visible and first.is_empty():
-			first = id
-	if not cards[selected].visible:
-		select(first)
+func _update_page_number() -> void:
+	update_page_number(selected)
 
-func set_motion_enabled(enabled: bool) -> void:
-	preview.set_motion_enabled(enabled)
-	for card in cards.values():
-		card.preview.set_motion_enabled(enabled)
+func _signature_index() -> int:
+	var preferred := str(almanac.get(selected, {}).get("action", ""))
+	for action in [preferred, "flame_breath", "time_rewind", "frost_cast", "spore_aura", "gravity_net", "rift_open", "tomb_place", "trap_place", "smoke", "cast", "howl", "attack2", "attack1", "attack", "roll_attack", "meow_vfx", "meow", "bark", "transform"]:
+		for index in action_picker.item_count:
+			if str(action_picker.get_item_metadata(index)) == action:
+				return index
+	return -1
+
+func _demonstrate_signature() -> void:
+	var chosen := _signature_index()
+	if chosen < 0:
+		return
+	paused = false
+	action_picker.select(chosen)
+	_play_selected()

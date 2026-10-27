@@ -1,0 +1,266 @@
+{
+  "unit_name": "TeslaCore",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/animation_single_pose_20261026.json",
+  "reference_scale": 0.0325,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 10,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/001.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        610,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        30,
+        28,
+        73,
+        66
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Hit/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        640,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        30,
+        28,
+        71,
+        66
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Attack/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        30,
+        28,
+        73,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    },
+    {
+      "action": "Overload_Pulse",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Overload_Pulse/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    },
+    {
+      "action": "Overload_Pulse",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Overload_Pulse/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Overload_Pulse/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        29,
+        28,
+        72,
+        67
+      ]
+    },
+    {
+      "action": "Overload_Pulse",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TeslaCore/raw_single_pose_20261026/Idle/000.png",
+      "output": "res://assets/sprites/Monsters/Clockwork/TeslaCore/Overload_Pulse/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        600,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0325,
+      "visible_bounds": [
+        31,
+        28,
+        73,
+        67
+      ]
+    }
+  ]
+}

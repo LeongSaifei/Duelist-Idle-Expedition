@@ -1,0 +1,9 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/mid_01.png" id="source"]
+
+[resource]
+resource_name = "神社井台"
+atlas = ExtResource("source")
+region = Rect2(508, 436, 369, 277)
+filter_clip = true

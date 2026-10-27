@@ -1,0 +1,41 @@
+{
+  "unit_name": "Hellhound",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/animation_single_pose_20261026_FlameBreath.json",
+  "reference_scale": 0.021538461538461538,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    30,
+    50
+  ],
+  "frame_count": 1,
+  "frames": [
+    {
+      "action": "Flame_Breath",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/Hellhound/raw_single_pose_20261026/Breath/000.png",
+      "output": "res://assets/sprites/Monsters/Inferno/Hellhound/FlameBreath/Flame_Breath/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        100,
+        450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.021538461538461538,
+      "visible_bounds": [
+        28,
+        42,
+        66,
+        58
+      ]
+    }
+  ]
+}
