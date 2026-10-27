@@ -1,10 +1,10 @@
 extends RefCounted
 ## Guard the editor contract: fixed controls exist before _ready and keep edits.
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
-const Floating = preload("res://scenes/ui/floating_status.tscn")
-const Dock = preload("res://scenes/ui/camp_dock.tscn")
+const Floating = preload("res://scenes/ui/windows/floating_status.tscn")
+const Dock = preload("res://scenes/camp/camp_dock.tscn")
 const Game = preload("res://scenes/ui/game_view.tscn")
-const Preparation = preload("res://scenes/ui/expedition_preparation.tscn")
+const Preparation = preload("res://scenes/ui/components/expedition_preparation.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
@@ -37,8 +37,27 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var facility: Button = Bindings.collect(dock, "dock_nav").roster
 	facility.offset_left += 13.0
 	var authored_offset := facility.offset_left
+	var inn: TextureRect = facility.get_node("Inn")
+	inn.position += Vector2(7, -3)
+	inn.name = "EditedInn"
+	var building_offset := Vector2(inn.offset_left, inn.offset_top)
+	var flower: TextureRect = dock.get_node("ForegroundScenery/Flowers01")
+	flower.position += Vector2(9, -4)
+	var flower_position := flower.position
+	var camp_node_count := _camp_art_count(dock)
+	var expected := {}
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		expected[key] = []
+		for art in Bindings.collect(dock, "dock_nav")[key].art_nodes():
+			expected[key].append(art.size)
+	check.call(inn.texture is Texture2D and flower.texture is Texture2D and dock.get_node("Scenery/CherryTree01") is TextureRect, "buildings, trees and flowers are independent native nodes before ready")
+	var packed := PackedScene.new()
+	check.call(packed.pack(dock) == OK, "edited camp transforms can be serialized to a PackedScene")
+	var restored := packed.instantiate()
+	check.call(restored.get_node("Roster/EditedInn").offset_left == inn.offset_left and restored.get_node("ForegroundScenery/Flowers01").position == flower_position, "scene round-trip retains individual building and flower edits")
+	restored.free()
 	tree.root.add_child(dock)
-	for key in ["roster", "forge", "camp", "pvp"]:
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		var entrance: Button = Bindings.collect(dock, "dock_nav")[key]
 		var transparent := true
 		for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
@@ -46,8 +65,23 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(transparent, "camp building stays transparent in every interaction state: " + key)
 	dock.size = Vector2(1200, 200)
 	dock.arrange()
+	await tree.process_frame
 	check.call(is_equal_approx(facility.offset_left, authored_offset), "camp resize preserves editor-authored facility anchor offsets")
-	check.call(facility.pieces.size() >= 2 and facility.pieces[0][0] is Texture2D, "building artwork is serialized in the scene for Inspector editing")
+	check.call(Vector2(inn.offset_left, inn.offset_top) == building_offset and flower.position == flower_position, "ready and resize preserve individual building and flower transforms")
+	check.call(_camp_art_count(dock) == camp_node_count, "running the camp never regenerates or duplicates scenic nodes")
+	for key in expected:
+		var entrance: Button = dock.nav[key]
+		var nodes: Array = entrance.art_nodes()
+		var unchanged: bool = nodes.size() == expected[key].size()
+		for index in nodes.size():
+			unchanged = unchanged and nodes[index].size.is_equal_approx(expected[key][index])
+		check.call(unchanged, "running the camp preserves editor-authored building sizes: " + key)
+	var icon: TextureRect = facility.get_node("Plaque/Icon")
+	check.call(icon.mouse_filter == Control.MOUSE_FILTER_IGNORE and flower.mouse_filter == Control.MOUSE_FILTER_IGNORE, "decorative nodes pass input through to the building entrance")
+	facility.set_motion_enabled(false)
+	check.call(inn.texture.pause and inn.texture.current_frame == 0, "reduced motion freezes native building animation without moving it")
+	facility.set_motion_enabled(true)
+	check.call(not inn.texture.pause and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming animation preserves manually edited transforms")
 	dock.free()
 
 	var preparation := Preparation.instantiate()
@@ -73,3 +107,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(absf(transform.x.x - transform.y.y) <= 1.0 / 160.0 and transform.origin.y > 0, "nonmatching game window letterboxes without distorting its 8:1 canvas: %s" % extent)
 		window.free()
 	tree.root.gui_embed_subwindows = embedded
+
+
+func _camp_art_count(dock: Control) -> int:
+	var count := 0
+	for part in ["Scenery", "ForegroundScenery"]:
+		count += dock.get_node(part).find_children("*", "TextureRect", true, false).size()
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		count += Bindings.collect(dock, "dock_nav")[key].art_nodes().size()
+	return count

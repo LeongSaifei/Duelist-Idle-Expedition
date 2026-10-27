@@ -1,148 +1,163 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://be2e33xkxrds6"]
 
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/action.tres" id="1_e6muf"]
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/body.tres" id="2_f3l4u"]
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/caption.tres" id="3_885pg"]
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/display.tres" id="4_8mjcs"]
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/heading.tres" id="5_rjhpu"]
-[ext_resource type="Texture2D" path="res://assets/ui/codex/chevron.svg" id="6_ev1e8"]
+[ext_resource type="Texture2D" uid="uid://3afqbsqf52aa" path="res://assets/ui/codex/chevron.svg" id="6_ev1e8"]
 [ext_resource type="FontVariation" path="res://assets/fonts/profiles/section.tres" id="7_5irj7"]
-
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/facility_clear.tres" id="samurai_facility_clear"]
+[ext_resource type="Script" uid="uid://61dj1t4ulppf" path="res://scripts/views/samurai_style_box.gd" id="samurai_ornament_script"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
+[ext_resource type="Texture2D" uid="uid://3w8oaidgr3g5" path="res://assets/ui/samurai/switch_off.svg" id="samurai_switch_off"]
+[ext_resource type="Texture2D" uid="uid://bgu76e271583w" path="res://assets/ui/samurai/switch_on.svg" id="samurai_switch_on"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/utility_hover.tres" id="samurai_utility_hover"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/utility_normal.tres" id="samurai_utility_normal"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/utility_pressed.tres" id="samurai_utility_pressed"]
 
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/utility_hover.tres" id="samurai_utility_hover"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/utility_normal.tres" id="samurai_utility_normal"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/samurai/switch_off.svg" id="samurai_switch_off"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/samurai/switch_on.svg" id="samurai_switch_on"]
-
-[ext_resource type="StyleBoxEmpty" path="res://assets/ui/samurai/facility_clear.tres" id="samurai_facility_clear"]
-
-[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="samurai_ornament_script"]
-
 [sub_resource type="StyleBox" id="StyleBoxFlat_5ymq7"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_nqciq"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_e2qxf"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.9607843, 0.91764706, 0.8156863, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_5htkl"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_dds4r"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_lhppe"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_vtbp4"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_3eear"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_gc6a5"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.9607843, 0.91764706, 0.8156863, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_xlx6q"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_v313j"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_nlgnb"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
@@ -178,7 +193,7 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
-bg_color = Color(0.83529412, 0.76862745, 0.63529412, 1)
+bg_color = Color(0.8352941, 0.76862746, 0.63529414, 1)
 border_color = Color(0, 0, 0, 0)
 anti_aliasing = false
 
@@ -196,312 +211,371 @@ border_color = Color(0.7176471, 0.6431373, 0.5294118, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_rc7qv"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0.9529412, 0.91764706, 0.83137256, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_qrtem"]
-script = ExtResource("samurai_ornament_script")
-kind = "field"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "field"
 bg_color = Color(0.9529412, 0.91764706, 0.83137256, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_x6nj2"]
-script = ExtResource("samurai_ornament_script")
-kind = "field"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "field"
 bg_color = Color(0.9529412, 0.91764706, 0.83137256, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_vsnl7"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_vwkm2"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_blee3"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.9607843, 0.91764706, 0.8156863, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_suu62"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_c2su8"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_mvc0r"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_5frna"]
-script = ExtResource("samurai_ornament_script")
-kind = "panel"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
+script = ExtResource("samurai_ornament_script")
 bg_color = Color(0.92941177, 0.8862745, 0.78039217, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_5ulvb"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 3.0
 content_margin_top = 3.0
 content_margin_right = 3.0
 content_margin_bottom = 3.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.83137256, 0.7372549, 0.627451, 1)
 border_color = Color(0.83137256, 0.7372549, 0.627451, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_nqohv"]
-script = ExtResource("samurai_ornament_script")
-kind = "panel"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
+script = ExtResource("samurai_ornament_script")
 bg_color = Color(0.9411765, 0.89411765, 0.7882353, 1)
 border_color = Color(0.64705884, 0.54509807, 0.40784314, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_nh37s"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_jji7w"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_qnhjm"]
-script = ExtResource("samurai_ornament_script")
-kind = "primary"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "primary"
 bg_color = Color(0.6627451, 0.34117648, 0.25882354, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_wfuwf"]
-script = ExtResource("samurai_ornament_script")
-kind = "primary"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "primary"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_kfiqt"]
-script = ExtResource("samurai_ornament_script")
-kind = "primary"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "primary"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_o6hu5"]
-script = ExtResource("samurai_ornament_script")
-kind = "primary"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "primary"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_by3re"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_gpfbr"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_n4rkg"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.9607843, 0.91764706, 0.8156863, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_6aouu"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_qjm2g"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_88fma"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_eewqy"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_0v368"]
-script = ExtResource("samurai_ornament_script")
-kind = "focus"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.6392157, 0.30588236, 0.22352941, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_ur61q"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.9607843, 0.91764706, 0.8156863, 1)
 border_color = Color(0.70980394, 0.627451, 0.5019608, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_7jctm"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_72tv2"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.8980392, 0.8509804, 0.73333335, 1)
 border_color = Color(0.7411765, 0.6745098, 0.5529412, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_mtbjd"]
-script = ExtResource("samurai_ornament_script")
-kind = "button"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
 bg_color = Color(0.5686275, 0.29411766, 0.23529412, 1)
 border_color = Color(0.47058824, 0.24313726, 0.19607843, 1)
 
 [sub_resource type="StyleBox" id="StyleBoxFlat_7d1bv"]
-script = ExtResource("samurai_ornament_script")
-kind = "panel"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
+script = ExtResource("samurai_ornament_script")
 bg_color = Color(0.95686275, 0.9098039, 0.80784315, 1)
 border_color = Color(0.6117647, 0.5019608, 0.36862746, 1)
 
@@ -677,6 +751,19 @@ CheckButton/colors/font_placeholder_color = Color(0.5019608, 0.43137255, 0.34117
 CheckButton/colors/font_pressed_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 CheckButton/font_sizes/font_size = 14
 CheckButton/fonts/font = ExtResource("2_f3l4u")
+CheckButton/icons/checked = ExtResource("samurai_switch_on")
+CheckButton/icons/checked_disabled = ExtResource("samurai_switch_on")
+CheckButton/icons/checked_disabled_mirrored = ExtResource("samurai_switch_on")
+CheckButton/icons/checked_mirrored = ExtResource("samurai_switch_on")
+CheckButton/icons/unchecked = ExtResource("samurai_switch_off")
+CheckButton/icons/unchecked_disabled = ExtResource("samurai_switch_off")
+CheckButton/icons/unchecked_disabled_mirrored = ExtResource("samurai_switch_off")
+CheckButton/icons/unchecked_mirrored = ExtResource("samurai_switch_off")
+CheckButton/styles/disabled = ExtResource("samurai_utility_normal")
+CheckButton/styles/hover = ExtResource("samurai_utility_hover")
+CheckButton/styles/hover_pressed = ExtResource("samurai_utility_normal")
+CheckButton/styles/normal = ExtResource("samurai_utility_normal")
+CheckButton/styles/pressed = ExtResource("samurai_utility_normal")
 DisplayLabel/base_type = &"Label"
 DisplayLabel/colors/font_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 DisplayLabel/colors/font_disabled_color = Color(0.5019608, 0.43137255, 0.34117648, 1)
@@ -688,6 +775,13 @@ DisplayLabel/colors/font_pressed_color = Color(0.2627451, 0.21960784, 0.1764706,
 DisplayLabel/constants/line_spacing = 3
 DisplayLabel/font_sizes/font_size = 24
 DisplayLabel/fonts/font = ExtResource("4_8mjcs")
+FacilityButton/base_type = &"Button"
+FacilityButton/styles/disabled = ExtResource("samurai_facility_clear")
+FacilityButton/styles/focus = ExtResource("samurai_facility_clear")
+FacilityButton/styles/hover = ExtResource("samurai_facility_clear")
+FacilityButton/styles/hover_pressed = ExtResource("samurai_facility_clear")
+FacilityButton/styles/normal = ExtResource("samurai_facility_clear")
+FacilityButton/styles/pressed = ExtResource("samurai_facility_clear")
 GridContainer/colors/font_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 GridContainer/colors/font_disabled_color = Color(0.5019608, 0.43137255, 0.34117648, 1)
 GridContainer/colors/font_focus_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
@@ -820,6 +914,8 @@ ProgressBar/colors/font_placeholder_color = Color(0.5019608, 0.43137255, 0.34117
 ProgressBar/colors/font_pressed_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 ProgressBar/font_sizes/font_size = 12
 ProgressBar/fonts/font = ExtResource("3_885pg")
+ProgressBar/styles/background = ExtResource("samurai_progress_track")
+ProgressBar/styles/fill = ExtResource("samurai_progress_fill")
 QuietButton/base_type = &"Button"
 QuietButton/colors/arrow_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 QuietButton/colors/font_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
@@ -901,6 +997,12 @@ TooltipPanel/colors/font_hover_pressed_color = Color(0.2627451, 0.21960784, 0.17
 TooltipPanel/colors/font_placeholder_color = Color(0.5019608, 0.43137255, 0.34117648, 1)
 TooltipPanel/colors/font_pressed_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 TooltipPanel/styles/panel = SubResource("StyleBoxFlat_7d1bv")
+UtilityButton/base_type = &"Button"
+UtilityButton/constants/icon_max_width = 20
+UtilityButton/styles/hover = ExtResource("samurai_utility_hover")
+UtilityButton/styles/hover_pressed = ExtResource("samurai_utility_pressed")
+UtilityButton/styles/normal = ExtResource("samurai_utility_normal")
+UtilityButton/styles/pressed = ExtResource("samurai_utility_pressed")
 VBoxContainer/colors/font_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
 VBoxContainer/colors/font_disabled_color = Color(0.5019608, 0.43137255, 0.34117648, 1)
 VBoxContainer/colors/font_focus_color = Color(0.2627451, 0.21960784, 0.1764706, 1)
@@ -932,31 +1034,3 @@ ValueLabel/colors/font_pressed_color = Color(0.2627451, 0.21960784, 0.1764706, 1
 ValueLabel/constants/line_spacing = 3
 ValueLabel/font_sizes/font_size = 16
 ValueLabel/fonts/font = ExtResource("7_5irj7")
-UtilityButton/base_type = &"Button"
-UtilityButton/constants/icon_max_width = 20
-UtilityButton/styles/normal = ExtResource("samurai_utility_normal")
-UtilityButton/styles/hover = ExtResource("samurai_utility_hover")
-UtilityButton/styles/pressed = ExtResource("samurai_utility_pressed")
-UtilityButton/styles/hover_pressed = ExtResource("samurai_utility_pressed")
-ProgressBar/styles/background = ExtResource("samurai_progress_track")
-ProgressBar/styles/fill = ExtResource("samurai_progress_fill")
-CheckButton/styles/normal = ExtResource("samurai_utility_normal")
-CheckButton/styles/pressed = ExtResource("samurai_utility_normal")
-CheckButton/styles/hover_pressed = ExtResource("samurai_utility_normal")
-CheckButton/styles/disabled = ExtResource("samurai_utility_normal")
-CheckButton/styles/hover = ExtResource("samurai_utility_hover")
-CheckButton/icons/checked = ExtResource("samurai_switch_on")
-CheckButton/icons/checked_disabled = ExtResource("samurai_switch_on")
-CheckButton/icons/checked_mirrored = ExtResource("samurai_switch_on")
-CheckButton/icons/checked_disabled_mirrored = ExtResource("samurai_switch_on")
-CheckButton/icons/unchecked = ExtResource("samurai_switch_off")
-CheckButton/icons/unchecked_disabled = ExtResource("samurai_switch_off")
-CheckButton/icons/unchecked_mirrored = ExtResource("samurai_switch_off")
-CheckButton/icons/unchecked_disabled_mirrored = ExtResource("samurai_switch_off")
-FacilityButton/base_type = &"Button"
-FacilityButton/styles/normal = ExtResource("samurai_facility_clear")
-FacilityButton/styles/hover = ExtResource("samurai_facility_clear")
-FacilityButton/styles/pressed = ExtResource("samurai_facility_clear")
-FacilityButton/styles/hover_pressed = ExtResource("samurai_facility_clear")
-FacilityButton/styles/focus = ExtResource("samurai_facility_clear")
-FacilityButton/styles/disabled = ExtResource("samurai_facility_clear")

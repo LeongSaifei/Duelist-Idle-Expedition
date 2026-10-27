@@ -13,6 +13,8 @@ Explicit user heights override defaults. Define the standard idle body's measuri
 
 ## Coordinate contract
 
+The logical body height also sets the visual-detail budget: read [simple_pixel_style.md](simple_pixel_style.md). A 50px character is designed as a simple 50px sprite even when the resource is 100 pixels tall. The 2× resource density and a large source master are not instructions for twice as many scales, facial features or cloth folds. Proportion tiers are body-height ratios, not anatomical head counts.
+
 - One source file contains one pose. Never infer a frame grid or separate touching figures from old sheets.
 - Determine base scale once: target idle body height / measured source reference body height.
 - Each source frame has an explicit source-space anchor. Source zoom calibration, if needed, uses a documented stable segment (`source_pixel_ratio`), not its overall alpha box.

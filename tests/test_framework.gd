@@ -3,8 +3,8 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Actions = preload("res://scripts/controllers/game_actions.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
-const ExpeditionPage = preload("res://scenes/ui/expedition_preparation.tscn")
-const FloatingStatus = preload("res://scenes/ui/floating_status.tscn")
+const ExpeditionPage = preload("res://scenes/ui/components/expedition_preparation.tscn")
+const FloatingStatus = preload("res://scenes/ui/windows/floating_status.tscn")
 
 class StubGameplay extends "res://scripts/contracts/gameplay_module.gd":
 	var calls := 0

@@ -2,7 +2,7 @@ extends RefCounted
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Player = preload("res://scripts/views/icon_animation_player.gd")
 const Motion = preload("res://scripts/views/ui_motion.gd")
-const Facility = preload("res://scripts/views/camp_facility.gd")
+const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var bank := Player.BANK
@@ -49,10 +49,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var search := LineEdit.new()
 	search.right_icon = UI.icon("search")
 	host.add_child(search)
-	var facility := Facility.new()
-	facility.set_meta("dock_nav", "forge")
-	facility.theme_type_variation = "FacilityButton"
+	var dock := Dock.instantiate()
+	var facility: Button = dock.get_node("Forge")
+	dock.remove_child(facility)
+	dock.free()
+	facility.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	facility.size = Vector2(220, 130)
+	facility.get_node("Plaque/Icon").texture = UI.icon("book")
 	host.add_child(facility)
 	var motion := Motion.new()
 	host.add_child(motion)
@@ -61,7 +64,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var pb = b.get_meta("ui_icon_player")
 	check.call(a.icon is AnimatedTexture and a.icon != b.icon and pa.texture.get_frame_texture(0) == pb.texture.get_frame_texture(0), "each button owns its playback clock while sharing the compiled frame textures")
 	check.call(pa.texture.get_size() == Vector2(24, 24) and pa.texture.get_frame_texture(0).get_image().get_size() == Vector2i(24, 24) and pa.texture.get_frame_texture(0) == UI.icon("save"), "animated proxies contain individual frames, never the complete atlas sheet")
-	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and facility.plaque_icon is AnimatedTexture, "resource icons, search fields and transparent building plaques receive their own animations")
+	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and facility.plaque_icon is AnimatedTexture and facility.get_node("Plaque/Icon").texture == facility.plaque_icon, "resource icons, search fields and transparent building plaques receive their own animations")
+	check.call(facility.get_meta("ui_icon_player").symbol == "book", "facility animation uses the editor-authored plaque texture instead of a hardcoded symbol")
+	var plaque: Panel = facility.get_node("Plaque")
+	plaque.position += Vector2(8, -3)
+	var effect: Node2D = motion._effect(facility)
+	check.call(effect.target_rect().is_equal_approx(plaque.get_rect().grow(-2)), "interaction highlight follows a manually moved native plaque")
 	var minimum := a.custom_minimum_size
 	var actions := [0]
 	a.pressed.connect(func(): actions[0] += 1)

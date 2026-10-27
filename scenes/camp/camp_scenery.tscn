@@ -1,0 +1,350 @@
+[gd_scene format=3 uid="uid://du3llfgiq1xm8"]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/sand_hills.tres" id="art_0"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/cloud_fuji.tres" id="art_1"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/hill_castle.tres" id="art_2"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/pine_peak.tres" id="art_3"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/twin_waterfall.tres" id="art_4"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/bonsai_islands.tres" id="art_5"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/shrine_island.tres" id="art_6"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/castle_city.tres" id="art_7"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/mountain_monastery.tres" id="art_8"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/golden_hall.tres" id="art_9"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/ginkgo.tres" id="art_10"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/maple_tree.tres" id="art_11"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cherry_tree.tres" id="art_12"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/plum_tree.tres" id="art_13"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/bamboo.tres" id="art_14"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="art_15"]
+[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
+
+[node name="CampScenery" type="Control" unique_id=1110633044]
+texture_filter = 1
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1206.0
+offset_bottom = 124.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Sky" type="ColorRect" parent="." unique_id=2109303979]
+layout_mode = 0
+offset_right = 1206.0
+offset_bottom = 124.0
+mouse_filter = 2
+color = Color(0.780392, 0.878431, 0.882353, 1)
+
+[node name="SandHills01" type="TextureRect" parent="." unique_id=1470903328]
+texture_filter = 1
+layout_mode = 0
+offset_left = -70.0
+offset_top = 77.0
+offset_right = 118.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="SandHills02" type="TextureRect" parent="." unique_id=160729770]
+texture_filter = 1
+layout_mode = 0
+offset_left = 328.0
+offset_top = 77.0
+offset_right = 516.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="SandHills03" type="TextureRect" parent="." unique_id=1696403925]
+texture_filter = 1
+layout_mode = 0
+offset_left = 806.0
+offset_top = 91.0
+offset_right = 947.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+flip_h = true
+
+[node name="SandHills04" type="TextureRect" parent="." unique_id=1379241969]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1227.0
+offset_top = 77.0
+offset_right = 1415.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+flip_h = true
+
+[node name="CloudFuji01" type="TextureRect" parent="." unique_id=1223729519]
+texture_filter = 1
+layout_mode = 0
+offset_left = 839.0
+offset_top = 25.0
+offset_right = 1026.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_1")
+expand_mode = 1
+
+[node name="HillCastle01" type="TextureRect" parent="." unique_id=829451534]
+texture_filter = 1
+layout_mode = 0
+offset_left = -26.0
+offset_top = 56.0
+offset_right = 109.0
+offset_bottom = 118.0
+mouse_filter = 2
+texture = ExtResource("art_2")
+expand_mode = 1
+
+[node name="PinePeak01" type="TextureRect" parent="." unique_id=1373252369]
+texture_filter = 1
+layout_mode = 0
+offset_left = 270.0
+offset_top = 40.0
+offset_right = 452.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("art_3")
+expand_mode = 1
+
+[node name="TwinWaterfall01" type="TextureRect" parent="." unique_id=1703446900]
+texture_filter = 1
+layout_mode = 0
+offset_left = 416.0
+offset_top = 9.0
+offset_right = 579.0
+offset_bottom = 121.0
+mouse_filter = 2
+texture = ExtResource("art_4")
+expand_mode = 1
+
+[node name="BonsaiIslands01" type="TextureRect" parent="." unique_id=2030719207]
+texture_filter = 1
+layout_mode = 0
+offset_left = 193.0
+offset_top = 68.0
+offset_right = 325.0
+offset_bottom = 121.0
+mouse_filter = 2
+texture = ExtResource("art_5")
+expand_mode = 1
+
+[node name="ShrineIsland01" type="TextureRect" parent="." unique_id=539523405]
+texture_filter = 1
+layout_mode = 0
+offset_left = 937.0
+offset_top = 53.0
+offset_right = 1063.0
+offset_bottom = 115.0
+mouse_filter = 2
+texture = ExtResource("art_6")
+expand_mode = 1
+
+[node name="CastleCity01" type="TextureRect" parent="." unique_id=1795678567]
+texture_filter = 1
+layout_mode = 0
+offset_left = 74.0
+offset_top = 41.0
+offset_right = 203.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("art_7")
+expand_mode = 1
+
+[node name="MountainMonastery01" type="TextureRect" parent="." unique_id=793985352]
+texture_filter = 1
+layout_mode = 0
+offset_left = 634.0
+offset_top = 63.0
+offset_right = 761.0
+offset_bottom = 127.0
+mouse_filter = 2
+texture = ExtResource("art_8")
+expand_mode = 1
+
+[node name="GoldenHall01" type="TextureRect" parent="." unique_id=1119842250]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1088.0
+offset_top = 54.0
+offset_right = 1215.0
+offset_bottom = 123.0
+mouse_filter = 2
+texture = ExtResource("art_9")
+expand_mode = 1
+
+[node name="GrassGround" type="ColorRect" parent="." unique_id=1303316214]
+layout_mode = 0
+offset_top = 93.0
+offset_right = 1206.0
+offset_bottom = 109.0
+mouse_filter = 2
+color = Color(0.65098, 0.709804, 0.552941, 1)
+
+[node name="Path" type="ColorRect" parent="." unique_id=1249437249]
+layout_mode = 0
+offset_top = 109.0
+offset_right = 1206.0
+offset_bottom = 124.0
+mouse_filter = 2
+color = Color(0.815686, 0.741176, 0.572549, 1)
+
+[node name="PathEdge" type="ColorRect" parent="." unique_id=1646863664]
+layout_mode = 0
+offset_top = 121.0
+offset_right = 1206.0
+offset_bottom = 124.0
+mouse_filter = 2
+color = Color(0.6, 0.529412, 0.407843, 1)
+
+[node name="Ginkgo01" type="TextureRect" parent="." unique_id=1802485300]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 303.0
+offset_top = 41.0
+offset_right = 342.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_10")
+expand_mode = 1
+
+[node name="MapleTree01" type="TextureRect" parent="." unique_id=1009653032]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 563.0
+offset_top = 30.0
+offset_right = 639.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_11")
+expand_mode = 1
+
+[node name="Ginkgo02" type="TextureRect" parent="." unique_id=1161103738]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 988.0
+offset_top = 11.0
+offset_right = 1047.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_10")
+expand_mode = 1
+flip_h = true
+
+[node name="MapleTree02" type="TextureRect" parent="." unique_id=1553111986]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 256.0
+offset_top = 50.0
+offset_right = 310.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_11")
+expand_mode = 1
+
+[node name="Ginkgo03" type="TextureRect" parent="." unique_id=1313984541]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 658.0
+offset_top = 49.0
+offset_right = 691.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_10")
+expand_mode = 1
+flip_h = true
+
+[node name="MapleTree03" type="TextureRect" parent="." unique_id=1288544254]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 954.0
+offset_top = 41.0
+offset_right = 1017.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_11")
+expand_mode = 1
+flip_h = true
+
+[node name="Ginkgo04" type="TextureRect" parent="." unique_id=1798806340]
+modulate = Color(1, 1, 1, 0.74)
+texture_filter = 1
+layout_mode = 0
+offset_left = 1150.0
+offset_top = 49.0
+offset_right = 1183.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("art_10")
+expand_mode = 1
+flip_h = true
+
+[node name="CherryTree01" type="TextureRect" parent="." unique_id=1949372339]
+texture_filter = 1
+layout_mode = 0
+offset_left = 15.0
+offset_top = 19.0
+offset_right = 122.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("art_12")
+expand_mode = 1
+
+[node name="PlumTree01" type="TextureRect" parent="." unique_id=1888326548]
+texture_filter = 1
+layout_mode = 0
+offset_left = 672.0
+offset_top = 21.0
+offset_right = 773.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_13")
+expand_mode = 1
+flip_h = true
+
+[node name="Bamboo01" type="TextureRect" parent="." unique_id=658015223]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1162.0
+offset_top = 53.0
+offset_right = 1207.0
+offset_bottom = 110.0
+mouse_filter = 2
+texture = ExtResource("art_14")
+expand_mode = 1
+
+[node name="CherryTree02" type="TextureRect" parent="." unique_id=637778048]
+texture_filter = 1
+layout_mode = 0
+offset_left = 995.0
+offset_top = 35.0
+offset_right = 1080.0
+offset_bottom = 105.0
+mouse_filter = 2
+texture = ExtResource("art_12")
+expand_mode = 1
+flip_h = true
+
+[node name="TownLantern01" type="TextureRect" parent="." unique_id=869441714]
+texture_filter = 1
+layout_mode = 0
+offset_left = 344.0
+offset_top = 68.0
+offset_right = 364.0
+offset_bottom = 111.0
+mouse_filter = 2
+texture = ExtResource("art_15")
+expand_mode = 1

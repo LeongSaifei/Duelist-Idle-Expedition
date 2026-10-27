@@ -79,10 +79,6 @@ func arrange() -> void:
 	status_width = minf(210, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	resource_width = minf(340, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	_arrange_resources()
-	for key in ["roster", "forge", "camp", "pvp"]:
-		var facility: Button = nav[key]
-		facility.ground_y = scenery.position.y + scenery.ground_level() - facility.position.y
-		facility.queue_redraw()
 	queue_redraw()
 
 ## 四格等分右上角。场景里写的 offset 只当编辑器预览，运行时一律按实际宽度重排，

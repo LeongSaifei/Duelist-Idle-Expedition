@@ -41,6 +41,8 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 | `assets/`、`scenes/` | 素材与场景 |
 | `tests/`、`tools/` | 检查与启动工具 |
 
+场景按营地、界面窗口 / 页面 / 组件、开发工具归类，入口索引见 [场景导航](scenes/README.md)。
+
 ## 角色动画资源
 
 当前正式目录为 `assets/sprites/`（PNG）和 `assets/animations/characters/`（SpriteFrames、角色场景及图录）。共有 **96 个角色、55 套附属效果、682 个动作、1,169 张 PNG**；人类 33、怪物 35、灵宠 28。旅团名录自动读取完整人类目录，只有已绑定玩法数据的成员开放招募、升级和强化。
@@ -50,13 +52,13 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 - 早期多帧图集保留原有效果；后期独立帧采用二倍精度、统一调色及锐化。正式场景自带缩放，逻辑体型与锚点不变。
 - `asset_manifest.json` 记录图片哈希、动画规格与像素密度。旧素材及历史处理版本保存在 `archive/character_assets_20261026/`，不导入和打包。
 - 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/ANIMATION/README.md)。
-- 打开 `scenes/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
+- 打开 `scenes/dev/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
 
 旧横向图集生成器用于兼容制作流程，不应覆盖当前双精度正式资源。
 
 ## 背景素材与横版示例
 
-打开 `scenes/background_side_scroller.tscn` 按 F6，运行独立 1280×720 横版场景：
+打开 `scenes/dev/previews/background_side_scroller.tscn` 按 F6，运行独立 1280×720 横版场景：
 6000 像素的山间参道、神社与竹林、宿场町，包含四层视差、地面碰撞和角色动画。
 使用 A/D 或方向键行走、空格跳跃、R 回到起点、G 查看素材图鉴（Esc 关闭）。
 场景是美术搭建与移动示例，未接入战斗和存档，也不更改主游戏入口或桌面窗口配置。
@@ -81,7 +83,7 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。当前为 v0.1 界面框�
 godot --headless --path . --script tools/generate_background_assets.gd
 godot --headless --path . --script tools/generate_background_assets.gd -- --check
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd
-godot --path . scenes/background_side_scroller.tscn -- --smoke-test
+godot --path . scenes/dev/previews/background_side_scroller.tscn -- --smoke-test
 ```
 
 macOS 可将 `godot` 替换为 `/Applications/Godot.app/Contents/MacOS/Godot`。

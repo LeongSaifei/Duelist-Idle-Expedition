@@ -28,6 +28,8 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	if is_instance_valid(view):
 		dispose()
 	view = value
+	if view.has_method("reset_achievement_notifications"):
+		view.reset_achievement_notifications()
 	view.action_requested.connect(request_action)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
@@ -103,6 +105,8 @@ func new_game() -> void:
 	if result != OK:
 		view.show_message(saves.warning)
 		return
+	if view.has_method("reset_achievement_notifications"):
+		view.reset_achievement_notifications()
 	model.restore_state(initial)
 	offline_reward = {}
 	session_reset.emit()
@@ -118,6 +122,8 @@ func restore_backup() -> void:
 	if not bool(result.ok):
 		view.show_message(String(result.reason))
 		return
+	if view.has_method("reset_achievement_notifications"):
+		view.reset_achievement_notifications()
 	model.restore_state(result.state)
 	offline_reward = {}
 	session_reset.emit()

@@ -1,5 +1,6 @@
 extends Node2D
 ## Border-only feedback: never moves text, scales sprites or takes mouse input.
+const Bindings = preload("res://scripts/views/scene_bindings.gd")
 var button: BaseButton
 var facility := false
 var hover_amount := 0.0:
@@ -47,10 +48,7 @@ func _draw() -> void:
 		return
 	if maxf(hover_amount, click_amount) < 0.005:
 		return
-	var rect := Rect2(Vector2.ONE * 2.5, button.size - Vector2.ONE * 5)
-	if facility:
-		# Building art remains untouched; highlight only its existing nameplate.
-		rect = Rect2(Vector2((button.size.x - 82) / 2 + 2, button.size.y - 17), Vector2(78, 14))
+	var rect := target_rect()
 	if rect.size.x < 6 or rect.size.y < 6:
 		return
 	var color := Color("d2af66")
@@ -69,3 +67,11 @@ func _draw() -> void:
 		var flash := Color("f5d39b")
 		flash.a = click_amount * 0.85
 		draw_line(Vector2(rect.position.x + leg, rect.end.y), Vector2(rect.end.x - leg, rect.end.y), flash, 2.0, false)
+
+
+func target_rect() -> Rect2:
+	if facility:
+		var plaque: Control = Bindings.collect(button, "facility_ref").get("plaque")
+		if plaque != null:
+			return (button.get_global_transform().affine_inverse() * plaque.get_global_transform() * Rect2(Vector2.ZERO, plaque.size)).grow(-2)
+	return Rect2(Vector2.ONE * 2.5, button.size - Vector2.ONE * 5)

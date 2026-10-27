@@ -6,7 +6,9 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 const WindowMode = preload("res://scripts/views/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/character_library.gd")
 const CharacterBrowser = preload("res://scripts/views/character_browser.gd")
-const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置"}
+const AchievementPage = preload("res://scripts/views/achievement_page.gd")
+const AchievementNotice = preload("res://scripts/views/achievement_notice.gd")
+const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置", "achievements": "成就"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
@@ -46,7 +48,11 @@ var camp_caps: Label
 var reset_button: Button
 var restore_button: Button
 var restore_hint: Label
-var achievement_summary: Label
+var achievement_page: VBoxContainer
+var achievement_notice: PanelContainer
+var achievement_seen := {}
+var achievement_baseline := false
+var achievement_entry: Button
 var restore_available := false
 ## 未实装 / 未解锁仅灰化角色立绘，保留纸色卡面与状态文字的对比度。
 const LOCKED_TINT := Color(0.60, 0.65, 0.72)
@@ -245,13 +251,51 @@ func _build_dev_panel() -> void:
 
 
 func _build_achievement_panel() -> void:
-	var host := _page_content(pages.get("settings"))
-	if host == null:
+	achievement_page = AchievementPage.new()
+	achievement_page.name = "AchievementPage"
+	achievement_page.theme = refs.management.theme
+	achievement_page.visible = false
+	pages.settings.get_parent().add_child(achievement_page)
+	pages["achievements"] = achievement_page
+	achievement_entry = nav.achievements
+	# The same entrance is available while any management page is open.
+	var shortcut := _extra_button("成就", _show_achievements)
+	UI.button_icon(shortcut, "reward")
+	var header: Node = refs.window_title.get_parent()
+	header.add_child(shortcut)
+	header.move_child(shortcut, header.get_child_count() - 3)
+	achievement_notice = AchievementNotice.new()
+	achievement_notice.name = "AchievementNotice"
+	achievement_notice.theme = refs.management.theme
+	camp_dock.add_child(achievement_notice)
+	achievement_notice.opened.connect(_show_achievements)
+
+func reset_achievement_notifications() -> void:
+	achievement_seen.clear()
+	achievement_baseline = false
+	achievement_notice.clear()
+
+func _refresh_achievements() -> void:
+	var data: Dictionary = presentation.get("achievements", {})
+	achievement_page.render(data)
+	achievement_entry.tooltip_text = "功绩阁 · 已解锁 %d / %d · 快捷键 6" % [int(data.get("unlocked", 0)), int(data.get("total", 0))]
+	for row in data.get("rows", []):
+		if not bool(row.done):
+			continue
+		var id := str(row.id)
+		if achievement_baseline and not achievement_seen.has(id):
+			achievement_notice.enqueue(row)
+		achievement_seen[id] = true
+	achievement_baseline = true
+
+func _place_achievement_notice() -> void:
+	if achievement_notice == null:
 		return
-	var column := _extra_panel(host, "成就", "e9dec3")
-	achievement_summary = _extra_paragraph("")
-	column.add_child(achievement_summary)
-	column.add_child(_extra_button("查看成就列表", _show_achievements))
+	var host: Control = refs.management_surface if management_window.visible else floating_status if window_mode.compact else camp_dock
+	if achievement_notice.get_parent() != host:
+		achievement_notice.reparent(host, false)
+	achievement_notice.position = Vector2(maxf(0, (host.size.x - 350) / 2), 50 if management_window.visible else 36 if host == camp_dock else 4)
+	achievement_notice.size = Vector2(350, 88)
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -381,7 +425,7 @@ func _navigate(key: String) -> void:
 	var page_changed := active_page != key or not management_window.visible
 	active_page = key
 	nav.forge.set_pressed_no_signal(false)
-	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
+	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置", "achievements": "旅途成就"}[key]
 	if key == "expedition":
 		_show_codex(false)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
@@ -444,10 +488,7 @@ func _refresh() -> void:
 			presentation.party.size(), int(presentation.party_limit), _next_hint(presentation.party_next_camp, "可多派 1 人"),
 			int(presentation.roster_count), int(presentation.roster_limit), _next_hint(presentation.roster_next_camp, "可多招 1 人"),
 			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业")]
-	if achievement_summary != null:
-		var achieved: Dictionary = presentation.get("achievements", {})
-		achievement_summary.text = "已达成 %d / %d。成就只记录旅程，不改动任何属性。" % [
-			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
+	_refresh_achievements()
 	if restore_button != null:
 		restore_button.disabled = not restore_available
 		restore_hint.text = "最近一次重置前的备份：可恢复。" if restore_available else "还没有重置备份 —— 先重置一次，这里才会亮。"
@@ -769,14 +810,7 @@ func _confirm_restore() -> void:
 
 
 func _show_achievements() -> void:
-	var data: Dictionary = presentation.get("achievements", {})
-	var rows: Array = data.get("rows", [])
-	var lines: Array[String] = []
-	for row in rows:
-		var mark := "v" if bool(row.done) else "·"
-		lines.append("%s  %s  —  %s（%d/%d）" % [mark, row.name, row.desc, int(row.progress), int(row.goal)])
-	show_modal("成就  %d / %d" % [int(data.get("unlocked", 0)), int(data.get("total", rows.size()))],
-		"成就只记录旅程，不影响战力或数值。\n\n" + "\n".join(lines))
+	_navigate("achievements")
 
 
 ## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。
@@ -799,6 +833,7 @@ func reset_session() -> void:
 
 func tick_display(delta: float) -> void:
 	window_mode.tick(delta)
+	_place_achievement_notice()
 
 func show_message(value: String) -> void:
 	events.append(value)
@@ -841,6 +876,14 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
+	for scenery_node in [camp_dock.scenery, camp_dock.foreground_scenery]:
+		scenery_node.set_motion_enabled(enabled)
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		nav[key].set_motion_enabled(enabled)
+	if achievement_page != null:
+		achievement_page.set_motion_enabled(enabled)
+	if achievement_notice != null:
+		achievement_notice.set_motion_enabled(enabled)
 	if motion_feedback != null:
 		motion_feedback.set_enabled(enabled)
 	if refs.has("roster_browser"):

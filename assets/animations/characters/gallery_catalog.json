@@ -1,6 +1,6 @@
 {
-	"animation_count": 695,
-	"character_count": 96,
+	"animation_count": 702,
+	"character_count": 97,
 	"effect_count": 61,
 	"roles": [
 		{
@@ -3335,6 +3335,57 @@
 			"pixel_density": 1.0,
 			"resource": "res://assets/animations/characters/Humans/Samurai/Executioner/sprite_frames.tres",
 			"scene": "res://assets/animations/characters/Humans/Samurai/Executioner/animated_sprite.tscn"
+		},
+		{
+			"animations": [
+				{
+					"fps": 16.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack1"
+				},
+				{
+					"fps": 14.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "attack2"
+				},
+				{
+					"fps": 18.0,
+					"frame_count": 4,
+					"loop": false,
+					"name": "dash"
+				},
+				{
+					"fps": 7.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "death"
+				},
+				{
+					"fps": 12.0,
+					"frame_count": 3,
+					"loop": false,
+					"name": "hit"
+				},
+				{
+					"fps": 6.0,
+					"frame_count": 3,
+					"loop": true,
+					"name": "idle"
+				},
+				{
+					"fps": 10.0,
+					"frame_count": 4,
+					"loop": true,
+					"name": "run"
+				}
+			],
+			"id": "Humans/Samurai/Ronin",
+			"name": "Ronin",
+			"pixel_density": 2.0,
+			"resource": "res://assets/animations/characters/Humans/Samurai/Ronin/sprite_frames.tres",
+			"scene": "res://assets/animations/characters/Humans/Samurai/Ronin/animated_sprite.tscn"
 		},
 		{
 			"animations": [

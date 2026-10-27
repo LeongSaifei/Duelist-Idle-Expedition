@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/views/game_view.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/camp_dock.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/floating_status.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/management_panel.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/confirmation_dialog.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_dock.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/windows/floating_status.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/windows/management_panel.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/windows/confirmation_dialog.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/eye.svg" id="7"]
 
 [node name="GameView" type="Control"]

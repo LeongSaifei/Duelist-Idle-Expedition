@@ -1,0 +1,112 @@
+{
+  "generator": "built-in image_gen",
+  "transparent_background": true,
+  "display_size": 96,
+  "entries": {
+    "first_party": {
+      "name": "初结旅团",
+      "file": "first_party.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1b4b07ae10123b68817c63ce3432dcc009806ecf80a32a64c2d53afab2fc7138"
+    },
+    "full_roster": {
+      "name": "群英荟萃",
+      "file": "full_roster.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c0acec8156238834ff0e7fa9c24e02a05001b44e669b16e53fd0d4535ede9ff6"
+    },
+    "level_5": {
+      "name": "小有所成",
+      "file": "level_5.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b7c628b276213ef5be6fe3a954f0ba1ae0e6b7895ced7cf18a1e21fc3962f470"
+    },
+    "level_10": {
+      "name": "独当一面",
+      "file": "level_10.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "6a03ddd692c92e1f8f1e116d4f5682350bf61d82e5dc7b79ae4570bec67ffea0"
+    },
+    "level_20": {
+      "name": "登峰造极",
+      "file": "level_20.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e528b6a2e650d7e28071108fe1ced372d6969a26bda29af73863fd5a9912e926"
+    },
+    "break_first": {
+      "name": "初破桎梏",
+      "file": "break_first.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4327647b5636c95596891801a37ab6d8a560e904abe91dca5e31eb955dda0717"
+    },
+    "spec_first": {
+      "name": "道有专攻",
+      "file": "spec_first.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e90f3e164740e3d5315e02b4ac3b7469206f1356dffec10794e5565e2d8e8dfc"
+    },
+    "spec_all": {
+      "name": "博采众长",
+      "file": "spec_all.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ec0cec84b1162a80d55566b408c139378d50158f9f79d9e5a451bc77bd97f260"
+    },
+    "gear_5": {
+      "name": "初试锋芒",
+      "file": "gear_5.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "23295b5e8071579b264ebc752827af29d0d2cec7ca737625e00d4c38680b4434"
+    },
+    "gear_10": {
+      "name": "百炼成钢",
+      "file": "gear_10.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "065cfa69b2b8e81088874cb16d30b29f41584997f734eea3cb7d71acdc47d9a0"
+    },
+    "camp_5": {
+      "name": "薪火渐旺",
+      "file": "camp_5.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e839ad3408cc7d72628cddf4142aaef3e02a1063b784f6c984d8fc69201a3d5e"
+    },
+    "camp_10": {
+      "name": "灯火可亲",
+      "file": "camp_10.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7f18f88bfde13a26dd96b793baf8162662a697416b47a85d54adcb8e85a5b8db"
+    },
+    "camp_20": {
+      "name": "灯火通明",
+      "file": "camp_20.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "fd33ff9d8eb0a247fb64ceb6a9e2527427961d2e6e138e544e4fa7875bb7820f"
+    },
+    "gold_10000": {
+      "name": "小有积蓄",
+      "file": "gold_10000.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "bf4d13c8b464e8cb20deb520968185bc0fe3b08372816ded11465c49b05a0dbb"
+    },
+    "all_level_10": {
+      "name": "齐头并进",
+      "file": "all_level_10.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3dcf89479445dcdcf154bd33cccc3467e5d576e79e64a4a532d3445f535496d2"
+    }
+  }
+}

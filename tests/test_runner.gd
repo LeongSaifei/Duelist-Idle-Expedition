@@ -10,6 +10,7 @@ const BattleConfig = preload("res://scripts/battle_core/point_circle/config.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
+const AchievementArtTests = preload("res://tests/test_achievement_art.gd")
 const IconTests = preload("res://tests/test_icon_animations.gd")
 const MotionTests = preload("res://tests/test_ui_motion.gd")
 const SceneTests = preload("res://tests/test_ui_scenes.gd")
@@ -59,6 +60,7 @@ func _run() -> void:
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
+	AchievementArtTests.new().run(self, check)
 	IconTests.new().run(self, check)
 	TypographyTests.new().run(self, check)
 	ActiveStyleTests.new().run(self, check)
@@ -525,6 +527,14 @@ func _test_achievements() -> void:
 	var mixed := Model.new()
 	check(not Achievements.evaluate(mixed.state).any(func(row): return row.id == "all_level_10" and row.done),
 		"achievement: all-members milestone stays locked while levels differ")
+
+	var spent := Data.starting_state()
+	spent.gold = 0
+	spent.achievements = ["gold_10000"]
+	check(Achievements.evaluate(spent).any(func(row): return row.id == "gold_10000" and row.done),
+		"achievement: spending gold never relocks an earned milestone")
+	check(Achievements.newly_unlocked(spent, spent.achievements).is_empty(),
+		"achievement: retained unlocks cannot emit duplicate notifications")
 
 	# 未知 id 不能写进存档
 	var tampered := Data.starting_state()

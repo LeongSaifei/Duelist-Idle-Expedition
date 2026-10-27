@@ -1,0 +1,1323 @@
+[gd_scene format=3 uid="uid://ctxe7v2e7076v"]
+
+[ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp_dock.gd" id="1_hy3a6"]
+[ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="19_cnwr6"]
+[ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp_facility.gd" id="24_0buih"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/barracks.tres" id="25_epsjq"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/inn.tres" id="26_6q0lf"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/stone_well.tres" id="27_okm3i"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/grain_store.tres" id="28_u63hs"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/forge.tres" id="29_688qs"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cart.tres" id="30_rnbb4"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_pile.tres" id="31_rvp15"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/tea_house.tres" id="32_dfpng"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/thatch_house.tres" id="33_od3us"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/parasol_bench.tres" id="34_68lqi"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/watchtower.tres" id="35_4vyuu"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/palisade_gate.tres" id="36_qnhl5"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_stack.tres" id="37_aollr"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/weapons.tres" id="38_wovpg"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/votive_board.tres" id="achievement_board"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres" id="achievement_hall"]
+[ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
+[ext_resource type="Texture2D" uid="uid://cxb5i5326e6m5" path="res://assets/ui/icons/source/reward.svg" id="plaque_achievements"]
+[ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp.svg" id="plaque_camp"]
+[ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/forge.svg" id="plaque_forge"]
+[ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/ui/samurai/camp_plaque_normal.tres" id="plaque_normal"]
+[ext_resource type="Texture2D" uid="uid://dy65xnc8gtfwr" path="res://assets/ui/icons/source/pvp.svg" id="plaque_pvp"]
+[ext_resource type="Texture2D" uid="uid://dalxxl0wv5dr0" path="res://assets/ui/icons/source/member.svg" id="plaque_roster"]
+[ext_resource type="Theme" uid="uid://be2e33xkxrds6" path="res://assets/ui/game_theme.tres" id="shared_6"]
+[ext_resource type="Texture2D" uid="uid://c7a7un3gaatfh" path="res://assets/ui/icons/source/home.svg" id="shared_7"]
+[ext_resource type="Texture2D" uid="uid://b741uuu8tkcvy" path="res://assets/ui/icons/source/weapon.svg" id="shared_8"]
+[ext_resource type="Texture2D" uid="uid://bfufp757syuwj" path="res://assets/ui/icons/source/coin.svg" id="shared_9"]
+[ext_resource type="Texture2D" uid="uid://comheiv84415x" path="res://assets/ui/icons/source/wood.svg" id="shared_10"]
+[ext_resource type="Texture2D" uid="uid://ci2p7imu1bco1" path="res://assets/ui/icons/source/compact.svg" id="shared_14"]
+[ext_resource type="Texture2D" uid="uid://fw004e7xrpvw" path="res://assets/ui/icons/source/save.svg" id="shared_15"]
+[ext_resource type="Texture2D" uid="uid://dyufxevtixb0s" path="res://assets/ui/icons/source/eye.svg" id="shared_16"]
+[ext_resource type="Texture2D" uid="uid://omluke78k8sk" path="res://assets/ui/icons/source/move.svg" id="shared_17"]
+[ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/settings.svg" id="shared_18"]
+[ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/exit.svg" id="shared_19"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cwjsx"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xtypw"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86ign"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_66dp2"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sa4p"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7laq"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5w43g"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1sqko"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+
+[node name="CampDock" type="Control" unique_id=841014373]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("shared_6")
+script = ExtResource("1_hy3a6")
+metadata/game_ref = "dock"
+metadata/dock_ref = "dock"
+
+[node name="Scenery" parent="." unique_id=86915135 instance=ExtResource("2_6syqt")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CherryTree01" parent="Scenery" index="24" unique_id=1949372339]
+offset_left = -4.0
+offset_right = 103.0
+
+[node name="Home" type="Button" parent="." unique_id=402003009]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -176.0
+offset_bottom = 32.0
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_nerfn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_cwjsx")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_xtypw")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_86ign")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_66dp2")
+toggle_mode = true
+button_pressed = true
+text = "营地"
+icon = ExtResource("shared_7")
+icon_alignment = 2
+expand_icon = true
+metadata/game_ref = "home"
+metadata/dock_ref = "home"
+
+[node name="Expedition" type="Button" parent="." unique_id=455443918]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_right = 176.0
+offset_bottom = 32.0
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
+toggle_mode = true
+text = "战斗"
+icon = ExtResource("shared_8")
+expand_icon = true
+metadata/dock_nav = "expedition"
+
+[node name="CampBadge" type="Label" parent="." unique_id=1940238818]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
+text = "营地 Lv.1 · 休整中"
+vertical_alignment = 1
+text_overrun_behavior = 3
+metadata/game_ref = "camp_badge"
+metadata/dock_ref = "camp_badge"
+
+[node name="Toast" type="Label" parent="." unique_id=511255357]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.20392157, 0.26666668, 0.24313726, 1)
+text_overrun_behavior = 3
+metadata/game_ref = "toast"
+metadata/dock_ref = "toast"
+
+[node name="SaveStatus" type="Label" parent="." unique_id=327743609]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 9.0
+offset_right = 200.0
+offset_bottom = 31.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
+text_overrun_behavior = 3
+metadata/game_ref = "save_status"
+metadata/dock_ref = "save_status"
+
+[node name="DockParty" type="Label" parent="." unique_id=1471094759]
+layout_mode = 0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.48235294, 0.50980395, 0.4509804, 1)
+text = "成员 3 · 编队 3/4"
+text_overrun_behavior = 3
+metadata/game_ref = "dock_party"
+metadata/dock_ref = "dock_party"
+
+[node name="Gold" type="Label" parent="." unique_id=147467276]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -318.0
+offset_top = 9.0
+offset_right = -257.0
+offset_bottom = 31.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
+text = "160"
+vertical_alignment = 1
+text_overrun_behavior = 3
+metadata/game_ref = "gold"
+metadata/dock_ref = "gold"
+
+[node name="Wood" type="Label" parent="." unique_id=33506062]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -233.0
+offset_top = 9.0
+offset_right = -172.0
+offset_bottom = 31.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
+text = "25"
+vertical_alignment = 1
+text_overrun_behavior = 3
+metadata/game_ref = "wood"
+metadata/dock_ref = "wood"
+
+[node name="GoldIcon" type="TextureRect" parent="." unique_id=865825300]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 12.0
+offset_right = -320.0
+offset_bottom = 28.0
+tooltip_text = "金币"
+texture = ExtResource("shared_9")
+expand_mode = 1
+stretch_mode = 5
+metadata/game_ref = "gold_icon"
+metadata/dock_ref = "gold_icon"
+
+[node name="WoodIcon" type="TextureRect" parent="." unique_id=2127100613]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -251.0
+offset_top = 12.0
+offset_right = -235.0
+offset_bottom = 28.0
+tooltip_text = "木材"
+texture = ExtResource("shared_10")
+expand_mode = 1
+stretch_mode = 5
+metadata/game_ref = "wood_icon"
+metadata/dock_ref = "wood_icon"
+
+[node name="Roster" type="Button" parent="." unique_id=1636525714]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.2
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 35.0
+offset_right = 22.2
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"FacilityButton"
+toggle_mode = true
+script = ExtResource("24_0buih")
+metadata/dock_nav = "roster"
+
+[node name="Barracks" type="TextureRect" parent="Roster" unique_id=1306979680]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -27.60001
+offset_top = -60.0
+offset_right = 76.39999
+offset_bottom = -23.0
+mouse_filter = 2
+texture = ExtResource("25_epsjq")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Roster/Barracks" unique_id=1815628377]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 37.0
+offset_right = 98.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Roster/Barracks" unique_id=363346979]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 36.0
+offset_right = 96.0
+offset_bottom = 39.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Inn" type="TextureRect" parent="Roster" unique_id=165657590]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -69.60001
+offset_top = -102.0
+offset_right = -11.60001
+offset_bottom = -20.0
+mouse_filter = 2
+texture = ExtResource("26_6q0lf")
+expand_mode = 1
+stretch_mode = 4
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Roster/Inn" unique_id=1341089937]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 82.0
+offset_right = 56.0
+offset_bottom = 83.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Roster/Inn" unique_id=714458475]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 4.0
+offset_top = 81.0
+offset_right = 54.0
+offset_bottom = 84.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="StoneWell" type="TextureRect" parent="Roster" unique_id=713151561]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 44.39999
+offset_top = -48.0
+offset_right = 76.39999
+offset_bottom = -18.0
+mouse_filter = 2
+texture = ExtResource("27_okm3i")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Roster/StoneWell" unique_id=404854224]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 32.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Roster/StoneWell" unique_id=793482831]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 29.0
+offset_right = 30.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Plaque" type="Panel" parent="Roster" unique_id=1161397140]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -19.0
+offset_right = 41.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("plaque_normal")
+metadata/facility_ref = "plaque"
+
+[node name="Icon" type="TextureRect" parent="Roster/Plaque" unique_id=1881999931]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = ExtResource("plaque_roster")
+expand_mode = 1
+metadata/facility_ref = "icon"
+
+[node name="Caption" type="Label" parent="Roster/Plaque" unique_id=1818727824]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 78.0
+offset_bottom = 18.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
+text = "居所"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/facility_ref = "caption"
+
+[node name="Forge" type="Button" parent="." unique_id=1861333410]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.2
+anchor_right = 0.4
+anchor_bottom = 1.0
+offset_left = 22.2
+offset_top = 35.0
+offset_right = 7.4
+offset_bottom = -3.0
+tooltip_text = "兵装强化 · 打开旅团整备"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"FacilityButton"
+toggle_mode = true
+script = ExtResource("24_0buih")
+metadata/dock_nav = "forge"
+
+[node name="GrainStore" type="TextureRect" parent="Forge" unique_id=1016906766]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -3.8000183
+offset_top = -72.0
+offset_right = 56.19998
+offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("28_u63hs")
+expand_mode = 1
+stretch_mode = 4
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Forge/GrainStore" unique_id=1037866941]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = 62.0
+offset_right = 65.0
+offset_bottom = 63.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Forge/GrainStore" unique_id=436912940]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 5.0
+offset_top = 61.0
+offset_right = 63.0
+offset_bottom = 64.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Forge" type="TextureRect" parent="Forge" unique_id=1069028836]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -72.60001
+offset_top = -87.0
+offset_right = 13.39999
+offset_bottom = -20.0
+mouse_filter = 2
+texture = ExtResource("29_688qs")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Forge/Forge" unique_id=604859751]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 4.0
+offset_top = 67.0
+offset_right = 82.0
+offset_bottom = 68.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Forge/Forge" unique_id=1692144281]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 66.0
+offset_right = 80.0
+offset_bottom = 69.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Cart" type="TextureRect" parent="Forge" unique_id=2055930991]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 37.19998
+offset_top = -47.0
+offset_right = 87.19998
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("30_rnbb4")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Forge/Cart" unique_id=1453895215]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 29.0
+offset_right = 48.0
+offset_bottom = 30.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Forge/Cart" unique_id=1979633934]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 46.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="BarrelPile" type="TextureRect" parent="Forge" unique_id=1752305642]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.60001
+offset_top = -37.0
+offset_right = -59.60001
+offset_bottom = -18.0
+mouse_filter = 2
+texture = ExtResource("31_rvp15")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=994317739]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 19.0
+offset_right = 26.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=524073538]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 18.0
+offset_right = 24.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Plaque" type="Panel" parent="Forge" unique_id=1234164389]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -19.0
+offset_right = 41.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("plaque_normal")
+metadata/facility_ref = "plaque"
+
+[node name="Icon" type="TextureRect" parent="Forge/Plaque" unique_id=481221539]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = ExtResource("plaque_forge")
+expand_mode = 1
+metadata/facility_ref = "icon"
+
+[node name="Caption" type="Label" parent="Forge/Plaque" unique_id=43930502]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 78.0
+offset_bottom = 18.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
+text = "兵装"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/facility_ref = "caption"
+
+[node name="Camp" type="Button" parent="." unique_id=1334673403]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.4
+anchor_right = 0.6
+anchor_bottom = 1.0
+offset_left = 7.4
+offset_top = 35.0
+offset_right = -7.4
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"FacilityButton"
+toggle_mode = true
+script = ExtResource("24_0buih")
+metadata/dock_nav = "camp"
+
+[node name="TeaHouse" type="TextureRect" parent="Camp" unique_id=353451829]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -9.0
+offset_top = -83.0
+offset_right = 88.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("32_dfpng")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Camp/TeaHouse" unique_id=384826731]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 5.0
+offset_top = 59.0
+offset_right = 92.0
+offset_bottom = 60.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Camp/TeaHouse" unique_id=639622404]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 7.0
+offset_top = 58.0
+offset_right = 90.0
+offset_bottom = 61.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="ThatchHouse" type="TextureRect" parent="Camp" unique_id=280919887]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.00001
+offset_top = -100.0
+offset_right = 24.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("33_od3us")
+expand_mode = 1
+stretch_mode = 4
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Camp/ThatchHouse" unique_id=1342265526]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 72.0
+offset_right = 96.0
+offset_bottom = 73.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Camp/ThatchHouse" unique_id=105389043]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 71.0
+offset_right = 94.0
+offset_bottom = 74.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="TownLantern" type="TextureRect" parent="Camp" unique_id=422901920]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -394.0
+offset_top = -47.0
+offset_right = -380.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("19_cnwr6")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Camp/TownLantern" unique_id=1742017279]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 14.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Camp/TownLantern" unique_id=400027903]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 29.0
+offset_right = 12.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="ParasolBench" type="TextureRect" parent="Camp" unique_id=2000281856]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 45.0
+offset_top = -54.0
+offset_right = 85.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("34_68lqi")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Camp/ParasolBench" unique_id=1526334721]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 1.0
+offset_top = 36.0
+offset_right = 39.0
+offset_bottom = 37.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Camp/ParasolBench" unique_id=654502745]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = 35.0
+offset_right = 37.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Plaque" type="Panel" parent="Camp" unique_id=82480027]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -19.0
+offset_right = 41.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("plaque_normal")
+metadata/facility_ref = "plaque"
+
+[node name="Icon" type="TextureRect" parent="Camp/Plaque" unique_id=1239214825]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = ExtResource("plaque_camp")
+expand_mode = 1
+metadata/facility_ref = "icon"
+
+[node name="Caption" type="Label" parent="Camp/Plaque" unique_id=1804925712]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 78.0
+offset_bottom = 18.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
+text = "营火"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/facility_ref = "caption"
+
+[node name="Achievements" type="Button" parent="." unique_id=481905372]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.6
+anchor_right = 0.8
+anchor_bottom = 1.0
+offset_left = -7.4
+offset_top = 35.0
+offset_right = -22.2
+offset_bottom = -3.0
+tooltip_text = "功绩阁 · 成就册 · 6"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"FacilityButton"
+toggle_mode = true
+script = ExtResource("24_0buih")
+metadata/dock_nav = "achievements"
+
+[node name="GoldenPavilion" type="TextureRect" parent="Achievements" unique_id=848756932]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -54.600006
+offset_top = -124.0
+offset_right = 75.80002
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("achievement_hall")
+expand_mode = 1
+stretch_mode = 4
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Achievements/GoldenPavilion" unique_id=1959460048]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 5.0
+offset_top = 80.0
+offset_right = 93.0
+offset_bottom = 81.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Achievements/GoldenPavilion" unique_id=1382921995]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 7.0
+offset_top = 79.0
+offset_right = 91.0
+offset_bottom = 82.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="VotiveBoard" type="TextureRect" parent="Achievements" unique_id=1183487163]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 50.39999
+offset_top = -48.0
+offset_right = 86.39999
+offset_bottom = -18.0
+mouse_filter = 2
+texture = ExtResource("achievement_board")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Achievements/VotiveBoard" unique_id=2101613744]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 36.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Achievements/VotiveBoard" unique_id=317723189]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 29.0
+offset_right = 34.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Plaque" type="Panel" parent="Achievements" unique_id=1518981940]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -19.0
+offset_right = 41.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("plaque_normal")
+metadata/facility_ref = "plaque"
+
+[node name="Icon" type="TextureRect" parent="Achievements/Plaque" unique_id=782451175]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = ExtResource("plaque_achievements")
+expand_mode = 1
+metadata/facility_ref = "icon"
+
+[node name="Caption" type="Label" parent="Achievements/Plaque" unique_id=1648269442]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 78.0
+offset_bottom = 18.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
+text = "功绩阁"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/facility_ref = "caption"
+
+[node name="Pvp" type="Button" parent="." unique_id=13650968]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.8
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.2
+offset_top = 35.0
+offset_right = -37.0
+offset_bottom = -3.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"FacilityButton"
+toggle_mode = true
+script = ExtResource("24_0buih")
+metadata/dock_nav = "pvp"
+
+[node name="Watchtower" type="TextureRect" parent="Pvp" unique_id=688561224]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 29.599945
+offset_top = -107.0
+offset_right = 60.599945
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("35_4vyuu")
+expand_mode = 1
+stretch_mode = 4
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Pvp/Watchtower" unique_id=616783413]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 85.0
+offset_right = 30.0
+offset_bottom = 86.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Pvp/Watchtower" unique_id=1960186102]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 84.0
+offset_right = 28.0
+offset_bottom = 87.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="PalisadeGate" type="TextureRect" parent="Pvp" unique_id=282009403]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -71.60001
+offset_top = -79.0
+offset_right = 40.39999
+offset_bottom = -20.0
+mouse_filter = 2
+texture = ExtResource("36_qnhl5")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Pvp/PalisadeGate" unique_id=340731385]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 59.0
+offset_right = 106.0
+offset_bottom = 60.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Pvp/PalisadeGate" unique_id=1271625117]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 58.0
+offset_right = 104.0
+offset_bottom = 61.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="BarrelStack" type="TextureRect" parent="Pvp" unique_id=534072736]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -79.60001
+offset_top = -39.0
+offset_right = -59.60001
+offset_bottom = -18.0
+mouse_filter = 2
+texture = ExtResource("37_aollr")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Pvp/BarrelStack" unique_id=1501185212]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 21.0
+offset_right = 20.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Pvp/BarrelStack" unique_id=108638462]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 20.0
+offset_right = 18.0
+offset_bottom = 23.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Weapons" type="TextureRect" parent="Pvp" unique_id=865935759]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 57.39999
+offset_top = -42.0
+offset_right = 79.39999
+offset_bottom = -18.0
+mouse_filter = 2
+texture = ExtResource("38_wovpg")
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Pvp/Weapons" unique_id=8663287]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 24.0
+offset_right = 22.0
+offset_bottom = 25.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Pvp/Weapons" unique_id=1085853806]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 23.0
+offset_right = 20.0
+offset_bottom = 26.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
+[node name="Plaque" type="Panel" parent="Pvp" unique_id=1820807814]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -41.0
+offset_top = -19.0
+offset_right = 41.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("plaque_normal")
+metadata/facility_ref = "plaque"
+
+[node name="Icon" type="TextureRect" parent="Pvp/Plaque" unique_id=696876543]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = ExtResource("plaque_pvp")
+expand_mode = 1
+metadata/facility_ref = "icon"
+
+[node name="Caption" type="Label" parent="Pvp/Plaque" unique_id=602121127]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 78.0
+offset_bottom = 18.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
+text = "竞技场"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/facility_ref = "caption"
+
+[node name="ForegroundScenery" parent="." unique_id=1825590372 instance=ExtResource("camp_foreground")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Grass01" parent="ForegroundScenery" index="0" unique_id=669925192]
+offset_left = 6.0
+offset_top = 82.0
+offset_right = 26.0
+offset_bottom = 101.0
+
+[node name="MossRock01" parent="ForegroundScenery" index="1" unique_id=1341554763]
+offset_left = 217.0
+offset_right = 241.0
+
+[node name="Flowers01" parent="ForegroundScenery" index="2" unique_id=1022666367]
+offset_left = 14.0
+offset_top = 95.0
+offset_right = 38.0
+offset_bottom = 110.0
+
+[node name="CompactDock" type="Button" parent="." unique_id=12255588]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_bottom = 0.33333334
+offset_left = 2.0
+offset_top = 34.0
+offset_right = 34.0
+offset_bottom = 22.0
+tooltip_text = "悬浮窗"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+icon = ExtResource("shared_14")
+icon_alignment = 1
+expand_icon = true
+metadata/game_ref = "compact_dock"
+metadata/dock_ref = "compact_dock"
+
+[node name="Save" type="Button" parent="." unique_id=1329943181]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_top = 0.33333334
+anchor_bottom = 0.6666667
+offset_left = 2.0
+offset_top = 22.0
+offset_right = 34.0
+offset_bottom = 10.0
+tooltip_text = "保存"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+icon = ExtResource("shared_15")
+icon_alignment = 1
+expand_icon = true
+metadata/game_ref = "save"
+metadata/dock_ref = "save"
+
+[node name="HideDock" type="Button" parent="." unique_id=1104287823]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_top = 0.6666667
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 10.0
+offset_right = 34.0
+offset_bottom = -2.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+icon = ExtResource("shared_16")
+icon_alignment = 1
+expand_icon = true
+metadata/game_ref = "hide_dock"
+metadata/dock_ref = "hide_dock"
+
+[node name="DockDrag" type="Button" parent="." unique_id=910450213]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 0.33333334
+offset_left = -34.0
+offset_top = 34.0
+offset_right = -2.0
+offset_bottom = 22.0
+mouse_default_cursor_shape = 13
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+icon = ExtResource("shared_17")
+icon_alignment = 1
+expand_icon = true
+metadata/game_ref = "dock_drag"
+metadata/dock_ref = "dock_drag"
+
+[node name="Settings" type="Button" parent="." unique_id=1053695795]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.33333334
+anchor_right = 1.0
+anchor_bottom = 0.6666667
+offset_left = -34.0
+offset_top = 22.0
+offset_right = -2.0
+offset_bottom = 10.0
+tooltip_text = "设置"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+toggle_mode = true
+icon = ExtResource("shared_18")
+icon_alignment = 1
+expand_icon = true
+metadata/dock_nav = "settings"
+
+[node name="Quit" type="Button" parent="." unique_id=245157130]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.6666667
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -34.0
+offset_top = 10.0
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"UtilityButton"
+theme_override_constants/icon_max_width = 20
+icon = ExtResource("shared_19")
+icon_alignment = 1
+expand_icon = true
+metadata/game_ref = "quit"
+metadata/dock_ref = "quit"
+
+[node name="MessageTimer" type="Timer" parent="." unique_id=1239836941]
+wait_time = 4.0
+one_shot = true
+
+[editable path="Scenery"]
+[editable path="ForegroundScenery"]

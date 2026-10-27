@@ -1,78 +1,54 @@
 @tool
 extends Button
-## A building group is one entrance; decorations never create extra click targets.
-const Typography = preload("res://scripts/views/typography.gd")
-const UI = preload("res://scripts/views/ui_theme.gd")
-const DESIGN_SIZE := Vector2(260, 144)
-@export var kind := "roster"
-@export var caption := "居所":
+## Only interaction changes here. All art, captions and positions live in the scene.
+const Bindings = preload("res://scripts/views/scene_bindings.gd")
+const TextureMotion = preload("res://scripts/views/camp_texture_motion.gd")
+var normal_style: StyleBox
+const HIGHLIGHT = preload("res://assets/ui/samurai/camp_plaque_highlight.tres")
+var caption: String:
+	get:
+		var label: Label = Bindings.collect(self, "facility_ref").get("caption")
+		return label.text if label != null else ""
 	set(value):
-		caption = value
-		queue_redraw()
-# Supplied by the dock in local coordinates so resizing cannot detach the feet.
+		var label: Label = Bindings.collect(self, "facility_ref").get("caption")
+		if label != null:
+			label.text = value
 var plaque_icon: Texture2D:
+	get:
+		var icon_node: TextureRect = Bindings.collect(self, "facility_ref").get("icon")
+		return icon_node.texture if icon_node != null else null
 	set(value):
-		plaque_icon = value
-		queue_redraw()
-var ground_y := -1.0
-# Preserve the existing single-texture handoff; null restores the default group.
-@export var artwork: Texture2D:
-	set(value):
-		artwork = value
-		queue_redraw()
-# Back-to-front pieces: texture, ground anchor, maximum drawing size.
-@export var pieces: Array = []:
-	set(value):
-		pieces = value
-		queue_redraw()
+		var icon_node: TextureRect = Bindings.collect(self, "facility_ref").get("icon")
+		if icon_node != null:
+			icon_node.texture = value
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	toggle_mode = true
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	mouse_entered.connect(queue_redraw)
-	mouse_exited.connect(queue_redraw)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
-	resized.connect(queue_redraw)
+	var plaque: Panel = Bindings.collect(self, "facility_ref").get("plaque")
+	if plaque != null:
+		normal_style = plaque.get_theme_stylebox("panel")
+	for event in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+		event.connect(_update_highlight)
+	toggled.connect(func(_pressed): _update_highlight())
+	_update_highlight()
 
-func _art_pieces() -> Array:
-	if artwork != null:
-		return [[artwork, Vector2(130, 140), Vector2(238, 136)]]
-	return pieces
+func _update_highlight() -> void:
+	var plaque: Panel = Bindings.collect(self, "facility_ref").get("plaque")
+	if plaque != null:
+		plaque.add_theme_stylebox_override("panel", HIGHLIGHT if is_hovered() or has_focus() or button_pressed else normal_style)
 
-func piece_rects() -> Array[Rect2]:
-	var result: Array[Rect2] = []
-	var scale_factor := minf(size.x / DESIGN_SIZE.x, (size.y - 16) / DESIGN_SIZE.y)
-	var origin_x := (size.x - DESIGN_SIZE.x * scale_factor) / 2
-	var baseline := ground_y if ground_y >= 0 else size.y - 18
-	for piece in _art_pieces():
-		var texture: Texture2D = piece[0]
-		var room: Vector2 = piece[2] * scale_factor
-		var fit := minf(room.x / texture.get_width(), room.y / texture.get_height())
-		var factor := floorf(fit) if fit >= 1.0 else 1.0 / ceilf(1.0 / maxf(fit, 0.001))
-		var extent := (texture.get_size() * factor).floor()
-		var anchor: Vector2 = piece[1]
-		var foot := Vector2(origin_x + anchor.x * scale_factor, baseline - 2 + (anchor.y - 140) * scale_factor)
-		result.append(Rect2((foot - Vector2(extent.x / 2, extent.y)).floor(), extent))
+func art_nodes() -> Array[TextureRect]:
+	var result: Array[TextureRect] = []
+	for node in find_children("*", "TextureRect", true, false):
+		if node.get_meta("camp_artwork", false):
+			result.append(node)
 	return result
 
-func _draw() -> void:
-	var rectangles := piece_rects()
-	var visible_pieces := _art_pieces()
-	# Short stepped contact shadows sit underneath the foundations, not the roofs.
-	for rect in rectangles:
-		var inset := maxf(2, floorf(rect.size.x * 0.08))
-		var shadow := Rect2(rect.position.x + inset, rect.end.y - 1, rect.size.x - inset * 2, 3)
-		draw_rect(shadow.grow_individual(2, -1, 2, -1), Color("53634430"))
-		draw_rect(shadow, Color("53634445"))
-	for i in visible_pieces.size():
-		draw_texture_rect(visible_pieces[i][0], rectangles[i], false)
-	var sign := Rect2(Vector2(roundf((size.x - 82) / 2), size.y - 19), Vector2(82, 18))
-	var highlight := is_hovered() or has_focus() or button_pressed
-	UI.pixel_box("fff0c9" if highlight else "e9d7ae", "94774d" if highlight else "95856a", 3).draw(get_canvas_item(), sign)
-	var font: Font = Typography.CAPTION
-	var baseline := sign.position.y + floorf((sign.size.y - font.get_height(12)) / 2) + font.get_ascent(12)
-	var symbol: String = {"roster": "member", "forge": "forge", "camp": "camp", "pvp": "pvp"}.get(kind, "home")
-	draw_texture_rect(plaque_icon if plaque_icon != null else UI.icon(symbol), Rect2(sign.position + Vector2(5, 1), Vector2(16, 16)), false)
-	draw_string(font, Vector2(sign.position.x + 24, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 54, 12, Color("34443e"))
+## Read-only geometry for smoke tests; never changes editor-authored transforms.
+func piece_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for node in art_nodes():
+		result.append(get_global_transform().affine_inverse() * node.get_global_transform() * Rect2(Vector2.ZERO, node.size))
+	return result
+
+func set_motion_enabled(enabled: bool) -> void:
+	TextureMotion.apply(self, enabled)

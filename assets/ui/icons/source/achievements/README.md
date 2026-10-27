@@ -1,0 +1,40 @@
+# 简约武士像素风成就图标
+
+每枚图标只有一个主题符号，使用统一的像素网格与少量明暗色。没有勋章外框、背景场景和装饰纹样。
+
+## 尺寸与风格约定
+
+- 正式运行 PNG：统一 **32×32**，透明背景。
+- 主体最长边：统一 **24 像素**，其余留白居中，四周至少 4 像素。
+- 所有图标使用同一套 11 色色板；透明度仅为 0 或 1，保持清晰像素边缘。
+- 成就册统一使用 64×64 显示区，精确 2 倍最近邻显示；主体最长边在屏幕上均为 48 像素。
+- 动效采用轻微 1 像素浮动与短暂解锁光芒，取消常驻环绕星芒。
+
+## 文件
+
+- `*.png`：经过规范化的正式 32px 图标，名称对应成就 ID。
+- `originals/*.png`：内置 `image_gen` 独立生成的原图，保留原始文件与透明通道。
+- `prompts.json`：当前 15 张图的完整生成提示词。
+- `manifest.json`：运行尺寸、主体范围、色板及运行图 / 原图 SHA-256。
+
+上一套复杂勋章原样保存在 `archive/achievement_art/ornate/`。
+
+## 重新生成
+
+先使用 `prompts.json` 中的提示词通过内置图片生成器生成对应原图，保存到 `originals/<成就ID>.png`，再运行：
+
+```sh
+Godot --headless --path . --script tools/build_achievement_icons.gd
+Godot --headless --path . --editor --import --quit
+Godot --path . --script tools/preview_achievement_icons.gd
+```
+
+编译工具先以最近邻缩放和统一色板处理原图，再根据实际不透明主体统一尺寸、居中到 32px 画布，更新清单。原图不会被修改。预览输出到 `artifacts/achievement-icons-simple.png`，不会读写玩家存档。
+
+仅检查单枚武士兜的编译效果：
+
+```sh
+Godot --headless --path . --script tools/build_achievement_icons.gd -- --sample
+```
+
+这套图片不加入通用 24px SVG 图标清单或 `icon_animations.tres`；没有额外的动画帧图集。

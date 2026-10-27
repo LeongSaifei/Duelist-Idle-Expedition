@@ -88,3 +88,10 @@ Godot --path . -- --smoke-test --keyboard-smoke
 引擎可执行文件名按本机安装位置调整。测试使用隔离存档；不要为了截图或检查加载、覆盖玩家存档。
 
 仓库根目录的 `AGENTS.md` 要求后续处理素材前先读本规范，并在变更后执行检查。目录规则变更时应同时更新本文件、目录检查与相关工具，避免出现多份相互矛盾的约定。
+
+
+## 6. 游戏组合场景
+
+`scenes/` 的目录导航见 [场景导航](../scenes/README.md)。根目录只保留 `main.tscn`；营地布局放 `scenes/camp/`，界面窗口、业务页面和复用组件分别放 `scenes/ui/windows/`、`scenes/ui/pages/`、`scenes/ui/components/`，预览 / 调试工具放 `scenes/dev/`。正式界面的组合根为 `scenes/ui/game_view.tscn`。
+
+素材包自带的角色、背景动画场景仍放 `assets/animations/` 中的既有分类。移动游戏场景需要保留 UID、节点资源 ID、布局和已有子场景覆盖，只更新文件位置及相关路径；同步更新运行引用、测试、生成工具和文档，再执行本文件第 5 节的验证。

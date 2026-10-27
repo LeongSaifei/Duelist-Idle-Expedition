@@ -13,7 +13,7 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
-	var gallery = load("res://scenes/ui/enemy_gallery.tscn").instantiate()
+	var gallery = load("res://scenes/ui/components/enemy_gallery.tscn").instantiate()
 	var host := Control.new()
 	host.theme = load("res://assets/ui/game_theme.tres")
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

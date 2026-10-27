@@ -1,17 +1,29 @@
 ---
 name: sprite-forge
-description: Create Japanese samurai-inspired character poses for Duelist-Idle-Expedition, export mixed-density Godot animations, apply the project's fixed color and sharpen pipeline, publish canonical assets, and register the sprite workbook.
+description: Create simple low-resolution pixel-art character poses matching the project's visual reference for Duelist-Idle-Expedition, then export anchored Godot animations and register the sprite workbook.
 ---
 
 # Sprite Forge
 
 为《Duelist-Idle-Expedition》制作角色与附属特效：单姿势透明母图 → 锚点标定 → C 方案二倍精度 → 统一调色与锐化 → 正式目录发布 → 图鉴与清单登记。
 
+## 首要风格：简约低分辨率像素
+
+生图前读取 [风格规格](references/simple_pixel_style.md)，查看并附上[用户选定的风格图](references/simple_pixel_reference.png)。以图中的大像素阶梯轮廓、平涂色块、简化脸部为准。背景、法杖、兜帽、紫色衣服和老年男性身份不属于必须复制的风格。
+
+- 按 **20–64px 逻辑身体高度的可读性**设计，不画高细节角色插画再靠缩小制造像素感。高分辨率母图应像低分辨率像素角色的等比放大图，不能包含更多解剖、材质或装饰细节。
+- 每种主要材质使用少量平涂色块区分结构，不画光照阴影或高光效果。默认目标约12–18个可见设计色，复杂角色可到24色；这是造型预算，不是生成工具能保证的精确颜色数。
+- 脸部只留少量像素标记；衣服用大块面与少量主要折面；毛发、甲片、鳞片以成组轮廓暗示，不逐根逐片描绘。日本武士特征也用少量衣襟、腰带或武器轮廓表达。
+- 不用高清立绘、细腻日系插画、精致3D公仔、写实纹理、细线勾边、连续渐变、镜面高光或大片发光雾来定义角色。特效使用稀疏像素弧、少量火舌与色块，不能吞没角色剪影。
+- **2×是资源密度，不是细节预算翻倍。** 逻辑身体50px的角色即使导出为100个资源像素高，也仍按50px角色的色块与细节设计。后处理不能修复过度复杂的母图；不能把通过调色/尺寸检查当作风格已达标。
+
+本次只更新后续制作规则。未被用户要求重做的已有素材不自动重生或重新调色。
+
 ## 不变要求
 
 - 日本武士 / 暗黑妖怪风，保留用户指定武器、生物结构与职业特征；默认朝右四分之三侧面，不强制正侧视或人人持刀。
 - 每次生图只生成一个姿势或一个独立特效状态；每个计划姿势只生成一次。使用相同身份参考，不仅沿上一帧串联引用。
-- PNG 必须有真实 Alpha。内置生图调用设置 `transparent_background: true`；无背景、棋盘格、地面或投影。
+- **PNG 必须是真实 Alpha 透明背景**，主体之外 Alpha 为 0。内置生图调用设置 `transparent_background: true`。禁止地面阴影、接触阴影、投影、环境遮蔽、背景色板及模拟透明的棋盘格；参考图中的背景和阴影一律忽略。角色内部保持平涂色块，不添加光照阴影、柔光或阴影图层。
 - 提示词强调清楚轮廓、大色块、有限色板，避免微纹理和散点高光。不让生图模型模拟最终调色、Bloom 或锐化。
 - 工具不保证生成精确尺寸。保留实际母图，由本地程序缩小；不能将现有 50px 小图放大冒充高清母图。
 - 不做多帧条带、猜网格切割、切片加间距、重叠检查或审美驱动的自动重生成。必要的文件、几何和资源检查仍要执行；失败保留母图并说明原因。429/额度失败时记录待补，不改走 CLI/API 或循环重试。
@@ -38,7 +50,7 @@ description: Create Japanese samurai-inspired character poses for Duelist-Idle-E
 
 ## 工作步骤
 
-1. **计划角色与动作。** 明确身份、逻辑净高、画布、相机、根锚点与必要关键姿势，用时长和计划内复用表达节奏，不强制每个动作八帧。先读 [specifications.md](references/specifications.md)；按需读 [animation_reference.md](references/animation_reference.md)。
+1. **计划角色与动作。** 先遵守上面的风格规格，再明确身份、逻辑净高、画布、相机、根锚点与必要关键姿势，用时长和计划内复用表达节奏，不强制每个动作八帧。先读 [specifications.md](references/specifications.md)；按需读 [animation_reference.md](references/animation_reference.md)。
 2. **保留标准参考和单姿势母图。** 每张源图存 `raw/{Action}/000.png`。记录参考身体净高和各帧实际源锚点；不可按 Alpha 包围盒自动底对齐或缩放。漂移仅用有根据的 `source_pixel_ratio` 标定。
 3. **制作 manifest，并导出逻辑暂存。** 按 [export_workflow.md](references/export_workflow.md) 使用 `export_animation.py`。此阶段的 1× PNG 用于标定和记录，**不是最终交付**；不得直接覆盖正式 `assets/sprites`。
 4. **C 导出、调色、发布。** 严格按 [processing_pipeline.md](references/processing_pipeline.md) 运行 `--hd`、`--tone`。从母图 BOX 面积平均缩小至二倍目标精度，共用角色全帧色板，再按项目固定滤镜处理；不重复叠加已有调色。新暂存角色会覆盖同 ID 的制作输入，不改归档。
