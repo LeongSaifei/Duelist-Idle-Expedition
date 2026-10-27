@@ -172,6 +172,17 @@ const HIT_LIFE := 0.26
 ## 计数器**不随 begin() 归零**：同一次会话里号只会变大，界面就不会把旧号误判成新的一刀。
 var _swings: Dictionary = {}
 var _swing_count: int = 0
+## 敌人整体强度（不含关卡模板系数）。
+## 波次改成"不回血"之后，队伍在整关里只有一条血，而敌人还是三波叠上来；
+## 这两条常量就是把"三倍于旧单波"的体量压回可打的范围，数值由标定矩阵反推。
+const ENEMY_HP_TUNE := 0.72
+const ENEMY_DMG_TUNE := 0.62
+## 后续波次的敌人血量衰减系数：第 n 波实际血量 = 模板值 × 本系数^n。
+const WAVE_HP_DECAY := 0.86
+
+## 波间继承的血量比例（"p0" → 0.0~1.0）。波与波之间不回血，
+## 上一波剩多少，下一波就从多少算起；记 0 的人已经阵亡，不再上场。
+var _carry_hp: Dictionary = {}
 
 
 ## ── 关卡索引 ────────────────────────────────────────────────────────────────
@@ -288,6 +299,8 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_hits.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
+	# 新开一关就是满血出发；只有同一关的波次之间才继承血量。
+	_carry_hp.clear()
 	var started := _start_wave(0, random_seed)
 	if not started.is_empty():
 		_stage = -1
@@ -336,7 +349,9 @@ func tick(delta: float) -> void:
 			if _wave + 1 >= wave_count(_stage):
 				_finish("victory")
 			else:
-				# 波间补给：回满血再打下一波，所以这里只记一个停顿。
+				# 波间**不回血**：以前每波都满血重开，三波就成了"同一个过程打三遍"，
+				# 玩家感觉不到推进。现在把这一波剩下的血量带进下一波（见 _carry_wave_hp）。
+				_carry_wave_hp()
 				_pause = WAVE_PAUSE
 		else:
 			_finish("defeat")
@@ -349,6 +364,20 @@ func _advance_wave() -> void:
 	var errors := _start_wave(_wave, 0)
 	if not errors.is_empty():
 		_finish("defeat")
+
+
+## 把这一波结束时队伍剩余的血量记下来，交给下一波当开局血量。
+## 阵亡的人不再出现在下一波（记 0 → 不参战），所以"三波"是一段连续的血量消耗，
+## 而不是三次满血重来。
+func _carry_wave_hp() -> void:
+	_carry_hp.clear()
+	if _sim == null:
+		return
+	for unit in _sim.snapshot().units:
+		if String(unit.team) != "red":
+			continue
+		var max_hp := maxf(1.0, float(unit.max_hp))
+		_carry_hp[String(unit.id)] = clampf(float(unit.hp) / max_hp, 0.0, 1.0)
 
 
 func _finish(result: String) -> void:
@@ -374,6 +403,15 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		var member := _member(_roster, hero_id)
 		if not member.is_empty():
 			unit["definition"] = StatMapper.definition(hero_id, member)
+		# 波间不回血：上一波结束时这人剩百分之几，这一波就从百分之几开局。
+		# 阵亡（0）的人不再上场 —— 队伍规模会随着波次缩小，这正是"不重来"的代价。
+		if _wave > 0:
+			var ratio := float(_carry_hp.get("p%d" % i, 0.0))
+			if ratio <= 0.01:
+				continue
+			var definition: Dictionary = unit.get("definition", {})
+			definition["start_hp"] = maxf(1.0, float(definition.get("hp", 1.0)) * ratio)
+			unit["definition"] = definition
 		_visuals["p%d" % i] = Data.visual_of(hero_id)
 		placements.append(unit)
 	var order := 0
@@ -385,9 +423,12 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		placements.append({"id": "e%02d" % order, "team": "blue",
 			"class_id": String(enemy.class_id),
 			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
+			# 波次衰减：波间不回血之后，敌人也不能一波比一波肥 —— 那是雪球。
+			# 后一波的体量按 WAVE_HP_DECAY 递减，读起来是"清残兵"而不是"再打一遍"。
 			"definition": _enemy_definition(String(enemy.class_id),
-				float(enemy.get("hp", 1.0)) * factors[0] * scale,
-				float(enemy.get("dmg", 1.0)) * factors[1] * scale)})
+				float(enemy.get("hp", 1.0)) * factors[0] * scale * ENEMY_HP_TUNE
+					* pow(WAVE_HP_DECAY, float(index)),
+				float(enemy.get("dmg", 1.0)) * factors[1] * scale * ENEMY_DMG_TUNE)})
 		_visuals["e%02d" % order] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
 		order += 1
 	var sim: RefCounted = Sim.new()

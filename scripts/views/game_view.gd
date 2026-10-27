@@ -61,6 +61,17 @@ var talent_rows: VBoxContainer
 var talent_attempt: Label
 var talent_refresh: Button
 var talent_signature := ""
+## 成就的卡片式浏览：一次只看一条，左右翻页。原来是整段文本，读到第 8 条就串行了。
+var achievement_view: VBoxContainer
+var achievement_emblem: PanelContainer
+var achievement_glyph: Label
+var achievement_name: Label
+var achievement_desc: Label
+var achievement_state: Label
+var achievement_bar: ProgressBar
+var achievement_page: Label
+var achievement_rows: Array = []
+var achievement_index := 0
 ## 没实装 / 没解锁的角色卡统一压成这个冷灰：饱和度掉下去，亮度也降一档，
 ## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
 ## 用 modulate 而不是灰度 shader：卡面是 Button + 子节点，shader 只作用于自身绘制，
@@ -184,6 +195,7 @@ func _build_extras() -> void:
 	_build_talent_block()
 	_build_dev_panel()
 	_build_achievement_panel()
+	_build_achievement_view()
 
 
 ## 找页面里的滚动内容容器（ScrollContainer 下的第一个 VBoxContainer）。
@@ -323,7 +335,7 @@ func _refresh_talent() -> void:
 	var refresh: Dictionary = data.get("talent_refresh", {})
 	# 档位是离散的，所以按钮只报"这一档叫什么"，不报小数点；每天第一次免费要写出来。
 	var cost := int(data.get("talent_cost", Data.TALENT_REFRESH_COST))
-	talent_refresh.text = "刷新天赋 · 今日免费" if cost <= 0 else "刷新天赋 · %d 金币" % cost
+	talent_refresh.text = "刷新天赋 · 今日免费" if cost <= 0 else "刷新天赋 · %s 金币" % _number(cost)
 	talent_refresh.disabled = owned or not bool(refresh.get("ok", false))
 	var next_gate: Dictionary = presentation.get("talent_gate", {})
 	talent_refresh.tooltip_text = str(refresh.get("reason", "")) if not String(refresh.get("reason", "")).is_empty() \
@@ -678,8 +690,9 @@ func _refresh() -> void:
 	if bool(presentation.get("camp_at_cap", false)):
 		refs.camp_upgrade.text = "已达本区域上限 Lv.%d · 通关后开放" % camp_ceiling
 	else:
-		refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭（可至 Lv.%d）" % [
-			camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0)), camp_ceiling]
+		refs.camp_upgrade.text = "扩建 · %s 金币 + %s 木材 + %s 铁锭（可至 Lv.%d）" % [
+			_number(int(camp.upgrade.gold)), _number(int(camp.upgrade.wood)),
+			_number(int(camp.upgrade.get("iron", 0))), camp_ceiling]
 	if camp_caps != null:
 		camp_caps.text = "营火天花板 Lv.%d（由已通关区域决定）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人 · 费用 %d/%d%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s\n区域进度 %d/%d · 追随者 %d/%d" % [
 			camp_ceiling,
@@ -733,8 +746,17 @@ func _refresh_roster() -> void:
 		var title: String = character_library.title(visual_id)
 		var group: String = character_library.group_title(visual_id)
 		var state := _card_state(member_id, data, owned)
-		button.caption.text = title
-		button.status.text = _card_status(state, data)
+		# 卡片写"这个人是谁"，不写"这套素材叫什么"。
+		# 美术素材名是兵种造型（Paladin→圣骑、Commander→统帅），和养成职业
+		# （牧师、森卫）本来就是两套语言；两个名字同时出现在界面上，
+		# 玩家就会问"露米到底是圣骑士还是牧师"。这里统一成角色名 + 职业。
+		if not member_id.is_empty():
+			var hero_row: Dictionary = Data.hero(member_id)
+			button.caption.text = String(hero_row.get("name", title))
+			button.status.text = String(hero_row.get("job", "")) if state.is_empty() else _card_status(state, data)
+		else:
+			button.caption.text = title
+			button.status.text = _card_status(state, data)
 		# 只压低立绘饱和度，保留纸色卡面与可读的状态文字。
 		button.preview.modulate = LOCKED_TINT if not state.is_empty() else Color.WHITE
 		button.tooltip_text = title + " · " + group + "\n" + str(character_library.entries[visual_id].name) + ("" if state.is_empty() else "\n" + _card_hint(state, data))
@@ -886,7 +908,8 @@ func _refresh_details() -> void:
 		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]
-	refs.upgrade.text = "升级 · %d 金币" % available.cost if owned else "招募 · %d 金币" % available.cost
+	refs.upgrade.text = "升级 · %s 金币" % _number(int(available.cost)) if owned \
+		else "招募 · %s 金币" % _number(int(available.cost))
 	if owned and data.level_at_limit:
 		# 撞的是营火硬墙还是绝对上限，按钮上就要说清楚——不然玩家会以为角色练到头了。
 		var wall := int(data.get("level_cap", 40))
@@ -912,7 +935,8 @@ func _refresh_equipment() -> void:
 	var offer: Dictionary = data.actions.forge
 	refs.forge_preview.text = _growth_preview(data.gear_growth)
 	if not data.gear_at_limit:
-		refs.forge_preview.text += "\n消耗 %d 金币 · %d %s" % [int(offer.gold_cost), int(offer.cost), str(data.material_name)]
+		refs.forge_preview.text += "\n消耗 %s 金币 · %s %s" % [
+			_number(int(offer.gold_cost)), _number(int(offer.cost)), str(data.material_name)]
 	else:
 		refs.forge_preview.text = "已达到最高强化等级。"
 	refs.forge.text = "强化兵装" if not data.gear_at_limit else "兵装已满级"
@@ -924,7 +948,8 @@ func _forge_selected() -> void:
 	action_requested.emit("forge", str(visual_members[selected_visual]))
 
 func _growth_preview(growth: Dictionary) -> String:
-	return "下级：生命 +%d · 攻击 +%d · 防御 +%d" % [growth.hp, growth.atk, growth.def]
+	return "下级：生命 +%s · 攻击 +%s · 防御 +%s" % [
+		_number(int(growth.hp)), _number(int(growth.atk)), _number(int(growth.def))]
 
 func _bind_availability(button: Button, reason: Label, result: Dictionary) -> void:
 	button.disabled = not result.ok
@@ -945,6 +970,9 @@ func _request_party() -> void:
 	action_requested.emit("party", selected_hero)
 
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false) -> void:
+	if achievement_view != null:
+		achievement_view.visible = false
+	refs.modal_body.visible = true
 	refs.modal_scroll.scroll_vertical = 0
 	refs.modal_title.text = title
 	refs.modal_body.text = body
@@ -1040,15 +1068,124 @@ func _confirm_restore() -> void:
 		"确定恢复", func(): restore_requested.emit(), true)
 
 
+## 成就的卡片式浏览。
+## 以前是把所有成就拼成一段文本塞进弹窗，读起来像日志；改成"一次一条、左右翻页"，
+## 已经达成的点亮（暖金），没达成的灰掉，翻页按钮和计数器就像播放器。
+## 徽章现在是一个纯色方章 + 成就名首字 —— 位置和尺寸都已经留好，
+## 美术组后面把 emblem 换成贴图即可，不需要动这里的逻辑。
+func _build_achievement_view() -> void:
+	var host: Node = refs.modal_body.get_parent()
+	if host == null:
+		return
+	var view := VBoxContainer.new()
+	view.name = "AchievementView"
+	view.visible = false
+	view.add_theme_constant_override("separation", 8)
+	host.add_child(view)
+
+	achievement_emblem = PanelContainer.new()
+	achievement_emblem.custom_minimum_size = Vector2(0, 96)
+	view.add_child(achievement_emblem)
+	achievement_glyph = Label.new()
+	achievement_glyph.theme_type_variation = "DisplayLabel"
+	achievement_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievement_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	achievement_glyph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	achievement_glyph.add_theme_font_size_override("font_size", 40)
+	achievement_emblem.add_child(achievement_glyph)
+
+	achievement_name = Label.new()
+	achievement_name.theme_type_variation = "HeadingLabel"
+	achievement_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	view.add_child(achievement_name)
+
+	achievement_state = Label.new()
+	achievement_state.theme_type_variation = "CaptionLabel"
+	achievement_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	view.add_child(achievement_state)
+
+	achievement_desc = Label.new()
+	achievement_desc.theme_type_variation = "BodyLabel"
+	achievement_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	achievement_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievement_desc.custom_minimum_size.y = 48
+	view.add_child(achievement_desc)
+
+	achievement_bar = ProgressBar.new()
+	achievement_bar.custom_minimum_size.y = 10
+	achievement_bar.show_percentage = false
+	view.add_child(achievement_bar)
+
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 8)
+	view.add_child(nav)
+	var previous := Button.new()
+	previous.text = "‹ 上一个"
+	previous.pressed.connect(func(): _step_achievement(-1))
+	nav.add_child(previous)
+	achievement_page = Label.new()
+	achievement_page.theme_type_variation = "CaptionLabel"
+	achievement_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	achievement_page.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nav.add_child(achievement_page)
+	var following := Button.new()
+	following.text = "下一个 ›"
+	following.pressed.connect(func(): _step_achievement(1))
+	nav.add_child(following)
+	achievement_view = view
+
+
+func _fill_achievement() -> void:
+	if achievement_rows.is_empty() or achievement_view == null:
+		return
+	achievement_index = clampi(achievement_index, 0, achievement_rows.size() - 1)
+	var row: Dictionary = achievement_rows[achievement_index]
+	var done := bool(row.get("done", false))
+	var goal := maxi(1, int(row.get("goal", 1)))
+	var progress := mini(maxi(0, int(row.get("progress", 0))), goal)
+	var title := String(row.get("name", ""))
+	achievement_name.text = title
+	achievement_desc.text = String(row.get("desc", ""))
+	achievement_state.text = "已达成" if done else "未达成 · %d / %d" % [progress, goal]
+	achievement_state.add_theme_color_override("font_color", UI.ORANGE if done else UI.MUTED)
+	achievement_bar.max_value = goal
+	achievement_bar.value = goal if done else progress
+	achievement_page.text = "%d / %d" % [achievement_index + 1, achievement_rows.size()]
+	achievement_glyph.text = title.substr(0, 1) if not title.is_empty() else "?"
+	# 点亮 / 灰掉：底色、描边、字色一起换，缩小到缩略图也能一眼分辨。
+	var background := "e8d5a6" if done else "cfc6b4"
+	var border := "b08a3e" if done else "9a9384"
+	achievement_emblem.add_theme_stylebox_override("panel", UI.box(background, border, 3, 12))
+	achievement_glyph.add_theme_color_override("font_color",
+		Color("7a4a1c") if done else Color("8d8778"))
+	achievement_bar.modulate = Color.WHITE if done else Color(0.72, 0.72, 0.72)
+
+
+func _step_achievement(delta: int) -> void:
+	if achievement_rows.is_empty():
+		return
+	achievement_index = posmod(achievement_index + delta, achievement_rows.size())
+	_fill_achievement()
+
+
 func _show_achievements() -> void:
 	var data: Dictionary = presentation.get("achievements", {})
-	var rows: Array = data.get("rows", [])
-	var lines: Array[String] = []
-	for row in rows:
-		var mark := "v" if bool(row.done) else "·"
-		lines.append("%s  %s  —  %s（%d/%d）" % [mark, row.name, row.desc, int(row.progress), int(row.goal)])
-	show_modal("成就  %d / %d" % [int(data.get("unlocked", 0)), int(data.get("total", rows.size()))],
-		"成就只记录旅程，不影响战力或数值。\n\n" + "\n".join(lines))
+	achievement_rows = data.get("rows", [])
+	if achievement_rows.is_empty():
+		show_modal("成就", "还没有可显示的成就。")
+		return
+	# 默认停在第一条还没达成的成就上：玩家点开就是想看"下一步做什么"。
+	achievement_index = 0
+	for i in range(achievement_rows.size()):
+		if not bool(achievement_rows[i].get("done", false)):
+			achievement_index = i
+			break
+	show_modal("成就  %d / %d" % [int(data.get("unlocked", 0)),
+		int(data.get("total", achievement_rows.size()))], "", "关闭")
+	if achievement_view != null:
+		refs.modal_body.visible = false
+		achievement_view.visible = true
+		_fill_achievement()
 
 
 ## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。

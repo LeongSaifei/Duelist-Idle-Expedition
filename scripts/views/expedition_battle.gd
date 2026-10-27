@@ -407,11 +407,25 @@ func _draw() -> void:
 		var max_hp := maxf(1.0, float(unit.get("max_hp", 1.0)))
 		var position: Vector2 = unit.get("position", Vector2.ZERO)
 		var center := Vector2(position.x * cell.x, position.y * cell.y)
-		var width := cell.x * 0.7
-		var bar := Rect2(center + Vector2(-width * 0.5, -cell.y * 0.62), Vector2(width, 4.0))
+		# 血条要"一眼能读"：加高、加宽、加深色外框，再补一道顶部高光。
+		# 原来是 4 像素的细线，挂在贴图上方几乎看不出在掉血。
+		var width := cell.x * 0.78
+		var bar_height := maxf(5.0, cell.y * 0.075)
+		var ratio := clampf(hp / max_hp, 0.0, 1.0)
+		var bar := Rect2(center + Vector2(-width * 0.5, -cell.y * 0.66), Vector2(width, bar_height))
+		# 外框比底色大一圈，压在地形上也分得清边界。
+		draw_rect(bar.grow(1.5), Color("2f2b24"))
 		draw_rect(bar, Color("6c6a5f"))
-		draw_rect(Rect2(bar.position, Vector2(width * clampf(hp / max_hp, 0.0, 1.0), 4.0)),
-			UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8"))
+		var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
+		# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
+		if ratio <= 0.25:
+			fill = Color("c14a32")
+		elif ratio <= 0.5:
+			fill = Color("d8a03c")
+		draw_rect(Rect2(bar.position, Vector2(width * ratio, bar_height)), fill)
+		if bar_height >= 4.0:
+			draw_rect(Rect2(bar.position, Vector2(width * ratio, maxf(1.0, bar_height * 0.28))),
+				Color(1.0, 1.0, 1.0, 0.28))
 		if _sprites.has(String(unit.get("id", ""))):
 			continue
 		# 没有对应美术资源的单位退回方块，至少还能看出战场局势。

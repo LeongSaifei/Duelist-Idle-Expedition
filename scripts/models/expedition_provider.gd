@@ -133,9 +133,25 @@ func map_presentation() -> Dictionary:
 
 
 func request_stage_selection() -> void:
-	# 没有独立的关卡弹窗：地图上的钉子就是选择器。这里只把提示刷新一下，
-	# 不重发 map_changed（否则会把任何外部注入的地图顶掉）。
-	_emit_preparation()
+	# 地图上的钉子才是手选入口；这个按钮负责"别让我挑，直接给下一关"。
+	# 以前这里什么都不做，玩家点下去毫无反应，看起来就是个空按钮。
+	var next := _next_playable()
+	if next < 0:
+		_emit_preparation()
+		return
+	request_stage(Expedition.stage_id_at(next))
+
+
+## 下一关 = 按顺序第一个"已解锁且还没通关"的关卡；全通了就停在最后一关。
+func _next_playable() -> int:
+	var fallback := -1
+	for index in Expedition.total_stages():
+		if not bool(_stage_gate(index).get("ok", false)):
+			continue
+		fallback = index
+		if not model.expedition_cleared(Expedition.stage_id_at(index)):
+			return index
+	return fallback
 
 
 func request_stage(id: String) -> void:
