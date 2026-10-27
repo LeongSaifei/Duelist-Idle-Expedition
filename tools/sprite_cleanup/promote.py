@@ -24,7 +24,7 @@ def without_uids(text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', type=Path, default=ROOT / 'outputs/sprite_cleanup/v1')
+    parser.add_argument('--input', type=Path, default=ROOT / '.local/outputs/sprite_cleanup/v1')
     args = parser.parse_args()
     report = json.loads((args.input / 'report.json').read_text())
     gallery = json.loads((SOURCE_ANIMATIONS / 'gallery_catalog.json').read_text())
@@ -82,7 +82,7 @@ def main():
     (DEST / 'manifest.json').write_text(json.dumps({
         'style': report['style'], 'style_sha256': report['style_sha256'],
         'characters': len(report['roles']), 'textures': len(textures), 'resources': len(resources),
-        'source_report': 'outputs/sprite_cleanup/v1/report.json',
+        'source_report': '.local/outputs/sprite_cleanup/v1/report.json',
         'originals': 'res://assets/animations/characters/',
     }, indent=2) + '\n')
     print(f'Published {len(textures)} textures and {len(resources)} animation scenes to {DEST}')

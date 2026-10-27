@@ -40,6 +40,8 @@
 
 ## PvE：关卡、编队、战斗
 
+当前主游戏的远征模型位于 `scripts/models/expedition.gd`，调用 `scripts/battle_core/point_circle/` v28 核心，保留单单位 `placement.definition` 数值覆盖。`GameData.EXPEDITION_ENABLED` 仍控制远征开放，本次工具整合不修改该开关。v28 地图开发工具在 `tools/battle_lab/`；旧波次、复活关卡工具在 `tools/pve/`、`scripts/pve/`，它们使用 `scripts/battle_core/battle_sim.gd`，不直接替换主游戏模型。两种关卡格式与工具入口应分开使用。
+
 入口：`shell.expedition`，实现位于 `scripts/views/expedition_page.gd`。
 
 推荐继承 `scripts/contracts/expedition_module.gd`，实现选择、校验和启动流程，然后调用 `shell.bind_expedition(provider)`。控制器负责以下信号连接；更换或移除模块时自动断开旧连接。传 `null` 移除模块并禁用入口，不负责取消成员模块后台任务，后台任务由成员自行管理。

@@ -71,7 +71,7 @@ def preview(report):
         for offset, image in [(0, b), (240, a)]:
             tile.paste(image, (offset+(240-image.width)//2, 58+(220-image.height)//2), image)
         canvas.paste(tile, ((index%2)*480, (index//2)*290))
-    output = ROOT / 'outputs/readability-study/tone-comparison.png'
+    output = ROOT / '.local/outputs/readability-study/tone-comparison.png'
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output)
     canvas.crop((0, 0, 960, 290)).save(output.with_name('tone-focus.png'))

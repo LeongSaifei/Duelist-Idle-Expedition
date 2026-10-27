@@ -40,6 +40,6 @@ assets/animations/backgrounds/
 - `metadata/manifest.json`：每个物件的尺寸、帧数、帧率和完整图集位置。
 - `metadata/profiles.json`：环境效果、居民活动区域、路线与遮挡配置。
 
-Godot中运行 `scenes/background_animation_preview.tscn` 可查看全部素材，
+Godot中运行 `scenes/previews/background_animation_preview.tscn` 可查看全部素材，
 添加 `-- --town-life` 启动参数可在一页查看15个town物件。
 所有脚本的目录定义集中在 `scripts/backgrounds/background_paths.gd`。

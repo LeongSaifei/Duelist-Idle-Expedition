@@ -35,7 +35,7 @@ for name in selected:
 canvas = Image.new('RGB', (960, 290*3), '#e7dcc1')
 for index, tile in enumerate(tiles):
     canvas.paste(tile, ((index%2)*480, (index//2)*290))
-output = ROOT / 'outputs/readability-study/c-export-comparison.png'
+output = ROOT / '.local/outputs/readability-study/c-export-comparison.png'
 output.parent.mkdir(parents=True, exist_ok=True)
 canvas.save(output)
 canvas.crop((0, 0, 960, 290)).save(output.with_name('c-export-focus.png'))

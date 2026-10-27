@@ -40,6 +40,7 @@ var selected_hero := ""
 var roster_filter := 0
 var modal: Control
 var modal_action: Callable
+var modal_previous_focus: WeakRef
 var offline_reward := {}
 var save_status := "每 10 秒自动保存"
 var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
@@ -597,10 +598,12 @@ func _build_dev_panel() -> void:
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
 	reset_button = _extra_button("重置进度（测试）…", _confirm_reset)
 	UI.button_icon(reset_button, "reset")
-	column.add_child(reset_button)
+	var actions := HFlowContainer.new()
+	column.add_child(actions)
+	actions.add_child(reset_button)
 	restore_button = _extra_button("恢复重置前的进度…", _confirm_restore)
 	UI.button_icon(restore_button, "restore")
-	column.add_child(restore_button)
+	actions.add_child(restore_button)
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
 
@@ -728,8 +731,11 @@ func _focus_equipment(id: String) -> void:
 func _show_codex(enabled: bool) -> void:
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
+	refs.codex_back.visible = enabled
 	refs.window_title.text = "角色图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
+	if management_window.visible:
+		(refs.codex_back if enabled else expedition.codex_button).grab_focus()
 	if motion_feedback != null:
 		motion_feedback.reveal(refs.codex_page if enabled else expedition)
 
@@ -744,6 +750,7 @@ func _navigate(key: String) -> void:
 		_set_concealed(false)
 	var page_changed := active_page != key or not management_window.visible
 	active_page = key
+	refs.codex_back.hide()
 	nav.forge.set_pressed_no_signal(false)
 	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
 	if key == "expedition":
@@ -778,6 +785,7 @@ func _select_visual(id: String) -> void:
 func _refresh() -> void:
 	if presentation.is_empty() or not refs.has("gold"):
 		return
+	camp_dock.residents.present(presentation, character_library)
 	camp_dock.queue_redraw()
 	refs.gold.text = _number(presentation.gold)
 	refs.wood.text = _number(presentation.wood)
@@ -1124,6 +1132,10 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 	if achievement_view != null:
 		achievement_view.visible = false
 	refs.modal_body.visible = true
+	if not modal.visible:
+		var source_window := management_window if management_window.visible else get_window()
+		var focused := source_window.gui_get_focus_owner()
+		modal_previous_focus = weakref(focused) if focused != null else null
 	refs.modal_scroll.scroll_vertical = 0
 	refs.modal_title.text = title
 	refs.modal_body.text = body
@@ -1138,12 +1150,10 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 	window_mode.open_dialog(get_window(), management_window, dialog_window)
 	if motion_feedback != null:
 		motion_feedback.reveal(modal.get_node("MarginContainer"), 0.14)
-	for button in find_children("*", "BaseButton", true, false):
-		if not modal.is_ancestor_of(button) and not button.has_meta("previous_focus_mode"):
-			button.set_meta("previous_focus_mode", button.focus_mode)
-			button.focus_mode = Control.FOCUS_NONE
-	for input in [refs.search]:
-		input.focus_mode = Control.FOCUS_NONE
+	for control in find_children("*", "Control", true, false):
+		if not modal.is_ancestor_of(control) and control.focus_mode != Control.FOCUS_NONE and not control.has_meta("previous_focus_mode"):
+			control.set_meta("previous_focus_mode", control.focus_mode)
+			control.focus_mode = Control.FOCUS_NONE
 	if cancel:
 		refs.modal_cancel.grab_focus()
 	else:
@@ -1155,17 +1165,21 @@ func _close_modal() -> void:
 	refs.dock_blocker.hide()
 	refs.management_blocker.hide()
 	modal_action = Callable()
-	for button in find_children("*", "BaseButton", true, false):
-		if button.has_meta("previous_focus_mode"):
-			button.focus_mode = button.get_meta("previous_focus_mode")
-			button.remove_meta("previous_focus_mode")
-	refs.search.focus_mode = Control.FOCUS_ALL
+	for control in find_children("*", "Control", true, false):
+		if control.has_meta("previous_focus_mode"):
+			control.focus_mode = control.get_meta("previous_focus_mode")
+			control.remove_meta("previous_focus_mode")
 	if management_window.visible:
 		management_window.call_deferred("grab_focus")
 		refs.management_surface.grab_focus()
 	else:
 		get_window().call_deferred("grab_focus")
 		_focus_dock()
+	var previous: Control = modal_previous_focus.get_ref() if modal_previous_focus != null else null
+	modal_previous_focus = null
+	if is_instance_valid(previous) and previous.is_visible_in_tree() and previous.focus_mode != Control.FOCUS_NONE:
+		if not previous is BaseButton or not previous.disabled:
+			previous.grab_focus()
 
 func _accept_modal() -> void:
 	var callback := modal_action
@@ -1183,7 +1197,7 @@ func _show_help() -> void:
 	show_modal("旅团操作指南",
 		"远征：在地图上点一处关卡（或点「前往下一关」直接跳到下一个还没通关的点），再点「出发」。打完会按波数自动重复，想换关随时点别的钉子。\n"
 		+ "「选择队伍」不是摆设 —— 它会把你切到旅团整备，远征沿用那边的出阵名单。\n"
-		+ "旅团整备：升级、强化兵装与安排出阵。\n"
+		+ "旅团整备：招募、升级、强化兵装与安排出阵。\n"
 		+ "大厅：营地页上那一栏是还没入队的新人（名字、职业、天赋都是这一局掷出来的）。点「招募」入队，点「换一批」整批换掉；天赋在入队那一刻定型，之后换大厅也不会变。\n"
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n"
@@ -1379,7 +1393,8 @@ func set_save_status(text: String, failed: bool) -> void:
 	_refresh_save_status()
 
 func _refresh_save_status() -> void:
-	refs.settings_save.text = save_status + "。游戏每 10 秒及正常关闭时保存。\n新旅团会替换当前进度，开始前会保留一份独立备份。"
+	var status := "" if save_status == "每 10 秒自动保存" else save_status + "\n"
+	refs.settings_save.text = status + "每 10 秒及正常退出时自动保存。\n开始新旅团前会备份当前进度。"
 
 func apply_preferences(values: Dictionary) -> void:
 	var pinned: Variant = values.get("pinned", false)
@@ -1393,9 +1408,7 @@ func apply_preferences(values: Dictionary) -> void:
 	var index := SCALE_OPTIONS.find(float(scale)) if scale is float or scale is int else 0
 	refs.ui_scale.select(maxi(index, 0))
 	window_mode.set_scale(SCALE_OPTIONS[maxi(index, 0)])
-	var dock_preferences: Variant = values.get("dock", {})
-	if dock_preferences is Dictionary:
-		window_mode.restore_dock_preferences(dock_preferences)
+	window_mode.start_at_bottom()
 	_sync_dock_mode()
 
 func _save_settings() -> void:
@@ -1403,6 +1416,8 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
+	if is_instance_valid(camp_dock):
+		camp_dock.residents.set_motion_enabled(enabled)
 	if motion_feedback != null:
 		motion_feedback.set_enabled(enabled)
 	if refs.has("roster_browser"):
@@ -1412,7 +1427,7 @@ func _sync_portrait_playback() -> void:
 
 func get_preferences() -> Dictionary:
 	return {"pinned": refs.pinned.button_pressed, "reduce_motion": refs.motion.button_pressed,
-		"dock_scale": window_mode.ui_scale, "dock": window_mode.export_dock_preferences()}
+		"dock_scale": window_mode.ui_scale}
 
 func _adapt_layout() -> void:
 	if not refs.has("roster_details"):
@@ -1432,6 +1447,8 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 	if event.keycode == KEY_ESCAPE:
 		if modal.visible:
 			_close_modal()
+		elif management_window.visible and active_page == "expedition" and refs.codex_page.visible:
+			_show_codex(false)
 		elif management_window.visible:
 			_return_to_camp()
 		else:

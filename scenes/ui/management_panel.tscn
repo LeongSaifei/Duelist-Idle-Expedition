@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/previous.svg" id="back"]
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3
@@ -41,6 +42,19 @@ theme_override_constants/separation = 12
 [node name="Header" type="HBoxContainer" parent="Management/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 16
+
+[node name="CodexBack" type="Button" parent="Management/Layout/Header" unique_id=512498731]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(32, 32)
+mouse_default_cursor_shape = 2
+theme_type_variation = "QuietButton"
+tooltip_text = "返回地图 · Esc"
+metadata/game_ref = "codex_back"
+icon = ExtResource("back")
+icon_alignment = 1
+theme_override_constants/icon_max_width = 20
+expand_icon = true
 
 [node name="Seal" type="Label" parent="Management/Layout/Header"]
 theme_type_variation = "DisplayLabel"

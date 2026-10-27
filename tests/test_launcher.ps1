@@ -4,28 +4,36 @@ $GodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ('duelist launcher ' + [guid]::NewGuid().ToString('N'))
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+$checks = 0
 
 function Write-Fixture([string]$RelativePath, [string]$Content) {
     [IO.File]::WriteAllText((Join-Path $fixtureRoot $RelativePath), $Content, $utf8)
 }
 
-function Invoke-Fixture {
+function Invoke-Fixture([switch]$Reimport) {
     $ErrorActionPreference = 'Continue'
-    $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $fixtureRoot 'tools/Start-Game.ps1') -GodotPath (Join-Path $fixtureRoot 'tools/headless-godot.ps1') 2>&1
+    $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $fixtureRoot 'tools/Start-Game.ps1'), '-GodotPath', (Join-Path $fixtureRoot 'tools/headless-godot.ps1'))
+    if ($Reimport) { $arguments += '-Reimport' }
+    $output = & powershell.exe @arguments 2>&1
     return @{ Code = $LASTEXITCODE; Text = ($output | Out-String) }
 }
 
-function Assert-Launch([string]$Scenario) {
-    $result = Invoke-Fixture
+function Assert-Launch([string]$Scenario, [bool]$ExpectImport = $true, [switch]$Reimport) {
+    $result = Invoke-Fixture -Reimport:$Reimport
     if ($result.Code -ne 0 -or $result.Text -notmatch 'LAUNCHER_ASSETS_OK' -or $result.Text -match '(SCRIPT ERROR|ERROR):') {
         throw "$Scenario failed:`n$($result.Text)"
     }
+    if (($result.Text -match 'Preparing project assets') -ne $ExpectImport) {
+        throw "$Scenario used the wrong import path:`n$($result.Text)"
+    }
+    $script:checks++
     Write-Host "PASS: $Scenario"
 }
 
 try {
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot 'tools'), (Join-Path $fixtureRoot 'assets') | Out-Null
     Copy-Item -LiteralPath (Join-Path $projectRoot 'tools/Start-Game.ps1') -Destination (Join-Path $fixtureRoot 'tools/Start-Game.ps1')
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'tools/Project-ImportCache.ps1') -Destination (Join-Path $fixtureRoot 'tools/Project-ImportCache.ps1')
     # Exercise the real engine without a display/GPU dependency on CI.
     Write-Fixture 'tools/headless-godot.ps1' ("& '" + $GodotPath.Replace("'", "''") + "' --headless @args")
     Write-Fixture 'project.godot' @'
@@ -33,6 +41,8 @@ config_version=5
 [application]
 config/name="Launcher Regression"
 run/main_scene="res://main.tscn"
+[gui]
+theme/custom="res://assets/theme.tres"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 '@
@@ -56,26 +66,110 @@ func _ready() -> void:
     print("LAUNCHER_ASSETS_OK")
     get_tree().quit()
 '@
+    $assetProbe = [IO.File]::ReadAllText((Join-Path $fixtureRoot 'probe.gd'))
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="red"/></svg>'
     Write-Fixture 'assets/icon.svg' $svg
+    Write-Fixture 'assets/theme.tres' @'
+[gd_resource type="Theme" load_steps=2 format=3]
+[ext_resource type="Texture2D" path="res://assets/icon.svg" id="1"]
+[resource]
+Button/icons/icon = ExtResource("1")
+'@
     Assert-Launch 'fresh checkout without .godot'
+    Assert-Launch 'unchanged launch skips editor import' $false
+    Assert-Launch 'repeated warm launch still skips editor import' $false
+    Assert-Launch 'explicit reimport repairs on demand' $true -Reimport
 
     $cachedTexture = Get-ChildItem -LiteralPath (Join-Path $fixtureRoot '.godot/imported') -Filter 'icon.svg-*.ctex' | Select-Object -First 1
     if (-not $cachedTexture) { throw 'Expected imported texture was not generated.' }
     Remove-Item -LiteralPath $cachedTexture.FullName
     Assert-Launch 'missing cached texture with existing import metadata'
+    Assert-Launch 'repaired cache can use the fast path' $false
+
+    Write-Fixture 'assets/icon.svg' ($svg.Replace('red', 'blue'))
+    Assert-Launch 'modified existing asset updates cache'
 
     Write-Fixture 'assets/added.svg' $svg
     Assert-Launch 'new asset added after first launch'
 
+    Write-Fixture 'added.gd' "extends RefCounted`nclass_name LauncherAddedClass`n"
+    Assert-Launch 'new script refreshes the global class cache'
+    Remove-Item -LiteralPath (Join-Path $fixtureRoot 'added.gd')
+    Assert-Launch 'deleted script invalidates the cache'
+    Write-Fixture '.godot/launcher-import.json' '{invalid'
+    Assert-Launch 'invalid cache stamp recovers automatically'
+    $importPath = Join-Path $fixtureRoot 'assets/icon.svg.import'
+    [IO.File]::AppendAllText($importPath, "`n; import setting edited`n")
+    Assert-Launch 'import metadata edits trigger validation'
+    Remove-Item -LiteralPath (Join-Path $fixtureRoot '.godot/global_script_class_cache.cfg')
+    Assert-Launch 'missing script class cache is regenerated'
+    Assert-Launch 'regenerated cache returns to the fast path' $false
+
+    if ($GodotPath -match '\.exe$') {
+        # Exercise the desktop path with a tiny, isolated window and no user save.
+        $fixtureConfig = Get-Content -LiteralPath (Join-Path $fixtureRoot 'project.godot') -Raw
+        $fixtureConfig += "`n[display]`nwindow/size/window_width_override=1`nwindow/size/window_height_override=1`nwindow/size/borderless=true`nwindow/size/no_focus=true`n"
+        Write-Fixture 'project.godot' $fixtureConfig
+        Write-Fixture 'probe.gd' @'
+extends Node
+func _ready() -> void:
+    var started := FileAccess.open("res://gui-started.json", FileAccess.WRITE)
+    started.store_string(JSON.stringify({"pid": OS.get_process_id()}))
+    started.close()
+    await get_tree().create_timer(5.0).timeout
+    var finished := FileAccess.open("res://gui-finished.txt", FileAccess.WRITE)
+    finished.store_string("done")
+    finished.close()
+    get_tree().quit()
+'@
+        $desktopArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $fixtureRoot 'tools/Start-Game.ps1') + '"'), '-GodotPath', ('"' + $GodotPath + '"'), '-Quiet')
+        $launcher = Start-Process -FilePath 'powershell.exe' -ArgumentList $desktopArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $fixtureRoot 'desktop-out.log') -RedirectStandardError (Join-Path $fixtureRoot 'desktop-error.log')
+        # Keep the process handle so Windows PowerShell retains the exit code.
+        $null = $launcher.Handle
+        if (-not $launcher.WaitForExit(45000) -or $launcher.ExitCode -ne 0) { throw 'Desktop launcher did not finish successfully.' }
+        $startedPath = Join-Path $fixtureRoot 'gui-started.json'
+        $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        while (-not (Test-Path -LiteralPath $startedPath) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
+        if (-not (Test-Path -LiteralPath $startedPath)) { throw 'Detached GUI engine did not start.' }
+        if (Test-Path -LiteralPath (Join-Path $fixtureRoot 'gui-finished.txt')) { throw 'Launcher waited for the game instead of detaching.' }
+        $started = Get-Content -LiteralPath $startedPath -Raw | ConvertFrom-Json
+        $gameProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$($started.pid)"
+        if (-not $gameProcess -or $gameProcess.Name -match '_console\.exe$' -or $gameProcess.ParentProcessId -ne $launcher.Id) {
+            throw 'Desktop launch must use the GUI executable directly, without a console wrapper.'
+        }
+        Wait-Process -Id $started.pid -Timeout 15 -ErrorAction SilentlyContinue
+        Write-Host 'PASS: desktop launcher detaches the GUI engine without a console wrapper'
+        $checks++
+    }
+
+    Write-Fixture 'probe.gd' $assetProbe
     Write-Fixture 'assets/broken.svg' '<svg invalid'
     $failed = Invoke-Fixture
     if ($failed.Code -eq 0 -or $failed.Text -match 'LAUNCHER_ASSETS_OK' -or $failed.Text -notmatch 'Project asset import failed') {
         throw "Import failure did not block game launch:`n$($failed.Text)"
     }
     Write-Host 'PASS: failed import blocks game launch'
-    Write-Host 'LAUNCHER_TEST_COMPLETE checks=4 failures=0'
+    $checks++
+    $failedAgain = Invoke-Fixture
+    if ($failedAgain.Code -eq 0 -or $failedAgain.Text -notmatch 'Project asset import failed') {
+        throw 'Failed import was incorrectly accepted by a cached launch.'
+    }
+    $checks++
+    Write-Host 'PASS: failed import cannot leave a reusable success stamp'
+    Write-Fixture 'assets/broken.svg' $svg
+    Assert-Launch 'repairing a failed source allows launch again'
+    Assert-Launch 'repaired source returns to fast launch' $false
+    Write-Host "LAUNCHER_TEST_COMPLETE checks=$checks failures=0"
 } finally {
+    # A failed desktop assertion must not leave this fixture's engine running or
+    # mask the assertion by deleting its working directory while it is in use.
+    $fixtureGames = Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -like 'Godot*.exe' -and $_.CommandLine -like ('*"' + $fixtureRoot + '"*')
+    }
+    foreach ($fixtureGame in $fixtureGames) {
+        $running = Get-Process -Id $fixtureGame.ProcessId -ErrorAction SilentlyContinue
+        if ($running -and -not $running.WaitForExit(10000)) { $running.Kill(); $running.WaitForExit() }
+    }
     # Only remove this test's unique, resolved temporary directory.
     $resolvedFixture = [IO.Path]::GetFullPath($fixtureRoot)
     $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'

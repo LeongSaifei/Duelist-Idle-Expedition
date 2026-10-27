@@ -1,0 +1,59 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/camp_scenery.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/cloud_fuji.tres" id="far_1"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/pine_peak.tres" id="far_2"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/bonsai_islands.tres" id="far_3"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cherry_tree.tres" id="tree"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="lantern"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/grass.tres" id="grass"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/flowers.tres" id="flowers"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/moss_rock.tres" id="rock"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/leaves.tres" id="leaves"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/plum_tree.tres" id="plum"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/bamboo.tres" id="bamboo"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/hill_castle.tres" id="terrain_1"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/mountain_monastery.tres" id="terrain_2"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/sand_hills.tres" id="terrain_3"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/castle_city.tres" id="castle"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/twin_waterfall.tres" id="waterfall"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/shrine_island.tres" id="shrine"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/golden_hall.tres" id="hall"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/maple_tree.tres" id="maple"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/ginkgo.tres" id="ginkgo"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/wisteria.tres" id="garden_trellis"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_pile.tres" id="work_supplies"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/parasol_bench.tres" id="rest_bench"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/stone_lantern.tres" id="garden_lantern"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/banner.tres" id="training_banner"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/weapons.tres" id="training_rack"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/snow_pine.tres" id="pine"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/watermill.tres" id="mill"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/stone_bridge.tres" id="bridge"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/votive_board.tres" id="board"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/lantern_rack.tres" id="lantern_rack"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/wayside_shrine.tres" id="shrine_marker"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/small_barricade.tres" id="barricade"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/rock_pile.tres" id="stones"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/bamboo_shoots.tres" id="shoots"]
+
+[node name="CampScenery" type="Control"]
+texture_filter = 1
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("script")
+distant = Array[Texture2D]([ExtResource("far_1"), ExtResource("far_2"), ExtResource("far_3")])
+terrain = Array[Texture2D]([ExtResource("terrain_1"), ExtResource("terrain_2"), ExtResource("terrain_3")])
+landmarks = Array[Texture2D]([ExtResource("castle"), ExtResource("waterfall"), ExtResource("shrine"), ExtResource("hall")])
+grove = Array[Texture2D]([ExtResource("maple"), ExtResource("ginkgo"), ExtResource("pine")])
+tree = ExtResource("tree")
+plum = ExtResource("plum")
+bamboo = ExtResource("bamboo")
+lantern = ExtResource("lantern")
+grass = ExtResource("grass")
+flowers = ExtResource("flowers")
+rock = ExtResource("rock")
+leaves = ExtResource("leaves")
+stones = ExtResource("stones")
+shoots = ExtResource("shoots")
+furnishings = [[ExtResource("garden_trellis"), 0.082, -3.0, Vector2(68, 39)], [ExtResource("shrine_marker"), 0.014, -1.0, Vector2(30, 25)], [ExtResource("garden_lantern"), 0.042, -1.0, Vector2(18, 29)], [ExtResource("board"), 0.274, -2.0, Vector2(39, 33)], [ExtResource("work_supplies"), 0.309, 0.0, Vector2(30, 22)], [ExtResource("mill"), 0.489, -4.0, Vector2(64, 46)], [ExtResource("bridge"), 0.532, 1.0, Vector2(68, 37)], [ExtResource("rest_bench"), 0.754, 0.0, Vector2(53, 42)], [ExtResource("lantern_rack"), 0.79, -1.0, Vector2(35, 33)], [ExtResource("training_banner"), 0.936, -3.0, Vector2(18, 46)], [ExtResource("training_rack"), 0.949, 1.0, Vector2(29, 33)], [ExtResource("barricade"), 0.966, 2.0, Vector2(40, 25)]]

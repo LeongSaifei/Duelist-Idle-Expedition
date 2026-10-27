@@ -217,14 +217,14 @@ func _smoke_test() -> void:
 	await get_tree().create_timer(0.9).timeout
 	if not player.is_on_floor() or absf(player.position.y - 560) > 2:
 		failures += 1
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://artifacts"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.local/artifacts"))
 	for index in range(3):
 		player.position = Vector2([640, 3000, 5200][index], 560)
 		camera.position.x = clampf(player.position.x + 160, 640, WORLD_WIDTH - 640)
 		camera.reset_smoothing()
 		await get_tree().create_timer(0.2).timeout
 		await RenderingServer.frame_post_draw
-		if get_viewport().get_texture().get_image().save_png("res://artifacts/background-zone-%d.png" % (index + 1)) != OK:
+		if get_viewport().get_texture().get_image().save_png("res://.local/artifacts/background-zone-%d.png" % (index + 1)) != OK:
 			failures += 1
 	_gallery.show()
 	player.controls_enabled = false
@@ -233,7 +233,7 @@ func _smoke_test() -> void:
 	if _grid.get_child_count() != 15:
 		failures += 1
 	await RenderingServer.frame_post_draw
-	if get_viewport().get_texture().get_image().save_png("res://artifacts/background-gallery.png") != OK:
+	if get_viewport().get_texture().get_image().save_png("res://.local/artifacts/background-gallery.png") != OK:
 		failures += 1
 	_gallery.hide()
 	player.controls_enabled = true

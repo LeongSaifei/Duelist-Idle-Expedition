@@ -34,6 +34,8 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	dock.always_on_top = true
 	dock.transparent = true
 	dock.transparent_bg = true
+	# The boot window starts tiny and unfocusable; restore input with the real UI.
+	dock.unfocusable = false
 	for window in [dock, management, dialog]:
 		window.borderless = true
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -172,6 +174,17 @@ func reset_layout() -> void:
 	dock_anchored = true
 	refresh(true, _screen(dock))
 	preferences_changed.emit()
+
+func start_at_bottom() -> void:
+	# A new launch always opens the camp at the current monitor's bottom.
+	# Dragged positions and collapsed modes remain local to one running session.
+	compact = false
+	concealed = false
+	dock_anchored = true
+	dock_positions.clear()
+	dock.title = "远征旅团 · 营地"
+	signatures.erase(dock)
+	refresh(false, -1, _screen(dock))
 
 func set_compact(enabled: bool) -> void:
 	if concealed:

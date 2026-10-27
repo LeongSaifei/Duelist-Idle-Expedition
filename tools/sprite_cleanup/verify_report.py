@@ -8,7 +8,7 @@ from PIL import Image
 from asset_paths import resolve_source
 
 ROOT = Path(__file__).resolve().parents[2]
-report_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "outputs/sprite_cleanup/v1/report.json"
+report_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / ".local/outputs/sprite_cleanup/v1/report.json"
 report = json.loads(report_path.read_text())
 config = json.loads((Path(__file__).parent / "style.json").read_text())
 assert report['style_sha256'] == hashlib.sha256((Path(__file__).parent / 'style.json').read_bytes()).hexdigest(), 'Style fingerprint changed'

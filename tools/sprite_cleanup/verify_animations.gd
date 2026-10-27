@@ -1,6 +1,6 @@
 extends SceneTree
 ## Archives are intentionally not imported; verify current runtime contracts instead.
-const Checks = preload("res://tests/test_active_sprite_style.gd")
+const Checks = preload("res://tests/sprites/test_active_sprite_style.gd")
 var failures := 0
 func _initialize() -> void:
 	call_deferred("_run")

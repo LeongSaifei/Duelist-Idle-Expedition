@@ -27,12 +27,12 @@
 
 ## 本机抽测
 
-原生 Godot 窗口、Apple M3、本次运行每个页面采样 90 帧，并触发按钮反馈：五个页面的帧间隔中位数为 16.65–16.67 ms，P95 为 16.98–17.28 ms。从页面导航调用到首个绘制完成为 31.3–71.6 ms。原始记录为 `artifacts/ui-motion-profile.json`。
+原生 Godot 窗口、Apple M3、本次运行每个页面采样 90 帧，并触发按钮反馈：五个页面的帧间隔中位数为 16.65–16.67 ms，P95 为 16.98–17.28 ms。从页面导航调用到首个绘制完成为 31.3–71.6 ms。原始记录为 `.local/artifacts/ui-motion-profile.json`。
 
 这是短时界面渲染抽测，保留角色动画，暂停游戏逻辑与存档写入，不代表战斗或存档耗时的全面性能结论。
 
 ```sh
-Godot --path . --script tools/probe_ui_responsiveness.gd -- --smoke-test
+Godot --path . --script tools/ui/probe_ui_responsiveness.gd -- --smoke-test
 ```
 
 ## 实际动效录屏
@@ -40,13 +40,13 @@ Godot --path . --script tools/probe_ui_responsiveness.gd -- --smoke-test
 `docs/UI/ui-motion-preview.gif` 来自真实 Godot 原生窗口，包括角色页、按钮反馈、营地页、设置和弹窗过渡。使用独立测试存档，不加载玩家进度。
 
 ```sh
-Godot --path . --script tools/record_ui_motion.gd -- --smoke-test
-python3 tools/encode_ui_motion.py
+Godot --path . --script tools/ui/record_ui_motion.gd -- --smoke-test
+python3 tools/ui/encode_ui_motion.py
 ```
 
 编码预览依赖 Pillow；游戏运行无此依赖。静态全界面预览关闭 UI 过渡后截图，避免在半透明入场阶段截取。
 
-`tests/test_ui_motion.gd` 覆盖立即响应、重复绑定、快速切换、禁用按钮、动态控件、控件释放、减少动态效果与帧率恢复；原有全界面冒烟检查继续覆盖真实导航与布局。
+`tests/ui/test_ui_motion.gd` 覆盖立即响应、重复绑定、快速切换、禁用按钮、动态控件、控件释放、减少动态效果与帧率恢复；原有全界面冒烟检查继续覆盖真实导航与布局。
 
 ## 按图标语义制作的专属动画
 
@@ -54,4 +54,4 @@ python3 tools/encode_ui_motion.py
 
 详见 [图标动画资产与重建](../../assets/animations/icons/README.md)，实际逐项预览为 `docs/UI/icon-animations-preview.gif`。
 
-同类图标使用独立播放时钟；鼠标离开、窗口关闭和减少动态效果都会复位。按钮会为图标保留固定宽度，数值或等级变化不会挤掉图标。新增的 `tests/test_icon_animations.gd` 覆盖全部图标的帧变化、原图首尾、一致尺寸、独立播放、动态状态切换、减少动态效果和释放清理。
+同类图标使用独立播放时钟；鼠标离开、窗口关闭和减少动态效果都会复位。按钮会为图标保留固定宽度，数值或等级变化不会挤掉图标。新增的 `tests/ui/test_icon_animations.gd` 覆盖全部图标的帧变化、原图首尾、一致尺寸、独立播放、动态状态切换、减少动态效果和释放清理。

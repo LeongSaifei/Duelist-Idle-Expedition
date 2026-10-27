@@ -91,7 +91,7 @@ func _initialize() -> void:
 	for entry in catalog:
 		check(seen.has(entry.id), entry.id + " catalog covered")
 		check(entry.animation.begins_with(Paths.TEXTURES), entry.id + " canonical animation directory")
-	for path in ["res://scenes/ui/camp_dock.tscn", "res://scenes/camp_scenery.tscn", "res://scenes/background_side_scroller.tscn"]:
+	for path in ["res://scenes/ui/camp_dock.tscn", "res://scenes/ui/camp_scenery.tscn", "res://scenes/demos/background_side_scroller.tscn"]:
 		var packed := load(path) as PackedScene
 		check(packed != null, path + " scene loads")
 		if packed != null:

@@ -25,19 +25,19 @@
 
 ## 预览与重建
 
-在 Godot 打开 `scenes/background_animation_preview.tscn`，按 F6。
-上排是静态原图，下排是动画。`scenes/background_side_scroller.tscn` 中的茶铺与铁匠铺也会播放。
+在 Godot 打开 `scenes/previews/background_animation_preview.tscn`，按 F6。
+上排是静态原图，下排是动画。`scenes/demos/background_side_scroller.tscn` 中的茶铺与铁匠铺也会播放。
 
 在项目根目录执行（`godot` 替换为本机 Godot 可执行文件）：
 
 ```sh
-godot --headless --path . --script tools/generate_background_animations.gd
+godot --headless --path . --script tools/backgrounds/generate_background_animations.gd
 godot --headless --path . --editor --import
-godot --headless --path . --script tools/generate_background_assets.gd
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd
 godot --headless --path . --script tests/backgrounds/test_background_animations.gd
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd
-godot --headless --path . --script tools/generate_background_assets.gd -- --check
-godot --path . scenes/background_animation_preview.tscn -- --smoke-test
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
+godot --path . scenes/previews/background_animation_preview.tscn -- --smoke-test
 ```
 
 测试检查五个资源的加载、帧差异、尺寸、原图透明度、预制体和营地加载。

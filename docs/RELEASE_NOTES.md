@@ -1,7 +1,7 @@
 # 版本说明
 
 记录每次交付"玩家能看到什么、规则怎么算、怎么验证"。最新的一节在最上面。
-运行方式、目录职责、素材规范仍见 [项目 README](../README.md) 与 [文档索引](README.md)。
+运行方式、目录职责、素材规范见 [项目 README](../README.md)。
 
 ---
 
@@ -9,12 +9,11 @@
 
 | 项 | 值 |
 | --- | --- |
-| 分支 | `feat/growth-system`（已同步到 `origin`） |
-| 提交 | `origin/feat/growth-system` 的最新提交；本条说明随该次推送一并提交 |
-| 基线 | 已合入 `origin/main` 的全部内容，只在其之上追加 |
+| 分支 | `release/growth-system-v5`（提 PR 合入 `main`；原来的 `feat/growth-system` 已于 PR #15 合过并关闭，不再往上堆新提交） |
+| 基线 | 已合入 `origin/main` 的 `0703eb47`（含 PR #19 战斗工具整合、PR #20 窗口可用性），在其之上追加 |
 | 存档格式 | v5（v1→v4 旧档首次读取时自动迁移，迁移前写独立备份） |
-| 数值校验 | 753 项 / 0 失败 |
-| 界面校验 | 456 项 / 4 条失败（3 条滚动定位 + 1 条断言过时，见 §8） |
+| 数值校验 | 871 项 / 0 失败（合并 `origin/main` 后并入了主分支的营地居民等用例） |
+| 界面校验 | 468 项 / 4 条失败（3 条滚动定位 + 1 条断言过时，见 §8） |
 | 素材与图鉴校验 | 图鉴 1097 项 / 0 失败、背景 98 个资源 / 0 失败、素材目录检查通过 |
 
 这一条分支做完的事：**把"原型养成"补成一个能从头玩到区域决斗的养成循环**——
@@ -80,13 +79,32 @@
 ### 5. 工程质量（`4546bdb3`、`8af7f501`）
 
 - **修好早已失效的界面测试**：`ui_smoke.gd` 引用了三个不存在的节点，导致整段用例在中途
-  抛错退出，后面的失败根本没跑到——基线长期"只有 4 条红"是假象。修好引用后跑全 456 项。
+  抛错退出，后面的失败根本没跑到——基线长期"只有 4 条红"是假象。修好引用后跑全 456 项（并入主分支用例后为 468 项）。
 - **冒烟测试加 300 秒看门狗**：测试脚本一旦中途抛错，协程就再也走不到 `quit()`，进程会带着
   真窗口一直挂着——屏幕上出现一个点了没反应、也关不掉的"游戏"，任务管理器里又只显示 Godot。
   现在超时无条件 `quit(1)`，宁可报失败也不留窗口。
 - **临时文件自清理**：冒烟测试的 `ui_smoke_*.json` 与单测的 `unit_*.json` 跑完即删；
   跨次复用的窗口设置 `ui_smoke_settings.cfg` 保留（删掉会让鼠标点击目标整体偏移）。
 - 页面切换失败时打印现场（当前页 / 弹窗 / 模态），便于区分"真 bug"与"点击落空"。
+
+### 6. 同步主分支（合并 `origin/main` 的 `0703eb47`）
+
+这条线开发期间 `main` 前进了 12 个提交（PR #19 战斗工具整合、PR #20 窗口可用性），
+合并时按"谁更新就留谁"逐块裁决：
+
+- **目录重组取主分支**：文档按主题分到 `docs/battle/`、`docs/gameplay/`，测试分到
+  `tests/ui/`、`tests/sprites/`、`tests/pve/`；本次新增的两个测试跟着落到
+  `tests/ui/test_growth_panels.gd` 与 `tests/gameplay/test_lobby.gd`。
+  `docs/README.md`（旧文档索引）在主分支已删除，这里接受删除，改为在根 README 里指向本文件。
+- **弹窗焦点管理取主分支**：主分支把"只收按钮焦点"扩成"收所有 Control 焦点"，
+  更彻底；本地额外保留了"打开弹窗时隐藏成就视图"这一句，两者互补。
+- **远征页维护文案取主分支**：本地那句"入口关闭（`EXPEDITION_ENABLED = false`）"在
+  这条线上已经过时。
+- **帮助文案保留本地**：主分支那句"当前关卡暂未开放"对这条线不成立，换成远征、
+  「选择队伍」、大厅三段实际说明。
+- **`EXPEDITION_ENABLED` 保持 `true`**：主分支写 `false` 的原因是"远征暂闭待 PvE 内核合并"，
+  而这条线里远征 provider 早已绑定、单测覆盖了关卡与奖励链路；合并进来后照旧打开。
+  这是本次唯一一处"同一常量两边取值不同"的地方，特意记在这里。
 
 ---
 
@@ -149,8 +167,8 @@
 
 ```powershell
 .\tools\Start-Game.ps1                 # 启动
-.\tools\Start-Game.ps1 -Test           # 数值与规则：753 项 / 0 失败（约 65 秒）
-.\tools\Start-Game.ps1 -SmokeTest      # 界面：456 项（约 90 秒，会开真窗口）
+.\tools\Start-Game.ps1 -Test           # 数值与规则：871 项 / 0 失败（约 70 秒）
+.\tools\Start-Game.ps1 -SmokeTest      # 界面：468 项（约 90 秒，会开真窗口）
 ```
 
 - 界面冒烟测试会在桌面上开**真实窗口**逐个点按钮，要求桌面解锁且窗口无遮挡；
@@ -158,8 +176,8 @@
 - 等价于 CI 的另外三项（也可单独跑）：
 
 ```powershell
-godot --headless --path . --script tests/test_gallery.gd                      # 1097 项 / 0 失败
-godot --headless --path . --script tools/generate_background_assets.gd -- --check
+godot --headless --path . --script tests/sprites/test_gallery.gd              # 1097 项 / 0 失败
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd # 98 个资源 / 0 失败
 python tools/check_asset_layout.py
 ```
@@ -195,7 +213,7 @@ python tools/check_asset_layout.py
 
 | 问题 | 影响 | 状态 |
 | --- | --- | --- |
-| 界面冒烟 4 条失败 | 3 条是滚动定位（`smith shortcut`、`scrolling reaches upgrade at 1366-100`、`codex preserves`），1 条是断言过时（名录过滤器早已不叫"已编队"，索引 2 现在是「待招募」） | 待清，不影响玩法 |
+| 界面冒烟 4 条失败 | 3 条是滚动定位（`smith shortcut`、`scrolling reaches upgrade`（小窗口档位）、`codex preserves`），1 条是断言过时（名录过滤器早已不叫"已编队"，索引 2 现在是「待招募」） | 待清，不影响玩法 |
 | 等级曲线后段量级错位 | Lv.26 约 148 万、Lv.30 约 969 万、Lv.35 约 1.02 亿，与关卡奖励、营火收益脱节 | 待重标定 |
 | `DUEL_FOLLOWERS` 固定 | 区域决斗的随从数量不随区域缩放，后期决斗偏简单 | 待改 |
 | 关卡地图只有 2 张 | 3 个区域共 15 关复用同一套地图 | 待补美术 |
