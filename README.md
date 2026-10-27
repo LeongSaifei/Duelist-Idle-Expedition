@@ -95,6 +95,10 @@ godot --path . scenes/demos/background_side_scroller.tscn -- --smoke-test
 macOS 可将 `godot` 替换为 `/Applications/Godot.app/Contents/MacOS/Godot`。
 首次先导入 Godot 工程；图形自检截图保存在 `.local/artifacts/background-*.png`。
 
+## 战斗开发工具
+
+[地图编辑器与独立战斗测试台](tools/battle_lab/) 支持JSON地图编辑、布阵和v28缓冲核心的1倍速测试。Windows双击 `tools/battle_lab/launch.cmd`，或运行 `.\tools\battle_lab\Start-BattleLab.ps1`；正式游戏入口保持不变。
+
 ## 检查
 
 ```powershell
