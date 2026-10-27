@@ -1,79 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_f6f2e39a8b76.tres" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_54866c3c6752.tres" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_39654f2b4f3f.tres" id="shared_9"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_edf4ea9a8b76.tres" id="shared_11"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/restore.svg" id="samurai_restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/restore.svg" id="samurai_restore"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/compact.svg" id="samurai_compact"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/compact.svg" id="samurai_compact"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/save.svg" id="samurai_save"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/save.svg" id="samurai_save"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/recruit.svg" id="samurai_recruit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/recruit.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/exit.svg" id="samurai_exit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="samurai_exit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/help.svg" id="samurai_help"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_0sag5"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_muwmi"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_roobp"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_gw1h3"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_kmv8t"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_brq4w"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 
 [node name="SettingsPage" type="VBoxContainer" unique_id=1207242942]
 layout_mode = 2
@@ -84,7 +27,7 @@ metadata/game_page = "settings"
 [node name="Label" type="Label" parent="." unique_id=1525549681]
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "窗口、显示与进度管理。"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1615019370]
@@ -100,7 +43,7 @@ size_flags_horizontal = 3
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=90203263]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_0sag5")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1008359254]
 layout_mode = 2
@@ -108,7 +51,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=986220827]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "窗口与显示"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=168557867]
@@ -117,7 +60,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=101035894]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "营地大小"
 
 [node name="UiScale" type="OptionButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1905621689]
@@ -182,7 +125,7 @@ expand_icon = true
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=827096428]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_muwmi")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2" unique_id=335884045]
 layout_mode = 2
@@ -190,14 +133,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1376209348]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "旅团进度"
 
 [node name="SettingsSave" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=988406710]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "每 10 秒自动保存。游戏每 10 秒及正常关闭时保存。
 新旅团会替换当前进度，开始前会保留一份独立备份。"
 autowrap_mode = 3
@@ -210,14 +153,6 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBoxTexture_roobp")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_gw1h3")
-theme_override_styles/hover = SubResource("StyleBoxTexture_kmv8t")
 text = "立即保存"
 metadata/game_action = {
 "method": "_emit_save"
@@ -225,6 +160,8 @@ metadata/game_action = {
 icon = ExtResource("samurai_save")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+
+theme_type_variation = "PrimaryButton"
 
 [node name="ConfirmNewGameButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1658776050]
 custom_minimum_size = Vector2(0, 32)
@@ -253,7 +190,7 @@ expand_icon = true
 [node name="PanelContainer3" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=300882212]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_brq4w")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer3" unique_id=1815883730]
 layout_mode = 2
@@ -261,14 +198,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=1134542563]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "快捷操作"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=871400629]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "1—5：远征 / 旅团 / 营地 / 竞技场 / 设置
 Esc：关闭确认弹窗或管理窗口
 右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"

@@ -2,43 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/views/expedition_page.gd" id="1_amm4t"]
 [ext_resource type="Script" path="res://scripts/views/expedition_map.gd" id="2_pxfms"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/book.svg" id="shared_0"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_54866c3c6752.tres" id="shared_1"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_39654f2b4f3f.tres" id="shared_2"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_649b7d3c6752.tres" id="shared_3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/book.svg" id="shared_0"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/map.svg" id="samurai_map"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/map.svg" id="samurai_map"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/party.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/start.svg" id="samurai_start"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_7dasq"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_n5e37"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_kraen"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/start.svg" id="samurai_start"]
 
 [node name="ExpeditionPreparation" type="VBoxContainer" unique_id=982220401]
 layout_mode = 2
@@ -70,7 +40,7 @@ theme_type_variation = "BodyLabel"
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "暂无可选关卡"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -161,14 +131,6 @@ custom_minimum_size = Vector2(88, 32)
 layout_mode = 2
 tooltip_text = "远征功能暂未开放。"
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_styles/normal = SubResource("StyleBoxTexture_7dasq")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_n5e37")
-theme_override_styles/hover = SubResource("StyleBoxTexture_kraen")
 disabled = true
 text = "出发"
 metadata/expedition_ref = "start_button"
@@ -176,10 +138,12 @@ icon = ExtResource("samurai_start")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 
+theme_type_variation = "PrimaryButton"
+
 [node name="Status" type="Label" parent="FullView" unique_id=1069384803]
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "远征功能暂未开放。"
 autowrap_mode = 3
 metadata/expedition_ref = "status"

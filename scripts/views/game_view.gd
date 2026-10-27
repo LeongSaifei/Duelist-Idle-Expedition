@@ -1,4 +1,5 @@
 extends Control
+const Motion = preload("res://scripts/views/ui_motion.gd")
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
 ## View: display snapshots and emit user intentions; no gameplay or disk access.
 const UI = preload("res://scripts/views/ui_theme.gd")
@@ -13,6 +14,8 @@ signal new_game_requested
 signal restore_requested
 signal quit_requested
 signal preferences_changed(values: Dictionary)
+var motion_feedback: Node
+var _resource_values := {}
 var presentation: Dictionary = {}
 var camp_progress := {"fraction": 0.0, "remaining": 0.0}
 var window_mode := WindowMode.new()
@@ -73,6 +76,12 @@ func update_progress(progress: Dictionary) -> void:
 func _ready() -> void:
 	_bind_scene()
 	_build_extras()
+	motion_feedback = Motion.new()
+	motion_feedback.name = "InterfaceMotion"
+	add_child(motion_feedback)
+	motion_feedback.configure(self, func(): return management_window.visible or dialog_window.visible)
+	for browser in [refs.roster_browser, refs.enemy_gallery]:
+		browser.character_presented.connect(func(): motion_feedback.reveal(browser.portrait_view))
 	window_mode.layout_changed.connect(_adapt_layout)
 	window_mode.configure(get_window(), management_window, dialog_window)
 	window_mode.preferences_changed.connect(_save_settings)
@@ -170,9 +179,9 @@ func _page_content(page: Node) -> Node:
 	return page
 
 
-func _extra_panel(host: Node, title: String, background := "f2f4ef") -> VBoxContainer:
+func _extra_panel(host: Node, title: String, background := "eee4cc") -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UI.box(background, "c7bfae", 2, 10))
+	panel.add_theme_stylebox_override("panel", UI.ornament(background, "b6a17c", 10))
 	host.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -221,7 +230,7 @@ func _build_dev_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "开发测试", "fbeeee")
+	var column := _extra_panel(host, "开发测试", "ead8bd")
 	column.add_child(_extra_paragraph(
 		"重置进度 = 把当前旅团连同存档一起换回开局状态。\n"
 		+ "重置前会先写一份独立备份（不会被自动存档覆盖），随时可以用下面的按钮取回——测试阶段可以放心点。"))
@@ -239,7 +248,7 @@ func _build_achievement_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
 		return
-	var column := _extra_panel(host, "成就", "eef0ea")
+	var column := _extra_panel(host, "成就", "e9dec3")
 	achievement_summary = _extra_paragraph("")
 	column.add_child(achievement_summary)
 	column.add_child(_extra_button("查看成就列表", _show_achievements))
@@ -352,15 +361,13 @@ func _focus_equipment(id: String) -> void:
 	if active_page == "roster" and selected_visual == id and refs.gear_panel.is_visible_in_tree():
 		refs.roster_browser.journal_scroll.ensure_control_visible(refs.forge)
 
-func _set_character_chrome(enabled: bool) -> void:
-	CharacterBrowser.apply_window_style(refs.management, enabled)
-
 func _show_codex(enabled: bool) -> void:
-	_set_character_chrome(enabled)
 	expedition.visible = not enabled
 	refs.codex_page.visible = enabled
 	refs.window_title.text = "角色图鉴" if enabled else "远征地图"
 	window_mode.set_management_layout("panel" if enabled else "map")
+	if motion_feedback != null:
+		motion_feedback.reveal(refs.codex_page if enabled else expedition)
 
 func _navigate(key: String) -> void:
 	# Existing camp-building links resolve to the integrated character equipment.
@@ -371,8 +378,7 @@ func _navigate(key: String) -> void:
 		return
 	if window_mode.concealed:
 		_set_concealed(false)
-	if key != "expedition":
-		_set_character_chrome(key == "roster")
+	var page_changed := active_page != key or not management_window.visible
 	active_page = key
 	nav.forge.set_pressed_no_signal(false)
 	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
@@ -388,6 +394,8 @@ func _navigate(key: String) -> void:
 	_adapt_layout()
 	window_mode.open_management(get_window(), management_window)
 	Engine.max_fps = 60
+	if motion_feedback != null and page_changed:
+		motion_feedback.reveal(pages[key])
 	refs.management_surface.grab_focus()
 
 func _select_hero(id: String) -> void:
@@ -451,6 +459,17 @@ func _refresh() -> void:
 		names.append(str(hero.name) + " · " + str(hero.job))
 	refs.pvp_party.text = "出战 %d / %d 人\n%s" % [presentation.party.size(), presentation.party_limit, "  /  ".join(names)]
 	_refresh_save_status()
+	_animate_resource_changes()
+
+func _animate_resource_changes() -> void:
+	for key in ["gold", "wood", "iron", "metals"]:
+		var amount := int(presentation.get(key, 0))
+		if motion_feedback != null and _resource_values.has(key) and _resource_values[key] != amount:
+			if refs.has(key):
+				motion_feedback.pulse(refs[key])
+			if refs.has(key + "_icon"):
+				motion_feedback.pulse(refs[key + "_icon"])
+		_resource_values[key] = amount
 
 func _refresh_roster() -> void:
 	if not refs.has("search"):
@@ -542,10 +561,10 @@ func _refresh_details() -> void:
 		return
 	refs.roster_browser.show_character(character_library, selected_visual)
 	refs.training_title.text = "修习"
-	UI.button_icon(refs.upgrade, "lock")
 	# 立绘跟着卡片一起变灰：卡是灰的、点开却是彩色，会让人以为解锁了。
 	refs.hero_portrait.modulate = Color.WHITE
 	if not visual_members.has(selected_visual):
+		UI.button_icon(refs.upgrade, "lock")
 		refs.hero_name.text = character_library.title(selected_visual)
 		refs.hero_role.text = character_library.group_title(selected_visual) + " · " + str(character_library.entries[selected_visual].name)
 		for value in refs.stat_values.values():
@@ -568,7 +587,7 @@ func _refresh_details() -> void:
 	var hero: Dictionary = data.hero
 	var member: Dictionary = data.member
 	var owned: bool = data.owned
-	UI.button_icon(refs.upgrade, "upgrade" if owned else "recruit")
+	UI.button_icon(refs.upgrade, "upgrade" if owned else ("recruit" if bool(data.get("unlocked", true)) else "lock"))
 	refs.party.visible = owned
 	refs.training_title.text = "修习 · Lv.%d" % int(member.level) if owned else "邀请入团"
 	var stats: Dictionary = data.stats
@@ -666,6 +685,8 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 	refs.dock_blocker.show()
 	refs.management_blocker.show()
 	window_mode.open_dialog(get_window(), management_window, dialog_window)
+	if motion_feedback != null:
+		motion_feedback.reveal(modal.get_node("MarginContainer"), 0.14)
 	for button in find_children("*", "BaseButton", true, false):
 		if not modal.is_ancestor_of(button) and not button.has_meta("previous_focus_mode"):
 			button.set_meta("previous_focus_mode", button.focus_mode)
@@ -785,6 +806,8 @@ func show_message(value: String) -> void:
 		events.pop_front()
 	refs.history.text = "\n".join(events)
 	camp_dock.show_message(value)
+	if motion_feedback != null:
+		motion_feedback.reveal(refs.toast, 0.12)
 
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
@@ -818,6 +841,8 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
+	if motion_feedback != null:
+		motion_feedback.set_enabled(enabled)
 	if refs.has("roster_browser"):
 		refs.roster_browser.set_motion_enabled(enabled)
 	if refs.has("enemy_gallery"):

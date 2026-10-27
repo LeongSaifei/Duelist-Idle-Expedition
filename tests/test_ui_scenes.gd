@@ -38,6 +38,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	facility.offset_left += 13.0
 	var authored_offset := facility.offset_left
 	tree.root.add_child(dock)
+	for key in ["roster", "forge", "camp", "pvp"]:
+		var entrance: Button = Bindings.collect(dock, "dock_nav")[key]
+		var transparent := true
+		for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+			transparent = transparent and entrance.get_theme_stylebox(state) is StyleBoxEmpty
+		check.call(transparent, "camp building stays transparent in every interaction state: " + key)
 	dock.size = Vector2(1200, 200)
 	dock.arrange()
 	check.call(is_equal_approx(facility.offset_left, authored_offset), "camp resize preserves editor-authored facility anchor offsets")

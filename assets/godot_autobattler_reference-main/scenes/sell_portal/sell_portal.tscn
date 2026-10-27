@@ -1,0 +1,74 @@
+[gd_scene load_steps=10 format=3 uid="uid://dk0bcfpbo130r"]
+
+[ext_resource type="Script" uid="uid://beje1h8d621ap" path="res://scenes/sell_portal/sell_portal.gd" id="1_gt8yb"]
+[ext_resource type="Material" uid="uid://bb8m5fhpi4wqn" path="res://assets/shaders/2d_outline_shader.tres" id="1_t3wda"]
+[ext_resource type="Texture2D" uid="uid://b1ro1ssup7dcp" path="res://assets/sprites/tiles.png" id="2_e1nv4"]
+[ext_resource type="AudioStream" uid="uid://p1b7rsqtf0cc" path="res://assets/sfx/sell.ogg" id="2_v54bi"]
+[ext_resource type="Script" uid="uid://dq60rqnx6wagy" path="res://components/outline_highlighter.gd" id="3_534p2"]
+[ext_resource type="FontFile" uid="uid://wqfms7k4ykv2" path="res://assets/font/abaddon_bold.ttf" id="5_io8n6"]
+[ext_resource type="Texture2D" uid="uid://c4awhqfup7o2k" path="res://assets/sprites/gold.png" id="6_1kakr"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dhngt"]
+radius = 24.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_iqwb5"]
+font = ExtResource("5_io8n6")
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.572549)
+
+[node name="SellPortal" type="Area2D"]
+script = ExtResource("1_gt8yb")
+sell_sound = ExtResource("2_v54bi")
+
+[node name="Visuals" type="CanvasGroup" parent="."]
+material = ExtResource("1_t3wda")
+
+[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+position = Vector2(16, 16)
+texture = ExtResource("2_e1nv4")
+region_enabled = true
+region_rect = Rect2(224, 512, 32, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(16, 16)
+shape = SubResource("CircleShape2D_dhngt")
+
+[node name="OutlineHighlighter" type="Node" parent="." node_paths=PackedStringArray("visuals")]
+script = ExtResource("3_534p2")
+visuals = NodePath("../Visuals")
+outline_color = Color(0.558506, 0.914516, 0.744922, 1)
+outline_thickness = 2
+
+[node name="Label" type="Label" parent="."]
+offset_top = 36.0
+offset_right = 32.0
+offset_bottom = 54.0
+text = "sell"
+label_settings = SubResource("LabelSettings_iqwb5")
+horizontal_alignment = 1
+
+[node name="Gold" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_top = 52.0
+offset_right = 32.0
+offset_bottom = 70.0
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="GoldLabel" type="Label" parent="Gold"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "99"
+label_settings = SubResource("LabelSettings_iqwb5")
+horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Gold"]
+custom_minimum_size = Vector2(9, 0)
+layout_mode = 2
+texture = ExtResource("6_1kakr")
+expand_mode = 1
+stretch_mode = 5
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="area_exited" from="." to="." method="_on_area_exited"]

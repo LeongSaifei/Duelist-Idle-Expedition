@@ -76,8 +76,8 @@ func _build_hud() -> void:
 	wave_bar.value = 0.0
 	wave_bar.show_percentage = false
 	wave_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wave_bar.add_theme_stylebox_override("background", UI.box("d9d2bb", "8b7765", 2, 0))
-	wave_bar.add_theme_stylebox_override("fill", UI.box("54866c", "3c6752", 2, 0))
+	wave_bar.add_theme_stylebox_override("background", preload("res://assets/ui/samurai/progress_track.tres"))
+	wave_bar.add_theme_stylebox_override("fill", preload("res://assets/ui/samurai/progress_fill.tres"))
 	hud.add_child(wave_bar)
 	# 打一半想换关是常态：给一个明确的出口，别让人只能等它自己打完。
 	abort_button = _button("返回地图", func(): abort_requested.emit())
@@ -103,7 +103,7 @@ func _build_settlement() -> void:
 	settle_panel.z_index = 3
 	settle_panel.visible = false
 	settle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	settle_panel.add_theme_stylebox_override("panel", UI.box("fffcf1", "8b7765", 3, 14))
+	settle_panel.add_theme_stylebox_override("panel", UI.ornament("eee4cc", "b6a17c", 14))
 	add_child(settle_panel)
 	settle_panel.set_anchors_preset(Control.PRESET_CENTER)
 	settle_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH

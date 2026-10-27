@@ -1,180 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/views/floating_status.gd" id="1_vtilk"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_fff0c9a27a40.tres" id="shared_1"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_ddc6998c7359.tres" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_bfb58c695d47.tres" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_d7cb9d695d47.tres" id="shared_9"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/move.svg" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/settings.svg" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/exit.svg" id="shared_12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/move.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/settings.svg" id="shared_11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="shared_12"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/home.svg" id="samurai_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/home.svg" id="samurai_home"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/weapon.svg" id="samurai_weapon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/weapon.svg" id="samurai_weapon"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vme4b"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4862745, 0.5411765, 0.45882353, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
-anti_aliasing = false
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/floating.tres" id="samurai_floating"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_07r78"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_vxvyg"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_ottcf"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_ca6j0"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_o1011"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_3n8nk"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_s3b2l"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_3u14g"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_5eih0"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_x3lb1"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_cthyk"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_8xm2f"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qm81h"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.84313726, 0.8980392, 0.83137256, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-corner_detail = 1
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_va7um"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34117648, 0.654902, 0.54509807, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-corner_detail = 1
-anti_aliasing = false
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
 
 [node name="FloatingStatus" type="PanelContainer" unique_id=1773293419]
 visible = false
@@ -182,7 +22,7 @@ layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("shared_6")
-theme_override_styles/panel = SubResource("StyleBoxFlat_vme4b")
+theme_override_styles/panel = ExtResource("samurai_floating")
 script = ExtResource("1_vtilk")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1118785278]
@@ -197,7 +37,7 @@ theme_override_constants/separation = 4
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "远征旅团"
 
 [node name="DragHandle" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=900523948]
@@ -205,15 +45,13 @@ texture_filter = 1
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 mouse_default_cursor_shape = 13
-theme_override_styles/normal = SubResource("StyleBoxTexture_07r78")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_vxvyg")
-theme_override_styles/hover = SubResource("StyleBoxTexture_ottcf")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_ca6j0")
 icon = ExtResource("shared_10")
 icon_alignment = 1
 metadata/floating_ref = "drag_handle"
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+
+theme_type_variation = "UtilityButton"
 
 [node name="SettingsButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1178123821]
 texture_filter = 1
@@ -221,15 +59,13 @@ custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 tooltip_text = "设置"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_o1011")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_3n8nk")
-theme_override_styles/hover = SubResource("StyleBoxTexture_s3b2l")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_3u14g")
 icon = ExtResource("shared_11")
 icon_alignment = 1
 metadata/floating_ref = "settings_button"
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+
+theme_type_variation = "UtilityButton"
 
 [node name="QuitButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1902137727]
 texture_filter = 1
@@ -237,21 +73,19 @@ custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 tooltip_text = "退出游戏"
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_5eih0")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_x3lb1")
-theme_override_styles/hover = SubResource("StyleBoxTexture_cthyk")
-theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_8xm2f")
 icon = ExtResource("shared_12")
 icon_alignment = 1
 metadata/floating_ref = "quit_button"
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 
+theme_type_variation = "UtilityButton"
+
 [node name="Heading" type="Label" parent="VBoxContainer" unique_id=1119130257]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
 tooltip_text = "营地休整"
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "营地休整"
 text_overrun_behavior = 3
 metadata/floating_ref = "heading"
@@ -261,7 +95,7 @@ theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_vertical = 3
 tooltip_text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
 autowrap_mode = 3
 text_overrun_behavior = 3
@@ -271,8 +105,8 @@ metadata/floating_ref = "detail"
 [node name="Progress" type="ProgressBar" parent="VBoxContainer" unique_id=1098192570]
 custom_minimum_size = Vector2(0, 7)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_qm81h")
-theme_override_styles/fill = SubResource("StyleBoxFlat_va7um")
+theme_override_styles/background = ExtResource("samurai_progress_track")
+theme_override_styles/fill = ExtResource("samurai_progress_fill")
 show_percentage = false
 metadata/floating_ref = "progress"
 
@@ -283,7 +117,7 @@ layout_mode = 2
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "下次产出 0.0 秒"
 text_overrun_behavior = 3
 metadata/floating_ref = "progress_label"
@@ -291,7 +125,7 @@ metadata/floating_ref = "progress_label"
 [node name="Resources" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=1598994768]
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "金币 160 · 木材 25"
 metadata/floating_ref = "resources"
 

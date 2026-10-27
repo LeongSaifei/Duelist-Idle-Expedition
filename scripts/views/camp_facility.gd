@@ -10,6 +10,10 @@ const DESIGN_SIZE := Vector2(260, 144)
 		caption = value
 		queue_redraw()
 # Supplied by the dock in local coordinates so resizing cannot detach the feet.
+var plaque_icon: Texture2D:
+	set(value):
+		plaque_icon = value
+		queue_redraw()
 var ground_y := -1.0
 # Preserve the existing single-texture handoff; null restores the default group.
 @export var artwork: Texture2D:
@@ -70,5 +74,5 @@ func _draw() -> void:
 	var font: Font = Typography.CAPTION
 	var baseline := sign.position.y + floorf((sign.size.y - font.get_height(12)) / 2) + font.get_ascent(12)
 	var symbol: String = {"roster": "member", "forge": "forge", "camp": "camp", "pvp": "pvp"}.get(kind, "home")
-	draw_texture_rect(UI.icon(symbol), Rect2(sign.position + Vector2(5, 1), Vector2(16, 16)), false)
+	draw_texture_rect(plaque_icon if plaque_icon != null else UI.icon(symbol), Rect2(sign.position + Vector2(5, 1), Vector2(16, 16)), false)
 	draw_string(font, Vector2(sign.position.x + 24, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, 54, 12, Color("34443e"))

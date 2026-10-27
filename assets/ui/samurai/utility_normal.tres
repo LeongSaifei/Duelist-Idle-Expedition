@@ -1,0 +1,13 @@
+[gd_resource type="StyleBox" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="style"]
+
+[resource]
+script = ExtResource("style")
+kind = "button"
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.89803922, 0.83921569, 0.72549020, 1)
+border_color = Color(0.71372549, 0.63137255, 0.48627451, 1)

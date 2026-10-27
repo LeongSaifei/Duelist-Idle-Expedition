@@ -1,11 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/plain.tres" id="plain"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/surface.tres" id="surface"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/dark/frame.tres" id="frame"]
-[ext_resource type="PackedScene" path="res://scenes/ui/portrait_stage.tscn" id="stage"]
-[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="input"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/expedition_page.tscn" id="expedition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/roster_page.tscn" id="roster"]
@@ -13,9 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/help.svg" id="samurai_help"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3
@@ -36,6 +32,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 metadata/game_ref = "management"
+theme = ExtResource("theme")
 
 [node name="Layout" type="VBoxContainer" parent="Management"]
 layout_mode = 2
@@ -65,7 +62,7 @@ metadata/game_ref = "window_title"
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 text = "营地 Lv.1"
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 metadata/game_ref = "window_level"
 
 [node name="Help" type="Button" parent="Management/Layout/Header"]

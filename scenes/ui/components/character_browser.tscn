@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/views/character_browser.gd" id="script"]
-[ext_resource type="Theme" path="res://assets/ui/codex/theme.tres" id="theme"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_index.tscn" id="index"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_portrait.tscn" id="portrait"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_journal.tscn" id="journal"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/book.svg" id="samurai_book"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/book.svg" id="samurai_book"]
 
 [node name="CharacterBrowser" type="HBoxContainer"]
 layout_mode = 2

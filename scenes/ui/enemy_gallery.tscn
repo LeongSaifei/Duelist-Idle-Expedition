@@ -3,13 +3,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
 [ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="script"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/member.svg" id="samurai_member"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/member.svg" id="samurai_member"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/monster.svg" id="samurai_monster"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/monster.svg" id="samurai_monster"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/familiar.svg" id="samurai_familiar"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/familiar.svg" id="samurai_familiar"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/skill.svg" id="samurai_skill"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/skill.svg" id="samurai_skill"]
 
 [node name="EnemyGallery" instance=ExtResource("browser")]
 script = ExtResource("script")
