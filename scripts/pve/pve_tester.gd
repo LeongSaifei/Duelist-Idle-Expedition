@@ -1,5 +1,5 @@
 extends Control
-## PvE 关卡测试器（Tester UI）。唯一权威契约：docs/PVE_CONTRACT.md 第 60-62 行。
+## PvE 关卡测试器（Tester UI）。唯一权威契约：archive/docs/pve-legacy/PVE_CONTRACT.md 第 60-62 行。
 ##
 ## 职责与边界：
 ## - 关卡只读概览（规则 / 敌兵时间表 / 模板参数），不提供任何编辑入口。
@@ -154,6 +154,10 @@ var _roster_save_generation := -1
 # --------------------------------------------------------------------------
 # 生命周期
 # --------------------------------------------------------------------------
+
+func _enter_tree() -> void:
+	preload("res://scripts/views/tool_window.gd").configure(self, Vector2i(1600, 900))
+
 
 func _ready() -> void:
 	get_window().title = "PvE 关卡测试器"

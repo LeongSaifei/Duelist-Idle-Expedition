@@ -1,7 +1,7 @@
 param([string]$GodotPath = '', [switch]$Test, [switch]$SmokeTest)
 $ErrorActionPreference = 'Stop'
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$logRoot = Join-Path $repoRoot 'artifacts\battle_lab'
+$logRoot = Join-Path $repoRoot '.local/artifacts\battle_lab'
 try {
     if (-not $GodotPath) {
         $candidates = @((Join-Path $repoRoot '.tools\Godot-4.7.2\Godot_v4.7.2-stable_win64.exe'), $env:GODOT_PATH)

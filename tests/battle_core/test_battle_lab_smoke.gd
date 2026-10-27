@@ -17,7 +17,7 @@ func check(condition: bool, label: String) -> void:
 		push_error("FAIL: " + label)
 
 func _run() -> void:
-	var packed = load("res://scenes/battle_lab.tscn")
+	var packed = load("res://scenes/tools/battle_lab.tscn")
 	if packed == null:
 		push_error("Battle lab scene failed to load")
 		quit(1)
@@ -156,7 +156,7 @@ func _run() -> void:
 	lab._append_log("输入验证完成：交错地图，双方各4人，可开始测试。")
 	await process_frame
 	await process_frame
-	await _capture("res://artifacts/battle_lab_setup.png")
+	await _capture("res://.local/artifacts/battle_lab_setup.png")
 	lab.get("_start_button").pressed.emit()
 	for i in range(210):
 		lab._process(1.0 / 60.0)
@@ -165,7 +165,7 @@ func _run() -> void:
 	lab._on_debug_toggled(true)
 	await process_frame
 	await process_frame
-	await _capture("res://artifacts/battle_lab_combat.png")
+	await _capture("res://.local/artifacts/battle_lab_combat.png")
 	print("LAB SMOKE RESULT: %d checks, %d failures" % [checks, failures])
 	lab.queue_free()
 	await process_frame

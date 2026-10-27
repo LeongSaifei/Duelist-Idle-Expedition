@@ -1307,7 +1307,7 @@ func _case13_save_load() -> void:
 		print("  detail expected: " + JSON.stringify(expected))
 	check(equal, "T13 round trip equals normalize(original)")
 
-	var absolute := ProjectSettings.globalize_path("res://artifacts") + "/pt_tmp/abs_level.json"
+	var absolute := ProjectSettings.globalize_path("res://.local/artifacts") + "/pt_tmp/abs_level.json"
 	var save_abs: Array = Level.save_level(absolute, valid)
 	check(save_abs.is_empty(), "T13 save_level supports absolute artifact paths (got: %s)" % _errors_text(save_abs))
 	var loaded_abs: Dictionary = Level.load_level(absolute)

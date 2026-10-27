@@ -108,17 +108,7 @@ var _advance_us: Array[int] = []
 
 ## Override desktop idle window settings only for this standalone tool scene.
 func _enter_tree() -> void:
-	var window := get_window()
-	window.content_scale_size = Vector2i(1280, 820)
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	get_viewport().transparent_bg = false
-	if DisplayServer.get_name() != "headless":
-		window.borderless = false
-		window.always_on_top = false
-		window.transparent = false
-		window.unresizable = false
-		window.min_size = Vector2i(1150, 740)
-		window.size = Vector2i(1280, 820)
+	preload("res://scripts/views/tool_window.gd").configure(self, Vector2i(1280, 820), Vector2i(1150, 740))
 
 
 func _ready() -> void:

@@ -42,7 +42,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 | `scripts/legacy/` | 未接入当前界面的旧战斗显示，供战斗成员参考 |
 | `assets/` | 正式运行素材；图片与 Godot 动画资源分目录保存 |
 | `scenes/main.tscn`、`scenes/ui/` | 主游戏入口与界面场景 |
-| `scenes/previews/`、`scenes/demos/` | 素材预览与横版示例；缺少实现脚本的旧开发场景保留在 `archive/scenes/` |
+| `scenes/previews/`、`scenes/demos/`、`scenes/tools/` | 素材预览、横版示例与独立 PvE 开发场景 |
 | `tools/` | 根目录保留启动、引擎安装和目录检查；制作工具按 `backgrounds/`、`icons/`、`fonts/`、`ui/`、`sprite_cleanup/` 归类 |
 | `tests/` | 主测试入口与框架检查；界面、角色、背景检查分别在 `ui/`、`sprites/`、`backgrounds/` |
 | `docs/` | 接口与素材规范；战斗、养成、界面、美术和课程资料分别归类 |
@@ -97,7 +97,11 @@ macOS 可将 `godot` 替换为 `/Applications/Godot.app/Contents/MacOS/Godot`。
 
 ## 战斗开发工具
 
-[地图编辑器与独立战斗测试台](tools/battle_lab/) 支持JSON地图编辑、布阵和v28缓冲核心的1倍速测试。Windows双击 `tools/battle_lab/launch.cmd`，或运行 `.\tools\battle_lab\Start-BattleLab.ps1`；正式游戏入口保持不变。
+[地图编辑器与独立战斗测试台](tools/battle_lab) 支持JSON地图编辑、布阵和v28缓冲核心的1倍速测试。Windows双击 `tools/battle_lab/launch.cmd`，或运行 `.\tools\battle_lab\Start-BattleLab.ps1`；正式游戏入口保持不变。
+
+旧 PvE 关卡编辑器和测试器分别使用 `tools/pve/Start-PveEditor.cmd`、`tools/pve/Start-PveTester.cmd`，示例关卡与布阵在 `data/pve/`。它们保留波次、复活和旧版圆形核心，用于独立开发验证；不会替换主游戏的 v28 远征模型或读写玩家存档。对应历史交接资料在 `archive/docs/pve-legacy/`。
+
+运行全部战斗与开发工具检查：`python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>`。结果保存在 `.local/artifacts/battle-integration/`。
 
 ## 检查
 

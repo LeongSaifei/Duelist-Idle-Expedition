@@ -65,4 +65,4 @@ JSON格式为 `point-circle-battle-v1`，保存使用完整浮点精度。参照
 
 Windows启动器将日志、测试结果、工具偏好及user://数据隔离到仓库忽略的 `artifacts/battle_lab/`。直接使用Godot命令启动时，user://仍采用Godot的默认用户目录。引擎、缓存、运行报告、截图、编辑草稿及本地备份不随工具源码提交。
 
-核心接口见 [缓冲核心文档](../../docs/BATTLE_CORE_BUFFERING.md)。
+核心接口见 [缓冲核心文档](../../archive/docs/pve-legacy/BATTLE_CORE_BUFFERING.md)。

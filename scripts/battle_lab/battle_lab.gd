@@ -98,6 +98,10 @@ var _log_label: RichTextLabel = null
 var _param_spins: Dictionary = {}
 
 
+func _enter_tree() -> void:
+	preload("res://scripts/views/tool_window.gd").configure(self, Vector2i(1600, 900))
+
+
 func _ready() -> void:
 	get_window().title = "[已废弃] 二维战斗核心测试台 · Battle Lab"
 	get_window().min_size = Vector2i(1000, 720)

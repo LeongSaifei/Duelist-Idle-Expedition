@@ -26,7 +26,7 @@ func click(position: Vector2, button: int = MOUSE_BUTTON_LEFT) -> void:
 		await process_frame
 func run() -> void:
 	root.size=Vector2i(1440,900)
-	var editor=load("res://scenes/pve_editor.tscn").instantiate()
+	var editor=load("res://scenes/tools/pve_editor.tscn").instantiate()
 	root.add_child(editor)
 	await process_frame
 	await process_frame
@@ -51,25 +51,25 @@ func run() -> void:
 	check(ids.size()==3,"duplicated records have unique IDs")
 	editor._on_sort_spawns()
 	check(Level.validate(editor.get_document()).is_empty(),"editing operations preserve valid spawn data")
-	var path:="res://artifacts/pve-tools-level.json"
+	var path:="res://.local/artifacts/pve-tools-level.json"
 	check(editor.try_save(path).is_empty(),"editor saves valid JSON")
 	var loaded: Dictionary=Level.load_level(path)
 	check(loaded.errors.is_empty() and loaded.level==editor.get_document(),"saved editor JSON round-trips without loss")
 	var saved_text:=FileAccess.get_file_as_string(path)
 	before=editor.get_document()
-	check(not editor.open_path("res://artifacts/not-a-level.json").is_empty() and editor.get_document()==before,"failed open preserves draft")
+	check(not editor.open_path("res://.local/artifacts/not-a-level.json").is_empty() and editor.get_document()==before,"failed open preserves draft")
 	editor._on_clear_deployment()
 	check(not editor.try_save(path).is_empty() and FileAccess.get_file_as_string(path)==saved_text,"invalid save preserves existing file bytes")
 	var precise_level:=level.duplicate(true)
 	precise_level.enemy_templates.grunt.stats.hp=12.345
 	check(editor.load_document(precise_level).is_empty(),"editor accepts precise source parameters")
-	check(editor.try_save("res://artifacts/pve-tools-precision.json").is_empty(),"untouched precise parameters can be saved")
-	check(Level.load_level("res://artifacts/pve-tools-precision.json").level.enemy_templates.grunt.stats.hp==precise_level.enemy_templates.grunt.stats.hp,"untouched SpinBox display never rounds source JSON precision")
+	check(editor.try_save("res://.local/artifacts/pve-tools-precision.json").is_empty(),"untouched precise parameters can be saved")
+	check(Level.load_level("res://.local/artifacts/pve-tools-precision.json").level.enemy_templates.grunt.stats.hp==precise_level.enemy_templates.grunt.stats.hp,"untouched SpinBox display never rounds source JSON precision")
 	var max_seed_level:=level.duplicate(true)
 	max_seed_level.rules.default_seed=9007199254740991
 	check(editor.load_document(max_seed_level).is_empty(),"editor accepts maximum portable seed")
-	check(editor.try_save("res://artifacts/pve-tools-max-seed.json").is_empty(),"editor form round trip preserves maximum seed")
-	check(Level.load_level("res://artifacts/pve-tools-max-seed.json").level.get("rules",{}).get("default_seed",0)==9007199254740991,"saved editor seed is exact")
+	check(editor.try_save("res://.local/artifacts/pve-tools-max-seed.json").is_empty(),"editor form round trip preserves maximum seed")
+	check(Level.load_level("res://.local/artifacts/pve-tools-max-seed.json").level.get("rules",{}).get("default_seed",0)==9007199254740991,"saved editor seed is exact")
 	editor.load_document(level)
 	editor.get("_name_edit").text = "未保存的试运行草稿"
 	editor.get("_name_edit").text_changed.emit("未保存的试运行草稿")
@@ -81,7 +81,7 @@ func run() -> void:
 	check(editor.get_document().name=="未保存的试运行草稿","canceling close preserves unsaved editor draft")
 	editor._set_status("未保存草稿，可一键预览或保存。",Color("6dd36d"))
 	await process_frame
-	await capture("res://artifacts/pve_editor.png")
+	await capture("res://.local/artifacts/pve_editor.png")
 	editor._on_preview_pressed()
 	await process_frame
 	await process_frame
@@ -94,7 +94,7 @@ func run() -> void:
 		check(editor.get("_root").visible and editor.get_document().name=="未保存的试运行草稿","return from preview retains unsaved edits")
 	editor.queue_free()
 	await process_frame
-	var tester=load("res://scenes/pve_tester.tscn").instantiate()
+	var tester=load("res://scenes/tools/pve_tester.tscn").instantiate()
 	root.add_child(tester)
 	await process_frame
 	await process_frame
@@ -116,10 +116,10 @@ func run() -> void:
 	tester.get("_sample_roster_button").pressed.emit()
 	var lineup: Array=tester.current_placements()
 	check(lineup.size()==4 and Level.validate_roster(level,lineup).is_empty(),"sample lineup respects player rules")
-	var roster_path:="res://artifacts/pve-tools-roster.json"
+	var roster_path:="res://.local/artifacts/pve-tools-roster.json"
 	check(tester.save_roster_path(roster_path).is_empty(),"tester saves separate roster JSON")
 	check(tester.load_roster_path(roster_path).is_empty() and tester.current_placements()==lineup,"tester restores roster IDs and positions")
-	await capture("res://artifacts/pve_tester_setup.png")
+	await capture("res://.local/artifacts/pve_tester_setup.png")
 	tester.get("_start_button").pressed.emit()
 	check(tester.current_phase()=="running","tester starts PvE model")
 	check(not tester.place_unit("mage",Vector2i(1,2)).is_empty(),"running deployment is locked")
@@ -145,7 +145,7 @@ func run() -> void:
 	check(not tester.is_result_visible() and sim.snapshot()==final,"scene frozen during first0.49 real seconds")
 	tester._process(0.02)
 	check(tester.is_result_visible(),"result appears after0.5 real seconds")
-	await capture("res://artifacts/pve_tester_result.png")
+	await capture("res://.local/artifacts/pve_tester_result.png")
 	tester.get("_reset_button").pressed.emit()
 	check(tester.current_phase()=="prep" and tester.current_placements()==lineup,"reset restores prebattle roster")
 	check(tester.current_seed()==level.rules.default_seed,"reset preserves actual battle seed")
@@ -174,7 +174,7 @@ func run() -> void:
 	for i in range(10): tester._process(1.0/60.0)
 	check(tester.current_snapshot().reason=="timeout" and not tester._players_text().contains("秒后复活"),"timeout result never promises a revival that cannot happen")
 	tester._process(0.51)
-	await capture("res://artifacts/pve_tester_timeout.png")
+	await capture("res://.local/artifacts/pve_tester_timeout.png")
 	tester.queue_free()
 	await process_frame
 	print("PVE TOOLS RESULT: %d checks, %d failures" % [checks,failures])

@@ -322,7 +322,7 @@ func begin_pve(level_path: String, roster_path: String) -> Array:
 | `save_level(path:String,level:Dictionary)` | `Array[String]` |
 | `save_roster(path:String,level:Dictionary,placements:Array)` | `Array[String]` |
 
-PvE关卡使用 `schema_version=1`，不是 `point-circle-battle-v1`。完整关卡/布阵字段和AI编辑约束见 `docs/PVE_LEVEL_FORMAT.md` 及 `data/pve/level.schema.json`，实际校验以PveLevel为准。
+PvE关卡使用 `schema_version=1`，不是 `point-circle-battle-v1`。完整关卡/布阵字段和AI编辑约束见 `archive/docs/pve-legacy/PVE_LEVEL_FORMAT.md` 及 `data/pve/level.schema.json`，实际校验以PveLevel为准。
 
 没有waves时spawns.time为开局绝对时间；有waves时time为本波相对时间，清波后等待该波wait_after_clear再启动下一波。最后一波不执行结束后的等待。波间等待也计入总用时，不能据静态预览推算下一波的绝对启动时刻。
 
