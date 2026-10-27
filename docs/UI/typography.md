@@ -75,10 +75,10 @@ RichTextLabel 的普通、加粗、斜体槽位均使用 Body 14 Regular，不�
 角色定义的唯一入口是 `scripts/views/typography.gd`。修改原始 TTF 或渲染设置后，依次重建运行时资源和主题：
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script scripts/tools/build_runtime_fonts.gd
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script scripts/tools/build_typography_theme.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/ui/build_runtime_fonts.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/ui/build_typography_theme.gd
 ```
 
 第一条命令封装 Ronin UI 与原始中文字体；第二条只重新应用字体、字号和行距，保留主题的颜色、边框、按钮样式。旧 Ark Pixel 字体、原位图字体资源和旧转换工具已移除。
 
-修改后检查：常用中文无需系统回退；主标题、正文、按钮和辅助信息确实来自不同的对应文件；222 项界面流程中的按钮仍可操作；小窗口中无横向溢出。`tests/test_typography.gd` 额外验证主题继承和常用中文覆盖。
+修改后检查：常用中文无需系统回退；主标题、正文、按钮和辅助信息确实来自不同的对应文件；222 项界面流程中的按钮仍可操作；小窗口中无横向溢出。`tests/ui/test_typography.gd` 额外验证主题继承和常用中文覆盖。

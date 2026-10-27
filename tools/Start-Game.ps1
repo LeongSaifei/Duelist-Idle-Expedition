@@ -2,7 +2,8 @@ param(
     [string]$GodotPath = '',
     [switch]$Editor,
     [switch]$Test,
-    [switch]$SmokeTest
+    [switch]$SmokeTest,
+    [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -55,8 +56,22 @@ try {
         $previousErrorPreference = $ErrorActionPreference
         try {
             $ErrorActionPreference = 'Continue'
-            $importOutput = & $GodotPath @launchArguments --headless --editor --import 2>&1
-            $importExitCode = $LASTEXITCODE
+            for ($attempt = 1; $attempt -le 2; $attempt++) {
+                $importOutput = & $GodotPath @launchArguments --headless --editor --import 2>&1
+                $importExitCode = $LASTEXITCODE
+                if ($importExitCode -ne 0 -or -not ($importOutput -match '(SCRIPT ERROR|ERROR):')) {
+                    break
+                }
+                # Project themes load before the first import creates their textures.
+                # Recheck after importing; persistent errors must still block launch.
+                $importText = $importOutput | Out-String
+                $scanStart = $importText.IndexOf('first_scan_filesystem')
+                if ($scanStart -lt 0 -or $importText -notmatch 'Error loading custom project theme' -or
+                    $importText.Substring($scanStart) -match '(SCRIPT ERROR|ERROR):') {
+                    break
+                }
+                if ($attempt -eq 1) { Write-Host 'Verifying newly imported project assets...' }
+            }
         } finally {
             $ErrorActionPreference = $previousErrorPreference
         }
@@ -77,10 +92,34 @@ try {
         exit $LASTEXITCODE
     }
     if ($Editor) { $launchArguments += '--editor' }
+    if (-not $Editor -and $GodotPath -match '\.exe$') {
+        # Play uses the GUI engine directly. The console wrapper is only needed
+        # for import/test output, and the launcher must not wait for game exit.
+        $gameExecutable = $GodotPath -replace '_console\.exe$', '.exe'
+        if (-not (Test-Path -LiteralPath $gameExecutable -PathType Leaf)) {
+            throw "The Godot GUI executable does not exist: $gameExecutable"
+        }
+        $gameArguments = @('--path', ('"' + $projectRoot + '"'))
+        Start-Process -FilePath $gameExecutable -ArgumentList $gameArguments -WorkingDirectory $projectRoot -WindowStyle Hidden | Out-Null
+        exit 0
+    }
     & $GodotPath @launchArguments
     exit $LASTEXITCODE
 } catch {
     Write-Host ('Unable to start the game: ' + $_.Exception.Message) -ForegroundColor Red
     Write-Host 'For an offline install, extract Godot 4.7.2 into this project''s .tools\Godot-4.7.2 folder.'
+    if ($Quiet) {
+        $details = 'Unable to start the game: ' + $_.Exception.Message
+        try {
+            $logDirectory = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'DuelistDev\logs'
+            [IO.Directory]::CreateDirectory($logDirectory) | Out-Null
+            $errorLog = Join-Path $logDirectory 'launch-error.log'
+            ($details + [Environment]::NewLine + ($importOutput | Out-String)) | Set-Content -LiteralPath $errorLog -Encoding UTF8
+            $details += [Environment]::NewLine + [Environment]::NewLine + 'Details: ' + $errorLog
+        } catch {
+            # The error still needs to be visible when a log cannot be written.
+        }
+        (New-Object -ComObject WScript.Shell).Popup($details, 0, 'Expedition Guild', 16) | Out-Null
+    }
     exit 1
 }

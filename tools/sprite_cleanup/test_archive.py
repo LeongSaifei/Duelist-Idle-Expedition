@@ -54,7 +54,12 @@ class ArchiveTests(unittest.TestCase):
     def test_live_and_broken_absolute_links_are_rejected(self):
         external = self.root / 'only-on-author-machine.xlsx'
         external.write_bytes(self.data)
-        self.file.symlink_to(external)
+        try:
+            self.file.symlink_to(external)
+        except OSError as error:
+            if getattr(error, 'winerror', None) == 1314:
+                self.skipTest('Windows requires Developer Mode or privileges to create symlinks')
+            raise
         for target_exists in [True, False]:
             if not target_exists:
                 external.unlink()

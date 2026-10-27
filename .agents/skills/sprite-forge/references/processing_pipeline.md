@@ -12,7 +12,7 @@
 ## 2. C 方案
 
 ```sh
-./tools/cleanup_sprites.sh --hd --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --hd --rebuild
 ```
 
 从母图依据原标尺与源锚点重新采样，使用 BOX 面积平均而非大比例最近邻压缩。整套角色或一个独立特效共用 24 色子集（公共 80 色材质色板）及有界内部碎色合并。不得逐帧独立选色、自动 fit、拉伸、裁切溢出或以 Alpha 底部重新对齐。
@@ -24,7 +24,7 @@
 ## 3. 固定调色与锐化
 
 ```sh
-./tools/cleanup_sprites.sh --tone --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --tone --rebuild
 ```
 
 从未调色的 HD 输入，按 `tools/sprite_cleanup/tone_profile.json` 顺序烘焙原生 Core Image：
@@ -57,9 +57,9 @@
 
 ```sh
 Godot --headless --path . --editor --import --quit
-Godot --headless --path . --script tools/generate_gallery_catalog.gd
+Godot --headless --path . --script tools/sprite_cleanup/generate_gallery_catalog.gd
 Godot --headless --path . --script tests/test_runner.gd
-Godot --headless --path . --script tests/test_gallery.gd
+Godot --headless --path . --script tests/sprites/test_gallery.gd
 # 下面的 python3 应使用具备依赖的解释器
 python3 tools/sprite_cleanup/verify_current.py --archive
 python3 tools/sprite_cleanup/verify_hd.py

@@ -16,8 +16,8 @@
 ## 重新生成现有独立帧
 
 ```sh
-./tools/cleanup_sprites.sh --hd --rebuild
-./tools/cleanup_sprites.sh --tone --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --hd --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --tone --rebuild
 ```
 
 `--hd` 读取原始母图和旧导出报告，以 BOX 面积平均缩小到原来的二倍目标精度，再使用整套动画共用的 24 色子集及有限碎色清理。所有帧画布、根枢轴和偏移同步放大二倍。若母图丢失则报错，不放大低清图片冒充母图。新角色或重做角色可先用锚定导出器写入 `.tools/sprite_cleanup/work/source/{sprites,animations/characters}/`；HD 导出自动合并暂存与历史制作输入，同 ID 暂存优先，并将新增角色及附属效果加入图录。
@@ -51,9 +51,9 @@ python3 tools/sprite_cleanup/verify_tone.py
 python3 -m unittest discover -s tools/sprite_cleanup -p 'test_*.py'
 # 导入、更新图录并验证游戏
 Godot --headless --path . --editor --import --quit
-Godot --headless --path . --script tools/generate_gallery_catalog.gd
+Godot --headless --path . --script tools/sprite_cleanup/generate_gallery_catalog.gd
 Godot --headless --path . --script tests/test_runner.gd
-Godot --headless --path . --script tests/test_gallery.gd
+Godot --headless --path . --script tests/sprites/test_gallery.gd
 ```
 
 运行上述 Python 命令时使用已安装依赖的解释器。缺少依赖可建立 `.tools/sprite-cleanup` 虚拟环境并安装 `requirements.txt`。
@@ -64,7 +64,7 @@ Godot --headless --path . --script tests/test_gallery.gd
 
 ## 第一版清理工具
 
-`cleanup.py --all` 仍能从归档制作源生成基础像素清理结果到 `outputs/sprite_cleanup/v1/`；`promote.py` 只更新工作目录中的 V1，不覆盖归档或当前游戏素材。`tools/generate_sprite_animations.py` 仅处理原制作源的横向图集，结果写入 `.tools/sprite_cleanup/legacy_generated/`。不要用其输出覆盖高精度正式资源。
+`cleanup.py --all` 仍能从归档制作源生成基础像素清理结果到 `.local/outputs/sprite_cleanup/v1/`；`promote.py` 只更新工作目录中的 V1，不覆盖归档或当前游戏素材。`tools/sprite_cleanup/generate_sprite_animations.py` 仅处理原制作源的横向图集，结果写入 `.tools/sprite_cleanup/legacy_generated/`。不要用其输出覆盖高精度正式资源。
 
 参考滤镜：[Apple Core Image Filter Reference](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/index.html)。
 

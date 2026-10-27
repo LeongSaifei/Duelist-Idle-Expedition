@@ -32,10 +32,10 @@ jobs:
       - name: Verify gameplay and persistence
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/test_runner.gd
       - name: Verify character almanac and animation coverage
-        run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/test_gallery.gd
+        run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/sprites/test_gallery.gd
       - name: Verify background atlas resources
         run: |
-          /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tools/generate_background_assets.gd -- --check
+          /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
           /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/backgrounds/test_background_assets.gd
 
   windows-launcher:

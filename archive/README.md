@@ -1,5 +1,11 @@
 # 素材归档
 
+`references/godot_autobattler_reference-main/` 保存完整的外部参考工程及其许可证。它有自己的 `project.godot`，需要单独导入，不能作为主游戏的素材目录扫描。
+
+`scenes/` 保留三个缺少实现脚本的旧开发场景（战斗实验、PvE 编辑器和测试器），不作为当前可运行入口。
+
+`docs/` 保留历史评审、素材制作记录和旧文档索引；当前使用入口在根目录 README，成员对接仍在 `docs/INTERFACES.md`。
+
 `character_assets_20261026/` 保存目录整理前的文件，归档时按 SHA-256 校验原样保留。
 
 - `source/sprites/`：原 `assets/sprites/`，含原图、导入配置及原有表格。

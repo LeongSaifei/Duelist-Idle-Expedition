@@ -20,6 +20,7 @@ var nav := {}
 var background_texture: Texture2D
 var scenery: Control
 var foreground_scenery: Control
+@onready var residents: Control = $Residents
 var message_timer: Timer
 var save_failed := false
 var resource_width := 340.0
@@ -83,6 +84,7 @@ func arrange() -> void:
 		var facility: Button = nav[key]
 		facility.ground_y = scenery.position.y + scenery.ground_level() - facility.position.y
 		facility.queue_redraw()
+	residents.set_ground(scenery.position.y + scenery.ground_level() - residents.position.y)
 	queue_redraw()
 
 ## 四格等分右上角。场景里写的 offset 只当编辑器预览，运行时一律按实际宽度重排，

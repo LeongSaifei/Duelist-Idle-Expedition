@@ -414,6 +414,7 @@ func _select_visual(id: String) -> void:
 func _refresh() -> void:
 	if presentation.is_empty() or not refs.has("gold"):
 		return
+	camp_dock.residents.present(presentation, character_library)
 	camp_dock.queue_redraw()
 	refs.gold.text = _number(presentation.gold)
 	refs.wood.text = _number(presentation.wood)
@@ -831,9 +832,7 @@ func apply_preferences(values: Dictionary) -> void:
 	var index := SCALE_OPTIONS.find(float(scale)) if scale is float or scale is int else 0
 	refs.ui_scale.select(maxi(index, 0))
 	window_mode.set_scale(SCALE_OPTIONS[maxi(index, 0)])
-	var dock_preferences: Variant = values.get("dock", {})
-	if dock_preferences is Dictionary:
-		window_mode.restore_dock_preferences(dock_preferences)
+	window_mode.start_at_bottom()
 	_sync_dock_mode()
 
 func _save_settings() -> void:
@@ -841,6 +840,8 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
+	if is_instance_valid(camp_dock):
+		camp_dock.residents.set_motion_enabled(enabled)
 	if motion_feedback != null:
 		motion_feedback.set_enabled(enabled)
 	if refs.has("roster_browser"):
@@ -850,7 +851,7 @@ func _sync_portrait_playback() -> void:
 
 func get_preferences() -> Dictionary:
 	return {"pinned": refs.pinned.button_pressed, "reduce_motion": refs.motion.button_pressed,
-		"dock_scale": window_mode.ui_scale, "dock": window_mode.export_dock_preferences()}
+		"dock_scale": window_mode.ui_scale}
 
 func _adapt_layout() -> void:
 	if not refs.has("roster_details"):

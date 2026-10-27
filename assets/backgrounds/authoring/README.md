@@ -23,8 +23,8 @@ AnimatedTexture使用独立PNG帧，避免嵌套AtlasTexture的裁剪兼容问�
 在项目根目录执行，`godot`替换为本机Godot 4可执行文件：
 
 ```sh
-godot --headless --path . --script tools/generate_background_assets.gd
-godot --headless --path . --script tools/generate_background_animations.gd
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd
+godot --headless --path . --script tools/backgrounds/generate_background_animations.gd
 godot --headless --path . --editor --import
 ```
 
@@ -38,11 +38,11 @@ godot --headless --path . --editor --import
 ## 验证与预览
 
 ```sh
-godot --headless --path . --script tools/generate_background_assets.gd -- --check
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd
 godot --headless --path . --script tests/backgrounds/test_background_animations.gd
-godot --path . scenes/background_animation_preview.tscn -- --smoke-test
-godot --path . scenes/background_animation_preview.tscn -- --town-life --smoke-test
+godot --path . scenes/previews/background_animation_preview.tscn -- --smoke-test
+godot --path . scenes/previews/background_animation_preview.tscn -- --town-life --smoke-test
 ```
 
 检查覆盖98个物件、1384张独立帧和264张完整图集的尺寸、帧率、帧差异、透明度、
