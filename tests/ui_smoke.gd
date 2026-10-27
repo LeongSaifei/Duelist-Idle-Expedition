@@ -620,7 +620,10 @@ func run(shell: Control) -> void:
 	for page in ui.PAGE_NAMES:
 		await click(ui.nav[page])
 		app._process(0.0)
-		check(ui.active_page == page, "page navigation: " + page)
+		# 失败时把现场一起打出来：点击是推到 active_viewport() 的，
+		# 只要对话窗还开着，导航点击就全落在对话窗里，看起来像"点不动"。
+		check(ui.active_page == page, "page navigation: %s (active=%s dialog=%s modal=%s)" % [
+			page, ui.active_page, str(ui.dialog_window.visible), str(ui.modal.visible)])
 		check(ui.pages[page].theme == ui.refs.management.theme and ui.floating_status.theme == ui.refs.management.theme and ui.modal.theme == ui.refs.management.theme, "page, window, floating panel and dialog share the samurai theme: " + page)
 		await capture("ui-" + page + ".png")
 		check_layout(page)
