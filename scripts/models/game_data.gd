@@ -127,10 +127,14 @@ static func unlock_state(id: String, roster: Array, camp: int) -> Dictionary:
 		"text": "解锁条件：" + " ＋ ".join(parts) if not parts.is_empty() else "",
 		"hint": "，".join(hints)}
 
+## 奖励按区域**指数**抬（40 / 400 / 4,000，每区 ×10），关卡内按序号线性抬 25%：
+## 原来三个区域是 24 / 48 / 82，区域之间只差 3 倍，而营火成本是指数的 ——
+## 结果就是"越往后打越穷"，第三区域刷一场的钱还不够补第一级营火的零头。
+## 现在每进一个区域，单场收益跟着抬一个数量级，和营火的分段指数对上。
 const REGIONS = [
-	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 24, "wood": 4, "color": "76ad87"},
-	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 48, "wood": 8, "color": "c8a46d"},
-	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 82, "wood": 14, "color": "a49ccc"}
+	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 40, "wood": 20, "color": "76ad87"},
+	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 400, "wood": 200, "color": "c8a46d"},
+	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 4000, "wood": 2000, "color": "a49ccc"}
 ]
 
 ## 专精：Lv.10 突破后二选一，不可逆（洗点消耗 1 秘银）。
@@ -225,7 +229,15 @@ const CAMP_WOOD_PER_LEVEL := 0.08
 ## 营火扩建是"底数 × 1.7^(c-1)"。底数从 1.22 抬到 1.7：
 ## 1.22 的曲线太缓，营火几乎不构成约束；1.7 之后扩建是真正的主轴消费，
 ## 而且和角色升级（底数 1.6）咬在一起——想练高级就得先扩营火，想扩营火就得先攒钱。
+##
+## **Lv.11 起换成 1.35**：全段 1.7 的话，Lv.30 的累计成本是 1.37 亿金币，
+## 而三个区域 15 关的首通总和才 1,528 金币 —— 天花板 12/21/30 永远摸不到，
+## "区域进度 → 营地上限"这条链等于没接上（真正卡人的一直是钱，不是进度）。
+## 分段的理由：前 10 级的标定（Lv.1→10 = 3,360 金币）是拿经济自洽性测试锁过的，
+## 动它会把前期节奏和四条资源线的比例一起推翻，而坏的只有后段。
 const CAMP_UPGRADE_RATE := 1.7
+const CAMP_UPGRADE_RATE_LATE := 1.35
+const CAMP_UPGRADE_KNEE := 10
 const CAMP_UPGRADE_GOLD := 20.0
 const CAMP_UPGRADE_WOOD := 10.0
 ## 营火扩建从 Lv.2 起还要吃铁锭：铁锭是守卫那条线，等于"想扩建就得养一个前排"。
@@ -399,8 +411,16 @@ static func forge_amount(member: Dictionary) -> int:
 	return int(round(float(base) * SPECIALTY_FORGE_RATE))
 
 
+## 营火价格的指数：前 10 级走 1.7（前期标定不动），之后走 1.35（后段要能真的爬到）。
+## 三个成本函数共用这一份，免得某一条线偷偷用回全段 1.7。
+static func _camp_pow(camp_level: int) -> float:
+	var steps := maxi(0, camp_level - 1)
+	var head := mini(steps, CAMP_UPGRADE_KNEE)
+	return pow(CAMP_UPGRADE_RATE, head) * pow(CAMP_UPGRADE_RATE_LATE, maxi(0, steps - CAMP_UPGRADE_KNEE))
+
+
 static func camp_upgrade_iron(camp_level: int) -> int:
-	return maxi(1, int(round(CAMP_UPGRADE_IRON * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1)))))
+	return maxi(1, int(round(CAMP_UPGRADE_IRON * _camp_pow(camp_level))))
 
 
 ## 营火天花板：通关几个区域就能扩到第几级。
@@ -459,12 +479,14 @@ static func stage_id(region: int, stage: int) -> String:
 
 ## 关卡奖励的**唯一口径**：自动战斗与远征都从这里取，
 ## 不会出现"打同一关、两条线给不同的钱"。
-## 挑战关卡 = 区域基准 + 关卡序号递增；区域决斗 = 三倍并附一枚秘银（只有首通发）。
+## 挑战关卡 = 区域基准 × (1 + 0.25 × (序号-1))；区域决斗 = 再多三倍并附一枚秘银（只有首通发）。
+## 木材始终是金币的一半 —— 营火成本也是 2:1，两条资源线同一比例，谁都不会单独卡住。
 static func stage_reward(region: int, stage: int) -> Dictionary:
 	var base: Dictionary = REGIONS[clampi(region, 0, REGIONS.size() - 1)]
 	var step := maxi(1, stage)
-	var gold := int(base.gold) + step * 6
-	var wood := int(base.wood) + step
+	var scale := 1.0 + 0.25 * float(step - 1)
+	var gold := int(round(float(base.gold) * scale))
+	var wood := int(round(float(base.wood) * scale))
 	var metals := 0
 	if stage >= DUEL_STAGE:
 		gold *= 3
@@ -608,8 +630,8 @@ static func camp_wood(camp_level: int) -> int:
 
 
 static func camp_upgrade_gold(camp_level: int) -> int:
-	return int(round(CAMP_UPGRADE_GOLD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))
+	return int(round(CAMP_UPGRADE_GOLD * _camp_pow(camp_level)))
 
 
 static func camp_upgrade_wood(camp_level: int) -> int:
-	return int(round(CAMP_UPGRADE_WOOD * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1))))
+	return int(round(CAMP_UPGRADE_WOOD * _camp_pow(camp_level)))

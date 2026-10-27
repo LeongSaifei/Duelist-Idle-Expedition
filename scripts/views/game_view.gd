@@ -680,11 +680,14 @@ func _refresh() -> void:
 	_refresh_equipment()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
+	# 涨幅是分段的（前 10 级 1.7、之后 1.35），所以不能直接报 CAMP_UPGRADE_RATE。
+	var step_rate := Data.CAMP_UPGRADE_RATE_LATE if int(camp.level) >= Data.CAMP_UPGRADE_KNEE \
+		else Data.CAMP_UPGRADE_RATE
 	refs.camp_income.text = "每 %d 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 %d 秒 +%d 金币 / +%d 木材（成本每级贵 %d%%）。" % [
 		int(camp.period), camp.gold_per_tick, camp.wood_per_tick, int(camp.period),
 		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
 		int(camp.get("next_wood_per_tick", camp.wood_per_tick)),
-		int(round((float(camp.get("upgrade_rate", 1.0)) - 1.0) * 100.0))]
+		int(round((step_rate - 1.0) * 100.0))]
 	# 营火有天花板了：撞到区域进度的上限时，按钮上就该写"去通关"，而不是继续报价。
 	var camp_ceiling := int(presentation.get("camp_cap", 0))
 	if bool(presentation.get("camp_at_cap", false)):
@@ -1036,7 +1039,7 @@ func _show_help() -> void:
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n\n"
 		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 游侠强化）、铁锭（扩建 · 守卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
-		+ "营火没有满级：每扩建一级贵 22%，等级上限、派遣人数、招募名额、职业种类都跟着放开。\n"
+		+ "营火没有满级，但有两道闸：一是**每级贵 70%**（Lv.11 之后放缓到 35%，否则后段根本爬不上去）；二是**天花板**，由已通关区域数决定（12 / 21 / 30），想继续扩建就得先打赢该区域的第 5 关。等级上限、派遣人数、招募名额、职业种类都跟着营火等级放开。\n"
 		+ "开局只能派 2 人、招 4 人、用 3 种职业；营火 Lv.4 起多 1 个派遣位和 1 种职业，Lv.8 派满 4 人，Lv.12 招满 6 人 / 6 种职业。\n"
 		+ "成员等级上限 = 营火等级 + 10（营火 Lv.1 时最多练到 Lv.11），升级成本每级贵 92%。\n"
 		+ "Lv.5 突破、Lv.10 觉醒后可以选专精。\n\n"
