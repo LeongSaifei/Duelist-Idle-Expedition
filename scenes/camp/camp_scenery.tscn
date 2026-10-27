@@ -348,3 +348,6 @@ offset_bottom = 111.0
 mouse_filter = 2
 texture = ExtResource("art_15")
 expand_mode = 1
+
+[node name="ResidentGround" type="Marker2D" parent="."]
+position = Vector2(0, 105)

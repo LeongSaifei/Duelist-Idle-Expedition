@@ -14,6 +14,6 @@ assets/ui/icons/
 - `.import` 是图片对应的 Godot 导入配置，随图片保存在同一目录。
 - Godot 的 `SpriteFrames` 动画资源单独位于 `assets/animations/icons/icon_animations.tres`，本目录不混放 `.tres` 动画资源。
 
-原图生成源：`tools/generate_samurai_icons.py`；逐个动作绘制源：`tools/build_samurai_icon_animations.py`；PNG 编译工具：`tools/rasterize_samurai_icon_animations.gd`。
+原图生成源：`tools/icons/generate_samurai_icons.py`；逐个动作绘制源：`tools/icons/build_samurai_icon_animations.py`；PNG 编译工具：`tools/icons/rasterize_samurai_icon_animations.gd`。
 
 动画素材说明见 [frames/README.md](frames/README.md)，Godot 动画资源说明见 [assets/animations/icons](../../animations/icons/README.md)。

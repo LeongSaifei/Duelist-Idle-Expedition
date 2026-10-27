@@ -114,7 +114,7 @@ func _label(parent: Node, value: String, at: Vector2, title := false) -> Label:
 	return label
 
 func _capture() -> void:
-	var folder := "res://artifacts/background-animation/"
+	var folder := "res://.local/artifacts/background-animation/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var failures := 0
 	var hashes := {}
@@ -145,7 +145,7 @@ func _capture() -> void:
 	get_tree().quit(0 if failures == 0 else 1)
 
 func _capture_life() -> void:
-	var folder := "res://artifacts/town-life/"
+	var folder := "res://.local/artifacts/town-life/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var hashes := {}
 	for i in 48:

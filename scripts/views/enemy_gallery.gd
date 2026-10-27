@@ -138,13 +138,16 @@ func _refresh_details() -> void:
 	if attributes.is_empty() and library.entries.has(selected):
 		attributes = {"归属": Library.CATEGORIES[category], "系谱": library.group_title(selected), "定位": str(profile.get("role", "")), "招式": "%d 类" % library.entries[selected].animations.size()}
 	for key in attributes:
+		var column := 0
 		for value in [str(key), str(attributes[key])]:
 			var label := Label.new()
 			label.text = value
 			label.theme_type_variation = "BodyLabel"
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if column == 1 else HORIZONTAL_ALIGNMENT_LEFT
 			attribute_rows.add_child(label)
+			column += 1
 
 func _update_page_number() -> void:
 	update_page_number(selected)

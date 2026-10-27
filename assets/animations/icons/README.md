@@ -6,7 +6,7 @@
 
 - 原始图片：`assets/ui/icons/source/`。
 - 动画帧图集：`assets/ui/icons/frames/`。
-- 动画资源生成工具：`tools/build_samurai_icon_animations.py`，会同时更新图片清单、导入配置和本目录的 `.tres`。
+- 动画资源生成工具：`tools/icons/build_samurai_icon_animations.py`，会同时更新图片清单、导入配置和本目录的 `.tres`。
 - 运行时：`scripts/views/icon_animation_player.gd`，每个按钮独立播放、共用帧纹理。
 
 支持悬停播放、点击重播、离开复位及减少动态效果；只移动图标像素，不改变文字、命中区域或营地建筑透明背景。

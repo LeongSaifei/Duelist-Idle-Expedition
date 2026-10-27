@@ -1,5 +1,7 @@
 .godot/
 .tools/
+.local/*
+!.local/.gdignore
 build/
 artifacts/
 *.tmp
@@ -10,6 +12,8 @@ artifacts/
 outputs/
 __pycache__/
 *.py[cod]
+~$*
+.~lock.*#
 .agents/skills/*.zip
 docs/ANIMATION/sprite/concepts/**/*.png
 docs/ANIMATION/sprite/concepts/**/*.png.import

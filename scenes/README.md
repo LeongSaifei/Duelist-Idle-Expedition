@@ -15,6 +15,7 @@ scenes/
 │   ├── pages/                 # 远征、旅团、营地、竞技场、设置页面
 │   └── components/            # 角色浏览、图鉴、远征准备等复用组件
 └── dev/
+    ├── battle/                # 战斗实验室、PvE 编辑器与测试器
     └── previews/              # 角色动画、背景动画与横版背景预览
 ```
 
@@ -39,7 +40,9 @@ scenes/
 
 具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。成就册目前由 `scripts/views/achievement_page.gd` 构建，入口建筑在 `camp/camp_dock.tscn`。
 
-旧的战斗实验室、PvE 编辑器和测试器由于对应脚本已不存在，原样保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
+战斗实验室、PvE 编辑器与测试器已整合远端脚本，正式入口位于 `dev/battle/`。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
+
+开发工具：`dev/battle/battle_lab.tscn`、`dev/battle/pve_editor.tscn`、`dev/battle/pve_tester.tscn`。营地行走成员层为 `camp/camp_residents.tscn`。
 
 ## 新场景的归类
 

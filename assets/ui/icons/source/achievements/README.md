@@ -24,9 +24,9 @@
 先使用 `prompts.json` 中的提示词通过内置图片生成器生成对应原图，保存到 `originals/<成就ID>.png`，再运行：
 
 ```sh
-Godot --headless --path . --script tools/build_achievement_icons.gd
+Godot --headless --path . --script tools/icons/build_achievement_icons.gd
 Godot --headless --path . --editor --import --quit
-Godot --path . --script tools/preview_achievement_icons.gd
+Godot --path . --script tools/icons/preview_achievement_icons.gd
 ```
 
 编译工具先以最近邻缩放和统一色板处理原图，再根据实际不透明主体统一尺寸、居中到 32px 画布，更新清单。原图不会被修改。预览输出到 `artifacts/achievement-icons-simple.png`，不会读写玩家存档。
@@ -34,7 +34,7 @@ Godot --path . --script tools/preview_achievement_icons.gd
 仅检查单枚武士兜的编译效果：
 
 ```sh
-Godot --headless --path . --script tools/build_achievement_icons.gd -- --sample
+Godot --headless --path . --script tools/icons/build_achievement_icons.gd -- --sample
 ```
 
 这套图片不加入通用 24px SVG 图标清单或 `icon_animations.tres`；没有额外的动画帧图集。

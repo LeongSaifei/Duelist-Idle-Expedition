@@ -121,5 +121,5 @@ func adapt_layout() -> void:
 	if not is_node_ready():
 		return
 	index_view.adapt(size.x < 900)
-	portrait_view.adapt(size.y < 280)
+	portrait_view.adapt(size.y < 320, size.x < 900)
 	index_title.visible = size.y >= 240

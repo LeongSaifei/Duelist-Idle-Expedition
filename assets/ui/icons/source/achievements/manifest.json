@@ -272,7 +272,7 @@
 		"76513b",
 		"ae7c52"
 	],
-	"pipeline": "tools/build_achievement_icons.gd",
+	"pipeline": "tools/icons/build_achievement_icons.gd",
 	"subject_extent": 24,
 	"transparent_background": true
 }

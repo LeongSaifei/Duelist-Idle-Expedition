@@ -1,0 +1,90 @@
+[gd_scene load_steps=18 format=3 uid="uid://bd6jhfp83q1rv"]
+
+[ext_resource type="Script" uid="uid://dohbumtdar080" path="res://scenes/unit/unit.gd" id="1_v6qje"]
+[ext_resource type="Resource" uid="uid://xjus2xsvdrxh" path="res://data/units/bjorn.tres" id="2_3ccms"]
+[ext_resource type="Material" uid="uid://bb8m5fhpi4wqn" path="res://assets/shaders/2d_outline_shader.tres" id="2_odlpc"]
+[ext_resource type="Script" uid="uid://4wud1xnefim6" path="res://components/drag_and_drop.gd" id="3_dhhtl"]
+[ext_resource type="Texture2D" uid="uid://cx1ivjobggp8n" path="res://assets/sprites/rogues.png" id="3_sepav"]
+[ext_resource type="Script" uid="uid://cebt0jcjr1arb" path="res://components/velocity_based_rotation.gd" id="4_j53m8"]
+[ext_resource type="Script" uid="uid://cyq0wicrleovi" path="res://components/skin.gd" id="5_cbo41"]
+[ext_resource type="PackedScene" uid="uid://cuqct6gepc6dy" path="res://scenes/tier_icon/tier_icon.tscn" id="5_g2aj7"]
+[ext_resource type="Script" uid="uid://dq60rqnx6wagy" path="res://components/outline_highlighter.gd" id="6_mu807"]
+[ext_resource type="PackedScene" uid="uid://6t7poyqji4dh" path="res://scenes/health_bar/health_bar.tscn" id="6_w8051"]
+[ext_resource type="PackedScene" uid="uid://r6i2ug5jon3k" path="res://scenes/mana_bar/mana_bar.tscn" id="7_3k3he"]
+[ext_resource type="Script" uid="uid://dh6q35aw8telh" path="res://components/unit_animations.gd" id="9_tr4ow"]
+[ext_resource type="Script" uid="uid://bygnbenaert6a" path="res://components/quick_sell.gd" id="10_jih4l"]
+[ext_resource type="Script" uid="uid://b12mk6pip65k7" path="res://components/item_handler.gd" id="10_u15f5"]
+[ext_resource type="Resource" uid="uid://fvplqtwr4c8h" path="res://data/items/item_db.tres" id="11_bg1qp"]
+[ext_resource type="Script" uid="uid://bb61bhbbwn73c" path="res://components/unit_tooltip_component.gd" id="16_bg1qp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0qp17"]
+size = Vector2(36, 36)
+
+[node name="Unit" type="Area2D" groups=["units"]]
+collision_mask = 3
+script = ExtResource("1_v6qje")
+stats = ExtResource("2_3ccms")
+metadata/_edit_group_ = true
+
+[node name="Visuals" type="CanvasGroup" parent="."]
+material = ExtResource("2_odlpc")
+
+[node name="Skin" type="Sprite2D" parent="Visuals"]
+position = Vector2(16, 8)
+texture = ExtResource("3_sepav")
+flip_h = true
+region_enabled = true
+region_rect = Rect2(128, 64, 32, 32)
+script = ExtResource("5_cbo41")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(16, 8)
+shape = SubResource("RectangleShape2D_0qp17")
+
+[node name="HealthBar" parent="." instance=ExtResource("6_w8051")]
+z_index = 1
+
+[node name="ManaBar" parent="." instance=ExtResource("7_3k3he")]
+z_index = 1
+
+[node name="TierIcon" parent="." instance=ExtResource("5_g2aj7")]
+z_index = 1
+offset_top = -13.0
+offset_right = 10.0
+offset_bottom = -3.0
+
+[node name="DragAndDrop" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_dhhtl")
+target = NodePath("..")
+
+[node name="ItemHandler" type="Node" parent="."]
+script = ExtResource("10_u15f5")
+item_db = ExtResource("11_bg1qp")
+metadata/_custom_type_script = "uid://b12mk6pip65k7"
+
+[node name="VelocityBasedRotation" type="Node" parent="."]
+script = ExtResource("4_j53m8")
+enabled = false
+rotation_multiplier = 70
+
+[node name="OutlineHighlighter" type="Node" parent="." node_paths=PackedStringArray("visuals")]
+script = ExtResource("6_mu807")
+visuals = NodePath("../Visuals")
+outline_color = Color(1, 1, 1, 1)
+outline_thickness = 2
+
+[node name="Animations" type="Node" parent="." node_paths=PackedStringArray("unit")]
+script = ExtResource("9_tr4ow")
+unit = NodePath("..")
+
+[node name="QuickSell" type="Node" parent="." node_paths=PackedStringArray("unit")]
+script = ExtResource("10_jih4l")
+unit = NodePath("..")
+
+[node name="UnitTooltipComponent" type="Node" parent="." node_paths=PackedStringArray("unit")]
+script = ExtResource("16_bg1qp")
+unit = NodePath("..")
+metadata/_custom_type_script = "uid://bb61bhbbwn73c"
+
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]

@@ -39,6 +39,8 @@
 [ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/settings.svg" id="shared_18"]
 [ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/exit.svg" id="shared_19"]
 
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_residents.tscn" id="camp_residents"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
 content_margin_left = 24.0
 content_margin_right = 24.0
@@ -1165,6 +1167,14 @@ text = "竞技场"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
+
+[node name="Residents" parent="." instance=ExtResource("camp_residents")]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -2.0
 
 [node name="ForegroundScenery" parent="." unique_id=1825590372 instance=ExtResource("camp_foreground")]
 layout_mode = 1

@@ -1,0 +1,76 @@
+extends RefCounted
+const Model = preload("res://scripts/models/game_model.gd")
+const Library = preload("res://scripts/views/character_library.gd")
+const Dock = preload("res://scenes/camp/camp_dock.tscn")
+
+func run(tree: SceneTree, check: Callable) -> void:
+	var model := Model.new()
+	var before := model.export_state()
+	var library := Library.new(true)
+	var dock := Dock.instantiate()
+	tree.root.add_child(dock)
+	dock.size = Vector2(1280, 160)
+	dock.arrange()
+	var layer = dock.residents
+	layer.present(model.snapshot(), library)
+	check.call(layer.residents.size() == model.state.roster.size(), "camp animates owned members only, not the entire art catalog")
+	check.call(layer.mouse_filter == Control.MOUSE_FILTER_IGNORE and layer.get_index() < dock.foreground_scenery.get_index(), "residents pass input through and sit behind foreground plants")
+	var resident: Dictionary = layer.residents.knight
+	var actor: AnimatedSprite2D = resident.sprite
+	check.call(actor.sprite_frames == library.frames("Humans/Knight/Bulwark") and actor.animation == &"idle", "camp uses the real member's existing idle animation")
+	check.call(actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and actor.is_playing(), "camp member starts playing with nearest filtering")
+	var foot: float = layer.position.y + actor.position.y
+	check.call(is_equal_approx(foot, dock.scenery.position.y + dock.scenery.ground_level()), "residents share the buildings' ground baseline")
+	var original_fps := actor.sprite_frames.get_animation_speed(&"run")
+	var identity := actor.get_instance_id()
+	resident.rest = 0.0
+	layer._process(0.1)
+	check.call(resident.moving and actor.animation == &"run", "resting member changes to its supplied movement animation")
+	var x: float = resident.x
+	layer._process(0.2)
+	check.call(resident.x > x and actor.position.x == roundf(resident.x), "moving feet advance along the path on whole pixels")
+	layer.present(model.snapshot(), library)
+	check.call(layer.residents.knight.sprite.get_instance_id() == identity and resident.moving and resident.x > x, "resource refreshes do not recreate or restart residents")
+	layer._process(5.0)
+	check.call(not resident.moving and actor.animation == &"idle", "member stops at its patrol boundary and returns to idle")
+	resident.rest = 0.0
+	layer._process(0.1)
+	check.call(resident.direction < 0 and actor.scale.x < 0, "member faces its return direction rather than sliding backwards")
+	check.call(actor.sprite_frames.get_animation_speed(&"run") == original_fps, "camp playback never changes shared character animation speed")
+	layer.set_motion_enabled(false)
+	check.call(not layer.is_processing() and not actor.is_playing(), "reduce motion pauses the ambient loop and sprite playback")
+	layer.set_motion_enabled(true)
+	dock.hide()
+	check.call(not layer.is_processing() and not actor.is_playing(), "hidden camp pauses residents immediately")
+	dock.show()
+	check.call(layer.is_processing() and actor.is_playing(), "showing camp resumes its existing residents")
+	model.state.roster.append({"id": "mage", "level": 1, "gear": 0})
+	layer.present(model.snapshot(), library)
+	check.call(layer.residents.has("mage") and layer.residents.size() == 4, "newly recruited member appears without reloading the scene")
+	model.state.roster.remove_at(0)
+	layer.present(model.snapshot(), library)
+	var slots := {}
+	for current in layer.residents.values():
+		slots[current.slot] = true
+	check.call(not layer.residents.has("knight") and slots.size() == layer.residents.size(), "roster changes remove stale actors and allocate separate stations")
+	var malformed := model.snapshot()
+	malformed.catalog = malformed.catalog.duplicate(true)
+	for hero in malformed.catalog:
+		hero.visual_id = ""
+	layer.present(malformed, library)
+	check.call(layer.residents.is_empty() and not layer.is_processing(), "unbound art never substitutes an unrelated character")
+	model.restore_state(before)
+	layer.present(model.snapshot(), library)
+	for width in [800, 1280, 1920]:
+		dock.size = Vector2(width, 160)
+		dock.arrange()
+		var fits := true
+		for current in layer.residents.values():
+			var bounds: Rect2 = current.bounds
+			var sprite: AnimatedSprite2D = current.sprite
+			fits = fits and sprite.position.y <= layer.size.y and sprite.position.y - bounds.size.y * absf(sprite.scale.y) >= 0
+			fits = fits and sprite.position.x >= 26 and sprite.position.x <= layer.size.x - 26
+		check.call(fits, "camp residents remain grounded and visible at width %d" % width)
+	check.call(model.export_state() == before, "ambient presentation never changes progression or starts a battle")
+	dock.queue_free()
+	await tree.process_frame

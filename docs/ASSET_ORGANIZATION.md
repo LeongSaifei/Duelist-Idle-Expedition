@@ -15,9 +15,9 @@
 | 背景 Godot 动画 | `assets/animations/backgrounds/` | 静态纹理定义、动画纹理定义和可复用动画场景 |
 | UI 主题与样式 | `assets/ui/` 中相应样式目录 | Theme、StyleBox 等非动画资源；不能仅因后缀是 `.tres` 就搬进动画目录 |
 | 字体 | `assets/fonts/` | 字体原文件、运行封装与角色配置，按各自子目录保存 |
-| 制作与生成工具 | `tools/` 或 `scripts/tools/` | 绘制、编译、生成、检查与预览脚本 |
+| 制作与生成工具 | `tools/backgrounds/`、`tools/icons/`、`tools/fonts/`、`tools/ui/`、`tools/sprite_cleanup/` | 绘制、编译、生成与预览脚本；通用启动和目录检查保留在 `tools/` 根目录 |
 | 历史素材 | `archive/` | 被替代的源图和历史版本，不作为当前运行依赖 |
-| 临时与检查输出 | `artifacts/`、`outputs/` | 中间构建数据、临时帧截图与本地检查结果，不作为运行依赖 |
+| 临时与检查输出 | `.local/artifacts/`、`.local/outputs/` | 中间构建数据、临时帧截图与本地检查结果，不作为运行依赖 |
 
 **动画资源目录统一拼写为 `assets/animations/`，使用复数。禁止创建 `assets/animation/`。** `docs/ANIMATION/` 是历史美术资料目录，其大写名称不代表运行素材路径。
 

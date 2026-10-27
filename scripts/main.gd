@@ -9,7 +9,7 @@ const ExpeditionController = preload("res://scripts/controllers/expedition_contr
 const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
 const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const SmokeTest = preload("res://tests/ui_smoke.gd")
+const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
 @onready var view: GameView = $GameView
 var controller: GameController
 var expedition_controller: ExpeditionController

@@ -31,12 +31,12 @@
 在项目根目录执行（`godot` 替换为本机 Godot 可执行文件）：
 
 ```sh
-godot --headless --path . --script tools/generate_background_animations.gd
+godot --headless --path . --script tools/backgrounds/generate_background_animations.gd
 godot --headless --path . --editor --import
-godot --headless --path . --script tools/generate_background_assets.gd
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd
 godot --headless --path . --script tests/backgrounds/test_background_animations.gd
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd
-godot --headless --path . --script tools/generate_background_assets.gd -- --check
+godot --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
 godot --path . scenes/dev/previews/background_animation_preview.tscn -- --smoke-test
 ```
 

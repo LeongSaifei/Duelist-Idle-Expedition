@@ -19,12 +19,14 @@ func _init() -> void:
 		Typography.apply(label, &"caption")
 		add_child(label)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	status.minimum_size_changed.connect(_arrange)
 	apply_codex_skin()
 	resized.connect(_arrange)
 
 func _arrange() -> void:
-	preview.position = Vector2(3, 3)
-	preview.size = Vector2(size.x - 6, size.y - 24)
+	var top := 20.0 if not status.text.is_empty() else 3.0
+	preview.position = Vector2(3, top)
+	preview.size = Vector2(size.x - 6, size.y - top - 21).max(Vector2.ONE)
 	# Fit the sprite after this parent callback has assigned the thumbnail size.
 	preview.arrange()
 	caption.position = Vector2(3, size.y - 20)
