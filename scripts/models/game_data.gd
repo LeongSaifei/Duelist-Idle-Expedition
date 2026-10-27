@@ -50,11 +50,8 @@ const UNLOCKS = {
 
 ## 远征（养成战斗）入口开关。关卡表、奖励表、首通记录与战斗内核都在，
 ## 关掉只是不绑定 provider —— 界面会停在"暂未开放"的禁用态。
-## 前三关的数值按"每关多一个人 + 多练几级"的阶梯标定（见 Expedition.STAGES）：
-##   林道巡逻  2 人 Lv.1 可过（开局就能打）
-##   隘口遭遇  3 人 Lv.5 左右
-##   废墟守望  4 人 Lv.8 左右
-## 回归测试会把这条阶梯钉住，改数值时如果阶梯断了会直接报错。
+## 关卡结构是「一个区域 5 关 × 3 个区域」：1~4 是可无限刷的挑战关卡，第 5 关是区域决斗。
+## 数值阶梯在 expedition.gd 的 STAGE_TEMPLATES 里，回归测试会钉住"每关都不比前一关便宜"。
 const EXPEDITION_ENABLED := true
 
 ## 玩法角色 → 美术资源。返回空串表示该角色还没接入美术。
@@ -190,13 +187,15 @@ const ACHIEVEMENTS = [
 ## - 硬墙：`level_cap(camp)`，天花板挂在营火等级上，想练得更高级必须先扩营火。
 ## MAX_LEVEL 只是"指数墙已经彻底走不动"的绝对上限，留给存档校验用，不是玩法天花板。
 const MAX_LEVEL := 40
-const LEVEL_CAP_BASE := 10
+const LEVEL_CAP_BASE := 5
 const MAX_GEAR := 10
 
-## 大本营不再有硬上限：成本按 1.22 的指数往上走，Lv.20 前和旧的线性价目基本等价，
-## 之后每一级都贵 ~22%，于是"停在哪一级"由玩家自己决定，而不是被一个常量卡住。
-## 这个水位只给文档和成就引用，代码里没有任何地方拿它当 gate。
-const CAMP_SOFT_WALL := 40
+## 营火有两层约束，缺一不可：
+## - 天花板 camp_cap()：每通关一个区域抬一档。关卡进度是营火的前置，躺着刷钱推不满。
+## - 软墙：价格按 1.7 的指数走，天花板之内停在哪一级仍由玩家自己决定。
+## 首版三个区域（通关 0/1/2 个）对应天花板 12 / 21 / 30。
+const CAMP_CAP_BASE := 12
+const CAMP_CAP_STEP := 9
 
 ## 护甲：每级 +0.5，折算成有效生命。战斗核心没有防御属性，
 ## 所以防御在这里被重新定义为"等价生命"，映射见 stat_mapper.gd。
@@ -279,14 +278,18 @@ static func starting_state() -> Dictionary:
 	for hero_entry in HEROES:
 		var hero_id := String(hero_entry.id)
 		talents[hero_id] = {"attempt": 0}
-		talents[hero_id].merge(roll_talent(hero_id, 0), true)
+		# 开局营火 Lv.1，只能抽到"偏弱 / 普通"两档：高天赋是推到营火之后才有的东西。
+		talents[hero_id].merge(roll_talent(hero_id, 0, 1), true)
 	for id in ["knight", "ranger", "cleric"]:
 		roster.append({"id": id, "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
 			"talent": _talent_values(talents[id])})
-	return {"version": 3, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+	return {"version": 4, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		"party": ["knight", "ranger"], "auto_advance": true,
 		"achievements": [], "metal_clock": 0.0, "cleared": [],
+		# 区域进度：每个区域累积了多少场可刷胜场（满 PROGRESS_FULL 解锁该区域决斗）。
+		# 追随者不单独存：它就是「已首通关卡」列表的长度，少一个可以写错的字段。
+		"progress": {}, "talent_free_at": 0,
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
 
@@ -298,7 +301,9 @@ static func _talent_values(entry: Dictionary) -> Dictionary:
 
 
 ## 硬墙：营火每升 1 级，角色等级上限 +1，封顶 MAX_LEVEL。
-## 营火 Lv.1 时只能练到 Lv.11，想让主力练到 Lv.20 得先把营火推到 Lv.10。
+## 营火 Lv.1 时只能练到 Lv.6，想练到 Lv.15 得先把营火推到 Lv.10。
+## 底数从 10 降到 5：营火本身有天花板（见 camp_cap），等级上限跟着收紧，
+## 才能在"区域进度 → 营火 → 等级"这条链上留下推图的动力。
 static func level_cap(camp_level: int) -> int:
 	return mini(MAX_LEVEL, LEVEL_CAP_BASE + maxi(0, camp_level))
 
@@ -398,6 +403,85 @@ static func camp_upgrade_iron(camp_level: int) -> int:
 	return maxi(1, int(round(CAMP_UPGRADE_IRON * pow(CAMP_UPGRADE_RATE, maxi(0, camp_level - 1)))))
 
 
+## 营火天花板：通关几个区域就能扩到第几级。
+## 关卡进度是营火的前置，所以"躺着刷钱把营火推满"这条路被堵住了。
+static func camp_cap(cleared_regions: int) -> int:
+	return CAMP_CAP_BASE + CAMP_CAP_STEP * maxi(0, cleared_regions)
+
+
+## ── 队伍费用 ────────────────────────────────────────────────────────────────
+## 只卡人数的话，最优解永远是"带最强的四个"；加上费用之后高天赋成员更贵，
+## 编队才需要取舍。费用 = 职业基础 + 天赋档位加成（取三项里最高的一档）。
+const HERO_COST := {"knight": 4, "ranger": 3, "cleric": 3, "mage": 4, "rogue": 3, "warden": 5}
+const TALENT_COST_BONUS := {"weak": 0, "plain": 0, "good": 1, "great": 2, "peerless": 3}
+const COST_BUDGET_BASE := 8
+const COST_BUDGET_STEP := 1
+
+
+static func party_budget(camp_level: int) -> int:
+	return COST_BUDGET_BASE + COST_BUDGET_STEP * maxi(0, camp_level - 1)
+
+
+static func member_cost(member: Dictionary) -> int:
+	var base := int(HERO_COST.get(String(member.get("id", "")), 3))
+	var talent: Dictionary = member.get("talent", {})
+	var bonus := 0
+	for key in TALENT_KEYS:
+		bonus = maxi(bonus, int(TALENT_COST_BONUS.get(talent_tier_id(float(talent.get(key, 1.0))), 0)))
+	return base + bonus
+
+
+## ── 关卡进度、追随者与区域决斗 ───────────────────────────────────────────────
+## 一个区域 5 关：1~4 关是可无限刷的挑战关卡，第 5 关是只有一档奖励的区域决斗。
+## 进度按胜场累积（可重复刷同一关），决斗另需追随者门槛；
+## 追随者只在**首次通关**某关时累积，所以"往回刷早关"刷不出决斗。
+const STAGES_PER_REGION := 5
+const DUEL_STAGE := 5
+const PROGRESS_FULL := 4
+const DUEL_FOLLOWERS := 3
+## 区域决斗首通的那一枚秘银。秘银是突破/觉醒的唯一货币（星台 12 小时 1 枚、上限 3 枚），
+## 所以这一枚约等于 12 小时的挂机产出，是真正有分量的首通大奖。
+const DUEL_METALS := 1
+## 重复刷同一关只给这个折扣档。它是**两条挂机线在奖励结构上的分界**：
+## 营地挂机稳定全额，关卡线首通有大奖、重复刷要打折，所以往前推才是划算的。
+const REPEAT_RATE := 0.55
+
+## 关卡名按序号取，不按区域取：同一序号在三个区域里是同一类地形，
+## 只是敌人换皮、数值按区域系数抬。这样以后加区域不用再想一遍命名。
+const STAGE_NAMES := ["外围巡哨", "纵深推进", "补给截断", "前锋营寨", "区域决斗"]
+
+
+## 关卡在存档里的唯一标识。自动战斗与远征共用同一套 id，
+## 所以"这一关通过了没有"不会出现两份互相打架的记录。
+static func stage_id(region: int, stage: int) -> String:
+	return "r%d_s%d" % [maxi(0, region) + 1, maxi(1, stage)]
+
+
+## 关卡奖励的**唯一口径**：自动战斗与远征都从这里取，
+## 不会出现"打同一关、两条线给不同的钱"。
+## 挑战关卡 = 区域基准 + 关卡序号递增；区域决斗 = 三倍并附一枚秘银（只有首通发）。
+static func stage_reward(region: int, stage: int) -> Dictionary:
+	var base: Dictionary = REGIONS[clampi(region, 0, REGIONS.size() - 1)]
+	var step := maxi(1, stage)
+	var gold := int(base.gold) + step * 6
+	var wood := int(base.wood) + step
+	var metals := 0
+	if stage >= DUEL_STAGE:
+		gold *= 3
+		wood *= 3
+		metals = DUEL_METALS
+	return {"gold": gold, "wood": wood, "metals": metals}
+
+
+## 首通 / 重复刷的实际到手额。first_clear 由存档里的「已通关」列表决定。
+static func stage_payout(region: int, stage: int, first_clear: bool) -> Dictionary:
+	var full := stage_reward(region, stage)
+	if first_clear:
+		return {"gold": int(full.gold), "wood": int(full.wood), "metals": int(full.metals)}
+	return {"gold": int(floor(float(full.gold) * REPEAT_RATE)),
+		"wood": int(floor(float(full.wood) * REPEAT_RATE)), "metals": 0}
+
+
 ## 招募价：底数 180 跟着整体 /6 变成 30，每多一人 +20。
 ## 第一个额外成员（第 4 人）30 金币 ≈ 4 分钟的营地收入，但它是"职业线 +1"，
 ## 后面的每个都是独立材料线，所以涨幅按人数而不是按营火。
@@ -409,24 +493,24 @@ static func recruit_cost(roster_size: int) -> int:
 ## 招募时随人定下，之后终身有效——它是乘在成长曲线之上的常数，
 ## 所以 Lv.20 的那个人依旧比同级的另一个多那 12%。
 ##
-## 分布不是均匀的（见 TALENT_BANDS）：50% 的样本落在 1.00 以下，
-## 中位数正好压到 1.00 附近；1.10 以上合计 4%（约每 25 次一个），
-## 1.15 以上 0.6%（约每 167 次一个）。这样"刷天赋"是长期小概率惊喜，
-## 而不是每次刷新都接近期望值的均匀噪声。
+## 档位不是等概率（见 TALENT_TIERS）：偏弱与普通占多数，出众以上是长期的小概率惊喜。
 const TALENT_KEYS := ["hp", "atk", "spd"]
 const TALENT_LABELS := {"hp": "体质", "atk": "力量", "spd": "敏捷"}
-const TALENT_MIN := 0.95
-const TALENT_MAX := 1.20
-const TALENT_REFRESH_COST := 10
-const TALENT_BANDS := [
-	{"from": 0.95, "to": 0.97, "weight": 12.0},
-	{"from": 0.97, "to": 1.00, "weight": 33.0},
-	{"from": 1.00, "to": 1.03, "weight": 27.0},
-	{"from": 1.03, "to": 1.06, "weight": 15.0},
-	{"from": 1.06, "to": 1.10, "weight": 9.0},
-	{"from": 1.10, "to": 1.15, "weight": 3.4},
-	{"from": 1.15, "to": 1.20, "weight": 0.6},
+## 天赋改成**离散档位**：每档一个固定倍率，档内不再随机。
+## 这样界面能直接说"这是出众档"，玩家读得懂；连续倍率只能显示成一个小数。
+##
+## `camp` 是该档位进入候选池所需的最低营火等级——营火不够时高档位根本抽不到。
+## 这条把"抽到更好的天赋"变成"先把营火推上去"，和区域进度接成一条链。
+const TALENT_TIERS := [
+	{"id": "weak", "name": "偏弱", "mult": 0.97, "weight": 40.0, "camp": 1},
+	{"id": "plain", "name": "普通", "mult": 1.00, "weight": 34.0, "camp": 1},
+	{"id": "good", "name": "良好", "mult": 1.05, "weight": 18.0, "camp": 3},
+	{"id": "great", "name": "出众", "mult": 1.12, "weight": 6.0, "camp": 6},
+	{"id": "peerless", "name": "绝世", "mult": 1.18, "weight": 2.0, "camp": 10},
 ]
+## 每日免费刷一次人选；再想刷就付这个价。
+const TALENT_REFRESH_COST := 20
+const TALENT_FREE_PERIOD := 86400
 
 
 ## 天赋是「随人」的：同一个人每次重开世界都会roll出同一组，
@@ -440,51 +524,79 @@ static func talent_seed(hero_id: String, attempt: int) -> int:
 	return (value ^ ((attempt + 1) * 2654435761)) & 0x7FFFFFFFFFFFFFFF
 
 
-static func roll_talent(hero_id: String, attempt: int) -> Dictionary:
+## 当前营火等级能抽到的档位池。营火不够时高档位不在池子里——这是"高天赋要等营火"的落点。
+static func talent_pool(camp_level: int) -> Array:
+	var pool: Array = []
+	for tier in TALENT_TIERS:
+		if int(tier.camp) <= maxi(1, camp_level):
+			pool.append(tier)
+	if pool.is_empty():
+		pool.append(TALENT_TIERS[0])
+	return pool
+
+
+## 按档位池抽三个倍率。camp_level 决定"能抽到多高"，
+## 但结果一旦写进存档就不再随营火变化——想借营火上分只能主动刷新。
+static func roll_talent(hero_id: String, attempt: int, camp_level := 1) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = talent_seed(hero_id, attempt)
+	var pool := talent_pool(camp_level)
 	var talent := {}
 	for key in TALENT_KEYS:
-		talent[key] = snappedf(_sample_talent(rng), 0.01)
-	# 极个别情况下三项都低于 1.00 会让人觉得"这号是废的"，
-	# 保底把三项里最高的一项抬到 1.00——不改变分布形状，只去掉"三低"这种体感最差的结果。
-	var best := float(talent.hp)
+		talent[key] = float(_sample_tier(rng, pool).mult)
+	# 保底：三项都落在偏弱档时会让人觉得"这个角色废了"，
+	# 随机把其中一项抬到普通档——不改上限，只去掉体感最差的结果。
+	var best := 0.0
 	for key in TALENT_KEYS:
 		best = maxf(best, float(talent[key]))
-	if best < 1.0:
+	if best <= float(TALENT_TIERS[0].mult) + 0.001:
 		var pick: String = TALENT_KEYS[rng.randi_range(0, TALENT_KEYS.size() - 1)]
-		talent[pick] = 1.0
+		talent[pick] = float(TALENT_TIERS[1].mult)
 	return talent
 
 
-## 按 TALENT_BANDS 抽一个倍率：先按权重选档，再在档内均匀取一个点。
-static func _sample_talent(rng: RandomNumberGenerator) -> float:
+## 按权重选一个档位。
+static func _sample_tier(rng: RandomNumberGenerator, pool: Array) -> Dictionary:
 	var total := 0.0
-	for band in TALENT_BANDS:
-		total += float(band.weight)
+	for tier in pool:
+		total += float(tier.weight)
 	var roll := rng.randf() * total
-	for band in TALENT_BANDS:
-		var weight := float(band.weight)
+	for tier in pool:
+		var weight := float(tier.weight)
 		if roll > weight:
 			roll -= weight
 			continue
-		var from := float(band.from)
-		var to := float(band.to)
-		return clampf(lerpf(from, to, roll / weight), TALENT_MIN, TALENT_MAX)
-	return 1.0
+		return tier
+	return pool[pool.size() - 1]
 
 
-## 某一项的档位描述，给界面用（"偏低 / 正常 / 出众"）。
+## 倍率 → 档位。给界面显示"这是出众档"用，也和费用挂钩（越高越贵）。
+static func talent_tier_of(value: float) -> Dictionary:
+	var best: Dictionary = TALENT_TIERS[0]
+	var best_gap := 99.0
+	for tier in TALENT_TIERS:
+		var gap: float = absf(float(tier.mult) - value)
+		if gap < best_gap:
+			best_gap = gap
+			best = tier
+	return best
+
+
+## 某一项的档位名，给界面用。
 static func talent_tier(value: float) -> String:
-	if value >= 1.15:
-		return "绝世"
-	if value >= 1.10:
-		return "出众"
-	if value >= 1.03:
-		return "良好"
-	if value >= 1.0:
-		return "普通"
-	return "偏弱"
+	return String(talent_tier_of(value).name)
+
+
+static func talent_tier_id(value: float) -> String:
+	return String(talent_tier_of(value).id)
+
+
+## 营火能抽到的最高档（界面用来提示"再升几级能抽到出众"）。
+static func next_talent_gate(camp_level: int) -> Dictionary:
+	for tier in TALENT_TIERS:
+		if int(tier.camp) > maxi(1, camp_level):
+			return {"name": String(tier.name), "camp": int(tier.camp)}
+	return {}
 
 
 static func camp_gold(camp_level: int) -> int:

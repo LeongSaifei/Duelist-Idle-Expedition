@@ -88,6 +88,53 @@ func job_cap() -> int:
 	return Data.job_cap(int(state.camp))
 
 
+## 队伍费用：只卡人数的话最优解永远固定，加上费用才有取舍。
+func party_cost(extra := "") -> int:
+	var total := 0
+	for id in state.party:
+		var member := member_by_id(String(id))
+		if not member.is_empty():
+			total += Data.member_cost(member)
+	if not extra.is_empty() and not state.party.has(extra):
+		var candidate := member_by_id(extra)
+		if not candidate.is_empty():
+			total += Data.member_cost(candidate)
+	return total
+
+
+func party_budget() -> int:
+	return Data.party_budget(int(state.camp))
+
+
+## 营火天花板：由"已通关区域数"决定（state.unlocked 就是通关区域数）。
+func camp_cap() -> int:
+	return Data.camp_cap(int(state.unlocked))
+
+
+func camp_at_cap() -> bool:
+	return int(state.camp) >= camp_cap()
+
+
+## 区域进度：可刷胜场，满 PROGRESS_FULL 才解锁该区域的决斗。
+func region_progress(region := -1) -> int:
+	var index := int(state.region) if region < 0 else region
+	return int(state.get("progress", {}).get(str(index), 0))
+
+
+## 追随者 = 首次通关过的关卡数。往回刷旧关不会涨，所以"刷第一关刷出 Boss"不成立。
+func followers() -> int:
+	return (state.get("cleared", []) as Array).size()
+
+
+func duel_ready() -> bool:
+	return region_progress() >= Data.PROGRESS_FULL and followers() >= Data.DUEL_FOLLOWERS
+
+
+func talent_free_ready(now := 0) -> bool:
+	var stamp := now if now > 0 else int(Time.get_unix_time_from_system())
+	return stamp - int(state.get("talent_free_at", 0)) >= Data.TALENT_FREE_PERIOD
+
+
 func job_count(extra := "") -> int:
 	## 一职业一人，所以职业数就是人数；extra 用来"假如再招一个"地试算。
 	var jobs: Array[String] = []
@@ -108,6 +155,9 @@ func begin_battle() -> void:
 	if not battle_started:
 		running = true
 	battle_started = true
+	# 决斗（第 5 关）要进度满 + 追随者够；存档或外部直接改 stage 时在这里兜底。
+	if int(state.stage) >= Data.DUEL_STAGE and not duel_ready():
+		state.stage = Data.DUEL_STAGE - 1
 	allies.clear()
 	enemies.clear()
 	combat_clock = 0.0
@@ -231,27 +281,46 @@ func _first_alive(team: Array) -> int:
 			return i
 	return -1
 
+## 胜利记账：进度按胜场算（可重复刷同一关），「已通关」只在首次通关时 +1。
+## 「已通关」同时就是追随者的来源，所以一笔账写两处：progress（可刷胜场）与 cleared（首通）。
+func _record_clear(region: int, stage: int) -> void:
+	if not state.get("progress", null) is Dictionary:
+		state["progress"] = {}
+	var key := str(region)
+	state.progress[key] = mini(Data.PROGRESS_FULL, int(state.progress.get(key, 0)) + 1)
+	if not state.get("cleared", null) is Array:
+		state["cleared"] = []
+	var mark := Data.stage_id(region, stage)
+	if not state.cleared.has(mark):
+		state.cleared.append(mark)
+
+
 func _win() -> void:
-	var region: Dictionary = Data.REGIONS[int(state.region)]
-	var boss: bool = int(state.stage) == 5
-	var gold := int(region.gold) + int(state.stage) * 6
-	var wood := int(region.wood) + int(state.stage)
-	if boss:
-		gold *= 3
-		wood *= 3
+	var region := int(state.region)
+	var stage := int(state.stage)
+	var boss: bool = stage == Data.DUEL_STAGE
+	var payout: Dictionary = Data.stage_reward(region, stage)
+	# 首通要在记进度之前判断：记完之后这一关就不算"新"了。
+	var first: bool = not (state.get("cleared", []) as Array).has(Data.stage_id(region, stage))
+	var gold := int(payout.gold)
+	var wood := int(payout.wood)
 	state.gold += gold
 	state.wood += wood
+	# 区域决斗的首通额外给一枚秘银 —— 和远征那条线是同一个口径，不另算一份。
+	if int(payout.metals) > 0 and first:
+		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + int(payout.metals))
 	state.wins += 1
+	_record_clear(region, stage)
 	recent_loot = "战斗胜利！  +%d 金币  +%d 木材" % [gold, wood]
 	message.emit(recent_loot)
 	status = "胜利 · 整理战利品"
 	rest = 3.0
-	if boss and int(state.region) < Data.REGIONS.size() - 1:
-		state.unlocked = maxi(int(state.unlocked), int(state.region) + 1)
+	if boss and region < Data.REGIONS.size() - 1:
+		state.unlocked = maxi(int(state.unlocked), region + 1)
 	if state.auto_advance:
-		if int(state.stage) < 5:
+		if stage < Data.STAGES_PER_REGION - 1 or (stage == Data.STAGES_PER_REGION - 1 and duel_ready()):
 			state.stage += 1
-		elif int(state.region) < Data.REGIONS.size() - 1:
+		elif region < Data.REGIONS.size() - 1:
 			state.region += 1
 			state.stage = 1
 	changed.emit()
@@ -261,14 +330,11 @@ func expedition_cleared(stage_id: String) -> bool:
 	return state.get("cleared", []).has(stage_id)
 
 
-func grant_expedition_reward(gold: int, wood: int, metals := 0, stage_id := "") -> void:
-	## 远征结算：只加资源并重算成就，不碰自动战斗的关卡指针（远征和营地挂机是两条线）。
-	## 营地挂机给的是稳定的金币/木材；远征额外给秘银（只在首通），
-	## 这是两条挂机线在**奖励结构**上的差别，而不只是数量差别。
-	if not stage_id.is_empty() and not state.get("cleared", []).has(stage_id):
-		if not state.has("cleared"):
-			state["cleared"] = []
-		state.cleared.append(stage_id)
+## 远征结算：加资源、记进度与首通，不碰自动战斗的关卡指针。
+## 关卡线（远征）与营地挂机是两条产出线，奖励结构不同：
+## 营地挂机稳定全额，远征首通有大奖、重复刷打折、决斗关首通还给秘银。
+func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1) -> void:
+	_record_clear(region, stage)
 	state.gold = int(state.gold) + maxi(0, gold)
 	state.wood = int(state.wood) + maxi(0, wood)
 	if metals > 0:
@@ -360,7 +426,7 @@ func talent_of(id: String) -> Dictionary:
 		state["talents"] = {}
 	if not state.talents.has(id):
 		state.talents[id] = {"attempt": 0}
-		state.talents[id].merge(Data.roll_talent(id, 0), true)
+		state.talents[id].merge(Data.roll_talent(id, 0, int(state.camp)), true)
 	var entry: Dictionary = state.talents[id]
 	# 旧存档迁移：老成员没有 talent 字段时，按天赋表补一份。
 	var member := member_by_id(id)
@@ -383,15 +449,22 @@ func talent_locked(id: String) -> bool:
 func refresh_talent(id: String) -> bool:
 	if Data.hero(id).is_empty() or talent_locked(id):
 		return false
-	if int(state.gold) < Data.TALENT_REFRESH_COST:
+	var now := int(Time.get_unix_time_from_system())
+	var free := talent_free_ready(now)
+	if not free and int(state.gold) < Data.TALENT_REFRESH_COST:
 		return false
 	var entry := talent_of(id)
 	var attempt := int(entry.get("attempt", 0)) + 1
-	state.gold = int(state.gold) - Data.TALENT_REFRESH_COST
-	var rolled := Data.roll_talent(id, attempt)
+	if free:
+		state["talent_free_at"] = now
+	else:
+		state.gold = int(state.gold) - Data.TALENT_REFRESH_COST
+	# 抽的时候用当前营火：营火越高，候选池里才会出现更高的档位。
+	var rolled := Data.roll_talent(id, attempt, int(state.camp))
 	rolled["attempt"] = attempt
 	state.talents[id] = rolled
-	message.emit("%s 的天赋重新测定（第 %d 次）。" % [Data.hero(id).name, attempt])
+	message.emit("%s 的天赋重新测定（第 %d 次%s）。" % [
+		Data.hero(id).name, attempt, "，每日免费" if free else ""])
 	changed.emit()
 	return true
 
@@ -462,6 +535,8 @@ func toggle_party(id: String) -> bool:
 	else:
 		if state.party.size() >= party_cap():
 			return false
+		if party_cost(id) > party_budget():
+			return false
 		state.party.append(id)
 	if battle_started:
 		begin_battle()
@@ -472,6 +547,8 @@ func toggle_party(id: String) -> bool:
 	return true
 
 func upgrade_camp() -> bool:
+	if camp_at_cap():
+		return false
 	var before_party := party_cap()
 	var before_roster := roster_cap()
 	var before_cap := Data.level_cap(int(state.camp))
@@ -634,12 +711,13 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"talent":
 			# 刷新天赋只对"还没招募"的人开放：招进来之后天赋就锁在成员身上了。
-			cost = Data.TALENT_REFRESH_COST
+			# 每天第一次免费，之后每次 20 金币。
+			cost = 0 if talent_free_ready() else Data.TALENT_REFRESH_COST
 			if Data.hero(id).is_empty():
 				reason = "找不到这位成员"
 			elif not member.is_empty():
 				reason = "%s 已入队，天赋从此固定" % String(Data.hero(id).name)
-			elif int(state.gold) < cost:
+			elif cost > 0 and int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party":
 			if member.is_empty():
@@ -650,11 +728,16 @@ func availability(action: String, id := "") -> Dictionary:
 				var next_camp := Data.next_tier_camp(int(state.camp), party_cap(), Data.PARTY_LIMIT, 4)
 				reason = "营火 Lv.%d 最多派出 %d 人%s" % [int(state.camp), party_cap(),
 					("，升到 Lv.%d 后可派 %d 人" % [next_camp, party_cap() + 1]) if next_camp > 0 else ""]
+			elif not state.party.has(id) and party_cost(id) > party_budget():
+				reason = "队伍费用会到 %d，超过上限 %d（%s 的费用是 %d）" % [
+					party_cost(id), party_budget(), String(Data.hero(id).name), Data.member_cost(member)]
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
 			var need_iron := Data.camp_upgrade_iron(int(state.camp))
-			if int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
+			if camp_at_cap():
+				reason = "营火已到当前区域进度的上限 Lv.%d，通关这一区域后再扩建" % camp_cap()
+			elif int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
 				var missing: Array[String] = []
 				if int(state.gold) < cost:
 					missing.append("金币 %d" % (cost - int(state.gold)))
@@ -724,11 +807,19 @@ func restore_state(value: Dictionary) -> void:
 	camp_clock = 0.0
 	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
 	material_carry = 0
-	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍。这里只裁编队不裁成员：
-	# 把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
+	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍：人数超了、或者费用超预算。
+	# 这里只裁编队不裁成员：把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
 	var allowed := party_cap()
 	while state.party.size() > allowed:
 		state.party.pop_back()
+	while state.party.size() > 1 and party_cost() > party_budget():
+		state.party.pop_back()
+	# 营火天花板**不在这里夹紧**：老档可能比现在的天花板高，夹回去等于白丢进度。
+	# 天花板的作用是"禁止继续涨"，由 upgrade_camp() 里的 camp_at_cap() 负责；
+	# 高于天花板的存档照样能玩，只是要先把区域打过去才能继续扩建。
+	# 决斗关要进度 + 追随者；读档时指针若停在没资格的关上，退回前一关。
+	if int(state.stage) >= Data.DUEL_STAGE and not duel_ready():
+		state.stage = Data.DUEL_STAGE - 1
 	stop_battle()
 
 func progress() -> Dictionary:
@@ -773,9 +864,11 @@ func snapshot() -> Dictionary:
 		members[hero.id] = {"hero": hero, "member": member, "display_member": display,
 			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
 			"level_cap": cap, "battle_class": StatMapper.battle_class(hero.id),
-			"talent": talent_values,
+			"talent": talent_values, "cost": Data.member_cost(display),
 			"talent_tiers": talent_tiers, "talent_attempt": int(talent.get("attempt", 0)),
-			"talent_locked": talent_locked(hero.id), "talent_cost": Data.TALENT_REFRESH_COST,
+			"talent_locked": talent_locked(hero.id),
+			# 每天第一次刷新免费，所以按钮上的价码要跟着免费状态走，不能写死一个数。
+			"talent_cost": 0 if talent_free_ready() else Data.TALENT_REFRESH_COST,
 			"talent_refresh": availability("talent", hero.id),
 			"power": StatMapper.power(hero.id, display),
 			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
@@ -804,6 +897,13 @@ func snapshot() -> Dictionary:
 			"cycles": Data.MATERIAL_EVERY_N_CAMP_TICKS,
 			"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS)})
 	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
+		# 队伍费用与营火天花板：界面拿这两个数显示"还能不能加人/扩建"。
+		"party_cost": party_cost(), "party_budget": party_budget(),
+		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(),
+		"progress": region_progress(), "progress_full": Data.PROGRESS_FULL,
+		"followers": followers(), "duel_followers": Data.DUEL_FOLLOWERS,
+		"duel_ready": duel_ready(), "talent_free": talent_free_ready(),
+		"talent_gate": Data.next_talent_gate(camp),
 		# 铁锭同时是守卫的强化料与营火扩建料，顶栏要单独显示，所以给一个直接字段。
 		"iron": material_amount("iron"),
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,

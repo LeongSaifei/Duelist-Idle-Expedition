@@ -12,8 +12,10 @@ extends "res://scripts/contracts/expedition_module.gd"
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 
-## 地图上三个关卡点的归一化坐标（0..1，相对地图区域）。
-const PINS := [Vector2(0.26, 0.34), Vector2(0.50, 0.62), Vector2(0.74, 0.40)]
+## 地图上五个关卡点的归一化坐标（0..1，相对地图区域）。
+## 一张地图 = 一个区域，所以钉子只有 5 个；跨区域靠主界面的地图切换，不靠一张图上摆 15 个点。
+const PINS := [Vector2(0.22, 0.62), Vector2(0.38, 0.38), Vector2(0.55, 0.58),
+	Vector2(0.72, 0.34), Vector2(0.86, 0.56)]
 
 ## 胜利后停多久再自动开下一轮（也用作结算面板的停留时间）。0 表示不自动重复。
 const REPEAT_DELAY := 4.0
@@ -43,18 +45,29 @@ func preparation() -> Dictionary:
 	if stage_index < 0:
 		return {"stage": "尚未选择关卡", "team": team, "valid": false,
 			"reason": "在地图上点一处关卡。"}
-	var stage: Dictionary = Expedition.STAGES[stage_index]
-	var cleared: bool = model.expedition_cleared(String(stage.id))
+	var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(stage_index))
 	var payout: Dictionary = Expedition.reward_for(stage_index, not cleared)
-	var reward_text := "首通奖励 %d 金币 / %d 木材 + %d 秘银" % [
-		int(payout.gold), int(payout.wood), int(payout.metals)]
+	var region := Expedition.region_of(stage_index)
+	var stage := Expedition.stage_of(stage_index)
+	var reward_text := "首通 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
+	if int(payout.metals) > 0:
+		reward_text += " + %d 秘银" % int(payout.metals)
 	if cleared:
 		# 已经通关过：首通那一档已经领走了，这里只说"再打能给多少"，免得和结算面板打架。
 		reward_text = "已通关 · 再战 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
-	var stage_text := "%s · %d 波 · %s" % [
-		String(stage.name), Expedition.wave_count(stage_index), reward_text]
+	var stage_text := "%s · 第 %d 关 %s · %d 波 · %s" % [
+		String(Data.REGIONS[region].name), stage, Expedition.stage_name_at(stage_index),
+		Expedition.wave_count(stage_index), reward_text]
 	if run.active():
 		return {"stage": stage_text, "team": team, "valid": false, "reason": "远征进行中……"}
+	var gate := _stage_gate(stage_index)
+	if not bool(gate.ok):
+		# 关卡锁着时也要把"刚才发生了什么"带上：玩家中止了一场再点下一个钉子，
+		# 只看到"先通关第 1 关"会以为按钮没反应。
+		var blocked := String(gate.reason)
+		if not _result_text.is_empty():
+			blocked = _result_text + "  " + blocked
+		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
 	if _result_text.is_empty():
 		return {"stage": stage_text, "team": team, "valid": not _party_ids().is_empty(),
 			"reason": "确认后点「出发」。" if not _party_ids().is_empty() else "编队里没有人，先去居所安排成员。"}
@@ -62,22 +75,61 @@ func preparation() -> Dictionary:
 		"reason": _result_text}
 
 
+## 一关能不能打。两套门，对应两种关卡：
+## - 挑战关卡（1~4）：前一关必须首通 —— 这是"一条阶梯"的形状；
+## - 区域决斗（5）：**不看前一关**，只看「本区域进度满 + 追随者够」。
+##
+## 决斗故意不挂"前一关"这条：如果挂上，追随者在数学上就不再是约束
+## （打到这里必然已首通 4 关，追随者必然 ≥ 4），那道门就是摆设。
+## 不挂之后两道门都真的会咬人：把第 1 关刷四遍能凑满进度，但只有一个追随者，
+## 决斗还是锁着 —— "原地刷钱刷出 Boss"这条路被堵死。
+func _stage_gate(index: int) -> Dictionary:
+	if index < 0 or index >= Expedition.total_stages():
+		return {"ok": false, "reason": "没有这一关"}
+	var stage := Expedition.stage_of(index)
+	if stage == Data.DUEL_STAGE:
+		var progress: int = model.region_progress(Expedition.region_of(index))
+		if progress < Data.PROGRESS_FULL:
+			return {"ok": false, "reason": "区域进度 %d/%d：把这一区域的挑战关卡多打几场。" % [
+				progress, Data.PROGRESS_FULL]}
+		if model.followers() < Data.DUEL_FOLLOWERS:
+			return {"ok": false, "reason": "追随者 %d/%d：首次通关新的关卡才会有人加入。" % [
+				model.followers(), Data.DUEL_FOLLOWERS]}
+		return {"ok": true, "reason": ""}
+	if stage > 1:
+		var previous := Expedition.stage_id_at(index - 1)
+		if not model.expedition_cleared(previous):
+			return {"ok": false, "reason": "先通关第 %d 关「%s」。" % [
+				stage - 1, Expedition.stage_name_at(index - 1)]}
+	return {"ok": true, "reason": ""}
+
+
 func map_presentation() -> Dictionary:
+	# 一张地图 = 一个区域：只摆当前区域的 5 关。
+	var region := clampi(int(model.state.region), 0, Data.REGIONS.size() - 1)
 	var entries: Array = []
-	var rows := Expedition.stage_list()
-	for i in rows.size():
-		var row: Dictionary = rows[i]
-		var pin: Vector2 = PINS[i] if i < PINS.size() else Vector2(0.5, 0.5)
-		var entry := {"id": String(row.id), "label": String(row.name), "position": pin,
-			"available": not run.active(), "reason": String(row.desc)}
-		# 地图上要能一眼看出哪几关已经拿下（首通奖励没了，只剩重复档）。
-		if model.expedition_cleared(String(row.id)):
-			entry["reason"] = String(row.desc) + " · 已通关"
+	var first_index := Expedition.stage_index(region, 1)
+	for offset in Data.STAGES_PER_REGION:
+		var i := first_index + offset
+		var stage := Expedition.stage_of(i)
+		var pin: Vector2 = PINS[offset] if offset < PINS.size() else Vector2(0.5, 0.5)
+		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
+		var gate := _stage_gate(i)
+		var note := String(Expedition.template_of(i).get("desc", ""))
+		if cleared:
+			note += " · 已通关"
+		if not bool(gate.ok):
+			note = String(gate.reason)
+		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
+			"position": pin, "available": not run.active() and bool(gate.ok),
+			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
+			"stage": stage}
 		if i == stage_index:
-			entry["reason"] = String(row.desc) + " · 已选中"
+			entry["reason"] = note + " · 已选中"
 		entries.append(entry)
 	return {"texture": null, "locations": entries,
-		"selected_id": String(Expedition.STAGES[stage_index].id) if stage_index >= 0 else ""}
+		"selected_id": Expedition.stage_id_at(stage_index) if stage_index >= 0 else "",
+		"region": region, "region_name": String(Data.REGIONS[region].name)}
 
 
 func request_stage_selection() -> void:
@@ -89,22 +141,21 @@ func request_stage_selection() -> void:
 func request_stage(id: String) -> void:
 	# 只认自己关卡表里的 id。页面测试/外部会注入假地图，认不出来的 id 直接忽略，
 	# 免得用真数据把别人的地图顶掉。
-	for i in Expedition.STAGES.size():
-		if String(Expedition.STAGES[i].id) != id:
-			continue
-		# 打一半直接换关：先静默丢掉当前这场（不发奖励），再切到新关。
-		var interrupted: bool = run.active() or _repeat_clock > 0.0
-		if interrupted:
-			_stop()
-			_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
-			activity_cleared.emit()
-			battle_changed.emit({})
-		stage_index = i
-		if not interrupted:
-			_result_text = ""
-		_emit_map()
-		_emit_preparation()
+	var index := Expedition.index_of_id(id)
+	if index < 0:
 		return
+	# 打一半直接换关：先静默丢掉当前这场（不发奖励），再切到新关。
+	var interrupted: bool = run.active() or _repeat_clock > 0.0
+	if interrupted:
+		_stop()
+		_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
+		activity_cleared.emit()
+		battle_changed.emit({})
+	stage_index = index
+	if not interrupted:
+		_result_text = ""
+	_emit_map()
+	_emit_preparation()
 
 
 func request_team_selection() -> void:
@@ -119,6 +170,11 @@ func request_start() -> void:
 		return
 	var party := _party_ids()
 	if party.is_empty():
+		_emit_preparation()
+		return
+	var gate := _stage_gate(stage_index)
+	if not bool(gate.ok):
+		_result_text = String(gate.reason)
 		_emit_preparation()
 		return
 	var errors := run.begin(stage_index, party, model.state.roster, _seed)
@@ -202,13 +258,15 @@ func reset_session() -> void:
 func _settle(snap: Dictionary) -> void:
 	var won := String(snap.get("result", "")) == "victory"
 	var seconds := float(snap.get("elapsed", 0.0))
-	var stage_id := String(snap.get("stage_id", ""))
+	var region := Expedition.region_of(stage_index)
+	var stage := Expedition.stage_of(stage_index)
+	var stage_id := Expedition.stage_id_at(stage_index)
 	# 首通判定放在发奖之前：拿到 payout 之后 grant 会把这一关写进「已通关」。
 	var first: bool = won and not model.expedition_cleared(stage_id)
 	var payout: Dictionary = Expedition.reward_for(stage_index, first)
 	if won:
 		model.grant_expedition_reward(int(payout.gold), int(payout.wood),
-			int(payout.metals), stage_id)
+			int(payout.metals), region, stage)
 		var loot := "+%d 金币 +%d 木材" % [int(payout.gold), int(payout.wood)]
 		if int(payout.metals) > 0:
 			loot += " +%d 秘银" % int(payout.metals)
@@ -223,10 +281,11 @@ func _settle(snap: Dictionary) -> void:
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "first_clear": first, "auto": auto_repeat,
-		"rate": Expedition.REPEAT_RATE,
+		"duel": stage == Data.DUEL_STAGE, "rate": Data.REPEAT_RATE,
 		"delay": REPEAT_DELAY, "reason": _result_text}
 	activity_cleared.emit()
 	battle_changed.emit(snap)
+	_emit_map()
 	_emit_preparation()
 	# 不论胜负都留一点时间看结算：赢就自动下一轮，输就退回地图让人去养成。
 	_repeat_clock = REPEAT_DELAY
@@ -246,7 +305,8 @@ func _fraction(snap: Dictionary) -> float:
 func _stage_name() -> String:
 	if stage_index < 0:
 		return "远征"
-	return String(Expedition.STAGES[stage_index].name)
+	return "%s · %s" % [String(Data.REGIONS[Expedition.region_of(stage_index)].name),
+		Expedition.stage_name_at(stage_index)]
 
 
 func _party_ids() -> Array:

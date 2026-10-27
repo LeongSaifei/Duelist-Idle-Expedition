@@ -5,6 +5,8 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 const WindowMode = preload("res://scripts/views/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/character_library.gd")
 const CharacterCard = preload("res://scripts/views/character_card.gd")
+## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
+const Data = preload("res://scripts/models/game_data.gd")
 const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "forge": "工坊", "camp": "营地", "pvp": "对战", "settings": "设置"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
@@ -324,9 +326,13 @@ func _refresh_talent() -> void:
 	talent_attempt.text = "已入队 · 固定" if owned else ("第 %d 次测定" % (attempt + 1))
 	talent_attempt.tooltip_text = "天赋随人：招募前可以刷新，入队后终身固定，高等级也只乘在成长之上。"
 	var refresh: Dictionary = data.get("talent_refresh", {})
-	talent_refresh.text = "刷新天赋 · %d 金币" % int(data.get("talent_cost", 10))
+	# 档位是离散的，所以按钮只报"这一档叫什么"，不报小数点；每天第一次免费要写出来。
+	var cost := int(data.get("talent_cost", Data.TALENT_REFRESH_COST))
+	talent_refresh.text = "刷新天赋 · 今日免费" if cost <= 0 else "刷新天赋 · %d 金币" % cost
 	talent_refresh.disabled = owned or not bool(refresh.get("ok", false))
-	talent_refresh.tooltip_text = str(refresh.get("reason", ""))
+	var next_gate: Dictionary = presentation.get("talent_gate", {})
+	talent_refresh.tooltip_text = str(refresh.get("reason", "")) if not String(refresh.get("reason", "")).is_empty() \
+		else ("营火 Lv.%d 之后才会抽到「%s」" % [int(next_gate.get("camp", 0)), str(next_gate.get("name", ""))] if not next_gate.is_empty() else "")
 
 
 func _talent_color(value: float) -> Color:
@@ -555,7 +561,9 @@ func _focus_dock() -> void:
 func _update_floating() -> void:
 	var camp: Dictionary = presentation.camp
 	floating_status.set_camp_status(
-		"编队 %d/%d · 每轮产出 %d 金币 / %d 木材" % [presentation.party.size(), presentation.party_limit, camp.gold_per_tick, camp.wood_per_tick],
+		"编队 %d/%d · 费用 %d/%d · 每轮产出 %d 金币 / %d 木材" % [presentation.party.size(),
+			presentation.party_limit, int(presentation.get("party_cost", 0)),
+			int(presentation.get("party_budget", 0)), camp.gold_per_tick, camp.wood_per_tick],
 		"金币 %s · 木材 %s" % [_number(presentation.gold), _number(presentation.wood)],
 		camp_progress.fraction, "下次产出 %.1f 秒" % camp_progress.remaining)
 
@@ -622,7 +630,10 @@ func _refresh() -> void:
 	if refs.has("metals"):
 		refs.metals.text = "%d/%d" % [int(presentation.get("metals", 0)), int(presentation.get("metal_cap", 0))]
 	refs.window_level.text = "营地 Lv.%d" % presentation.camp.level
-	refs.dock_party.text = "成员 %d · 编队 %d/%d" % [presentation.roster_count, presentation.party.size(), presentation.party_limit]
+	# 编队带费用：只显示人数会让"为什么第 5 个人放不进去"变成一个谜。
+	refs.dock_party.text = "成员 %d · 编队 %d/%d · 费用 %d/%d" % [presentation.roster_count,
+		presentation.party.size(), presentation.party_limit,
+		int(presentation.get("party_cost", 0)), int(presentation.get("party_budget", 0))]
 	refs.camp_badge.text = "营地 Lv.%d · 休整中" % presentation.camp.level
 	_update_floating()
 	_refresh_roster()
@@ -637,15 +648,24 @@ func _refresh() -> void:
 		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
 		int(camp.get("next_wood_per_tick", camp.wood_per_tick)),
 		int(round((float(camp.get("upgrade_rate", 1.0)) - 1.0) * 100.0))]
-	# 营火没有硬上限了，"营地已满级"这句话不再成立——按钮只讲这次要付多少。
-	refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭" % [
-		camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0))]
+	# 营火有天花板了：撞到区域进度的上限时，按钮上就该写"去通关"，而不是继续报价。
+	var camp_ceiling := int(presentation.get("camp_cap", 0))
+	if bool(presentation.get("camp_at_cap", false)):
+		refs.camp_upgrade.text = "已达本区域上限 Lv.%d · 通关后开放" % camp_ceiling
+	else:
+		refs.camp_upgrade.text = "扩建 · %d 金币 + %d 木材 + %d 铁锭（可至 Lv.%d）" % [
+			camp.upgrade.gold, camp.upgrade.wood, int(camp.upgrade.get("iron", 0)), camp_ceiling]
 	if camp_caps != null:
-		camp_caps.text = "容量随营火提升（没有上限，只有越来越贵的成本）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s" % [
+		camp_caps.text = "营火天花板 Lv.%d（由已通关区域决定）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人 · 费用 %d/%d%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s\n区域进度 %d/%d · 追随者 %d/%d" % [
+			camp_ceiling,
 			int(presentation.level_cap), int(camp.get("next_level_cap", presentation.level_cap)),
-			presentation.party.size(), int(presentation.party_limit), _next_hint(presentation.party_next_camp, "可多派 1 人"),
+			presentation.party.size(), int(presentation.party_limit),
+			int(presentation.get("party_cost", 0)), int(presentation.get("party_budget", 0)),
+			_next_hint(presentation.party_next_camp, "可多派 1 人"),
 			int(presentation.roster_count), int(presentation.roster_limit), _next_hint(presentation.roster_next_camp, "可多招 1 人"),
-			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业")]
+			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业"),
+			int(presentation.get("progress", 0)), int(presentation.get("progress_full", 0)),
+			int(presentation.get("followers", 0)), int(presentation.get("duel_followers", 0))]
 	if achievement_summary != null:
 		var achieved: Dictionary = presentation.get("achievements", {})
 		achievement_summary.text = "已达成 %d / %d。成就只记录旅程，不改动任何属性。" % [

@@ -6,11 +6,13 @@ const Achievements = preload("res://scripts/models/achievements.gd")
 const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
-##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋
-const CURRENT_VERSION := 3
+##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
+const CURRENT_VERSION := 4
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
+## 区域进度 / 已通关列表的形状上限：比现在的关卡表宽松很多，只用来挡住明显被改坏的存档。
+const MAX_PROGRESS := 64
 ## 重置前保留的备份格式：`<存档名>.before-reset-<时间戳>-<usec>.json`
 const RESET_PREFIX := ".before-reset-"
 var path: String
@@ -144,11 +146,12 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 static func validate(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or not _whole(raw.get("version"), 1, CURRENT_VERSION):
 		return {}
-	# v1 存档（50 级制、无秘银/专精字段）读入时先迁移，不要求玩家手动处理。
-	var source: Dictionary = _migrate(raw) if int(raw.get("version")) == 1 else raw
+	# 老版本存档读进来先迁移，不要求玩家手动处理。
+	var source: Dictionary = _migrate(raw) if int(raw.get("version")) < CURRENT_VERSION else raw
 	var bounds := {"gold": [0, 1000000000000], "wood": [0, 1000000000000],
 		"metals": [0, Data.METAL_CAP], "camp": [1, MAX_CAMP_SAVED],
-		"region": [0, 2], "unlocked": [0, 2], "stage": [1, 5], "wins": [0, 1000000000],
+		"region": [0, Data.REGIONS.size() - 1], "unlocked": [0, Data.REGIONS.size() - 1],
+		"stage": [1, Data.STAGES_PER_REGION], "wins": [0, 1000000000],
 		"last_seen": [0, 4102444800]}
 	var result := Data.starting_state()
 	for key in bounds:
@@ -220,6 +223,24 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			cleared.append(id)
 	result.cleared = cleared
+	# 区域进度：key 必须是区域下标，值不能超过 PROGRESS_FULL。
+	# 这是 v4 加的字段，旧档没有就按"一关都没打过"处理。
+	var progress: Dictionary = {}
+	if source.has("progress"):
+		if not source.get("progress") is Dictionary or source.progress.size() > MAX_PROGRESS:
+			return {}
+		for key in source.progress:
+			if not key is String or not key.is_valid_int():
+				return {}
+			if not _whole(source.progress[key], 0, Data.PROGRESS_FULL):
+				return {}
+			progress[key] = int(source.progress[key])
+	result.progress = progress
+	# 天赋每日免费的计时（v4）：旧档没有就按"没享受过免费"处理。
+	if source.has("talent_free_at"):
+		if not _whole(source.get("talent_free_at"), 0, 4102444800):
+			return {}
+		result.talent_free_at = int(source.talent_free_at)
 	# 职业专属材料同样是后加的：旧存档没有 materials 字段，按"一份都没有"处理；
 	# 只认 MATERIALS 表里存在的 id，多出来的键直接忽略（不像天赋那样会决定数值，不必判损坏）。
 	var mats: Dictionary = {}
@@ -249,6 +270,11 @@ static func validate(raw: Variant) -> Dictionary:
 			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
 			talents[key] = block
 	result.talents = talents
+	# 营火天花板（camp_cap）与等级硬墙（level_cap）都**不在这里夹紧**。
+	# 理由：它们是"还能不能继续涨"的闸门，不是"已经涨到多少"的合法性判据。
+	# 老存档本来就可能有比新规则更高的营火/等级，夹一刀等于白送一次数据丢失；
+	# 而这条规则在两个地方已经生效了 —— upgrade_camp() 撞天花板就拒绝、
+	# restore_state() 保证读进来的状态自洽。存档层只挡"结构坏了"，不替玩家做减法。
 	return result
 
 
@@ -267,9 +293,23 @@ static func _talent_block(source: Variant) -> Dictionary:
 	return block
 
 
+## 迁移链：v1 → v2 → v3 → v4，每一段只做自己那一步，串起来交给 validate。
+## 迁移的目标是"让老档能读"，不是"帮老档补齐所有新玩法内容"：
+## 进度、天赋这些缺了都有合理的零值，不该由迁移去发明数值。
+static func _migrate(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	if int(migrated.get("version", 1)) <= 1:
+		migrated = _migrate_v1(migrated)
+	if int(migrated.get("version", 2)) <= 2:
+		migrated = _migrate_v2(migrated)
+	if int(migrated.get("version", 3)) <= 3:
+		migrated = _migrate_v3(migrated)
+	return migrated
+
+
 ## v1→v2：50 级压到 20 级（按 2.5 折算），补上秘银与专精字段。
 ## 迁移不赠予突破：等级到了 10 级仍需要花 1 枚秘银突破后才能选专精。
-static func _migrate(raw: Dictionary) -> Dictionary:
+static func _migrate_v1(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 2
 	migrated["metals"] = 0
@@ -285,4 +325,24 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 			roster.append({"id": String(member.get("id", "")), "level": scaled,
 				"gear": int(member.get("gear", 0)), "broken": false, "awakened": false, "spec": ""})
 	migrated["roster"] = roster
+	return migrated
+
+
+## v2→v3：天赋是"后加字段"，缺了由模型按 hero_id 补一份，
+## 所以这一步只是把版本号推上去，不往档里塞任何数值。
+static func _migrate_v2(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 3
+	return migrated
+
+
+## v3→v4：区域进度与天赋免费计时同样按零值处理。
+## v3 里已经有 cleared（首通记录），它正好是 v4 的追随者来源，不需要额外换算。
+static func _migrate_v3(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 4
+	if not migrated.get("progress") is Dictionary:
+		migrated["progress"] = {}
+	if not (migrated.get("talent_free_at") is int or migrated.get("talent_free_at") is float):
+		migrated["talent_free_at"] = 0
 	return migrated
