@@ -27,7 +27,7 @@ func _render() -> void:
 	caption.position = Vector2(36, 65)
 	caption.modulate = UI.MUTED
 	canvas.add_child(caption)
-	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/samurai/manifest.json"))
+	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/manifest.json"))
 	var index := 0
 	for key in names:
 		var cell := PanelContainer.new()

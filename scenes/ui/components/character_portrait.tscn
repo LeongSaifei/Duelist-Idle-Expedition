@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://scripts/views/character_portrait.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
 [ext_resource type="Script" path="res://scripts/views/codex_stage.gd" id="art"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/paper.tres" id="paper"]
-[ext_resource type="StyleBoxFlat" path="res://assets/ui/codex/stage.tres" id="stage"]
+[ext_resource type="StyleBox" path="res://assets/ui/codex/paper.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://assets/ui/codex/stage.tres" id="stage"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/restore.svg" id="samurai_restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/restore.svg" id="samurai_restore"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/pause.svg" id="samurai_pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pause.svg" id="samurai_pause"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/previous.svg" id="samurai_previous"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/previous.svg" id="samurai_previous"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/next.svg" id="samurai_next"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/next.svg" id="samurai_next"]
 
 [node name="CharacterPortrait" type="PanelContainer"]
 layout_mode = 2

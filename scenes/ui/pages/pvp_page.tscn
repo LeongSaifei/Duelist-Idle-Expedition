@@ -1,51 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_fff1dc9a8b76.tres" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_f6f2e39a8b76.tres" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/ui/skin/panel_edf5e99a8b76.tres" id="shared_9"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/room.svg" id="samurai_room"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/room.svg" id="samurai_room"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/join.svg" id="samurai_join"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/join.svg" id="samurai_join"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/party.svg" id="samurai_party"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_i35ml"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_wuhxf"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_o32yo"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_vjxwg"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.095, 0.115, 0.13, 1)
-border_color = Color(0.23, 0.25, 0.24, 1)
-border_width_bottom = 1
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 
 [node name="PvpPage" type="VBoxContainer" unique_id=1031022020]
 layout_mode = 2
@@ -56,7 +19,7 @@ metadata/game_page = "pvp"
 [node name="Label" type="Label" parent="." unique_id=36728357]
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "房间入口与出战阵容。"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=696807042]
@@ -72,7 +35,7 @@ size_flags_horizontal = 3
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=1251551529]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_i35ml")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1890957546]
 layout_mode = 2
@@ -80,14 +43,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1324780092]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.90, 0.86, 0.78, 1)
+theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
 text = "对战暂未开放"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1590539100]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "双人对战正在准备中。现在可以先管理你的出战成员，房间开放后再邀请朋友来切磋。"
 autowrap_mode = 3
 
@@ -97,7 +60,7 @@ layout_mode = 2
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1377627773]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_wuhxf")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer" unique_id=2038401651]
 layout_mode = 2
@@ -105,14 +68,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1362214605]
 theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "创建房间"
 
 [node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1626414800]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "邀请一位朋友加入，双方准备后开始对战。"
 autowrap_mode = 3
 
@@ -131,7 +94,7 @@ expand_icon = true
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1711943196]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_o32yo")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2" unique_id=107106620]
 layout_mode = 2
@@ -139,7 +102,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=1455220940]
 theme_type_variation = "DisplayLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "加入房间"
 
 [node name="RoomAddress" type="LineEdit" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=12141615]
@@ -163,7 +126,7 @@ expand_icon = true
 [node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=508208377]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxTexture_vjxwg")
+theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2" unique_id=1625186230]
 layout_mode = 2
@@ -171,14 +134,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=357726250]
 theme_type_variation = "HeadingLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.67, 0.47, 1)
+theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "我的出战成员"
 
 [node name="PvpParty" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1041154175]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "出战 3 / 4 人
 莱恩 · 守卫  /  希尔 · 游侠  /  露米 · 牧师"
 autowrap_mode = 3
@@ -201,6 +164,6 @@ expand_icon = true
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.63, 0.61, 0.55, 1)
+theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "对战中的等级、装备与胜负规则将在模式开放时说明。"
 autowrap_mode = 3

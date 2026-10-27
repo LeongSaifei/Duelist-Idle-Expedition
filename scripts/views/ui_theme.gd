@@ -1,12 +1,12 @@
 extends RefCounted
-## Reusable pixel UI skin. Artwork can replace the nine-patch textures independently.
+## Shared paper, ink and vermilion skin for every game surface.
 const Typography = preload("res://scripts/views/typography.gd")
 const DEFAULT_FONT = Typography.BODY
-const INK := Color("e8dfcc")
-const MUTED := Color("a59c8d")
-const GREEN := Color("c5aa76")
-const ORANGE := Color("d48e71")
-const BG := Color("141619")
+const INK := Color("43382d")
+const MUTED := Color("806e57")
+const GREEN := Color("526448")
+const ORANGE := Color("934e3c")
+const BG := Color("ded0af")
 static var pixel_textures := {}
 
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:
@@ -36,51 +36,51 @@ static func pixel_box(background: String, border := "78685e", padding := 8) -> S
 	return style
 
 const ICONS := {
-	"home": preload("res://assets/ui/icons/samurai/home.svg"),
-	"weapon": preload("res://assets/ui/icons/samurai/weapon.svg"),
-	"member": preload("res://assets/ui/icons/samurai/member.svg"),
-	"party": preload("res://assets/ui/icons/samurai/party.svg"),
-	"recruit": preload("res://assets/ui/icons/samurai/recruit.svg"),
-	"book": preload("res://assets/ui/icons/samurai/book.svg"),
-	"coin": preload("res://assets/ui/icons/samurai/coin.svg"),
-	"wood": preload("res://assets/ui/icons/samurai/wood.svg"),
-	"iron": preload("res://assets/ui/icons/samurai/iron.svg"),
-	"metal": preload("res://assets/ui/icons/samurai/metal.svg"),
-	"armor": preload("res://assets/ui/icons/samurai/armor.svg"),
-	"accessory": preload("res://assets/ui/icons/samurai/accessory.svg"),
-	"skill": preload("res://assets/ui/icons/samurai/skill.svg"),
-	"forge": preload("res://assets/ui/icons/samurai/forge.svg"),
-	"camp": preload("res://assets/ui/icons/samurai/camp.svg"),
-	"pvp": preload("res://assets/ui/icons/samurai/pvp.svg"),
-	"settings": preload("res://assets/ui/icons/samurai/settings.svg"),
-	"save": preload("res://assets/ui/icons/samurai/save.svg"),
-	"move": preload("res://assets/ui/icons/samurai/move.svg"),
-	"eye": preload("res://assets/ui/icons/samurai/eye.svg"),
-	"exit": preload("res://assets/ui/icons/samurai/exit.svg"),
-	"compact": preload("res://assets/ui/icons/samurai/compact.svg"),
-	"map": preload("res://assets/ui/icons/samurai/map.svg"),
-	"start": preload("res://assets/ui/icons/samurai/start.svg"),
-	"upgrade": preload("res://assets/ui/icons/samurai/upgrade.svg"),
-	"expand": preload("res://assets/ui/icons/samurai/expand.svg"),
-	"reward": preload("res://assets/ui/icons/samurai/reward.svg"),
-	"restore": preload("res://assets/ui/icons/samurai/restore.svg"),
-	"reset": preload("res://assets/ui/icons/samurai/reset.svg"),
-	"help": preload("res://assets/ui/icons/samurai/help.svg"),
-	"close": preload("res://assets/ui/icons/samurai/close.svg"),
-	"confirm": preload("res://assets/ui/icons/samurai/confirm.svg"),
-	"play": preload("res://assets/ui/icons/samurai/play.svg"),
-	"pause": preload("res://assets/ui/icons/samurai/pause.svg"),
-	"previous": preload("res://assets/ui/icons/samurai/previous.svg"),
-	"next": preload("res://assets/ui/icons/samurai/next.svg"),
-	"room": preload("res://assets/ui/icons/samurai/room.svg"),
-	"join": preload("res://assets/ui/icons/samurai/join.svg"),
-	"monster": preload("res://assets/ui/icons/samurai/monster.svg"),
-	"familiar": preload("res://assets/ui/icons/samurai/familiar.svg"),
-	"search": preload("res://assets/ui/icons/samurai/search.svg"),
-	"health": preload("res://assets/ui/icons/samurai/health.svg"),
-	"defense": preload("res://assets/ui/icons/samurai/defense.svg"),
-	"speed": preload("res://assets/ui/icons/samurai/speed.svg"),
-	"lock": preload("res://assets/ui/icons/samurai/lock.svg"),
+	"home": preload("res://assets/ui/icons/home.svg"),
+	"weapon": preload("res://assets/ui/icons/weapon.svg"),
+	"member": preload("res://assets/ui/icons/member.svg"),
+	"party": preload("res://assets/ui/icons/party.svg"),
+	"recruit": preload("res://assets/ui/icons/recruit.svg"),
+	"book": preload("res://assets/ui/icons/book.svg"),
+	"coin": preload("res://assets/ui/icons/coin.svg"),
+	"wood": preload("res://assets/ui/icons/wood.svg"),
+	"iron": preload("res://assets/ui/icons/iron.svg"),
+	"metal": preload("res://assets/ui/icons/metal.svg"),
+	"armor": preload("res://assets/ui/icons/armor.svg"),
+	"accessory": preload("res://assets/ui/icons/accessory.svg"),
+	"skill": preload("res://assets/ui/icons/skill.svg"),
+	"forge": preload("res://assets/ui/icons/forge.svg"),
+	"camp": preload("res://assets/ui/icons/camp.svg"),
+	"pvp": preload("res://assets/ui/icons/pvp.svg"),
+	"settings": preload("res://assets/ui/icons/settings.svg"),
+	"save": preload("res://assets/ui/icons/save.svg"),
+	"move": preload("res://assets/ui/icons/move.svg"),
+	"eye": preload("res://assets/ui/icons/eye.svg"),
+	"exit": preload("res://assets/ui/icons/exit.svg"),
+	"compact": preload("res://assets/ui/icons/compact.svg"),
+	"map": preload("res://assets/ui/icons/map.svg"),
+	"start": preload("res://assets/ui/icons/start.svg"),
+	"upgrade": preload("res://assets/ui/icons/upgrade.svg"),
+	"expand": preload("res://assets/ui/icons/expand.svg"),
+	"reward": preload("res://assets/ui/icons/reward.svg"),
+	"restore": preload("res://assets/ui/icons/restore.svg"),
+	"reset": preload("res://assets/ui/icons/reset.svg"),
+	"help": preload("res://assets/ui/icons/help.svg"),
+	"close": preload("res://assets/ui/icons/close.svg"),
+	"confirm": preload("res://assets/ui/icons/confirm.svg"),
+	"play": preload("res://assets/ui/icons/play.svg"),
+	"pause": preload("res://assets/ui/icons/pause.svg"),
+	"previous": preload("res://assets/ui/icons/previous.svg"),
+	"next": preload("res://assets/ui/icons/next.svg"),
+	"room": preload("res://assets/ui/icons/room.svg"),
+	"join": preload("res://assets/ui/icons/join.svg"),
+	"monster": preload("res://assets/ui/icons/monster.svg"),
+	"familiar": preload("res://assets/ui/icons/familiar.svg"),
+	"search": preload("res://assets/ui/icons/search.svg"),
+	"health": preload("res://assets/ui/icons/health.svg"),
+	"defense": preload("res://assets/ui/icons/defense.svg"),
+	"speed": preload("res://assets/ui/icons/speed.svg"),
+	"lock": preload("res://assets/ui/icons/lock.svg"),
 }
 
 static func icon(symbol: String) -> Texture2D:
@@ -89,12 +89,15 @@ static func icon(symbol: String) -> Texture2D:
 	return ICONS.get(symbol, ICONS.member)
 
 static func button_icon(button: Button, symbol: String, width := 20) -> void:
-	button.icon = icon(symbol)
+	if button.has_meta("ui_icon_player"):
+		button.get_meta("ui_icon_player").set_symbol(symbol)
+	else:
+		button.icon = icon(symbol)
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", width)
 	button.add_theme_constant_override("h_separation", 6)
 
-static func box(background: String, border := "b7b6a0", radius := 3, padding := 12) -> StyleBoxFlat:
+static func box(background: String, border := "b6a17c", radius := 3, padding := 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(background)
 	style.border_color = Color(border)
@@ -106,6 +109,14 @@ static func box(background: String, border := "b7b6a0", radius := 3, padding := 
 	style.content_margin_right = padding
 	style.content_margin_top = padding
 	style.content_margin_bottom = padding
+	return style
+
+static func ornament(background: String, border := "b6a17c", padding := 12, kind := "panel") -> StyleBox:
+	var style := preload("res://scripts/views/samurai_style_box.gd").new()
+	style.kind = kind
+	style.bg_color = Color(background)
+	style.border_color = Color(border)
+	style.set_content_margin_all(padding)
 	return style
 
 static func create() -> Theme:
@@ -127,8 +138,5 @@ static func utility_button(symbol: String, caption := "", extent := 32) -> Butto
 	button.text = caption
 	button.custom_minimum_size = Vector2(extent, extent)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_stylebox_override("normal", pixel_box("ddc699", "8c7359", 4))
-	button.add_theme_stylebox_override("hover", pixel_box("fff0c9", "a27a40", 4))
-	button.add_theme_stylebox_override("pressed", pixel_box("bfb58c", "695d47", 4))
-	button.add_theme_stylebox_override("hover_pressed", pixel_box("d7cb9d", "695d47", 4))
+	button.theme_type_variation = "UtilityButton"
 	return button

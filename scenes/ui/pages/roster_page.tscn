@@ -5,19 +5,19 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/party_lineup.tscn" id="party"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/party.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/health.svg" id="stat_health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/health.svg" id="stat_health"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/weapon.svg" id="stat_weapon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/weapon.svg" id="stat_weapon"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/defense.svg" id="stat_defense"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/defense.svg" id="stat_defense"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/speed.svg" id="stat_speed"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/speed.svg" id="stat_speed"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/recruit.svg" id="samurai_recruit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/recruit.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/samurai/forge.svg" id="samurai_forge"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forge.svg" id="samurai_forge"]
 
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")

@@ -1,12 +1,11 @@
 extends SceneTree
+## Rebuild the shared samurai theme; all pages use game_theme.tres.
 
-func box(bg: String, border: String, padding := 6) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
+func box(bg: String, border: String, padding := 6) -> StyleBox:
+	var style := preload("res://scripts/views/samurai_style_box.gd").new()
 	style.bg_color = Color(bg)
 	style.border_color = Color(border)
-	style.set_border_width_all(1)
 	style.set_content_margin_all(padding)
-	style.anti_aliasing = false
 	return style
 
 func _initialize() -> void:
@@ -18,7 +17,7 @@ func _initialize() -> void:
 			theme.set_color(name, type, muted if name in ["font_disabled_color", "font_placeholder_color"] else ink)
 	for type in ["Button", "QuietButton", "CaptionQuietButton", "PrimaryButton", "TabButton", "OptionButton"]:
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-			var style: StyleBoxFlat
+			var style: StyleBox
 			if state in ["pressed", "hover_pressed"]:
 				style = box("914b3c", "783e32")
 			elif state == "hover":
@@ -27,6 +26,7 @@ func _initialize() -> void:
 				style = box("00000000", "a34e39")
 			else:
 				style = box("e5d9bb", "bdac8d")
+			style.kind = "focus" if state == "focus" else ("primary" if state in ["pressed", "hover_pressed"] else "button")
 			theme.set_stylebox(state, type, style)
 		for color in ["font_pressed_color", "font_hover_pressed_color"]:
 			theme.set_color(color, type, Color("fff0d3"))
@@ -50,8 +50,12 @@ func _initialize() -> void:
 	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		theme.set_stylebox(state, "VScrollBar", box("aa9271", "aa9271", 3))
 	theme.set_stylebox("separator", "HSeparator", box("b7a487", "b7a487", 0))
-	ResourceSaver.save(theme, "res://assets/ui/codex/theme.tres")
-	ResourceSaver.save(box("ded0af", "927653", 20), "res://assets/ui/codex/frame.tres")
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		theme.get_stylebox(state, "PrimaryButton").kind = "primary"
+	ResourceSaver.save(theme, "res://assets/ui/game_theme.tres")
+	var frame := box("ded0af", "927653", 20)
+	frame.kind = "window"
+	ResourceSaver.save(frame, "res://assets/ui/samurai/frame.tres")
 	ResourceSaver.save(box("e5d8b9", "b6a17c", 8), "res://assets/ui/codex/index.tres")
 	ResourceSaver.save(box("eee4cc", "b6a17c", 12), "res://assets/ui/codex/paper.tres")
 	ResourceSaver.save(box("e7dcc1", "b6a17c", 8), "res://assets/ui/codex/stage.tres")

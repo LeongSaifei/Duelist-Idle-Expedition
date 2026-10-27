@@ -1,0 +1,70 @@
+extends RefCounted
+const Motion = preload("res://scripts/views/ui_motion.gd")
+
+func run(tree: SceneTree, check: Callable) -> void:
+	var previous_fps := Engine.max_fps
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(400, 180)
+	var button := Button.new()
+	button.text = "Action"
+	button.size = Vector2(120, 36)
+	host.add_child(button)
+	var label := Label.new()
+	label.text = "12 / 24"
+	label.position = Vector2(0, 50)
+	label.modulate = Color(0.7, 0.7, 0.7, 1)
+	label.self_modulate = Color(0.9, 0.85, 0.8, 1)
+	host.add_child(label)
+	var motion := Motion.new()
+	host.add_child(motion)
+	var open := [false]
+	motion.configure(host, func(): return open[0])
+	motion._bind(button)
+	check.call(button.get_signal_connection_list("button_down").size() == 1, "feedback registration cannot duplicate button hooks")
+	var original_scale := button.scale
+	var original_position := button.position
+	var actions := [0]
+	button.pressed.connect(func(): actions[0] += 1)
+	button.button_down.emit()
+	button.pressed.emit()
+	check.call(actions[0] == 1 and Engine.max_fps == 60, "click is immediate and wakes responsive rendering without delaying the action")
+	var effect: Node2D = button.get_meta("ui_motion_effect")
+	check.call(effect.click_amount == 1.0 and host.find_children("*", "Control", true, false).size() == 2, "feedback is visible immediately and adds no mouse-blocking controls")
+	for index in 5:
+		effect.hover_to(index % 2 == 0)
+	var original_color := label.self_modulate
+	motion.reveal(label)
+	motion.pulse(label)
+	motion.reveal(label)
+	motion.set_enabled(false)
+	check.call(label.self_modulate == original_color and effect.hover_amount == 0 and effect.click_amount == 0, "reduce motion cancels transitions and restores their exact original colors immediately")
+	await tree.create_timer(0.3).timeout
+	check.call(label.self_modulate == original_color and label.modulate == Color(0.7, 0.7, 0.7, 1), "cancelled tweens cannot later change restored opacity or locked-character tints")
+	check.call(button.scale == original_scale and button.position == original_position, "feedback preserves pixel typography, hit areas and container layout")
+	motion.set_enabled(true)
+	button.disabled = true
+	button.button_down.emit()
+	check.call(effect.click_amount == 0, "disabled actions cannot play a successful press response")
+	var dynamic := Button.new()
+	host.add_child(dynamic)
+	await tree.process_frame
+	check.call(dynamic.has_meta("ui_motion_bound"), "dynamically created actions receive the same feedback")
+	motion.reveal(dynamic)
+	dynamic.free()
+	check.call(motion.fades.is_empty(), "removing a control during a transition releases its tween and fade state")
+	motion.reveal(label)
+	motion.reveal(label)
+	await tree.create_timer(0.25).timeout
+	check.call(label.self_modulate == original_color and motion.fades.is_empty(), "rapid repeated transitions settle cleanly without stacking or leaving transparent content")
+	host.hide()
+	motion.reveal(label)
+	check.call(motion.fades.is_empty() and label.self_modulate == original_color, "hidden UI cannot start pointless transitions")
+	host.show()
+	motion._settle_framerate()
+	check.call(Engine.max_fps == 30, "idle camp returns to its low-power frame limit")
+	open[0] = true
+	motion._settle_framerate()
+	check.call(Engine.max_fps == 60, "open management and dialog windows keep the responsive frame limit")
+	host.free()
+	Engine.max_fps = previous_fps

@@ -1,6 +1,7 @@
 extends HBoxContainer
 ## Base class for read-only almanacs and interactive roster pages.
 ## Owns shared view composition; subclasses/controllers own page data and commands.
+signal character_presented
 signal character_selected(id: String)
 signal selection_requested(id: String)
 signal reset_requested()
@@ -78,10 +79,13 @@ func add_character(source: RefCounted, id: String, visible_now := false) -> Butt
 	return index_view.add_character(source, id, visible_now)
 
 func show_character(source: RefCounted, id: String, include_effects := false, force := false) -> void:
+	var changed := current_selection != id
 	current_selection = id
 	index_view.mark_selected(id)
 	portrait_view.set_character(source, id, include_effects, force)
 	update_page_number(id)
+	if changed:
+		character_presented.emit()
 
 func set_has_results(value: bool) -> void:
 	details.visible = value
@@ -119,8 +123,3 @@ func adapt_layout() -> void:
 	index_view.adapt(size.x < 900)
 	portrait_view.adapt(size.y < 280)
 	index_title.visible = size.y >= 240
-
-
-static func apply_window_style(panel: PanelContainer, enabled: bool) -> void:
-	panel.theme = preload("res://assets/ui/codex/theme.tres") if enabled else null
-	panel.add_theme_stylebox_override("panel", preload("res://assets/ui/codex/frame.tres") if enabled else preload("res://assets/ui/dark/frame.tres"))
