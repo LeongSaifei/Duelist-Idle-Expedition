@@ -14,7 +14,7 @@
 重新截图（使用独立测试存档，不读取玩家存档）：
 
 ```sh
-Godot --path . --script tools/preview_samurai_theme.gd -- --smoke-test
+Godot --path . --script tools/ui/preview_samurai_theme.gd -- --smoke-test
 ```
 
 界面冒烟检查覆盖页面切换、图鉴返回、弹窗与悬浮窗的共享主题，以及窗口缩放后的按钮可达性。
@@ -32,6 +32,6 @@ Godot --path . --script tools/preview_samurai_theme.gd -- --smoke-test
 
 各资源保留现有内容边距，适配窗口尺寸与 DPI。动态面板通过 `UI.ornament()` 使用同一套绘制规则；主题重建工具也会保留这套镶饰。
 
-实际界面细节见 `docs/UI/samurai-ornament-detail.png`；全界面缩略图仍由 `tools/preview_samurai_theme.gd` 生成。
+实际界面细节见 `docs/UI/samurai-ornament-detail.png`；全界面缩略图仍由 `tools/ui/preview_samurai_theme.gd` 生成。
 
 操作动效、减少动态效果、帧率策略与录屏见 [动效规范](motion.md)。

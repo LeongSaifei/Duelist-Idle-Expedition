@@ -53,6 +53,20 @@ extends Control
 	set(value):
 		leaves = value
 		queue_redraw()
+@export var stones: Texture2D:
+	set(value):
+		stones = value
+		queue_redraw()
+@export var shoots: Texture2D:
+	set(value):
+		shoots = value
+		queue_redraw()
+# Texture, normalized horizontal position, ground offset, maximum drawing size.
+# These belong behind the entrances so furniture cannot cover a doorway.
+@export var furnishings: Array = []:
+	set(value):
+		furnishings = value
+		queue_redraw()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,32 +95,53 @@ func _draw_distant(ground: float) -> void:
 	if distant.size() < 3 or terrain.size() < 3 or landmarks.size() < 4:
 		return
 	var room := Vector2(minf(size.x * 0.36, size.y * 3.6), size.y)
-	# Quiet low ridges join the landmarks; their cut bases stay below the ground.
-	for ridge in [[0.02, 0.48], [0.35, 0.56], [0.61, 0.44], [0.94, 0.53]]:
-		_stamp(terrain[2], Vector2(size.x * ridge[0], ground + size.y * 0.22), room * Vector2(1.0, ridge[1]), ridge[0] > 0.5)
-	# Snow peak is unique. Smaller landmarks sit at different depths in front of it.
-	_stamp(distant[0], Vector2(size.x * 0.715, ground + 2), room * Vector2(1.2, 0.96))
-	_stamp(terrain[0], Vector2(size.x * 0.035, ground + 13), room * Vector2(0.8, 0.66))
-	_stamp(distant[1], Vector2(size.x * 0.30, ground + 18), room * Vector2(0.8, 0.72))
-	_stamp(landmarks[1], Vector2(size.x * 0.466, ground + 16), room * Vector2(0.8, 0.98))
-	_stamp(distant[2], Vector2(size.x * 0.215, ground + 16), room * Vector2(0.8, 0.48))
-	_stamp(landmarks[2], Vector2(size.x * 0.83, ground + 10), room * Vector2(0.68, 0.60))
-	if size.x >= 1000:
-		_stamp(landmarks[0], Vector2(size.x * 0.115, ground + 17), room * Vector2(0.8, 0.80))
-		_stamp(terrain[1], Vector2(size.x * 0.579, ground + 22), room * Vector2(0.8, 0.64))
-		_stamp(landmarks[3], Vector2(size.x * 0.955, ground + 18), room * Vector2(0.8, 0.69))
-	if size.x >= 1800:
-		_stamp(distant[2], Vector2(size.x * 0.66, ground + 20), room * Vector2(0.65, 0.44), true)
+	# A continuous foothill silhouette connects the valleys between the asset peaks.
+	var skyline := PackedVector2Array([Vector2(0, ground)])
+	for point in [[0.0, 0.45], [0.06, 0.38], [0.15, 0.43], [0.23, 0.32],
+		[0.34, 0.41], [0.43, 0.30], [0.52, 0.38], [0.64, 0.28],
+		[0.73, 0.36], [0.84, 0.32], [0.93, 0.40], [1.0, 0.34]]:
+		skyline.append(Vector2(floorf(size.x * point[0]), floorf(size.y * point[1])))
+	skyline.append(Vector2(size.x, ground))
+	draw_colored_polygon(skyline, Color("b4cac7"))
+	# Broad, overlapping slopes extend off both edges; their flat bases are buried.
+	for ridge in [[-0.06, 0.73], [0.08, 0.81], [0.225, 0.66], [0.36, 0.78],
+		[0.50, 0.70], [0.64, 0.80], [0.78, 0.68], [0.92, 0.76], [1.06, 0.71]]:
+		_stamp(terrain[2], Vector2(size.x * ridge[0], ground + 15), room * Vector2(1.0, ridge[1]), ridge[0] > 0.5)
+	# One snow peak, one waterfall and a distant settlement make readable landmarks.
+	_stamp(distant[0], Vector2(size.x * 0.725, ground + 7), room * Vector2(1.2, 0.96))
+	_stamp(distant[1], Vector2(size.x * 0.275, ground + 18), room * Vector2(0.95, 0.78))
+	_stamp(landmarks[1], Vector2(size.x * 0.510, ground + 13), room * Vector2(0.85, 0.88))
+	_stamp(distant[2], Vector2(size.x * 0.60, ground + 17), room * Vector2(0.9, 0.48))
+	_stamp(landmarks[0], Vector2(size.x * 0.193, ground + 18), room * Vector2(0.8, 0.88))
+	_stamp(landmarks[2], Vector2(size.x * 0.94, ground + 16), room * Vector2(0.72, 0.60))
+	_stamp(terrain[1], Vector2(size.x * 0.317, ground + 18), room * Vector2(0.76, 0.83))
+	_stamp(landmarks[3], Vector2(size.x * 0.934, ground + 17), room * Vector2(0.66, 0.64))
 
 func _draw_grove(ground: float) -> void:
 	if grove.size() < 2:
 		return
 	# Softer, smaller trees connect distant landmarks to the foreground buildings.
-	var trees := [[0.268, 1, 0.56], [0.499, 0, 0.67], [0.795, 1, 0.73]]
-	if size.x >= 1100:
-		trees.append_array([[0.235, 0, 0.44], [0.532, 1, 0.47], [0.765, 0, 0.48], [0.94, 1, 0.43]])
+	var trees := [[0.027, 1, 0.68], [0.242, 0, 0.72], [0.28, 1, 0.60],
+		[0.457, 1, 0.76], [0.558, 0, 0.59], [0.752, 2, 0.66], [0.806, 1, 0.88]]
 	for item in trees:
-		_stamp(grove[item[1]], Vector2(size.x * item[0], ground - 5), Vector2(size.y * 0.8, size.y * item[2]), item[0] > 0.5, Color(1, 1, 1, 0.74))
+		if item[1] >= grove.size():
+			continue
+		_stamp(grove[item[1]], Vector2(size.x * item[0], ground - 6), Vector2(size.y * 0.94, size.y * item[2]), item[0] > 0.5, Color(1, 1, 1, 0.76))
+
+func _draw_watercourse(ground: float) -> void:
+	# The mill wheel and bridge share a shallow stream behind the main footpath.
+	var bank := PackedVector2Array()
+	for point in [[0.493, -11], [0.511, -14], [0.532, -10], [0.55, -12],
+		[0.565, -8], [0.558, -1], [0.535, 1], [0.515, -2], [0.498, -1]]:
+		bank.append(Vector2(floorf(size.x * point[0]), ground + point[1]))
+	draw_colored_polygon(bank, Color("81988e"))
+	var water := PackedVector2Array()
+	for point in [[0.497, -9], [0.513, -11], [0.532, -7], [0.55, -9],
+		[0.56, -7], [0.554, -3], [0.535, -2], [0.516, -5], [0.501, -4]]:
+		water.append(Vector2(floorf(size.x * point[0]), ground + point[1]))
+	draw_colored_polygon(water, Color("a4c5bd"))
+	for ripple in [[0.508, -8, 9], [0.535, -5, 12], [0.55, -6, 6]]:
+		draw_rect(Rect2(floorf(size.x * ripple[0]), ground + ripple[1], ripple[2], 1), Color("c6d9cb"))
 
 func _draw() -> void:
 	if size.x < 1 or size.y < 1:
@@ -121,28 +156,28 @@ func _draw() -> void:
 	draw_rect(Rect2(0, ground - 12, size.x, 16), Color("a6b58d"))
 	draw_rect(Rect2(0, ground + 4, size.x, size.y - ground - 4), Color("d0bd92"))
 	draw_rect(Rect2(0, size.y - 3, size.x, 3), Color("998768"))
+	_draw_watercourse(ground)
 	_draw_grove(ground)
 	# Different silhouettes and heights leave openings between the building groups.
 	_stamp(tree, Vector2(size.x * 0.057, ground + 1), Vector2(size.y * 1.12, size.y * 0.96))
-	_stamp(plum, Vector2(size.x * 0.516, ground + 2), Vector2(size.y * 0.94, size.y * 0.77), true)
+	_stamp(plum, Vector2(size.x * 0.752, ground - 5), Vector2(size.y * 0.65, size.y * 0.49), true)
 	_stamp(bamboo, Vector2(size.x * 0.983, ground + 5), Vector2(size.y * 0.4, size.y * 0.66))
-	if size.x > 1100:
-		_stamp(tree, Vector2(size.x * 0.79, ground), Vector2(size.y * 0.73, size.y * 0.57), true)
-	_stamp(lantern, Vector2(size.x * 0.294, ground + 6), Vector2(size.y * 0.18, size.y * 0.37))
+	_stamp(tree, Vector2(size.x * 0.798, ground - 4), Vector2(size.y * 0.73, size.y * 0.57), true)
+	var scale_factor := size.y / 124.0
+	for furnishing in furnishings:
+		_stamp(furnishing[0], Vector2(size.x * furnishing[1], ground + furnishing[2] * scale_factor), furnishing[3] * scale_factor)
 
 func _draw_foreground() -> void:
 	var foot := ground_level()
 	var scale_factor := minf(size.y / 146.0, 1.4)
-	# Gaps protect the four entrance signs; small clusters do not form an even border.
+	# Ground accents follow the garden, work yard and rest area, leaving doors clear.
 	var clusters := [
-		[0.008, grass, 33.0, 24.0], [0.031, rock, 29.0, 17.0],
-		[0.071, flowers, 38.0, 19.0], [0.238, grass, 26.0, 19.0],
-		[0.272, leaves, 43.0, 14.0], [0.313, grass, 27.0, 22.0],
-		[0.467, rock, 30.0, 18.0], [0.494, flowers, 37.0, 18.0],
-		[0.533, grass, 32.0, 23.0], [0.559, leaves, 31.0, 12.0],
-		[0.739, grass, 27.0, 20.0], [0.779, rock, 35.0, 21.0],
-		[0.804, flowers, 30.0, 15.0], [0.946, leaves, 36.0, 13.0],
-		[0.972, grass, 35.0, 26.0], [0.998, rock, 44.0, 24.0],
+		[0.018, rock, 30.0, 17.0], [0.034, grass, 24.0, 18.0],
+		[0.104, flowers, 29.0, 15.0], [0.261, leaves, 34.0, 12.0],
+		[0.297, grass, 20.0, 16.0], [0.455, leaves, 30.0, 11.0],
+		[0.478, stones, 25.0, 13.0], [0.558, rock, 30.0, 18.0], [0.566, grass, 20.0, 16.0],
+		[0.778, flowers, 29.0, 15.0], [0.797, rock, 25.0, 14.0],
+		[0.951, grass, 24.0, 18.0], [0.974, shoots, 21.0, 22.0], [0.985, grass, 30.0, 22.0],
 	]
 	for i in clusters.size():
 		var item: Array = clusters[i]

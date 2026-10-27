@@ -34,7 +34,7 @@
 - `Pieces`：每项依次为纹理、设计坐标中的地面锚点、最大绘制尺寸。
 - `Caption`：入口名称。
 
-Scenery / ForegroundScenery 使用 `scenes/camp_scenery.tscn`，纹理在 Inspector 导出属性中。建筑和景物脚本启用了 `@tool`，编辑器可以预览。普通按钮图标直接修改 Icon，TextureRect 修改 Texture。
+Scenery / ForegroundScenery 使用 `scenes/ui/camp_scenery.tscn`，纹理在 Inspector 导出属性中。建筑和景物脚本启用了 `@tool`，编辑器可以预览。普通按钮图标直接修改 Icon，TextureRect 修改 Texture。
 
 字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，像素边框和图标资源在 `assets/ui/skin/`；场景中的 Theme Overrides 可以覆盖公共主题。
 

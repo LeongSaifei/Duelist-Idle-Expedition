@@ -11,12 +11,12 @@
 
 ## 编辑与重建
 
-`tools/build_ronin_latin.py` 中的 `PATTERNS` 是逐字绘制的点阵设计源，`SIZES` 定义六个字号的光学校正。`glyph-designs.json` 是可检查的导出副本。构建依赖 `fonttools`；游戏运行不需要 Python。
+`tools/fonts/build_ronin_latin.py` 中的 `PATTERNS` 是逐字绘制的点阵设计源，`SIZES` 定义六个字号的光学校正。`glyph-designs.json` 是可检查的导出副本。构建依赖 `fonttools`；游戏运行不需要 Python。
 
 ```sh
-python3 tools/build_ronin_latin.py
-Godot --headless --path . --script scripts/tools/build_runtime_fonts.gd
-Godot --path . --script tools/preview_ronin_font.gd
+python3 tools/fonts/build_ronin_latin.py
+Godot --headless --path . --script tools/ui/build_runtime_fonts.gd
+Godot --path . --script tools/fonts/preview_ronin_font.gd
 ```
 
 六个 `.ttf` 可独立安装和使用；`assets/fonts/runtime/ronin_ui_*.res` 为游戏封装相同 TTF 字节，使全新检出在字体导入缓存生成之前也能显示。字体与绘制源按本项目 MIT 许可证发布，见 `LICENSE.txt`。

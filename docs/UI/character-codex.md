@@ -25,14 +25,14 @@
 新增资源后依次运行：
 
 ```sh
-Godot --headless --path . --script tools/generate_gallery_catalog.gd
-./tools/cleanup_sprites.sh --all
+Godot --headless --path . --script tools/sprite_cleanup/generate_gallery_catalog.gd
+./tools/sprite_cleanup/cleanup_sprites.sh --all
 # 使用带 Pillow/numpy 的 Python
 python3 tools/sprite_cleanup/promote.py
-./tools/cleanup_sprites.sh --hd --rebuild
-./tools/cleanup_sprites.sh --tone --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --hd --rebuild
+./tools/sprite_cleanup/cleanup_sprites.sh --tone --rebuild
 Godot --headless --path . --editor --import --quit
-Godot --headless --path . --script tests/test_gallery.gd
+Godot --headless --path . --script tests/sprites/test_gallery.gd
 ```
 
 ## 在编辑器中修改
@@ -41,7 +41,7 @@ Godot --headless --path . --script tests/test_gallery.gd
 - `scripts/views/enemy_gallery.gd`：筛选、翻页、文案绑定及播放交互。
 - `scripts/views/codex_stage.gd`：固定纸纤维、日轮与既有鸟居素材的淡墨绘制，不依赖生图。
 - `assets/ui/codex/`：独立主题、纸面与边框资源，继续使用项目的六种方正像素字体语义。
-- `scripts/tools/build_codex_theme.gd`：重建图鉴主题；不修改全局游戏主题。
+- `tools/ui/build_codex_theme.gd`：重建图鉴主题；不修改全局游戏主题。
 
 专项测试遍历所有角色、动作与文案，检查像素比例、播放、搜索、代表招式、短窗口可达性。界面冒烟测试额外检查翻页、滚动阅读、原生鼠标交互及退出图鉴后的主题恢复。
 

@@ -274,7 +274,7 @@ def main():
     selection.add_argument("--character", action="append", default=[], help="Name or full category/group/name; repeatable")
     selection.add_argument("--all", action="store_true", help="Process every indexed character and its effects")
     parser.add_argument("--category", action="append", choices=["Humans", "Monsters", "Familiars"], default=[])
-    parser.add_argument("--output", type=Path, default=ROOT / "outputs/sprite_cleanup/v1")
+    parser.add_argument("--output", type=Path, default=ROOT / ".local/outputs/sprite_cleanup/v1")
     parser.add_argument("--style", type=Path, default=STYLE)
     parser.add_argument("--rebuild-palettes", action="store_true")
     parser.add_argument("--preview-count", type=int, default=12)

@@ -173,7 +173,7 @@ func _smoke_test() -> void:
 		push_error("Animation preview inherited dock dimensions")
 		get_tree().quit(1)
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://artifacts"))
-	var result := get_viewport().get_texture().get_image().save_png("res://artifacts/sprite-animation-preview.png")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.local/artifacts"))
+	var result := get_viewport().get_texture().get_image().save_png("res://.local/artifacts/sprite-animation-preview.png")
 	print("SPRITE_PREVIEW_COMPLETE roles=%d screenshot=%s" % [roles.size(), error_string(result)])
 	get_tree().quit(0 if result == OK else 1)

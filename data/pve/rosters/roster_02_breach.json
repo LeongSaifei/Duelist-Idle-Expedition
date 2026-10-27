@@ -1,0 +1,26 @@
+{
+	"schema_version": 1,
+	"level_id": "lvl_02_breach",
+	"placements": [
+		{
+			"id": "p1_warrior",
+			"class_id": "warrior",
+			"cell": [5, 2]
+		},
+		{
+			"id": "p2_warrior",
+			"class_id": "warrior",
+			"cell": [6, 4]
+		},
+		{
+			"id": "p3_archer",
+			"class_id": "archer",
+			"cell": [4, 3]
+		},
+		{
+			"id": "p4_mage",
+			"class_id": "mage",
+			"cell": [7, 3]
+		}
+	]
+}

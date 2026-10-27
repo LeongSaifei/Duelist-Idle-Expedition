@@ -1,0 +1,163 @@
+{
+	"schema_version": 1,
+	"id": "lvl_03_siege",
+	"name": "第三关：增援叠加",
+	"description": "策略样例③：增援叠加 + 复活空窗。八条排程以 0.3-0.6 秒的短间隔连续投放，敌兵在上一波未被清空时就叠加到下一批；敌方法师的火球用范围伤害覆盖扎堆阵型，前排脆弱单位会被打死后按 revive_delay=3 秒在初始部署点满血复活，空窗期敌人继续压上。地图 12x8，max_units=4，超时 60 秒，最后一波在 15.6 秒登场。",
+	"map": {
+		"width": 12,
+		"height": 8,
+		"deployment": [
+			"110000000000",
+			"110000000000",
+			"110000000000",
+			"110000000000",
+			"110000000000",
+			"110000000000",
+			"110000000000",
+			"110000000000"
+		]
+	},
+	"rules": {
+		"max_units": 4,
+		"timeout": 60,
+		"revives": 2,
+		"revive_delay": 3,
+		"default_seed": 20261020
+	},
+	"enemy_templates": {
+		"raider": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 55,
+				"damage": 11,
+				"attack_interval": 1.2,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.15,
+				"move_speed": 1.7,
+				"radius": 0.3,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		},
+		"marksman": {
+			"class_id": "archer",
+			"stats": {
+				"hp": 40,
+				"damage": 10,
+				"attack_interval": 1.4,
+				"range": 3.0,
+				"windup": 0.2,
+				"backswing": 0.15,
+				"move_speed": 1.2,
+				"radius": 0.3,
+				"projectile_speed": 6.0,
+				"aoe_radius": 0
+			}
+		},
+		"pyromancer": {
+			"class_id": "mage",
+			"stats": {
+				"hp": 50,
+				"damage": 18,
+				"attack_interval": 2.2,
+				"range": 3.0,
+				"windup": 0.3,
+				"backswing": 0.2,
+				"move_speed": 1.1,
+				"radius": 0.3,
+				"projectile_speed": 5.5,
+				"aoe_radius": 1.1
+			}
+		},
+		"brute": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 160,
+				"damage": 16,
+				"attack_interval": 1.6,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.2,
+				"move_speed": 1.1,
+				"radius": 0.4,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		}
+	},
+	"spawns": [
+		{
+			"id": "reinforce_1",
+			"time": 1.0,
+			"template_id": "raider",
+			"cell": [10, 4],
+			"count": 4,
+			"interval": 0.3,
+			"wave": "reinforce_1"
+		},
+		{
+			"id": "reinforce_2",
+			"time": 3.0,
+			"template_id": "raider",
+			"cell": [10, 6],
+			"count": 4,
+			"interval": 0.3,
+			"wave": "reinforce_2"
+		},
+		{
+			"id": "reinforce_3",
+			"time": 5.0,
+			"template_id": "marksman",
+			"cell": [10, 2],
+			"count": 2,
+			"interval": 0.5,
+			"wave": "reinforce_3"
+		},
+		{
+			"id": "reinforce_4",
+			"time": 7.0,
+			"template_id": "raider",
+			"cell": [10, 5],
+			"count": 4,
+			"interval": 0.3,
+			"wave": "reinforce_4"
+		},
+		{
+			"id": "reinforce_5",
+			"time": 9.0,
+			"template_id": "pyromancer",
+			"cell": [10, 3],
+			"count": 2,
+			"interval": 0.6,
+			"wave": "reinforce_5"
+		},
+		{
+			"id": "reinforce_6",
+			"time": 11.0,
+			"template_id": "brute",
+			"cell": [10, 7],
+			"count": 2,
+			"interval": 0.5,
+			"wave": "reinforce_6"
+		},
+		{
+			"id": "reinforce_7",
+			"time": 13.0,
+			"template_id": "raider",
+			"cell": [10, 1],
+			"count": 4,
+			"interval": 0.3,
+			"wave": "reinforce_7"
+		},
+		{
+			"id": "reinforce_8",
+			"time": 15.0,
+			"template_id": "pyromancer",
+			"cell": [10, 4],
+			"count": 2,
+			"interval": 0.6,
+			"wave": "reinforce_8"
+		}
+	]
+}

@@ -5,6 +5,11 @@ const Typography = preload("res://scripts/views/typography.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const DESIGN_SIZE := Vector2(260, 144)
 @export var kind := "roster"
+## The first two pieces are the buildings; supporting props keep their own size.
+@export_range(0.5, 2.0, 0.02) var structure_scale := 1.0:
+	set(value):
+		structure_scale = value
+		queue_redraw()
 @export var caption := "居所":
 	set(value):
 		caption = value
@@ -46,14 +51,21 @@ func piece_rects() -> Array[Rect2]:
 	var scale_factor := minf(size.x / DESIGN_SIZE.x, (size.y - 16) / DESIGN_SIZE.y)
 	var origin_x := (size.x - DESIGN_SIZE.x * scale_factor) / 2
 	var baseline := ground_y if ground_y >= 0 else size.y - 18
-	for piece in _art_pieces():
+	var visible_pieces := _art_pieces()
+	for index in visible_pieces.size():
+		var piece: Array = visible_pieces[index]
 		var texture: Texture2D = piece[0]
 		var room: Vector2 = piece[2] * scale_factor
+		if artwork == null and index < 2:
+			room *= structure_scale
+		var anchor: Vector2 = piece[1]
+		var foot := Vector2(origin_x + anchor.x * scale_factor, baseline - 2 + (anchor.y - 140) * scale_factor)
+		# Fit the enlarged roofs inside this entrance without moving foundations.
+		room.x = minf(room.x, maxf(1.0, 2.0 * minf(foot.x - 2, size.x - foot.x - 2)))
+		room.y = minf(room.y, maxf(1.0, foot.y - 2))
 		var fit := minf(room.x / texture.get_width(), room.y / texture.get_height())
 		var factor := floorf(fit) if fit >= 1.0 else 1.0 / ceilf(1.0 / maxf(fit, 0.001))
 		var extent := (texture.get_size() * factor).floor()
-		var anchor: Vector2 = piece[1]
-		var foot := Vector2(origin_x + anchor.x * scale_factor, baseline - 2 + (anchor.y - 140) * scale_factor)
 		result.append(Rect2((foot - Vector2(extent.x / 2, extent.y)).floor(), extent))
 	return result
 
