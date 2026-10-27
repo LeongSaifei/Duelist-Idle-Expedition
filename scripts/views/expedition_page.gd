@@ -28,7 +28,6 @@ var preparation_row: BoxContainer
 ## 所以在运行时挂上去，组员改 `expedition_preparation.tscn` 不会跟我们冲突。
 var battle_layer: Control
 var maintenance_banner: PanelContainer
-var maintenance_body: VBoxContainer
 var maintenance_mode := false
 
 func _ready() -> void:
@@ -84,68 +83,48 @@ func _build_maintenance() -> void:
 	column.add_theme_constant_override("separation", 2)
 	maintenance_banner.add_child(column)
 	var title := Label.new()
-	title.text = "远征模块维护中"
+	title.text = "远征暂未开放"
 	title.add_theme_font_size_override("font_size", 17)
 	title.add_theme_color_override("font_color", UI.ORANGE)
 	column.add_child(title)
 	var body := Label.new()
-	body.text = "战斗内核正在与组员的 PvE 分支统一（我方是整波生成，他们的是 JSON 时间轴），" \
-		+ "这一版先关闭关卡入口，免得两套手感并存。\n" \
-		+ "营地挂机、养成、成就都不受影响；关卡奖励与首通秘银随入口一起暂停，合并完成后一并恢复。"
+	body.text = "关卡暂未开放，可先查看角色图鉴或管理旅团。"
 	body.add_theme_font_size_override("font_size", 12)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(body)
-	maintenance_body = VBoxContainer.new()
-	maintenance_body.visible = false
-	maintenance_body.add_theme_constant_override("separation", 6)
-	full_view.add_child(maintenance_body)
-	var hint := Label.new()
-	hint.text = "这段时间可以做的事"
-	hint.add_theme_font_size_override("font_size", 15)
-	maintenance_body.add_child(hint)
-	for line in [
-		"· 居所：升级成员，Lv.5 突破、Lv.10 觉醒后可以选专精",
-		"· 工坊：强化装备 —— 每个人吃自己那条材料线（守卫铁锭、游侠木材、法师晶尘……）",
-		"· 营火：扩建营地，派遣人数、招募名额、职业种类和成员等级上限都会跟着放开",
-	]:
-		var row := Label.new()
-		row.text = String(line)
-		row.add_theme_font_size_override("font_size", 12)
-		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		maintenance_body.add_child(row)
 
 
 func set_maintenance(enabled: bool) -> void:
 	maintenance_mode = enabled
+	_refresh_maintenance_layout()
 	if maintenance_banner != null:
 		maintenance_banner.visible = enabled
 	# 维护期把整块地图收起来：留一个空荡荡的"暂无可选关卡"框，看起来像坏了。
 	# 只在 provider 真的没绑定时才收——widget 级测试会手动 set_provider_available(true)，
 	# 那时候应该照常显示地图。
 	if enabled and not provider_available:
-		status.text = "远征关卡暂停开放，等战斗内核合并完成后再恢复。"
+		status.text = "远征暂未开放。"
 		status.add_theme_color_override("font_color", UI.ORANGE)
 		map_view.visible = false
-		if maintenance_body != null:
-			maintenance_body.visible = true
 	elif not enabled:
 		map_view.visible = true
-		if maintenance_body != null:
-			maintenance_body.visible = false
+
+func _refresh_maintenance_layout() -> void:
+	var unavailable := maintenance_mode and not provider_available
+	status.visible = not unavailable
+	map_view.get_parent().custom_minimum_size.y = 56 if unavailable else 96
+
 
 func set_provider_available(available: bool) -> void:
 	provider_available = available
+	_refresh_maintenance_layout()
 	map_view.set_available(available)
 	if not available:
 		set_map(null, [])
 		set_battle({})
-		if maintenance_body != null:
-			maintenance_body.visible = maintenance_mode
 		reset_preparation()
 	else:
 		map_view.visible = true
-		if maintenance_body != null:
-			maintenance_body.visible = false
 	_refresh_buttons()
 
 func set_preparation(stage_text: String, team_text: String, valid: bool, reason: String) -> void:

@@ -11,8 +11,8 @@ const Library = preload("res://scripts/views/character_library.gd")
 @onready var action_picker: OptionButton = $Content/ActionRow/Action
 @onready var replay: Button = $Content/ActionRow/Replay
 @onready var extras: HBoxContainer = $Content/ActionRow/Extras
-@onready var playback: Button = $Content/PlaybackRow/Playback
-@onready var speed: OptionButton = $Content/PlaybackRow/Speed
+@onready var playback: Button = $Content/Navigation/Playback
+@onready var speed: OptionButton = $Content/Navigation/Speed
 @onready var navigation: HBoxContainer = $Content/Navigation
 @onready var previous: Button = $Content/Navigation/Previous
 @onready var next: Button = $Content/Navigation/Next
@@ -67,6 +67,7 @@ func play_selected() -> void:
 	preview.actor.speed_scale = [0.5, 1.0, 2.0][speed.selected]
 	var frames: SpriteFrames = preview.actor.sprite_frames
 	animation_info.text = "%d 帧 · %s fps · %s" % [frames.get_frame_count(action), frames.get_animation_speed(action), "循环" if frames.get_animation_loop(action) else "单次"]
+	action_picker.tooltip_text = action_picker.get_item_text(action_picker.selected)
 	sync_motion()
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -75,11 +76,14 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func sync_motion() -> void:
 	preview.set_motion_enabled(motion_enabled and not paused)
-	playback.text = "继续" if paused else "暂停"
+	playback.tooltip_text = "继续播放" if paused else "暂停播放"
 	UI.button_icon(playback, "play" if paused else "pause")
 
-func adapt(short: bool) -> void:
-	navigation.visible = not short
+func adapt(short: bool, narrow := false) -> void:
+	# Keep actions reachable at minimum window height; trim secondary text first.
+	navigation.visible = true
 	badge.visible = not short
-	$Content/PlaybackRow.visible = not short
-	animation_info.visible = not short
+	subtitle.visible = not short
+	title.theme_type_variation = "HeadingLabel" if short else "DisplayLabel"
+	speed.visible = not narrow
+	animation_info.visible = false

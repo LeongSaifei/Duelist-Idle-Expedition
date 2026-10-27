@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/enemy_gallery.tscn" id="scene_EnemyGallery"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/previous.svg" id="samurai_previous"]
-
 [node name="ExpeditionPage" type="VBoxContainer" unique_id=2117470871]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -22,19 +20,6 @@ layout_mode = 2
 size_flags_vertical = 3
 metadata/game_ref = "codex_page"
 theme = ExtResource("shared_6")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="CodexPage" unique_id=694930036]
-layout_mode = 2
-
-[node name="CodexBack" type="Button" parent="CodexPage/HBoxContainer" unique_id=512498731]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "返回地图"
-metadata/game_ref = "codex_back"
-icon = ExtResource("samurai_previous")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
 
 [node name="EnemyGallery" parent="CodexPage" instance=ExtResource("scene_EnemyGallery")]
 layout_mode = 2

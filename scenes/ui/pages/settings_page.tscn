@@ -6,15 +6,11 @@
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/compact.svg" id="samurai_compact"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/save.svg" id="samurai_save"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/recruit.svg" id="samurai_recruit"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="samurai_exit"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
 
@@ -24,21 +20,17 @@ size_flags_horizontal = 3
 theme = ExtResource("shared_6")
 metadata/game_page = "settings"
 
-[node name="Label" type="Label" parent="." unique_id=1525549681]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "窗口、显示与进度管理。"
-
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1615019370]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+follow_focus = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=154697809]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
 [node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=90203263]
 layout_mode = 2
@@ -47,6 +39,7 @@ theme_override_styles/panel = ExtResource("samurai_paper_12")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1008359254]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=986220827]
 theme_type_variation = "HeadingLabel"
@@ -54,7 +47,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
 text = "窗口与显示"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=168557867]
+[node name="HBoxContainer" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=168557867]
 layout_mode = 2
 
 [node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=101035894]
@@ -77,7 +70,10 @@ popup/item_3/text = "50%"
 popup/item_3/id = 3
 metadata/game_ref = "ui_scale"
 
-[node name="ResetWindows" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1585183396]
+[node name="WindowActions" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ResetWindows" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/WindowActions" unique_id=1585183396]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -89,7 +85,8 @@ expand_icon = true
 
 [node name="Pinned" type="CheckButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=120977085]
 layout_mode = 2
-text = "管理窗口保持置顶（营地条／悬浮窗始终置顶）"
+text = "管理窗口置顶"
+tooltip_text = "营地和悬浮窗始终置顶；此开关只影响管理窗口。"
 metadata/game_ref = "pinned"
 
 [node name="Motion" type="CheckButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1030318134]
@@ -97,7 +94,7 @@ layout_mode = 2
 text = "减少动态效果"
 metadata/game_ref = "motion"
 
-[node name="SetCompactButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=839963408]
+[node name="SetCompactButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/WindowActions" unique_id=839963408]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -107,18 +104,6 @@ metadata/game_action = {
 "method": "_set_compact"
 }
 icon = ExtResource("samurai_compact")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
-
-[node name="ReturnToCampButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1499401484]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "关闭管理面板"
-metadata/game_action = {
-"method": "_return_to_camp"
-}
-icon = ExtResource("samurai_close")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 
@@ -141,12 +126,12 @@ theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "每 10 秒自动保存。游戏每 10 秒及正常关闭时保存。
-新旅团会替换当前进度，开始前会保留一份独立备份。"
+text = "每 10 秒及正常退出时自动保存。
+开始新旅团前会备份当前进度。"
 autowrap_mode = 3
 metadata/game_ref = "settings_save"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=127491578]
+[node name="HBoxContainer" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=127491578]
 layout_mode = 2
 
 [node name="EmitSaveButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=2003283188]
@@ -207,18 +192,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "1—5：远征 / 旅团 / 营地 / 竞技场 / 设置
-Esc：关闭确认弹窗或管理窗口
+Esc：关闭确认弹窗 / 从图鉴返回地图 / 关闭管理窗口
 右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"
 autowrap_mode = 3
-
-[node name="ShowHelpButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=584962327]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "查看完整操作说明"
-metadata/game_action = {
-"method": "_show_help"
-}
-icon = ExtResource("samurai_help")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
