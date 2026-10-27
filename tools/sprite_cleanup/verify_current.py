@@ -8,6 +8,7 @@ from asset_paths import ROOT, ARCHIVE, RUNTIME_ANIMATIONS
 def verify_archived_files(directory: Path) -> int:
     archive = json.loads((directory / 'archive_manifest.json').read_text())
     for relative, expected in archive['files'].items():
+        assert '.DS_Store' not in Path(relative).parts, f'Finder metadata must not be archived: {relative}'
         path = directory / relative
         assert not path.is_symlink(), f'Archive must contain self-contained files, not symlinks: {path}'
         assert path.is_file(), f'Archive file missing: {path}'
