@@ -2,7 +2,7 @@
 
 45 张透明 PNG，每张 96 × 96，由 4 × 4 个 24 × 24 动画帧组成。每枚图标有 16 帧，共 720 帧；`manifest.json` 保存各自独立的语义动作和时长，例如太刀挥斩、金币翻转、锻锤敲击、沙漏翻身、鬼面眨眼。
 
-本目录只存放图片素材、导入配置和素材清单；Godot `SpriteFrames` 动画定义位于 `assets/animation/icons/icon_animations.tres`。
+本目录只存放图片素材、导入配置和素材清单；Godot `SpriteFrames` 动画定义位于 `assets/animations/icons/icon_animations.tres`。
 
 ## 编辑和重建
 

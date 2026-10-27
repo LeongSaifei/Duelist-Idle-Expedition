@@ -5,7 +5,7 @@ from pathlib import Path
 import json, math, hashlib, xml.etree.ElementTree as ET
 from generate_samurai_icons import icons, path, rect, line, INK, GOLD, LIGHT, RED, STEEL
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'assets/animation/icons'
+OUT=ROOT/'assets/animations/icons'
 FRAMES_OUT=ROOT/'assets/ui/icons/frames'
 FRAMES=16
 # Per-icon gestures and timings are authored explicitly, never chosen at random.

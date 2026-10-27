@@ -1,5 +1,7 @@
 # 美术资料索引
 
+新增或移动素材前，先读 [素材整理规范](../ASSET_ORGANIZATION.md)。运行动画资源统一使用复数目录 `assets/animations/`。
+
 ## 当前角色资源
 
 游戏读取 `assets/sprites/` 与 `assets/animations/characters/`。完整图录为 `gallery_catalog.json`，当前 96 个角色（人类 33、怪物 35、灵宠 28）、55 套所属效果、682 个动作、1,169 张 PNG。所属投射物/碰撞效果不作为角色卡片重复收录。

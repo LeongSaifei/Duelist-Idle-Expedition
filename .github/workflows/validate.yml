@@ -13,6 +13,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Check asset directory layout
+        run: |
+          python3 tools/check_asset_layout.py
+          python3 -m unittest discover -s tools -p 'test_asset_layout.py'
       - name: Download pinned Godot engine
         run: |
           curl --fail --location --retry 3 --output /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
