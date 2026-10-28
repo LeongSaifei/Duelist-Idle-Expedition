@@ -18,6 +18,39 @@ function Invoke-Fixture([switch]$Reimport) {
     return @{ Code = $LASTEXITCODE; Text = ($output | Out-String) }
 }
 
+## Run the launcher as a child process and collect its console output into files.
+##
+## `Start-Process -RedirectStandardOutput` cannot be used here: redirecting forces
+## `UseShellExecute = $false`, and Windows PowerShell then rebuilds the child
+## environment through a case-sensitive dictionary -- which throws on an environment
+## carrying the same name in two casings (`HTTP_PROXY` and `http_proxy`).
+## ProcessStartInfo inherits the block verbatim instead.
+function Start-LoggedProcess([string[]]$Arguments, [string]$OutPath, [string]$ErrPath) {
+    $info = New-Object Diagnostics.ProcessStartInfo
+    $info.FileName = 'powershell.exe'
+    $info.Arguments = ($Arguments -join ' ')
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $process = New-Object Diagnostics.Process
+    $process.StartInfo = $info
+    if (-not $process.Start()) { throw 'Could not start the launcher process.' }
+    # Drain both pipes concurrently: reading them one after the other deadlocks as
+    # soon as the child fills the pipe that is not being read.
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    # Keep the process handle so Windows PowerShell retains the exit code.
+    $null = $process.Handle
+    if (-not $process.WaitForExit(45000)) {
+        $process.Kill()
+        throw 'Desktop launcher did not finish successfully.'
+    }
+    [IO.File]::WriteAllText($OutPath, $stdout.Result)
+    [IO.File]::WriteAllText($ErrPath, $stderr.Result)
+    return $process
+}
+
 function Assert-Launch([string]$Scenario, [bool]$ExpectImport = $true, [switch]$Reimport) {
     $result = Invoke-Fixture -Reimport:$Reimport
     if ($result.Code -ne 0 -or $result.Text -notmatch 'LAUNCHER_ASSETS_OK' -or $result.Text -match '(SCRIPT ERROR|ERROR):') {
@@ -34,8 +67,11 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot 'tools'), (Join-Path $fixtureRoot 'assets') | Out-Null
     Copy-Item -LiteralPath (Join-Path $projectRoot 'tools/Start-Game.ps1') -Destination (Join-Path $fixtureRoot 'tools/Start-Game.ps1')
     Copy-Item -LiteralPath (Join-Path $projectRoot 'tools/Project-ImportCache.ps1') -Destination (Join-Path $fixtureRoot 'tools/Project-ImportCache.ps1')
-    # Exercise the real engine without a display/GPU dependency on CI.
-    Write-Fixture 'tools/headless-godot.ps1' ("& '" + $GodotPath.Replace("'", "''") + "' --headless @args")
+    # Exercise the real engine without a display/GPU dependency on CI. The trailing
+    # `exit` keeps the engine's exit code visible through the shim: the launcher now
+    # starts this script as a child of powershell.exe, and without it a failed import
+    # would report success.
+    Write-Fixture 'tools/headless-godot.ps1' ("& '" + $GodotPath.Replace("'", "''") + "' --headless @args`nexit `$LASTEXITCODE")
     Write-Fixture 'project.godot' @'
 config_version=5
 [application]
@@ -96,6 +132,26 @@ Button/icons/icon = ExtResource("1")
     Assert-Launch 'new script refreshes the global class cache'
     Remove-Item -LiteralPath (Join-Path $fixtureRoot 'added.gd')
     Assert-Launch 'deleted script invalidates the cache'
+    # Only files Godot imports can make an editor rescan necessary. Scripts, scenes
+    # and text resources are parsed straight from disk, so touching them has to stay
+    # on the fast path: paying the full rescan after every script edit is what made a
+    # launch look frozen for half a minute.
+    Write-Fixture 'added.gd' "extends RefCounted`nfunc ping() -> int:`n`treturn 1`n"
+    Assert-Launch 'adding a plain script keeps the fast path' $false
+    Write-Fixture 'added.gd' "extends RefCounted`nfunc ping() -> int:`n`treturn 2`n"
+    Assert-Launch 'editing a plain script keeps the fast path' $false
+    Write-Fixture 'extra.tscn' @'
+[gd_scene format=3]
+
+[node name="Extra" type="Node"]
+'@
+    Assert-Launch 'adding a scene keeps the fast path' $false
+    Write-Fixture 'extra.tres' @'
+[gd_resource type="Resource" format=3]
+
+[resource]
+'@
+    Assert-Launch 'adding a text resource keeps the fast path' $false
     Write-Fixture '.godot/launcher-import.json' '{invalid'
     Assert-Launch 'invalid cache stamp recovers automatically'
     $importPath = Join-Path $fixtureRoot 'assets/icon.svg.import'
@@ -123,10 +179,12 @@ func _ready() -> void:
     get_tree().quit()
 '@
         $desktopArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $fixtureRoot 'tools/Start-Game.ps1') + '"'), '-GodotPath', ('"' + $GodotPath + '"'), '-Quiet')
-        $launcher = Start-Process -FilePath 'powershell.exe' -ArgumentList $desktopArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $fixtureRoot 'desktop-out.log') -RedirectStandardError (Join-Path $fixtureRoot 'desktop-error.log')
-        # Keep the process handle so Windows PowerShell retains the exit code.
-        $null = $launcher.Handle
-        if (-not $launcher.WaitForExit(45000) -or $launcher.ExitCode -ne 0) { throw 'Desktop launcher did not finish successfully.' }
+        $launcher = Start-LoggedProcess $desktopArguments (Join-Path $fixtureRoot 'desktop-out.log') (Join-Path $fixtureRoot 'desktop-error.log')
+        if ($launcher.ExitCode -ne 0) {
+            $details = [IO.File]::ReadAllText((Join-Path $fixtureRoot 'desktop-out.log')) +
+                [IO.File]::ReadAllText((Join-Path $fixtureRoot 'desktop-error.log'))
+            throw "Desktop launcher did not finish successfully:`n$details"
+        }
         $startedPath = Join-Path $fixtureRoot 'gui-started.json'
         $deadline = [DateTime]::UtcNow.AddSeconds(15)
         while (-not (Test-Path -LiteralPath $startedPath) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
