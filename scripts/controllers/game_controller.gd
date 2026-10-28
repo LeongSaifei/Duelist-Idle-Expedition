@@ -36,6 +36,7 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.restore_requested.connect(restore_backup)
 	view.quit_requested.connect(request_quit)
 	view.preferences_changed.connect(save_preferences)
+	view.economy_test_requested.connect(set_economy_test)
 	model.changed.connect(refresh)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
@@ -56,6 +57,13 @@ func refresh() -> void:
 	if is_instance_valid(view):
 		view.render(model.snapshot())
 		view.update_progress(model.progress())
+
+
+## 经济测试开关。**不写存档**：它是一场测试的旁路，不该跟着进度留下来。
+## 关掉进程再打开就是关闭状态，这样"测试时把资源刷满"不会污染正式存档的读数。
+func set_economy_test(enabled: bool) -> void:
+	model.set_test_mode(enabled)
+	refresh()
 
 func request_action(action: String, id: String) -> void:
 	if view.has_active_dialog():
@@ -155,7 +163,8 @@ func dispose() -> void:
 		for pair in [[view.action_requested, request_action], [view.save_requested, save.bind(true)],
 			[view.new_game_requested, new_game], [view.restore_requested, restore_backup],
 			[view.quit_requested, request_quit],
-			[view.preferences_changed, save_preferences]]:
+			[view.preferences_changed, save_preferences],
+			[view.economy_test_requested, set_economy_test]]:
 			if pair[0].is_connected(pair[1]):
 				pair[0].disconnect(pair[1])
 	view = null

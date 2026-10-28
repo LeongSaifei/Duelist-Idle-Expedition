@@ -14,6 +14,7 @@ const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
 var controller: GameController
 var expedition_controller: ExpeditionController
 var expedition_provider: ExpeditionProvider
+var _smoke_mode := false
 
 # Keep the team's existing shell entry points while relocating implementation.
 var expedition: VBoxContainer:
@@ -30,6 +31,7 @@ var actions: RefCounted:
 func _ready() -> void:
 	Engine.max_fps = 60
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
+	_smoke_mode = smoke
 	var storage := SaveStore.new("user://ui_smoke_%d.json" % Time.get_ticks_usec()) if smoke else SaveStore.new()
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	controller = GameController.new(Model.new(), storage, preferences)
@@ -40,14 +42,11 @@ func _ready() -> void:
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
 	controller.session_reset.connect(expedition_controller.reset_session)
-	# 远征这一版整体关闭：不绑定 provider，界面就停在"暂未开放"的禁用状态，
-	# 也没有任何东西去 tick 战斗模型。关卡表、奖励表、首通记录都还在，
-	# 把 GameData.EXPEDITION_ENABLED 改回 true 就能原样恢复。
+	# 远征入口：provider 一绑上，地图上的三个关卡点就活了，
+	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
 		expedition_provider = ExpeditionProvider.new(controller.model)
 		bind_expedition(expedition_provider)
-	else:
-		view.show_message("远征关卡暂停开放，等战斗内核合并完成后再恢复。")
 	get_tree().auto_accept_quit = false
 	if smoke:
 		call_deferred("_run_smoke")
@@ -69,6 +68,32 @@ func _exit_tree() -> void:
 		expedition_controller.unbind_provider()
 	if controller != null:
 		controller.dispose()
+	if _smoke_mode:
+		_cleanup_smoke_files()
+
+
+## 冒烟测试的硬上限。测试脚本一旦在某处抛错中断（协程再也不会回来 quit），
+## 进程就会带着**真实窗口**一直挂着：屏幕上留一个点了没反应、也关不掉的"游戏"，
+## 还会在任务管理器里以 Godot 这个名字混在一堆进程里，根本认不出来。
+## 所以到点必须自己收尾 —— 宁可测试报失败，也不能留下一个僵尸窗口。
+const SMOKE_TIMEOUT := 300.0
+
 
 func _run_smoke() -> void:
+	var watchdog := get_tree().create_timer(SMOKE_TIMEOUT, true, false, true)
+	watchdog.timeout.connect(func():
+		push_error("UI_SMOKE_TIMEOUT: 超过 %d 秒仍未结束，强制退出以免留下僵尸窗口" % int(SMOKE_TIMEOUT))
+		get_tree().quit(1))
 	await SmokeTest.new().run(self)
+
+
+## 清理这一次冒烟测试自己写出来的临时存档。
+## 只删 `ui_smoke_` 前缀的**存档**：
+## - 玩家的 expedition_v1.json / interface_settings.cfg 用的是另外两个名字，一个字都不碰；
+## - `ui_smoke_settings.cfg` 也以 ui_smoke_ 开头，但它是**跨次复用**的窗口设置，
+##   删掉会让下一次从默认几何开始，鼠标点击目标全偏 —— 必须留下。
+func _cleanup_smoke_files() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		var name := String(file)
+		if name.begins_with("ui_smoke_") and not name.ends_with(".cfg"):
+			DirAccess.remove_absolute("user://" + name)

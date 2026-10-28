@@ -4,9 +4,14 @@ const Layout = preload("res://scripts/views/window_layout.gd")
 const SCALE_OPTIONS := [0.0, 0.85, 0.7, 0.5]
 signal layout_changed
 signal preferences_changed
+## 托盘图标被点时发这个：真正的"恢复"动作在 game_view 手里（它知道要切回哪个模式）。
+signal restore_requested
 var pinned := false
 var compact := false
 var concealed := false
+## 真隐藏时用的托盘图标；null 表示还没建 / 这个平台建不出来。
+var indicator: StatusIndicator
+var _tray_hidden := false
 var dock_anchored := true
 var dock_positions := {}
 var ui_scale := 0.0 # 0 is the full-width camp; other values uniformly reduce it.
@@ -216,7 +221,75 @@ func set_concealed(enabled: bool) -> void:
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, old_bottom_left - Vector2i(0, dock.size.y))
 	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
+	_apply_conceal(enabled)
 	preferences_changed.emit()
+
+
+## 隐藏 = **窗口真的消失**，不是缩成 40×40 挂在屏幕边上。
+##
+## 旧做法（缩成一只 40 像素的小眼睛停在原地）的毛病是"藏了但没藏干净"：
+## 屏幕上永远留着一个小方块，而且它就在营地下沿，视觉上还是一坨界面。
+##
+## 现在改成：**最小化**窗口 + 系统托盘图标（StatusIndicator）。
+## 左键点图标 = 恢复，托盘菜单里还有"显示营地 / 退出"兜底。
+##
+## 为什么是"最小化"而不是 `hide()`：营地就是主窗口（root viewport），
+## Godot 对主窗口直接报 "Can't change visibility of main window." —— `hide()` 是空操作。
+## 最小化才是主窗口唯一能"真的从桌面上消失"的手段，任务栏图标还在，
+## 加上托盘图标就有了两条回来的路。
+## 托盘建不出来的环境（headless、个别 Linux 桌面）**不最小化**，
+## 继续用 refresh() 里那个 40×40 的常驻条——宁可小，也不能出现"叫不回来"。
+func _apply_conceal(enabled: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if enabled:
+		if _ensure_indicator() == null:
+			return
+		indicator.visible = true
+		_tray_hidden = true
+		dock.mode = Window.MODE_MINIMIZED
+	else:
+		if _tray_hidden:
+			_tray_hidden = false
+			# 先回普通模式再刷新几何：最小化状态下的 size 是(0,0)，
+			# 直接 refresh 会把营地的尺寸算成 0。
+			dock.mode = Window.MODE_WINDOWED
+			signatures.erase(dock)
+			refresh(false, -1, _screen(dock))
+			dock.move_to_foreground()
+		if indicator != null:
+			indicator.visible = false
+
+
+## 托盘图标只建一次。图标跟窗口标题一起说明"这是什么"，
+## 菜单是"点了图标没反应"时的兜底入口。
+func _ensure_indicator() -> StatusIndicator:
+	if indicator != null:
+		return indicator
+	indicator = StatusIndicator.new()
+	indicator.name = "TrayIndicator"
+	indicator.icon = load("res://assets/icon.svg")
+	indicator.tooltip = "远征旅团 · 营地"
+	dock.add_child(indicator)
+	var menu := PopupMenu.new()
+	menu.name = "TrayMenu"
+	menu.add_item("显示营地", 0)
+	menu.add_item("退出游戏", 1)
+	menu.id_pressed.connect(_on_tray_menu)
+	indicator.add_child(menu)
+	# StatusIndicator.menu 是 **NodePath**（相对指示器自己），不是节点引用。
+	indicator.menu = NodePath(menu.name)
+	indicator.pressed.connect(func(): restore_requested.emit())
+	return indicator
+
+
+func _on_tray_menu(id: int) -> void:
+	if id == 0:
+		restore_requested.emit()
+		return
+	var tree := dock.get_tree() if dock != null else null
+	if tree != null:
+		tree.quit()
 
 func export_dock_preferences() -> Dictionary:
 	var positions := dock_positions.duplicate()
@@ -239,6 +312,9 @@ func restore_dock_preferences(data: Dictionary) -> void:
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, dock.position)
 	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
+	# 上次退出时是"藏起来"的状态：这次也得照样藏起来，并且必须把托盘图标挂上，
+	# 否则启动就是一个看不见、也没有入口的进程。
+	_apply_conceal(concealed)
 
 func _restore_resident_position(screen: int, fallback: Vector2i) -> void:
 	var key := _mode_key()

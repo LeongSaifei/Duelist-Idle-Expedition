@@ -23,9 +23,66 @@ const FALLBACK_BLUE := Color("4a6f8c")
 var snapshot: Dictionary = {}
 var _cols := 10
 var _rows := 8
-var _library := Library.new()
+## 美术目录用**全量**（gallery）那一份，不是只含九个怪的精简版。
+## 首领（Leaders/决斗关）要一张"一眼看出是大家伙"的造型，精简版里九个怪
+## 全是杂兵脸，凑不出来 —— 那正是"首领和小怪长得一模一样"的由来。
+## gallery 是全量目录的超集（Humans/Monsters/Familiars 都在），
+## 居所与图鉴早就在用它，这里跟着用不会引入新的资源依赖。
+var _library := Library.new(true)
+## 每个造型"人物实际占多高"（像素）的缓存，见 _figure_height()。
+var _figure_heights: Dictionary = {}
+## 每个单位实际用的可见高度（像素），配合 sprite.scale 就能算出屏幕高度。
+## 只给 unit_height() 用（"首领必须比杂兵大"这类断言需要它，目视之外没有别的口径）。
+var _figures: Dictionary = {}
 var _sprites: Dictionary = {}
 var _actions: Dictionary = {}
+## 每个单位的基础染色（红/蓝阵营）。受击闪白是在它上面叠加的，所以必须留底。
+var _tints: Dictionary = {}
+## 已经播完的一次性动作（死亡）：快照每帧都会重来一次，
+## 不看这个标记就会把播完的死亡动画每帧 restart 一遍，看起来像在循环播放。
+var _finished: Dictionary = {}
+## 连击序号：有 attack1/2/3 的角色按次数轮换，连续出手才不会像在原地抽搐。
+var _combo: Dictionary = {}
+## 已经见过的最新出手流水号（见 Expedition._swings）。号变大了 = 这是新的一刀。
+var _swing_seen: Dictionary = {}
+## 当前快照里的出手流水号表。
+var _swings: Dictionary = {}
+## 受击闪白的剩余时间（秒）。由命中的"余晖"驱动，不依赖快照频率。
+var _flash: Dictionary = {}
+## 没有死亡动画的角色（少数怪物只有 attack/idle）在阵亡时淡出，别站着装活人。
+var _fade: Dictionary = {}
+## 上一帧还是死的（hp <= 0）。下一波同一个 id 会带着满血回来，
+## 靠这个标记区分"刚复活"与"一直活着"——前者要清掉淡出与连击序号。
+var _was_dead: Dictionary = {}
+## 这一刀还占着多久（真实秒）。**不问 AnimatedSprite2D 播完没有**：
+## 贴图被隐藏、被暂停、或节点不在树里时 is_playing() 都会变，
+## 动作就会被提前切走 —— 那是同一类"看不见攻击"的老毛病换个入口复发。
+var _attack_hold: Dictionary = {}
+
+## 一次出招在时间上跨 windup → backswing → cooldown 三个阶段。
+## 美术资源里 attack 是非循环的，通常 4 帧 @10fps ≈ 0.4 秒，而近战职业的
+## windup 是 0、后摇只有 0.15 秒：只按 phase 切动画的话，出招会在第一两帧就被切回 idle，
+## 玩家什么都看不到 —— "攻击动画没做出来效果"就是这么来的。
+## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
+const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
+const FLASH_LIFE := 0.16
+## 首领的贴图放大倍率（叠加在 1 格高之上）。
+## 1.3 是"明显更大但不至于糊掉相邻格子"的上限：战场是 10×8，
+## 首领站在 (8,3) 附近，再大就会压住两个护卫的立绘。
+const BOSS_SCALE := 1.3
+## 一张立绘的**可见高度**占多少格。
+##
+## 归一化的对象必须是"人物实际画到的像素"，不是贴图高：各家立绘的留白差得很远
+## （虚空术士 150px 的贴图里人物只占 32px，亡灵斥候 87px 里占 55px），
+## 按贴图高缩放会让同屏两个单位差出三倍大小 —— 那不像"大小不同"，
+## 像"两个游戏的角色拼在一张图上"，也直接害死了"首领要大一号"这件事：
+## 首领的立绘（菌丝巨人 324px 画布、人物占 138px）按贴图高算反而比杂兵小。
+const FIGURE_CELLS := 1.0
+## 首领血条的金色描边。杂兵是深灰描边 + 阵营色填充，
+## 首领靠这一圈金色在满屏单位里被一眼挑出来。
+const BOSS_FRAME := Color("c8973c")
+## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
+const ATTACK_MIN_HOLD := 0.30
 
 
 func set_snapshot(value: Dictionary) -> void:
@@ -33,8 +90,46 @@ func set_snapshot(value: Dictionary) -> void:
 	var map_data: Dictionary = snapshot.get("map", {})
 	_cols = int(map_data.get("width", _cols))
 	_rows = int(map_data.get("height", _rows))
+	_swings = snapshot.get("swings", {})
 	_sync_sprites()
+	# 命中余晖 → 受击闪白。内核的 hit 只在那一帧存在，界面靠这点寿命把它变成"看得见的一下"。
+	for hit in snapshot.get("hits", []):
+		if not hit is Dictionary:
+			continue
+		var target := String(hit.get("target_id", ""))
+		if not target.is_empty() and _sprites.has(target):
+			_flash[target] = FLASH_LIFE
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _flash.is_empty() and _fade.is_empty() and _attack_hold.is_empty():
+		return
+	for id in _flash.keys():
+		_flash[id] = float(_flash[id]) - delta
+		if float(_flash[id]) <= 0.0:
+			_flash.erase(id)
+	for id in _fade.keys():
+		_fade[id] = float(_fade[id]) - delta * 1.8
+		if float(_fade[id]) <= 0.0:
+			_fade[id] = 0.0
+	for id in _attack_hold.keys():
+		_attack_hold[id] = float(_attack_hold[id]) - delta
+		if float(_attack_hold[id]) <= 0.0:
+			_attack_hold.erase(id)
+	_apply_tint()
+	queue_redraw()
+
+
+## 染色 = 阵营底色 → 受击时闪白 → 阵亡淡出。
+func _apply_tint() -> void:
+	for id in _sprites:
+		var sprite: AnimatedSprite2D = _sprites[id]
+		var base: Color = _tints.get(id, Color.WHITE)
+		var flash := clampf(float(_flash.get(id, 0.0)) / FLASH_LIFE, 0.0, 1.0)
+		var tint := base.lerp(Color(1.0, 0.97, 0.90), flash * 0.85)
+		tint.a = clampf(float(_fade.get(id, 1.0)), 0.0, 1.0)
+		sprite.modulate = tint
 
 
 func clear() -> void:
@@ -44,6 +139,15 @@ func clear() -> void:
 		sprite.queue_free()
 	_sprites.clear()
 	_actions.clear()
+	_tints.clear()
+	_finished.clear()
+	_combo.clear()
+	_swing_seen.clear()
+	_swings.clear()
+	_flash.clear()
+	_fade.clear()
+	_was_dead.clear()
+	_attack_hold.clear()
 	queue_redraw()
 
 
@@ -78,6 +182,14 @@ func _sync_sprites() -> void:
 		stale.queue_free()
 		_sprites.erase(id)
 		_actions.erase(id)
+		_tints.erase(id)
+		_finished.erase(id)
+		_combo.erase(id)
+		_swing_seen.erase(id)
+		_flash.erase(id)
+		_fade.erase(id)
+		_was_dead.erase(id)
+		_attack_hold.erase(id)
 
 
 func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
@@ -90,7 +202,9 @@ func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	sprite.centered = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# 敌方整体压一点冷色，红蓝阵营一眼分得开（不改原图资源）。
-	sprite.modulate = BLUE_TINT if String(unit.get("team", "red")) == "blue" else RED_TINT
+	var tint := BLUE_TINT if String(unit.get("team", "red")) == "blue" else RED_TINT
+	sprite.modulate = tint
+	_tints[String(unit.get("id", ""))] = tint
 	return sprite
 
 
@@ -101,31 +215,126 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	var names := frames.get_animation_names()
 	var action: StringName = &"idle" if frames.has_animation(&"idle") else StringName(names[0])
 	var texture := frames.get_frame_texture(action, 0)
-	var height := float(texture.get_height()) if texture != null else float(cell.y)
-	var target := cell.y * 1.45
-	sprite.scale = Vector2.ONE * (target / maxf(1.0, height))
+	var figure := _figure_height(String(unit.get("visual", "")), action, texture)
+	# 首领再放大一档：换造型只解决"长得不一样"，解决不了"体型一样"。
+	# 放大 + 金色血条一起给，"这是首领"才真的进得了眼睛。
+	var cells := FIGURE_CELLS * (BOSS_SCALE if bool(unit.get("boss", false)) else 1.0)
+	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, figure))
+	_figures[String(unit.get("id", ""))] = figure
 	sprite.flip_h = String(unit.get("team", "red")) == "blue"
 	sprite.z_index = 1 if String(unit.get("team", "red")) == "red" else 0
+	var id := String(unit.get("id", ""))
+	if float(unit.get("hp", 1.0)) > 0.0 and _was_dead.has(id):
+		# 换波次时同一个 id 会带着血回来：清掉上一波留下的淡出与连击序号，
+		# 但**只在刚复活这一帧清**——每帧都清会让连击序号永远停在 1，attack2/3 播不出来。
+		_was_dead.erase(id)
+		_fade.erase(id)
+		_combo.erase(id)
+		_attack_hold.erase(id)
 
 
 ## phase → 动画名。美术目录里不同角色的动作命名不统一：
-## 有人有 attack1/attack2，有人只有 attack；怪物的行走叫 walk 或 run。
+## 有人有 attack1/attack2/attack3，有人只有 attack；怪物的行走叫 walk 或 run。
+## 这个造型"人物实际画到多高"（像素）。美术目录的 bounds() 会把该动作的每一帧
+## 取不透明区域再合并，正好是"可见高度"；拿不到就退回贴图高（至少不会除零）。
+## 结果按造型缓存：这里每个快照（20Hz）都会对每个单位调一次。
+func _figure_height(visual: String, action: StringName, texture: Texture2D) -> float:
+	if not visual.is_empty():
+		if not _figure_heights.has(visual):
+			var area := _library.bounds(visual, action)
+			_figure_heights[visual] = area.size.y if area.has_area() else 0.0
+		var used := float(_figure_heights[visual])
+		if used > 0.0:
+			return used
+	return float(texture.get_height()) if texture != null else 1.0
+
+
+## 这个单位在屏幕上有多高（像素）。"首领必须比同职业杂兵大"这件事
+## 只看 scale 是比不出来的（各家立绘留白不同，缩放值和体型不是一回事），
+## 必须先乘回可见高度。这是那条断言唯一的口径。
+func unit_height(id: String) -> float:
+	var sprite: AnimatedSprite2D = _sprites.get(id)
+	if sprite == null:
+		return 0.0
+	return float(_figures.get(id, 0.0)) * sprite.scale.y
+
+
 func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 	var phase := String(unit.get("phase", "idle"))
 	var hp := float(unit.get("hp", 0.0))
+	var dying := hp <= 0.0 or phase == "dead"
+	if dying:
+		_was_dead[id] = true
+		_play_once(sprite, id, _first_animation(sprite, [&"death", &"fall", &"idle"]))
+		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
+		# 让它原地淡出，总比死了还站着像活人强。
+		if not sprite.sprite_frames.has_animation(&"death"):
+			_fade[id] = 1.0
+		return
+	# 出招：认出手流水号，不看 phase。
+	var swing := int(_swings.get(id, 0))
+	if swing > int(_swing_seen.get(id, 0)):
+		_swing_seen[id] = swing
+		var swing_anim := _attack_animation(sprite, id)
+		_actions[id] = swing_anim
+		_finished.erase(id)
+		_attack_hold[id] = _animation_span(sprite, swing_anim)
+		sprite.play(swing_anim)
+		return
+	# 这一刀还没演完就别切走：美术的攻击动作最长 1.6 秒（虚空巨像），
+	# 内核的出手节奏不可能等它，但观感上必须让动作走完，否则永远是残影。
+	if float(_attack_hold.get(id, 0.0)) > 0.0:
+		return
 	var wanted := &"idle"
-	if hp <= 0.0 or phase == "dead":
-		wanted = _first_animation(sprite, [&"death", &"fall", &"idle"])
-	elif phase == "windup":
-		wanted = _first_animation(sprite, [&"attack1", &"attack", &"attack2", &"idle"])
-	elif phase == "moving":
+	if phase == "moving":
 		wanted = _first_animation(sprite, [&"run", &"walk", &"idle"])
 	else:
-		wanted = _first_animation(sprite, [&"idle", &"run"])
-	if String(_actions.get(id, "")) == String(wanted) and sprite.is_playing():
-		return
+		wanted = _first_animation(sprite, [&"idle", &"run", &"walk"])
+	_play_once(sprite, id, wanted)
+
+
+## 这个动作播完要多久。0 帧或帧率标成 0 的资源直接兜到最小占位时间。
+func _animation_span(sprite: AnimatedSprite2D, name: StringName) -> float:
+	var frames := sprite.sprite_frames
+	if not frames.has_animation(name):
+		return ATTACK_MIN_HOLD
+	var speed := maxf(0.01, frames.get_animation_speed(name))
+	return maxf(ATTACK_MIN_HOLD, float(frames.get_frame_count(name)) / speed)
+
+
+## 切到某个动作。一次性动作（死亡）播完就停住，不重播。
+func _play_once(sprite: AnimatedSprite2D, id: String, wanted: StringName) -> void:
+	if String(_actions.get(id, "")) == String(wanted):
+		# 同一个动作：循环动作接着放，一次性动作已经停住了就别再重启。
+		if sprite.is_playing() or _finished.has(id):
+			return
 	_actions[id] = wanted
+	_finished.erase(id)
+	if not sprite.sprite_frames.get_animation_loop(wanted):
+		sprite.animation_finished.connect(_mark_finished.bind(id, sprite), CONNECT_ONE_SHOT)
 	sprite.play(wanted)
+
+
+## 这一次出招播哪一套。只有一套攻击动作的角色永远播它自己；
+## 有 attack1/2/3 的角色按出手次数轮换，连续攻击才不会每刀都一样。
+func _attack_animation(sprite: AnimatedSprite2D, id: String) -> StringName:
+	var pool: Array[StringName] = []
+	for candidate in ATTACK_CANDIDATES:
+		if sprite.sprite_frames.has_animation(candidate):
+			pool.append(candidate)
+	if pool.is_empty():
+		return _first_animation(sprite, [&"idle"])
+	if pool.size() == 1:
+		return pool[0]
+	var combo := int(_combo.get(id, 0)) + 1
+	_combo[id] = combo
+	return pool[(combo - 1) % pool.size()]
+
+
+## 一次性动作播完了：记住它，等下一次真的切到别的动作时再清掉。
+func _mark_finished(id: String, sprite: AnimatedSprite2D) -> void:
+	if String(_actions.get(id, "")) == String(sprite.animation):
+		_finished[id] = true
 
 
 func _first_animation(sprite: AnimatedSprite2D, candidates: Array) -> StringName:
@@ -175,6 +384,58 @@ func _row_of(rows: Variant, index: int) -> String:
 	return String(rows[index])
 
 
+## 弹道：箭矢是一小段带方向的线，火球是一团带光晕的橙球。
+## 以前这里什么都不画 —— 游侠、法师、圣骑士和敌方的射手/法师出手时，
+## 屏幕上只有"站了一下"，看不出攻击发生过。这正是"攻击动画没效果"的主体。
+func _draw_projectiles(cell: Vector2) -> void:
+	for projectile in snapshot.get("projectiles", []):
+		if not projectile is Dictionary:
+			continue
+		var position: Vector2 = projectile.get("position", Vector2.ZERO)
+		var destination: Vector2 = projectile.get("destination", position)
+		var from := Vector2(position.x * cell.x, position.y * cell.y)
+		var to := Vector2(destination.x * cell.x, destination.y * cell.y)
+		var kind := String(projectile.get("kind", "arrow"))
+		var ally := String(projectile.get("team", "red")) == "red"
+		if kind == "fireball":
+			var radius := maxf(2.5, cell.x * 0.10)
+			draw_circle(from, radius * 2.0, Color(1.0, 0.70, 0.30, 0.20))
+			draw_circle(from, radius, Color(1.0, 0.84, 0.46, 0.95))
+			draw_circle(from, radius * 0.48, Color(1.0, 0.98, 0.88, 1.0))
+		else:
+			# 箭矢要够长才看得出方向，又不能长到糊住格子。
+			var length := maxf(6.0, cell.x * 0.34)
+			var heading := (to - from)
+			var step := heading.normalized() if heading.length() > 0.001 else Vector2.RIGHT
+			var shaft := Color("f6efdc") if ally else Color("d8e4f0")
+			draw_line(from - step * length, from, shaft, maxf(1.5, cell.x * 0.05))
+			draw_circle(from, maxf(1.2, cell.x * 0.035), shaft)
+
+
+## 命中：近战是一道斜散开的刃光，远程是一个扩散的环。
+## 余晖由战斗模型按真实时间衰减（见 Expedition.HIT_LIFE），这里只负责把 ratio 画成大小与透明度。
+func _draw_hits(cell: Vector2) -> void:
+	var life := maxf(0.01, float(snapshot.get("hit_life", 0.26)))
+	for hit in snapshot.get("hits", []):
+		if not hit is Dictionary:
+			continue
+		var position: Vector2 = hit.get("position", Vector2.ZERO)
+		var center := Vector2(position.x * cell.x, position.y * cell.y)
+		var ratio := clampf(float(hit.get("life", 0.0)) / life, 0.0, 1.0)
+		var grow := 1.0 - ratio
+		if String(hit.get("kind", "melee")) == "melee":
+			var reach := cell.x * (0.14 + 0.30 * grow)
+			var alpha := 0.80 * ratio
+			draw_line(center + Vector2(-reach, -reach * 0.5), center + Vector2(reach, reach * 0.5),
+				Color(1.0, 0.95, 0.86, alpha), maxf(1.5, cell.x * 0.06))
+			draw_line(center + Vector2(-reach * 0.5, reach * 0.9), center + Vector2(reach * 0.5, -reach * 0.9),
+				Color(1.0, 0.95, 0.86, alpha * 0.65), maxf(1.0, cell.x * 0.04))
+		else:
+			var radius := cell.x * (0.08 + 0.26 * grow)
+			draw_arc(center, radius, 0.0, TAU, 24, Color(1.0, 0.86, 0.55, 0.85 * ratio),
+				maxf(1.5, cell.x * 0.05))
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), FLOOR)
 	var cell := _cell_size()
@@ -185,6 +446,20 @@ func _draw() -> void:
 	for y in range(_rows + 1):
 		var py := y * cell.y
 		draw_line(Vector2(0.0, py), Vector2(cell.x * _cols, py), GRID, 1.0)
+	# 弹道与命中都画在单位贴图之下（贴图是子节点，天然盖在上面），
+	# 但它们在格子之间飞行/爆开，玩家照样看得见 —— 这里要的是"有东西飞过去"，不是精确遮挡。
+	_draw_projectiles(cell)
+	_draw_hits(cell)
+	# 血条分两步：先统一排位，再画。
+	# 原因是两个人并排（甚至几乎重叠）站着时，各自头顶那条会直接盖在一起，
+	# 后画的把先画的挡掉，看起来就像某个人没有血条、或者两个人的血量混成一条。
+	# 排位规则：默认挂在头顶，只要和已经排好的条在横竖两个方向都撞上，就整体抬一层。
+	var bar_rects: Dictionary = {}
+	var placed: Array = []
+	for unit in snapshot.get("units", []):
+		if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		bar_rects[_unit_key(unit)] = _place_bar(unit, cell, placed)
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary:
 			continue
@@ -194,12 +469,25 @@ func _draw() -> void:
 		var max_hp := maxf(1.0, float(unit.get("max_hp", 1.0)))
 		var position: Vector2 = unit.get("position", Vector2.ZERO)
 		var center := Vector2(position.x * cell.x, position.y * cell.y)
-		var width := cell.x * 0.7
-		var bar := Rect2(center + Vector2(-width * 0.5, -cell.y * 0.62), Vector2(width, 4.0))
-		draw_rect(bar, Color("6c6a5f"))
-		draw_rect(Rect2(bar.position, Vector2(width * clampf(hp / max_hp, 0.0, 1.0), 4.0)),
-			UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8"))
-		if _sprites.has(String(unit.get("id", ""))):
+		var bar: Rect2 = bar_rects.get(_unit_key(unit), Rect2())
+		var ratio := clampf(hp / max_hp, 0.0, 1.0)
+		if bar.has_area():
+			# 外框比底色大一圈：压在地形上也分得清边界，叠起来之后还负责把两条隔开。
+			# 首领的外框换成金色 —— 杂兵是同一种深灰，玩家一眼就能挑出那个大家伙。
+			var boss := bool(unit.get("boss", false))
+			draw_rect(bar.grow(1.5), BOSS_FRAME if boss else Color("2f2b24"))
+			draw_rect(bar, Color("6c6a5f"))
+			var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
+			# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
+			if ratio <= 0.25:
+				fill = Color("c14a32")
+			elif ratio <= 0.5:
+				fill = Color("d8a03c")
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill)
+			if bar.size.y >= 4.0:
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, maxf(1.0, bar.size.y * 0.28))),
+					Color(1.0, 1.0, 1.0, 0.28))
+		if _sprites.has(_unit_key(unit)):
 			continue
 		# 没有对应美术资源的单位退回方块，至少还能看出战场局势。
 		# body_size 是显示范围（也是矩形受击尺寸），不是移动体积。
@@ -208,3 +496,34 @@ func _draw() -> void:
 		var box := Rect2(center - half, half * 2.0)
 		draw_rect(box, FALLBACK_RED if String(unit.get("team", "red")) == "red" else FALLBACK_BLUE)
 		draw_rect(box, Color("3d3a33"), false, 2.0)
+
+
+func _unit_key(unit: Dictionary) -> String:
+	return String(unit.get("id", ""))
+
+
+## 排一条血条的位置：默认挂在头顶，被占就往上抬一层。
+## 最多抬四层 —— 六个单位挤在同一格也够用；抬到顶还要撞就只能叠着了。
+func _place_bar(unit: Dictionary, cell: Vector2, placed: Array) -> Rect2:
+	var position: Vector2 = unit.get("position", Vector2.ZERO)
+	var center := Vector2(position.x * cell.x, position.y * cell.y)
+	# 首领的血条更宽更高：贴图放大了，头顶那条要是还按杂兵尺寸画，
+	# 视觉上会像是"旁边有个小怪的血条飘在它头上"。
+	var boss := bool(unit.get("boss", false))
+	var width := cell.x * (1.05 if boss else 0.78)
+	var bar_height := maxf(5.0, cell.y * (0.105 if boss else 0.075))
+	var lift := bar_height + maxf(2.0, bar_height * 0.45)
+	# 首领贴图更高，血条也得跟着抬高，否则会被自己的头挡住。
+	var head := center + Vector2(-width * 0.5, -cell.y * (0.86 if boss else 0.66))
+	var result := Rect2(head, Vector2(width, bar_height))
+	for level in range(1, 5):
+		var blocked := false
+		for other in placed:
+			if (other as Rect2).grow(2.0).intersects(result):
+				blocked = true
+				break
+		if not blocked:
+			break
+		result.position.y = maxf(2.0, head.y - lift * float(level))
+	placed.append(result)
+	return result
