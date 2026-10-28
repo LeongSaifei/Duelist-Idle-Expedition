@@ -30,6 +30,10 @@ const BATTLE_TEMPO := 1.6
 ## 单波硬上限，单位是**真实秒**：
 ## 换算成内核时间（× BATTLE_TEMPO）后作为 timeout 传下去，到点内核判和，
 ## 我们按"没赢就是输"处理。正常情况下 12~20 秒就打完了，这个上限只是兜底。
+##
+## 这是**默认值**，不是全局常数：模板里可以写 `"seconds"` 覆盖（区域决斗就写了 45）。
+## 取值的唯一入口是 `wave_limit(stage_index)` —— 秒表、内核 timeout、进度条分母
+## 都从它拿，别在这里直接引用 WAVE_SECONDS。
 const WAVE_SECONDS := 30.0
 ## 波次之间的补给停顿（回满血的"喘息"）。
 const WAVE_PAUSE := 1.2
@@ -119,9 +123,17 @@ const STAGE_TEMPLATES := [
 	# 只有一档奖励（首通给秘银），打完这一区域就结束了 —— 它是区域的收束，不是可刷的关。
 	# 单波意味着"满血打一场"，比四波的第 4 关容易得多，所以数值必须明显抬上去，
 	# 否则玩家会觉得"最后一关是白送的"，区域收束就没有分量。
+	#
+	# **首领波的时限比普通波长**（seconds 覆盖 WAVE_SECONDS）。30 秒那个上限是按
+	# "3~4 只杂兵、12~20 秒打完"标定的；首领一条命就是杂兵的 4~5 倍血，拿同一个
+	# 上限去卡它，玩家输的原因是"打不完"而不是"打不过"——两三个人的队伍在等级硬墙上
+	# 卡死在第 5 关就是这么来的（满编制打赢只要 13 秒，2 人满级也差一大截）。
+	# 45 秒不是把难度抹掉：首领血量仍然是杂兵的 3 倍以上，只是不再被秒表判负。
+	# 首领本人由 `boss: true` 标记，造型走 BOSS_VISUALS，和杂兵长得不一样。
 	{"desc": "首领决战 · 单波 · 需追随者 3 名", "map": "camp_road", "scale": 1.0, "duel": true,
+		"seconds": 45.0,
 		"waves": [
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 13.0, "dmg": 0.72},
+			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 11.0, "dmg": 0.72, "boss": true},
 				{"class_id": "mage", "cell": [9, 2], "hp": 3.6, "dmg": 0.42},
 				{"class_id": "archer", "cell": [9, 5], "hp": 3.6, "dmg": 0.44}]}]},
 ]
@@ -133,6 +145,18 @@ const ENEMY_VISUALS := {
 	"mage": "Monsters/Void/VoidMage",
 	"tank": "Monsters/Void/Colossus",
 }
+
+## 区域首领的造型（按区域取，风语林地 / 琥珀荒原 / 暮色遗迹）。
+##
+## **必须和 ENEMY_VISUALS 里那四个造型全都不同**。决斗首领的战斗职业就是 tank，
+## 和前面几关的 tank 杂兵同一个 class_id；两边共用造型的话，玩家从外观上分不出
+## "这只是个厚皮前排"还是"这是这一区的收束"，会拿打杂兵的经验去接一个 11 倍血的怪，
+## 然后当场团灭。造型是最便宜的难度提示，不该省。
+const BOSS_VISUALS := [
+	"Monsters/Swamp/FungalGiant",
+	"Monsters/Swamp/Basilisk",
+	"Monsters/Void/RiftColossus",
+]
 
 ## 奖励结构（和营地挂机刻意做出区别）：
 ## - 营地挂机：每次胜利都给全额金币/木材，并推进区域/关卡指针 → 稳定、可预期的细水长流。
@@ -156,6 +180,9 @@ var _result := ""
 var _party: Array = []
 var _roster: Array = []
 var _visuals: Dictionary = {}
+## 这一波里哪些单位是首领（template 里带 boss: true 的那些）。
+## 界面靠它把首领画得更大、血条换金色；结算和快照也用它。
+var _bosses: Dictionary = {}
 var _events: Array = []
 ## 最近的命中反馈（谁被谁打到了）。内核的 hit 事件是一次性的，
 ## 界面需要它停留几百毫秒才看得见，所以这里带一个会衰减的寿命。
@@ -272,6 +299,34 @@ static func map_of(stage_index: int) -> Dictionary:
 	return MAPS.get(String(template_of(stage_index).get("map", "camp_road")), MAPS["camp_road"])
 
 
+## 这一关的单波时限（**真实秒**）。默认 WAVE_SECONDS，模板可以覆盖。
+## 首领波要单独放宽（见 STAGE_TEMPLATES 里"区域决斗"那段），
+## 从"秒表"到"内核 timeout"到"界面进度条分母"三处都必须取同一个数，
+## 所以口径只留这一个函数，别在别处再写 WAVE_SECONDS。
+static func wave_limit(stage_index: int) -> float:
+	if stage_index < 0 or stage_index >= total_stages():
+		return WAVE_SECONDS
+	return float(template_of(stage_index).get("seconds", WAVE_SECONDS))
+
+
+## 这一关的首领造型（按区域取）。非决斗关返回空串。
+static func boss_visual(stage_index: int) -> String:
+	if stage_index < 0 or stage_index >= total_stages():
+		return ""
+	var region := clampi(region_of(stage_index), 0, BOSS_VISUALS.size() - 1)
+	return String(BOSS_VISUALS[region])
+
+
+## 这一关首领的名字。用 REGIONS 里已经写好的区域首领名
+## （古树守望者 / 琥珀石像 / 星陨看守者），不在这里另起一套。
+static func boss_title(stage_index: int) -> String:
+	if stage_index < 0 or stage_index >= total_stages():
+		return ""
+	var region := clampi(region_of(stage_index), 0, Data.REGIONS.size() - 1)
+	return String(Data.REGIONS[region].boss)
+
+
+
 func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
@@ -296,6 +351,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_result = ""
 	_events.clear()
 	_visuals.clear()
+	_bosses.clear()
 	_hits.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
@@ -420,7 +476,8 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	var scale := float(template.get("scale", 1.0)) * float(factors[2])
 	for enemy in wave.enemies:
 		var cell: Array = enemy.cell
-		placements.append({"id": "e%02d" % order, "team": "blue",
+		var unit_id := "e%02d" % order
+		placements.append({"id": unit_id, "team": "blue",
 			"class_id": String(enemy.class_id),
 			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
 			# 波次衰减：波间不回血之后，敌人也不能一波比一波肥 —— 那是雪球。
@@ -429,12 +486,17 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 				float(enemy.get("hp", 1.0)) * factors[0] * scale * ENEMY_HP_TUNE
 					* pow(WAVE_HP_DECAY, float(index)),
 				float(enemy.get("dmg", 1.0)) * factors[1] * scale * ENEMY_DMG_TUNE)})
-		_visuals["e%02d" % order] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
+		# 首领换一身造型：它和杂兵是同一个战斗职业，就只有造型能把"这是个大家伙"说清楚。
+		if bool(enemy.get("boss", false)):
+			_bosses[unit_id] = true
+			_visuals[unit_id] = boss_visual(_stage)
+		else:
+			_visuals[unit_id] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
 		order += 1
 	var sim: RefCounted = Sim.new()
 	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": SLOTS.size(),
-			"timeout": WAVE_SECONDS * BATTLE_TEMPO})
+			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
 	if started.is_empty():
 		_sim = sim
 	return started
@@ -470,8 +532,11 @@ func snapshot() -> Dictionary:
 		"stage_name": stage_name_at(_stage) if _stage >= 0 else "",
 		"region": region_of(maxi(0, _stage)), "stage_no": stage_of(maxi(0, _stage)),
 		"duel": is_duel(_stage) if _stage >= 0 else false,
+		# 首领的名字（古树守望者 / 琥珀石像 / 星陨看守者），结算与 HUD 用它。
+		"boss_title": boss_title(_stage) if _stage >= 0 else "",
 		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。
-		"wave_elapsed": _wave_elapsed, "wave_seconds": WAVE_SECONDS,
+		# 时限走 wave_limit()：首领波比普通波长，进度条的分母必须跟着变。
+		"wave_elapsed": _wave_elapsed, "wave_seconds": wave_limit(_stage),
 		# 命中反馈：带剩余寿命，界面按它做闪白与火花，不需要自己算时间。
 		"hits": _hits.duplicate(true), "hit_life": HIT_LIFE,
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
@@ -483,11 +548,29 @@ func snapshot() -> Dictionary:
 	var snap: Dictionary = _sim.snapshot()
 	var units: Array = snap.get("units", [])
 	for unit in units:
+		var id := String(unit.get("id", ""))
 		# 战斗核心不认识美术，交给界面渲染时补一个 visual 字段。
-		unit["visual"] = String(_visuals.get(String(unit.get("id", "")), ""))
+		unit["visual"] = String(_visuals.get(id, ""))
+		# 首领标记：界面据此放大贴图、把血条换成金色。
+		unit["boss"] = _bosses.has(id)
+	if _finished and _result == "defeat":
+		base["defeat_reason"] = _defeat_reason(units)
 	base["units"] = units
 	base["projectiles"] = snap.get("projectiles", [])
 	return base
+
+
+## 失败到底是"打不动"还是"扛不住"。
+## 超时 = 输出不够（人还活着，血没打完）；全灭 = 生存不够。
+## 两者在玩家眼里都是"过不了"，但该补哪一栏完全不同 ——
+## 只说"提升等级"等于什么都没说。
+func _defeat_reason(units: Array) -> String:
+	if units.is_empty():
+		return ""
+	for unit in units:
+		if String(unit.get("team", "")) == "red" and float(unit.get("hp", 0.0)) > 0.0:
+			return "timeout"
+	return "wipe"
 
 
 ## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。

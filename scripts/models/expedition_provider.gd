@@ -326,8 +326,15 @@ func _settle(snap: Dictionary) -> void:
 			_stage_name(), int(round(seconds)), loot,
 			"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
 	else:
-		_result_text = "未能通过 %s（%d 秒）。先去居所提升等级，或者换一关。" % [
-			_stage_name(), int(round(seconds))]
+		# 输要输得明白：超时（人还在、血没打完）和全灭（被打光）该补的东西不一样。
+		# 以前两种情况都写"先去居所提升等级"，玩家照着点进去也不知道点哪一栏。
+		var why := String(snap.get("defeat_reason", ""))
+		var advice := "先去居所提升等级，或者换一关。"
+		if why == "timeout":
+			advice = "时限内没打完 —— 补输出（等级 / 武器强化）比补血管用，或多带一个人。"
+		elif why == "wipe":
+			advice = "队伍被打光了 —— 补生命（等级 / 防具强化）或换个前排，或多带一个人。"
+		_result_text = "未能通过 %s（%d 秒）。%s" % [_stage_name(), int(round(seconds)), advice]
 	# 结算面板的数据：界面只负责显示，奖励口径全在这一层算完。
 	var next_index := stage_index + 1
 	var has_next := next_index < Expedition.total_stages() and bool(_stage_gate(next_index).get("ok", false))

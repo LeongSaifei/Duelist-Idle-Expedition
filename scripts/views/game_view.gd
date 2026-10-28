@@ -71,11 +71,10 @@ var lobby_rows: VBoxContainer
 var lobby_header: Button
 var lobby_signature := ""
 var forge_material_signature := ""
-## 居所详情里的天赋块（见 _build_talent_block）。
+## 居所详情里的天赋块（见 _build_talent_block）。只读：天赋随人固定，没有刷新入口。
 var talent_block: VBoxContainer
 var talent_rows: VBoxContainer
 var talent_attempt: Label
-var talent_refresh: Button
 var talent_signature := ""
 ## 没实装 / 没解锁的角色卡统一压成这个冷灰：饱和度掉下去，亮度也降一档，
 ## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
@@ -254,8 +253,15 @@ func _extra_button(text: String, callback: Callable) -> Button:
 	return button
 
 
-## 居所详情里的「天赋」块：三项倍率 + 刷新按钮。
+## 居所详情里的「天赋」块：三项倍率，**只读**。
 ## 挂在兵装档案（Dossier）里、属性行之后——天赋本来就是"属性的来源"。
+##
+## 这里曾经挂过一个「刷新天赋」按钮。它是个死按钮：居所里显示的每一个人
+## 都已经在旅团名册上，而 `GameModel.talent_locked()` 对已招募的人恒为真，
+## 所以那个按钮永远是灰的、点了也不会有事发生。天赋在招募那一刻就定下了
+## （见 game_model.gd::refresh_talent 的注释），大厅里「换一批」重掷的是
+## **还没入队的那批人**的天赋，那才是唯一能改天赋的地方。
+## 结论：养成界面不该展示一个不能按的按钮，按钮已删，只留读数。
 func _build_talent_block() -> void:
 	# 组员把旅团档案重排成 Details/Journal/Body/Scroll/Content，节点名不再是 Dossier。
 	# 所以按"属性值所在的父节点"定位，不按固定名字找 —— 以后再改名也不会挂错地方。
@@ -285,12 +291,6 @@ func _build_talent_block() -> void:
 	talent_rows = VBoxContainer.new()
 	talent_rows.add_theme_constant_override("separation", 1)
 	block.add_child(talent_rows)
-	talent_refresh = Button.new()
-	talent_refresh.text = "刷新天赋"
-	talent_refresh.custom_minimum_size.y = 32
-	talent_refresh.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	talent_refresh.pressed.connect(func(): action_requested.emit("talent", selected_hero))
-	block.add_child(talent_refresh)
 	host.add_child(block)
 	# 放在属性行（Hp/Atk/Def/Interval）之后、技能标题之前。
 	var target := host.get_child_count() - 1
@@ -300,8 +300,8 @@ func _build_talent_block() -> void:
 	talent_block = block
 
 
-## 天赋面板刷新。三项互相独立，各自标倍率 + 档位；
-## 已入队的人不能刷新（天赋随人固定），按钮直接禁用并说明原因。
+## 天赋面板刷新。三项互相独立，各自标倍率 + 档位。
+## 只画读数，不做任何"重掷"——天赋在招募那一刻就固定了。
 func _refresh_talent() -> void:
 	if talent_block == null or presentation.is_empty():
 		return
@@ -341,16 +341,8 @@ func _refresh_talent() -> void:
 		tier.add_theme_color_override("font_color", UI.MUTED)
 		row.add_child(tier)
 		talent_rows.add_child(row)
-	talent_attempt.text = "已入队 · 固定" if owned else ("第 %d 次测定" % (attempt + 1))
-	talent_attempt.tooltip_text = "天赋随人：招募前可以刷新，入队后终身固定，高等级也只乘在成长之上。"
-	var refresh: Dictionary = data.get("talent_refresh", {})
-	# 档位是离散的，所以按钮只报"这一档叫什么"，不报小数点；每天第一次免费要写出来。
-	var cost := int(data.get("talent_cost", Data.TALENT_REFRESH_COST))
-	talent_refresh.text = "刷新天赋 · 今日免费" if cost <= 0 else "刷新天赋 · %s 金币" % _number(cost)
-	talent_refresh.disabled = owned or not bool(refresh.get("ok", false))
-	var next_gate: Dictionary = presentation.get("talent_gate", {})
-	talent_refresh.tooltip_text = str(refresh.get("reason", "")) if not String(refresh.get("reason", "")).is_empty() \
-		else ("营火 Lv.%d 之后才会抽到「%s」" % [int(next_gate.get("camp", 0)), str(next_gate.get("name", ""))] if not next_gate.is_empty() else "")
+	talent_attempt.text = "入队后固定"
+	talent_attempt.tooltip_text = "天赋随人：招募那一刻定下，之后终身不变；高等级也只乘在成长之上。"
 
 
 ## 档位配色按组员的米色纸面重挑：原来的浅金/浅绿是给深色皮肤用的，
