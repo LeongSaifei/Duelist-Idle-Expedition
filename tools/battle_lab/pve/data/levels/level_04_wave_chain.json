@@ -1,0 +1,137 @@
+{
+	"schema_version": 1,
+	"id": "lvl_04_wave_chain",
+	"name": "第四关：清波竞速",
+	"description": "清波衔接示例：第一波蜂群，清空后等1.5秒进入第二波；第二波重装兵与波内1.5秒增援，清空后等3秒进入最终混合波。每波time从本波启动计时，总成绩包含等待。",
+	"map": {
+		"width": 10,
+		"height": 7,
+		"deployment": [
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000",
+			"1100000000"
+		]
+	},
+	"rules": {
+		"max_units": 4,
+		"timeout": 90,
+		"revives": 2,
+		"revive_delay": 3,
+		"default_seed": 20261021
+	},
+	"enemy_templates": {
+		"swarmling": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 12,
+				"damage": 4,
+				"attack_interval": 1.0,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.1,
+				"move_speed": 1.7,
+				"radius": 0.3,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		},
+		"brute": {
+			"class_id": "warrior",
+			"stats": {
+				"hp": 300,
+				"damage": 8,
+				"attack_interval": 1.8,
+				"range": 0.15,
+				"windup": 0,
+				"backswing": 0.2,
+				"move_speed": 0.9,
+				"radius": 0.45,
+				"projectile_speed": 0,
+				"aoe_radius": 0
+			}
+		}
+	},
+	"spawns": [
+		{
+			"id": "swarm_pack_a",
+			"time": 0,
+			"template_id": "swarmling",
+			"cell": [
+				8,
+				2
+			],
+			"count": 12,
+			"interval": 0.15,
+			"wave": "opening"
+		},
+		{
+			"id": "brute_a",
+			"time": 0,
+			"template_id": "brute",
+			"cell": [
+				8,
+				4
+			],
+			"count": 1,
+			"interval": 0,
+			"wave": "reinforcement"
+		},
+		{
+			"id": "swarm_pack_b",
+			"time": 1.5,
+			"template_id": "swarmling",
+			"cell": [
+				8,
+				5
+			],
+			"count": 10,
+			"interval": 0.2,
+			"wave": "reinforcement"
+		},
+		{
+			"id": "brute_b",
+			"time": 0,
+			"template_id": "brute",
+			"cell": [
+				8,
+				3
+			],
+			"count": 1,
+			"interval": 0,
+			"wave": "final"
+		},
+		{
+			"id": "swarm_pack_c",
+			"time": 2,
+			"template_id": "swarmling",
+			"cell": [
+				8,
+				6
+			],
+			"count": 12,
+			"interval": 0.15,
+			"wave": "final"
+		}
+	],
+	"waves": [
+		{
+			"id": "opening",
+			"name": "蜂群试探",
+			"wait_after_clear": 1.5
+		},
+		{
+			"id": "reinforcement",
+			"name": "重装与增援",
+			"wait_after_clear": 3.0
+		},
+		{
+			"id": "final",
+			"name": "最终混合波",
+			"wait_after_clear": 0
+		}
+	]
+}

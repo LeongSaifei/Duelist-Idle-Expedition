@@ -1,0 +1,258 @@
+{
+  "format": "point-circle-battle-v1",
+  "fixture_id": "lab_normal_7x10_6v10",
+  "notes": "Normal class values on 7x10 terrain; local lab fixture. Local lab topology repair: removed diagonal pinches; not the original benchmark fixture.",
+  "map": {
+    "id": "hard_7x10_6v10",
+    "name": "7×10 曲折地形 · 正常战斗 6v10（对角缝修正版）",
+    "width": 7,
+    "height": 10,
+    "terrain": [
+      "..#....",
+      "....#..",
+      "..#....",
+      ".......",
+      "..##...",
+      ".......",
+      "..##...",
+      "...##..",
+      "....#..",
+      "....#.."
+    ],
+    "deployment": [
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022",
+      "1100022"
+    ]
+  },
+  "placements": [
+    {
+      "id": "red_tank_1",
+      "team": "red",
+      "class_id": "tank",
+      "position": [
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "id": "red_tank_2",
+      "team": "red",
+      "class_id": "tank",
+      "position": [
+        1.5,
+        6.5
+      ]
+    },
+    {
+      "id": "red_warrior_1",
+      "team": "red",
+      "class_id": "warrior",
+      "position": [
+        1.5,
+        4.5
+      ]
+    },
+    {
+      "id": "red_warrior_2",
+      "team": "red",
+      "class_id": "warrior",
+      "position": [
+        1.5,
+        8.5
+      ]
+    },
+    {
+      "id": "red_mage_1",
+      "team": "red",
+      "class_id": "mage",
+      "position": [
+        0.5,
+        3.5
+      ]
+    },
+    {
+      "id": "red_archer_1",
+      "team": "red",
+      "class_id": "archer",
+      "position": [
+        0.5,
+        7.5
+      ]
+    },
+    {
+      "id": "blue_tank_1",
+      "team": "blue",
+      "class_id": "tank",
+      "position": [
+        5.5,
+        0.5
+      ]
+    },
+    {
+      "id": "blue_tank_2",
+      "team": "blue",
+      "class_id": "tank",
+      "position": [
+        5.5,
+        3.5
+      ]
+    },
+    {
+      "id": "blue_tank_3",
+      "team": "blue",
+      "class_id": "tank",
+      "position": [
+        5.5,
+        6.5
+      ]
+    },
+    {
+      "id": "blue_warrior_1",
+      "team": "blue",
+      "class_id": "warrior",
+      "position": [
+        5.5,
+        2.5
+      ]
+    },
+    {
+      "id": "blue_warrior_2",
+      "team": "blue",
+      "class_id": "warrior",
+      "position": [
+        5.5,
+        5.5
+      ]
+    },
+    {
+      "id": "blue_warrior_3",
+      "team": "blue",
+      "class_id": "warrior",
+      "position": [
+        5.5,
+        9.5
+      ]
+    },
+    {
+      "id": "blue_mage_1",
+      "team": "blue",
+      "class_id": "mage",
+      "position": [
+        6.5,
+        1.5
+      ]
+    },
+    {
+      "id": "blue_mage_2",
+      "team": "blue",
+      "class_id": "mage",
+      "position": [
+        6.5,
+        7.5
+      ]
+    },
+    {
+      "id": "blue_archer_1",
+      "team": "blue",
+      "class_id": "archer",
+      "position": [
+        6.5,
+        4.5
+      ]
+    },
+    {
+      "id": "blue_archer_2",
+      "team": "blue",
+      "class_id": "archer",
+      "position": [
+        6.5,
+        8.5
+      ]
+    }
+  ],
+  "classes": {
+    "tank": {
+      "hp": 400.0,
+      "damage": 7,
+      "attack_interval": 1.2,
+      "range": 0.44999999999999996,
+      "windup": 0.0,
+      "backswing": 0.15,
+      "move_speed": 1.5,
+      "projectile_speed": 0.0,
+      "aoe_radius": 0.0,
+      "body_size": [
+        0.6,
+        0.6
+      ],
+      "hurt_shape": "circle",
+      "hurt_radius": 0.3
+    },
+    "warrior": {
+      "hp": 160.0,
+      "damage": 24,
+      "attack_interval": 1.2,
+      "range": 0.3,
+      "windup": 0.0,
+      "backswing": 0.15,
+      "move_speed": 1.5,
+      "projectile_speed": 0.0,
+      "aoe_radius": 0.0,
+      "body_size": [
+        0.6,
+        0.6
+      ],
+      "hurt_shape": "circle",
+      "hurt_radius": 0.3
+    },
+    "mage": {
+      "hp": 100,
+      "damage": 12,
+      "attack_interval": 1.8,
+      "range": 2.4,
+      "windup": 0.3,
+      "backswing": 0.2,
+      "move_speed": 1.5,
+      "projectile_speed": 5.0,
+      "aoe_radius": 0.8,
+      "body_size": [
+        0.6,
+        0.6
+      ],
+      "hurt_shape": "circle",
+      "hurt_radius": 0.3
+    },
+    "archer": {
+      "hp": 100,
+      "damage": 15,
+      "attack_interval": 1.2,
+      "range": 3.2,
+      "windup": 0.2,
+      "backswing": 0.15,
+      "move_speed": 1.5,
+      "projectile_speed": 7.0,
+      "aoe_radius": 0.0,
+      "body_size": [
+        0.6,
+        0.6
+      ],
+      "hurt_shape": "circle",
+      "hurt_radius": 0.3
+    }
+  },
+  "options": {
+    "max_units": 16,
+    "timeout": 120,
+    "retarget_interval": 0.2,
+    "random_seed": 20261020,
+    "target_epsilon": 1e-05
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "tutorial_02_warrior",
+  "name": "历史草稿 · 职业教学②：战士——近身解决强敌",
+  "description": "历史教学草稿：未按当前职业数值和点寻路重新验收，不代表当前存在职业必需的通关解。\n目标：6.5秒内解决近处180HP的强敌。建议在唯一部署格放1名战士，用近身单体输出抢在时限前击杀。本关无复活；射手或法师需要更多命中，坦克输出不足。可替换职业观察超时原因。",
+  "map": {
+    "width": 5,
+    "height": 3,
+    "deployment": [
+      "00000",
+      "01000",
+      "00000"
+    ]
+  },
+  "rules": {
+    "max_units": 1,
+    "timeout": 6.5,
+    "revives": 0,
+    "revive_delay": 5,
+    "default_seed": 2026101919
+  },
+  "enemy_templates": {
+    "duelist": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 180,
+        "damage": 8,
+        "attack_interval": 1.2,
+        "range": 0.15,
+        "windup": 0,
+        "backswing": 0.15,
+        "move_speed": 1.0,
+        "radius": 0.3,
+        "projectile_speed": 0,
+        "aoe_radius": 0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "lesson",
+      "name": "职业试炼",
+      "wait_after_clear": 0
+    }
+  ],
+  "spawns": [
+    {
+      "id": "enemy_1",
+      "time": 0,
+      "template_id": "duelist",
+      "cell": [
+        2,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "lesson"
+    }
+  ]
+}

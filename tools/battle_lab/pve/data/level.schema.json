@@ -1,0 +1,373 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://duelist-idle-expedition.invalid/schema/pve-level-v1.json",
+	"title": "PvE level (schema v1)",
+	"description": "PvE 关卡文档 v1。部署字符 1 表示允许红方玩家部署，0 表示不可部署；敌兵出生不受蓝色部署格限制（不参与部署格校验），但不得在障碍格内部或地图外，近战模板也不得生成在固定远程位 F 上。map.terrain 是可选地形层：. 普通地面、# 静态障碍（不可部署/生成/通行）、F 固定远程位（法师/射手可部署或生成，出生即固定）。地形拓扑（含对角缝）复用 tools/battle_lab/scripts/map_legality.gd：存在对角缝的地形整体非法，不得保存/加载/启动。本文件只描述结构约束，权威校验始终是 scripts/pve/pve_level.gd；跨字段规则（波次 id 唯一、spawns[].wave 必须引用存在的波次、每波至少一条 spawn、模板引用、部署行数/长度、coords 落在 map 内、敌兵总数<=512、波次静态截止下界、# 不得 deployment=1、有敌方 spawn 落点的 F 不得同时是玩家部署格、F 敌兵 count 必须为 1、同波同 F 只能一名固定敌人、F 上的玩家部署仅限法师/射手）无法用 JSON Schema 表达，由运行时校验。所有数值必须有限，整数字段可用数学上取整的 JSON 数值表示。",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schema_version",
+		"id",
+		"name",
+		"map",
+		"enemy_templates",
+		"spawns"
+	],
+	"properties": {
+		"schema_version": {
+			"const": 1
+		},
+		"id": {
+			"type": "string",
+			"minLength": 1,
+			"pattern": "\\S"
+		},
+		"name": {
+			"type": "string"
+		},
+		"description": {
+			"type": "string",
+			"description": "作者注记，可选。"
+		},
+		"map": {
+			"$ref": "#/$defs/map"
+		},
+		"rules": {
+			"$ref": "#/$defs/rules"
+		},
+		"enemy_templates": {
+			"$ref": "#/$defs/enemy_templates"
+		},
+		"spawns": {
+			"type": "array",
+			"description": "出怪记录。无waves时time为开战绝对秒；有waves时相对所属波开始。波次引用、唯一性、总人数和固定步截止下界由运行时校验。",
+			"minItems": 1,
+			"maxItems": 512,
+			"items": {
+				"$ref": "#/$defs/spawn"
+			}
+		},
+		"waves": {
+			"type": "array",
+			"minItems": 1,
+			"maxItems": 64,
+			"description": "可选清波衔接顺序（文档级开关）。省略时保持旧版绝对时间表，spawns[].wave 仍只是注释标签，行为与规范化输出完全不变。给出时：数组顺序即开战顺序（不排序），每波 id 唯一且非空，每波至少一条 spawn，不支持波之间重叠（每条 spawn 只属于一个波，靠 spawns[].wave 指定）。最后一波的 wait_after_clear 会被保存但被忽略（没有下一波可等）。波次引用与静态截止下界由运行时校验。",
+			"items": {
+				"$ref": "#/$defs/wave"
+			}
+		}
+	},
+	"$defs": {
+		"wave": {
+			"type": "object",
+			"description": "一个清波衔接波次。id 在关卡内唯一且非空（唯一性由运行时校验）；name 只用于 UI 展示。",
+			"additionalProperties": false,
+			"required": [
+				"id"
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "\\S",
+					"description": "波次 id；spawns[].wave 必须引用它。"
+				},
+				"name": {
+					"type": "string",
+					"description": "显示名，可选；缺省时 UI 回退到 id。"
+				},
+				"wait_after_clear": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 3600,
+					"default": 0,
+					"description": "本波清空后到下一波开始的等待秒数；0 也至少要到下一个模拟步。最后一波该字段被保存但被忽略。"
+				}
+			}
+		},
+		"deployment_row": {
+			"type": "string",
+			"description": "一行部署字符，长度等于 map.width，只允许 0/1。",
+			"pattern": "^[01]{1,32}$"
+		},
+		"terrain_row": {
+			"type": "string",
+			"description": "一行地形字符，长度等于 map.width，只允许 .（普通地面）/ #（静态障碍）/ F（固定远程位）。",
+			"pattern": "^[.#F]{1,32}$"
+		},
+		"terrain": {
+			"type": "array",
+			"description": "可选地形层：height 行，每行 width 个字符。省略表示全地面，旧文件不会被注入该字段。'#' 不可部署、生成或通行；'F' 是固定远程位，玩家只能在其上部署法师/射手（deployment=1 合法），敌兵只能生成法师/射手且出生即固定。有敌方 spawn 落点的 F 不能同时是玩家部署格。F 敌兵的 count 必须为 1，且同波同 F 只能有一名固定敌人（不同有序波可复用）。这些交叉规则由运行时校验。对角缝（两格障碍只对角相接、没有共用边）非法，由 tools/battle_lab/scripts/map_legality.gd 判定。",
+			"minItems": 1,
+			"maxItems": 32,
+			"items": {
+				"$ref": "#/$defs/terrain_row"
+			}
+		},
+		"cell": {
+			"type": "array",
+			"description": "棋盘格坐标 [x, y]；x 0..31、y 0..31，且必须落在 map 尺寸内。",
+			"minItems": 2,
+			"maxItems": 2,
+			"prefixItems": [
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				},
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				}
+			],
+			"items": false
+		},
+		"map": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"width",
+				"height",
+				"deployment"
+			],
+			"properties": {
+				"width": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"height": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"deployment": {
+					"type": "array",
+					"description": "height 行部署字符串，每行 width 个 0/1 字符，至少一个玩家格 1。",
+					"minItems": 1,
+					"maxItems": 32,
+					"items": {
+						"$ref": "#/$defs/deployment_row"
+					}
+				},
+				"terrain": {
+					"$ref": "#/$defs/terrain"
+				}
+			}
+		},
+		"rules": {
+			"type": "object",
+			"description": "全部字段可省略，省略时用默认值补齐。",
+			"additionalProperties": false,
+			"properties": {
+				"max_units": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 12,
+					"default": 4
+				},
+				"timeout": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600,
+					"default": 120
+				},
+				"revives": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 20,
+					"default": 2
+				},
+				"revive_delay": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 3600,
+					"default": 5
+				},
+				"default_seed": {
+					"type": "integer",
+					"minimum": -9007199254740991,
+					"maximum": 9007199254740991,
+					"default": 0
+				}
+			}
+		},
+		"stats": {
+			"type": "object",
+			"description": "必须与 BattleConfig.class_fields() 完全一致：10 个统计字段齐全且都是有限数值。语义：radius 是圆形受击半径与绘制尺寸（直径 = 2*radius），不是寻路碰撞半径；range 是攻击者中心到目标\"受击边缘\"的距离，转换到 point 核心时原样保留，不自动加减半径。移动单位是数学点，受击/显示尺寸可以越界压墙。",
+			"additionalProperties": false,
+			"required": [
+				"hp",
+				"damage",
+				"attack_interval",
+				"range",
+				"windup",
+				"backswing",
+				"move_speed",
+				"radius",
+				"projectile_speed",
+				"aoe_radius"
+			],
+			"properties": {
+				"hp": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"damage": {
+					"type": "number",
+					"minimum": 0
+				},
+				"attack_interval": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"range": {
+					"type": "number",
+					"minimum": 0,
+					"description": "攻击者中心到目标受击边缘的距离；不做半径加减。"
+				},
+				"windup": {
+					"type": "number",
+					"minimum": 0
+				},
+				"backswing": {
+					"type": "number",
+					"minimum": 0
+				},
+				"move_speed": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"radius": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 0.5,
+					"description": "圆形受击半径与绘制尺寸（直径 = 2*radius），不是寻路碰撞半径。"
+				},
+				"projectile_speed": {
+					"type": "number",
+					"minimum": 0
+				},
+				"aoe_radius": {
+					"type": "number",
+					"minimum": 0
+				}
+			}
+		},
+		"enemy_template": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"class_id",
+				"stats"
+			],
+			"properties": {
+				"class_id": {
+					"enum": [
+						"tank",
+						"warrior",
+						"mage",
+						"archer"
+					]
+				},
+				"stats": {
+					"$ref": "#/$defs/stats"
+				},
+				"name": {
+					"type": "string",
+					"description": "可选展示名（情报预览/图鉴用）。省略或空串时界面回退显示模板 id；旧文件不会被强行注入该字段。"
+				},
+				"description": {
+					"type": "string",
+					"description": "可选机制说明（情报预览/图鉴用）。省略时按空串处理；旧文件不会被强行注入该字段。"
+				}
+			}
+		},
+		"enemy_templates": {
+			"type": "object",
+			"description": "模板 id -> 模板定义；至少一个模板，且 spawns[].template_id 必须引用存在的模板。",
+			"minProperties": 1,
+			"propertyNames": {
+				"minLength": 1,
+				"pattern": "\\S"
+			},
+			"additionalProperties": {
+				"$ref": "#/$defs/enemy_template"
+			}
+		},
+		"spawn": {
+			"type": "object",
+			"description": "一条出怪记录。普通地面支持 count>1 的连续生成；生成格为地形 F 时 count 必须为 1，且同波同 F 只能有一名固定敌人（不同有序波可复用）。",
+			"additionalProperties": false,
+			"required": [
+				"id",
+				"time",
+				"template_id",
+				"cell"
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "\\S"
+				},
+				"time": {
+					"type": "number",
+					"description": "生成时间（秒），相对基准由文档级 waves 决定：无 waves 时是开战绝对时间；有 waves 时相对所属波次的开始时间。",
+					"minimum": 0
+				},
+				"template_id": {
+					"type": "string",
+					"minLength": 1
+				},
+				"cell": {
+					"$ref": "#/$defs/cell"
+				},
+				"count": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 512,
+					"default": 1
+				},
+				"interval": {
+					"type": "number",
+					"minimum": 0,
+					"default": 0
+				},
+				"wave": {
+					"type": "string",
+					"description": "无顶层 waves 时是可选注释标签（只写进 spawn 事件便于 UI 分组）；有顶层 waves 时是必填的波次 id 引用，必须与 waves[].id 完全一致。"
+				}
+			}
+		}
+	},
+	"allOf": [
+		{
+			"description": "有 waves 时每条 spawn 必须带 wave 引用；引用目标是否存在、每波是否至少一条 spawn 由运行时校验。",
+			"if": {
+				"required": [
+					"waves"
+				]
+			},
+			"then": {
+				"properties": {
+					"spawns": {
+						"items": {
+							"required": [
+								"wave"
+							],
+							"properties": {
+								"wave": {
+									"type": "string",
+									"minLength": 1,
+									"pattern": "\\S"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

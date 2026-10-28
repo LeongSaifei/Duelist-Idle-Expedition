@@ -1,0 +1,1064 @@
+{
+  "schema_version": 1,
+  "id": "tutorial_01_tank",
+  "name": "职业教学①：坦克——双路承压",
+  "description": "上下双路，11×8地图，中间两排墙；左侧前三列全部可部署，共24格，最多6人。两波均上下同步、每12秒一组：第一波每路4组，第二波每路6组。\n每路每组1名战士、2名射手、1名法师，远程占75%。战士先生成，0.4秒后两名射手分格同时生成，1.2秒后生成法师；同一出怪格最短间隔1.2秒。六处出怪点为(10,0)、(10,1)、(10,2)、(10,5)、(10,6)、(10,7)，坐标从0计。\n战士HP150、伤害10/0.8秒；射手HP90、伤害12/0.9秒、射程3.2；法师HP90、伤害16/1.4秒、射程2.4、范围半径0.8。以中高持续远程火力为主，少量近战先行接敌。\n波间等待6秒；每人额外复活2次、延迟5秒，总时限180秒。墙仅阻挡移动；没有嘲讽与单位阻挡。此版按要求未实测，不保证通关或职业必要性。",
+  "map": {
+    "width": 11,
+    "height": 8,
+    "deployment": [
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000"
+    ],
+    "terrain": [
+      "...........",
+      "...........",
+      "...........",
+      "...#####...",
+      "...#####...",
+      "...........",
+      "...........",
+      "..........."
+    ]
+  },
+  "rules": {
+    "max_units": 6,
+    "timeout": 180,
+    "revives": 2,
+    "revive_delay": 5,
+    "default_seed": 20261028
+  },
+  "enemy_templates": {
+    "raider": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 150,
+        "damage": 10,
+        "attack_interval": 0.8,
+        "range": 0.45,
+        "windup": 0,
+        "backswing": 0.2,
+        "move_speed": 1.5,
+        "radius": 0.3,
+        "projectile_speed": 0,
+        "aoe_radius": 0
+      },
+      "name": "高质量战士",
+      "description": "150生命，每0.8秒造成10点近战伤害；少量近战负责先行接敌。"
+    },
+    "support_archer": {
+      "class_id": "archer",
+      "name": "强攻射手",
+      "description": "90生命，每0.9秒造成12点远程单体伤害，射程3.2。",
+      "stats": {
+        "hp": 90,
+        "damage": 12,
+        "attack_interval": 0.9,
+        "range": 3.2,
+        "windup": 0.2,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 7.0,
+        "aoe_radius": 0
+      }
+    },
+    "assault_mage": {
+      "class_id": "mage",
+      "name": "强攻法师",
+      "description": "90生命，每1.4秒造成16点范围伤害，射程2.4，爆炸半径0.8。",
+      "stats": {
+        "hp": 90,
+        "damage": 16,
+        "attack_interval": 1.4,
+        "range": 2.4,
+        "windup": 0.3,
+        "backswing": 0.2,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 5.0,
+        "aoe_radius": 0.8
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "staggered",
+      "name": "第一波：远程压制",
+      "wait_after_clear": 6
+    },
+    {
+      "id": "together",
+      "name": "第二波：持续火力",
+      "wait_after_clear": 0
+    }
+  ],
+  "spawns": [
+    {
+      "id": "staggered_upper_0_front",
+      "time": 0,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_0_archer_a",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_0_archer_b",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_0_mage",
+      "time": 1.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_0_front",
+      "time": 0,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_0_archer_a",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_0_archer_b",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_0_mage",
+      "time": 1.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_1_front",
+      "time": 12,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_1_archer_a",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_1_archer_b",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_1_mage",
+      "time": 13.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_1_front",
+      "time": 12,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_1_archer_a",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_1_archer_b",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_1_mage",
+      "time": 13.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_2_front",
+      "time": 24,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_2_archer_a",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_2_archer_b",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_2_mage",
+      "time": 25.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_2_front",
+      "time": 24,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_2_archer_a",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_2_archer_b",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_2_mage",
+      "time": 25.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_3_front",
+      "time": 36,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_3_archer_a",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_3_archer_b",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_upper_3_mage",
+      "time": 37.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_3_front",
+      "time": 36,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_3_archer_a",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_3_archer_b",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "staggered_lower_3_mage",
+      "time": 37.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "staggered"
+    },
+    {
+      "id": "together_upper_0_front",
+      "time": 0,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_0_archer_a",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_0_archer_b",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_0_mage",
+      "time": 1.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_0_front",
+      "time": 0,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_0_archer_a",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_0_archer_b",
+      "time": 0.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_0_mage",
+      "time": 1.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_1_front",
+      "time": 12,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_1_archer_a",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_1_archer_b",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_1_mage",
+      "time": 13.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_1_front",
+      "time": 12,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_1_archer_a",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_1_archer_b",
+      "time": 12.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_1_mage",
+      "time": 13.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_2_front",
+      "time": 24,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_2_archer_a",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_2_archer_b",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_2_mage",
+      "time": 25.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_2_front",
+      "time": 24,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_2_archer_a",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_2_archer_b",
+      "time": 24.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_2_mage",
+      "time": 25.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_3_front",
+      "time": 36,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_3_archer_a",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_3_archer_b",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_3_mage",
+      "time": 37.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_3_front",
+      "time": 36,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_3_archer_a",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_3_archer_b",
+      "time": 36.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_3_mage",
+      "time": 37.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_4_front",
+      "time": 48,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_4_archer_a",
+      "time": 48.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_4_archer_b",
+      "time": 48.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_4_mage",
+      "time": 49.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_4_front",
+      "time": 48,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_4_archer_a",
+      "time": 48.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_4_archer_b",
+      "time": 48.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_4_mage",
+      "time": 49.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_5_front",
+      "time": 60,
+      "template_id": "raider",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_5_archer_a",
+      "time": 60.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        0
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_5_archer_b",
+      "time": 60.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        2
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_upper_5_mage",
+      "time": 61.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        1
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_5_front",
+      "time": 60,
+      "template_id": "raider",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_5_archer_a",
+      "time": 60.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        7
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_5_archer_b",
+      "time": 60.4,
+      "template_id": "support_archer",
+      "cell": [
+        10,
+        5
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    },
+    {
+      "id": "together_lower_5_mage",
+      "time": 61.2,
+      "template_id": "assault_mage",
+      "cell": [
+        10,
+        6
+      ],
+      "count": 1,
+      "interval": 0,
+      "wave": "together"
+    }
+  ]
+}

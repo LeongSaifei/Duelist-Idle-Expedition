@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "level_id": "tutorial_01_tank",
+  "placements": [
+    {
+      "id": "p0",
+      "class_id": "tank",
+      "cell": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "p1",
+      "class_id": "archer",
+      "cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "p2",
+      "class_id": "archer",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "p3",
+      "class_id": "tank",
+      "cell": [
+        2,
+        6
+      ]
+    },
+    {
+      "id": "p4",
+      "class_id": "archer",
+      "cell": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "p5",
+      "class_id": "archer",
+      "cell": [
+        0,
+        6
+      ]
+    }
+  ]
+}

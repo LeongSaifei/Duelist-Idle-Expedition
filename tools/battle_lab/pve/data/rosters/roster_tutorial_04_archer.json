@@ -1,0 +1,14 @@
+{
+	"schema_version": 1,
+	"level_id": "tutorial_04_archer",
+	"placements": [
+		{
+			"id": "p1_archer",
+			"class_id": "archer",
+			"cell": [
+				4,
+				2
+			]
+		}
+	]
+}

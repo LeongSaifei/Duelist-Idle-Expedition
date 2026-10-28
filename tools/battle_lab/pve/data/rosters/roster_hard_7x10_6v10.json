@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "level_id": "hard_7x10_6v10",
+  "placements": [
+    {
+      "id": "red_tank_1",
+      "class_id": "tank",
+      "cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "red_tank_2",
+      "class_id": "tank",
+      "cell": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "red_warrior_1",
+      "class_id": "warrior",
+      "cell": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "red_warrior_2",
+      "class_id": "warrior",
+      "cell": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": "red_mage_1",
+      "class_id": "mage",
+      "cell": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "red_archer_1",
+      "class_id": "archer",
+      "cell": [
+        0,
+        7
+      ]
+    }
+  ]
+}

@@ -199,6 +199,7 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 			"backswing_ticks": backswing_ticks,
 			"interval_ticks": interval_ticks,
 			"target_id": "",
+			"attack_target_locked": false,
 			"phase": "idle",
 			"next_release_tick": 0,
 			"backswing_end_tick": 0,
@@ -397,17 +398,21 @@ func _update_targets_and_movement(tick: int) -> void:
 		var phase := String(unit["phase"])
 		if phase == "windup" or phase == "backswing":
 			continue
-		# Experiment: every simulation tick reselects for all living units that
-		# are not in windup/backswing. The phase gate above preserves attacks.
-		# Keep _retarget_ticks unchanged: movement route cache TTL is independent.
-		unit["target_id"] = _select_enemy_id(unit, unit_index)
-		unit["retarget_tick"] = tick + 1
+		# 追击每 tick 重选；开始前摇后，仅在目标死亡/离开射程时解除持续锁定。
 		var target = _live_target(unit)
+		var keep_target := false
+		if bool(unit.get("attack_target_locked", false)) and target != null:
+			keep_target = _unit_can_attack(unit, target)
+		var selected_attackable := keep_target
+		if not keep_target:
+			unit["attack_target_locked"] = false
+			unit["target_id"] = _select_enemy_id(unit, unit_index)
+			unit["retarget_tick"] = tick + 1
+			target = _live_target(unit)
+			selected_attackable = _stage_selected_attackable
 		if target == null:
 			unit["phase"] = "idle"
 			continue
-		# 方案2：选择结果同步给出“选中目标当前是否可攻击”，不再重算 _unit_can_attack。
-		var selected_attackable := _stage_selected_attackable
 		_stage_selected_results += 1
 		if selected_attackable:
 			unit["phase"] = "cooldown"
@@ -534,6 +539,7 @@ func _begin_windups(tick: int) -> void:
 		if tick < start_at:
 			continue
 		unit["phase"] = "windup"
+		unit["attack_target_locked"] = true
 		unit["release_tick"] = tick + windup_ticks
 
 

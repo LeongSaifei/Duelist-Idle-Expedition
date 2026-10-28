@@ -1,4 +1,4 @@
-param([string]$GodotPath = '', [switch]$Test, [switch]$SmokeTest)
+﻿param([string]$GodotPath = '', [switch]$Test, [switch]$SmokeTest, [ValidateSet('Duel','Pve','Editor')][string]$Mode = 'Duel')
 $ErrorActionPreference = 'Stop'
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $logRoot = Join-Path $repoRoot '.local/artifacts\battle_lab'
@@ -20,6 +20,7 @@ try {
         $GodotPath = $engine
     }
     $GodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
+    $scenePath = switch ($Mode) { 'Pve' { 'res://tools/battle_lab/pve/main.tscn' } 'Editor' { 'res://tools/battle_lab/pve/editor.tscn' } default { 'res://tools/battle_lab/main.tscn' } }
     New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
     $oldAppData = $env:APPDATA
     try {
@@ -27,27 +28,28 @@ try {
         New-Item -ItemType Directory -Path $env:APPDATA -Force | Out-Null
         if ($Test -or $SmokeTest) {
             $coreCases = @('test_map_border', 'test_wall_union')
-            $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration') + $coreCases } else { @('smoke') }
+            $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration','test_pve_rules','test_pve_ui','test_pve_waves','test_pve_preview_model','test_pve_preview_board','test_pve_entry','test_pve_normal_fixture','test_pve_tank_lesson') + $coreCases } else { @('smoke') }
             foreach ($case in $cases) {
                 $stdout = Join-Path $logRoot ($case + '.stdout.log')
                 $stderr = Join-Path $logRoot ($case + '.stderr.log')
                 $arguments = @('--path', ('"' + $repoRoot + '"'), '--headless', '--log-file', ('"' + (Join-Path $logRoot ($case + '.engine.log')) + '"'))
                 if ($case -eq 'smoke') {
-                    $arguments += @('res://tools/battle_lab/main.tscn', '--quit-after', '180')
+                    $arguments += @($scenePath, '--quit-after', '180')
                 } else {
-                    $scriptRoot = if ($case -in $coreCases) { 'res://tests/battle_core/' } else { 'res://tools/battle_lab/tests/' }
+                    $scriptRoot = if ($case -in $coreCases) { 'res://tests/battle_core/' } elseif ($case -like 'test_pve_*') { 'res://tools/battle_lab/pve/tests/' } else { 'res://tools/battle_lab/tests/' }
                     $arguments += @('--script', ($scriptRoot + $case + '.gd'), '--', ('--out="' + (Join-Path $logRoot ($case + '.json')) + '"'))
                 }
                 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WorkingDirectory $repoRoot -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
                 $output = (Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue) + (Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue)
-                if ($process.ExitCode -ne 0 -or $output -match 'SCRIPT ERROR|Parse Error|String formatting error') {
+                $unexpectedErrors = @($output -split '[\r\n]+' | Where-Object { $_ -match '^(ERROR|SCRIPT ERROR):' -and $_ -ne 'ERROR: Failed to read the root certificate store.' })
+                if ($process.ExitCode -ne 0 -or $unexpectedErrors.Count -gt 0 -or $output -match 'SCRIPT ERROR|Parse Error|String formatting error') {
                     Write-Host $output
                     throw "Battle lab check failed: $case (exit $($process.ExitCode))"
                 }
                 Write-Host "$case passed"
             }
         } else {
-            $arguments = @('--path', ('"' + $repoRoot + '"'), 'res://tools/battle_lab/main.tscn', '--log-file', ('"' + (Join-Path $logRoot 'last-session.log') + '"'))
+            $arguments = @('--path', ('"' + $repoRoot + '"'), $scenePath, '--log-file', ('"' + (Join-Path $logRoot 'last-session.log') + '"'))
             Start-Process -FilePath $GodotPath -ArgumentList $arguments -WorkingDirectory $repoRoot -WindowStyle Normal | Out-Null
         }
     } finally { $env:APPDATA = $oldAppData }

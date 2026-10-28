@@ -213,8 +213,8 @@
   ],
   "classes": {
     "tank": {
-      "hp": 300,
-      "damage": 12,
+      "hp": 400.0,
+      "damage": 7,
       "attack_interval": 1.2,
       "range": 0.44999999999999996,
       "windup": 0.0,
@@ -230,10 +230,10 @@
       "hurt_radius": 0.3
     },
     "warrior": {
-      "hp": 180,
-      "damage": 36,
+      "hp": 160.0,
+      "damage": 24,
       "attack_interval": 1.2,
-      "range": 0.44999999999999996,
+      "range": 0.3,
       "windup": 0.0,
       "backswing": 0.15,
       "move_speed": 1.5,
@@ -248,9 +248,9 @@
     },
     "mage": {
       "hp": 100,
-      "damage": 24,
+      "damage": 12,
       "attack_interval": 1.8,
-      "range": 2.8,
+      "range": 2.4,
       "windup": 0.3,
       "backswing": 0.2,
       "move_speed": 1.5,
@@ -265,9 +265,9 @@
     },
     "archer": {
       "hp": 100,
-      "damage": 28,
+      "damage": 15,
       "attack_interval": 1.2,
-      "range": 3.8,
+      "range": 3.2,
       "windup": 0.2,
       "backswing": 0.15,
       "move_speed": 1.5,

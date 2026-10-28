@@ -47,6 +47,7 @@ func _run() -> void:
 		_test_config()
 		_test_arrow()
 		_test_fireball()
+		_test_attack_target_lock()
 		_test_determinism()
 	_write_report(started)
 
@@ -860,3 +861,59 @@ func _write_report(started: int) -> void:
 	file.store_string(JSON.stringify(_report, "  "))
 	file.close()
 	quit(code)
+
+func _test_attack_target_lock() -> void:
+	for class_id in ["archer", "mage"]:
+		var defs: Dictionary = _config.classes()
+		for key in defs:
+			defs[key]["hp"] = 10000.0
+			defs[key]["damage"] = 0.0
+			defs[key]["move_speed"] = 0.01
+		defs[class_id]["range"] = 3.2
+		var dep := _blank(10, 4, "0")
+		dep = _mark(dep, {Vector2i(1, 1): "1"}, "1")
+		dep = _mark(dep, {Vector2i(4, 1): "2", Vector2i(5, 1): "2"}, "2")
+		var sim = _sim.new()
+		var errors: Array = sim.start(_sim_map(_blank(10, 4), dep), [
+			_place("red", "red", class_id, Vector2(1.5, 1.5)),
+			_place("blue_a", "blue", "warrior", Vector2(4.5, 1.5)),
+			_place("blue_b", "blue", "warrior", Vector2(5.5, 1.5))], defs, _options(4))
+		_check("target_lock", errors.is_empty(), class_id + "/start", str(errors))
+		if not errors.is_empty(): continue
+		sim.step()
+		var red: Dictionary = sim._units_by_id["red"]
+		var a: Dictionary = sim._units_by_id["blue_a"]
+		var b: Dictionary = sim._units_by_id["blue_b"]
+		_check("target_lock", red.target_id == "blue_a" and red.get("attack_target_locked", false), class_id + "/lock_on_windup")
+		b.position = Vector2(2.5, 1.5)
+		for tick in range(35): sim.step()
+		_check("target_lock", red.target_id == "blue_a", class_id + "/keep_through_windup_backswing_cooldown")
+		a.position = Vector2(8.5, 1.5)
+		sim.step()
+		_check("target_lock", red.target_id == "blue_b", class_id + "/release_out_of_range")
+		# Force the next attack window open, then remove its living target.
+		red.next_release_tick = 0
+		sim.step()
+		a.position = Vector2(3.5, 1.5)
+		b.hp = 0.0
+		sim.step()
+		_check("target_lock", red.target_id == "blue_a", class_id + "/release_on_death")
+		# A merely selected target while waiting for the first attack is not locked.
+		red.phase = "cooldown"
+		red.attack_target_locked = false
+		red.next_release_tick = 10000
+		b.hp = 10000.0
+		b.dead = false
+		b.position = Vector2(2.5, 1.5)
+		sim.step()
+		_check("target_lock", red.target_id == "blue_b" and not red.attack_target_locked, class_id + "/no_lock_before_attack")
+		# Chase decisions still refresh each tick.
+		red.range = 0.1
+		red.move_speed = 1.5
+		a.position = Vector2(6.5, 1.5)
+		b.position = Vector2(8.5, 1.5)
+		sim.step()
+		var first: String = red.target_id
+		b.position = Vector2(3.5, 1.5)
+		sim.step()
+		_check("target_lock", first == "blue_a" and red.target_id == "blue_b", class_id + "/chase_reselect_each_tick")

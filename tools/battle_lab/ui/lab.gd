@@ -69,6 +69,10 @@ var phase: String = "preparing"
 var player: Variant = null
 var board: Control = null
 
+var _pve_closing := false
+var _pve_old_auto_quit := true
+var _pve_tool: Control = null
+var _pve_buttons: Array[Button] = []
 var _map_editor: Control = null
 var _map_editor_button: Button = null
 var _main_panel: Control = null
@@ -108,6 +112,7 @@ var _advance_us: Array[int] = []
 
 ## Override desktop idle window settings only for this standalone tool scene.
 func _enter_tree() -> void:
+	preload("res://tools/battle_lab/pve/tool_theme.gd").apply(self)
 	preload("res://scripts/views/tool_window.gd").configure(self, Vector2i(1280, 820), Vector2i(1150, 740))
 
 
@@ -794,6 +799,12 @@ func _build_ui() -> void:
 	title.text = "独立战斗台 · v28 有界播放缓冲"
 	title.add_theme_font_size_override("font_size", 19)
 	header.add_child(title)
+	for entry in [{"text": "PvE 关卡测试", "editor": false}, {"text": "PvE 关卡编辑", "editor": true}]:
+		var mode_button := Button.new()
+		mode_button.text = String(entry.text)
+		mode_button.pressed.connect(open_pve_tool.bind(bool(entry.editor)))
+		header.add_child(mode_button)
+		_pve_buttons.append(mode_button)
 	var header_spacer := Control.new()
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(header_spacer)
@@ -1037,6 +1048,8 @@ func _refresh_controls() -> void:
 	_seed_spin.editable = preparing
 	_save_button.disabled = not preparing
 	_map_editor_button.disabled = not preparing or _map_editor != null
+	for button in _pve_buttons:
+		button.disabled = not preparing or _map_editor != null or _pve_tool != null
 	_load_button.disabled = false
 
 
@@ -1309,3 +1322,62 @@ func apply_map_document(document: Dictionary) -> Array[String]:
 
 func _on_editor_apply(document: Dictionary) -> void:
 	if apply_map_document(document).is_empty(): close_map_editor()
+
+
+## PvE tools own detached level documents; returning preserves the red/blue draft.
+func open_pve_tool(editor: bool = false) -> Array[String]:
+	if phase != "preparing" or _map_editor != null:
+		return ["请先重置战斗并关闭地图编辑器，再打开 PvE 工具。"]
+	if _pve_tool != null: return []
+	var path := "res://tools/battle_lab/pve/pve_editor.gd" if editor else "res://tools/battle_lab/pve/pve_tester.gd"
+	var script = load(path)
+	if script == null:
+		var errors: Array[String] = ["无法加载 PvE 工具，请查看日志。"]
+		_show_errors(errors)
+		return errors
+	_sync_seed_from_ui()
+	_pve_tool = script.new()
+	_pve_tool.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pve_tool.z_index = 20
+	_pve_tool.back_requested.connect(close_pve_tool)
+	_pve_closing = false
+	add_child(_pve_tool)
+	if _pve_tool.has_method("set_back_available"):
+		_pve_tool.set_back_available(true)
+	if editor:
+		_pve_old_auto_quit = get_tree().auto_accept_quit
+		get_tree().auto_accept_quit = false
+		get_window().close_requested.connect(_on_pve_window_close)
+	preload("res://scripts/views/tool_window.gd").configure(self, Vector2i(1280, 850), Vector2i(1150, 740))
+	_main_panel.hide()
+	_update_controls()
+	return []
+
+
+func close_pve_tool() -> void:
+	if get_window().close_requested.is_connected(_on_pve_window_close):
+		get_window().close_requested.disconnect(_on_pve_window_close)
+		get_tree().auto_accept_quit = _pve_old_auto_quit
+	if _pve_tool != null:
+		remove_child(_pve_tool)
+		_pve_tool.queue_free()
+		_pve_tool = null
+	if _pve_closing:
+		get_tree().quit()
+		return
+	get_window().title = "战斗测试台 · v28 + 地图编辑"
+	_main_panel.show()
+	_update_controls()
+
+
+func _on_pve_window_close() -> void:
+	if _pve_tool != null and _pve_tool.has_method("request_back"):
+		_pve_closing = true
+		_pve_tool.request_back()
+		var waiting := false
+		if _pve_tool != null:
+			for dialog in _pve_tool.find_children("*", "ConfirmationDialog", true, false):
+				if dialog.visible:
+					waiting = true
+					dialog.canceled.connect(func(): _pve_closing = false, CONNECT_ONE_SHOT)
+		if not waiting: _pve_closing = false

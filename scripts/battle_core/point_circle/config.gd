@@ -104,8 +104,8 @@ static func default_options() -> Dictionary:
 static func classes() -> Dictionary:
 	return {
 		"tank": {
-			"hp": 300.0,
-			"damage": 12.0,
+			"hp": 400.0,
+			"damage": 7.0,
 			"attack_interval": 1.2,
 			"range": 0.45,
 			"windup": 0.0,
@@ -117,10 +117,10 @@ static func classes() -> Dictionary:
 			"aoe_radius": 0.0
 		},
 		"warrior": {
-			"hp": 180.0,
-			"damage": 36.0,
+			"hp": 160.0,
+			"damage": 24.0,
 			"attack_interval": 1.2,
-			"range": 0.45,
+			"range": 0.3,
 			"windup": 0.0,
 			"backswing": 0.15,
 			"move_speed": 1.5,
@@ -131,9 +131,9 @@ static func classes() -> Dictionary:
 		},
 		"mage": {
 			"hp": 100.0,
-			"damage": 24.0,
+			"damage": 12.0,
 			"attack_interval": 1.8,
-			"range": 2.8,
+			"range": 2.4,
 			"windup": 0.3,
 			"backswing": 0.2,
 			"move_speed": 1.5,
@@ -144,9 +144,9 @@ static func classes() -> Dictionary:
 		},
 		"archer": {
 			"hp": 100.0,
-			"damage": 28.0,
+			"damage": 15.0,
 			"attack_interval": 1.2,
-			"range": 3.8,
+			"range": 3.2,
 			"windup": 0.2,
 			"backswing": 0.15,
 			"move_speed": 1.5,

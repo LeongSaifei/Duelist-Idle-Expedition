@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "id": "hard_7x10_6v10",
+  "name": "常规 7×10 · 6v10（红蓝台基准）",
+  "description": "以 tools/battle_lab/fixtures/normal_7x10_6v10.json 为唯一基准生成：11格障碍，双方使用相同职业数值；10名敌人0秒按原位置生成，无复活。加载此内置关卡时同时恢复对应红方6人阵容。",
+  "map": {
+    "width": 7,
+    "height": 10,
+    "deployment": [
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000"
+    ],
+    "terrain": [
+      "..#....",
+      "....#..",
+      "..#....",
+      ".......",
+      "..##...",
+      ".......",
+      "..##...",
+      "...##..",
+      "....#..",
+      "....#.."
+    ]
+  },
+  "rules": {
+    "max_units": 6,
+    "timeout": 120,
+    "revives": 0,
+    "revive_delay": 5.0,
+    "default_seed": 20261020
+  },
+  "enemy_templates": {
+    "tank": {
+      "class_id": "tank",
+      "stats": {
+        "hp": 400.0,
+        "damage": 7,
+        "attack_interval": 1.2,
+        "range": 0.44999999999999996,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0,
+        "radius": 0.3
+      }
+    },
+    "warrior": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 160.0,
+        "damage": 24,
+        "attack_interval": 1.2,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0,
+        "radius": 0.3
+      }
+    },
+    "mage": {
+      "class_id": "mage",
+      "stats": {
+        "hp": 100,
+        "damage": 12,
+        "attack_interval": 1.8,
+        "range": 2.4,
+        "windup": 0.3,
+        "backswing": 0.2,
+        "move_speed": 1.5,
+        "projectile_speed": 5.0,
+        "aoe_radius": 0.8,
+        "radius": 0.3
+      }
+    },
+    "archer": {
+      "class_id": "archer",
+      "stats": {
+        "hp": 100,
+        "damage": 15,
+        "attack_interval": 1.2,
+        "range": 3.2,
+        "windup": 0.2,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "projectile_speed": 7.0,
+        "aoe_radius": 0.0,
+        "radius": 0.3
+      }
+    }
+  },
+  "spawns": [
+    {
+      "id": "blue_tank_1",
+      "time": 0.0,
+      "template_id": "tank",
+      "cell": [
+        5,
+        0
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_tank_2",
+      "time": 0.0,
+      "template_id": "tank",
+      "cell": [
+        5,
+        3
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_tank_3",
+      "time": 0.0,
+      "template_id": "tank",
+      "cell": [
+        5,
+        6
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_warrior_1",
+      "time": 0.0,
+      "template_id": "warrior",
+      "cell": [
+        5,
+        2
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_warrior_2",
+      "time": 0.0,
+      "template_id": "warrior",
+      "cell": [
+        5,
+        5
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_warrior_3",
+      "time": 0.0,
+      "template_id": "warrior",
+      "cell": [
+        5,
+        9
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_mage_1",
+      "time": 0.0,
+      "template_id": "mage",
+      "cell": [
+        6,
+        1
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_mage_2",
+      "time": 0.0,
+      "template_id": "mage",
+      "cell": [
+        6,
+        7
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_archer_1",
+      "time": 0.0,
+      "template_id": "archer",
+      "cell": [
+        6,
+        4
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    },
+    {
+      "id": "blue_archer_2",
+      "time": 0.0,
+      "template_id": "archer",
+      "cell": [
+        6,
+        8
+      ],
+      "count": 1,
+      "interval": 0.0,
+      "wave": "wave_1"
+    }
+  ]
+}
