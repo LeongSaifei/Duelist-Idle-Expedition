@@ -7,6 +7,8 @@ extends Control
 ## 关掉远征（`Data.EXPEDITION_ENABLED`）时这一层不会被创建。
 
 signal abort_requested
+## 结算面板上的三个选择：map / retry / next。由页面转给 provider。
+signal settle_action(action: String)
 
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Battle = preload("res://scripts/views/expedition_battle.gd")
@@ -23,6 +25,10 @@ var settle_detail: Label
 var settle_loot: Label
 var settle_note: Label
 var settle_hint: Label
+var settle_actions: HBoxContainer
+var settle_map_button: Button
+var settle_retry_button: Button
+var settle_next_button: Button
 
 func _ready() -> void:
 	# 层本身不吃鼠标：只有 HUD 上的按钮该被点到，其余穿透给下面的地图。
@@ -102,7 +108,9 @@ func _build_settlement() -> void:
 	settle_panel = PanelContainer.new()
 	settle_panel.z_index = 3
 	settle_panel.visible = false
-	settle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 面板上有按钮了，必须主动吃鼠标：IGNORE 会让点击穿到下面的地图，
+	# 结算时点到"重玩"说不定顺带把地图上的钉子也点了。
+	settle_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	settle_panel.add_theme_stylebox_override("panel", UI.ornament("eee4cc", "b6a17c", 14))
 	add_child(settle_panel)
 	settle_panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -131,6 +139,24 @@ func _build_settlement() -> void:
 	settle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settle_hint.add_theme_color_override("font_color", UI.MUTED)
 	column.add_child(settle_hint)
+	# 三个出口。以前的结算只有一行"4 秒后自动再战"，玩家既看不清战报，
+	# 也回不到地图重新选关 —— 打完一场就被锁在这一关上。
+	settle_actions = HBoxContainer.new()
+	settle_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	settle_actions.add_theme_constant_override("separation", 6)
+	column.add_child(settle_actions)
+	settle_map_button = _button("返回地图", func(): settle_action.emit("map"))
+	UI.button_icon(settle_map_button, "map", 16)
+	settle_map_button.tooltip_text = "收起战报，回到地图重新选关。"
+	settle_actions.add_child(settle_map_button)
+	settle_retry_button = _button("重玩", func(): settle_action.emit("retry"))
+	UI.button_icon(settle_retry_button, "repeat", 16)
+	settle_retry_button.tooltip_text = "再打一遍这一关。已通关的关卡就是刷关，奖励按重复挑战结算。"
+	settle_actions.add_child(settle_retry_button)
+	settle_next_button = _button("下一关", func(): settle_action.emit("next"))
+	UI.button_icon(settle_next_button, "next", 16)
+	settle_next_button.tooltip_text = "直接开下一关。"
+	settle_actions.add_child(settle_next_button)
 
 
 func _update_hud(snapshot: Dictionary) -> void:
@@ -171,7 +197,16 @@ func _show_settlement(data: Dictionary) -> void:
 	else:
 		settle_note.text = "队伍全灭或超出单波时限。"
 	var delay := int(round(float(data.get("delay", 0.0))))
-	settle_hint.text = ("%d 秒后自动再战" % delay) if bool(data.get("auto", true)) else "稍后自动返回地图"
+	var auto := bool(data.get("auto", false))
+	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else "打完一场就停在这里，下一步由你选。"
+	# 「下一关」只在赢了、而且下面那关真的打得开时出现；
+	# 打完区域最后一关时它必须消失，否则就是一个点了没反应的按钮。
+	var has_next := bool(data.get("has_next", false))
+	settle_next_button.visible = has_next
+	var next_label := String(data.get("next_label", ""))
+	settle_next_button.tooltip_text = ("直接开下一关：%s" % next_label) if not next_label.is_empty() \
+		else "直接开下一关。"
+	settle_retry_button.text = "重玩 · 刷关" if bool(data.get("cleared_before", false)) else "重玩"
 
 
 func _label(text: String, font_size: int) -> Label:

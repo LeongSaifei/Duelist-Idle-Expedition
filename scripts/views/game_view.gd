@@ -440,7 +440,7 @@ func _refresh_lobby() -> void:
 		lobby_header.text = "换一批 · 免费" if free else "换一批 · %s 金币" % _number(cost)
 		lobby_header.disabled = rows.is_empty() or not bool(swap_state.get("ok", false))
 		lobby_header.tooltip_text = str(swap_state.get("reason", "")) if not bool(swap_state.get("ok", false)) \
-			else "把大厅里还没入队的人整批换掉：名字、职业、天赋都重新掷一次。（已入队的人不受影响）"
+			else "换掉大厅里还没入队的这几位：名字与天赋重新掷。职业由旅团缺哪几行决定，不会变。（已入队的人不受影响）"
 	var signature := JSON.stringify(rows)
 	if signature == lobby_signature:
 		return
@@ -794,10 +794,26 @@ func _filter_roster(index: int) -> void:
 	_refresh_roster()
 	_keep_selection_visible()
 
+## 编队条传下来的是**槽位号**（knight / cleric…），而旅团网格是"一个立绘一张卡"。
+## 所以先翻译成立绘再选卡：直接拿槽位号去查 roster_cards 会拿到空值，
+## 表现就是"点了没反应"（虚假按钮）。翻不到（这个人没接素材）就按槽位选，
+## 至少右侧详情会切到他自己。
 func _select_deployed(id: String) -> void:
+	var visual := ""
+	if roster_cards.has(id):
+		visual = id
+	else:
+		for key in visual_members:
+			if str(visual_members[key]) == id:
+				visual = str(key)
+				break
+	if visual.is_empty() or not roster_cards.has(visual):
+		_filter_roster(1)
+		_select_hero(id)
+		return
 	_filter_roster(1)
-	_select_visual(id)
-	refs.roster_scroll.ensure_control_visible(roster_cards[id])
+	_select_visual(visual)
+	refs.roster_scroll.ensure_control_visible(roster_cards[visual])
 
 func _open_equipment() -> void:
 	if modal.visible:
@@ -1031,8 +1047,12 @@ func _refresh_roster() -> void:
 		# 出阵条上要写的是"这个人是谁"，不是"他借用了哪张立绘"。
 		# 原来这里取的是 character_library.title(visual)，于是同一张卡上
 		# 左边写"牧师 · 露米"、上面写"圣骑"，玩家当然会问到底哪个才算数。
+		#
+		# id 用**槽位号**：立绘号可能为空（没接素材 / 职业重复被顶掉），
+		# 一为空按钮就灰掉，出现"出阵 2/2 但只有一个人能点"的逻辑错误。
 		var hero_row: Dictionary = presentation.members.get(member_id, {}).get("hero", {})
-		deployed_entries.append({"id": visual, "name": str(hero_row.get("name", member_id))})
+		deployed_entries.append({"id": member_id, "visual": visual,
+			"name": str(hero_row.get("name", member_id))})
 	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual)
 
 
@@ -1282,7 +1302,7 @@ func _show_help() -> void:
 		"远征：在地图上点一处关卡（或点「前往下一关」直接跳到下一个还没通关的点），再点「出发」。打完会按波数自动重复，想换关随时点别的钉子。\n"
 		+ "「选择队伍」不是摆设 —— 它会把你切到旅团整备，远征沿用那边的出阵名单。\n"
 		+ "旅团整备：招募、升级、强化兵装与安排出阵。\n"
-		+ "大厅：营地页上那一栏是还没入队的新人（名字、职业、天赋都是这一局掷出来的）。点「招募」入队，点「换一批」整批换掉；天赋在入队那一刻定型，之后换大厅也不会变。\n"
+		+ "大厅：营地页上那一栏是还没入队的新人，全部可招 —— 点「招募」入队，点「换一批」换掉名字与天赋（职业由旅团缺哪几行决定，不会变）。天赋在入队那一刻定型，之后换大厅也不会变。\n"
 		+ "兵装建筑：直接定位到旅团整备中的兵装强化。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n"
 		+ "竞技场：房间对战还没接入，这一页只放着你的出战名单，不放按不动的假按钮。\n\n"

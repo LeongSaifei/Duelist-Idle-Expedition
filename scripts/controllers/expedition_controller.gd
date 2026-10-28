@@ -19,6 +19,7 @@ func bind_provider(value: Module) -> void:
 	page.team_selection_requested.connect(provider.request_team_selection)
 	page.start_requested.connect(provider.request_start)
 	page.abort_requested.connect(provider.abort_run)
+	page.settle_action_requested.connect(_on_settle_action)
 	provider.preparation_changed.connect(page.set_preparation)
 	provider.activity_changed.connect(status.set_activity)
 	provider.activity_cleared.connect(status.clear_activity)
@@ -27,8 +28,23 @@ func bind_provider(value: Module) -> void:
 	provider.battle_changed.connect(page.set_battle)
 	_availability_changed(provider.is_available())
 
+## 结算面板的三个按钮。页面只发一个字符串，动作怎么落地由这一层决定，
+## 免得页面知道 provider 有哪几个方法。
+func _on_settle_action(action: String) -> void:
+	if provider == null:
+		return
+	match action:
+		"retry":
+			provider.settle_retry()
+		"next":
+			provider.settle_next()
+		_:
+			provider.settle_map()
+
+
 func _availability_changed(available: bool) -> void:
 	page.set_provider_available(available)
+
 	if available:
 		var data: Dictionary = provider.preparation()
 		page.set_preparation(data.stage, data.team, data.valid, data.reason)
@@ -54,6 +70,7 @@ func unbind_provider() -> void:
 			[provider.battle_changed, page.set_battle],
 			[page.team_selection_requested, provider.request_team_selection], [page.start_requested, provider.request_start],
 			[page.abort_requested, provider.abort_run],
+			[page.settle_action_requested, _on_settle_action],
 			[provider.preparation_changed, page.set_preparation], [provider.activity_changed, status.set_activity],
 			[provider.activity_cleared, status.clear_activity], [provider.availability_changed, _availability_changed]]:
 			if pair[0].is_connected(pair[1]):

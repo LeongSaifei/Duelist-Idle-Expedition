@@ -35,5 +35,16 @@ func request_start() -> void:
 func abort_run() -> bool:
 	return false
 
+
+## 结算面板上的三个出口。默认实现退回地图，免得别的模块接入时按钮点了没反应。
+func settle_map() -> void:
+	pass
+
+func settle_retry() -> void:
+	pass
+
+func settle_next() -> void:
+	pass
+
 func reset_session() -> void:
 	pass

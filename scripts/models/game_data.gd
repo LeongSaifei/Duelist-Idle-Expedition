@@ -170,6 +170,78 @@ static func _take_any(pool: Array, rng: RandomNumberGenerator) -> String:
 	return pick
 
 
+## 只掷名字（换一批大厅用）。
+##
+## **换一批不再重掷职业**：六个槽位必须是六个职业的一个排列，而旅团里已经占了几个，
+## 剩下的职业集合就是"补集"，没有自由度。之前的写法在这里重新抽了一次职业，
+## 于是抽出了"两个槽位同职业"——旅团是按立绘建卡的，重复职业会互相顶掉，
+## 表现就是编队条上有人灰着、名单里少一个人。（2026-10-28 修）
+static func roll_names(seed_value: int, count: int, taken: Array = []) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var pool: Array = []
+	for name in HIRE_NAMES:
+		if not taken.has(name):
+			pool.append(String(name))
+	if pool.size() < count:
+		pool = HIRE_NAMES.duplicate()
+	var out: Array = []
+	for i in count:
+		if pool.is_empty():
+			break
+		var index := rng.randi_range(0, pool.size() - 1)
+		out.append(String(pool[index]))
+		pool.remove_at(index)
+	return out
+
+
+## 槽位纠错：保证"六个槽位 = 六个职业的一个排列"。
+##
+## 成员的职业**不能动**（等级、天赋、材料线都已经焊在他身上），所以先让成员占位，
+## 再从缺掉的职业里给非成员槽位补。重复的槽位保留第一个、后面的让位。
+## 读档时跑一次，把历史上"换一批"造出来的脏数据修回去。
+static func normalize_slots(slots: Dictionary, member_ids: Array) -> Dictionary:
+	var fixed := {}
+	var result := {}
+	# 第一轮：成员槽位的职业原样保留（重复的只认第一个）。
+	for slot_id in SLOTS:
+		var id := String(slot_id)
+		if not member_ids.has(id):
+			continue
+		var archetype := archetype_of_slot(slots, id)
+		if not hero(archetype).is_empty() and not fixed.has(archetype):
+			fixed[archetype] = true
+		result[id] = {"archetype": archetype, "name": slot_name(slots, id)}
+	var spare: Array = []
+	for entry in HEROES:
+		var archetype := String(entry.id)
+		if not fixed.has(archetype) and not _slot_holds_archetype(result, archetype):
+			spare.append(archetype)
+	# 第二轮：非成员槽位先尽量保留自己的职业，撞车或越界才从 spare 里补。
+	for slot_id in SLOTS:
+		var id := String(slot_id)
+		if result.has(id):
+			continue
+		var current := archetype_of_slot(slots, id)
+		var usable := not hero(current).is_empty() and not _slot_holds_archetype(result, current)
+		if usable:
+			result[id] = {"archetype": current, "name": slot_name(slots, id)}
+			spare.erase(current)
+			continue
+		var pick: String = String(spare[0]) if not spare.is_empty() else current
+		if not spare.is_empty():
+			spare.remove_at(0)
+		result[id] = {"archetype": pick, "name": slot_name(slots, id)}
+	return result
+
+
+static func _slot_holds_archetype(result: Dictionary, archetype: String) -> bool:
+	for key in result:
+		if String(result[key].get("archetype", "")) == archetype:
+			return true
+	return false
+
+
 ## 没掷过槽位时的身份映射：槽位号 == 职业，名字用模板里的。
 ## 测试和旧存档都落在这里，行为与"随机之前"完全一致。
 static func identity_slots() -> Dictionary:
@@ -255,44 +327,25 @@ static func material_lines(roster: Array, camp: int) -> Dictionary:
 	return lines
 
 
-## 解锁进度。返回 {"ok", "text", "hint"}：
-## text 是"怎么解锁"的一句话，hint 是"现在到哪了"，界面直接显示这两句。
+## 职业解锁表 **已停用**（2026-10-28）。
 ##
-## 形参是**职业**不是槽位：解锁规则挂在职业上（"有守卫练到 Lv.5 就解锁刺客"），
-## 而旅团里谁是哪一行每局都在变，所以这里按 archetype 汇总等级，不认具体的人。
-## 文案一律用职业名（"守卫"）而不是人名（"莱恩"），否则随机命名之后提示会指错人。
-static func unlock_state(archetype: String, roster: Array, camp: int) -> Dictionary:
-	var rule: Dictionary = UNLOCKS.get(archetype, {})
-	if rule.is_empty():
-		return {"ok": true, "text": "", "hint": ""}
-	var levels := {}
-	for member in roster:
-		var key := archetype_of_member(member)
-		levels[key] = maxi(int(levels.get(key, 0)), int(member.get("level", 1)))
-	var need_level := int(rule.get("level", 1))
-	var of_id := String(rule.get("of", ""))
-	var of_job := String(hero(of_id).get("job", of_id))
-	var have_level := int(levels.get(of_id, 0))
-	var need_camp := int(rule.get("camp", 0))
-	var parts: Array[String] = []
-	var hints: Array[String] = []
-	if have_level < need_level:
-		parts.append("%s 达到 Lv.%d" % [of_job, need_level])
-		hints.append("旅团里还没有 %s" % of_job if have_level <= 0 else "%s 现在 Lv.%d" % [of_job, have_level])
-	if camp < need_camp:
-		parts.append("营火扩建到 Lv.%d" % need_camp)
-		hints.append("营火现在 Lv.%d" % camp)
-	return {"ok": parts.is_empty(),
-		"text": "解锁条件：" + " ＋ ".join(parts) if not parts.is_empty() else "",
-		"hint": "，".join(hints)}
+## 原来的规则是"守卫练到 Lv.5 才解锁刺客"，本意是给成长加一条链，实际效果是：
+## 旅团占掉三个职业之后，剩下的恰好是三个带锁的职业 —— 大厅里三张卡全是灰的
+## 「未解锁」，一个能招的都没有；而"换一批"只换名字不换职业（职业集合由旅团决定），
+## 玩家刷一百次还是这三张灰卡。招募等于死掉。
+##
+## 现在：六个职业里**没入队的都能招**，只受营火名额（roster_cap）和金币约束。
+## UNLOCKS 表先留着（以后要重做"解锁"这条线时还有参考价值），但不再拦人。
+static func unlock_state(_archetype: String, _roster: Array, _camp: int) -> Dictionary:
+	return {"ok": true, "text": "", "hint": ""}
 
 ## 奖励按区域**指数**抬（40 / 400 / 4,000，每区 ×10），关卡内按序号线性抬 25%：
 ## 原来三个区域是 24 / 48 / 82，区域之间只差 3 倍，而营火成本是指数的 ——
 ## 结果就是"越往后打越穷"，第三区域刷一场的钱还不够补第一级营火的零头。
 ## 现在每进一个区域，单场收益跟着抬一个数量级，和营火的分段指数对上。
 ##
-## 关卡掉落整体**除以 5**（40/20 → 8/4 等）：和营地周期 30→150 秒是同一次调整，
-## 两条产出线必须同比缩水，否则"推图"和"挂机"的性价比会立刻失衡 ——
+## 关卡掉落整体**除以 5**（40/20 → 8/4 等）：和"所有价格 ×5"（PRICE_SCALE）
+## 是同一次调整的两面，两条产出线必须同比缩水，否则"推图"和"挂机"的性价比会立刻失衡 ——
 ## 只砍营地会变成必须推图（挂机党被劝退），只砍关卡会让推图失去意义。
 ## 首通大奖、重复刷 0.55 折扣、决斗关 ×3 与秘银的规则都不动。
 const REGIONS = [
@@ -382,18 +435,25 @@ const RESPEC_COST := 1
 const METAL_PERIOD := 43200
 const METAL_CAP := 3
 
-## 营地结算周期：150 秒一跳。
+## 营地结算周期：30 秒一跳。**不要动它**。
 ##
 ## 历史：最早 5 秒一跳（+1 金币很好看，但一小时 720 跳把所有价格推到四位数），
 ## 改成 30 秒后单位时间产出降到 1/6、价格整体除以 6，节奏不变而屏幕上的数字小一号。
 ##
-## 现在再慢 5 倍（30 → 150 秒）：实测下来"钱来得比推图快"，营地成了不用出门的提款机。
-## **为什么是拉长周期，而不是把单次产出除以 5**：资源是整数，`camp_gold(1) = 1`，
-## 除以 5 会得到 0 —— 界面上连着五次"营地+0"，玩家会以为营地坏了。
-## 拉长周期等于把五次结算攒成一次发（+5 而不是 5×+1），速率同样 ÷5，
-## 但每次跳都是一次看得见的进账。材料线的节拍跟着周期走（每 3 跳 = 450 秒），
-## 所以四条资源线是**同比**变慢的，比例不变。
-const CAMP_PERIOD := 150.0
+## 曾经试过把周期拉长到 150 秒来砍产出，被否掉了：铁锭那条线每 3 跳才结算一次，
+## 150 秒周期下就是 7.5 分钟才 +1 —— 一格资源隔七分半才动一次，玩家会以为它停了。
+## **正确做法是把"出口"（所有价格）乘 5，周期保持 30 秒**：
+## 每 30 秒仍然看得见金币/木材 +1、每 90 秒看得见铁 +1，只是要买的东西贵 5 倍。
+## 数学上和"产出 ÷5"完全等价（买得起的时间一样），但反馈颗粒度保住了。
+## 关卡掉落同步 ÷5（见 REGIONS），两条产出线的相对性价比保持不变。
+const CAMP_PERIOD := 30.0
+
+## 所有资源出口的价格乘子。和 CAMP_PERIOD 一起决定经济节奏，改之前先看上面那段。
+##
+## 只乘"花出去"的量：升级、强化、营火扩建、招募、天赋/大厅刷新。
+## 不乘秘银（星台按真实时间产，12 小时 1 枚，和营地周期无关）。
+## 关卡奖励不乘 —— 它已经在 REGIONS 里 ÷5 了，再乘就变成没收益。
+const PRICE_SCALE := 5
 
 const CAMP_GOLD_PER_LEVEL := 0.15
 const CAMP_WOOD_PER_LEVEL := 0.08
@@ -521,7 +581,12 @@ static func roster_cap(camp_level: int) -> int:
 
 
 static func job_cap(camp_level: int) -> int:
-	return mini(JOB_LIMIT, 3 + int(maxi(0, camp_level) / 4))
+	# 底数从 3 抬到 4：六个槽位是六个职业的排列、一职业一人，所以"职业种数"
+	# 和"旅团人数"在实战里是同一件事。底数定成 3 的时候，开局那三个成员正好把
+	# 职业名额占满 —— 大厅里刷出来的新人**一个都招不进来**，而原因写的是
+	# "营火 Lv.X 时最多只能拥有 3 种职业"，玩家理解不了（看起来就是招募坏了）。
+	# 现在它不会比人数上限更早咬人，只在"同职业出第二个人"之后才需要单独收紧。
+	return mini(JOB_LIMIT, 4 + int(maxi(0, camp_level) / 4))
 
 
 ## 某个容量要到第几级营火才会再涨一档（已经到顶时返回 -1）。
@@ -609,17 +674,24 @@ static func price(value: int) -> int:
 	return int(round(float(value) / float(step))) * step
 
 
+## 三个价格函数都先乘 PRICE_SCALE 再走 price() 取整：
+## 乘在**取整之前**，整齐度才不会被 5 倍放大成"2500、3500"这种丑数。
 static func level_cost(member: Dictionary) -> int:
-	return price(curve().level_cost(int(member.get("level", 1))))
+	return _scaled(curve().level_cost(int(member.get("level", 1))))
 
 
 static func forge_cost(member: Dictionary) -> int:
-	return price(curve().forge_cost(int(member.get("gear", 0))))
+	return _scaled(curve().forge_cost(int(member.get("gear", 0))))
 
 
 ## 强化要付的金币。材料是"哪条线"，金币是通用门票，两者同时扣。
 static func forge_gold_cost(member: Dictionary) -> int:
-	return price(curve().forge_gold_cost(int(member.get("gear", 0))))
+	return _scaled(curve().forge_gold_cost(int(member.get("gear", 0))))
+
+
+## 出口价格的统一入口：先放大 5 倍，再交给 price() 取整。
+static func _scaled(raw: float) -> int:
+	return price(int(round(float(raw) * float(PRICE_SCALE))))
 
 
 ## 强化吃哪条线。木材那条（游侠）沿用原来的低成本曲线，其余五条用专属料系数：
@@ -645,7 +717,7 @@ static func _camp_pow(camp_level: int) -> float:
 
 
 static func camp_upgrade_iron(camp_level: int) -> int:
-	return maxi(1, price(int(round(CAMP_UPGRADE_IRON * _camp_pow(camp_level)))))
+	return maxi(1, _scaled(CAMP_UPGRADE_IRON * _camp_pow(camp_level)))
 
 
 ## 营火天花板：通关几个区域就能扩到第几级。
@@ -733,11 +805,11 @@ static func stage_payout(region: int, stage: int, first_clear: bool) -> Dictiona
 		"wood": int(floor(float(full.wood) * REPEAT_RATE)), "metals": 0}
 
 
-## 招募价：底数 180 跟着整体 /6 变成 30，每多一人 +20。
-## 第一个额外成员（第 4 人）30 金币 ≈ 4 分钟的营地收入，但它是"职业线 +1"，
+## 招募价：底数 30（乘 PRICE_SCALE 后是 150），每多一人 +20（×5 = +100）。
+## 第一个额外成员（第 4 人）150 金币 ≈ 25 分钟的营地收入，但它是"职业线 +1"，
 ## 后面的每个都是独立材料线，所以涨幅按人数而不是按营火。
 static func recruit_cost(roster_size: int) -> int:
-	return price(30 + maxi(0, roster_size - 3) * 20)
+	return _scaled(30 + maxi(0, roster_size - 3) * 20)
 
 
 ## 天赋：体质（生命）/ 力量（伤害）/ 敏捷（攻速）三个**互相独立**的倍率，
@@ -759,12 +831,12 @@ const TALENT_TIERS := [
 	{"id": "great", "name": "出众", "mult": 1.12, "weight": 6.0, "camp": 6},
 	{"id": "peerless", "name": "绝世", "mult": 1.18, "weight": 2.0, "camp": 10},
 ]
-## 每日免费刷一次人选；再想刷就付这个价。
-const TALENT_REFRESH_COST := 20
+## 每日免费刷一次人选；再想刷就付这个价。常量直接写死乘好的值（PRICE_SCALE=5）。
+const TALENT_REFRESH_COST := 100
 const TALENT_FREE_PERIOD := 86400
-## 刷整批新人比刷一个人贵一档：一次换掉大厅里所有还没入队的人（连职业一起换），
+## 刷整批新人比刷一个人贵一档：一次换掉大厅里所有还没入队的人的名字与天赋。
 ## 所以不能按单人的价收。每日免费额度是共用的（talent_free_at 只有一份）。
-const LOBBY_REFRESH_COST := 60
+const LOBBY_REFRESH_COST := 300
 
 
 ## 新开一局用的随机种子。0 是保留值（=不随机），所以这里必须避开 0。
@@ -869,7 +941,7 @@ static func camp_wood(camp_level: int) -> int:
 
 
 static func camp_upgrade_gold(camp_level: int) -> int:
-	return price(int(round(CAMP_UPGRADE_GOLD * _camp_pow(camp_level))))
+	return _scaled(CAMP_UPGRADE_GOLD * _camp_pow(camp_level))
 
 
 ## 木材跟着金币走（恒为一半），但**自己也要过一遍取整**。
