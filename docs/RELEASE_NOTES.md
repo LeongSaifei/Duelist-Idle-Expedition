@@ -5,6 +5,100 @@
 
 ---
 
+## 启动不再像死机 · 2026-10-28（夜）
+
+| 项 | 值 |
+| --- | --- |
+| 分支 | `release/growth-system-v5` |
+| 存档格式 | 仍为 v5，未改动 |
+| 单元测试 | 1024 项 / 0 失败 |
+| 启动器回归 | 23 项 / 0 失败（新增 4 项快路径断言） |
+
+### 1. 「双击 → 黑窗一闪 → 很久没动静 → 游戏才出来」是怎么来的
+
+三段时间叠在一起，而全程**没有任何输出**：
+
+| 阶段 | 耗时 | 玩家看到 |
+| --- | --- | --- |
+| `Start-Game.cmd` 以 `-WindowStyle Hidden` 拉起 PowerShell | 立即 | 黑窗一闪就没了 |
+| 校验素材指纹（`Test-ProjectImportCache`） | 1.8 s | 什么都没有 |
+| 任**源文件**变更 → `--headless --editor --import` 全量重扫 | **26.6 s** | 什么都没有 |
+| 引擎启动到真正出窗口 | 2.0 s（热）/ 4.9 s（冷盘） | 什么都没有 |
+
+最坏约 **33 秒完全静默**。更糟的是游戏窗口本身是
+`window_width_override/height_override=1` + `transparent=true` 的桌面挂件，引擎
+那两三秒里它连一个"窗口壳"都没有，看起来和根本没启动一样。
+
+### 2. 只有「需要导入的东西」变了才重新导入
+
+Godot 的编辑器扫描只对**会被导入的资源**有意义（贴图/音频/字体/模型）。`.gd`、
+`.tscn`、`.tres` 是运行时直接从磁盘解析的，改它们不产生任何导入产物——但旧指纹
+把全部 7,384 个源文件都算了进去，于是**改一行脚本也要付 26.6 秒**。
+
+- 指纹改成只覆盖：可导入资产 + `.import` 元数据 + `.godot/imported/` 产物 +
+  `uid_cache.bin` / `global_script_class_cache.cfg` + 引擎二进制。
+- 唯一的脚本级例外是 `class_name`：全局类名要靠编辑器重写
+  `global_script_class_cache.cfg` 才生效，所以**声明出的类名集合**进指纹。本项目
+  自身零 `class_name`（全部 `preload`，`global_script_class_cache.cfg` 是
+  `list=[]`），这个签名恒为 `none`，改脚本体完全不影响它。
+- 戳版本 1 → 2，老戳自动失效一次。
+
+顺带换了指纹的遍历实现。原来用 `GetFiles()` 逐目录建 `FileInfo[]`，再从 PowerShell
+管道一个个吐出去——7,384 个对象光走管道就吃掉 1,816 ms；改成原生枚举收进
+`List[FileInfo]` 后 **371 ms**（文件集合逐一致，实测 `same=True`）。
+
+| 操作 | 改前 | 改后 |
+| --- | --- | --- |
+| 改一个 `.gd` / `.tscn` / `.tres` 后启动 | 26.6 s 导入 | **0 s 导入** |
+| 指纹 / 缓存校验 | 1,816 ms | **371 ms** + 类名签名 121 ms |
+
+### 3. 启动全程有进度，窗口不再被藏起来
+
+`Start-Game.cmd` 的玩家分支去掉了 `-WindowStyle Hidden`；`Start-Game.ps1` 每一段
+都带时间戳，并把引擎自己的进度横幅读出来原地刷新：
+
+```
+[  0.7s] Checking the asset cache...
+[  3.4s] Preparing project assets (the engine rescans and imports changed files; usually 20-40 s)...
+           16%  正在加载全局类名……
+[ 12.7s] Recording the asset cache stamp...
+[ 13.0s] Starting the game engine...
+[ 16.6s] The game is running - this window closes on its own.
+```
+
+实现上踩到三个坑，都写进了代码注释：
+
+- **输出走临时文件 + 异步拷贝，不走管道。** PowerShell 排不空两根管道，引擎一话多
+  就死锁；两个文件各拷一份，还能边跑边 tail 出百分比。
+- **不能用 `Start-Process -RedirectStandardOutput`。** 重定向会强制
+  `UseShellExecute=$false`，Windows PowerShell 随后用**大小写敏感**的字典重建子进程
+  环境，父进程里同时存在 `HTTP_PROXY` 和 `http_proxy` 时直接抛
+  `ArgumentException`。改用 `ProcessStartInfo`（环境块逐字节继承）。
+- **原来那条重试判定依赖行序。** 它靠"错误落在 `first_scan_filesystem` 之前"来决定
+  要不要重试一次；stdout/stderr 分开落盘后错误文本被拼到末尾，判定就恒为"不重试"，
+  于是在干净检出上直接把首启判成失败。现在改成显式规则：报错且含
+  `Error loading custom project theme` 才重试一次，第二次仍报错就阻断启动。
+
+控制台会一直留到引擎真正拥有窗口（上限 4 s），补上最后那段空白。
+
+### 4. 回归
+
+`tests/test_launcher.ps1` 从 19 项扩到 23 项，新增的四项正是这次的优化本身：
+
+- 新增不含 `class_name` 的 `.gd` → 必须走快路径
+- 再改一次同一个 `.gd` → 仍然快路径
+- 新增 `.tscn` → 快路径
+- 新增 `.tres` → 快路径
+
+既有断言全部保留并通过：新增/删除带 `class_name` 的脚本仍要导入、删掉 `.ctex` 仍要
+导入、改资产仍要导入、坏资产必须阻断启动且不能留下可用戳、桌面启动仍须直连 GUI
+引擎且不等待游戏退出。
+
+> 测试骨架本身也换了进程启动方式：`Start-Process -RedirectStandardOutput` 在同一个
+> 环境变量问题上抛 `ArgumentException`，桌面场景在本机根本跑不起来。
+
+---
+
 ## 天赋只读 · 第五关重标定 · 首领造型 · 2026-10-28（晚）
 
 | 项 | 值 |
