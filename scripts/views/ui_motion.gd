@@ -118,6 +118,9 @@ func _reserve_icon_space(button: Button) -> void:
 	var minimum := ceilf(text_width + padding + icon_width + button.get_theme_constant("h_separation"))
 	button.custom_minimum_size.x = maxf(float(button.get_meta("ui_icon_minimum_base")), minimum)
 
+func _dock_tab(button: BaseButton) -> bool:
+	return str(button.get_meta("dock_ref", "")) == "home" or str(button.get_meta("dock_nav", "")) == "expedition"
+
 func _effect(button: BaseButton) -> Node2D:
 	if button.has_meta("ui_motion_effect"):
 		return button.get_meta("ui_motion_effect")
@@ -141,7 +144,7 @@ func _hover(button: BaseButton) -> void:
 		player.set_enabled(enabled and not button.disabled)
 		if player.hover_to(active):
 			wake(player.duration + 0.05)
-	if enabled and not button.disabled:
+	if enabled and not button.disabled and not _dock_tab(button):
 		_effect(button).hover_to(active)
 	elif button.has_meta("ui_motion_effect"):
 		button.get_meta("ui_motion_effect").reset()
@@ -151,7 +154,8 @@ func _press(button: BaseButton) -> void:
 		return
 	wake()
 	if enabled:
-		_effect(button).click()
+		if not _dock_tab(button):
+			_effect(button).click()
 		_play_icon(button)
 
 func _sync_effect(button: BaseButton) -> void:

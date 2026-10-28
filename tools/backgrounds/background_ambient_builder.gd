@@ -7,14 +7,15 @@ var manifest: Array = []
 var profiles: Dictionary
 var town_life: RefCounted
 
-func generate(only_town := false) -> void:
+func generate(only_town := false, asset_id := "") -> void:
 	profiles = JSON.parse_string(FileAccess.get_file_as_string(Paths.PROFILES))["profiles"]
+	assert(asset_id.is_empty() or profiles.has(asset_id), "Unknown background asset: " + asset_id)
 	town_life = preload("res://tools/backgrounds/town_life_builder.gd").new()
 	town_life.prepare()
-	if only_town:
+	if only_town or not asset_id.is_empty():
 		var previous: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST))
 		for entry in previous.assets:
-			if not entry.id.begins_with("town/"):
+			if (not asset_id.is_empty() and entry.id != asset_id) or (asset_id.is_empty() and not entry.id.begins_with("town/")):
 				manifest.append(entry)
 	for effect in ["water-flow", "mist", "dappled-light"]:
 		var image := Image.load_from_file(Paths.SOURCE + effect + "-generated.png")
@@ -33,28 +34,35 @@ func generate(only_town := false) -> void:
 	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(Paths.CATALOG))["assets"]
 	var sheets := {}
 	for asset in catalog:
-		if only_town and not asset.id.begins_with("town/"):
+		if (not asset_id.is_empty() and asset.id != asset_id) or (only_town and not asset.id.begins_with("town/")):
 			continue
 		if not sheets.has(asset.source):
 			sheets[asset.source] = []
 		sheets[asset.source].append(asset)
 	for source in sheets:
-		_build_sheet(source, sheets[source])
+		_build_sheet(source, sheets[source], not asset_id.is_empty())
 	var ordered: Array = []
 	for asset in catalog:
 		for entry in manifest:
 			if entry.id == asset.id:
 				ordered.append(entry)
-	FileAccess.open(Paths.MANIFEST, FileAccess.WRITE).store_string(JSON.stringify({"version": 3, "asset_count": manifest.size(), "frame_count": COUNT, "town_frame_count": 48, "assets": ordered}, "\t", false) + "\n")
+	var updated := {"version": 3, "asset_count": manifest.size(), "frame_count": COUNT, "town_frame_count": 48, "assets": ordered}
+	if JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST)) != updated:
+		FileAccess.open(Paths.MANIFEST, FileAccess.WRITE).store_string(JSON.stringify(updated, "\t", false) + "\n")
 	print("BACKGROUND_AMBIENT_COMPLETE assets=%d town_frames=48 rebuilt_atlases=%d" % [manifest.size(), sheets.size()])
 
-func _build_sheet(source: String, assets: Array) -> void:
+func _build_sheet(source: String, assets: Array, preserve_atlas := false) -> void:
 	var original := Image.load_from_file(source)
 	var sheet_name := source.get_file().get_basename()
 	var sheet_count := 48 if sheet_name.begins_with("town_") else COUNT
 	var sheet_frames: Array[Image] = []
 	for i in sheet_count:
-		sheet_frames.append(original.duplicate() as Image)
+		if preserve_atlas:
+			var existing := Image.load_from_file(Paths.ATLASES + sheet_name + "/%03d.png" % i)
+			assert(existing != null and existing.get_size() == original.get_size())
+			sheet_frames.append(existing)
+		else:
+			sheet_frames.append(original.duplicate() as Image)
 	for asset in assets:
 		var id: String = asset.id
 		var profile: Dictionary = profiles[id]

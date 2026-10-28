@@ -106,6 +106,7 @@ func _arrange_resources() -> void:
 			rect.position = Vector2(left + 4, 12)
 			rect.size = Vector2(16, 16)
 		if is_instance_valid(label):
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			label.position = Vector2(left + 22, 9)
 			label.size = Vector2(maxf(24.0, slot - 24.0), 22)
 

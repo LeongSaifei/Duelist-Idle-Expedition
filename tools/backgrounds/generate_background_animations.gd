@@ -6,8 +6,13 @@ const CLOTH_CROPS := [Rect2i(600, 180, 102, 38), Rect2i(600, 430, 108, 39), Rect
 const FIRE_CROPS := [Rect2i(250, 342, 135, 126), Rect2i(961, 342, 135, 126), Rect2i(250, 900, 135, 126), Rect2i(961, 900, 135, 126)]
 
 func _initialize() -> void:
-	_generate_seed()
-	preload("res://tools/backgrounds/background_ambient_builder.gd").new().generate("--town-only" in OS.get_cmdline_user_args())
+	var asset_id := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--asset="):
+			asset_id = arg.trim_prefix("--asset=")
+	if asset_id.is_empty():
+		_generate_seed()
+	preload("res://tools/backgrounds/background_ambient_builder.gd").new().generate("--town-only" in OS.get_cmdline_user_args(), asset_id)
 	quit()
 
 func _generate_seed() -> void:

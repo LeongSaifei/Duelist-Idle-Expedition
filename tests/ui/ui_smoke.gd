@@ -41,7 +41,7 @@ func _test_unbound_previews() -> void:
 	ui._select_visual("Humans/Monk/IronFist")
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
-	check(_preview_is_readable(ui.refs.hero_portrait), "residence fits an individual character instead of the largest human in the catalog")
+	check(_preview_preserves_proportions(ui.refs.hero_portrait), "residence keeps source proportions on the shared character ruler")
 	ui.refs.search.text = "铁拳"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 / %d" % human_count, "new characters participate in roster search")
@@ -307,7 +307,7 @@ func _test_window_usability() -> void:
 		accessible = accessible and control.size.x >= 32 and control.size.y >= 32
 	check(accessible, "minimum codex keeps playback, paging and back controls visible with usable hit areas")
 	check(viewport.encloses(ui.refs.management.get_global_rect()), "minimum codex does not stretch the window horizontally")
-	check(_preview_is_readable(gallery.preview), "minimum codex keeps smaller enemies readable beside large catalog creatures")
+	check(_preview_preserves_proportions(gallery.preview), "minimum codex preserves smaller enemies alongside large catalog creatures")
 	await click(gallery.playback)
 	check(gallery.paused and not gallery.preview.actor.is_playing(), "minimum codex can pause its animation")
 	await click(gallery.playback)
@@ -331,10 +331,10 @@ func _test_window_usability() -> void:
 	ui.window_mode.reset_layout()
 	await frame()
 
-func _preview_is_readable(preview: Control) -> bool:
+func _preview_preserves_proportions(preview: Control) -> bool:
 	var drawn: Vector2 = preview.visible_bounds.size * preview.actor.scale
 	var room := preview.size - Vector2(8, 8)
-	return maxf(drawn.x / room.x, drawn.y / room.y) >= 0.49
+	return preview.preserve_relative_size and drawn.x > 0 and drawn.y > 0 and drawn.x <= room.x and drawn.y <= room.y
 
 func _choose_roster_filter(index: int) -> void:
 	ui.refs.filter.select(index)
