@@ -933,6 +933,27 @@ func _test_expedition_ladder() -> void:
 		var duel := Expedition.stage_index(region, Data.DUEL_STAGE)
 		check(_clear(duel, four, reach, Data.MAX_GEAR),
 			"ladder: region %d's duel is clearable at Lv.%d, the ceiling its own camp allows" % [region + 1, reach])
+	# 3b) **最少人也要有出路**。营火 Lv.1~3 的派遣上限只有 2 人，而决斗是
+	#    "4 打 1"、按满编制标定的血量，2 人队伍在等级硬墙上本来会卡死：
+	#    打不完 → 输 → 拿不到营火天花板 → 练不上去 → 更打不完。
+	#    所以强化拉满时必须能收尾。这是"第 5 关在硬墙上也过不了"那次真事故的回归测试：
+	#    病根是首领单波沿用了杂兵的 30 秒时限（3~4 只杂兵 12~20 秒打完），
+	#    血量却是杂兵的 4~5 倍 —— 玩家输在秒表上，不是输在数值上。
+	var pair := ["knight", "ranger"]
+	for region in Data.REGIONS.size():
+		var reach := Data.level_cap(Data.camp_cap(region))
+		var duel := Expedition.stage_index(region, Data.DUEL_STAGE)
+		check(_clear(duel, pair, reach, Data.MAX_GEAR),
+			"ladder: a 2-person party can still close region %d at Lv.%d with maxed gear" % [region + 1, reach])
+	# 3c) 首领波必须比普通波长。长得跟杂兵一样长的首领波 = 被秒表判负。
+	var duel_index := Expedition.stage_index(0, Data.DUEL_STAGE)
+	check(Expedition.wave_limit(duel_index) > Expedition.wave_limit(0),
+		"ladder: the duel wave gets more clock than a normal wave")
+	# 3d) 首领的造型不能落回杂兵。它和杂兵是同一个战斗职业（tank），
+	#     共用造型的话玩家从外观上分不出"这只是厚皮前排"还是"这一区的收束"。
+	var boss_art := Expedition.boss_visual(duel_index)
+	check(not boss_art.is_empty() and not Expedition.ENEMY_VISUALS.values().has(boss_art),
+		"ladder: the duel leader wears a silhouette no regular enemy uses")
 	# 相邻区域的收束关必须是递增的，不然"换区域"没有意义。
 	var monotone := true
 	for region in range(1, Data.REGIONS.size()):

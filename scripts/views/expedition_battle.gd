@@ -23,7 +23,17 @@ const FALLBACK_BLUE := Color("4a6f8c")
 var snapshot: Dictionary = {}
 var _cols := 10
 var _rows := 8
-var _library := Library.new()
+## 美术目录用**全量**（gallery）那一份，不是只含九个怪的精简版。
+## 首领（Leaders/决斗关）要一张"一眼看出是大家伙"的造型，精简版里九个怪
+## 全是杂兵脸，凑不出来 —— 那正是"首领和小怪长得一模一样"的由来。
+## gallery 是全量目录的超集（Humans/Monsters/Familiars 都在），
+## 居所与图鉴早就在用它，这里跟着用不会引入新的资源依赖。
+var _library := Library.new(true)
+## 每个造型"人物实际占多高"（像素）的缓存，见 _figure_height()。
+var _figure_heights: Dictionary = {}
+## 每个单位实际用的可见高度（像素），配合 sprite.scale 就能算出屏幕高度。
+## 只给 unit_height() 用（"首领必须比杂兵大"这类断言需要它，目视之外没有别的口径）。
+var _figures: Dictionary = {}
 var _sprites: Dictionary = {}
 var _actions: Dictionary = {}
 ## 每个单位的基础染色（红/蓝阵营）。受击闪白是在它上面叠加的，所以必须留底。
@@ -56,6 +66,21 @@ var _attack_hold: Dictionary = {}
 ## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
 const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
 const FLASH_LIFE := 0.16
+## 首领的贴图放大倍率（叠加在 1 格高之上）。
+## 1.3 是"明显更大但不至于糊掉相邻格子"的上限：战场是 10×8，
+## 首领站在 (8,3) 附近，再大就会压住两个护卫的立绘。
+const BOSS_SCALE := 1.3
+## 一张立绘的**可见高度**占多少格。
+##
+## 归一化的对象必须是"人物实际画到的像素"，不是贴图高：各家立绘的留白差得很远
+## （虚空术士 150px 的贴图里人物只占 32px，亡灵斥候 87px 里占 55px），
+## 按贴图高缩放会让同屏两个单位差出三倍大小 —— 那不像"大小不同"，
+## 像"两个游戏的角色拼在一张图上"，也直接害死了"首领要大一号"这件事：
+## 首领的立绘（菌丝巨人 324px 画布、人物占 138px）按贴图高算反而比杂兵小。
+const FIGURE_CELLS := 1.0
+## 首领血条的金色描边。杂兵是深灰描边 + 阵营色填充，
+## 首领靠这一圈金色在满屏单位里被一眼挑出来。
+const BOSS_FRAME := Color("c8973c")
 ## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
 const ATTACK_MIN_HOLD := 0.30
 
@@ -190,9 +215,12 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	var names := frames.get_animation_names()
 	var action: StringName = &"idle" if frames.has_animation(&"idle") else StringName(names[0])
 	var texture := frames.get_frame_texture(action, 0)
-	var height := float(texture.get_height()) if texture != null else float(cell.y)
-	var target := cell.y * 1.45
-	sprite.scale = Vector2.ONE * (target / maxf(1.0, height))
+	var figure := _figure_height(String(unit.get("visual", "")), action, texture)
+	# 首领再放大一档：换造型只解决"长得不一样"，解决不了"体型一样"。
+	# 放大 + 金色血条一起给，"这是首领"才真的进得了眼睛。
+	var cells := FIGURE_CELLS * (BOSS_SCALE if bool(unit.get("boss", false)) else 1.0)
+	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, figure))
+	_figures[String(unit.get("id", ""))] = figure
 	sprite.flip_h = String(unit.get("team", "red")) == "blue"
 	sprite.z_index = 1 if String(unit.get("team", "red")) == "red" else 0
 	var id := String(unit.get("id", ""))
@@ -207,6 +235,30 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 
 ## phase → 动画名。美术目录里不同角色的动作命名不统一：
 ## 有人有 attack1/attack2/attack3，有人只有 attack；怪物的行走叫 walk 或 run。
+## 这个造型"人物实际画到多高"（像素）。美术目录的 bounds() 会把该动作的每一帧
+## 取不透明区域再合并，正好是"可见高度"；拿不到就退回贴图高（至少不会除零）。
+## 结果按造型缓存：这里每个快照（20Hz）都会对每个单位调一次。
+func _figure_height(visual: String, action: StringName, texture: Texture2D) -> float:
+	if not visual.is_empty():
+		if not _figure_heights.has(visual):
+			var area := _library.bounds(visual, action)
+			_figure_heights[visual] = area.size.y if area.has_area() else 0.0
+		var used := float(_figure_heights[visual])
+		if used > 0.0:
+			return used
+	return float(texture.get_height()) if texture != null else 1.0
+
+
+## 这个单位在屏幕上有多高（像素）。"首领必须比同职业杂兵大"这件事
+## 只看 scale 是比不出来的（各家立绘留白不同，缩放值和体型不是一回事），
+## 必须先乘回可见高度。这是那条断言唯一的口径。
+func unit_height(id: String) -> float:
+	var sprite: AnimatedSprite2D = _sprites.get(id)
+	if sprite == null:
+		return 0.0
+	return float(_figures.get(id, 0.0)) * sprite.scale.y
+
+
 func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 	var phase := String(unit.get("phase", "idle"))
 	var hp := float(unit.get("hp", 0.0))
@@ -421,7 +473,9 @@ func _draw() -> void:
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)
 		if bar.has_area():
 			# 外框比底色大一圈：压在地形上也分得清边界，叠起来之后还负责把两条隔开。
-			draw_rect(bar.grow(1.5), Color("2f2b24"))
+			# 首领的外框换成金色 —— 杂兵是同一种深灰，玩家一眼就能挑出那个大家伙。
+			var boss := bool(unit.get("boss", false))
+			draw_rect(bar.grow(1.5), BOSS_FRAME if boss else Color("2f2b24"))
 			draw_rect(bar, Color("6c6a5f"))
 			var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
 			# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
@@ -453,10 +507,14 @@ func _unit_key(unit: Dictionary) -> String:
 func _place_bar(unit: Dictionary, cell: Vector2, placed: Array) -> Rect2:
 	var position: Vector2 = unit.get("position", Vector2.ZERO)
 	var center := Vector2(position.x * cell.x, position.y * cell.y)
-	var width := cell.x * 0.78
-	var bar_height := maxf(5.0, cell.y * 0.075)
+	# 首领的血条更宽更高：贴图放大了，头顶那条要是还按杂兵尺寸画，
+	# 视觉上会像是"旁边有个小怪的血条飘在它头上"。
+	var boss := bool(unit.get("boss", false))
+	var width := cell.x * (1.05 if boss else 0.78)
+	var bar_height := maxf(5.0, cell.y * (0.105 if boss else 0.075))
 	var lift := bar_height + maxf(2.0, bar_height * 0.45)
-	var head := center + Vector2(-width * 0.5, -cell.y * 0.66)
+	# 首领贴图更高，血条也得跟着抬高，否则会被自己的头挡住。
+	var head := center + Vector2(-width * 0.5, -cell.y * (0.86 if boss else 0.66))
 	var result := Rect2(head, Vector2(width, bar_height))
 	for level in range(1, 5):
 		var blocked := false

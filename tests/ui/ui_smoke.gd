@@ -246,6 +246,43 @@ func _test_recruit_surface() -> void:
 		"a stage that is still locked is greyed out and disabled")
 	map_view.set_map(null, [], "")
 
+	# 5) 居所的天赋块**只读**。天赋在招募那一刻就定了，这里曾经挂着一个
+	#    永远灰着的「刷新天赋」按钮 —— 一个按不动却摆在那里的按钮，
+	#    玩家只会理解成"功能坏了"。
+	var talent_block = ui.talent_block
+	var talent_buttons: Array = talent_block.find_children("*", "Button", true, false) if talent_block != null else []
+	check(talent_block != null and talent_buttons.is_empty(),
+		"the talent block is read-only: no reroll button survives in the roster")
+
+	# 6) 首领要**看起来**是首领。它和杂兵是同一个战斗职业（tank），
+	#    造型、体型、血条三条里至少不能全一样 —— 否则玩家会拿打杂兵的经验
+	#    去接一个 11 倍血的怪。这里量的是真实渲染结果，不是常量表。
+	var field = ui.expedition.battle_layer.battle_view
+	field.set_snapshot({"map": {"width": 10, "height": 8,
+			"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
+				"1110000222", "1110000222", "1110000222", "1110000222"]},
+		"units": [
+			{"id": "e00", "team": "blue", "class_id": "tank", "position": Vector2(8.5, 3.5),
+				"hp": 500.0, "max_hp": 500.0, "visual": "Monsters/Swamp/FungalGiant",
+				"boss": true, "phase": "idle", "body_size": Vector2(0.6, 0.6)},
+			{"id": "e01", "team": "blue", "class_id": "mage", "position": Vector2(9.5, 1.5),
+				"hp": 100.0, "max_hp": 100.0, "visual": "Monsters/Void/VoidMage",
+				"boss": false, "phase": "idle", "body_size": Vector2(0.6, 0.6)}],
+		"projectiles": [], "hits": [], "hit_life": 0.26, "swings": {}, "wave_seconds": 45.0})
+	await frame()
+	var boss_height: float = field.unit_height("e00")
+	var mob_height: float = field.unit_height("e01")
+	check(boss_height > mob_height * 1.15,
+		"the duel leader renders visibly taller than a regular enemy (%.0f vs %.0f px)" % [boss_height, mob_height])
+	var cell: Vector2 = field._cell_size()
+	var boss_unit: Dictionary = field.snapshot.units[0]
+	var mob_unit: Dictionary = field.snapshot.units[1]
+	var boss_bar: Rect2 = field._place_bar(boss_unit, cell, [])
+	var mob_bar: Rect2 = field._place_bar(mob_unit, cell, [])
+	check(boss_bar.size.x > mob_bar.size.x and boss_bar.size.y > mob_bar.size.y,
+		"the leader's health bar is wider and taller than a mob's")
+	field.clear()
+
 
 func _first_button(node: Node) -> Control:
 	if node is Button:
