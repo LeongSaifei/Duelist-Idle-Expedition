@@ -1,0 +1,96 @@
+{
+  "generator": "built-in image_gen",
+  "transparent_background": true,
+  "entries": [
+    {
+      "id": "level_10",
+      "name": "独当一面",
+      "file": "level_10.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small frontal samurai kabuto helmet, a simple steel teal dome, two short ochre crescent horns, three flat vermilion armor bands; dark face opening, no face, no body, no detailed pattern."
+    },
+    {
+      "id": "first_party",
+      "name": "初结旅团",
+      "file": "first_party.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small upright vermilion samurai sashimono pennant on a short charcoal pole, one cream diamond emblem, plain rectangular cloth, a single simple silhouette."
+    },
+    {
+      "id": "full_roster",
+      "name": "群英荟萃",
+      "file": "full_roster.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small upright ochre-gold samurai war standard on a short charcoal pole, three tiny vermilion diamond emblems and one short red knot; same overall size and outline as an ordinary sashimono flag."
+    },
+    {
+      "id": "level_5",
+      "name": "小有所成",
+      "file": "level_5.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one simple wooden bokuto training sword angled diagonally bottom-left to top-right, muted warm brown blade, tiny charcoal handle, a single cream edge highlight."
+    },
+    {
+      "id": "level_20",
+      "name": "登峰造极",
+      "file": "level_20.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small frontal golden samurai kabuto helmet, simple broad crescent crest, three charcoal and vermilion armor bands, dark face opening, no face or body; clean silhouette, absolutely no engraving."
+    },
+    {
+      "id": "break_first",
+      "name": "初破桎梏",
+      "file": "break_first.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one simple dark teal iron shackle ring snapped open at the top, two small broken ends forming a clear gap; no chains, no crystal, no shards or sparks."
+    },
+    {
+      "id": "spec_first",
+      "name": "道有专攻",
+      "file": "spec_first.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one short cream parchment scroll rolled closed, tied at its middle with a single vermilion band; two small ochre rolled ends; no writing."
+    },
+    {
+      "id": "spec_all",
+      "name": "博采众长",
+      "file": "spec_all.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small open Japanese war fan, eight plain alternating ochre and muted teal panels, simple dark ribs, tiny red knot at base; no painted pictures or scenery."
+    },
+    {
+      "id": "gear_5",
+      "name": "初试锋芒",
+      "file": "gear_5.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one simple unsheathed Japanese katana angled diagonally, short charcoal and vermilion hilt, thin teal steel curved blade with a cream edge, tiny ochre guard; no scabbard, flowers or sparkles."
+    },
+    {
+      "id": "gear_10",
+      "name": "百炼成钢",
+      "file": "gear_10.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one short-handled Japanese blacksmith hammer angled diagonally, compact rectangular teal steel head with one cream highlight, plain vermilion handle band; no anvil, fire, blade or sparks."
+    },
+    {
+      "id": "camp_5",
+      "name": "薪火渐旺",
+      "file": "camp_5.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one compact upright campfire flame, three simple vermilion tongues with a small warm ochre center; no logs, rocks, flags or background."
+    },
+    {
+      "id": "camp_10",
+      "name": "灯火可亲",
+      "file": "camp_10.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one small hanging Japanese paper lantern, cream body with three ochre horizontal ribs, vermilion top and bottom caps, tiny charcoal loop; no writing, building or tassels."
+    },
+    {
+      "id": "camp_20",
+      "name": "灯火通明",
+      "file": "camp_20.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one tiny Japanese timber camp gate, a single teal tiled roof silhouette over two ochre posts and one red crossbar; extremely simple architectural symbol, no detailed windows, banners, landscape or lamps."
+    },
+    {
+      "id": "gold_10000",
+      "name": "小有积蓄",
+      "file": "gold_10000.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: one single oval Japanese gold koban coin, warm ochre fill, a small plain charcoal diamond stamp at its center, one cream edge highlight; no piles, chest, cord, inscription or scenery."
+    },
+    {
+      "id": "all_level_10",
+      "name": "齐头并进",
+      "file": "all_level_10.png",
+      "prompt": "Use case: stylized-concept. Create exactly ONE minimalist Japanese samurai game inventory icon. Authentic tiny 32x32 pixel-art sprite, enlarged with perfectly crisp square nearest-neighbor pixels. Very simple flat silhouette, ONE dominant object, 7 colors maximum: charcoal outline, muted vermilion, desaturated teal steel, warm ochre gold, cream highlight; one shadow tone and at most a few single-pixel highlights. The object fits within a centered 24x24 pixel footprint on a 32x32 logical tile, with uniform transparent padding around it. Absolutely no medal frame, no badge border, no scenery, no background disk, no filigree, no engraved decorations, no texture, no realistic lighting, no gradients, no particles, no text or numbers. Genuinely transparent background. This is a compact readable inventory sprite, not an illustration. Subject: three identical short upright teal steel sword blades of exactly equal height side by side, tiny ochre guards and plain vermilion grips, treated as one compact united symbol; no helmets, ribbons or extra ornament."
+    }
+  ]
+}

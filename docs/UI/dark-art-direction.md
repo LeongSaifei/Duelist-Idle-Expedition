@@ -18,7 +18,7 @@
 
 核心可编辑场景：
 
-- `scenes/ui/management_panel.tscn`：标题和页面组合。
+- `scenes/ui/windows/management_panel.tscn`：标题和页面组合。
 - `scenes/ui/pages/roster_page.tscn`：名录、角色、档案、空状态。
 - `scenes/ui/components/growth_action.tscn`：修习与兵装强化共用操作组件。
 - `scenes/ui/components/party_lineup.tscn`：出阵成员快捷选择。

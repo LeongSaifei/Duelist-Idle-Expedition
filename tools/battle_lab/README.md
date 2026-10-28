@@ -54,6 +54,8 @@ JSON格式为 `point-circle-battle-v1`，保存使用完整浮点精度。参照
 
 本工具的两个7×10夹具已各移除4格障碍以消除原有6处对角缝；不等同历史性能报告的原始地形。仓库原始基准夹具保持不变。
 
+障碍与地图边缘重合的部分不可通行，角色需要从地图内部绕行；开放的地图边缘仍可通行。显示身体可以略微伸出边缘，移动规则以角色中心点为准。
+
 ## 回归检查
 
 ```powershell
@@ -61,8 +63,22 @@ JSON格式为 `point-circle-battle-v1`，保存使用完整浮点精度。参照
 .\tools\battle_lab\Start-BattleLab.ps1 -SmokeTest
 ```
 
-四组共71项功能检查：测试台22、加载/保存/开战守卫19、编辑器15、编辑器集成15。测试覆盖两种对角缝、固定输出位、草稿隔离、非法保存不覆盖、JSON往返、尺寸调整、暂停/单步和线程清理。另有图形截图脚本 `tests/capture_lab.gd`、`tests/capture_editor.gd` 供开发验收。
+四组共71项工具功能检查：测试台22、加载/保存/开战守卫19、编辑器15、编辑器集成15。测试覆盖两种对角缝、固定输出位、草稿隔离、非法保存不覆盖、JSON往返、尺寸调整、暂停/单步和线程清理。`-Test` 还运行地图边缘及墙体并集回归，覆盖相邻墙内部接缝与缓存开关。另有图形截图脚本 `tests/capture_lab.gd`、`tests/capture_editor.gd` 供开发验收。
 
 Windows启动器将日志、测试结果、工具偏好及user://数据隔离到仓库忽略的 `artifacts/battle_lab/`。直接使用Godot命令启动时，user://仍采用Godot的默认用户目录。引擎、缓存、运行报告、截图、编辑草稿及本地备份不随工具源码提交。
 
 核心接口见 [缓冲核心文档](../../archive/docs/pve-legacy/BATTLE_CORE_BUFFERING.md)。
+
+边界寻路回归（51项，含四个边缘及正常7×10关卡600步重复模拟）：
+
+```sh
+godot --headless --path . --script res://tests/battle_core/test_map_border.gd
+```
+
+墙体并集回归：
+
+```sh
+godot --headless --path . --script res://tests/battle_core/test_wall_union.gd
+```
+
+障碍由可重叠矩形覆盖，内部公共边不会变成通道；正常外轮廓的贴墙接触、点移动和圆形受击规则保持不变。此修复不改变独立对打的平局规则或正式远征的胜负包装。

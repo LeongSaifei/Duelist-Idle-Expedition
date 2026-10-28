@@ -17,7 +17,7 @@ func check(condition: bool, label: String) -> void:
 		push_error("FAIL: " + label)
 
 func _run() -> void:
-	var packed = load("res://scenes/tools/battle_lab.tscn")
+	var packed = load("res://scenes/dev/battle/battle_lab.tscn")
 	if packed == null:
 		push_error("Battle lab scene failed to load")
 		quit(1)

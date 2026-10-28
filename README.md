@@ -42,7 +42,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 | `scripts/legacy/` | 未接入当前界面的旧战斗显示，供战斗成员参考 |
 | `assets/` | 正式运行素材；图片与 Godot 动画资源分目录保存 |
 | `scenes/main.tscn`、`scenes/ui/` | 主游戏入口与界面场景 |
-| `scenes/previews/`、`scenes/demos/`、`scenes/tools/` | 素材预览、横版示例与独立 PvE 开发场景 |
+| `scenes/dev/previews/`、`scenes/dev/previews/`、`scenes/dev/battle/` | 素材预览、横版示例与独立 PvE 开发场景 |
 | `tools/` | 根目录保留启动、引擎安装和目录检查；制作工具按 `backgrounds/`、`icons/`、`fonts/`、`ui/`、`sprite_cleanup/` 归类 |
 | `tests/` | 主测试入口与框架检查；界面、角色、背景检查分别在 `ui/`、`sprites/`、`backgrounds/` |
 | `docs/` | 接口与素材规范；战斗、养成、界面、美术和课程资料分别归类 |
@@ -58,13 +58,13 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 - 早期多帧图集保留原有效果；后期独立帧采用二倍精度、统一调色及锐化。正式场景自带缩放，逻辑体型与锚点不变。
 - `asset_manifest.json` 记录图片哈希、动画规格与像素密度。旧素材及历史处理版本保存在 `archive/character_assets_20261026/`，不导入和打包。
 - 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/ANIMATION/README.md)。
-- 打开 `scenes/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
+- 打开 `scenes/dev/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
 
 旧横向图集生成器用于兼容制作流程，不应覆盖当前双精度正式资源。
 
 ## 背景素材与横版示例
 
-打开 `scenes/demos/background_side_scroller.tscn` 按 F6，运行独立 1280×720 横版场景：
+打开 `scenes/dev/previews/background_side_scroller.tscn` 按 F6，运行独立 1280×720 横版场景：
 6000 像素的山间参道、神社与竹林、宿场町，包含四层视差、地面碰撞和角色动画。
 使用 A/D 或方向键行走、空格跳跃、R 回到起点、G 查看素材图鉴（Esc 关闭）。
 场景是美术搭建与移动示例，未接入战斗和存档，也不更改主游戏入口或桌面窗口配置。
@@ -89,7 +89,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 godot --headless --path . --script tools/backgrounds/generate_background_assets.gd
 godot --headless --path . --script tools/backgrounds/generate_background_assets.gd -- --check
 godot --headless --path . --script tests/backgrounds/test_background_assets.gd
-godot --path . scenes/demos/background_side_scroller.tscn -- --smoke-test
+godot --path . scenes/dev/previews/background_side_scroller.tscn -- --smoke-test
 ```
 
 macOS 可将 `godot` 替换为 `/Applications/Godot.app/Contents/MacOS/Godot`。
@@ -126,3 +126,5 @@ godot --headless --path . --export-release 'Windows Desktop'
 ```
 
 `.godot/`、`.tools/` 及 `.local/` 内的本地产物不提交。许可证见 [LICENSE](LICENSE)。
+
+场景与营地编辑入口见 [场景导航](scenes/README.md)，成就系统见 [成就说明](docs/gameplay/ACHIEVEMENTS.md)。

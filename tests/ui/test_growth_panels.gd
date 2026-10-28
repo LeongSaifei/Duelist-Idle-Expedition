@@ -34,7 +34,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 			"growth: the material strip lives inside the camp page")
 
 	# 页面表要承认工坊已经并进旅团的兵装栏，否则 _navigate("forge") 会找不到页面。
-	check.call(game.pages.size() == 5 and not game.pages.has("forge"),
+	# 成就则在主分支合进来之后变成了独立的第六页（功绩阁），所以这里对总数只要求
+	# "没有 forge、但有 achievements"，不再钉死 5 这个数字——页面增减是主分支的常态。
+	check.call(not game.pages.has("forge") and game.pages.has("achievements"),
 		"growth: the forge page is gone and equipment lives in the roster")
 
 	game.queue_free()

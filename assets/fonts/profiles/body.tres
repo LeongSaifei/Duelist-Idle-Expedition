@@ -1,9 +1,9 @@
-[gd_resource type="FontVariation" load_steps=3 format=3]
+[gd_resource type="FontVariation" format=3 uid="uid://brm3w3ereyqys"]
 
+[ext_resource type="FontFile" uid="uid://dc5xjeab1jdbh" path="res://assets/fonts/runtime/fz_pixel_14.res" id="chinese"]
 [ext_resource type="FontFile" path="res://assets/fonts/runtime/ronin_ui_14.res" id="latin"]
-[ext_resource type="FontFile" path="res://assets/fonts/runtime/fz_pixel_14.res" id="chinese"]
 
 [resource]
 resource_name = "UI Body / Ronin UI + 方正像素14"
-base_font = ExtResource("latin")
 fallbacks = Array[Font]([ExtResource("chinese")])
+base_font = ExtResource("latin")

@@ -37,7 +37,7 @@ func _test_unbound_previews() -> void:
 	var complete := true
 	for entry in human_roles:
 		complete = complete and ui.roster_cards.has(str(entry.id))
-	check(complete and human_count == 33, "all 33 original and newly generated human characters appear in the roster")
+	check(complete and ui.roster_cards.has("Humans/Samurai/Ronin"), "the complete human catalog, including Ronin, appears in the roster")
 	ui._select_visual("Humans/Monk/IronFist")
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
@@ -389,6 +389,11 @@ func run(shell: Control) -> void:
 		return
 	if DisplayServer.get_name() == "headless":
 		ui.get_viewport().notify_mouse_entered()
+	await _test_achievement_book()
+	if OS.get_cmdline_user_args().has("--achievements-only"):
+		print("ACHIEVEMENTS_SMOKE_COMPLETE checks=%d failures=%d" % [checks, failures])
+		ui.get_tree().quit(failures)
+		return
 	await _test_unbound_previews()
 	await _test_window_usability()
 	if OS.get_cmdline_user_args().has("--portraits-only"):
@@ -404,19 +409,22 @@ func run(shell: Control) -> void:
 	else:
 		print("SKIP native border and stacking assertions: headless display has no OS window flags")
 	check(not ui.get_window().gui_embed_subwindows, "native subwindows are enabled")
-	check(ui.camp_dock.scenery.visible and ui.camp_dock.scenery.distant.size() == 3 and ui.camp_dock.scenery.tree != null, "normal game startup displays the supplied scenery assets")
+	check(ui.camp_dock.scenery.visible and ui.camp_dock.scenery.get_node("CloudFuji01").texture is AnimatedTexture and ui.camp_dock.scenery.has_node("CherryTree01"), "normal game startup displays the supplied scenery assets")
 	check(ui.camp_dock.scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE and ui.camp_dock.scenery.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "camp scenery remains crisp and cannot intercept facility clicks")
 	var facility_art_ready := true
-	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.pvp]:
-		facility_art_ready = facility_art_ready and facility.pieces.size() >= 2
-		for piece in facility.pieces:
-			facility_art_ready = facility_art_ready and piece[0] is AnimatedTexture and piece[0].resource_path.begins_with("res://assets/animations/backgrounds/textures/")
-	check(facility_art_ready, "all four camp entrances compose the team's supplied building textures")
-	ui.nav.roster.artwork = ui.nav.forge.pieces[1][0]
-	check(ui.nav.roster.piece_rects().size() == 1, "existing single-texture facility handoff replaces the default group")
-	ui.nav.roster.artwork = null
-	check(ui.nav.roster.piece_rects().size() > 1, "clearing a facility override restores its building group")
-	ui.camp_dock.set_background(ui.camp_dock.scenery.distant[0])
+	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]:
+		facility_art_ready = facility_art_ready and facility.art_nodes().size() >= 2
+		for art in facility.art_nodes():
+			facility_art_ready = facility_art_ready and art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")
+	check(facility_art_ready, "all five camp entrances compose the team's supplied building textures")
+	var inn: TextureRect = ui.nav.roster.art_nodes()[1]
+	var original_offset := Vector2(inn.offset_left, inn.offset_top)
+	inn.position += Vector2(3, -2)
+	app.controller.refresh()
+	ui.camp_dock.arrange()
+	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "data refresh and layout never reset an individually edited building")
+	inn.position -= Vector2(3, -2)
+	ui.camp_dock.set_background(ui.camp_dock.scenery.get_node("CloudFuji01").texture)
 	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
 	ui.camp_dock.set_background(null)
 	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")
@@ -926,7 +934,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 		var scenery_rect: Rect2 = ui.camp_dock.scenery.get_rect()
 		check(scenery_rect.size.x == ui.camp_dock.size.x - ui.camp_dock.RAIL * 2 - 2 and scenery_rect.position.y >= ui.camp_dock.TOP and scenery_rect.end.y <= ui.camp_dock.size.y, "camp scenery fills the scene strip without covering navigation at " + profile[0])
 		var groups_fit := true
-		var entrances := [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.pvp]
+		var entrances := [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]
 		for i in entrances.size():
 			var entrance: Button = entrances[i]
 			for rect in entrance.piece_rects():
@@ -1101,3 +1109,86 @@ func _effect_action_count(gallery: Control, id: String) -> int:
 	for effect in gallery.library.effects(id):
 		total += effect.animations.size()
 	return total
+
+
+func _test_achievement_book() -> void:
+	var model = app.controller.model
+	var original: Dictionary = model.export_state()
+	check(ui.nav.has("achievements") and ui.nav.achievements.visible and ui.nav.achievements.caption == "功绩阁", "achievement book has a permanent building entrance")
+	check(ui.nav.achievements.art_nodes()[0].texture.get_frame_texture(0).resource_path.contains("/mid/golden_pavilion/"), "achievement hall reuses the existing background pavilion")
+	await capture("ui-achievement-camp.png")
+	check(ui.achievement_notice.current.is_empty(), "loading progress does not celebrate historical achievements")
+	await click(ui.nav.achievements)
+	check(ui.active_page == "achievements" and ui.management_window.visible, "camp achievement entrance opens its own management page")
+	var book = ui.achievement_page
+	check(book.cards.size() == Data.ACHIEVEMENTS.size(), "every achievement has a badge, progress and status card")
+	var designs := {}
+	for entry in Data.ACHIEVEMENTS:
+		var badge = book.cards[entry.id].badge
+		check(badge.ARTWORK.has(entry.id), "generated samurai artwork exists for " + str(entry.id))
+		designs[badge.ARTWORK[entry.id].resource_path] = true
+	check(designs.size() == Data.ACHIEVEMENTS.size(), "all fifteen achievements use distinct generated samurai images")
+	ui.reset_achievement_notifications()
+	model.state.achievements = []
+	model.state.gold = 0
+	app.controller.refresh()
+	model.state.camp = 10
+	model.state.gold = 10000
+	model._check_achievements()
+	app.controller.refresh()
+	ui.tick_display(0)
+	await frame()
+	var notice = ui.achievement_notice
+	check(notice.current.id == "camp_5" and notice.pending.size() == 2, "simultaneous camp and gold unlocks are queued in order")
+	app.controller.refresh()
+	check(notice.pending.size() == 2, "repeated snapshots do not enqueue the same unlock again")
+	check(book.cards.camp_5.badge.is_processing() and not book.cards.level_5.badge.is_processing(), "unlocked seals animate while locked seals stay still")
+	await ui.get_tree().create_timer(0.3).timeout
+	await capture("ui-achievement-unlock.png")
+	ui._return_to_camp()
+	ui.tick_display(0)
+	await frame()
+	check(notice.get_parent() == ui.camp_dock and notice.badge.watched_window == ui.get_window(), "unlock notice and animation follow the active camp viewport")
+	ui._set_compact(true)
+	ui.tick_display(0)
+	await frame()
+	check(notice.get_parent() == ui.floating_status, "unlock notices remain accessible in compact mode")
+	ui._set_compact(false)
+	ui._show_achievements()
+	ui.tick_display(0)
+	await frame()
+	check(notice.badge.watched_window == ui.management_window, "moving notification back reattaches window visibility playback")
+	notice.dismiss()
+	check(notice.current.id == "camp_10", "dismissing one unlock presents the next queued achievement")
+	notice.dismiss()
+	check(notice.current.id == "gold_10000", "gold achievement retains its own unlock presentation")
+	notice.dismiss()
+	check(not notice.visible and notice.current.is_empty(), "notification hides after the entire queue is presented")
+	book.filter.select(2)
+	book.filter.item_selected.emit(2)
+	check(book.cards.camp_5.panel.visible and not book.cards.level_5.panel.visible, "unlocked filter only displays earned achievements")
+	await frame()
+	await capture("ui-achievements-unlocked.png")
+	book.filter.select(1)
+	book.filter.item_selected.emit(1)
+	check(not book.cards.camp_5.panel.visible and book.cards.level_5.panel.visible, "locked filter only displays remaining achievements")
+	book.filter.select(0)
+	book.filter.item_selected.emit(0)
+	model.state.gold = 0
+	app.controller.refresh()
+	check(book.cards.gold_10000.badge.unlocked and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")
+	ui.refs.motion.set_pressed_no_signal(true)
+	ui._sync_portrait_playback()
+	check(not book.cards.camp_5.badge.is_processing(), "reduce motion stops badge animation immediately")
+	await capture("ui-achievements.png")
+	ui.refs.motion.set_pressed_no_signal(false)
+	ui._sync_portrait_playback()
+	await key(KEY_6)
+	check(ui.active_page == "achievements", "keyboard shortcut 6 opens the achievement book")
+	ui._return_to_camp()
+	await frame()
+	check(not book.cards.camp_5.badge.is_processing(), "hidden management window stops achievement animation")
+	ui.reset_achievement_notifications()
+	model.restore_state(original)
+	app.controller.refresh()
+	check(ui.achievement_notice.current.is_empty(), "session replacement clears notification history without replaying unlocks")

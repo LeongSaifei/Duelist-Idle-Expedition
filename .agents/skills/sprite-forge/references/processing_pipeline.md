@@ -2,6 +2,8 @@
 
 执行前读取项目 `tools/sprite_cleanup/README.md` 和实际参数文件；以下步骤使用仓库现有工具，不另写近似滤镜。操作均为本地处理，不消耗生图额度。
 
+造型先遵守 [简约像素规格](simple_pixel_style.md)。这条链只统一资源精度与最终色调，不能把高细节立绘变成用户选定的简约像素造型。2×输出不能被解释为增加细节预算；固定Bloom/Gloom也不能成为在母图中画大面积光雾的理由。本规范保留当前运行精度和滤镜参数，不因修改提示词就批量处理已有素材。
+
 ## 1. 输入与范围
 
 - 新角色先按 [export_workflow.md](export_workflow.md) 导出到 `.tools/sprite_cleanup/work/source/`。

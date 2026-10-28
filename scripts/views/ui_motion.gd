@@ -53,7 +53,7 @@ func _bind(button: BaseButton) -> void:
 	_bind_icon(button)
 
 func _bind_icon(control: Control) -> void:
-	if not is_instance_valid(control) or control.has_meta("ui_icon_player"):
+	if not is_instance_valid(control) or control.has_meta("ui_icon_player") or control.get_meta("facility_ref", "") == "icon":
 		return
 	var property := ""
 	var symbol := ""
@@ -61,9 +61,9 @@ func _bind_icon(control: Control) -> void:
 		property = "icon"
 		symbol = IconPlayer.symbol_for(control.icon)
 		var facility_key := str(control.get_meta("dock_nav", ""))
-		if facility_key in ["roster", "forge", "camp", "pvp"]:
+		if facility_key in ["roster", "forge", "camp", "achievements", "pvp"]:
 			property = "plaque_icon"
-			symbol = {"roster": "member", "forge": "forge", "camp": "camp", "pvp": "pvp"}[facility_key]
+			symbol = IconPlayer.symbol_for(control.plaque_icon)
 	elif control is TextureRect:
 		property = "texture"
 		symbol = IconPlayer.symbol_for(control.texture)
@@ -124,7 +124,7 @@ func _effect(button: BaseButton) -> Node2D:
 	var effect := Feedback.new()
 	effect.name = "InteractionFeedback"
 	effect.button = button
-	effect.facility = str(button.get_meta("dock_nav", "")) in ["roster", "forge", "camp", "pvp"]
+	effect.facility = str(button.get_meta("dock_nav", "")) in ["roster", "forge", "camp", "achievements", "pvp"]
 	button.add_child(effect)
 	button.set_meta("ui_motion_effect", effect)
 	effects.append(weakref(effect))

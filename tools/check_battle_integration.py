@@ -11,6 +11,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = (
     "tests/battle_core/test_point_circle.gd",
+    "tests/battle_core/test_map_border.gd",
+    "tests/battle_core/test_wall_union.gd",
     "tests/battle_core/test_v28_digest.gd",
     "tests/battle_core/test_buffered_core.gd",
     "tests/battle_core/test_buffered_lifecycle.gd",

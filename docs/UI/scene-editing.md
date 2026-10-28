@@ -5,36 +5,43 @@
 | 场景 | 用途 |
 | --- | --- |
 | `scenes/ui/game_view.tscn` | 组合营地、悬浮窗、管理窗口和确认窗口 |
-| `scenes/ui/camp_dock.tscn` | 营地条、资源显示、建筑入口、侧边按钮 |
-| `scenes/ui/floating_status.tscn` | 悬浮窗 |
-| `scenes/ui/management_panel.tscn` | 管理窗口边框、标题、横向标签、页面实例 |
+| `scenes/camp/camp_dock.tscn` | 营地条、资源显示、建筑入口、侧边按钮 |
+| `scenes/camp/camp_scenery.tscn` | 天空、远景、树木、地面和灯笼 |
+| `scenes/camp/camp_foreground.tscn` | 前景花丛、草、落叶和石头 |
+| `scenes/ui/windows/floating_status.tscn` | 悬浮窗 |
+| `scenes/ui/windows/management_panel.tscn` | 管理窗口边框、标题、横向标签、页面实例 |
 | `scenes/ui/pages/roster_page.tscn` | 统一旅团整备：名录、出阵成员、属性、招募/升级与兵装强化 |
 | `scenes/ui/pages/camp_page.tscn` | 营地产出和扩建 |
 | `scenes/ui/pages/pvp_page.tscn` | 对战占位页面 |
 | `scenes/ui/pages/settings_page.tscn` | 设置页面 |
 | `scenes/ui/pages/expedition_page.tscn` | 远征地图与图鉴切换 |
-| `scenes/ui/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
-| `scenes/ui/confirmation_dialog.tscn` | 通用确认弹窗 |
+| `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
+| `scenes/ui/components/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
+| `scenes/ui/windows/confirmation_dialog.tscn` | 通用确认弹窗 |
+
+目录总览与预览 / 调试工具入口见 [场景导航](../../scenes/README.md)。
 
 ## 调整布局
 
 营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。项目和运行时窗口使用 `keep` 保持宽高比；编辑器内嵌运行窗口比例不匹配时会留空边，不拉伸画面。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
 
-- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。运行时只更新地面基线和装饰绘制，不重置建筑的位置。
+- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。
 - 管理页面主要使用 Container 排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
 - 小窗口仍会切换详情区方向、卡片列数、列表宽度和导航标签高度。这些响应规则在 `character_browser.gd::adapt_layout()`、`game_view.gd::_adapt_layout()` 和 `expedition_page.gd::_arrange()`，窗口尺寸和缩放在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
 
 ## 替换素材
 
-打开 `camp_dock.tscn`，选中 Roster / Forge / Camp / Pvp 建筑节点：
+打开 `scenes/camp/camp_dock.tscn`，展开 Roster / Forge / Camp / Achievements / Pvp：
 
-- `Artwork`：拖入一张 Texture2D，替换整个建筑组；清空后恢复 `Pieces` 组合。
-- `Pieces`：每项依次为纹理、设计坐标中的地面锚点、最大绘制尺寸。
-- `Caption`：入口名称。
+- 每张建筑贴图都是独立 `TextureRect`（如 `Roster/Inn`、`Achievements/GoldenPavilion`），可在 2D 编辑器选中拖动，或在 Inspector 的 Layout / Transform 修改位置和尺寸。
+- 建筑组本身是透明 Button，负责点击入口。移动整个组会带着子节点移动；移动单张贴图只改变该素材，点击范围由外层 Button 决定，需要时一起调整外层范围。
+- 贴图的 Texture 指向现有透明背景动画资源，替换 Texture 即可换素材。`Expand Mode = Ignore Size`，所以替换素材不会自动撑大建筑或覆盖手工位置。
+- 影子是贴图下的 `SoftShadow` / `ContactShadow` 节点，随该贴图移动。牌匾是独立 `Plaque`，可拖动；文字修改 `Plaque/Caption` 的 Text，图标修改 `Plaque/Icon` 的 Texture。
+- Scenery 和 ForegroundScenery 实例已开启 Editable Children。展开后可直接移动 `CherryTree01`、`PlumTree01`、`Flowers01` 等元素；也可以打开对应源场景修改所有实例的默认布局。
+- 不要在 Remote 场景树里编辑永久布局；请在 Local 场景树修改并保存 `.tscn`。固定画布为 1280×160，运行窗口整体等比缩放。
 
-Scenery / ForegroundScenery 使用 `scenes/ui/camp_scenery.tscn`，纹理在 Inspector 导出属性中。建筑和景物脚本启用了 `@tool`，编辑器可以预览。普通按钮图标直接修改 Icon，TextureRect 修改 Texture。
+景物不再通过 `_draw()`、`pieces` 数组或坐标生成器绘制。`camp_facility.gd` 只负责牌匾交互状态，`camp_scenery.gd` 与 `camp_texture_motion.gd` 只处理动画暂停/恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
 
 字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，像素边框和图标资源在 `assets/ui/skin/`；场景中的 Theme Overrides 可以覆盖公共主题。
 
@@ -77,6 +84,6 @@ Scenery / ForegroundScenery 使用 `scenes/ui/camp_scenery.tscn`，纹理在 Ins
 
 右侧先显示属性和固有战技，随后是修习与兵装。两项培养操作复用 `growth_action.tscn`（标题、下级收益、不可用原因、操作按钮）。未拥有角色只显示招募，未实装素材不提供培养数值；兵装只对已拥有角色开放。上阵/撤下按钮固定在右侧底部，仍经过原有确认流程。
 
-营地 `nav.forge` 保留为旧调用方的兼容入口，重定向到同一旅团页并定位强化按钮；不再生成第二套卡片、动画播放器或管理页面。强化成本来自模型快照，显示角色对应材料与金币，不按木材写死。快捷键为 1—5（远征、旅团、营地、竞技场、设置）。
+营地 `nav.forge` 保留为旧调用方的兼容入口，重定向到同一旅团页并定位强化按钮；不再生成第二套卡片、动画播放器或管理页面。强化成本来自模型快照，显示角色对应材料与金币，不按木材写死。快捷键为 1—6（远征、旅团、营地、竞技场、设置、成就）。
 
 旅团名录与图鉴共用 `gallery_catalog.json` 的完整人类目录（当前 33 人），通过 `roles("Humans")` 自动排除投射物等独立特效。`hero.visual_id` 只绑定已设计的养成成员；新增素材可搜索、选中和播放动画，未绑定数据时显示“未实装”。以后新增武者只需更新完整目录，不再另维护旅团的素材白名单。

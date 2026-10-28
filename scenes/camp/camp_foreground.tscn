@@ -1,0 +1,186 @@
+[gd_scene format=3 uid="uid://b7e6dpp48ipv6"]
+
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/grass.tres" id="art_0"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/moss_rock.tres" id="art_1"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/flowers.tres" id="art_2"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/leaves.tres" id="art_3"]
+[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
+
+[node name="CampScenery" type="Control" unique_id=261206934]
+texture_filter = 1
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1206.0
+offset_bottom = 124.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Grass01" type="TextureRect" parent="." unique_id=669925192]
+texture_filter = 1
+layout_mode = 0
+offset_left = 19.0
+offset_top = 87.0
+offset_right = 39.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+flip_h = true
+
+[node name="MossRock01" type="TextureRect" parent="." unique_id=1341554763]
+texture_filter = 1
+layout_mode = 0
+offset_left = 25.0
+offset_top = 94.0
+offset_right = 49.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_1")
+expand_mode = 1
+
+[node name="Flowers01" type="TextureRect" parent="." unique_id=1022666367]
+texture_filter = 1
+layout_mode = 0
+offset_left = 73.0
+offset_top = 93.0
+offset_right = 97.0
+offset_bottom = 108.0
+mouse_filter = 2
+texture = ExtResource("art_2")
+expand_mode = 1
+
+[node name="Grass02" type="TextureRect" parent="." unique_id=1651355517]
+texture_filter = 1
+layout_mode = 0
+offset_left = 279.0
+offset_top = 91.0
+offset_right = 295.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="Leaves01" type="TextureRect" parent="." unique_id=1375330027]
+texture_filter = 1
+layout_mode = 0
+offset_left = 444.0
+offset_top = 96.0
+offset_right = 478.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_3")
+expand_mode = 1
+flip_h = true
+
+[node name="Grass03" type="TextureRect" parent="." unique_id=1556358069]
+texture_filter = 1
+layout_mode = 0
+offset_left = 467.0
+offset_top = 91.0
+offset_right = 486.0
+offset_bottom = 108.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="Flowers02" type="TextureRect" parent="." unique_id=1019169366]
+texture_filter = 1
+layout_mode = 0
+offset_left = 698.0
+offset_top = 95.0
+offset_right = 720.0
+offset_bottom = 109.0
+mouse_filter = 2
+texture = ExtResource("art_2")
+expand_mode = 1
+
+[node name="Grass04" type="TextureRect" parent="." unique_id=1786598949]
+texture_filter = 1
+layout_mode = 0
+offset_left = 754.0
+offset_top = 88.0
+offset_right = 774.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+flip_h = true
+
+[node name="Leaves02" type="TextureRect" parent="." unique_id=81927385]
+texture_filter = 1
+layout_mode = 0
+offset_left = 764.0
+offset_top = 97.0
+offset_right = 788.0
+offset_bottom = 105.0
+mouse_filter = 2
+texture = ExtResource("art_3")
+expand_mode = 1
+
+[node name="Grass05" type="TextureRect" parent="." unique_id=770849186]
+texture_filter = 1
+layout_mode = 0
+offset_left = 882.0
+offset_top = 91.0
+offset_right = 899.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="MossRock03" type="TextureRect" parent="." unique_id=260375778]
+texture_filter = 1
+layout_mode = 0
+offset_left = 925.0
+offset_top = 93.0
+offset_right = 952.0
+offset_bottom = 108.0
+mouse_filter = 2
+texture = ExtResource("art_1")
+expand_mode = 1
+
+[node name="Flowers03" type="TextureRect" parent="." unique_id=1837314740]
+texture_filter = 1
+layout_mode = 0
+offset_left = 978.0
+offset_top = 95.0
+offset_right = 996.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("art_2")
+expand_mode = 1
+flip_h = true
+
+[node name="Leaves03" type="TextureRect" parent="." unique_id=717685933]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1126.0
+offset_top = 98.0
+offset_right = 1154.0
+offset_bottom = 107.0
+mouse_filter = 2
+texture = ExtResource("art_3")
+expand_mode = 1
+
+[node name="Grass06" type="TextureRect" parent="." unique_id=1928013006]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1161.0
+offset_top = 87.0
+offset_right = 1183.0
+offset_bottom = 108.0
+mouse_filter = 2
+texture = ExtResource("art_0")
+expand_mode = 1
+
+[node name="MossRock04" type="TextureRect" parent="." unique_id=1535964966]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1186.0
+offset_top = 87.0
+offset_right = 1221.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("art_1")
+expand_mode = 1

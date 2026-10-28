@@ -8,8 +8,9 @@ const CharacterLibrary = preload("res://scripts/views/character_library.gd")
 ## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
 const Data = preload("res://scripts/models/game_data.gd")
 const CharacterBrowser = preload("res://scripts/views/character_browser.gd")
-## 工坊页并进旅团的兵装栏之后，页面表回到五页。
-const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置"}
+const AchievementPage = preload("res://scripts/views/achievement_page.gd")
+const AchievementNotice = preload("res://scripts/views/achievement_notice.gd")
+const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置", "achievements": "成就"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
@@ -50,7 +51,11 @@ var camp_caps: Label
 var reset_button: Button
 var restore_button: Button
 var restore_hint: Label
-var achievement_summary: Label
+var achievement_page: VBoxContainer
+var achievement_notice: PanelContainer
+var achievement_seen := {}
+var achievement_baseline := false
+var achievement_entry: Button
 var restore_available := false
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
@@ -66,17 +71,6 @@ var talent_rows: VBoxContainer
 var talent_attempt: Label
 var talent_refresh: Button
 var talent_signature := ""
-## 成就的卡片式浏览：一次只看一条，左右翻页。原来是整段文本，读到第 8 条就串行了。
-var achievement_view: VBoxContainer
-var achievement_emblem: PanelContainer
-var achievement_glyph: Label
-var achievement_name: Label
-var achievement_desc: Label
-var achievement_state: Label
-var achievement_bar: ProgressBar
-var achievement_page: Label
-var achievement_rows: Array = []
-var achievement_index := 0
 ## 没实装 / 没解锁的角色卡统一压成这个冷灰：饱和度掉下去，亮度也降一档，
 ## 但不能降到看不清是谁——玩家还是要能认出"这是哪个职业、以后会开"。
 ## 用 modulate 而不是灰度 shader：卡面是 Button + 子节点，shader 只作用于自身绘制，
@@ -205,7 +199,6 @@ func _build_extras() -> void:
 	_build_talent_block()
 	_build_dev_panel()
 	_build_achievement_panel()
-	_build_achievement_view()
 
 
 ## 找页面里的滚动内容容器（ScrollContainer 下的第一个 VBoxContainer）。
@@ -609,13 +602,51 @@ func _build_dev_panel() -> void:
 
 
 func _build_achievement_panel() -> void:
-	var host := _page_content(pages.get("settings"))
-	if host == null:
+	achievement_page = AchievementPage.new()
+	achievement_page.name = "AchievementPage"
+	achievement_page.theme = refs.management.theme
+	achievement_page.visible = false
+	pages.settings.get_parent().add_child(achievement_page)
+	pages["achievements"] = achievement_page
+	achievement_entry = nav.achievements
+	# The same entrance is available while any management page is open.
+	var shortcut := _extra_button("成就", _show_achievements)
+	UI.button_icon(shortcut, "reward")
+	var header: Node = refs.window_title.get_parent()
+	header.add_child(shortcut)
+	header.move_child(shortcut, header.get_child_count() - 3)
+	achievement_notice = AchievementNotice.new()
+	achievement_notice.name = "AchievementNotice"
+	achievement_notice.theme = refs.management.theme
+	camp_dock.add_child(achievement_notice)
+	achievement_notice.opened.connect(_show_achievements)
+
+func reset_achievement_notifications() -> void:
+	achievement_seen.clear()
+	achievement_baseline = false
+	achievement_notice.clear()
+
+func _refresh_achievements() -> void:
+	var data: Dictionary = presentation.get("achievements", {})
+	achievement_page.render(data)
+	achievement_entry.tooltip_text = "功绩阁 · 已解锁 %d / %d · 快捷键 6" % [int(data.get("unlocked", 0)), int(data.get("total", 0))]
+	for row in data.get("rows", []):
+		if not bool(row.done):
+			continue
+		var id := str(row.id)
+		if achievement_baseline and not achievement_seen.has(id):
+			achievement_notice.enqueue(row)
+		achievement_seen[id] = true
+	achievement_baseline = true
+
+func _place_achievement_notice() -> void:
+	if achievement_notice == null:
 		return
-	var column := _extra_panel(host, "成就", "e9dec3")
-	achievement_summary = _extra_paragraph("")
-	column.add_child(achievement_summary)
-	column.add_child(_extra_button("查看成就列表", _show_achievements))
+	var host: Control = refs.management_surface if management_window.visible else floating_status if window_mode.compact else camp_dock
+	if achievement_notice.get_parent() != host:
+		achievement_notice.reparent(host, false)
+	achievement_notice.position = Vector2(maxf(0, (host.size.x - 350) / 2), 50 if management_window.visible else 36 if host == camp_dock else 4)
+	achievement_notice.size = Vector2(350, 88)
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -752,7 +783,7 @@ func _navigate(key: String) -> void:
 	active_page = key
 	refs.codex_back.hide()
 	nav.forge.set_pressed_no_signal(false)
-	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置"}[key]
+	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置", "achievements": "旅途成就"}[key]
 	if key == "expedition":
 		_show_codex(false)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
@@ -836,10 +867,8 @@ func _refresh() -> void:
 			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业"),
 			int(presentation.get("progress", 0)), int(presentation.get("progress_full", 0)),
 			int(presentation.get("followers", 0)), int(presentation.get("duel_followers", 0))]
-	if achievement_summary != null:
-		var achieved: Dictionary = presentation.get("achievements", {})
-		achievement_summary.text = "已达成 %d / %d。成就只记录旅程，不改动任何属性。" % [
-			int(achieved.get("unlocked", 0)), int(achieved.get("total", 0))]
+	# 成就改成主分支独立的一页（功绩阁），这里只负责把页面数据刷新一遍。
+	_refresh_achievements()
 	if restore_button != null:
 		restore_button.disabled = not restore_available
 		restore_hint.text = "最近一次重置前的备份：可恢复。" if restore_available else "还没有重置备份 —— 先重置一次，这里才会亮。"
@@ -1129,8 +1158,6 @@ func _request_party() -> void:
 	action_requested.emit("party", selected_hero)
 
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false) -> void:
-	if achievement_view != null:
-		achievement_view.visible = false
 	refs.modal_body.visible = true
 	if not modal.visible:
 		var source_window := management_window if management_window.visible else get_window()
@@ -1235,124 +1262,8 @@ func _confirm_restore() -> void:
 		"确定恢复", func(): restore_requested.emit(), true)
 
 
-## 成就的卡片式浏览。
-## 以前是把所有成就拼成一段文本塞进弹窗，读起来像日志；改成"一次一条、左右翻页"，
-## 已经达成的点亮（暖金），没达成的灰掉，翻页按钮和计数器就像播放器。
-## 徽章现在是一个纯色方章 + 成就名首字 —— 位置和尺寸都已经留好，
-## 美术组后面把 emblem 换成贴图即可，不需要动这里的逻辑。
-func _build_achievement_view() -> void:
-	var host: Node = refs.modal_body.get_parent()
-	if host == null:
-		return
-	var view := VBoxContainer.new()
-	view.name = "AchievementView"
-	view.visible = false
-	view.add_theme_constant_override("separation", 8)
-	host.add_child(view)
-
-	achievement_emblem = PanelContainer.new()
-	achievement_emblem.custom_minimum_size = Vector2(0, 96)
-	view.add_child(achievement_emblem)
-	achievement_glyph = Label.new()
-	achievement_glyph.theme_type_variation = "DisplayLabel"
-	achievement_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	achievement_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	achievement_glyph.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	achievement_glyph.add_theme_font_size_override("font_size", 40)
-	achievement_emblem.add_child(achievement_glyph)
-
-	achievement_name = Label.new()
-	achievement_name.theme_type_variation = "HeadingLabel"
-	achievement_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	view.add_child(achievement_name)
-
-	achievement_state = Label.new()
-	achievement_state.theme_type_variation = "CaptionLabel"
-	achievement_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	view.add_child(achievement_state)
-
-	achievement_desc = Label.new()
-	achievement_desc.theme_type_variation = "BodyLabel"
-	achievement_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	achievement_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	achievement_desc.custom_minimum_size.y = 48
-	view.add_child(achievement_desc)
-
-	achievement_bar = ProgressBar.new()
-	achievement_bar.custom_minimum_size.y = 10
-	achievement_bar.show_percentage = false
-	view.add_child(achievement_bar)
-
-	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 8)
-	view.add_child(nav)
-	var previous := Button.new()
-	previous.text = "‹ 上一个"
-	previous.pressed.connect(func(): _step_achievement(-1))
-	nav.add_child(previous)
-	achievement_page = Label.new()
-	achievement_page.theme_type_variation = "CaptionLabel"
-	achievement_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	achievement_page.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nav.add_child(achievement_page)
-	var following := Button.new()
-	following.text = "下一个 ›"
-	following.pressed.connect(func(): _step_achievement(1))
-	nav.add_child(following)
-	achievement_view = view
-
-
-func _fill_achievement() -> void:
-	if achievement_rows.is_empty() or achievement_view == null:
-		return
-	achievement_index = clampi(achievement_index, 0, achievement_rows.size() - 1)
-	var row: Dictionary = achievement_rows[achievement_index]
-	var done := bool(row.get("done", false))
-	var goal := maxi(1, int(row.get("goal", 1)))
-	var progress := mini(maxi(0, int(row.get("progress", 0))), goal)
-	var title := String(row.get("name", ""))
-	achievement_name.text = title
-	achievement_desc.text = String(row.get("desc", ""))
-	achievement_state.text = "已达成" if done else "未达成 · %d / %d" % [progress, goal]
-	achievement_state.add_theme_color_override("font_color", UI.ORANGE if done else UI.MUTED)
-	achievement_bar.max_value = goal
-	achievement_bar.value = goal if done else progress
-	achievement_page.text = "%d / %d" % [achievement_index + 1, achievement_rows.size()]
-	achievement_glyph.text = title.substr(0, 1) if not title.is_empty() else "?"
-	# 点亮 / 灰掉：底色、描边、字色一起换，缩小到缩略图也能一眼分辨。
-	var background := "e8d5a6" if done else "cfc6b4"
-	var border := "b08a3e" if done else "9a9384"
-	achievement_emblem.add_theme_stylebox_override("panel", UI.box(background, border, 3, 12))
-	achievement_glyph.add_theme_color_override("font_color",
-		Color("7a4a1c") if done else Color("8d8778"))
-	achievement_bar.modulate = Color.WHITE if done else Color(0.72, 0.72, 0.72)
-
-
-func _step_achievement(delta: int) -> void:
-	if achievement_rows.is_empty():
-		return
-	achievement_index = posmod(achievement_index + delta, achievement_rows.size())
-	_fill_achievement()
-
-
 func _show_achievements() -> void:
-	var data: Dictionary = presentation.get("achievements", {})
-	achievement_rows = data.get("rows", [])
-	if achievement_rows.is_empty():
-		show_modal("成就", "还没有可显示的成就。")
-		return
-	# 默认停在第一条还没达成的成就上：玩家点开就是想看"下一步做什么"。
-	achievement_index = 0
-	for i in range(achievement_rows.size()):
-		if not bool(achievement_rows[i].get("done", false)):
-			achievement_index = i
-			break
-	show_modal("成就  %d / %d" % [int(data.get("unlocked", 0)),
-		int(data.get("total", achievement_rows.size()))], "", "关闭")
-	if achievement_view != null:
-		refs.modal_body.visible = false
-		achievement_view.visible = true
-		_fill_achievement()
+	_navigate("achievements")
 
 
 ## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。
@@ -1375,6 +1286,7 @@ func reset_session() -> void:
 
 func tick_display(delta: float) -> void:
 	window_mode.tick(delta)
+	_place_achievement_notice()
 
 func show_message(value: String) -> void:
 	events.append(value)
@@ -1416,6 +1328,14 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
+	for scenery_node in [camp_dock.scenery, camp_dock.foreground_scenery]:
+		scenery_node.set_motion_enabled(enabled)
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		nav[key].set_motion_enabled(enabled)
+	if achievement_page != null:
+		achievement_page.set_motion_enabled(enabled)
+	if achievement_notice != null:
+		achievement_notice.set_motion_enabled(enabled)
 	if is_instance_valid(camp_dock):
 		camp_dock.residents.set_motion_enabled(enabled)
 	if motion_feedback != null:

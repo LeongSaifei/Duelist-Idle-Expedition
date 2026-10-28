@@ -27249,6 +27249,248 @@
         "texture_filter": 1,
         "autoplay": "idle"
       }
+    },
+    "Humans/Samurai/Ronin": {
+      "pixel_density": 2,
+      "animations": [
+        {
+          "name": "attack1",
+          "fps": 16.0,
+          "loop": false,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.5,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "attack2",
+          "fps": 14.0,
+          "loop": false,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "dash",
+          "fps": 18.0,
+          "loop": false,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "death",
+          "fps": 7.0,
+          "loop": false,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 5.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "hit",
+          "fps": 12.0,
+          "loop": false,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "idle",
+          "fps": 6.0,
+          "loop": true,
+          "frames": [
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 2.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        },
+        {
+          "name": "run",
+          "fps": 10.0,
+          "loop": true,
+          "frames": [
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            },
+            {
+              "duration": 1.0,
+              "size": [
+                324,
+                324
+              ]
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "scale": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -162.0,
+          -202.0
+        ],
+        "centered": false,
+        "texture_filter": 1,
+        "autoplay": "idle"
+      }
     }
   },
   "images": {
@@ -33211,10 +33453,135 @@
       "sha256": "1c01f966813b0b962d1005ea1aa2ae74f223ad940a6f1742b80b09e194fa1a7a",
       "source_archive": "archive/character_assets_20261026/versions/samurai_dark_v1/sprites/Monsters/Void/VoidMage/VoidMage_Idle.png",
       "source_sha256": "1c01f966813b0b962d1005ea1aa2ae74f223ad940a6f1742b80b09e194fa1a7a"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Idle/000.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Idle/000.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Idle/001.png": {
+      "sha256": "999ea4781d69839968dc6529119d78050419ff50496e5817cf96a70dad00c6cc",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Idle/001.png",
+      "source_sha256": "999ea4781d69839968dc6529119d78050419ff50496e5817cf96a70dad00c6cc"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Idle/002.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Idle/002.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack1/000.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack1/000.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack1/001.png": {
+      "sha256": "682c4772a6fac1c986a0d04a87c919cdc7a35249bcab9de136e08404afb00e44",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack1/001.png",
+      "source_sha256": "682c4772a6fac1c986a0d04a87c919cdc7a35249bcab9de136e08404afb00e44"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack1/002.png": {
+      "sha256": "33c28240258ec80ea14923357e35654ca4374f7bdbf6cd2ef6d62441afe5a92c",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack1/002.png",
+      "source_sha256": "33c28240258ec80ea14923357e35654ca4374f7bdbf6cd2ef6d62441afe5a92c"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack1/003.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack1/003.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack2/000.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack2/000.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack2/001.png": {
+      "sha256": "141925e1ecc7c62fada46cd6293aff6456d2473cc73e9967036e9b54c5a8e7e9",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack2/001.png",
+      "source_sha256": "141925e1ecc7c62fada46cd6293aff6456d2473cc73e9967036e9b54c5a8e7e9"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack2/002.png": {
+      "sha256": "441a9ad5502fc7e500a2cb11cf17ad7728addd4e07f80b3ad027c6c76d086f61",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack2/002.png",
+      "source_sha256": "441a9ad5502fc7e500a2cb11cf17ad7728addd4e07f80b3ad027c6c76d086f61"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Attack2/003.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Attack2/003.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Run/000.png": {
+      "sha256": "c92f6c74afb6756a81d959724c037746d095ce5116ca1ce20a358c15eccee562",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Run/000.png",
+      "source_sha256": "c92f6c74afb6756a81d959724c037746d095ce5116ca1ce20a358c15eccee562"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Run/001.png": {
+      "sha256": "74a98346161456d810fcbfe3e6ef11659f94117554be32cf97f29a360ceb95bb",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Run/001.png",
+      "source_sha256": "74a98346161456d810fcbfe3e6ef11659f94117554be32cf97f29a360ceb95bb"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Run/002.png": {
+      "sha256": "a9c9c83dbfca972b6695bb6fc3509e2ff55ec956ac9e6e8d8776cf5534a63a43",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Run/002.png",
+      "source_sha256": "a9c9c83dbfca972b6695bb6fc3509e2ff55ec956ac9e6e8d8776cf5534a63a43"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Run/003.png": {
+      "sha256": "74a98346161456d810fcbfe3e6ef11659f94117554be32cf97f29a360ceb95bb",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Run/003.png",
+      "source_sha256": "74a98346161456d810fcbfe3e6ef11659f94117554be32cf97f29a360ceb95bb"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Hit/000.png": {
+      "sha256": "fd98bbf355d816bdab9a1408e5d42721cd50a1545c8a0e818758dd38e705a8cb",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Hit/000.png",
+      "source_sha256": "fd98bbf355d816bdab9a1408e5d42721cd50a1545c8a0e818758dd38e705a8cb"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Hit/001.png": {
+      "sha256": "6295dc7133baaa8540f28695cae2b239c2f49f90455df04adb0aa09ba2dbb803",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Hit/001.png",
+      "source_sha256": "6295dc7133baaa8540f28695cae2b239c2f49f90455df04adb0aa09ba2dbb803"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Hit/002.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Hit/002.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Death/000.png": {
+      "sha256": "6295dc7133baaa8540f28695cae2b239c2f49f90455df04adb0aa09ba2dbb803",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Death/000.png",
+      "source_sha256": "6295dc7133baaa8540f28695cae2b239c2f49f90455df04adb0aa09ba2dbb803"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Death/001.png": {
+      "sha256": "74674e391c564d49f240d7e370ffaabf55eabcc0c7b0dc5c17b31d1da18536c6",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Death/001.png",
+      "source_sha256": "74674e391c564d49f240d7e370ffaabf55eabcc0c7b0dc5c17b31d1da18536c6"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Death/002.png": {
+      "sha256": "a7aaec4720b128b797eba21df5ff540a6f8fba042ec0c2b58e03d17a64b0d878",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Death/002.png",
+      "source_sha256": "a7aaec4720b128b797eba21df5ff540a6f8fba042ec0c2b58e03d17a64b0d878"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Dash/000.png": {
+      "sha256": "682c4772a6fac1c986a0d04a87c919cdc7a35249bcab9de136e08404afb00e44",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Dash/000.png",
+      "source_sha256": "682c4772a6fac1c986a0d04a87c919cdc7a35249bcab9de136e08404afb00e44"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Dash/001.png": {
+      "sha256": "8d61eb314dad2c1afb08e0824dd90488d415c5a30d0f425e5f3841f14b735bd5",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Dash/001.png",
+      "source_sha256": "8d61eb314dad2c1afb08e0824dd90488d415c5a30d0f425e5f3841f14b735bd5"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Dash/002.png": {
+      "sha256": "540fd0b4c6ebcc3a0424812f685d57c150b828a53ed8ac66f18a7929b7c88816",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Dash/002.png",
+      "source_sha256": "540fd0b4c6ebcc3a0424812f685d57c150b828a53ed8ac66f18a7929b7c88816"
+    },
+    "res://assets/sprites/Humans/Samurai/Ronin/Dash/003.png": {
+      "sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308",
+      "source_archive": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/sprites/Humans/Samurai/Ronin/Dash/003.png",
+      "source_sha256": "79f2ccf4f26f0a5d39b6ea1a9b7d48893325b2314065d96bb5df9a33d5065308"
     }
   },
   "archive": "archive/character_assets_20261026",
-  "character_count": 96,
+  "character_count": 97,
   "effect_count": 61,
-  "animation_count": 695
+  "animation_count": 702
 }

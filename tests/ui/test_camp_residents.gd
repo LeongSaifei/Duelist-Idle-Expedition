@@ -1,7 +1,7 @@
 extends RefCounted
 const Model = preload("res://scripts/models/game_model.gd")
 const Library = preload("res://scripts/views/character_library.gd")
-const Dock = preload("res://scenes/ui/camp_dock.tscn")
+const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var model := Model.new()

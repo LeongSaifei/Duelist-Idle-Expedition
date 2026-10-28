@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/expedition_preparation.tscn" id="scene_ExpeditionPreparation"]
-[ext_resource type="PackedScene" path="res://scenes/ui/enemy_gallery.tscn" id="scene_EnemyGallery"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/expedition_preparation.tscn" id="scene_ExpeditionPreparation"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/enemy_gallery.tscn" id="scene_EnemyGallery"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
 [node name="ExpeditionPage" type="VBoxContainer" unique_id=2117470871]

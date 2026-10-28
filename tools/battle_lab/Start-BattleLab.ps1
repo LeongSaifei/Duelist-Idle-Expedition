@@ -26,7 +26,8 @@ try {
         $env:APPDATA = Join-Path $logRoot 'runtime'
         New-Item -ItemType Directory -Path $env:APPDATA -Force | Out-Null
         if ($Test -or $SmokeTest) {
-            $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration') } else { @('smoke') }
+            $coreCases = @('test_map_border', 'test_wall_union')
+            $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration') + $coreCases } else { @('smoke') }
             foreach ($case in $cases) {
                 $stdout = Join-Path $logRoot ($case + '.stdout.log')
                 $stderr = Join-Path $logRoot ($case + '.stderr.log')
@@ -34,7 +35,8 @@ try {
                 if ($case -eq 'smoke') {
                     $arguments += @('res://tools/battle_lab/main.tscn', '--quit-after', '180')
                 } else {
-                    $arguments += @('--script', ('res://tools/battle_lab/tests/' + $case + '.gd'), '--', ('--out="' + (Join-Path $logRoot ($case + '.json')) + '"'))
+                    $scriptRoot = if ($case -in $coreCases) { 'res://tests/battle_core/' } else { 'res://tools/battle_lab/tests/' }
+                    $arguments += @('--script', ($scriptRoot + $case + '.gd'), '--', ('--out="' + (Join-Path $logRoot ($case + '.json')) + '"'))
                 }
                 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WorkingDirectory $repoRoot -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
                 $output = (Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue) + (Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue)

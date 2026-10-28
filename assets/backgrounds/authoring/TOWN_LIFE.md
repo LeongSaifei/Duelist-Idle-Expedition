@@ -32,5 +32,5 @@ Godot动画场景：`assets/animations/backgrounds/scenes/town/<id>.tscn`。
 ```sh
 godot --headless --path . --script tools/backgrounds/generate_background_animations.gd -- --town-only
 godot --headless --path . --editor --import
-godot --path . scenes/previews/background_animation_preview.tscn -- --town-life --smoke-test
+godot --path . scenes/dev/previews/background_animation_preview.tscn -- --town-life --smoke-test
 ```

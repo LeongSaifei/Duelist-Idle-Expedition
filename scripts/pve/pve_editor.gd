@@ -1,7 +1,7 @@
 extends Control
 ## PvE 关卡编辑器。
 ##
-## 由 Codex 提供的 scenes/tools/pve_editor.tscn 挂载本脚本；所有子节点都在代码里动态创建，
+## 由 Codex 提供的 scenes/dev/battle/pve_editor.tscn 挂载本脚本；所有子节点都在代码里动态创建，
 ## 因此不依赖场景中的任何固定节点名（只依赖自身是 Control）。
 ##
 ## 数据层 scripts/pve/pve_level.gd 与预览 UI scripts/pve/pve_tester.gd 都按契约惰性加载：

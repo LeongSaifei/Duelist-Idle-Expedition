@@ -89,10 +89,6 @@ func arrange() -> void:
 	status_width = minf(210, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	resource_width = minf(340, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	_arrange_resources()
-	for key in ["roster", "forge", "camp", "pvp"]:
-		var facility: Button = nav[key]
-		facility.ground_y = scenery.position.y + scenery.ground_level() - facility.position.y
-		facility.queue_redraw()
 	residents.set_ground(scenery.position.y + scenery.ground_level() - residents.position.y)
 	queue_redraw()
 

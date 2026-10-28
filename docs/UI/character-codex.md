@@ -37,7 +37,7 @@ Godot --headless --path . --script tests/sprites/test_gallery.gd
 
 ## 在编辑器中修改
 
-- `scenes/ui/enemy_gallery.tscn`：三栏布局及右侧资料的固定节点。
+- `scenes/ui/components/enemy_gallery.tscn`：三栏布局及右侧资料的固定节点。
 - `scripts/views/enemy_gallery.gd`：筛选、翻页、文案绑定及播放交互。
 - `scripts/views/codex_stage.gd`：固定纸纤维、日轮与既有鸟居素材的淡墨绘制，不依赖生图。
 - `assets/ui/codex/`：独立主题、纸面与边框资源，继续使用项目的六种方正像素字体语义。

@@ -16,7 +16,7 @@ static func evaluate(state: Dictionary) -> Array:
 		var progress := _progress(state, String(entry.kind))
 		var goal := int(entry.goal)
 		rows.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
-			"progress": mini(progress, goal), "goal": goal, "done": progress >= goal})
+			"progress": mini(progress, goal), "goal": goal, "done": progress >= goal or state.get("achievements", []).has(String(entry.id))})
 	return rows
 
 

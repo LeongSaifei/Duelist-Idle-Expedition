@@ -1,13 +1,13 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://l2ykhxwi5774"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Assassin_Idle.png" id="tex_0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Attack1.png" id="tex_1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Attack2.png" id="tex_2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Death.png" id="tex_3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Fall.png" id="tex_4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Hit.png" id="tex_5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Jump.png" id="tex_6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Assassin/Run.png" id="tex_7"]
+[ext_resource type="Texture2D" uid="uid://xfoy1mcacaxq" path="res://assets/sprites/Humans/Assassin/Assassin/Assassin_Idle.png" id="tex_0"]
+[ext_resource type="Texture2D" uid="uid://cgcygqjpxvdcp" path="res://assets/sprites/Humans/Assassin/Assassin/Attack1.png" id="tex_1"]
+[ext_resource type="Texture2D" uid="uid://c4jyo1nywaf3j" path="res://assets/sprites/Humans/Assassin/Assassin/Attack2.png" id="tex_2"]
+[ext_resource type="Texture2D" uid="uid://c4lgwojgyptfp" path="res://assets/sprites/Humans/Assassin/Assassin/Death.png" id="tex_3"]
+[ext_resource type="Texture2D" uid="uid://up2ybwmshjnq" path="res://assets/sprites/Humans/Assassin/Assassin/Fall.png" id="tex_4"]
+[ext_resource type="Texture2D" uid="uid://bdgw2si3ifo4d" path="res://assets/sprites/Humans/Assassin/Assassin/Hit.png" id="tex_5"]
+[ext_resource type="Texture2D" uid="uid://dhhtsl33q4b2" path="res://assets/sprites/Humans/Assassin/Assassin/Jump.png" id="tex_6"]
+[ext_resource type="Texture2D" uid="uid://ba00usfqj23lm" path="res://assets/sprites/Humans/Assassin/Assassin/Run.png" id="tex_7"]
 
 [sub_resource type="AtlasTexture" id="frame_1_0"]
 atlas = ExtResource("tex_1")
@@ -146,7 +146,6 @@ atlas = ExtResource("tex_7")
 region = Rect2(1400, 0, 200, 200)
 
 [resource]
-metadata/pixel_density = 1.0
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -290,3 +289,4 @@ animations = [{
 "name": &"run",
 "speed": 12.0
 }]
+metadata/pixel_density = 1.0

@@ -62,6 +62,61 @@ static func merge(rows: Array, width: int, height: int) -> Array[Rect2]:
 	return out
 
 
+## Overlapping maximal-rectangle cover for strict-interior point collision.
+## `merge` remains a disjoint cell partition; its rectangle interiors alone
+## omit INTERNAL shared faces. A point on a grid edge needs both adjacent
+## cells blocked, and a grid vertex needs all four. Each such 2x1 / 1x2 / 2x2
+## neighborhood is contained in a maximal filled rectangle, so the union of
+## these OPEN rectangle interiors is exactly the wall union's interior.
+## Nothing expands into floor cells, so exposed wall faces stay touchable.
+##
+## Enumerate row intervals and their maximal common horizontal runs. A run
+## is emitted only when it cannot extend up or down. Horizontal maximality
+## already follows from the run. Work is O(height^2 * width), done ONCE at
+## map configure; collision/visibility/cache hot paths remain unchanged.
+static func collision_cover(rows: Array, width: int, height: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var columns := maxi(width, 0)
+	var lines := maxi(height, 0)
+	if columns == 0 or lines == 0 or rows.is_empty():
+		return out
+	var cells: Array[PackedByteArray] = []
+	for y in range(lines):
+		var row := PackedByteArray()
+		row.resize(columns)
+		row.fill(0)
+		var text := _row_text(rows[y]) if y < rows.size() else ""
+		for x in range(mini(text.length(), columns)):
+			if text[x] == "#": row[x] = 1
+		cells.append(row)
+	for top in range(lines):
+		var common := PackedByteArray()
+		common.resize(columns)
+		common.fill(1)
+		for bottom in range(top, lines):
+			var any_wall := false
+			for x in range(columns):
+				common[x] = common[x] & cells[bottom][x]
+				any_wall = any_wall or common[x] != 0
+			if not any_wall: break
+			var x := 0
+			while x < columns:
+				if common[x] == 0:
+					x += 1
+					continue
+				var left := x
+				while x < columns and common[x] != 0: x += 1
+				var extends_up := top > 0
+				var extends_down := bottom + 1 < lines
+				for col in range(left, x):
+					if extends_up and cells[top - 1][col] == 0: extends_up = false
+					if extends_down and cells[bottom + 1][col] == 0: extends_down = false
+					if not extends_up and not extends_down: break
+				if not extends_up and not extends_down:
+					out.append(Rect2(float(left), float(top), float(x - left), float(bottom - top + 1)))
+	return out
+
+
 static func _row_text(raw: Variant) -> String:
 	if typeof(raw) == TYPE_STRING:
 		return raw
