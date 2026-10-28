@@ -70,7 +70,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "出战 3 / 4 人
-莱恩 · 守卫  /  希尔 · 游侠  /  露米 · 牧师"
+莱恩 · 守卫  /  希尔 · 游侠  /  露米 · 圣骑士"
 autowrap_mode = 3
 metadata/game_ref = "pvp_party"
 

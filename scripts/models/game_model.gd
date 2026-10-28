@@ -19,10 +19,122 @@ var combat_clock := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
 
+## ── 经济测试（测试阶段专用）───────────────────────────────────────────────
+## 打开后做两件事：
+## 1) 资源一次性补满，让"想验一条消费线"不用先挂机两小时；
+## 2) 把**每一笔收入和支出**写进 `user://economy_test_<时间戳>.csv`。
+##
+## 记账是为了回答"钱从哪来、花到哪去"：营地挂机 / 关卡掉落 / 升级 / 强化 /
+## 招募 / 营火这六条线的真实比例，光读代码是估不准的（还有首通、重复刷折扣、离线补发）。
+## 账本本身**不进存档**：它是一场测试的记录，换一局就该归零。
+const TEST_STOCK := 999999999
+const TEST_MATERIAL_STOCK := 9999
+const ECONOMY_LOG_CAP := 4000
+var test_mode := false
+var economy: Dictionary = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
+	"entries": 0, "log_path": "", "started_at": ""}
+var _economy_log: Array = []
+
 func _init(start_immediately := false) -> void:
 	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
 	if start_immediately:
 		begin_battle()
+
+
+## 经济测试开关。关闭时保留账面（界面上还能看这一轮的结果），只是不再记账。
+func set_test_mode(enabled: bool) -> void:
+	if test_mode == enabled:
+		return
+	test_mode = enabled
+	if enabled:
+		economy = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
+			"entries": 0, "log_path": "user://%s" % _economy_file_name(),
+			"started_at": Time.get_datetime_string_from_system()}
+		_economy_log.clear()
+		_write_log_header()
+		_grant_test_stock()
+		# 开局补满**不计入账面**：那不是玩法收入，算进去会让"赚了多少"失真。
+		_ledger("in", "test", TEST_STOCK, TEST_STOCK, "经济测试开启：资源补满（不计入账面）", false)
+		message.emit("经济测试已开启：资源补满，收支写入 %s" % economy.log_path)
+	else:
+		message.emit("经济测试已关闭，本轮账单：赚 %d 金币 / 花 %d 金币。" % [
+			int(economy.in_gold), int(economy.out_gold)])
+	changed.emit()
+
+
+## 补满一次。留着给"花到见底再点一次开"的场景，比每次消费都偷偷塞钱可读。
+func _grant_test_stock() -> void:
+	state.gold = TEST_STOCK
+	state.wood = TEST_STOCK
+	state.metals = mini(int(Data.METAL_CAP), TEST_MATERIAL_STOCK)
+	var materials: Dictionary = state.get("materials", {})
+	for entry in Data.MATERIALS:
+		materials[String(entry.id)] = TEST_MATERIAL_STOCK
+	state["materials"] = materials
+
+
+## 唯一记账口。direction 只认 "in" / "out"；channel 是六条线之一。
+## 没开测试模式时它什么都不做——正常游玩不应该有额外 IO。
+## `count` 为 false 时只写文件、不计入账面：用来记"开局补满"这种**不是玩法收入**的行。
+func _ledger(direction: String, channel: String, gold: int, wood: int, note := "", count := true) -> void:
+	if not test_mode:
+		return
+	if count:
+		if direction == "in":
+			economy.in_gold = int(economy.in_gold) + gold
+			economy.in_wood = int(economy.in_wood) + wood
+		else:
+			economy.out_gold = int(economy.out_gold) + gold
+			economy.out_wood = int(economy.out_wood) + wood
+	economy.entries = int(economy.entries) + 1
+	var row := {"at": Time.get_datetime_string_from_system(), "direction": direction,
+		"channel": channel, "gold": gold, "wood": wood, "note": note}
+	if _economy_log.size() < ECONOMY_LOG_CAP:
+		_economy_log.append(row)
+	_append_log_line(row)
+
+
+func economy_summary() -> String:
+	if String(economy.log_path).is_empty():
+		return "经济测试未开启。"
+	var net := int(economy.in_gold) - int(economy.out_gold)
+	return "赚 %d 金币 / 花 %d 金币（净 %+d）\n赚 %d 木材 / 花 %d 木材 · 共 %d 笔" % [
+		int(economy.in_gold), int(economy.out_gold), net,
+		int(economy.in_wood), int(economy.out_wood), int(economy.entries)]
+
+
+func economy_log_path() -> String:
+	return String(economy.log_path)
+
+
+func _economy_file_name() -> String:
+	var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")
+	return "economy_test_%s.csv" % stamp
+
+
+func _write_log_header() -> void:
+	var file := FileAccess.open(String(economy.log_path), FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_line("时间,方向,渠道,金币,木材,备注")
+	file.close()
+
+
+func _append_log_line(row: Dictionary) -> void:
+	var path := String(economy.log_path)
+	if path.is_empty():
+		return
+	var file := FileAccess.open(path, FileAccess.READ_WRITE)
+	if file == null:
+		file = FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			return
+		file.store_line("时间,方向,渠道,金币,木材,备注")
+	file.seek_end()
+	file.store_line("%s,%s,%s,%d,%d,%s" % [row.at, row.direction, row.channel,
+		int(row.gold), int(row.wood), String(row.note).replace(",", "，")])
+	file.close()
+
 
 func stop_battle() -> void:
 	running = false
@@ -225,8 +337,11 @@ func tick(delta: float) -> void:
 	if camp_clock >= Data.CAMP_PERIOD:
 		var periods := int(camp_clock / Data.CAMP_PERIOD)
 		camp_clock -= periods * Data.CAMP_PERIOD
-		state.gold += periods * Data.camp_gold(int(state.camp))
-		state.wood += periods * Data.camp_wood(int(state.camp))
+		var tick_gold := periods * Data.camp_gold(int(state.camp))
+		var tick_wood := periods * Data.camp_wood(int(state.camp))
+		state.gold += tick_gold
+		state.wood += tick_wood
+		_ledger("in", "camp", tick_gold, tick_wood, "营地 %d 跳" % periods)
 		# 专属料：招到谁才产谁那条线。周期比金币/木材慢（每 3 个周期结算一次），
 		# 余数留在 material_carry 里，所以长时间挂机不会因为取整丢产量。
 		# 木材已经在上面加过了，这里跳过。
@@ -344,6 +459,8 @@ func _win() -> void:
 	var wood := int(payout.wood)
 	state.gold += gold
 	state.wood += wood
+	_ledger("in", "stage", gold, wood, "%s %d-%d%s" % [String(Data.REGIONS[region].name),
+		region + 1, stage, " 首通" if first else " 重复刷"])
 	# 区域决斗的首通额外给一枚秘银 —— 和远征那条线是同一个口径，不另算一份。
 	if int(payout.metals) > 0 and first:
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + int(payout.metals))
@@ -375,6 +492,7 @@ func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, sta
 	_record_clear(region, stage)
 	state.gold = int(state.gold) + maxi(0, gold)
 	state.wood = int(state.wood) + maxi(0, wood)
+	_ledger("in", "expedition", maxi(0, gold), maxi(0, wood), "远征 %d-%d" % [region + 1, stage])
 	if metals > 0:
 		# 秘银受星台上限约束，溢出的部分不发（和星台自然产出同一套规则）。
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
@@ -396,6 +514,7 @@ func upgrade(id: String) -> bool:
 		return false
 	state.gold -= cost
 	member.level += 1
+	_ledger("out", "level", cost, 0, "%s → Lv.%d" % [hero_of(id).name, member.level])
 	_refresh_stats(id)
 	if int(member.level) >= Data.level_cap(int(state.camp)):
 		message.emit("%s 升至 Lv.%d，已到当前营火允许的上限（扩建营火可继续提升）。" % [hero_of(id).name, member.level])
@@ -420,6 +539,8 @@ func forge(id: String) -> bool:
 		return false
 	state.gold -= gold_cost
 	member.gear += 1
+	_ledger("out", "forge", gold_cost, 0, "%s 强化 +%d（%s ×%d）" % [
+		hero_of(id).name, member.gear, Data.material_name(mat_id), amount])
 	_refresh_stats(id)
 	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
 		hero_of(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
@@ -445,8 +566,10 @@ func recruit(id: String) -> bool:
 	if int(state.gold) < cost:
 		return false
 	state.gold -= cost
-	# 天赋随人：把这张待招募表上的天赋焊进成员本身，之后不能再刷新。
+	_ledger("out", "recruit", cost, 0, "招募 %s（%s）" % [String(Data.slot_name(state.get("slots", {}), id)),
+		String(hero_of(id).get("job", ""))])
 	var talent := talent_of(id)
+	# 天赋随人：把这张待招募表上的天赋焊进成员本身，之后不能再刷新。
 	# archetype 必须跟着成员走：招募之后这个人就"定型"了，换大厅也不会变职业。
 	state.roster.append({"id": id, "archetype": archetype_of(id), "level": 1, "gear": 0,
 		"broken": false, "awakened": false, "spec": "",
@@ -529,7 +652,13 @@ func refresh_lobby() -> bool:
 	if not free and int(state.gold) < Data.LOBBY_REFRESH_COST:
 		return false
 	var slots: Dictionary = state.get("slots", {})
-	var rolled := Data.roll_slots(_next_lobby_seed())
+	# 新人不许和老队员重名：名字池 100+ 个，排除掉已入队的那几个之后
+	# 掷出来的这 6 个才"看起来是另一批人"，而不是又来了一个莱恩。
+	var taken: Array = []
+	for slot_id in Data.SLOTS:
+		if not member_by_id(String(slot_id)).is_empty():
+			taken.append(Data.slot_name(slots, String(slot_id)))
+	var rolled := Data.roll_slots(_next_lobby_seed(), taken)
 	# 批次号要先推进：天赋的 salt 里掺的就是它，晚一步推就等于按旧批次掷。
 	state["lobby_rolled"] = int(state.get("lobby_rolled", 0)) + 1
 	var changed_any := false
@@ -652,6 +781,7 @@ func upgrade_camp() -> bool:
 	state.gold -= gold_cost
 	state.wood -= wood_cost
 	_spend_material("iron", iron_cost)
+	_ledger("out", "camp", gold_cost, wood_cost, "营火 → Lv.%d" % (int(state.camp) + 1))
 	state.camp += 1
 	changed.emit()
 	# 只报"这次真的变了"的东西，别每级都刷一遍同样的三行。
@@ -685,6 +815,7 @@ func apply_offline(now: int) -> Dictionary:
 		"wood": periods * Data.camp_wood(int(state.camp))}
 	state.gold += rewards.gold
 	state.wood += rewards.wood
+	_ledger("in", "offline", int(rewards.gold), int(rewards.wood), "离线 %d 秒补发" % seconds)
 	# 离线同样要补专属料，否则"挂一夜回来只多了木材"会让人以为职业材料停产了。
 	# 专属料的周期比金币/木材慢，这里按同样的整数倍结算（不足一个周期的零头不计）。
 	var gained: Array[String] = []
@@ -1037,6 +1168,9 @@ func snapshot() -> Dictionary:
 		"roster_count": state.roster.size(), "catalog": catalog,
 		"members": members, "level_cap": cap, "level_cap_max": Data.MAX_LEVEL,
 		"achievements": achievement_snapshot(),
+		# 经济测试的开关与账单：界面不持有模型，只能从快照里读。
+		"economy": {"test_mode": test_mode, "summary": economy_summary(),
+			"path": economy_log_path()},
 		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,
 		"camp": {"level": camp, "period": Data.CAMP_PERIOD, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),

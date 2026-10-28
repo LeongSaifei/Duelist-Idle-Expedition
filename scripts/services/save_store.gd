@@ -297,7 +297,7 @@ static func validate(raw: Variant) -> Dictionary:
 ## 身份映射的形状检查：六个槽位都必须在、职业必须是存在的模板、名字非空。
 ## 任何一处不对就返回空字典 —— 调用方据此判"整份存档坏了"。
 ## 这里不做"缺的就补恒等映射"的兜底：补出来的名字和职业是假的，
-## 玩家会看到"莱恩变成了牧师"这种没发生过的事，不如老实报损坏走备份。
+## 玩家会看到"莱恩变成了圣骑士"这种没发生过的事，不如老实报损坏走备份。
 static func _slots_block(source: Variant) -> Dictionary:
 	if not source is Dictionary:
 		return {}

@@ -631,6 +631,10 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(ui.refs.hero_portrait.actor.is_playing(), "portrait resumes when reduce motion is disabled")
 	await click(ui.nav.settings)
+	# 经济测试的入口在"开发测试"面板里：只确认它挂上了、文案是关闭态。
+	# **不点它**——打开会把资源补到 10 亿，后面所有跟金币有关的断言都会失真。
+	check(ui.economy_button != null and ui.economy_button.text.contains("经济测试")
+		and ui.economy_summary != null, "the economy test switch is mounted in the dev panel")
 	await click(ui.refs.pinned)
 	check(ui.window_mode.pinned, "pin setting reaches window controller")
 	if DisplayServer.get_name() != "headless":
@@ -820,23 +824,27 @@ func _test_concealed() -> void:
 	check(not ui.window_mode.concealed and ui.modal.visible, "eye button cannot hide the dock behind an active confirmation")
 	await key(KEY_ESCAPE)
 	await click(ui.refs.hide_dock)
-	check(ui.window_mode.concealed and ui.refs.restore_dock.visible and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene and leaves a restore control")
-	check(window.content_scale_size == Vector2i(40, 40), "hidden mode shrinks the actual native window to a 40-pixel eye")
-	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
+	check(ui.window_mode.concealed and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene")
+	# 隐藏后窗口**真的不在屏幕上了**：不是缩成 40×40 的小方块，而是 hide() + 托盘图标。
+	check(window.mode == Window.MODE_MINIMIZED, "hidden mode takes the native window off the desktop instead of shrinking it")
+	check(ui.window_mode.indicator != null and ui.window_mode.indicator.visible, "a tray indicator stays behind for recovery")
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
-	await capture("ui-camp-hidden.png")
-	await click(ui.refs.restore_dock)
-	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.size == original_size and window.position == original_position, "eye restores the full scene and its original geometry")
+	# 恢复入口在托盘上：这里直接触发托盘那条信号，等价于点图标。
+	ui.window_mode.indicator.pressed.emit()
+	await frame()
+	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.mode == Window.MODE_WINDOWED and window.position == original_position and window.size == original_size, "tray click restores the full scene and its original geometry")
+	check(not ui.window_mode.indicator.visible, "tray icon retires once the camp is back")
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
 	await frame()
-	check(ui.window_mode.concealed and window.content_scale_size == Vector2i(40, 40), "saved hidden mode restores with an accessible eye button")
-	await click(ui.refs.restore_dock)
+	check(ui.window_mode.concealed and window.mode == Window.MODE_MINIMIZED, "a saved hidden mode boots straight into the tray")
+	ui.window_mode.indicator.pressed.emit()
+	await frame()
 	check_layout("scene strip")
 	await capture("ui-camp-strip.png")
 

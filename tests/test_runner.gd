@@ -48,6 +48,7 @@ func _run() -> void:
 	_test_window_layout()
 	_test_idle_start()
 	_test_economy()
+	_test_economy_test_mode()
 	_test_combat()
 	_test_party()
 	_test_offline()
@@ -123,7 +124,7 @@ func _test_idle_start() -> void:
 	model.state.gold = 1000
 	var restored := Model.new()
 	restored.state = model.state.duplicate(true)
-	restored.tick(30.0)
+	restored.tick(Data.CAMP_PERIOD)
 	check(restored.state.stage == 4 and restored.state.wins == 7 and restored.combat_clock == 0, "loading progress and waiting cannot advance combat")
 	check(restored.state.gold == 1000 + Data.camp_gold(1), "idle camp still produces without combat rewards")
 	check(restored.select_region(0) and not restored.battle_started, "selecting a region does not start an idle battle")
@@ -207,7 +208,10 @@ func _test_combat() -> void:
 	model.running = false
 	var health: int = model.allies[0].health
 	var gold: int = model.state.gold
-	advance(model, 65)
+	# 从干净的周期起点开始数，否则前面几十秒的余量会混进下面的"两跳"里。
+	# 多给 1 秒：advance 是 6000 次 0.05 累加，浮点误差会让"正好 300 秒"差一点点。
+	model.camp_clock = 0.0
+	advance(model, Data.CAMP_PERIOD * 2.0 + 1.0)
 	check(model.allies[0].health == health, "pause stops combat")
 	check(model.state.gold == gold + Data.camp_gold(int(model.state.camp)) * 2, "camp produces while combat paused")
 	var faster := Model.new(true)
@@ -317,15 +321,18 @@ func _test_party() -> void:
 func _test_offline() -> void:
 	var model := Model.new(true)
 	model.state.last_seen = 1000
-	var result := model.apply_offline(1060)
-	check(result.gold == Data.camp_gold(1) * 2 and result.wood == Data.camp_wood(1) * 2, "60 offline seconds yields two 30-second camp ticks")
-	check(model.apply_offline(1060).gold == 0, "same timestamp cannot grant rewards twice")
+	# 周期改成 150 秒之后，"离线多久 = 几跳"必须一律从 Data.CAMP_PERIOD 推，
+	# 不许再写死 30 —— 这条测试以前就是这么写死的，改周期时它第一个红。
+	var two_ticks := int(Data.CAMP_PERIOD * 2.0)
+	var result := model.apply_offline(1000 + two_ticks)
+	check(result.gold == Data.camp_gold(1) * 2 and result.wood == Data.camp_wood(1) * 2, "two camp periods of offline time yield two ticks")
+	check(model.apply_offline(1000 + two_ticks).gold == 0, "same timestamp cannot grant rewards twice")
 	model.state.last_seen = 2000
 	check(model.apply_offline(1000).gold == 0, "clock rollback never removes currency")
 	check(model.apply_offline(2000).gold == 0, "clock rollback cannot re-award an elapsed interval")
 	model.state.last_seen = 1000
 	result = model.apply_offline(1000 + 86400)
-	check(result.seconds == 28800 and result.gold == Data.camp_gold(1) * 960, "offline rewards capped at eight hours")
+	check(result.seconds == 28800 and result.gold == Data.camp_gold(1) * int(28800.0 / Data.CAMP_PERIOD), "offline rewards capped at eight hours")
 	check(model.state.wins == 0, "offline rewards do not invent combat wins")
 
 func _test_growth() -> void:
@@ -897,6 +904,53 @@ func _clear(stage: int, crew: Array, level: int, gear := 0, seed := 11) -> bool:
 	return String(battle.snapshot().result) == "victory"
 
 
+## 经济测试模式：资源补满 + 收支记账，而且**不能污染存档**。
+##
+## 这一条守的不是玩法，是"评测工具本身可信"：
+## 如果记账漏了某条线，或者开关跟着存档跑，那用它的读数去调数值就是错的。
+func _test_economy_test_mode() -> void:
+	var model := Model.new()
+	check(not model.test_mode and model.economy_log_path().is_empty(), "test mode starts off and writes nothing")
+	model.set_test_mode(true)
+	check(model.test_mode, "test mode can be switched on")
+	check(int(model.state.gold) == Model.TEST_STOCK and int(model.state.wood) == Model.TEST_STOCK,
+		"test mode stocks gold and wood")
+	check(model.material_amount("iron") == Model.TEST_MATERIAL_STOCK, "test mode stocks the material lines")
+	check(int(model.economy.in_gold) == 0, "the opening stock is not counted as earned income")
+	# 一笔支出：升级要真的扣钱，并且记进账单。
+	var before_gold := int(model.state.gold)
+	check(model.upgrade("knight"), "test mode still allows levelling")
+	check(int(model.state.gold) == before_gold - Data.level_cost({"id": "knight", "level": 1}),
+		"test mode still charges for real")
+	check(int(model.economy.out_gold) == Data.level_cost({"id": "knight", "level": 1}),
+		"the ledger records what was spent")
+	# 一笔收入：营地跳一次
+	var before_in := int(model.economy.in_gold)
+	model.camp_clock = 0.0
+	model.tick(Data.CAMP_PERIOD)
+	check(int(model.economy.in_gold) == before_in + Data.camp_gold(int(model.state.camp)),
+		"the ledger records camp income")
+	check(int(model.economy.entries) >= 2, "every event lands as one ledger row")
+	# 文件确实写出来了，而且首行是表头
+	var path := model.economy_log_path()
+	check(FileAccess.file_exists(path), "the ledger is written to a real file")
+	var text := FileAccess.get_file_as_string(path)
+	check(text.begins_with("时间,方向,渠道"), "the ledger file carries a header row")
+	check(text.count("\n") >= 3, "the ledger file keeps every row")
+	# 关掉之后不再记账，但账面保留
+	var frozen := int(model.economy.entries)
+	model.set_test_mode(false)
+	model.upgrade("ranger")
+	check(not model.test_mode and int(model.economy.entries) == frozen,
+		"switching test mode off stops logging")
+	# 开关不进存档：换一个模型读回来的存档里没有它
+	var saved: Dictionary = model.export_state()
+	check(not saved.has("test_mode") and not saved.has("economy"),
+		"the test switch never leaks into the save file")
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 ## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
 ## 以前出现过两种失衡：强化只吃材料（金币不参与）、材料 1 小时吃满而金币要 35 小时
 ## （材料线等于不存在）。这里用解析口径（营火参考水位 + 在线速率）守住比例。
@@ -948,7 +1002,10 @@ func _test_economy_balance() -> void:
 		var hours: float = float(needs[key]) / maxf(1.0, float(rates[key]))
 		slowest = maxf(slowest, hours)
 		fastest = minf(fastest, hours)
-		check(hours >= 4.0 and hours <= 90.0,
+		# 带子的上下限跟着**整体节奏**走：营地周期 30→150 秒、关卡掉落 ÷5 是同一次调整，
+		# 所有线的"吃满时间"同比 ×5，所以这条带子也从 4~90 挪到 20~450。
+		# 它守的是"没有任何一条线离谱到没人能玩完 / 十分钟就吃穿"，不是某个具体小时数。
+		check(hours >= 20.0 and hours <= 450.0,
 			"economy: %s takes a sane %.0f hours to exhaust" % [key, hours])
 	# 任何一条线都不许比其他线快 8 倍以上，否则那条线的资源就没有意义。
 	check(slowest / maxf(0.01, fastest) <= 8.0,

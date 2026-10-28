@@ -50,6 +50,7 @@ class StubView extends Control:
 	signal restore_requested
 	signal quit_requested
 	signal preferences_changed(values: Dictionary)
+	signal economy_test_requested(enabled: bool)
 	var modal := Control.new()
 	var offline_reward := {}
 	var received := {}

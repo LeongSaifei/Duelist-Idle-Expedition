@@ -18,6 +18,7 @@ const Game = preload("res://scenes/ui/game_view.tscn")
 func run(tree: SceneTree, check: Callable) -> void:
 	_roll_is_deterministic(check)
 	_roll_shape(check)
+	_name_pool(check)
 	_opening_is_playable(check)
 	_slot_hero_merges(check)
 	_talent_follows_the_person(check)
@@ -26,6 +27,49 @@ func run(tree: SceneTree, check: Callable) -> void:
 	_save_round_trip(check)
 	_migrates_v4(check)
 	await _panel_is_mounted(tree, check)
+
+
+## 名字库：池子要够大，且刷新大厅时**不许和已入队的人重名**。
+##
+## 名字是"这批人是另一批人"的唯一可见信号，所以它比职业更容易被玩家察觉：
+## 旅团里坐着一个莱恩，大厅里又站着一个莱恩，那就是明显露馅。
+## 30 个名字的老池子还有第二个毛病：一局最多 6 人，但连刷几批之后重名概率会明显上升。
+func _name_pool(check: Callable) -> void:
+	var seen := {}
+	var duplicated: Array[String] = []
+	for name in Data.HIRE_NAMES:
+		var key := String(name)
+		if seen.has(key):
+			duplicated.append(key)
+		seen[key] = true
+	check.call(duplicated.is_empty(), "names: the hire pool has no duplicates (%s)" % str(duplicated))
+	check.call(Data.HIRE_NAMES.size() >= 100, "names: the hire pool is large enough (%d names)" % Data.HIRE_NAMES.size())
+	# 掷一批时同一批内不重名
+	var rolled := Data.roll_slots(4242)
+	var batch := {}
+	for slot_id in rolled:
+		batch[String(rolled[slot_id].name)] = true
+	check.call(batch.size() == rolled.size(), "names: one batch never repeats a name")
+	# 刷新大厅之后，新人的名字必须避开已经在旅团里的人
+	var model := Model.new()
+	model.restore_state(Data.starting_state(9090))
+	model.state.gold = 100000
+	model.state.camp = 12
+	var hired_names: Array[String] = []
+	for member in model.state.roster:
+		hired_names.append(Data.slot_name(model.state.slots, String(member.id)))
+	for i in range(6):
+		model.state["talent_free_at"] = 0
+		model.refresh_lobby()
+		var clash := ""
+		for slot_id in Data.SLOTS:
+			var id := String(slot_id)
+			if not model.member_by_id(id).is_empty():
+				continue
+			var newcomer := Data.slot_name(model.state.slots, id)
+			if hired_names.has(newcomer):
+				clash = newcomer
+		check.call(clash.is_empty(), "names: a refreshed newcomer never reuses a hired name (batch %d, %s)" % [i, clash])
 
 
 ## 同种子必须完全一致（否则存档重放和测试都没法复现），不同种子必须不一样。
@@ -165,10 +209,13 @@ func _reset_starts_over(check: Callable) -> void:
 	var names_before := JSON.stringify(Data.starting_state(777).slots)
 	check.call(names_after != names_before or archetype_after != archetype_before,
 		"reset: the new run does not inherit the old batch of people")
-	# 天赋也必须跟着换：同一局里第 0 次测定的结果应该和上一局完全不同。
-	var old_talent := JSON.stringify(Data.starting_state(777).talents[Data.SLOTS[0]])
-	var new_talent := JSON.stringify(fresh.talents[Data.SLOTS[0]])
-	check.call(old_talent != new_talent, "reset: talents are re-rolled with the new batch")
+	# 天赋也必须跟着换：salt 里掺了这一局的 seed，换局必然换一组测定结果。
+	# **不能直接比两份天赋 JSON**：营火 Lv.1 只有"偏弱 / 普通"两档，
+	# 两边都掷成普通时三项都是 1.00，看起来"一模一样"，但那只是巧合（约 10% 概率），
+	# 拿它当断言会变成随机红。这里比 salt 本身，才是真的"换了种子"。
+	check.call(int(fresh.seed) != 777, "reset: a reset never reuses the previous run seed")
+	check.call(Data.talent_salt(Data.SLOTS[0], int(fresh.seed), 0) != Data.talent_salt(Data.SLOTS[0], 777, 0),
+		"reset: talents are re-rolled with the new batch")
 
 
 ## 存档往返：槽位映射和成员职业都要原样回来。

@@ -18,6 +18,8 @@ signal new_game_requested
 signal restore_requested
 signal quit_requested
 signal preferences_changed(values: Dictionary)
+## 经济测试开关（测试阶段专用）：开 = 资源补满 + 收支记账。
+signal economy_test_requested(enabled: bool)
 var motion_feedback: Node
 var _resource_values := {}
 var presentation: Dictionary = {}
@@ -51,6 +53,10 @@ var camp_caps: Label
 var reset_button: Button
 var restore_button: Button
 var restore_hint: Label
+## 经济测试的三个控件：开关、账单摘要、打开日志目录。
+var economy_button: Button
+var economy_open_button: Button
+var economy_summary: Label
 var achievement_page: VBoxContainer
 var achievement_notice: PanelContainer
 var achievement_seen := {}
@@ -144,6 +150,8 @@ func _bind_scene() -> void:
 	_make_dock_drag_handle(refs.dock_drag)
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
+	# 真隐藏之后窗口不在了，恢复入口只剩系统托盘 —— 托盘点一下就回到营地。
+	window_mode.restore_requested.connect(_set_concealed.bind(false))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
 	expedition.codex_requested.connect(_show_codex.bind(true))
@@ -382,7 +390,7 @@ func _build_forge_materials() -> void:
 
 ## ── 大厅：还没入队的人 ──────────────────────────────────────────────────────
 ## 这批人是**本局掷出来的**：名字从名字池抽、职业是六个模板的一个排列。
-## 所以面板上写的是"陶恩 · 牧师"，而不是"这里应该有个游侠"。
+## 所以面板上写的是"陶恩 · 圣骑士"，而不是"这里应该有个游侠"。
 ## 换一批 = refresh_lobby，会连名字、职业、天赋一起重掷；
 ## 已经入队的人不受影响（天赋跟随角色，不跟随大厅）。
 func _build_lobby() -> void:
@@ -599,6 +607,53 @@ func _build_dev_panel() -> void:
 	actions.add_child(restore_button)
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
+	_build_economy_panel(column)
+
+
+## 经济测试：资源补满 + 收支记账。
+##
+## 放在"开发测试"里的理由和重置按钮一样 —— 它是一条**评测用的旁路**，
+## 不是玩法。打开后模型会把每一笔收入/支出写进 user:// 下的 CSV，
+## 这里只负责把开关、账面和日志位置摊在台面上。
+func _build_economy_panel(column: VBoxContainer) -> void:
+	column.add_child(_extra_paragraph(
+		"打开后资源补满（金币/木材 各 10 亿、材料 9999），之后照常扣费，"
+		+ "每一笔收支写进 user:// 的 CSV。用来核对营地/关卡/升级/强化/招募/营火六条线的真实比例。"))
+	economy_button = _extra_button("经济测试：关闭", _toggle_economy_test)
+	UI.button_icon(economy_button, "reward")
+	var row := HFlowContainer.new()
+	column.add_child(row)
+	row.add_child(economy_button)
+	economy_open_button = _extra_button("打开账单目录", _open_economy_log)
+	UI.button_icon(economy_open_button, "room")
+	row.add_child(economy_open_button)
+	economy_summary = _extra_paragraph("经济测试未开启。", UI.INK)
+	column.add_child(economy_summary)
+
+
+func _toggle_economy_test() -> void:
+	# 视图不持有模型：只发意图，改状态由控制器做，回读走快照。
+	var current: Dictionary = presentation.get("economy", {})
+	economy_test_requested.emit(not bool(current.get("test_mode", false)))
+
+
+func _open_economy_log() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	OS.shell_open(ProjectSettings.globalize_path("user://"))
+
+
+func _refresh_economy_panel() -> void:
+	if economy_button == null or economy_summary == null:
+		return
+	var data: Dictionary = presentation.get("economy", {})
+	var enabled := bool(data.get("test_mode", false))
+	economy_button.text = "经济测试：%s" % ("开启" if enabled else "关闭")
+	var body := String(data.get("summary", "经济测试未开启。"))
+	var path := String(data.get("path", ""))
+	if not path.is_empty():
+		body += "\n" + path
+	economy_summary.text = body
 
 
 func _build_achievement_panel() -> void:
@@ -838,6 +893,7 @@ func _refresh() -> void:
 	_refresh_lobby()
 	_refresh_forge_materials()
 	_refresh_equipment()
+	_refresh_economy_panel()
 	var camp: Dictionary = presentation.camp
 	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
 	# 涨幅是分段的（前 10 级 1.7、之后 1.35），所以不能直接报 CAMP_UPGRADE_RATE。
@@ -908,9 +964,10 @@ func _refresh_roster() -> void:
 		var group: String = character_library.group_title(visual_id)
 		var state := _card_state(member_id, data, owned)
 		# 卡片写"这个人是谁"，不写"这套素材叫什么"。
-		# 美术素材名是兵种造型（Paladin→圣骑、Commander→统帅），和养成职业
-		# （牧师、森卫）本来就是两套语言；两个名字同时出现在界面上，
-		# 玩家就会问"露米到底是圣骑士还是牧师"。这里统一成角色名 + 职业。
+		# 素材名（圣骑 / 统帅）和职业名（圣骑士 / 统领）现在是**一回事的两种叫法**：
+		# 立绘是圣骑士，职业就老老实实叫圣骑士（见 game_data.gd 顶部的说明）。
+		# 卡面仍然只写"名字 · 职业"，因为素材名是给美术图鉴看的，
+		# 玩家需要的是"这人叫什么、干什么的"。
 		if not member_id.is_empty():
 			# 职业和名字都在快照里：Data.hero(member_id) 拿到的是"同名职业模板"，
 			# 随机化之后那就不是这个人了。

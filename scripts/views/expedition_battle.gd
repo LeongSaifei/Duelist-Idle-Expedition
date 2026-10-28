@@ -333,7 +333,7 @@ func _row_of(rows: Variant, index: int) -> String:
 
 
 ## 弹道：箭矢是一小段带方向的线，火球是一团带光晕的橙球。
-## 以前这里什么都不画 —— 游侠、法师、牧师和敌方的射手/法师出手时，
+## 以前这里什么都不画 —— 游侠、法师、圣骑士和敌方的射手/法师出手时，
 ## 屏幕上只有"站了一下"，看不出攻击发生过。这正是"攻击动画没效果"的主体。
 func _draw_projectiles(cell: Vector2) -> void:
 	for projectile in snapshot.get("projectiles", []):

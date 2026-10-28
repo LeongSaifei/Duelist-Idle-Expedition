@@ -398,7 +398,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		var unit := {"id": "p%d" % i, "team": "red",
 			"class_id": StatMapper.battle_class(hero_id),
 			"position": Vector2(float(slot.x) + 0.5, float(slot.y) + 0.5)}
-		# 同职业的两个角色（守卫/森卫、法师/牧师）会共用 definitions 里的同一套数值，
+		# 同职业的两个角色（守卫/统领、法师/圣骑士）会共用 definitions 里的同一套数值，
 		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
 		var member := _member(_roster, hero_id)
 		if not member.is_empty():
@@ -523,7 +523,7 @@ func _level_factor() -> Array:
 
 ## 传给战斗核心的"职业配置"只用来通过契约校验、并给敌人当数值基准。
 ## 我方每个单位的真实数值通过 placement.definition 单独携带，
-## 这样同职业的两个角色（守卫/森卫、法师/牧师）不会互相覆盖。
+## 这样同职业的两个角色（守卫/统领、法师/圣骑士）不会互相覆盖。
 func _definitions() -> Dictionary:
 	return Config.classes()
 
