@@ -11,6 +11,8 @@ var view: Control
 var offline_reward := {}
 var save_clock := 0.0
 var restoring_preferences := false
+## 读档时洗过脏档的话，留一句话给界面（attach_view 时播出去）。
+var pollution_notice := ""
 
 func _init(gameplay: RefCounted, storage: RefCounted, display_storage: RefCounted) -> void:
 	model = gameplay
@@ -22,7 +24,27 @@ func load_progress() -> void:
 	var restored: Dictionary = saves.read()
 	if not restored.is_empty():
 		model.restore_state(restored)
+		# 旧版本在测试期间照常写盘，存档里可能躺着 9.99 亿金币。
+		# 那种档不洗回来，玩家会一直卡在"钱花不完、关掉测试也没变化"的状态里 ——
+		# 因为关闭测试是把这份脏档还原成它自己。
+		# 读档时顺手修，并且立刻落盘，免得下次打开又是一遍。
+		var fixed: Dictionary = model.repair_test_pollution() if model.has_method("repair_test_pollution") else {}
+		if not fixed.is_empty():
+			saves.write(model.export_state())
+			pollution_notice = ("检测到存档残留经济测试的补给库存（金币 %s · 木材 %s），已扣回测试补给并重算成就。现在是 金币 %s · 木材 %s。" % [
+				_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
+				_grouped(int(model.state.gold)), _grouped(int(model.state.wood))])
 		offline_reward = model.apply_offline(int(Time.get_unix_time_from_system()))
+
+
+## 千分位。只在给玩家看的文案里用，数值本身不经过它。
+func _grouped(value: int) -> String:
+	var digits := str(absi(value))
+	var out := ""
+	while digits.length() > 3:
+		out = "," + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if value < 0 else "") + digits + out
 
 func attach_view(value: Control, load_preferences := true) -> void:
 	if is_instance_valid(view):
@@ -37,6 +59,7 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.quit_requested.connect(request_quit)
 	view.preferences_changed.connect(save_preferences)
 	view.economy_test_requested.connect(set_economy_test)
+	view.economy_repair_requested.connect(repair_test_pollution)
 	model.changed.connect(refresh)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
@@ -52,6 +75,10 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		view.show_message(saves.warning)
 	elif int(offline_reward.get("seconds", 0)) >= 60:
 		view.show_offline()
+	# 洗过脏档要说出来：玩家刚看到过 9.99 亿，突然变成几十，必须知道发生了什么。
+	if not pollution_notice.is_empty():
+		view.show_message(pollution_notice)
+		pollution_notice = ""
 
 func refresh() -> void:
 	if is_instance_valid(view):
@@ -63,6 +90,10 @@ func refresh() -> void:
 ## 关掉进程再打开就是关闭状态，这样"测试时把资源刷满"不会污染正式存档的读数。
 func set_economy_test(enabled: bool) -> void:
 	model.set_test_mode(enabled)
+	# 开关会重置或回滚成就列表：界面那份"已经提示过哪些成就"的缓存必须一起清掉，
+	# 否则测试期间刷到的 id 会留在缓存里，等玩家真正达成时反而不再弹提示。
+	if view.has_method("reset_achievement_notifications"):
+		view.reset_achievement_notifications()
 	refresh()
 
 func request_action(action: String, id: String) -> void:
@@ -97,6 +128,15 @@ func tick(delta: float) -> void:
 		save(false)
 
 func save(explicit: bool) -> bool:
+	# 经济测试期间**不写盘**：测试会把资源补到 999,999,999，还会顺带刷成就。
+	# 一旦落盘，关掉测试时内存里还原得再干净也没用 —— 重开游戏读到的就是那份脏存档。
+	# 所以整段测试都跳过写盘，关闭测试后再恢复正常保存。
+	# （`in` 是给注入的测试替身用的：它没有 test_mode 这个字段。）
+	if "test_mode" in model and bool(model.test_mode):
+		if explicit:
+			view.show_message("经济测试期间不写存档；关闭测试后会恢复到开启前的进度。")
+		view.set_save_status("经济测试中 · 不写存档", false)
+		return false
 	var result: Error = saves.write(model.export_state())
 	var status := "保存失败 · 请检查磁盘或存档版本" if result != OK else "已保存 " + Time.get_time_string_from_system()
 	if explicit:
@@ -107,7 +147,33 @@ func save(explicit: bool) -> bool:
 	view.set_save_status(status, result != OK)
 	return result == OK
 
+## 手动清理脏档（设置里「清理测试补给」按钮）。
+## 读档时已经自动洗过一次，这个入口留给"开着测试玩了一会儿、关掉之后发现数字不对"
+## 的那条路 —— 那条路不会再读档，只有手动触发。
+func repair_test_pollution() -> void:
+	if not model.has_method("repair_test_pollution"):
+		view.show_message("当前版本不支持清理测试补给。")
+		return
+	if "test_mode" in model and bool(model.test_mode):
+		view.show_message("先关闭经济测试再清理：测试开着的时候资源本来就是补满的。")
+		return
+	var fixed: Dictionary = model.repair_test_pollution()
+	if fixed.is_empty():
+		view.show_message("当前存档里没有测试补给的痕迹，不需要清理。")
+		return
+	var saved := save(false)
+	view.show_message("已清理测试补给：金币 %s · 木材 %s，%d 项材料归零，%d 条成就不再成立。现在是 金币 %s · 木材 %s。%s" % [
+		_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
+		int(fixed.get("materials", 0)), int(fixed.get("dropped", 0)),
+		_grouped(int(model.state.gold)), _grouped(int(model.state.wood)),
+		"已写入存档。" if saved else "存档写入失败，本次运行仍然有效。"])
+	refresh()
+
+
 func new_game() -> void:
+	# 测试模式开着就写盘，会把补满的资源当成"重置前的备份"存进去 —— 先退出测试。
+	if "test_mode" in model and bool(model.test_mode):
+		set_economy_test(false)
 	var initial: Dictionary = model.initial_state()
 	var result: Error = saves.replace_with_backup(model.export_state(), initial)
 	if result != OK:
@@ -164,7 +230,8 @@ func dispose() -> void:
 			[view.new_game_requested, new_game], [view.restore_requested, restore_backup],
 			[view.quit_requested, request_quit],
 			[view.preferences_changed, save_preferences],
-			[view.economy_test_requested, set_economy_test]]:
+			[view.economy_test_requested, set_economy_test],
+			[view.economy_repair_requested, repair_test_pollution]]:
 			if pair[0].is_connected(pair[1]):
 				pair[0].disconnect(pair[1])
 	view = null

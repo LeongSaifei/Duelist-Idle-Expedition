@@ -30,6 +30,8 @@ const ARTWORK := {
 }
 var achievement_id := "first_party"
 var unlocked := false
+## 秘闻：没有专属立绘（有图就等于把名字写在文件名上），改画一枚封印。
+var secret := false
 var motion_enabled := true
 var phase := 0.0
 var burst := 0.0
@@ -60,11 +62,12 @@ func _exit_tree() -> void:
 		watched_window.visibility_changed.disconnect(_sync_playback)
 	watched_window = null
 
-func configure(id: String, done: bool) -> void:
+func configure(id: String, done: bool, hidden := false) -> void:
 	if achievement_id != id:
 		phase = float(DESIGNS.keys().find(id)) * 0.37
 	achievement_id = id
 	unlocked = done
+	secret = hidden
 	_sync_playback()
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -87,9 +90,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var design: Array = DESIGNS.get(achievement_id, DESIGNS.first_party)
 	var center := size / 2.0
 	var radius := minf(size.x, size.y) * 0.43
+	if secret:
+		_draw_secret(center, radius)
+		return
+	var design: Array = DESIGNS.get(achievement_id, DESIGNS.first_party)
 	var accent := Color(str(design[2])) if unlocked else Color("a79d88")
 	var time := phase if motion_enabled and unlocked else 0.0
 	var lift := roundf(sin(time * 2.0))
@@ -105,6 +111,25 @@ func _draw() -> void:
 			var direction := Vector2.from_angle(TAU * index / 6)
 			var distance := radius * (1.0 + (1.0 - burst) * 0.25)
 			draw_line(center + direction * distance, center + direction * (distance + 3 * burst), Color(accent, burst), 1, false)
+
+
+## 秘闻的徽记：没发现时是一个暗环 + 问号，发现后变成金环 + 「秘」。
+## 不挂美术图是刻意的 —— `assets/.../achievements/<id>.png` 的文件名本身就是剧透，
+## 八条秘闻一旦进美术清单，翻一遍资源目录就知道答案了。
+func _draw_secret(center: Vector2, radius: float) -> void:
+	var accent := Color("c5aa76") if unlocked else Color("a79d88")
+	draw_circle(center, radius, Color(accent, 0.16 if unlocked else 0.08))
+	draw_arc(center, radius, 0.0, TAU, 28, Color(accent, 0.9 if unlocked else 0.4), 2.0, true)
+	# 锁着的再压一道斜线：和"已发现但还没画完"区分开。
+	if not unlocked:
+		draw_arc(center, radius * 0.62, 0.0, TAU, 20, Color(accent, 0.22), 1.0, true)
+	var glyph := "秘" if unlocked else "?"
+	var font := get_theme_default_font()
+	if font == null:
+		return
+	var extent := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	draw_string(font, center + Vector2(-extent.x / 2.0, extent.y * 0.34), glyph,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(accent, 1.0 if unlocked else 0.75))
 
 
 func artwork_rect() -> Rect2:

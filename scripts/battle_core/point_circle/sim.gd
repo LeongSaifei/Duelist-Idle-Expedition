@@ -60,6 +60,12 @@ const KNOWN_ATTACK_TRUE := 1
 
 var _status := "idle"
 var _result := ""
+## `draw` 有两种，必须分开：
+## - "timeout"：时间到了还没分出胜负（输出不够）；
+## - "wipe"：双方在同一刻全灭（同归于尽）。
+## 远征把后者当成"用命换下来的胜利"，所以内核必须把原因带出去，
+## 否则外层只能把两种和局一起判负。
+var _draw_reason := ""
 var _tick := 0
 var _time := 0.0
 
@@ -237,6 +243,7 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 	_time = 0.0
 	_status = "running"
 	_result = ""
+	_draw_reason = ""
 	var no_errors: Array[String] = []
 	return no_errors
 
@@ -329,6 +336,7 @@ func snapshot() -> Dictionary:
 		"time": _time,
 		"status": _status,
 		"result": _result,
+		"draw_reason": _draw_reason,
 		"units": units_out,
 		"projectiles": projectiles_out
 	}
@@ -349,6 +357,11 @@ func get_result() -> String:
 	return _result
 
 
+## "" / "timeout" / "wipe"。只有 `result` 是 "draw" 时有意义。
+func get_draw_reason() -> String:
+	return _draw_reason
+
+
 ## 本场实际使用的职业参数副本（含默认值解析结果）。
 func class_definitions() -> Dictionary:
 	return _classes.duplicate(true)
@@ -364,7 +377,7 @@ func _simulate_tick(tick: int) -> void:
 	_apply_damage(pending_damage, tick)
 	# Deadline is the hard match limit, including lethal effects in its last step.
 	if tick + 1 >= _deadline_tick:
-		_finish(tick, "draw")
+		_finish(tick, "draw", "timeout")
 	else:
 		_check_finish(tick)
 
@@ -786,15 +799,19 @@ func _check_finish(tick: int) -> void:
 	elif blue_alive > 0:
 		_finish(tick, TEAM_BLUE)
 	else:
-		_finish(tick, "draw")
+		# 双方都没活人了：同归于尽。和"时间到了还没打完"是两件事，
+		# 外层要区别对待（远征把这一种判成惨胜），所以原因得带出去。
+		_finish(tick, "draw", "wipe")
 
 
-func _finish(tick: int, outcome: String) -> void:
+func _finish(tick: int, outcome: String, draw_reason := "") -> void:
 	if _status == "finished":
 		return
 	_status = "finished"
 	_result = outcome
-	_emit(tick, "result", {"result": outcome})
+	if outcome == "draw":
+		_draw_reason = draw_reason if not draw_reason.is_empty() else "timeout"
+	_emit(tick, "result", {"result": outcome, "draw_reason": _draw_reason})
 
 
 ## 纯移动意图：只返回下一位置，不修改任何单位。

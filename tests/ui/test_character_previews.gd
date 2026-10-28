@@ -88,24 +88,52 @@ func run(tree: SceneTree, check: Callable) -> void:
 	preview.set_visual(library, "Humans/Knight/Bulwark")
 	var knight_height := preview.visible_bounds.size.y * preview.actor.scale.y
 	check.call(is_equal_approx(necromancer_height / knight_height, 104.0 / 38.0), "tall necromancer remains proportionally larger than the small knight")
-	# Battle uses the same normalized pixels for both teams and imported densities.
+	# 战场体型：**不是**保留原画比例，而是把每个单位归一到"这张贴图该占的格数"。
+	# 这条以前断言的是"同一把人类标尺 + pixel_density 换算"，等于让**原画画多大**
+	# 直接决定体型：FungalGiant 的设计高度是人类最高的 0.66 倍、首领再乘 1.3，
+	# 于是怪物在屏幕上比玩家高一倍多。玩家操控的只是一个人，靠天赋/强化/突破变强，
+	# 怪物没有理由比他大一圈 —— 所以现在体型只由 FIGURE_CELLS × 贴图系数决定。
 	var battle := preload("res://scripts/views/expedition_battle.gd").new()
 	tree.root.add_child(battle)
 	var units := [
-		{"id": "small", "visual": "Humans/Knight/Bulwark"},
-		{"id": "tall", "visual": "Humans/Warlock/Necromancer"},
-		{"id": "dense", "visual": "Monsters/Swamp/FungalGiant"},
+		{"id": "small", "visual": "Humans/Knight/Bulwark", "team": "red"},
+		{"id": "tall", "visual": "Humans/Warlock/Necromancer", "team": "red"},
+		{"id": "dense", "visual": "Monsters/Swamp/FungalGiant", "team": "blue"},
 	]
-	var ruler := -1.0
-	for unit in units:
-		var sprite := battle._make_sprite(unit)
+	var place := func(unit: Dictionary):
+		var sprite: AnimatedSprite2D = battle._make_sprite(unit)
 		battle.add_child(sprite)
 		battle._place(sprite, unit, Vector2(48, 48))
-		var normalized := sprite.scale.y * complete_library.pixel_density(unit.visual)
-		if ruler < 0:
-			ruler = normalized
-		check.call(is_equal_approx(normalized, ruler), "battle preserves source size ratios and pixel density: " + unit.visual)
+		battle._sprites[String(unit.id)] = sprite
+		return battle.unit_height(String(unit.id))
+	var reference: float = place.call(units[0])
+	check.call(is_equal_approx(place.call(units[1]), reference),
+		"battle gives humanoids one body height whatever their source art is: " + String(units[1].visual))
+	# 同一张贴图只能有一种显示大小：boss 标记不能改变体型（用户口径）。
+	var boss := {"id": "boss", "visual": "Monsters/Swamp/FungalGiant", "team": "blue", "boss": true}
+	var same_art_mob := {"id": "same", "visual": "Monsters/Swamp/FungalGiant", "team": "blue"}
+	var giant_height: float = place.call(same_art_mob)
+	check.call(is_equal_approx(place.call(boss), giant_height),
+		"the same enemy art keeps exactly one size, boss flag or not")
+	# 体型是素材属性：巨人本来就是巨人，比普通人类高一头，但不能高出一倍。
+	check.call(giant_height > reference * 1.15 and giant_height < reference * 1.45,
+		"a giant's art stays within a head of a humanoid (%.2fx)" % (giant_height / maxf(1.0, reference)))
 	battle.queue_free()
+	# 血条要"一眼看清"：填充色必须够亮够饱和，槽底必须够暗。
+	var bar := preload("res://scripts/views/expedition_battle.gd").new()
+	tree.root.add_child(bar)
+	var fills := {"ally": bar.BAR_ALLY, "enemy": bar.BAR_ENEMY,
+		"mid": bar.BAR_MID, "low": bar.BAR_LOW}
+	for key in fills.keys():
+		var color: Color = fills[key]
+		check.call(color.s >= 0.7 and color.v >= 0.85,
+			"battle health bar keeps the %s fill bright and saturated (s %.2f / v %.2f)" % [key, color.s, color.v])
+	check.call(bar.BAR_BACK.v <= 0.15, "battle health bar keeps a near-black trough so the bright fill reads")
+	check.call(bar.bar_fill("red", 1.0) == bar.BAR_ALLY and bar.bar_fill("blue", 1.0) == bar.BAR_ENEMY,
+		"battle colours each side's bar by team at full health")
+	check.call(bar.bar_fill("red", 0.2) == bar.BAR_LOW and bar.bar_fill("blue", 0.4) == bar.BAR_MID,
+		"battle overrides the bar colour when health runs low")
+	bar.queue_free()
 	preview.preserve_relative_size = false
 	check.call(preview.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and preview.mouse_filter == Control.MOUSE_FILTER_IGNORE, "pixel preview disables smoothing and passes card clicks through")
 	preview.set_visual(library, "Humans/Assassin/Assassin")

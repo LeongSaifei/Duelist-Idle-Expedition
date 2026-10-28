@@ -252,6 +252,12 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			progress[key] = int(source.progress[key])
 	result.progress = progress
+	# 同归于尽的通关次数：后加的字段，旧档没有就当没打过。
+	# 只是计数，不参与任何数值计算，所以允许缺省、也不需要迁移。
+	if source.has("mutual_wins"):
+		if not _whole(source.get("mutual_wins"), 0, 1000000):
+			return {}
+		result.mutual_wins = int(source.mutual_wins)
 	# 天赋每日免费的计时（v4）：旧档没有就按"没享受过免费"处理。
 	if source.has("talent_free_at"):
 		if not _whole(source.get("talent_free_at"), 0, 4102444800):

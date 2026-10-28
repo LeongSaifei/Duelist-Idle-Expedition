@@ -1259,12 +1259,31 @@ func _test_achievement_book() -> void:
 	check(ui.active_page == "achievements" and ui.management_window.visible, "camp achievement entrance opens its own management page")
 	var book = ui.achievement_page
 	check(book.cards.size() == Data.ACHIEVEMENTS.size(), "every achievement has a badge, progress and status card")
-	var designs := {}
+	# 美术图标只覆盖**公开**成就。秘闻刻意不进美术清单（文件名就是剧透），
+	# 它们靠 badge 自己画的封印显示，未解锁时还要把奖励藏起来。
+	var public_ids: Array = []
 	for entry in Data.ACHIEVEMENTS:
-		var badge = book.cards[entry.id].badge
-		check(badge.ARTWORK.has(entry.id), "generated samurai artwork exists for " + str(entry.id))
-		designs[badge.ARTWORK[entry.id].resource_path] = true
-	check(designs.size() == Data.ACHIEVEMENTS.size(), "all fifteen achievements use distinct generated samurai images")
+		if not bool(entry.get("hidden", false)):
+			public_ids.append(str(entry.id))
+	var designs := {}
+	for id in public_ids:
+		var badge = book.cards[id].badge
+		check(badge.ARTWORK.has(id), "generated samurai artwork exists for " + str(id))
+		designs[badge.ARTWORK[id].resource_path] = true
+	check(designs.size() == public_ids.size(),
+		"all %d public achievements use distinct generated samurai images" % public_ids.size())
+	var sealed_ok := true
+	var secret_total := 0
+	for entry in Data.ACHIEVEMENTS:
+		if not bool(entry.get("hidden", false)):
+			continue
+		secret_total += 1
+		var seal: Dictionary = book.cards[str(entry.id)]
+		sealed_ok = sealed_ok and seal.badge.secret and not bool(seal.badge.unlocked) \
+			and not bool(seal.reward.visible) and not bool(seal.bar.visible) \
+			and seal.status.text == "尚未发现"
+	check(sealed_ok and secret_total > 0,
+		"locked secrets show a seal with no reward and no progress bar")
 	ui.reset_achievement_notifications()
 	model.state.achievements = []
 	model.state.gold = 0

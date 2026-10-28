@@ -383,24 +383,100 @@ const SPECS = {
 	]
 }
 
-## 成就表：只描述"已经做到的事"，不给数值奖励，因此不影响平衡。
-## kind 决定判定口径，见 achievements.gd 的 _progress。
+## 成就分三阶段，判定口径（kind）完全相同，只是"这件事属于哪个阶段"。
+##
+## 阶段不只是分组：**同一阶段里的成就按顺序刚好能教会玩家一条链**。
+##   一 · 扎下营盘：先有地方住、有人可用 —— 招募 → 营火 → 等级，三件事互为前提；
+##   二 · 磨砺自身：等级到 5 之后解锁突破，突破解锁专精，强化补足战力；
+##   三 · 远行千里：把旅团推到上限 —— 集齐人马、满强化、高营火。
+## 所以玩家照着阶段往下做，就是一份不用读说明书的引导。
+const ACHIEVEMENT_STAGES := [
+	{"id": 1, "name": "一 · 扎下营盘", "note": "先有地方住、有人可用。"},
+	{"id": 2, "name": "二 · 磨砺自身", "note": "把一个人的上限推到突破与专精。"},
+	{"id": 3, "name": "三 · 远行千里", "note": "把整支旅团推到上限。"},
+	# 秘闻不参与主线引导：它是给"已经会玩的人"留的另一个方向 ——
+	# 不做攻略上的下一步，而是奖励一种具体的、有点反常的玩法。
+	{"id": 4, "name": "四 · 秘闻", "note": "不属于养成主线的事。没做到之前，册子上只留一个问号。"},
+]
+## 阶段表的查询口。放在 Data 这一层是因为它纯查表、不涉及任何判定逻辑；
+## 界面（成就册分节）和判定层（achievements.gd）都从这里取，避免各写一份兜底文案。
+static func achievement_stage(stage: int) -> Dictionary:
+	for entry in ACHIEVEMENT_STAGES:
+		if int(entry.id) == stage:
+			return entry
+	return {"id": stage, "name": "第 %d 段" % stage, "note": ""}
+
+
+## 成就表：达成即发放**基础资源**奖励（金币 / 木材 / 秘银）。
+##
+## 2026-10-28 改动：以前成就"只记录、不给东西"，玩家看到弹窗却什么都没拿到，
+## 正反馈是空的。现在每条成就都带 reward，并在解锁的那一帧真正入账。
+##
+## 奖励口径（刻意保守，不许推翻养成曲线）：
+## - 只发基础资源，不发战力、不发成员、不发等级 —— 拿到奖励仍然要自己去点升级，
+##   成就感来自"马上能再推进一步"，而不是"直接跳过一个阶段"；
+## - 量级按"解锁时那档营火的 2~6 小时产量"定（营火 Lv.1 = 120 金/时 + 120 木/时，
+##   Lv.10 = 240 金/时 + 120 木/时，Lv.20 = 360 金/时 + 240 木/时）；
+##   全部 15 条加起来的金币总量约等于养成总需求的四分之一 —— 是一笔明显的补贴，
+##   但远不足以替代挂机；
+## - 秘银只在最后一条（齐头并进）给 1 枚：它是唯一不可挂机刷的资源（12 小时 1 枚），
+##   给一枚等于"提前半天"，刚好够一次突破/觉醒，不会让星台失去意义。
 const ACHIEVEMENTS = [
-	{"id": "first_party", "name": "初结旅团", "desc": "招募第 4 名成员", "kind": "roster", "goal": 4},
-	{"id": "full_roster", "name": "群英荟萃", "desc": "集齐全部 6 名成员", "kind": "roster", "goal": 6},
-	{"id": "level_5", "name": "小有所成", "desc": "任意成员达到 Lv.5", "kind": "any_level", "goal": 5},
-	{"id": "level_10", "name": "独当一面", "desc": "任意成员达到 Lv.10", "kind": "any_level", "goal": 10},
-	{"id": "level_20", "name": "登峰造极", "desc": "任意成员达到 Lv.20", "kind": "any_level", "goal": 20},
-	{"id": "break_first", "name": "初破桎梏", "desc": "首次完成突破", "kind": "broken", "goal": 1},
-	{"id": "spec_first", "name": "道有专攻", "desc": "首次选定专精", "kind": "spec", "goal": 1},
-	{"id": "spec_all", "name": "博采众长", "desc": "集齐 8 种专精", "kind": "spec", "goal": 8},
-	{"id": "gear_5", "name": "初试锋芒", "desc": "任意成员装备强化到 +5", "kind": "any_gear", "goal": 5},
-	{"id": "gear_10", "name": "百炼成钢", "desc": "任意成员装备强化到 +10", "kind": "any_gear", "goal": 10},
-	{"id": "camp_5", "name": "薪火渐旺", "desc": "营火扩建到 Lv.5", "kind": "camp", "goal": 5},
-	{"id": "camp_10", "name": "灯火可亲", "desc": "营火扩建到 Lv.10", "kind": "camp", "goal": 10},
-	{"id": "camp_20", "name": "灯火通明", "desc": "营火扩建到 Lv.20", "kind": "camp", "goal": 20},
-	{"id": "gold_10000", "name": "小有积蓄", "desc": "同时持有 10,000 金币", "kind": "gold", "goal": 10000},
-	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10}
+	{"id": "first_party", "name": "初结旅团", "desc": "招募第 4 名成员", "kind": "roster", "goal": 4,
+		"stage": 1, "reward": {"wood": 40}},
+	{"id": "camp_5", "name": "薪火渐旺", "desc": "营火扩建到 Lv.5", "kind": "camp", "goal": 5,
+		"stage": 1, "reward": {"wood": 80}},
+	{"id": "level_5", "name": "小有所成", "desc": "任意成员达到 Lv.5", "kind": "any_level", "goal": 5,
+		"stage": 1, "reward": {"gold": 120}},
+	{"id": "break_first", "name": "初破桎梏", "desc": "首次完成突破", "kind": "broken", "goal": 1,
+		"stage": 2, "reward": {"gold": 400}},
+	{"id": "spec_first", "name": "道有专攻", "desc": "首次选定专精", "kind": "spec", "goal": 1,
+		"stage": 2, "reward": {"wood": 150}},
+	{"id": "gear_5", "name": "初试锋芒", "desc": "任意成员装备强化到 +5", "kind": "any_gear", "goal": 5,
+		"stage": 2, "reward": {"gold": 600}},
+	{"id": "level_10", "name": "独当一面", "desc": "任意成员达到 Lv.10", "kind": "any_level", "goal": 10,
+		"stage": 2, "reward": {"gold": 1200}},
+	{"id": "camp_10", "name": "灯火可亲", "desc": "营火扩建到 Lv.10", "kind": "camp", "goal": 10,
+		"stage": 2, "reward": {"wood": 400}},
+	{"id": "gold_10000", "name": "小有积蓄", "desc": "同时持有 10,000 金币", "kind": "gold", "goal": 10000,
+		"stage": 2, "reward": {"wood": 300}},
+	{"id": "full_roster", "name": "群英荟萃", "desc": "集齐全部 6 名成员", "kind": "roster", "goal": 6,
+		"stage": 3, "reward": {"wood": 800}},
+	{"id": "spec_all", "name": "博采众长", "desc": "集齐 8 种专精", "kind": "spec", "goal": 8,
+		"stage": 3, "reward": {"gold": 2500}},
+	{"id": "gear_10", "name": "百炼成钢", "desc": "任意成员装备强化到 +10", "kind": "any_gear", "goal": 10,
+		"stage": 3, "reward": {"gold": 3500}},
+	{"id": "camp_20", "name": "灯火通明", "desc": "营火扩建到 Lv.20", "kind": "camp", "goal": 20,
+		"stage": 3, "reward": {"wood": 1500}},
+	{"id": "level_20", "name": "登峰造极", "desc": "任意成员达到 Lv.20", "kind": "any_level", "goal": 20,
+		"stage": 3, "reward": {"gold": 5000}},
+	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10,
+		"stage": 3, "reward": {"metals": 1}},
+
+	# ── 秘闻（隐藏成就）──────────────────────────────────────────────────────
+	# 判定不写在这里：复合条件（"几个人 + 打成什么样"）用 `test` 指向
+	# Achievements._condition() 里的一个命名条件，"进度条"模型套不住。
+	# `hidden: true` 的条目在解锁前**名字和描述都被遮蔽**（见 Achievements.evaluate），
+	# 册子上只显示一个问号 —— 它们不给玩家"下一步该做什么"，
+	# 只给"原来还能这么玩"。
+	{"id": "lone_wolf", "name": "独行客", "desc": "只带一个人上阵，还连赢三关",
+		"test": "lone_wolf", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 600}},
+	{"id": "bare_hands", "name": "赤手空拳", "desc": "全员装备 +0，打穿任意一个区域的决斗",
+		"test": "bare_hands", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 800}},
+	{"id": "even_keel", "name": "步调一致", "desc": "四人以上、等级完全齐平，且都到 Lv.5",
+		"test": "even_keel", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 300}},
+	{"id": "carry", "name": "一人成军", "desc": "某人的等级比第二高的人高出 10 级",
+		"test": "carry", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 500}},
+	{"id": "hoarder", "name": "仓廪实", "desc": "六条材料线各囤到 60，一条都没花掉",
+		"test": "hoarder", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 800}},
+	{"id": "gambler", "name": "手气不错", "desc": "大厅「换一批」累计 25 次",
+		"test": "gambler", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 400}},
+	{"id": "awakened", "name": "破茧", "desc": "让一名成员完成觉醒",
+		"test": "awakened", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 1200}},
+	{"id": "mutual", "name": "同归于尽", "desc": "最后一刀换掉了最后一个敌人，自己也躺下了",
+		"test": "mutual_wipe", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 600}},
+	{"id": "all_clear", "name": "走遍三境", "desc": "三个区域 15 关全部首通",
+		"test": "all_clear", "goal": 1, "stage": 4, "hidden": true, "reward": {"metals": 1}},
 ]
 
 ## 等级改成「指数墙 + 硬墙」两层：
@@ -544,6 +620,9 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		# 区域进度：每个区域累积了多少场可刷胜场（满 PROGRESS_FULL 解锁该区域决斗）。
 		# 追随者不单独存：它就是「已首通关卡」列表的长度，少一个可以写错的字段。
 		"progress": {}, "talent_free_at": 0,
+		# 用"同归于尽"打下来的关数。只在结算里 +1，成就「同归于尽」靠它判定；
+		# 留着计数而不是布尔，是因为这个数字本身就有炫耀价值（打了多少次换家）。
+		"mutual_wins": 0,
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
 		"last_seen": int(Time.get_unix_time_from_system())}
 

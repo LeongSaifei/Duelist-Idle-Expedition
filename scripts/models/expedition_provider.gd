@@ -316,15 +316,22 @@ func _settle(snap: Dictionary) -> void:
 	# 首通判定放在发奖之前：拿到 payout 之后 grant 会把这一关写进「已通关」。
 	var first: bool = won and not model.expedition_cleared(stage_id)
 	var payout: Dictionary = Expedition.reward_for(stage_index, first)
+	# 同归于尽也算赢（对面清空了），但要把代价带到结算文案里。
+	var mutual := won and bool(snap.get("mutual", false))
 	if won:
 		model.grant_expedition_reward(int(payout.gold), int(payout.wood),
-			int(payout.metals), region, stage)
+			int(payout.metals), region, stage, mutual)
 		var loot := "+%d 金币 +%d 木材" % [int(payout.gold), int(payout.wood)]
 		if int(payout.metals) > 0:
 			loot += " +%d 秘银" % int(payout.metals)
-		_result_text = "胜利！%s  （%d 秒，%s）%s" % [
-			_stage_name(), int(round(seconds)), loot,
-			"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
+		if mutual:
+			_result_text = "惨胜！双方同归于尽，这一关还是被拿下来了。%s  （%d 秒）%s" % [
+				loot, int(round(seconds)),
+				"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
+		else:
+			_result_text = "胜利！%s  （%d 秒，%s）%s" % [
+				_stage_name(), int(round(seconds)), loot,
+				"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
 	else:
 		# 输要输得明白：超时（人还在、血没打完）和全灭（被打光）该补的东西不一样。
 		# 以前两种情况都写"先去居所提升等级"，玩家照着点进去也不知道点哪一栏。
@@ -339,6 +346,7 @@ func _settle(snap: Dictionary) -> void:
 	var next_index := stage_index + 1
 	var has_next := next_index < Expedition.total_stages() and bool(_stage_gate(next_index).get("ok", false))
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
+		"mutual": mutual,
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "first_clear": first, "auto": auto_repeat,
