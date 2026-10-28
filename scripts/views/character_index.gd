@@ -21,8 +21,8 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 		return cards[id]
 	var card := Card.new()
 	card.custom_minimum_size = Vector2(78, normal_card_height)
-	# Each thumbnail is a readable portrait, independent of other catalog sizes.
-	card.preview.preserve_relative_size = false
+	# Thumbnails use the same category ruler as portraits and camp residents.
+	card.preview.preserve_relative_size = true
 	card.apply_codex_skin()
 	card.caption.text = library.title(id)
 	card.tooltip_text = library.title(id) + " · " + str(library.entries[id].name)

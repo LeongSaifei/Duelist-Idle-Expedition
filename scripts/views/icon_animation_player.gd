@@ -1,5 +1,5 @@
 extends RefCounted
-## Independent one-shot playback per icon owner; all frames share one atlas bank.
+## Owner-bound one-shot playback using concrete textures, ready on the first draw.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const BANK: SpriteFrames = preload("res://assets/animations/icons/icon_animations.tres")
 static var frame_cache := {}
@@ -7,7 +7,11 @@ const PREFIX := "res://assets/ui/icons/source/"
 var owner_ref: WeakRef
 var property := "icon"
 var symbol := ""
-var texture: AnimatedTexture
+var texture: Texture2D
+var frames: Array[Texture2D] = []
+var current_frame := 0
+var playing := false
+var playback: Tween
 var enabled := true
 var hovering := false
 var duration := 0.0
@@ -24,9 +28,9 @@ static func symbol_for(source: Texture2D) -> String:
 		return key if BANK.has_animation(key) else ""
 	return ""
 
-static func make_texture(key: String) -> AnimatedTexture:
+static func make_frames(key: String) -> Array[Texture2D]:
 	if not BANK.has_animation(key):
-		return null
+		return []
 	if not frame_cache.has(key):
 		# AnimatedTexture proxies do not preserve AtlasTexture UV regions.
 		# Extract each 24px frame once, then share those tiny textures globally.
@@ -42,16 +46,10 @@ static func make_texture(key: String) -> AnimatedTexture:
 		# import settings, so entering/leaving a hover cannot change its edges.
 		frames[0] = UI.icon(key)
 		frames[frames.size() - 1] = frames[0]
+		for frame in frames:
+			frame.set_meta("samurai_symbol", key)
 		frame_cache[key] = frames
-	var result := AnimatedTexture.new()
-	result.frames = BANK.get_frame_count(key)
-	result.one_shot = true
-	result.pause = true
-	result.set_meta("samurai_symbol", key)
-	for index in result.frames:
-		result.set_frame_texture(index, frame_cache[key][index])
-		result.set_frame_duration(index, BANK.get_frame_duration(key, index) / BANK.get_animation_speed(key))
-	return result
+	return frame_cache[key]
 
 func configure(owner: Control, target_property: String, key: String) -> void:
 	owner_ref = weakref(owner)
@@ -68,8 +66,12 @@ func set_symbol(key: String) -> void:
 	var changed := symbol != key or texture == null
 	if changed:
 		symbol = key
-		texture = make_texture(key)
-		duration = BANK.get_frame_count(key) / BANK.get_animation_speed(key)
+		stop()
+		frames = make_frames(key)
+		texture = frames[0]
+		duration = 0.0
+		for index in frames.size():
+			duration += BANK.get_frame_duration(key, index) / BANK.get_animation_speed(key)
 	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
 	if is_instance_valid(owner) and owner.get(property) != texture:
 		owner.set(property, texture)
@@ -100,14 +102,31 @@ func play() -> bool:
 		return false
 	if owner is BaseButton and owner.disabled:
 		return false
-	texture.current_frame = 0
-	texture.pause = false
+	stop()
+	playing = true
+	_show_frame(0)
+	playback = owner.create_tween()
+	for index in frames.size():
+		if index > 0:
+			playback.tween_callback(_show_frame.bind(index))
+		playback.tween_interval(BANK.get_frame_duration(symbol, index) / BANK.get_animation_speed(symbol))
+	playback.tween_callback(func(): playing = false)
 	return true
 
+func _show_frame(index: int) -> void:
+	current_frame = index
+	texture = frames[index]
+	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
+	if is_instance_valid(owner):
+		owner.set(property, texture)
+
 func stop() -> void:
-	if texture != null:
-		texture.pause = true
-		texture.current_frame = 0
+	if playback != null:
+		playback.kill()
+		playback = null
+	playing = false
+	if not frames.is_empty():
+		_show_frame(0)
 
 func _attach_window() -> void:
 	var owner: Control = owner_ref.get_ref()

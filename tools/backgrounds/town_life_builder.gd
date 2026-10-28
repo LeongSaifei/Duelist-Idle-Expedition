@@ -67,7 +67,7 @@ func _render(frame: Image, base: Image, spec: Dictionary, tick: int) -> void:
 		return
 	var opening := _opening(tick)
 	if spec.has("door"):
-		_slide_door(frame, base, _box(spec.door), opening)
+		_slide_door(frame, base, _box(spec.door), opening, spec.get("door_style", "slide") == "gate")
 	if spec.has("curtain"):
 		var lift := maxf(0.0, 1.0 - absf(tick - 9.0) / 5.0) + maxf(0.0, 1.0 - absf(tick - 38.0) / 5.0)
 		_lift_curtain(frame, base, _box(spec.curtain), lift)
@@ -148,8 +148,19 @@ func _opening(tick: int) -> float:
 func _box(values: Array) -> Rect2i:
 	return Rect2i(int(values[0]), int(values[1]), int(values[2]), int(values[3]))
 
-func _slide_door(frame: Image, base: Image, rect: Rect2i, openness: float) -> void:
+func _slide_door(frame: Image, base: Image, rect: Rect2i, openness: float, gate := false) -> void:
 	if openness <= 0:
+		return
+	if gate:
+		# An outdoor gate opens onto the scenery, retaining the panel silhouette.
+		frame.fill_rect(rect, Color.TRANSPARENT)
+		var half := rect.size.x / 2
+		var width := maxi(2, roundi(half * (1.0 - openness * 0.94)))
+		for side in 2:
+			var leaf := base.get_region(Rect2i(rect.position + Vector2i(side * half, 0), Vector2i(half, rect.size.y)))
+			leaf.resize(width, rect.size.y, Image.INTERPOLATE_NEAREST)
+			var x := rect.position.x if side == 0 else rect.end.x - width
+			frame.blit_rect(leaf, Rect2i(Vector2i.ZERO, leaf.get_size()), Vector2i(x, rect.position.y))
 		return
 	frame.fill_rect(rect, Color("1a1917"))
 	var amount := roundi(rect.size.x * openness * 0.84)

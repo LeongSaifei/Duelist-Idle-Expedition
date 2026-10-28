@@ -12,6 +12,23 @@ func run(tree: SceneTree, check: Callable) -> void:
 	dock.size = Vector2(1280, 160)
 	dock.arrange()
 	var layer = dock.residents
+	for width in [800, 1280, 1920]:
+		dock.size.x = width
+		dock.arrange()
+		for entry in dock.RESOURCES:
+			var label: Label = dock.refs[entry.key]
+			var icon: TextureRect = dock.refs[entry.key + "_icon"]
+			check.call(label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER and is_equal_approx(label.position.y + label.size.y / 2, icon.position.y + icon.size.y / 2), "resource value and icon share their vertical centre: " + entry.key)
+	var motion := preload("res://scripts/views/ui_motion.gd").new()
+	dock.add_child(motion)
+	motion.configure(dock, func(): return false)
+	for tab in [dock.refs.home, dock.nav.expedition]:
+		tab.grab_focus()
+		motion._hover(tab)
+		motion._press(tab)
+		check.call(not tab.has_meta("ui_motion_effect"), "shaped navigation uses its own polygon highlight without rectangular feedback")
+		check.call(tab.get_meta("ui_icon_player").playing, "shaped navigation still animates its icon")
+		tab.release_focus()
 	layer.present(model.snapshot(), library)
 	check.call(layer.residents.size() == model.state.roster.size(), "camp animates owned members only, not the entire art catalog")
 	check.call(layer.mouse_filter == Control.MOUSE_FILTER_IGNORE and layer.get_index() < dock.foreground_scenery.get_index(), "residents pass input through and sit behind foreground plants")
@@ -21,6 +38,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and actor.is_playing(), "camp member starts playing with nearest filtering")
 	var foot: float = layer.position.y + actor.position.y
 	check.call(is_equal_approx(foot, dock.scenery.position.y + dock.scenery.ground_level()), "residents share the buildings' ground baseline")
+	var relative_scale := -1.0
+	for current in layer.residents.values():
+		var normalized: float = absf(current.sprite.scale.y) * library.pixel_density(current.visual_id)
+		if relative_scale < 0:
+			relative_scale = normalized
+		check.call(is_equal_approx(normalized, relative_scale), "camp members use one ruler despite different visible bounds: " + current.visual_id)
 	var original_fps := actor.sprite_frames.get_animation_speed(&"run")
 	var identity := actor.get_instance_id()
 	resident.rest = 0.0

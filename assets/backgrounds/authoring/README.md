@@ -33,6 +33,8 @@ godot --headless --path . --editor --import
 两者不重复生成场景文件。所有路径统一使用 `scripts/backgrounds/background_paths.gd`。
 
 仅重建town可给第二条命令追加 `-- --town-only`。
+已有完整图集时，可追加 `-- --asset=town/palisade_gate` 只重建寨门及它在完整图集中的区域，其他物件沿用现有帧。
+寨门使用 `door_style: gate`：双扇门向两侧打开，户外门洞透明，48帧、8fps及原尺寸和锚点保持不变。
 离线生成脚本通过Image读取源PNG；运行游戏时仅加载导入后的Texture2D。
 
 ## 验证与预览

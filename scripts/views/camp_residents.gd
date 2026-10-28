@@ -86,7 +86,7 @@ func _place(resident: Dictionary, reset: bool) -> void:
 	var sprite: AnimatedSprite2D = resident.sprite
 	var bounds: Rect2 = resident.bounds
 	var density := library.pixel_density(resident.visual_id)
-	var reference := (bounds.size / density).max(Vector2.ONE)
+	var reference := library.preview_extent("Humans")
 	var fit := minf(max_actor_size.x / reference.x, max_actor_size.y / reference.y)
 	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / maxf(fit, 0.001))
 	sprite.scale = Vector2(resident.direction, 1.0) * factor / density

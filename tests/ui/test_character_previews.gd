@@ -9,6 +9,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var grid := GridContainer.new()
 	tree.root.add_child(grid)
 	var card := Card.new()
+	card.preview.preserve_relative_size = false
 	card.preview.set_visual(library, "Humans/Assassin/Assassin")
 	grid.add_child(card)
 	await tree.process_frame
@@ -22,6 +23,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(card.preview.actor.is_playing() and (card.preview.actor.frame > 0 or card.preview.actor.frame_progress > 0), "card thumbnail starts idle playback on entering the scene")
 	grid.queue_free()
 	var preview := PixelActor.new()
+	check.call(preview.preserve_relative_size, "character previews preserve source proportions by default")
+	preview.preserve_relative_size = false
 	tree.root.add_child(preview)
 	for category in ["Humans", "Monsters"]:
 		var valid := true
@@ -85,6 +88,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	preview.set_visual(library, "Humans/Knight/Bulwark")
 	var knight_height := preview.visible_bounds.size.y * preview.actor.scale.y
 	check.call(is_equal_approx(necromancer_height / knight_height, 104.0 / 38.0), "tall necromancer remains proportionally larger than the small knight")
+	# Battle uses the same normalized pixels for both teams and imported densities.
+	var battle := preload("res://scripts/views/expedition_battle.gd").new()
+	tree.root.add_child(battle)
+	var units := [
+		{"id": "small", "visual": "Humans/Knight/Bulwark"},
+		{"id": "tall", "visual": "Humans/Warlock/Necromancer"},
+		{"id": "dense", "visual": "Monsters/Swamp/FungalGiant"},
+	]
+	var ruler := -1.0
+	for unit in units:
+		var sprite := battle._make_sprite(unit)
+		battle.add_child(sprite)
+		battle._place(sprite, unit, Vector2(48, 48))
+		var normalized := sprite.scale.y * complete_library.pixel_density(unit.visual)
+		if ruler < 0:
+			ruler = normalized
+		check.call(is_equal_approx(normalized, ruler), "battle preserves source size ratios and pixel density: " + unit.visual)
+	battle.queue_free()
 	preview.preserve_relative_size = false
 	check.call(preview.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and preview.mouse_filter == Control.MOUSE_FILTER_IGNORE, "pixel preview disables smoothing and passes card clicks through")
 	preview.set_visual(library, "Humans/Assassin/Assassin")

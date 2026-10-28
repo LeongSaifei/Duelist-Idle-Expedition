@@ -70,13 +70,8 @@ const FLASH_LIFE := 0.16
 ## 1.3 是"明显更大但不至于糊掉相邻格子"的上限：战场是 10×8，
 ## 首领站在 (8,3) 附近，再大就会压住两个护卫的立绘。
 const BOSS_SCALE := 1.3
-## 一张立绘的**可见高度**占多少格。
-##
-## 归一化的对象必须是"人物实际画到的像素"，不是贴图高：各家立绘的留白差得很远
-## （虚空术士 150px 的贴图里人物只占 32px，亡灵斥候 87px 里占 55px），
-## 按贴图高缩放会让同屏两个单位差出三倍大小 —— 那不像"大小不同"，
-## 像"两个游戏的角色拼在一张图上"，也直接害死了"首领要大一号"这件事：
-## 首领的立绘（菌丝巨人 324px 画布、人物占 138px）按贴图高算反而比杂兵小。
+## The largest human idle figure occupies this many cells.
+## Use the human source-pixel ruler for both teams; bounds only anchor and measure art.
 const FIGURE_CELLS := 1.0
 ## 首领血条的金色描边。杂兵是深灰描边 + 阵营色填充，
 ## 首领靠这一圈金色在满屏单位里被一眼挑出来。
@@ -219,7 +214,9 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	# 首领再放大一档：换造型只解决"长得不一样"，解决不了"体型一样"。
 	# 放大 + 金色血条一起给，"这是首领"才真的进得了眼睛。
 	var cells := FIGURE_CELLS * (BOSS_SCALE if bool(unit.get("boss", false)) else 1.0)
-	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, figure))
+	var visual := String(unit.get("visual", ""))
+	var ruler := _library.preview_extent("Humans").y
+	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, ruler) / _library.pixel_density(visual))
 	_figures[String(unit.get("id", ""))] = figure
 	sprite.flip_h = String(unit.get("team", "red")) == "blue"
 	sprite.z_index = 1 if String(unit.get("team", "red")) == "red" else 0

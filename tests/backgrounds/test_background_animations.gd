@@ -34,6 +34,12 @@ func _initialize() -> void:
 			check(frame.get_size() == original.get_size(), id + " original crop dimensions")
 			var image := frame.get_image()
 			hashes[hash(image.get_data())] = true
+			if id == "town/palisade_gate":
+				var tick := (i + int(profile.life.phase_offset)) % 48
+				if tick >= 7 and tick < 39:
+					check(image.get_pixel(225, 100).a == 0.0, "open outdoor gate reveals scenery rather than a solid rectangle")
+				if tick < 3 or tick >= 45:
+					check(image.get_pixel(180, 100).a == original_image.get_pixel(180, 100).a, "closed gate restores its original panel")
 			if has_life:
 				var activity := 0
 				for values in profile.life.allowed_regions:

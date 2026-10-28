@@ -79,7 +79,7 @@ func _run() -> void:
 	await ResidentTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	AchievementArtTests.new().run(self, check)
-	IconTests.new().run(self, check)
+	await IconTests.new().run(self, check)
 	TypographyTests.new().run(self, check)
 	ActiveStyleTests.new().run(self, check)
 	HDAssetTests.new().run(self, check)

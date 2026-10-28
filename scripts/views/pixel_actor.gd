@@ -9,7 +9,7 @@ var motion_enabled := true
 var visible_bounds := Rect2()
 @export var max_display_size := Vector2.ZERO
 ## Portraits share a category-wide ruler; compact cards may fit individually.
-@export var preserve_relative_size := false
+@export var preserve_relative_size := true
 var _finished := false
 
 func _init() -> void:
