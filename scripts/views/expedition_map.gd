@@ -37,13 +37,29 @@ func _rebuild() -> void:
 	for entry in locations:
 		if not entry is Dictionary or str(entry.get("id", "")).is_empty() or not entry.get("position") is Vector2:
 			continue
+		var stage_label := str(entry.get("label", entry.id))
+		var cleared := bool(entry.get("cleared", false))
+		var current := str(entry.id) == selected_id
+		var locked := not available or not bool(entry.get("available", false))
 		var marker := Button.new()
-		marker.text = str(entry.get("label", entry.id))
-		marker.tooltip_text = str(entry.get("reason", marker.text))
+		# 三种状态一眼要能分开：当前关（▶ 高亮）、已通关（✓ 绿）、没解锁（灰掉）。
+		# 以前只按 disabled 换了个小锁图标，通关的和没通关的长得一模一样，
+		# 玩家分不清"这关我打过没有"，也看不出现在指到的是哪一关。
+		marker.text = ("▶ " if current else "") + ("✓ " if cleared else "") + stage_label
+		marker.tooltip_text = str(entry.get("reason", stage_label))
 		marker.toggle_mode = true
-		marker.set_pressed_no_signal(str(entry.id) == selected_id)
-		marker.disabled = not available or not bool(entry.get("available", false))
-		UI.button_icon(marker, "lock" if marker.disabled else "map", 16)
+		marker.set_pressed_no_signal(current)
+		marker.disabled = locked
+		marker.modulate = Color(0.62, 0.66, 0.72) if locked else Color.WHITE
+		if current:
+			marker.add_theme_color_override("font_color", UI.ORANGE)
+			# 当前关给一圈描边：只靠一个 ▶ 前缀在两三处钉子之间不够醒目。
+			marker.add_theme_stylebox_override("normal", UI.pixel_box("f9e9c9", "c98a3c", 6))
+			marker.add_theme_stylebox_override("hover", UI.pixel_box("f9e9c9", "c98a3c", 6))
+			marker.add_theme_stylebox_override("pressed", UI.pixel_box("f9e9c9", "c98a3c", 6))
+		elif cleared:
+			marker.add_theme_color_override("font_color", UI.GREEN)
+		UI.button_icon(marker, "lock" if locked else "map", 16)
 		marker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		marker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		marker.set_meta("map_position", entry.position)

@@ -10,6 +10,8 @@ signal expand_requested
 signal codex_requested
 signal stage_location_requested(id: String)
 signal abort_requested
+## 结算面板上的「返回地图 / 重玩 / 下一关」，原样转给 provider。
+signal settle_action_requested(action: String)
 
 var stage_button: Button
 var team_button: Button
@@ -52,6 +54,7 @@ func _build_battle_layer() -> void:
 	battle_layer.visible = false
 	map_view.get_parent().add_child(battle_layer)
 	battle_layer.abort_requested.connect(func(): abort_requested.emit())
+	battle_layer.settle_action.connect(func(action): settle_action_requested.emit(action))
 
 func _arrange() -> void:
 	preparation_row.vertical = size.x < 700

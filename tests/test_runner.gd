@@ -57,6 +57,7 @@ func _run() -> void:
 	_test_walls()
 	_test_prices()
 	_test_unlocks()
+	_test_slots_repair()
 	_test_materials()
 	_test_talent()
 	_test_art_binding()
@@ -144,6 +145,8 @@ func _test_idle_start() -> void:
 
 func _test_economy() -> void:
 	var model := Model.new(true)
+	# 价格整体乘了 PRICE_SCALE（见 Data），开局那点金币不够升一级，先补足。
+	model.state.gold = Data.level_cost({"id": "knight", "level": 1}) + 500
 	var previous: int = model.state.gold
 	check(model.upgrade("knight"), "upgrade succeeds with sufficient gold")
 	check(model.state.gold == previous - Data.level_cost({"id": "knight", "level": 1}) and model.member_by_id("knight").level == 2, "upgrade charges exact cost once")
@@ -287,13 +290,17 @@ func _test_party() -> void:
 	check(not model.toggle_party("ranger") and model.state.party.size() == 2,
 		"camp 1 caps the party at two")
 
-	# 三条容量曲线：派遣 2→3→4（封顶 4）、招募 4→5→6、职业 3→4→5→6。
+	# 三条容量曲线：派遣 2→3→4（封顶 4）、招募 4→5→6、职业 4→5→6。
 	check(Data.party_cap(1) == 2 and Data.party_cap(4) == 3 and Data.party_cap(8) == 4 and Data.party_cap(99) == 4,
 		"party capacity steps 2 -> 3 -> 4 with camp, never past 4")
 	check(Data.roster_cap(1) == 4 and Data.roster_cap(6) == 5 and Data.roster_cap(12) == 6,
 		"roster capacity steps 4 -> 5 -> 6 with camp")
-	check(Data.job_cap(1) == 3 and Data.job_cap(4) == 4 and Data.job_cap(8) == 5 and Data.job_cap(12) == 6,
-		"job capacity steps 3 -> 4 -> 5 -> 6 with camp")
+	# 职业上限必须**不低于**人数上限：开局三个成员已经把 3 种职业占满，
+	# 底数留在 3 就等于"大厅里的人一个都招不进来"。
+	check(Data.job_cap(1) == 4 and Data.job_cap(4) == 5 and Data.job_cap(8) == 6,
+		"job capacity steps 4 -> 5 -> 6 with camp")
+	check(Data.job_cap(1) >= Data.roster_cap(1) and Data.job_cap(12) >= Data.roster_cap(12),
+		"job capacity never gates tighter than the roster itself")
 	model.state.camp = 3
 	check(not model.toggle_party("ranger") and model.state.party.size() == 2,
 		"camp 3 still caps the party at two")
@@ -311,12 +318,14 @@ func _test_party() -> void:
 	check(model.toggle_party("mage") and model.state.party.size() == 4, "can deploy fourth member")
 	check(not model.toggle_party("rogue") and model.state.party.size() == 4, "party limit enforced")
 
-	# 职业上限要自己说出来：营火 Lv.3 时第 4 种职业招不进来，原因不能是"还差金币"。
+	# 招募上限要自己说出来：旅团满员时原因必须是"旅团已满"，而不是含糊地怪金币。
 	var gated := Model.new()
 	gated.state.gold = 100000
-	gated.member_by_id("knight").level = 5
+	gated.state.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0,
+		"broken": false, "awakened": false, "spec": "",
+		"talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}})
 	var reason := String(gated.availability("recruit", "rogue").reason)
-	check(reason.contains("职业"), "job cap explains itself instead of hiding behind gold")
+	check(reason.contains("旅团已满"), "roster cap explains itself instead of hiding behind gold")
 
 func _test_offline() -> void:
 	var model := Model.new(true)
@@ -436,44 +445,96 @@ func _test_growth() -> void:
 	check(StatMapper.battle_class("cleric") == "mage", "growth: cleric borrows the mage behaviour template")
 
 
-## 职业锁：开局只给三人队，剩下三人各挂一个单调门槛。
-## 门槛是派生量（已有成员等级 / 营火等级），所以这里也要守住"不写存档字段"这条。
+## 职业锁 **已停用**（2026-10-28）：大厅曾经刷出三个全是"未解锁"的职业，
+## 一个都招不了，而"换一批"只换名字不换职业，玩家刷一百次还是那三张灰卡。
+##
+## 这组断言现在守两件事：
+## 1) 没有任何职业会被锁住 —— 大厅里出现的人一定招得动；
+## 2) 六个槽位的职业永远是一个排列 —— 重复职业会让旅团按立绘建卡时互相顶掉
+##    （表现就是编队条上有人灰着、旅团名单少一个人）。
 func _test_unlocks() -> void:
 	var model := Model.new()
-	for id in ["knight", "ranger", "cleric"]:
-		check(model.hero_unlocked(id) and not model.hero_locked(id), "unlock: %s is available from the start" % id)
-	for id in ["rogue", "mage", "warden"]:
-		check(not model.hero_unlocked(id) and model.hero_locked(id), "unlock: %s starts locked" % id)
-	var gate: Dictionary = model.availability("recruit", "rogue")
-	check(not gate.ok and String(gate.reason).contains("解锁条件"), "unlock: recruiting a locked hero explains the requirement instead of the price")
-	check(String(gate.reason).contains("Lv.5"), "unlock: the requirement names the level, not just 'locked'")
-	check(not model.recruit("rogue"), "unlock: a locked hero cannot be recruited no matter how much gold there is")
-	model.state.gold = 100000
-	check(not model.recruit("rogue"), "unlock: gold alone never bypasses the class gate")
-	model.member_by_id("knight").level = 5
-	check(model.hero_unlocked("rogue"), "unlock: reaching the prerequisite opens the class")
-	# 刺客是第 4 种职业，营火得先到 Lv.4——职业容量和解锁条件是两道独立的门。
-	model.state.camp = 4
-	check(model.recruit("rogue") and not model.member_by_id("rogue").is_empty(), "unlock: an unlocked class can be recruited")
-	# 森卫要两个条件：游侠 Lv.12 与营火 Lv.6，缺一个都不行。
-	model.member_by_id("cleric").level = 8
-	check(model.hero_unlocked("mage"), "unlock: a single-requirement gate opens on its own")
-	model.member_by_id("ranger").level = 12
-	check(not model.hero_unlocked("warden"), "unlock: every requirement of a multi-part gate must hold")
-	model.state.camp = 6
-	check(model.hero_unlocked("warden"), "unlock: the last missing requirement opens the gate")
-	# 解锁过的职业即使被撤出队伍也不会锁回去（条件只看单调量）。
-	model.state.party.erase("rogue")
-	check(model.hero_unlocked("rogue"), "unlock: withdrawing a member never re-locks the class")
-
-	# 派生量不写存档：快照里带的是当场算出来的结论。
+	for hero in Data.HEROES:
+		var id := String(hero.id)
+		check(model.hero_unlocked(id) and not model.hero_locked(id),
+			"recruit: %s is recruitable from the start" % id)
+	var blocked := 0
+	for row in model.lobby():
+		if not bool(row.get("unlocked", true)):
+			blocked += 1
+	check(blocked == 0, "recruit: every candidate in the lobby is actually recruitable")
+	var seen := {}
+	var unique := true
+	for slot_id in Data.SLOTS:
+		var archetype := model.archetype_of(String(slot_id))
+		unique = unique and not seen.has(archetype)
+		seen[archetype] = true
+	check(unique and seen.size() == Data.SLOTS.size(),
+		"recruit: the six slots always hold six different archetypes")
+	# 只剩两道真门：营火名额与金币。
+	model.state.gold = Data.recruit_cost(model.state.roster.size())
+	check(model.recruit("mage"), "recruit: an unowned archetype can be recruited with enough gold")
+	model.state.gold = 0
+	check(not model.recruit("rogue"), "recruit: gold is still a real gate")
 	var snap: Dictionary = model.snapshot()
-	var mage_row: Dictionary = snap.members["mage"]
-	check(bool(mage_row.unlocked) and String(mage_row.unlock_text).is_empty(),
-		"snapshot: unlocked classes carry no requirement text")
-	var fresh: Dictionary = Model.new().snapshot()
-	var warden_row: Dictionary = fresh.members["warden"]
-	check(String(warden_row.unlock_text).contains("Lv.12"), "snapshot: locked classes carry their requirement")
+	var leftovers := 0
+	for row in snap.members.values():
+		if not bool(row.unlocked) or not String(row.unlock_text).is_empty():
+			leftovers += 1
+	check(leftovers == 0, "snapshot: no member carries a leftover unlock requirement")
+
+
+## 槽位纠错与"换一批"的边界。
+##
+## 背景：refresh_lobby 曾经重掷**职业**，掷出过"两个槽位同职业"的脏档。
+## 旅团界面是按立绘建卡的，重复职业会互相顶掉 —— 表现就是编队条上有人灰着、
+## 旅团名单少一个人（露米那个 bug）。这组断言把这个回归钉死。
+func _test_slots_repair() -> void:
+	var model := Model.new()
+	var member_ids: Array = []
+	for member in model.state.roster:
+		member_ids.append(String(member.id))
+	var open: Array = []
+	for slot_id in Data.SLOTS:
+		if not member_ids.has(String(slot_id)):
+			open.append(String(slot_id))
+	var broken: Dictionary = (model.state.slots as Dictionary).duplicate(true)
+	# 造脏：把两个没入队的槽位改成和成员一样的职业。
+	broken[open[0]]["archetype"] = model.archetype_of(String(member_ids[0]))
+	broken[open[1]]["archetype"] = model.archetype_of(String(member_ids[1]))
+	var dirty: Dictionary = model.state.duplicate(true)
+	dirty["slots"] = broken
+
+	var restored := Model.new()
+	restored.restore_state(dirty)
+	var seen := {}
+	for slot_id in Data.SLOTS:
+		seen[String(restored.archetype_of(String(slot_id)))] = true
+	check(seen.size() == Data.SLOTS.size(),
+		"slots: loading a corrupted save repairs the archetypes back into a permutation")
+	var kept := true
+	for member_id in member_ids:
+		kept = kept and restored.archetype_of(String(member_id)) == model.archetype_of(String(member_id))
+	check(kept, "slots: repairing never changes an existing member's archetype")
+
+	# 换一批：只换名字与天赋，职业一个都不许动。
+	var before := {}
+	for slot_id in Data.SLOTS:
+		before[String(slot_id)] = restored.archetype_of(String(slot_id))
+	restored.state.gold = Data.LOBBY_REFRESH_COST + 10
+	check(restored.refresh_lobby(), "lobby: a refresh goes through")
+	var stable := true
+	for slot_id in Data.SLOTS:
+		stable = stable and String(before[String(slot_id)]) == restored.archetype_of(String(slot_id))
+	check(stable, "lobby: 换一批 rerolls names and talents only, never archetypes")
+	var names := {}
+	var clashes := 0
+	for slot_id in Data.SLOTS:
+		var name := Data.slot_name(restored.state.slots, String(slot_id))
+		if names.has(name):
+			clashes += 1
+		names[name] = true
+	check(clashes == 0, "lobby: a refresh never hands out a name someone else already has")
 
 
 ## 天赋：离散档位、三项独立、随人固定、档位受营火门槛、刷新收费、入队锁定、乘在最终倍率上。
@@ -1024,21 +1085,23 @@ func _test_walls() -> void:
 		"walls: the level curve compounds at about 1.6x per level (%.2fx)" % level_ratio)
 	check(Data.CAMP_UPGRADE_RATE >= 1.6 and Data.CAMP_UPGRADE_RATE <= 2.0,
 		"walls: camp compounding sits inside the requested 1.6~2.0 band (%.2fx)" % Data.CAMP_UPGRADE_RATE)
-	# 1) 角色练到觉醒门槛（Lv.10）的累计票价：设计目标是 790 金币，容差 ±5%。
+	# 1) 角色练到觉醒门槛（Lv.10）的累计票价：设计目标是 790 金币 × PRICE_SCALE，容差 ±5%。
+	var level_target := 790.0 * float(Data.PRICE_SCALE)
 	var new_total := 0
 	for level in range(1, Data.AWAKEN_LEVEL):
 		new_total += Data.level_cost({"id": "knight", "level": level})
-	check(absf(float(new_total) / 790.0 - 1.0) <= 0.05,
-		"walls: levelling one member to Lv.10 costs about 790 gold (%d)" % new_total)
-	# 2) 仍然是指数墙：第 10 级的单级价必须是第 1 级的百倍以上。
+	check(absf(float(new_total) / level_target - 1.0) <= 0.05,
+		"walls: levelling one member to Lv.10 costs about %d gold (%d)" % [int(level_target), new_total])
+	# 2) 仍然是指数墙：第 10 级的单级价必须是第 1 级的几十倍以上。
 	check(Data.level_cost({"id": "knight", "level": 10}) > Data.level_cost({"id": "knight", "level": 1}) * 30,
 		"walls: the level curve still compounds, it is not a flat slope")
-	# 3) 营火 Lv.1→10 的金币总量：设计目标 3,360（主轴消费），之后继续指数上升。
+	# 3) 营火 Lv.1→10 的金币总量：设计目标 3,360 × PRICE_SCALE（主轴消费）。
+	var camp_target := 3360.0 * float(Data.PRICE_SCALE)
 	var camp_total := 0
 	for camp in range(1, 10):
 		camp_total += Data.camp_upgrade_gold(camp)
-	check(absf(float(camp_total) / 3360.0 - 1.0) <= 0.05,
-		"walls: camp Lv.1→10 costs about 3,360 gold (%d)" % camp_total)
+	check(absf(float(camp_total) / camp_target - 1.0) <= 0.05,
+		"walls: camp Lv.1→10 costs about %d gold (%d)" % [int(camp_target), camp_total])
 	check(Data.camp_upgrade_gold(40) > Data.camp_upgrade_gold(20) * 10,
 		"walls: camp cost keeps climbing past the soft wall (%d at Lv.40)" % Data.camp_upgrade_gold(40))
 	# 4) 三档资源同比收紧：木材跟着金币走（约一半），铁锭恒为金币的 1/30。
@@ -1052,9 +1115,9 @@ func _test_walls() -> void:
 		worst = maxf(worst, off)
 		ratio_ok = ratio_ok and off <= 0.05
 	check(ratio_ok, "walls: wood always tracks gold at about half, so no line gates alone (off by %.1f%%)" % (worst * 100.0))
-	# 5) 容量台阶与门槛：开局 2 人 / 4 人 / 3 职业，突破 5 觉醒 10。
-	check(Data.party_cap(1) == 2 and Data.roster_cap(1) == 4 and Data.job_cap(1) == 3,
-		"walls: a level-1 camp can only field two, hire four and hold three jobs")
+	# 5) 容量台阶与门槛：开局 2 人 / 4 人 / 4 职业，突破 5 觉醒 10。
+	check(Data.party_cap(1) == 2 and Data.roster_cap(1) == 4 and Data.job_cap(1) == 4,
+		"walls: a level-1 camp can only field two, hire four and hold four jobs")
 	check(Data.BREAK_LEVEL == 5 and Data.AWAKEN_LEVEL == 10,
 		"walls: milestones followed the halved level scale")
 

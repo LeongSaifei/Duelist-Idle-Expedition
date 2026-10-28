@@ -653,20 +653,32 @@ func refresh_lobby() -> bool:
 		return false
 	var slots: Dictionary = state.get("slots", {})
 	# 新人不许和老队员重名：名字池 100+ 个，排除掉已入队的那几个之后
-	# 掷出来的这 6 个才"看起来是另一批人"，而不是又来了一个莱恩。
+	# 掷出来的这几个才"看起来是另一批人"，而不是又来了一个莱恩。
 	var taken: Array = []
+	var open_slots: Array = []
 	for slot_id in Data.SLOTS:
-		if not member_by_id(String(slot_id)).is_empty():
-			taken.append(Data.slot_name(slots, String(slot_id)))
-	var rolled := Data.roll_slots(_next_lobby_seed(), taken)
+		var id := String(slot_id)
+		if member_by_id(id).is_empty():
+			open_slots.append(id)
+		else:
+			taken.append(Data.slot_name(slots, id))
+	if open_slots.is_empty():
+		return false
+	var names := Data.roll_names(_next_lobby_seed(), open_slots.size(), taken)
 	# 批次号要先推进：天赋的 salt 里掺的就是它，晚一步推就等于按旧批次掷。
 	state["lobby_rolled"] = int(state.get("lobby_rolled", 0)) + 1
 	var changed_any := false
-	for slot_id in Data.SLOTS:
-		var id := String(slot_id)
-		if not member_by_id(id).is_empty():
-			continue
-		slots[id] = (rolled[id] as Dictionary).duplicate(true)
+	for i in open_slots.size():
+		var id := String(open_slots[i])
+		# **只换名字，不动职业**：六个槽位必须是六个职业的一个排列，
+		# 旅团占了几个，剩下的职业集合就固定了。这里以前重掷了职业，
+		# 结果掷出"两个槽位同职业" —— 旅团按立绘建卡，重复职业互相顶掉，
+		# 编队条上就会有人灰着、名单里少一个人。
+		var entry: Dictionary = slots.get(id, {}).duplicate(true)
+		entry["archetype"] = Data.archetype_of_slot(slots, id)
+		if i < names.size():
+			entry["name"] = String(names[i])
+		slots[id] = entry
 		# 换人 = 天赋重来：旧人的天赋不该留给新人。次数从 0 起算。
 		state.talents[id] = {"attempt": 0}
 		state.talents[id].merge(Data.roll_talent(_talent_salt(id), 0, int(state.camp)), true)
@@ -678,7 +690,7 @@ func refresh_lobby() -> bool:
 		state["talent_free_at"] = now
 	else:
 		state.gold = int(state.gold) - Data.LOBBY_REFRESH_COST
-	message.emit("大厅换了一批新人（第 %d 批），天赋一并重掷。" % (int(state["lobby_rolled"]) + 1))
+	message.emit("大厅换了一批新人（第 %d 批），名字与天赋一并重掷。" % (int(state["lobby_rolled"]) + 1))
 	changed.emit()
 	return true
 
@@ -1039,6 +1051,13 @@ func restore_state(value: Dictionary) -> void:
 	camp_clock = 0.0
 	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
 	material_carry = 0
+	# 槽位纠错：旧版本"换一批"会重掷职业，掷出过"两个槽位同职业"的脏档。
+	# 重复职业在旅团界面里会互相顶掉（按立绘建卡），表现就是编队条上有人灰着、
+	# 旅团名单少一个人。成员职业不能动（等级天赋都焊在他身上），只修非成员槽位。
+	var member_ids: Array = []
+	for member in state.get("roster", []):
+		member_ids.append(String(member.get("id", "")))
+	state["slots"] = Data.normalize_slots(state.get("slots", {}), member_ids)
 	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍：人数超了、或者费用超预算。
 	# 这里只裁编队不裁成员：把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
 	var allowed := party_cap()

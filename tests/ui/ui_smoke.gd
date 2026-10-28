@@ -170,6 +170,93 @@ func _test_unbound_previews() -> void:
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
 
+## 招募面、结算面、地图标记的守门断言。
+##
+## 这一组以前**完全没有**：冒烟只数了"出阵 2 人"，没人验"这两人的按钮点不点得动"，
+## 于是"出阵 2/2 但只有一个人能点 / 大厅三张卡全是未解锁"这种逻辑错误
+## 一路活到玩家手里。这里补三个纯视图断言（不改存档、不真打一场）。
+func _test_recruit_surface() -> void:
+	# 1) 出阵条：成员个数和"真正可点的个数"是两件事。
+	var lineup = ui.refs.roster_browser.lineup
+	var slots: Array = lineup.slots.get_children()
+	var clickable := 0
+	for slot in slots:
+		if not slot.disabled and not str(slot.text).is_empty() and str(slot.text) != "空位":
+			clickable += 1
+	check(clickable == lineup.members.size(),
+		"every deployed member has a clickable lineup button (%d of %d)" % [clickable, lineup.members.size()])
+
+	# 2) 大厅：刷出来的候选必须都能招。出现一张「未解锁」就等于这一批白刷。
+	var cards: Array = ui.lobby_rows.get_children()
+	var blocked := 0
+	for card in cards:
+		var action = _first_button(card)
+		if action == null:
+			continue
+		if action.disabled or String(action.text).contains("未解锁"):
+			blocked += 1
+	check(cards.size() == ui.presentation.get("lobby", []).size(),
+		"the lobby lists exactly the candidates the model offers")
+	check(blocked == 0, "no lobby candidate is offered as locked")
+	check(cards.size() > 0, "the lobby still has candidates to recruit")
+
+	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
+	var layer = ui.expedition.battle_layer
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 1 关", "waves": 3,
+		"wave": 3, "seconds": 20, "gold": 8, "wood": 4, "metals": 0, "first_clear": true,
+		"auto": false, "rate": 0.55, "has_next": true, "next_label": "苔径",
+		"cleared_before": false, "delay": 4.0}})
+	await frame()
+	check(layer.settle_panel.visible and layer.settle_map_button.visible
+		and layer.settle_retry_button.visible and layer.settle_next_button.visible,
+		"a victory settlement offers map / retry / next")
+	check(not layer.settle_map_button.disabled and not layer.settle_retry_button.disabled
+		and not layer.settle_next_button.disabled,
+		"settlement buttons are real buttons, not placeholders")
+	check(layer.settle_retry_button.text == "重玩", "a first clear offers a plain retry")
+	layer.set_snapshot({"settlement": {"won": false, "stage": "风语林地 · 第 1 关", "waves": 3,
+		"wave": 2, "seconds": 9, "gold": 0, "wood": 0, "metals": 0, "first_clear": false,
+		"auto": false, "rate": 1.0, "has_next": false, "next_label": "",
+		"cleared_before": false, "delay": 4.0}})
+	await frame()
+	check(not layer.settle_next_button.visible and layer.settle_map_button.visible,
+		"a loss hides the next-stage button and keeps the way back")
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 2 关", "waves": 3,
+		"wave": 3, "seconds": 18, "gold": 5, "wood": 2, "metals": 0, "first_clear": false,
+		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
+		"cleared_before": true, "delay": 4.0}})
+	await frame()
+	check(layer.settle_retry_button.text == "重玩 · 刷关",
+		"replaying a cleared stage is labelled as farming")
+	layer.clear()
+
+	# 4) 地图钉子：已通关打勾、当前关高亮、没解锁的灰掉。
+	var map_view = ui.expedition.map_view
+	map_view.set_map(null, [
+		{"id": "a", "label": "第一关", "position": Vector2(0.2, 0.4), "available": true, "cleared": true, "reason": ""},
+		{"id": "b", "label": "第二关", "position": Vector2(0.5, 0.4), "available": true, "cleared": false, "reason": ""},
+		{"id": "c", "label": "第三关", "position": Vector2(0.8, 0.4), "available": false, "cleared": false, "reason": "先通关第二关"},
+	], "b")
+	await frame()
+	check(String(map_view.markers[0].text).begins_with("✓"),
+		"a cleared stage is marked on the map")
+	check(String(map_view.markers[1].text).begins_with("▶"),
+		"the stage the player is pointing at is highlighted")
+	check(map_view.markers[2].disabled and map_view.markers[2].modulate != Color.WHITE,
+		"a stage that is still locked is greyed out and disabled")
+	map_view.set_map(null, [], "")
+
+
+func _first_button(node: Node) -> Control:
+	if node is Button:
+		return node
+	for child in node.get_children():
+		var hit := _first_button(child)
+		if hit != null:
+			return hit
+	return null
+
+
 func _test_window_usability() -> void:
 	ui._navigate("expedition")
 	ui._show_codex(true)
@@ -395,6 +482,7 @@ func run(shell: Control) -> void:
 		ui.get_tree().quit(failures)
 		return
 	await _test_unbound_previews()
+	await _test_recruit_surface()
 	await _test_window_usability()
 	if OS.get_cmdline_user_args().has("--portraits-only"):
 		print("PORTRAITS_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
@@ -475,6 +563,10 @@ func run(shell: Control) -> void:
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
 	await click(ui.roster_cards[ART.knight])
+	# 价格整体乘了 PRICE_SCALE（见 Data），开局那点金币不够升一级。
+	# 这条断言验的是"扣掉的钱等于按钮上写的价"，不是"开局付不付得起"，所以先补足余额。
+	app.controller.model.state.gold = Data.level_cost(app.controller.model.member_by_id("knight")) + 500
+	app.controller.refresh()
 	var gold_before_upgrade: int = app.controller.model.state.gold
 	var level_cost: int = Data.level_cost(app.controller.model.member_by_id("knight"))
 	await click(ui.refs.upgrade)

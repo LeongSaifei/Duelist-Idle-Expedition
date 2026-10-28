@@ -24,7 +24,13 @@ func present(entries: Array, capacity: int, selected: String) -> void:
 	for index in capacity:
 		var button: Button = slots.get_child(index)
 		var filled := index < entries.size()
-		button.text = str(entries[index].name) if filled else "空位"
-		button.disabled = not filled or str(entries[index].id).is_empty()
+		var entry: Dictionary = entries[index] if filled else {}
+		# **id 是槽位号，不是立绘号**。以前这里存的是立绘 id，某个人一旦没绑上
+		# 立绘（美术目录缺素材、或槽位职业重复被顶掉）就会变成空串，
+		# 于是按钮灰掉、点了没反应——而名字还在，看起来就是"这个人无效"。
+		var entry_id := str(entry.get("id", ""))
+		button.text = str(entry.get("name", "空位")) if filled else "空位"
+		button.disabled = not filled or entry_id.is_empty()
 		button.tooltip_text = "查看并整备 " + button.text if filled else "选中旅团成员后，可在右侧安排上阵。"
-		button.set_pressed_no_signal(filled and str(entries[index].id) == selected)
+		var is_current := filled and (entry_id == selected or str(entry.get("visual", "")) == selected)
+		button.set_pressed_no_signal(is_current)

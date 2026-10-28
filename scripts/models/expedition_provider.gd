@@ -25,7 +25,9 @@ const PUSH_INTERVAL := 1.0 / 20.0
 var model: RefCounted
 var run := Expedition.new()
 var stage_index := -1
-var auto_repeat := true
+## 结算后自动开下一轮。**默认关闭**：结算面板改成三按钮（返回地图 / 重玩 / 下一关）之后，
+## 自动重开会把玩家的选择权抢走，而且 4 秒根本不够读战报。
+var auto_repeat := false
 var _push_clock := 0.0
 var _repeat_clock := 0.0
 var _result_text := ""
@@ -262,6 +264,38 @@ func return_to_map() -> void:
 	battle_changed.emit({})
 
 
+## ── 结算面板上的三个按钮 ────────────────────────────────────────────────────
+## 结算现在是"停在这里等玩家选"，不再 4 秒后自作主张地重开一轮：
+## 自动重复会让「下一关」和「重玩」两个按钮永远来不及点。
+func settle_map() -> void:
+	return_to_map()
+
+
+## 重玩当前关。已经通关的关卡照样能打（就是"刷关"），奖励按重复挑战的折扣结算。
+func settle_retry() -> void:
+	_repeat_clock = 0.0
+	if stage_index < 0:
+		return_to_map()
+		return
+	request_start()
+
+
+## 下一关：按顺序取"下一关"，打不了（没解锁 / 已经到底）就退回地图，
+## 免得按钮点下去什么都不发生 —— 那正是玩家嘴里说的"虚假按钮"。
+func settle_next() -> void:
+	_repeat_clock = 0.0
+	var next := stage_index + 1
+	if next < 0 or next >= Expedition.total_stages() or not bool(_stage_gate(next).get("ok", false)):
+		return_to_map()
+		_emit_preparation()
+		return
+	stage_index = next
+	_result_text = ""
+	_emit_map()
+	_emit_preparation()
+	request_start()
+
+
 func reset_session() -> void:
 	run = Expedition.new()
 	stage_index = -1
@@ -290,23 +324,31 @@ func _settle(snap: Dictionary) -> void:
 			loot += " +%d 秘银" % int(payout.metals)
 		_result_text = "胜利！%s  （%d 秒，%s）%s" % [
 			_stage_name(), int(round(seconds)), loot,
-			"  即将自动再打一轮。" if auto_repeat else ""]
+			"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
 	else:
 		_result_text = "未能通过 %s（%d 秒）。先去居所提升等级，或者换一关。" % [
 			_stage_name(), int(round(seconds))]
 	# 结算面板的数据：界面只负责显示，奖励口径全在这一层算完。
+	var next_index := stage_index + 1
+	var has_next := next_index < Expedition.total_stages() and bool(_stage_gate(next_index).get("ok", false))
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "first_clear": first, "auto": auto_repeat,
+		# 「重玩」在已经通关的关卡上就是刷关，按钮文案要跟着变。
+		"cleared_before": (not first) if won else model.expedition_cleared(stage_id),
 		"duel": stage == Data.DUEL_STAGE, "rate": Data.REPEAT_RATE,
+		# 「下一关」只在打赢、且下面那关真的打得开时才给。
+		"has_next": won and has_next,
+		"next_label": Expedition.stage_name_at(next_index) if has_next else "",
 		"delay": REPEAT_DELAY, "reason": _result_text}
 	activity_cleared.emit()
 	battle_changed.emit(snap)
 	_emit_map()
 	_emit_preparation()
-	# 不论胜负都留一点时间看结算：赢就自动下一轮，输就退回地图让人去养成。
-	_repeat_clock = REPEAT_DELAY
+	# 不自动重开：等玩家在结算面板上选「返回地图 / 重玩 / 下一关」。
+	# 原来这里让结算面板停 4 秒就自动开下一轮，玩家连战报都没读完。
+	_repeat_clock = 0.0
 
 
 ## 整关进度 0..1：已完成的波 + 本波在单波时限内走了多少。
