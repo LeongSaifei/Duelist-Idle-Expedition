@@ -51,8 +51,10 @@ extends RefCounted
 ## an early contract draft was a typo and is deliberately not accepted).
 ##
 ## Moving units are POINTS.  The center must stay inside the closed map rect
-## [0, width] x [0, height] and outside every wall interior; touching a wall
-## face, a wall corner or the map border is legal.  body_size never enters
+## [0, width] x [0, height] and outside the wall UNION interior. Touching an
+## exposed wall face/corner or an OPEN map border is legal. A wall touching the
+## map edge seals that edge: its outside face is not a zero-width corridor.
+## body_size never enters
 ## movement: clearance and swept clearance are point tests against the merged
 ## wall rectangles with EPS as the numeric penetration tolerance.  Display and
 ## hurt extents may therefore overlap walls and the map border.
@@ -356,7 +358,24 @@ func configure(map: Dictionary) -> void:
 			if line[x] == "#":
 				_wall_cells.append(Vector2i(x, y))
 	_has_walls = not _wall_cells.is_empty()
-	_wall_rects = WallMerge.merge(_terrain, _width, _height)
+	# Overlapping cover seals INTERNAL seams without changing the blocked cell
+	# union. Use the same rectangles for public clearance, graph construction,
+	# point broadphase and source/terminal visibility cache proofs.
+	_wall_rects = WallMerge.collision_cover(_terrain, _width, _height)
+	# Extend edge-touching walls OUTWARD only.  Strict-interior collision tests
+	# otherwise mistake the shared wall/map face for a legal zero-width path.
+	# Keep the un-clipped rectangles for all clearance tests and cache builds;
+	# _build_graph clips only the contour arrangement to the map bounds.
+	# Interior wall faces/corners and genuinely open map borders stay legal.
+	for index in range(_wall_rects.size()):
+		var wall: Rect2 = _wall_rects[index]
+		var lo := wall.position
+		var hi := wall.end
+		if lo.x == 0.0: lo.x -= 1.0
+		if lo.y == 0.0: lo.y -= 1.0
+		if hi.x == float(_width): hi.x += 1.0
+		if hi.y == float(_height): hi.y += 1.0
+		_wall_rects[index] = Rect2(lo, hi - lo)
 	_graphs.clear()
 	_prepared_keys.clear()
 	_lazy_prepare_count = 0
@@ -524,7 +543,7 @@ func is_fixed(position: Vector2) -> bool:
 
 
 ## The moving CENTER can stand exactly at `position`: inside the closed map
-## rect and outside every wall interior.  Wall/border touching is legal.
+## rect and outside every effective wall interior. Open border touching is legal.
 ## `body_size` is accepted for API compatibility and IGNORED -- display and
 ## hurt extents may overlap walls (point_circle_v1 contract).
 func position_clear(position: Vector2, _body_size: Vector2 = POINT_BODY) -> bool:
@@ -540,8 +559,8 @@ func position_clear(position: Vector2, _body_size: Vector2 = POINT_BODY) -> bool
 	return true
 
 
-## Swept point clearance along the segment: wall and map-border touching stays
-## legal.  `body_size` is accepted for API compatibility and IGNORED.
+## Swept point clearance: exposed wall faces/corners and OPEN map borders
+## stay touchable; internal wall seams are blocked.  `body_size` is accepted for API compatibility and IGNORED.
 func segment_clear(a: Vector2, b: Vector2, _body_size: Vector2 = POINT_BODY) -> bool:
 	if not _finite_vec(a) or not _finite_vec(b):
 		return false

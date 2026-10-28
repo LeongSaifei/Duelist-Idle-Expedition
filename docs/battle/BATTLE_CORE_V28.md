@@ -28,3 +28,22 @@ Point navigation, circular moving hurt shapes, static rectangular bosses, obstac
 Self-contained JSON fixtures under `tests/fixtures/point_circle/`: normal, boss, 15x10 stress, hardest 8v12 and 7x10 6v10. Source hashes and relocated module hashes are recorded in BATTLE_CORE_V28_PROVENANCE.json. No dependency on ignored experiments/artifacts.
 
 Snapshot tags: `core-v28-sync-20261024` (synchronous checkpoint); `core-v28-buffered-20261024` (background computation with bounded playback queue). See [buffered API](BATTLE_CORE_BUFFERING.md) and [acceptance](BATTLE_CORE_BUFFERING_ACCEPTANCE.md). The game entry scene remains unchanged.
+
+## Movement correctness fixes after the frozen checkpoints
+
+The sync/buffered tags and provenance JSON describe the original 2026-10-24
+checkpoints, not the hash of later corrected runtime files. The current runtime
+also seals wall/map shared faces and internal seams between adjacent wall
+rectangles. `WallMerge.merge()` retains its disjoint-partition contract;
+`collision_cover()` prepares overlapping maximal filled rectangles in
+O(height^2 * width) at configure time. Their open interiors cover the full wall
+union interior, including 2x1/1x2 shared edges and 2x2 junctions, without filling
+floor cells or blocking exposed wall-face contact. All navigation and visibility
+caches are rebuilt from this same cover. Hot-path collision APIs are unchanged.
+
+Regression: `tests/battle_core/test_map_border.gd` and
+`tests/battle_core/test_wall_union.gd`; both are included in the battle lab
+`-Test` launcher and `tools/check_battle_integration.py`. The union suite uses an
+independent grid oracle, all 512 3x3 wall patterns, all four rotated seam routes,
+cache toggles and 600-tick simulation with path-subsegment tracing. It is a
+regression suite, not a universal proof of navigation optimality.
