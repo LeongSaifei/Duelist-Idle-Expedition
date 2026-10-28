@@ -47,7 +47,7 @@ func generate(only_town := false, asset_id := "") -> void:
 			if entry.id == asset.id:
 				ordered.append(entry)
 	var updated := {"version": 3, "asset_count": manifest.size(), "frame_count": COUNT, "town_frame_count": 48, "assets": ordered}
-	if JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST)) != updated:
+	if JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST)) != JSON.parse_string(JSON.stringify(updated)):
 		FileAccess.open(Paths.MANIFEST, FileAccess.WRITE).store_string(JSON.stringify(updated, "\t", false) + "\n")
 	print("BACKGROUND_AMBIENT_COMPLETE assets=%d town_frames=48 rebuilt_atlases=%d" % [manifest.size(), sheets.size()])
 
