@@ -4,9 +4,15 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 ## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
 const MAX_CLEARED := 64
+## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
+## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
+##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
+const CURRENT_VERSION := 5
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
+## 区域进度 / 已通关列表的形状上限：比现在的关卡表宽松很多，只用来挡住明显被改坏的存档。
+const MAX_PROGRESS := 64
 ## 重置前保留的备份格式：`<存档名>.before-reset-<时间戳>-<usec>.json`
 const RESET_PREFIX := ".before-reset-"
 var path: String
@@ -88,7 +94,9 @@ func read() -> Dictionary:
 				return backup
 		return {}
 	var raw: Variant = _decode(path)
-	if raw is Dictionary and _whole(raw.get("version"), 3, 100000):
+	# 版本号超过本机支持的上界（CURRENT_VERSION）才算"来自更新版本"。
+	# 这条一定要跟着 CURRENT_VERSION 一起改，否则新档会被自己判成未来档。
+	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
 		warning = "存档来自较新版本，已暂停自动保存以保护原存档。"
 		writable = false
 		return {}
@@ -136,13 +144,14 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return is_finite(float(value)) and float(value) == floor(float(value)) and value >= low and value <= high
 
 static func validate(raw: Variant) -> Dictionary:
-	if not raw is Dictionary or not _whole(raw.get("version"), 1, 2):
+	if not raw is Dictionary or not _whole(raw.get("version"), 1, CURRENT_VERSION):
 		return {}
-	# v1 存档（50 级制、无秘银/专精字段）读入时先迁移，不要求玩家手动处理。
-	var source: Dictionary = _migrate(raw) if int(raw.get("version")) == 1 else raw
+	# 老版本存档读进来先迁移，不要求玩家手动处理。
+	var source: Dictionary = _migrate(raw) if int(raw.get("version")) < CURRENT_VERSION else raw
 	var bounds := {"gold": [0, 1000000000000], "wood": [0, 1000000000000],
 		"metals": [0, Data.METAL_CAP], "camp": [1, MAX_CAMP_SAVED],
-		"region": [0, 2], "unlocked": [0, 2], "stage": [1, 5], "wins": [0, 1000000000],
+		"region": [0, Data.REGIONS.size() - 1], "unlocked": [0, Data.REGIONS.size() - 1],
+		"stage": [1, Data.STAGES_PER_REGION], "wins": [0, 1000000000],
 		"last_seen": [0, 4102444800]}
 	var result := Data.starting_state()
 	for key in bounds:
@@ -161,24 +170,46 @@ static func validate(raw: Variant) -> Dictionary:
 	result.auto_advance = source.auto_advance
 	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.HEROES.size():
 		return {}
+	# 身份映射（槽位 → 职业 + 名字）先落位：成员里的 spec 校验要靠它才知道这人是哪一行。
+	var slots := _slots_block(source.get("slots", null))
+	if slots.is_empty():
+		return {}
+	result.slots = slots
+	if not _whole(source.get("seed", 0), 0, 2147483647):
+		return {}
+	result.seed = int(source.get("seed", 0))
+	if not _whole(source.get("lobby_rolled", 0), 0, 1000000000):
+		return {}
+	result.lobby_rolled = int(source.get("lobby_rolled", 0))
 	var ids: Array = []
 	result.roster = []
 	for member in source.roster:
 		if not member is Dictionary or not member.get("id") is String:
 			return {}
-		if Data.hero(member.id).is_empty() or ids.has(member.id):
+		# id 现在是**槽位号**，不是职业；职业在 archetype 上，且必须是存在的模板。
+		if not Data.SLOTS.has(member.id) or ids.has(member.id):
+			return {}
+		var archetype := String(member.get("archetype", member.id))
+		if Data.hero(archetype).is_empty():
 			return {}
 		if not _whole(member.get("level"), 1, Data.MAX_LEVEL) or not _whole(member.get("gear"), 0, Data.MAX_GEAR):
 			return {}
 		if not member.get("broken", false) is bool or not member.get("awakened", false) is bool:
 			return {}
 		var spec := String(member.get("spec", ""))
-		if not spec.is_empty() and Data.spec_of(member.id, spec).is_empty():
+		if not spec.is_empty() and Data.spec_of(archetype, spec).is_empty():
 			return {}
 		ids.append(member.id)
-		result.roster.append({"id": member.id, "level": int(member.level), "gear": int(member.gear),
+		var member_row := {"id": member.id, "archetype": archetype,
+			"level": int(member.level), "gear": int(member.gear),
 			"broken": bool(member.get("broken", false)), "awakened": bool(member.get("awakened", false)),
-			"spec": spec})
+			"spec": spec}
+		# 天赋是 v3 加的：旧存档没有就留空，读进模型后由 talent_of() 按 hero_id 补一份，
+		# 这样"老档也能带天赋"而不用在迁移里发明数值。
+		var talent := _talent_block(member.get("talent", null))
+		if not talent.is_empty():
+			member_row["talent"] = talent
+		result.roster.append(member_row)
 	if not source.get("party") is Array or source.party.is_empty() or source.party.size() > Data.PARTY_LIMIT:
 		return {}
 	result.party = []
@@ -208,6 +239,24 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			cleared.append(id)
 	result.cleared = cleared
+	# 区域进度：key 必须是区域下标，值不能超过 PROGRESS_FULL。
+	# 这是 v4 加的字段，旧档没有就按"一关都没打过"处理。
+	var progress: Dictionary = {}
+	if source.has("progress"):
+		if not source.get("progress") is Dictionary or source.progress.size() > MAX_PROGRESS:
+			return {}
+		for key in source.progress:
+			if not key is String or not key.is_valid_int():
+				return {}
+			if not _whole(source.progress[key], 0, Data.PROGRESS_FULL):
+				return {}
+			progress[key] = int(source.progress[key])
+	result.progress = progress
+	# 天赋每日免费的计时（v4）：旧档没有就按"没享受过免费"处理。
+	if source.has("talent_free_at"):
+		if not _whole(source.get("talent_free_at"), 0, 4102444800):
+			return {}
+		result.talent_free_at = int(source.talent_free_at)
 	# 职业专属材料同样是后加的：旧存档没有 materials 字段，按"一份都没有"处理；
 	# 只认 MATERIALS 表里存在的 id，多出来的键直接忽略（不像天赋那样会决定数值，不必判损坏）。
 	var mats: Dictionary = {}
@@ -222,12 +271,84 @@ static func validate(raw: Variant) -> Dictionary:
 			return {}
 		mats[mat_id] = int(stored.get(mat_id, 0))
 	result.materials = mats
+	# 待招募角色的天赋表：只认已知英雄，倍率必须在合法区间内。
+	# 形状不对就整份丢掉重roll（天赋是体验向的，不值得让存档因此报废）。
+	var talents: Dictionary = {}
+	if source.get("talents") is Dictionary:
+		for slot_id in Data.SLOTS:
+			var key := String(slot_id)
+			var entry: Variant = source.talents.get(key, null)
+			if not entry is Dictionary:
+				continue
+			var block := _talent_block(entry)
+			if block.is_empty():
+				continue
+			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
+			talents[key] = block
+	result.talents = talents
+	# 营火天花板（camp_cap）与等级硬墙（level_cap）都**不在这里夹紧**。
+	# 理由：它们是"还能不能继续涨"的闸门，不是"已经涨到多少"的合法性判据。
+	# 老存档本来就可能有比新规则更高的营火/等级，夹一刀等于白送一次数据丢失；
+	# 而这条规则在两个地方已经生效了 —— upgrade_camp() 撞天花板就拒绝、
+	# restore_state() 保证读进来的状态自洽。存档层只挡"结构坏了"，不替玩家做减法。
 	return result
+
+
+## 身份映射的形状检查：六个槽位都必须在、职业必须是存在的模板、名字非空。
+## 任何一处不对就返回空字典 —— 调用方据此判"整份存档坏了"。
+## 这里不做"缺的就补恒等映射"的兜底：补出来的名字和职业是假的，
+## 玩家会看到"莱恩变成了圣骑士"这种没发生过的事，不如老实报损坏走备份。
+static func _slots_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var block := {}
+	for slot_id in Data.SLOTS:
+		var key := String(slot_id)
+		var entry: Variant = source.get(key, null)
+		if not entry is Dictionary:
+			return {}
+		var archetype := String(entry.get("archetype", ""))
+		var hero_name := String(entry.get("name", ""))
+		if Data.hero(archetype).is_empty() or hero_name.strip_edges().is_empty():
+			return {}
+		block[key] = {"archetype": archetype, "name": hero_name}
+	return block
+
+
+## 天赋三项必须是 [0.5, 2.0] 内的有限数；任何一项缺失或不合法就整块作废。
+static func _talent_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var block := {}
+	for key in Data.TALENT_KEYS:
+		var value: Variant = source.get(key, null)
+		if not (value is int or value is float):
+			return {}
+		if not is_finite(float(value)) or float(value) < 0.5 or float(value) > 2.0:
+			return {}
+		block[key] = float(value)
+	return block
+
+
+## 迁移链：v1 → v2 → v3 → v4，每一段只做自己那一步，串起来交给 validate。
+## 迁移的目标是"让老档能读"，不是"帮老档补齐所有新玩法内容"：
+## 进度、天赋这些缺了都有合理的零值，不该由迁移去发明数值。
+static func _migrate(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	if int(migrated.get("version", 1)) <= 1:
+		migrated = _migrate_v1(migrated)
+	if int(migrated.get("version", 2)) <= 2:
+		migrated = _migrate_v2(migrated)
+	if int(migrated.get("version", 3)) <= 3:
+		migrated = _migrate_v3(migrated)
+	if int(migrated.get("version", 4)) <= 4:
+		migrated = _migrate_v4(migrated)
+	return migrated
 
 
 ## v1→v2：50 级压到 20 级（按 2.5 折算），补上秘银与专精字段。
 ## 迁移不赠予突破：等级到了 10 级仍需要花 1 枚秘银突破后才能选专精。
-static func _migrate(raw: Dictionary) -> Dictionary:
+static func _migrate_v1(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 2
 	migrated["metals"] = 0
@@ -243,4 +364,43 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 			roster.append({"id": String(member.get("id", "")), "level": scaled,
 				"gear": int(member.get("gear", 0)), "broken": false, "awakened": false, "spec": ""})
 	migrated["roster"] = roster
+	return migrated
+
+
+## v2→v3：天赋是"后加字段"，缺了由模型按 hero_id 补一份，
+## 所以这一步只是把版本号推上去，不往档里塞任何数值。
+static func _migrate_v2(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 3
+	return migrated
+
+
+## v4→v5：角色身份从"固定六人"变成"六个人形坑位"。
+## 老档里 id 就是职业，所以身份映射直接取恒等映射（槽位号 == 职业、名字沿用模板名），
+## 每个成员身上补一个 archetype 字段。老档不会凭空换人，也不会重掷天赋。
+static func _migrate_v4(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 5
+	if not migrated.get("slots") is Dictionary:
+		migrated["slots"] = Data.identity_slots()
+	if not migrated.get("seed") is int:
+		migrated["seed"] = 0
+	if not migrated.get("lobby_rolled") is int:
+		migrated["lobby_rolled"] = 0
+	if migrated.get("roster") is Array:
+		for member in migrated.roster:
+			if member is Dictionary and not member.has("archetype"):
+				member["archetype"] = String(member.get("id", ""))
+	return migrated
+
+
+## v3→v4：区域进度与天赋免费计时同样按零值处理。
+## v3 里已经有 cleared（首通记录），它正好是 v4 的追随者来源，不需要额外换算。
+static func _migrate_v3(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 4
+	if not migrated.get("progress") is Dictionary:
+		migrated["progress"] = {}
+	if not (migrated.get("talent_free_at") is int or migrated.get("talent_free_at") is float):
+		migrated["talent_free_at"] = 0
 	return migrated

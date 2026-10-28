@@ -50,6 +50,7 @@ class StubView extends Control:
 	signal restore_requested
 	signal quit_requested
 	signal preferences_changed(values: Dictionary)
+	signal economy_test_requested(enabled: bool)
 	var modal := Control.new()
 	var offline_reward := {}
 	var received := {}
@@ -114,9 +115,9 @@ func _test_snapshots(check: Callable) -> void:
 	check.call(model.member_by_id("knight").level == 1 and model.state.party.size() == 2 and model.snapshot().catalog[0].name != "edited", "view snapshots cannot mutate model state or configuration")
 	var exported := model.export_state()
 	exported.gold = 0
-	check.call(model.state.gold == 160, "save export cannot mutate live progression")
+	check.call(model.state.gold == model.initial_state().gold, "save export cannot mutate live progression")
 	var actions := Actions.new(model)
-	check.call(actions.availability("upgrade", "knight").cost == 40, "action queries use gameplay module costs")
+	check.call(actions.availability("upgrade", "knight").cost == model.availability("upgrade", "knight").cost, "action queries use gameplay module costs")
 	model.state.gold = 0
 	check.call(not actions.perform("upgrade", "knight").ok and model.member_by_id("knight").level == 1, "stale availability cannot bypass model validation")
 	var saved := model.initial_state()

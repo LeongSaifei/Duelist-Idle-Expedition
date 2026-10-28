@@ -176,6 +176,11 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 		var start_position: Vector2 = placement["position"]
 		var body_size: Vector2 = _resolve_body_size(placement, definition)
 		var hurt_fields := _resolve_hurt_fields(placement, definition, body_size)
+		# [PvE 扩展] 开局带伤：波次之间不回血时，远征要把上一波剩下的血量带进来。
+		# 只影响开局 hp，max_hp 仍是满血值 —— 血条才会显示"半血开局"而不是"满血"。
+		# 缺省不传时 start_hp == max_hp，行为与改动前一模一样（纯加法）。
+		var max_hp := float(definition["hp"])
+		var start_hp := clampf(float(definition.get("start_hp", max_hp)), 0.0, max_hp)
 		built_units.append({
 			"id": String(placement["id"]),
 			"team": String(placement["team"]),
@@ -185,8 +190,8 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 			"hurt_shape": String(hurt_fields["hurt_shape"]),
 			"hurt_radius": float(hurt_fields["hurt_radius"]),
 			"fixed": start_terrain.is_fixed(start_position),
-			"hp": float(definition["hp"]),
-			"max_hp": float(definition["hp"]),
+			"hp": start_hp,
+			"max_hp": max_hp,
 			"range": float(definition["range"]),
 			"damage": float(definition["damage"]),
 			"attack_interval": float(definition["attack_interval"]),

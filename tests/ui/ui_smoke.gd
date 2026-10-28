@@ -106,6 +106,7 @@ func _test_unbound_previews() -> void:
 	await frame()
 	_choose_roster_filter(0)
 	await _test_unbound_equipment()
+	await _test_forge_selection_after_filter()
 	await click(ui.nav.expedition)
 	await click(ui.expedition.codex_button)
 	await frame()
@@ -244,9 +245,26 @@ func _test_unbound_equipment() -> void:
 	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "switching back to unimplemented artwork hides stale equipment offers")
 	check(app.controller.model.export_state() == before, "equipment navigation never mutates gameplay")
 
+## 名录的筛选状态是会被记住的（玩家切到"已编队"再进工坊很常见）。
+## 工坊点一张被筛掉的角色卡，选中项不能被名录的过滤器打回首张——
+## 曾经 _refresh_roster 每次数值刷新都做这件事，表现就是"工坊里点角色没反应"。
+func _test_forge_selection_after_filter() -> void:
+	# 名录的筛选早就从"两个标签按钮"收成了一个下拉（refs.filter）；
+	# 工坊也不再是一个独立页面 —— 兵装面板就挂在旅团页里（见上面 179 行那条断言）。
+	# 这段原来还在点 refs.party_tab、ui.forge_cards、refs.forge_portrait，
+	# 三个节点都不存在，于是整个协程在第一条语句就抛错中断，
+	# 后面的窗口/设置用例全在半途状态上跑，报告一屏红 —— 那不是"功能坏了"，是测试自己烂了。
+	_choose_roster_filter(2)
+	check(ui.roster_filter == 2 and not ui.roster_cards[ART.mage].visible, "party tab hides members that are not deployed")
+	# 意图不变：筛选把某张卡藏起来的情况下选中它，后续刷新不能把选中项打回首张。
+	ui._select_visual(ART.mage)
+	await frame()
+	check(ui.selected_visual == ART.mage, "a selection the filter hides is not reset by the next refresh")
+	_choose_roster_filter(0)
+	check(ui.roster_filter == 0 and ui.selected_visual == ART.mage and ui.roster_cards[ART.mage].visible, "clearing the filter restores the card without stealing the selection")
+
 func idle() -> bool:
 	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
-
 func check(condition: bool, description: String) -> void:
 	checks += 1
 	if not condition:
@@ -414,8 +432,9 @@ func run(shell: Control) -> void:
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text == "尚未选择队伍", "saved defaults are not treated as selected stage or team")
-	check(ui.expedition.stage_button.disabled and ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls remain unavailable until module is connected")
+	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"), "startup shows no stage yet but already reports the real party")
+	# 远征入口已接回战斗内核：provider 绑上之后关卡/队伍可选，只有"没选关"时不能出发。
+	check(not ui.expedition.stage_button.disabled and not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
@@ -485,8 +504,10 @@ func run(shell: Control) -> void:
 	# 才测得到"招募 / 编队"本身，而不是又测一遍锁。
 	app.controller.model.member_by_id("cleric").level = 8
 	app.controller.model.member_by_id("knight").level = 5
-	app.controller.model.state.gold = 4000
-	app.controller.model.state.wood = 400
+	# 夹具的钱要把"招募 2 人 + 强化 1 次 + 营火从 8 级扩建"一起覆盖掉。
+	# 营火那笔按当前曲线现算，改经济数值时这里不用跟着改。
+	app.controller.model.state.gold = 4000 + Data.camp_upgrade_gold(8)
+	app.controller.model.state.wood = 400 + Data.camp_upgrade_wood(8)
 	app.controller.refresh()
 	await click(ui.roster_cards[ART.mage])
 	await click(ui.refs.upgrade)
@@ -517,7 +538,7 @@ func run(shell: Control) -> void:
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
 	await click(ui.refs.forge)
-	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - 90 and app.controller.model.state.gold == gold_before_forge - 40, "forge charges material and gold once")
+	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - Data.forge_cost({"id": "ranger", "gear": 0}) and app.controller.model.state.gold == gold_before_forge - Data.forge_gold_cost({"id": "ranger", "gear": 0}), "forge charges material and gold once")
 	await click(ui.nav.camp)
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 9, "camp button expands camp")
@@ -558,7 +579,12 @@ func run(shell: Control) -> void:
 	ui.expedition.stage_location_requested.disconnect(location_handler)
 	await click(ui.expedition.stage_button)
 	await click(ui.expedition.team_button)
-	check(requests == ["stage", "team"] and idle(), "selection buttons only dispatch requests to the PvE module")
+	# 「选择队伍」不是空按钮：它除了问模块要编队信息，还真的把玩家切到旅团整备
+	# （远征沿用的就是那份出阵名单）。以前这里只 emit 一句话、页面原地不动。
+	check(requests == ["stage", "team"] and ui.active_page == "roster" and idle(),
+		"selection buttons dispatch requests, and the team button really opens the roster")
+	await click(ui.nav.expedition)
+	check(ui.active_page == "expedition", "the expedition page is still where the player left it")
 	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
 	await click(ui.expedition.start_button)
 	check(requests.size() == 2 and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
@@ -583,7 +609,16 @@ func run(shell: Control) -> void:
 	check(ui.active_page == "expedition", "page shortcut is blocked while dialog is open")
 	await key(KEY_ESCAPE)
 	await click(ui.nav.pvp)
-	check(ui.refs.create_room.disabled and ui.refs.join_room.disabled, "unavailable network buttons do not simulate success")
+	# 竞技场曾经摆着「创建房间」「加入房间」两个永远 disabled 的按钮和一个没人读的
+	# 房间码输入框 —— 点了什么都不会发生，比没有按钮更糟。这里钉住"页面里不许再有
+	# 按不动的控件"，而不是像以前那样断言那两个假按钮"仍然是禁用的"。
+	var dead: Array[String] = []
+	for node in ui.pages.pvp.find_children("*", "BaseButton", true, false):
+		if (node as BaseButton).disabled:
+			dead.append(str(node.name))
+	check(dead.is_empty(), "pvp page keeps no dead buttons: %s" % [dead])
+	check(not ui.refs.has("create_room") and not ui.refs.has("join_room") and not ui.refs.has("room_address"),
+		"placeholder room controls are gone instead of being left switched off")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	check(ui.refs.motion.button_pressed and not ui.refs.hero_portrait.motion_enabled, "reduce motion reaches character previews")
@@ -596,6 +631,10 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(ui.refs.hero_portrait.actor.is_playing(), "portrait resumes when reduce motion is disabled")
 	await click(ui.nav.settings)
+	# 经济测试的入口在"开发测试"面板里：只确认它挂上了、文案是关闭态。
+	# **不点它**——打开会把资源补到 10 亿，后面所有跟金币有关的断言都会失真。
+	check(ui.economy_button != null and ui.economy_button.text.contains("经济测试")
+		and ui.economy_summary != null, "the economy test switch is mounted in the dev panel")
 	await click(ui.refs.pinned)
 	check(ui.window_mode.pinned, "pin setting reaches window controller")
 	if DisplayServer.get_name() != "headless":
@@ -637,7 +676,10 @@ func run(shell: Control) -> void:
 	for page in ui.PAGE_NAMES:
 		await click(ui.nav[page])
 		app._process(0.0)
-		check(ui.active_page == page, "page navigation: " + page)
+		# 失败时把现场一起打出来：点击是推到 active_viewport() 的，
+		# 只要对话窗还开着，导航点击就全落在对话窗里，看起来像"点不动"。
+		check(ui.active_page == page, "page navigation: %s (active=%s dialog=%s modal=%s)" % [
+			page, ui.active_page, str(ui.dialog_window.visible), str(ui.modal.visible)])
 		check(ui.pages[page].theme == ui.refs.management.theme and ui.floating_status.theme == ui.refs.management.theme and ui.modal.theme == ui.refs.management.theme, "page, window, floating panel and dialog share the samurai theme: " + page)
 		await capture("ui-" + page + ".png")
 		check_layout(page)
@@ -657,7 +699,7 @@ func run(shell: Control) -> void:
 	check(not ui.management_window.visible and ui.is_inside_tree(), "OS management close keeps game and dock running")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "camp keeps producing after management closes without starting combat")
 	await click(ui.nav.forge)
 	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "smith shortcut reopens the roster with equipment")
@@ -721,7 +763,7 @@ func _test_floating() -> void:
 	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
 	check(idle(), "displaying an activity snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
@@ -782,23 +824,27 @@ func _test_concealed() -> void:
 	check(not ui.window_mode.concealed and ui.modal.visible, "eye button cannot hide the dock behind an active confirmation")
 	await key(KEY_ESCAPE)
 	await click(ui.refs.hide_dock)
-	check(ui.window_mode.concealed and ui.refs.restore_dock.visible and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene and leaves a restore control")
-	check(window.content_scale_size == Vector2i(40, 40), "hidden mode shrinks the actual native window to a 40-pixel eye")
-	check(window.mouse_passthrough_polygon.is_empty(), "hidden recovery button has a complete native input area")
+	check(ui.window_mode.concealed and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene")
+	# 隐藏后窗口**真的不在屏幕上了**：不是缩成 40×40 的小方块，而是 hide() + 托盘图标。
+	check(window.mode == Window.MODE_MINIMIZED, "hidden mode takes the native window off the desktop instead of shrinking it")
+	check(ui.window_mode.indicator != null and ui.window_mode.indicator.visible, "a tray indicator stays behind for recovery")
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
-	app._process(5.0)
+	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "hidden camp keeps producing without starting a battle")
 	var preferences: Dictionary = ui.window_mode.export_dock_preferences()
 	check(preferences.concealed and preferences.positions.camp == original_position, "hiding preserves the scene's position in preferences")
-	await capture("ui-camp-hidden.png")
-	await click(ui.refs.restore_dock)
-	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.size == original_size and window.position == original_position, "eye restores the full scene and its original geometry")
+	# 恢复入口在托盘上：这里直接触发托盘那条信号，等价于点图标。
+	ui.window_mode.indicator.pressed.emit()
+	await frame()
+	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.mode == Window.MODE_WINDOWED and window.position == original_position and window.size == original_size, "tray click restores the full scene and its original geometry")
+	check(not ui.window_mode.indicator.visible, "tray icon retires once the camp is back")
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
 	await frame()
-	check(ui.window_mode.concealed and window.content_scale_size == Vector2i(40, 40), "saved hidden mode restores with an accessible eye button")
-	await click(ui.refs.restore_dock)
+	check(ui.window_mode.concealed and window.mode == Window.MODE_MINIMIZED, "a saved hidden mode boots straight into the tray")
+	ui.window_mode.indicator.pressed.emit()
+	await frame()
 	check_layout("scene strip")
 	await capture("ui-camp-strip.png")
 
