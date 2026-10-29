@@ -52,57 +52,65 @@ static func default_options() -> Dictionary:
 
 
 ## 四职业初始参数（可调，不是平衡承诺）。每次返回全新字典。
-static func classes() -> Dictionary:
-	return {
-		"tank": {
-			"hp": 300.0,
-			"damage": 12.0,
-			"attack_interval": 1.2,
-			"range": 0.15,
-			"windup": 0.0,
-			"backswing": 0.15,
-			"move_speed": 1.5,
-			"radius": 0.3,
-			"projectile_speed": 0.0,
-			"aoe_radius": 0.0
-		},
-		"warrior": {
-			"hp": 180.0,
-			"damage": 30.0,
-			"attack_interval": 1.2,
-			"range": 0.15,
-			"windup": 0.0,
-			"backswing": 0.15,
-			"move_speed": 1.5,
-			"radius": 0.3,
-			"projectile_speed": 0.0,
-			"aoe_radius": 0.0
-		},
-		"mage": {
-			"hp": 100.0,
-			"damage": 35.0,
-			"attack_interval": 1.8,
-			"range": 2.5,
-			"windup": 0.3,
-			"backswing": 0.2,
-			"move_speed": 1.5,
-			"radius": 0.3,
-			"projectile_speed": 5.0,
-			"aoe_radius": 0.8
-		},
-		"archer": {
-			"hp": 100.0,
-			"damage": 28.0,
-			"attack_interval": 1.2,
-			"range": 3.5,
-			"windup": 0.2,
-			"backswing": 0.15,
-			"move_speed": 1.5,
-			"radius": 0.3,
-			"projectile_speed": 7.0,
-			"aoe_radius": 0.0
-		}
+## 四职业初始参数（可调，不是平衡承诺）。
+##
+## ⚠ 这张表是 `static var`：设置 → 开发测试 → 数值编辑器直接改它（仅测试期）。
+## 玩家单位的底子走这里（见 stat_mapper.gd），所以改它会同时影响正式远征。
+static var CLASS_STATS := {
+	"tank": {
+		"hp": 300.0,
+		"damage": 12.0,
+		"attack_interval": 1.2,
+		"range": 0.15,
+		"windup": 0.0,
+		"backswing": 0.15,
+		"move_speed": 1.5,
+		"radius": 0.3,
+		"projectile_speed": 0.0,
+		"aoe_radius": 0.0
+	},
+	"warrior": {
+		"hp": 180.0,
+		"damage": 30.0,
+		"attack_interval": 1.2,
+		"range": 0.15,
+		"windup": 0.0,
+		"backswing": 0.15,
+		"move_speed": 1.5,
+		"radius": 0.3,
+		"projectile_speed": 0.0,
+		"aoe_radius": 0.0
+	},
+	"mage": {
+		"hp": 100.0,
+		"damage": 35.0,
+		"attack_interval": 1.8,
+		"range": 2.5,
+		"windup": 0.3,
+		"backswing": 0.2,
+		"move_speed": 1.5,
+		"radius": 0.3,
+		"projectile_speed": 5.0,
+		"aoe_radius": 0.8
+	},
+	"archer": {
+		"hp": 100.0,
+		"damage": 28.0,
+		"attack_interval": 1.2,
+		"range": 3.5,
+		"windup": 0.2,
+		"backswing": 0.15,
+		"move_speed": 1.5,
+		"radius": 0.3,
+		"projectile_speed": 7.0,
+		"aoe_radius": 0.0
 	}
+}
+
+
+## 每次返回全新字典，调用方随便改都不会污染默认值。
+static func classes() -> Dictionary:
+	return CLASS_STATS.duplicate(true)
 
 
 ## 地图预设列表，每次返回全新副本。

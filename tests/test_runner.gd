@@ -7,6 +7,10 @@ const Achievements = preload("res://scripts/models/achievements.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
 const BattleConfig = preload("res://scripts/battle_core/point_circle/config.gd")
+## 我方角色面板的底子（stat_mapper 走的这张表），和上面那张内核表是两份。
+const PlayerConfig = preload("res://scripts/battle_core/battle_config.gd")
+## 测试期数值编辑器。正式版删掉它时，这一行和 _test_tuning 一起删。
+const Tuning = preload("res://scripts/models/tuning.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
@@ -73,6 +77,8 @@ func _run() -> void:
 	_test_expedition_payout()
 	_test_expedition_abort()
 	_test_saves()
+	_test_gear_items()
+	_test_tuning()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
@@ -1011,6 +1017,10 @@ func _test_migration() -> void:
 		"migration: spec fields default to unbroken so the metal cost still applies")
 	check(int(migrated.metals) == 0 and float(migrated.metal_clock) == 0.0, "migration: metals start at zero")
 	check(int(migrated.gold) == 500 and int(migrated.camp) == 3, "migration: resources and camp survive unchanged")
+	# v6：装备物品化。老档的 gear 原样留着（它现在表示"武器"），
+	# 共用盔甲是新加的一件，按 0 级入档 —— 不白送，也不回收。
+	check(int(migrated.get("armor_gear", -1)) == 0 and int(migrated.roster[1].gear) == 10,
+		"migration: the shared armor starts at zero while the old gear becomes the weapon")
 	# v4 的两个新字段由迁移补零，老档不会因为"没有区域进度"被判损坏。
 	check(migrated.progress is Dictionary and migrated.progress.is_empty(),
 		"migration: region progress starts empty instead of failing the load")
@@ -1162,13 +1172,17 @@ func _wall(index: int, crew: Array) -> int:
 
 
 ## 用指定阵容 / 等级 / 强化打一关，返回是否胜利。
+##
+## 装备物品化之后，"强化档位"有两轴：每个人手上的武器 + 全队共用的盔甲。
+## 这里把同一档位同时喂给两边 —— 玩家真练起来也是两条一起走（盔甲比武器便宜一档，
+## 所以这样喂只会略微高估成本，不会低估，拿它测"门槛"是安全的）。
 func _clear(stage: int, crew: Array, level: int, gear := 0, seed := 11) -> bool:
 	var roster: Array = Data.starting_state().roster.duplicate(true)
 	for member in roster:
 		member["level"] = level
 		member["gear"] = gear
 	var battle := Expedition.new()
-	if not battle.begin(stage, crew, roster, seed).is_empty():
+	if not battle.begin(stage, crew, roster, seed, gear).is_empty():
 		return false
 	var guard := 0
 	while battle.active() and guard < 60 * 120:
@@ -1902,3 +1916,234 @@ func _test_saves() -> void:
 	for suffix in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(store.path + suffix):
 			DirAccess.remove_absolute(store.path + suffix)
+
+
+## 装备物品化：一把职业武器 + 一件共用盔甲。
+##
+## 这一组守的是那次改动的三条承诺：
+## 1. 每个职业**恰好**有一把自己的白纸武器，材料线跟着职业走（不是另抄一份）；
+## 2. 武器只管攻击与出手节奏，**一点生命都不给** —— 生命归等级与天赋；
+## 3. 盔甲给的是**固定值减伤**（不是比例），而且永远最少扣 1 点。
+func _test_gear_items() -> void:
+	# 1) 表本身：六个职业一把，名字都有，材料线跟 HEROES 对齐。
+	var complete := true
+	var materials_ok := true
+	for slot_id in Data.SLOTS:
+		var id := String(slot_id)
+		var weapon: Dictionary = Data.weapon(id)
+		complete = complete and not weapon.is_empty() and not String(weapon.name).is_empty() \
+			and not String(weapon.id).is_empty()
+		materials_ok = materials_ok and String(weapon.material) == Data.material_of(id)
+	check(complete, "gear: every class owns one named white-paper weapon")
+	check(materials_ok, "gear: a weapon's material line is the class's own, not a second copy")
+	check(Data.WEAPONS.size() == Data.HEROES.size(),
+		"gear: the weapon table has exactly one entry per class, no spares")
+	check(not Data.armor_name().is_empty() and Data.armor_forge_material() == "wood",
+		"gear: the single shared armor exists and is paid in the camp's generic wood")
+	check(Data.weapon("knight").name != Data.weapon("warden").name,
+		"gear: two classes never share one weapon name")
+
+	# 2) 武器不加生命；盔甲不加攻击。两条成长轴必须互相不越界。
+	var bare := {"id": "knight", "archetype": "knight", "level": 1, "gear": 0, "spec": "",
+		"talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}}
+	var honed := bare.duplicate(true)
+	honed.gear = Data.MAX_GEAR
+	check(int(Data.stats(honed, 0).hp) == int(Data.stats(bare, 0).hp),
+		"gear: a weapon never adds hp — that is the armor's job now")
+	check(int(Data.stats(honed, 0).atk) > int(Data.stats(bare, 0).atk),
+		"gear: a weapon raises attack")
+	check(float(Data.stats(honed, 0).interval) < float(Data.stats(bare, 0).interval),
+		"gear: a weapon shortens the swing interval")
+	check(int(Data.stats(bare, Data.MAX_GEAR).atk) == int(Data.stats(bare, 0).atk),
+		"gear: the armor never touches attack")
+	check(float(Data.stats(bare, 0).toughness) == 0.0,
+		"gear: an un-upgraded armor gives no damage reduction at all")
+	check(Data.armor_toughness(Data.MAX_GEAR) > Data.armor_toughness(5) * 2.0,
+		"gear: toughness grows faster than linearly so late upgrades still matter")
+	var shared := {"id": "mage", "archetype": "mage", "level": 1, "gear": 0, "spec": "",
+		"talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}}
+	check(float(Data.stats(shared, 6).toughness) == float(Data.stats(bare, 6).toughness),
+		"gear: one armor level means the same toughness for every class (it is one shared item)")
+
+	# 3) 内核：按固定值减伤，最少 1 点。
+	var plain := _toughness_hits(0.0)
+	var plated := _toughness_hits(8.0)
+	var over := _toughness_hits(999.0)
+	check(not plain.is_empty() and not plated.is_empty(),
+		"gear: the probe fight actually lands hits (%d / %d)" % [plain.size(), plated.size()])
+	var all_plain_20 := true
+	for amount in plain:
+		all_plain_20 = all_plain_20 and is_equal_approx(float(amount), 20.0)
+	check(all_plain_20, "gear: with no armor a 20-damage hit takes the full 20")
+	var all_plated_12 := true
+	for amount in plated:
+		all_plated_12 = all_plated_12 and is_equal_approx(float(amount), 12.0)
+	check(all_plated_12, "gear: toughness 8 shaves a flat 8 off every 20-damage hit")
+	var all_over_1 := true
+	for amount in over:
+		all_over_1 = all_over_1 and is_equal_approx(float(amount), 1.0)
+	check(all_over_1, "gear: toughness never immunises — every hit still costs at least 1 hp")
+
+	# 4) 远征把盔甲等级真的带进了战场：同样的队伍，带甲的一方能多扛几下。
+	var roster: Array = Data.starting_state().roster.duplicate(true)
+	for member in roster:
+		member["level"] = 10
+		member["gear"] = 0
+	var armored := Expedition.new()
+	check(armored.begin(Expedition.stage_index(0, 3), ["knight", "ranger"], roster, 11,
+		Data.MAX_GEAR).is_empty(), "gear: a run accepts the shared armor level")
+	var found := false
+	for unit in armored.snapshot().units:
+		if String(unit.get("team", "")) == "red" and int(unit.get("id", "").substr(1)) == 0:
+			found = float(unit.get("toughness", 0.0)) > 0.0
+	check(found, "gear: the player's units enter the battle carrying the armor's toughness")
+
+	# 5) 模型层：盔甲强化是**全局**的，一次付费全队受益，且存档里只有一个等级。
+	var model := Model.new()
+	model.state.gold = 100000
+	model.state.wood = 100000
+	var gear_before := int(model.state.armor_gear)
+	var gold_before := int(model.state.gold)
+	var wood_before := int(model.state.wood)
+	check(model.forge_armor(), "gear: the shared armor can be upgraded")
+	check(int(model.state.armor_gear) == gear_before + 1,
+		"gear: one armor upgrade raises exactly one shared level")
+	check(int(model.state.gold) == gold_before - Data.armor_forge_gold_cost(gear_before)
+		and int(model.state.wood) == wood_before - Data.armor_forge_amount(gear_before),
+		"gear: armor charges wood and gold exactly once")
+	var everyone := true
+	for member in model.state.roster:
+		everyone = everyone and int(member.gear) == 0
+	check(everyone, "gear: upgrading the armor never touches anyone's weapon")
+	check(int(model.export_state().armor_gear) == gear_before + 1,
+		"gear: the armor level round-trips through the save")
+	# 营火/成就之外的第四条墙：盔甲练满之后不能再买。
+	model.state.armor_gear = Data.MAX_GEAR
+	var capped: Dictionary = model.availability("forge_armor", "")
+	check(not capped.ok and String(capped.reason).contains("顶"),
+		"gear: a maxed armor reports that it is maxed instead of hiding behind gold")
+	check(not model.forge_armor(), "gear: a maxed armor cannot be upgraded past the ceiling")
+
+
+## 造一场"只有一个攻方、一个受方"的探针战斗，返回受方吃到的每一下伤害。
+## 受方血量给到 10 万，是为了让它活到超时，把整场里的每一下都收齐。
+## 站位沿用关卡 1 的合法部署格：红方在左、蓝方在右，双方走过去对砍。
+func _toughness_hits(toughness: float) -> Array:
+	var classes: Dictionary = BattleConfig.classes()
+	var probe = Sim.new()
+	var errors: Array[String] = probe.start(Expedition.map_of(0).duplicate(true), [
+		{"id": "a", "team": "red", "class_id": "tank", "position": Vector2(0.5, 2.5),
+			"definition": {"hp": 100000.0, "damage": 0.0, "toughness": toughness}},
+		{"id": "b", "team": "blue", "class_id": "warrior", "position": Vector2(8.5, 2.5),
+			"definition": {"hp": 100000.0, "damage": 20.0}}],
+		classes, {"timeout": 20.0})
+	if not errors.is_empty():
+		return []
+	var amounts: Array = []
+	var guard := 0
+	while String(probe.get_status()) == "running" and guard < 2000:
+		probe.step()
+		guard += 1
+		for event in probe.drain_events():
+			if String(event.get("type", "")) == "damage" \
+				and String(event.get("target_id", "")) == "a":
+				amounts.append(float(event.get("amount", 0.0)))
+	return amounts
+
+
+## 数值编辑器（设置 → 开发测试）。它改的是**全局静态变量**，所以这组用例
+## 进去先 reset、出来也 reset —— 漏一处还原，后面所有价格/上限断言都会跟着漂。
+func _test_tuning() -> void:
+	# 不读 user://tuning.json：那是我自己试玩时存的覆盖值，读进来再 reset 只是多绕一圈，
+	# 而且万一 reset 有漏项，整个套件就会跟着那台机器上的存档飘。冒烟同理（见 main.gd）。
+	Tuning.ensure_loaded(false)
+	Tuning.reset_all()
+
+	var total: int = Tuning.rows().size()
+	check(total >= 60, "tuning: the editor exposes the growth numbers (%d params)" % total)
+	var keys := {}
+	var groups := {}
+	var well_formed := true
+	for row in Tuning.rows():
+		keys[String(row.key)] = true
+		groups[String(row.group)] = true
+		well_formed = well_formed and row.get("get") is Callable and row.get("set") is Callable \
+			and float(row.min) <= float(row.max) and not String(row.label).is_empty()
+	check(keys.size() == total and well_formed,
+		"tuning: every parameter has a unique key, a label and a readable range")
+	check(groups.size() == Tuning.GROUPS.size(),
+		"tuning: parameters fill all %d declared sections" % Tuning.GROUPS.size())
+
+	# 1) 硬墙：改底数，角色等级上限立刻跟着变（营火 Lv.4 → 6）
+	var shipped_wall: int = Data.level_cap(4)
+	Tuning.set_value("level_cap_base", 2)
+	check(Data.level_cap(4) == 6, "tuning: the hard wall follows the edited base (camp 4 -> Lv.6)")
+	check(Tuning.is_overridden("level_cap_base") and int(Tuning.default_of("level_cap_base")) == 5,
+		"tuning: an edited row is flagged while its default stays on record")
+	Tuning.set_value("level_cap_base", 5)
+	check(Data.level_cap(4) == shipped_wall, "tuning: putting the base back restores the shipped wall")
+
+	# 2) 价格曲线：升级底价、强化底价都走调参表
+	var level_cost: int = Data.level_cost({"level": 3})
+	Tuning.set_value("level_cost_base", 70)
+	check(Data.level_cost({"level": 3}) > level_cost * 5,
+		"tuning: level prices follow the edited base (70 vs 7 = 10x)")
+	Tuning.set_value("level_cost_base", 7)
+	check(Data.level_cost({"level": 3}) == level_cost, "tuning: level prices return to normal with the base")
+
+	# 3) 营火产出：每级产金率
+	var camp_gold: int = Data.camp_gold(10)
+	Tuning.set_value("camp_gold_per_level", 0.5)
+	check(Data.camp_gold(10) == 5, "tuning: camp income follows the edited per-level rate")
+	Tuning.set_value("camp_gold_per_level", 0.15)
+	check(Data.camp_gold(10) == camp_gold, "tuning: camp income returns with the rate")
+
+	# 4) 营火上限：一个大关卡都没打通的玩家，上限就是底数
+	Tuning.set_value("camp_cap_base", 4)
+	check(Data.camp_cap(0) == 4 and Data.camp_cap(1) == 4 + Data.CAMP_CAP_STEP,
+		"tuning: the camp ceiling follows the edited base and keeps its per-region step")
+
+	# 5) 区域掉落：改完立刻影响 stage_reward（两条线取的是同一份数据）
+	Tuning.set_value("region0_gold", 99)
+	check(int(Data.REGIONS[0].gold) == 99 and int(Data.stage_reward(0, 1).gold) == 99,
+		"tuning: region loot feeds stage rewards straight away")
+	Tuning.set_value("region0_gold", 8)
+
+	# 6) 职业数值：我方与内核是两张表，各改各的
+	Tuning.set_value("我方_tank_hp", 999.0)
+	Tuning.set_value("内核_tank_hp", 888.0)
+	check(is_equal_approx(float(PlayerConfig.classes()["tank"]["hp"]), 999.0)
+		and is_equal_approx(float(BattleConfig.classes()["tank"]["hp"]), 888.0),
+		"tuning: player and core class tables are edited independently")
+
+	# 7) 非法输入与越界：不静默写 0，也不许超出声明范围
+	check(Tuning.parse_text(Tuning.entry("max_level"), "abc") == null
+		and Tuning.parse_text(Tuning.entry("max_level"), "") == null,
+		"tuning: non-numeric input is rejected instead of becoming 0")
+	check(Tuning.parse_text(Tuning.entry("max_level"), "1234") == 500,
+		"tuning: typed input is clamped to the declared maximum")
+	Tuning.set_value("max_level", 99999)
+	check(Data.MAX_LEVEL == 500, "tuning: out-of-range writes are clamped the same way")
+	check(Tuning.set_value("no_such_param", 1) == null, "tuning: unknown keys are ignored")
+
+	# 8) 落盘与还原。先清一次覆盖表：上面那些 set 就算改回了原值也还挂在覆盖表上，
+	#    不清的话存下去的条数不是 2 —— 这正是"改回原值"和"没改过"的区别。
+	var path := "user://unit_tuning.json"
+	Tuning.reset_all()
+	Tuning.set_value("camp_cap_base", 4)
+	Tuning.set_value("level_cap_base", 2)
+	check(Tuning.save_to(path), "tuning: overrides are written to a separate file")
+	Tuning.reset_all()
+	check(int(Data.CAMP_CAP_BASE) == 12 and Data.level_cap(4) == 9,
+		"tuning: reset puts the shipped values back before reloading")
+	var applied: int = Tuning.load_from(path)
+	check(applied == 2 and int(Data.CAMP_CAP_BASE) == 4 and Data.level_cap(4) == 6,
+		"tuning: saved overrides come back exactly (%d applied)" % applied)
+
+	# 9) 收尾：全部还原，连临时文件一起删掉 —— 后面的用例依赖默认数值
+	Tuning.reset_all()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	check(int(Data.MAX_LEVEL) == 40 and int(Data.CAMP_CAP_BASE) == 12
+		and is_equal_approx(float(PlayerConfig.classes()["tank"]["hp"]), 300.0),
+		"tuning: the whole game is back on shipped numbers after the checks")
+	check(Tuning.overridden_count() == 0, "tuning: no override survives the test")

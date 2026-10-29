@@ -43,6 +43,11 @@ const TEAM_BLUE := "blue"
 
 const EPSILON := 1e-9
 
+## 固定减伤（toughness）的下限：无论韧性多高，每一下至少扣这么多血。
+## 没有这个下限，高韧性的前排会被一群低伤害小怪围住却永远不掉血，
+## 关卡就变成"打不完"而不是"打不过"。
+const MIN_DAMAGE := 1.0
+
 ## 位置/距离专用容差：Godot 4 的 Vector2 是单精度 float32，坐标量级 ~1 处分辨率约 1.19e-7。
 ## 射程进出与“已到位”判定必须用它，否则贴着射程边界的单位会被舍入残差（~1e-7）
 ## 永久判在射程外，而每 tick 的移动量又小于坐标分辨率，形成不动点、不再攻击。
@@ -200,6 +205,9 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 			"max_hp": max_hp,
 			"range": float(definition["range"]),
 			"damage": float(definition["damage"]),
+			# 固定减伤：挨打时每一下先扣掉这么多，最少仍要扣 1 点（见 _apply_damage）。
+			# 缺省 0 —— 不写这个字段的单位行为与本字段加入前逐位一致。
+			"toughness": float(definition.get("toughness", 0.0)),
 			"attack_interval": float(definition["attack_interval"]),
 			"windup": float(definition["windup"]),
 			"backswing": float(definition["backswing"]),
@@ -312,6 +320,8 @@ func snapshot() -> Dictionary:
 			"hp": float(unit["hp"]),
 			"max_hp": float(unit["max_hp"]),
 			"range": float(unit["range"]),
+			# 固定减伤。界面用它解释"为什么这一下只掉了这么点"，测试用它验证甲真的带进来了。
+			"toughness": float(unit.get("toughness", 0.0)),
 			"fixed": bool(unit.get("fixed", false)),
 			"target_id": String(unit["target_id"]),
 			"phase": String(unit["phase"])
@@ -746,6 +756,12 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 
 
 ## 同刻伤害一起施加，之后统一标记死亡并发布死亡事件。
+##
+## **固定减伤**（toughness）：每一下先扣掉受击方的 toughness，最少扣 1 点。
+## 为什么是固定值而不是百分比：白纸盔甲是全旅团共用的一件，百分比减伤会让
+## 血多的前排拿到更多绝对收益，等于用一件装备偷偷改了职业分档；固定值反过来，
+## 血薄的脆皮收益更大。下限 1 点是必须的 —— 没有它，高韧性能把低伤害的小怪
+## 彻底免掉，一场仗会变成"打不完"。
 func _apply_damage(pending_damage: Array, tick: int) -> void:
 	for entry in pending_damage:
 		if not _units_by_id.has(String(entry["target_id"])):
@@ -753,7 +769,7 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 		var target: Dictionary = _units_by_id[String(entry["target_id"])]
 		if float(target["hp"]) <= 0.0:
 			continue
-		var amount := float(entry["amount"])
+		var amount := maxf(MIN_DAMAGE, float(entry["amount"]) - float(target.get("toughness", 0.0)))
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
 		_emit(tick, "damage", {
 			"source_id": String(entry["source_id"]),

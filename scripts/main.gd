@@ -9,6 +9,8 @@ const ExpeditionController = preload("res://scripts/controllers/expedition_contr
 const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
 const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+## 仅测试期的数值覆盖层，正式版连同设置页那一块一起删。
+const Tuning = preload("res://scripts/models/tuning.gd")
 const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
 @onready var view: GameView = $GameView
 var controller: GameController
@@ -31,6 +33,14 @@ var actions: RefCounted:
 func _ready() -> void:
 	Engine.max_fps = 60
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
+	# 数值编辑器落盘的覆盖值必须在**读档之前**应用：等级上限、价格、产出都是
+	# 边读边算的，等存档读进来再改就晚了（旧档可能已经被默认上限夹过一次）。
+	# 这是测试期的一条旁路，正式版删掉 tuning.gd 时这一行跟着删。
+	##
+	## 冒烟测试**不读**那份覆盖值（`apply_saved = false`）：它是开发试玩时自己存下的，
+	## 渗进断言里会导致"同一个 commit 在不同机器上红得不一样"。参数表照样建 ——
+	## 设置页那一段还要断言它挂上了。
+	Tuning.ensure_loaded(not smoke)
 	_smoke_mode = smoke
 	var storage := SaveStore.new("user://ui_smoke_%d.json" % Time.get_ticks_usec()) if smoke else SaveStore.new()
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()

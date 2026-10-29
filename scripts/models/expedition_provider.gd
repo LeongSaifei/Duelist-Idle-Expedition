@@ -197,7 +197,8 @@ func request_start() -> void:
 		_result_text = String(gate.reason)
 		_emit_preparation()
 		return
-	var errors := run.begin(stage_index, party, model.state.roster, _seed)
+	var errors := run.begin(stage_index, party, model.state.roster, _seed,
+		int(model.state.get("armor_gear", 0)))
 	_seed += 1
 	if not errors.is_empty():
 		_result_text = String(errors[0])

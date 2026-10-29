@@ -34,7 +34,8 @@ const BATTLE_TEMPO := 1.6
 ## 这是**默认值**，不是全局常数：模板里可以写 `"seconds"` 覆盖（区域决斗就写了 45）。
 ## 取值的唯一入口是 `wave_limit(stage_index)` —— 秒表、内核 timeout、进度条分母
 ## 都从它拿，别在这里直接引用 WAVE_SECONDS。
-const WAVE_SECONDS := 30.0
+## `static var`：设置页的数值编辑器可以直接改（仅测试期）。
+static var WAVE_SECONDS := 30.0
 ## 波次之间的补给停顿（回满血的"喘息"）。
 const WAVE_PAUSE := 1.2
 
@@ -182,6 +183,9 @@ var _result := ""
 var _mutual := false
 var _party: Array = []
 var _roster: Array = []
+## 共用白纸盔甲的强化等级（见 begin 的入参）。全队共用，所以存在这里一份就够，
+## 每一波给单位造 definition 时再带进去。
+var _armor_gear := 0
 var _visuals: Dictionary = {}
 ## 这一波里哪些单位是首领（template 里带 boss: true 的那些）。
 ## 界面靠它把首领画得更大、血条换金色；结算和快照也用它。
@@ -326,7 +330,9 @@ static func boss_title(stage_index: int) -> String:
 
 
 
-func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> Array[String]:
+## `armor_gear` = 那件全旅团共用的白纸盔甲的强化等级。它不在成员身上，
+## 但每一个上场单位都要按它拿固定减伤，所以必须跟着 begin() 一起进来。
+func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, armor_gear := 0) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
 		errors.append("没有这一关")
@@ -342,6 +348,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_stage = stage_index
 	_party = party.duplicate()
 	_roster = roster
+	_armor_gear = maxi(0, int(armor_gear))
 	_wave = 0
 	_elapsed = 0.0
 	_wave_elapsed = 0.0
@@ -464,7 +471,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
 		var member := _member(_roster, hero_id)
 		if not member.is_empty():
-			unit["definition"] = StatMapper.definition(hero_id, member)
+			unit["definition"] = StatMapper.definition(hero_id, member, _armor_gear)
 		# 波与波之间我方**回满血**，阵亡的成员下一波重新上场。
 		##
 		# 以前（3d2dedea）是"残血带进下一波、阵亡不复活"，理由是"三波别变成同一个过程打三遍"。

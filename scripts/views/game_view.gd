@@ -10,6 +10,9 @@ const Data = preload("res://scripts/models/game_data.gd")
 const CharacterBrowser = preload("res://scripts/views/character_browser.gd")
 const AchievementPage = preload("res://scripts/views/achievement_page.gd")
 const AchievementNotice = preload("res://scripts/views/achievement_notice.gd")
+## 数值编辑器（仅测试期）。删掉这一行 + `_build_tuning_panel` + 那个 preload 就是正式版。
+const Tuning = preload("res://scripts/models/tuning.gd")
+const TuningPanel = preload("res://scripts/views/tuning_panel.gd")
 const PAGE_NAMES := {"expedition": "远征", "roster": "旅团", "camp": "营地", "pvp": "对战", "settings": "设置", "achievements": "成就"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
@@ -22,6 +25,8 @@ signal preferences_changed(values: Dictionary)
 signal economy_test_requested(enabled: bool)
 ## 清理"测试补给被写进存档"留下的库存（旧版本会写盘，那些档需要洗一次）。
 signal economy_repair_requested
+## 数值编辑器改动了任意一项。视图只发意图，重算与刷新由控制器做。
+signal tuning_changed
 var motion_feedback: Node
 var _resource_values := {}
 var presentation: Dictionary = {}
@@ -60,6 +65,8 @@ var economy_button: Button
 var economy_open_button: Button
 var economy_repair_button: Button
 var economy_summary: Label
+## 数值编辑器面板（仅测试期）。界面用例靠它确认 77 项都挂上去了。
+var tuning_panel: VBoxContainer
 var achievement_page: VBoxContainer
 var achievement_notice: PanelContainer
 var achievement_seen := {}
@@ -167,6 +174,7 @@ func _bind_scene() -> void:
 	refs.party.pressed.connect(_request_party)
 	refs.upgrade.pressed.connect(_upgrade_selected)
 	refs.forge.pressed.connect(_forge_selected)
+	refs.armor_forge.pressed.connect(_forge_armor)
 	refs.camp_upgrade.pressed.connect(_perform.bind("camp"))
 	refs.ui_scale.item_selected.connect(func(index): window_mode.set_scale(SCALE_OPTIONS[index]); _save_settings())
 	refs.reset_windows.pressed.connect(window_mode.reset_layout)
@@ -603,6 +611,25 @@ func _build_dev_panel() -> void:
 	restore_hint = _extra_paragraph("", UI.ORANGE)
 	column.add_child(restore_hint)
 	_build_economy_panel(column)
+	_build_tuning_panel(column)
+
+
+## 数值编辑器：把养成数值从"改代码重开"变成"改输入框"。
+##
+## 它属于开发测试的一部分，和"重置进度 / 经济测试"同一个定位 ——
+## **正式版要整段删掉**：删掉这个函数、上面那个 preload、以及 tuning.gd / tuning_panel.gd。
+## 删的时候各模块里那些 `static var` 改回 `const` 即可，调用点一律写 `Data.XXX`，不用动。
+func _build_tuning_panel(host: VBoxContainer) -> void:
+	var column := _extra_panel(host, "数值编辑器（仅测试期）", "f0e2c8")
+	column.add_child(_extra_paragraph(
+		"共 %d 项。改完回车（或点别处）立刻生效，不用重启 —— 价格、上限、产出都是「读的时候现算」的。\n"
+		% Tuning.rows().size()
+		+ "改动单独存到 user://tuning.json，和进度存档完全分离：删掉那个文件就是默认值，玩家进度不会被动到。\n"
+		+ "带 * 的行表示这一项已经偏离默认；「恢复默认」只清覆盖表，不会回滚已经花掉的钱。"))
+	tuning_panel = TuningPanel.new()
+	tuning_panel.name = "TuningPanel"
+	column.add_child(tuning_panel)
+	tuning_panel.changed.connect(func(): tuning_changed.emit())
 
 
 ## 经济测试：资源补满 + 收支记账。
@@ -1198,28 +1225,65 @@ func _refresh_details() -> void:
 	if not party_state.ok and owned:
 		refs.hero_reason.text += ("\n" if not refs.hero_reason.text.is_empty() else "") + str(party_state.reason)
 
+## 兵装面板拆成两段：**武器**（这个人手上那把，吃他自己的材料线）
+## 和**盔甲**（全旅团共用的一件，吃通用木材）。
+##
+## 两段必须分开画，因为它们回答的是两个问题：
+## "这个人还能变强多少"（武器）和"全队还能扛多少"（盔甲）。
+## 混在一段里会出现"选了个后排，却在给全队升级盔甲"的错位感。
 func _refresh_equipment() -> void:
 	var id := str(visual_members.get(selected_visual, ""))
 	var data: Dictionary = presentation.members.get(id, {})
 	refs.gear_panel.visible = bool(data.get("owned", false))
+	_refresh_armor_panel()
 	if not refs.gear_panel.visible:
 		refs.forge.disabled = true
 		return
-	refs.gear_title.text = "兵装 · +%d" % int(data.member.gear)
+	refs.gear_title.text = "%s · +%d" % [String(data.get("weapon_name", "兵装")), int(data.member.gear)]
 	var offer: Dictionary = data.actions.forge
-	refs.forge_preview.text = _growth_preview(data.gear_growth)
-	if not data.gear_at_limit:
-		refs.forge_preview.text += "\n消耗 %s 金币 · %s %s" % [
-			_number(int(offer.gold_cost)), _number(int(offer.cost)), str(data.material_name)]
+	if data.gear_at_limit:
+		refs.forge_preview.text = "这把武器已经强化到顶了。"
+		refs.forge.text = "武器已满级"
 	else:
-		refs.forge_preview.text = "已达到最高强化等级。"
-	refs.forge.text = "强化兵装" if not data.gear_at_limit else "兵装已满级"
+		# 武器只动攻击与出手节奏，所以预览也只说这两项 ——
+		# 拿"生命 +0 · 防御 +0"去凑三行，等于告诉玩家强化没效果。
+		# 攻击涨幅带一位小数：1 级角色 +1 级强化只有 +0.75 点，取整就变成"+0"了。
+		refs.forge_preview.text = "下级：攻击 +%.1f · 出手间隔 −%.2f 秒\n消耗 %s 金币 · %s %s（现有 %s）" % [
+			float(data.gear_growth.atk),
+			maxf(0.0, float(data.get("gear_interval_growth", 0.0))),
+			_number(int(offer.gold_cost)), _number(int(offer.cost)), str(data.material_name),
+			_number(int(data.get("material_have", 0)))]
+		refs.forge.text = "强化武器"
 	_bind_availability(refs.forge, refs.forge_reason, offer)
+
+## 共用盔甲那一段。它和选中的是谁无关（一件甲六个人穿），所以它在没选人时也照常显示。
+func _refresh_armor_panel() -> void:
+	var armor: Dictionary = presentation.get("armor", {})
+	if armor.is_empty():
+		refs.armor_panel.visible = false
+		return
+	refs.armor_panel.visible = true
+	refs.armor_title.text = "%s · +%d" % [String(armor.name), int(armor.gear)]
+	var offer: Dictionary = armor.action
+	if bool(armor.at_limit):
+		refs.armor_preview.text = "全队每一下少挨 %.1f 点伤害。已经强化到顶了。" % float(armor.toughness)
+		refs.armor_forge.text = "盔甲已满级"
+	else:
+		refs.armor_preview.text = "全队每一下少挨 %.1f 点伤害 → %.1f 点\n消耗 %s 金币 · %s %s（现有 %s）" % [
+			float(armor.toughness), float(armor.next_toughness),
+			_number(int(offer.gold_cost)), _number(int(offer.cost)), str(armor.material_name),
+			_number(int(armor.material_have))]
+		refs.armor_forge.text = "强化盔甲"
+	_bind_availability(refs.armor_forge, refs.armor_reason, offer)
 
 func _forge_selected() -> void:
 	if not visual_members.has(selected_visual):
 		return
 	action_requested.emit("forge", str(visual_members[selected_visual]))
+
+## 盔甲不认成员，所以第二个参数是空串（availability/execute 都按"没有 id"处理）。
+func _forge_armor() -> void:
+	action_requested.emit("forge_armor", "")
 
 func _growth_preview(growth: Dictionary) -> String:
 	return "下级：生命 +%s · 攻击 +%s · 防御 +%s" % [

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Real scene/input checks using isolated saves. No player progress is loaded.
 const Data = preload("res://scripts/models/game_data.gd")
+## 数值编辑器（仅测试期）。正式版删掉它时这里一并删。
+const Tuning = preload("res://scripts/models/tuning.gd")
 var app: Control
 var ui: Control
 var checks := 0
@@ -350,9 +352,12 @@ func _test_unbound_equipment() -> void:
 	await click(ui.nav.forge)
 	check(ui.active_page == "roster" and ui.refs.gear_panel.visible and ui.roster_filter == 1, "camp smith entrance focuses owned equipment inside the roster")
 	check(ui.refs.roster_browser.journal_scroll.get_global_rect().has_point(ui.refs.forge.get_global_rect().get_center()), "smith shortcut scrolls its integrated forge button into view")
-	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
+	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with(String(ui.presentation.members[ui.visual_members[ui.selected_visual]].weapon_name)), "integrated equipment describes the selected character's own weapon")
 	var data: Dictionary = ui.presentation.members[ui.visual_members[ui.selected_visual]]
 	check(ui.refs.forge_preview.text.contains(str(data.material_name)) and ui.refs.forge_preview.text.contains("金币"), "equipment shows the character's actual material and gold costs")
+	# 共用盔甲那一段和选中的人无关，但要一直在：它是全队唯一的一件防御装备。
+	check(ui.refs.armor_panel.visible and ui.refs.armor_title.text.contains(String(ui.presentation.armor.name)), "the shared armor block stays mounted beside the weapon")
+	check(ui.refs.armor_preview.text.contains("少挨") and ui.refs.armor_preview.text.contains("金币"), "the armor block states its flat damage reduction and price")
 	await capture("ui-integrated-equipment.png")
 	var original_size: Vector2i = ui.management_window.size
 	ui.management_window.size = ui.management_window.min_size
@@ -764,6 +769,13 @@ func run(shell: Control) -> void:
 	# **不点它**——打开会把资源补到 10 亿，后面所有跟金币有关的断言都会失真。
 	check(ui.economy_button != null and ui.economy_button.text.contains("经济测试")
 		and ui.economy_summary != null, "the economy test switch is mounted in the dev panel")
+	# 数值编辑器（仅测试期）：只确认它挂上去了、每项都有输入框，**不改值** ——
+	# 一改就是全局静态变量，后面的价格断言会跟着失真。
+	var tune = ui.tuning_panel
+	check(tune != null and tune._fields.size() >= 60 and tune._fields.size() == tune._lines.size(),
+		"the tuning editor mounts one input per growth parameter (%d rows)" % (tune._fields.size() if tune != null else 0))
+	check(tune != null and tune._headings.size() == Tuning.GROUPS.size(),
+		"the tuning editor groups its parameters into the declared sections")
 	await click(ui.refs.pinned)
 	check(ui.window_mode.pinned, "pin setting reaches window controller")
 	if DisplayServer.get_name() != "headless":
@@ -1095,6 +1107,11 @@ func _test_adaptive_windows(interaction := true) -> void:
 			var before: int = app.controller.model.member_by_id("knight").level
 			app.controller.model.state.gold = 100000
 			ui._select_hero("knight")
+			# 这条断言的意思是"在这么小的窗口里，滚一下也能摸到修习按钮"，
+			# 所以**必须真的滚**：以前它靠上一条用例留下的滚动位置碰运气，
+			# 兵装面板多一段之后运气就用完了。用一个玩家也会做的动作把它说清楚。
+			ui.refs.roster_browser.journal_scroll.ensure_control_visible(ui.refs.upgrade)
+			await frame()
 			await click(ui.refs.upgrade)
 			check(app.controller.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])
 		else:

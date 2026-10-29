@@ -60,6 +60,10 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.preferences_changed.connect(save_preferences)
 	view.economy_test_requested.connect(set_economy_test)
 	view.economy_repair_requested.connect(repair_test_pollution)
+	# 数值编辑器（仅测试期）：改完一项就把界面重算一遍。
+	# 没有任何"应用"按钮 —— 价格、上限、产出全是读的时候现算的，刷新即生效。
+	if view.has_signal("tuning_changed"):
+		view.tuning_changed.connect(apply_tuning)
 	model.changed.connect(refresh)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
@@ -84,6 +88,15 @@ func refresh() -> void:
 	if is_instance_valid(view):
 		view.render(model.snapshot())
 		view.update_progress(model.progress())
+
+
+## 数值编辑器改完一项之后：只重算界面，**不动存档**。
+##
+## 下限被调低（比如营火上限从 12 降到 4）时，已有的进度不会被倒扣 ——
+## 玩家已经花掉的钱、已经练到的等级都还在，只是"再往上"这条路被堵住了。
+## 这是刻意的：调参是为了看新曲线，不是为了回滚玩家。
+func apply_tuning() -> void:
+	refresh()
 
 
 ## 经济测试开关。**不写存档**：它是一场测试的旁路，不该跟着进度留下来。

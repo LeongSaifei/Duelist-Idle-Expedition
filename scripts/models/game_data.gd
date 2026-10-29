@@ -33,6 +33,34 @@ const HEROES = [
 ]
 
 
+## ── 兵装：一把白纸武器 + 一件白纸盔甲 ─────────────────────────────────────
+## 不做词条随机、不做多槽位、不做自由搭配 —— 装备只有两件：
+##
+## - **武器是职业的东西**：一个职业一把，强化它 = 加这个职业的伤害与出手节奏，
+##   吃的还是这条职业自己的材料线（守卫吃铁锭、游侠吃木材……）。所以"多招一个职业"
+##   依然等于多一条材料线，只是这条线现在明明白白挂在"那个人的那把武器"上。
+## - **盔甲是旅团的东西**：六个人共用一件，强化它 = 全队每一下少挨固定点伤害，
+##   吃通用木材（营地本来就产，所以不招人也练得动）。
+##
+## 为什么盔甲不能按比例减伤：它是一件**所有人共用**的装备，比例减伤给"血多的前排"
+## 的绝对收益远大于血少的后排 —— 等于花一件装备的钱偷偷改了职业分档。
+## 固定值减伤正好相反：血少的人收益更大，补的正是"脆皮"这个缺口。
+## 代价是必须给一个"最少造成 1 点"的下限，否则高韧性能把低伤害的小怪彻底免掉
+## （见 point_circle/sim.gd 的 _apply_damage）。
+##
+## ⚠️ 白纸 = 没有词条、没有稀有度、没有品质。强化等级是唯一的成长轴。
+const WEAPONS := {
+	"knight": {"id": "bulwark_edge", "name": "坚守长刃", "note": "厚重的单手直刃，格挡时能当半面盾用"},
+	"ranger": {"id": "longleaf_bow", "name": "长叶弓", "note": "营地老木匠给的第一把弓，弓臂上还留着树皮"},
+	"cleric": {"id": "ash_censer", "name": "圣灰香炉", "note": "摇晃时会洒下温热的圣灰，也是最朴素的法器"},
+	"mage": {"id": "dust_rod", "name": "晶尘法杖", "note": "一截枯枝，顶端粘着会发光的晶尘"},
+	"rogue": {"id": "hide_fang", "name": "兽牙短刃", "note": "两把兽牙磨成的短刃，轻得几乎听不见声音"},
+	"warden": {"id": "amber_pike", "name": "琥珀战戟", "note": "长杆尽头嵌着一块琥珀，举起来就是旗"}
+}
+const ARMOR := {"id": "plain_harness", "name": "白纸胸甲", "material": "wood",
+	"note": "旅团共用的一件皮甲，谁上阵谁穿。强化的是甲片的衬垫层"}
+
+
 ## ── 槽位与新人 ───────────────────────────────────────────────────────────────
 ## 六个**槽位号**。存档里旅团成员的 id 就是这六个号，它表示"旅团第几号位"，
 ## 不再等于职业：这个号这局是什么职业、叫什么，存在存档的 `slots` 里，每局重掷。
@@ -301,6 +329,26 @@ static func material_name(mat_id: String) -> String:
 	return String(material(mat_id).name)
 
 
+## 某个职业的白纸武器。材料线跟 HEROES 的 material 走，**不在 WEAPONS 里再抄一遍**：
+## 一个职业只该有一条材料线，抄两份迟早会走样（改了一处忘了另一处）。
+static func weapon(archetype: String) -> Dictionary:
+	var entry: Dictionary = WEAPONS.get(archetype, {})
+	if entry.is_empty():
+		return {}
+	var result := entry.duplicate()
+	result["material"] = material_of(archetype)
+	return result
+
+
+static func weapon_name(archetype: String) -> String:
+	return String(weapon(archetype).get("name", "空手"))
+
+
+## 白纸盔甲：全旅团一件，所以它没有"属于谁"的问题，名字直接给。
+static func armor_name() -> String:
+	return String(ARMOR.name)
+
+
 ## 专属料每 3 个营地周期结算一次（= 90 秒）。
 ## 为什么不是每个周期：按周期算，铁锭在营火 Lv20 能到 2160/小时，而守卫满强化只要六百多，
 ## 一小时就吃完，之后整条材料线彻底闲置 —— 材料变成没有意义的摆设。
@@ -348,7 +396,7 @@ static func unlock_state(_archetype: String, _roster: Array, _camp: int) -> Dict
 ## 是同一次调整的两面，两条产出线必须同比缩水，否则"推图"和"挂机"的性价比会立刻失衡 ——
 ## 只砍营地会变成必须推图（挂机党被劝退），只砍关卡会让推图失去意义。
 ## 首通大奖、重复刷 0.55 折扣、决斗关 ×3 与秘银的规则都不动。
-const REGIONS = [
+static var REGIONS := [
 	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 8, "wood": 4, "color": "76ad87"},
 	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 80, "wood": 40, "color": "c8a46d"},
 	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 800, "wood": 400, "color": "a49ccc"}
@@ -483,27 +531,42 @@ const ACHIEVEMENTS = [
 ## - 指数墙：成本 40 × 1.92^L，每级贵一倍，是真正让人慢下来的东西；
 ## - 硬墙：`level_cap(camp)`，天花板挂在营火等级上，想练得更高级必须先扩营火。
 ## MAX_LEVEL 只是"指数墙已经彻底走不动"的绝对上限，留给存档校验用，不是玩法天花板。
-const MAX_LEVEL := 40
-const LEVEL_CAP_BASE := 5
-const MAX_GEAR := 10
+##
+## ⚠ 从这里往下，凡是走 `static var` 的数值都是**测试期的热改参数**：
+## 设置 → 开发测试 → 数值编辑器 会直接改它们，改完立刻生效（见 scripts/models/tuning.gd）。
+## 调用点一律写 `Data.XXX`，所以正式版把 tuning 那段删掉、这些改回 `const` 即可，别处不用动。
+static var MAX_LEVEL := 40
+## 硬墙 = 这个底数 + 营火等级。营火 Lv.1 → 练到 Lv.6。
+static var LEVEL_CAP_BASE := 5
+static var MAX_GEAR := 10
 
 ## 营火有两层约束，缺一不可：
 ## - 天花板 camp_cap()：每通关一个区域抬一档。关卡进度是营火的前置，躺着刷钱推不满。
 ## - 软墙：价格按 1.7 的指数走，天花板之内停在哪一级仍由玩家自己决定。
 ## 首版三个区域（通关 0/1/2 个）对应天花板 12 / 21 / 30。
-const CAMP_CAP_BASE := 12
-const CAMP_CAP_STEP := 9
+static var CAMP_CAP_BASE := 12
+static var CAMP_CAP_STEP := 9
 
 ## 护甲：每级 +0.5，折算成有效生命。战斗核心没有防御属性，
 ## 所以防御在这里被重新定义为"等价生命"，映射见 stat_mapper.gd。
+##
+## ⚠️ 装备物品化（2026-10-30）之后，这条只服务**本局的自动战斗**（game_model 的
+## begin_battle/_damage 那套按 tick 打的旧战场）。2D 战斗核心那条线用的是
+## 白纸盔甲给的固定减伤 toughness，见 armor_toughness()。
 const ARMOR_PER_LEVEL := 0.5
+
+## 白纸盔甲每级给的固定减伤 = 这个底数 × 等级^1.5（指数见 ARMOR_TOUGHNESS_POW）。
+## +1 是 0.6、+5 是 6.1、+10 是 17.4；敌人每一下的伤害在 8~45 之间，
+## 所以前期能吃掉一大半、后期大约吃三成 —— 和它的价格曲线同一条形状。
+static var ARMOR_TOUGHNESS_BASE := 0.55
+const ARMOR_TOUGHNESS_POW := 1.5
 
 ## 突破与觉醒：两个里程碑各消耗 1 枚秘银；突破同时解锁专精（免费选择一次）。
 ## 门槛从 10/20 改成 5/10：等级曲线整体收紧一倍（原来够 20 级的资源现在只够 10 级），
 ## 这两个门槛按**同样的花费水位**平移——新 Lv.10 的花费（15,373）就是旧 Lv.20 的（15,412）。
 ## 门槛不动的话觉醒会落在 1,050 万金币上，直接变成不可达的死内容。
-const BREAK_LEVEL := 5
-const AWAKEN_LEVEL := 10
+static var BREAK_LEVEL := 5
+static var AWAKEN_LEVEL := 10
 const METAL_PER_MILESTONE := 1
 const RESPEC_COST := 1
 
@@ -522,17 +585,17 @@ const METAL_CAP := 3
 ## 每 30 秒仍然看得见金币/木材 +1、每 90 秒看得见铁 +1，只是要买的东西贵 5 倍。
 ## 数学上和"产出 ÷5"完全等价（买得起的时间一样），但反馈颗粒度保住了。
 ## 关卡掉落同步 ÷5（见 REGIONS），两条产出线的相对性价比保持不变。
-const CAMP_PERIOD := 30.0
+static var CAMP_PERIOD := 30.0
 
 ## 所有资源出口的价格乘子。和 CAMP_PERIOD 一起决定经济节奏，改之前先看上面那段。
 ##
 ## 只乘"花出去"的量：升级、强化、营火扩建、招募、天赋/大厅刷新。
 ## 不乘秘银（星台按真实时间产，12 小时 1 枚，和营地周期无关）。
 ## 关卡奖励不乘 —— 它已经在 REGIONS 里 ÷5 了，再乘就变成没收益。
-const PRICE_SCALE := 5
+static var PRICE_SCALE := 5
 
-const CAMP_GOLD_PER_LEVEL := 0.15
-const CAMP_WOOD_PER_LEVEL := 0.08
+static var CAMP_GOLD_PER_LEVEL := 0.15
+static var CAMP_WOOD_PER_LEVEL := 0.08
 ## 营火扩建是"底数 × 1.7^(c-1)"。底数从 1.22 抬到 1.7：
 ## 1.22 的曲线太缓，营火几乎不构成约束；1.7 之后扩建是真正的主轴消费，
 ## 而且和角色升级（底数 1.6）咬在一起——想练高级就得先扩营火，想扩营火就得先攒钱。
@@ -542,14 +605,14 @@ const CAMP_WOOD_PER_LEVEL := 0.08
 ## "区域进度 → 营地上限"这条链等于没接上（真正卡人的一直是钱，不是进度）。
 ## 分段的理由：前 10 级的标定（Lv.1→10 = 3,360 金币）是拿经济自洽性测试锁过的，
 ## 动它会把前期节奏和四条资源线的比例一起推翻，而坏的只有后段。
-const CAMP_UPGRADE_RATE := 1.7
-const CAMP_UPGRADE_RATE_LATE := 1.35
-const CAMP_UPGRADE_KNEE := 10
-const CAMP_UPGRADE_GOLD := 20.0
-const CAMP_UPGRADE_WOOD := 10.0
+static var CAMP_UPGRADE_RATE := 1.7
+static var CAMP_UPGRADE_RATE_LATE := 1.35
+static var CAMP_UPGRADE_KNEE := 10
+static var CAMP_UPGRADE_GOLD := 20.0
+static var CAMP_UPGRADE_WOOD := 10.0
 ## 营火扩建从 Lv.2 起还要吃铁锭：铁锭是守卫那条线，等于"想扩建就得养一个前排"。
 ## 4 ÷ 6 取整到 1 —— 铁锭本来就走 maxi(1, ...)，Lv.1~3 的价都是 1 枚。
-const CAMP_UPGRADE_IRON := 1.0
+static var CAMP_UPGRADE_IRON := 1.0
 ## 专属料比木材贵这么多：专属料只喂一个角色，按木材的量会瞬间吃满。
 const SPECIALTY_FORGE_RATE := 1.35
 
@@ -610,7 +673,10 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		roster.append({"id": slot_id, "archetype": archetype_of_slot(slots, slot_id),
 			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
 			"talent": _talent_values(talents[slot_id])})
-	return {"version": 5, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+	return {"version": 6, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+		# 白纸盔甲是**全旅团共用的一件**，所以它的强化等级是顶层字段，
+		# 不挂在成员身上 —— 挂六份就会出现"六个人穿着不同等级的同一件甲"。
+		"armor_gear": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		"party": SLOTS.slice(0, 2), "auto_advance": true,
 		"achievements": [], "metal_clock": 0.0, "cleared": [],
@@ -680,6 +746,23 @@ static func armor(level: int) -> float:
 	return ARMOR_PER_LEVEL * maxi(0, level - 1)
 
 
+## 盔甲强化等级 → **固定减伤**（每挨一下少扣这么多血，最少扣 1 点）。
+##
+## 指数 1.5 是专门的：敌人每一下的伤害随区域与等级从 8 左右涨到 40 左右（约 5 倍），
+## 线性韧性到后期只剩零头，会让"越往后越贵"的强化变成纯亏本；超线性才让韧性和价格
+## 落在同一条曲线上。0.55 × 10^1.5 ≈ 17.4，这是 +10 时的上限。
+static func armor_toughness(gear: int) -> float:
+	if gear <= 0:
+		return 0.0
+	return snappedf(ARMOR_TOUGHNESS_BASE * pow(float(gear), ARMOR_TOUGHNESS_POW), 0.1)
+
+
+## 养成倍率。装备物品化之后**武器和盔甲各管一路**：
+## - 武器（`gear`）：攻击 × gear_mult、攻击间隔 × gear_interval_mult。生命一点不加。
+## - 盔甲（存档里的 `armor_gear`）：不在这里，它走 armor_toughness() 的固定减伤。
+##
+## 所以这个函数只回答"这个人的**攻击**现在是多少"。生命完全由等级、天赋、专精决定；
+## 以前 gear 同时乘生命，是因为一件装备既是武器又是甲 —— 现在不是了。
 static func growth_multipliers(member: Dictionary) -> Dictionary:
 	var strategy := curve()
 	var archetype := archetype_of_member(member)
@@ -690,35 +773,45 @@ static func growth_multipliers(member: Dictionary) -> Dictionary:
 	var atk_mult: float = strategy.growth_mult(steps, float(base.get("atk_step", 1.09)))
 	hp_mult *= float(spec.get("hp_mult", 1.0))
 	atk_mult *= float(spec.get("atk_mult", 1.0))
-	var gear_mult: float = strategy.gear_mult(int(member.get("gear", 0)))
+	var weapon_mult: float = strategy.gear_mult(int(member.get("gear", 0)))
 	# 天赋：三项独立乘上去。敏捷是"攻速"口径，所以作用在攻击间隔上要做倒数，
 	# 乘的是 1/倍率 —— 1.10 的敏捷 = 间隔 ×0.909，而不是间隔 ×1.10。
 	var talent: Dictionary = member.get("talent", {})
 	var speed := maxf(0.5, float(talent.get("spd", 1.0)))
-	return {"hp": hp_mult * gear_mult * float(talent.get("hp", 1.0)),
-		"damage": atk_mult * gear_mult * float(talent.get("atk", 1.0)),
+	return {"hp": hp_mult * float(talent.get("hp", 1.0)),
+		"damage": atk_mult * weapon_mult * float(talent.get("atk", 1.0)),
 		"interval": strategy.gear_interval_mult(int(member.get("gear", 0))) / speed}
 
 
-static func stats(member: Dictionary) -> Dictionary:
-	var precise := stats_precise(member)
+## `armor_gear` = 存档里那件共用白纸盔甲的强化等级。它是**全旅团状态**，不在成员身上，
+## 所以必须由调用方带进来（模型从 state.armor_gear 取，远征从 begin() 的入参取）。
+static func stats(member: Dictionary, armor_gear := 0) -> Dictionary:
+	var precise := stats_precise(member, armor_gear)
 	return {"hp": int(round(float(precise.hp))), "atk": int(round(float(precise.atk))),
-		"def": int(round(float(precise.def))), "interval": snappedf(float(precise.interval), 0.01),
+		"def": int(round(float(precise.def))), "toughness": int(round(float(precise.toughness))),
+		"interval": snappedf(float(precise.interval), 0.01),
 		"range": snappedf(float(precise.range), 0.1)}
 
 
 ## 未取整的属性，供成长预览使用：低攻击力的角色每级增量不足 1 点时，
 ## 直接显示整数会变成"+0"，看起来像没成长。
-static func stats_precise(member: Dictionary) -> Dictionary:
+##
+## `def` 与 `toughness` 现在是两个东西，别混：
+## - `def` 是本局**自动战斗**（game_model.begin_battle）用的旧防御口径，
+##   仍然是"职业底数 + 等级 × 0.5 + 专精"，行为和装备物品化之前一模一样；
+## - `toughness` 是 2D 战斗内核用的**固定减伤**，来源只有那件共用盔甲。
+## 两套口径暂时并存是刻意的：换掉旧战场不在这次改动的范围内，混着改会把两边都弄坏。
+static func stats_precise(member: Dictionary, armor_gear := 0) -> Dictionary:
 	var archetype := archetype_of_member(member)
 	var base: Dictionary = hero(archetype)
 	if base.is_empty():
-		return {"hp": 0.0, "atk": 0.0, "def": 0.0, "interval": 1.0, "range": 0.0}
+		return {"hp": 0.0, "atk": 0.0, "def": 0.0, "toughness": 0.0, "interval": 1.0, "range": 0.0}
 	var mult: Dictionary = growth_multipliers(member)
 	var spec: Dictionary = spec_of(archetype, String(member.get("spec", "")))
 	return {"hp": float(base.hp) * float(mult.hp),
 		"atk": float(base.atk) * float(mult.damage),
 		"def": float(base.def) + armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)),
+		"toughness": armor_toughness(armor_gear),
 		"interval": float(base.interval) * float(mult.interval) * float(spec.get("interval_mult", 1.0)),
 		"range": float(spec.get("range", base.range))}
 
@@ -766,6 +859,22 @@ static func forge_cost(member: Dictionary) -> int:
 ## 强化要付的金币。材料是"哪条线"，金币是通用门票，两者同时扣。
 static func forge_gold_cost(member: Dictionary) -> int:
 	return _scaled(curve().forge_gold_cost(int(member.get("gear", 0))))
+
+
+## ── 白纸盔甲的强化价格 ────────────────────────────────────────────────────
+## 盔甲是**全旅团共用一件**，所以它按"等级"报价，不挂在任何成员身上。
+## 材料和武器走同一条曲线，但材料固定是木材（营地通用工料）：
+## 不绑定任何职业，才符合"六个职业共用一件甲"。
+static func armor_forge_amount(gear: int) -> int:
+	return _scaled(curve().forge_cost(gear))
+
+
+static func armor_forge_gold_cost(gear: int) -> int:
+	return _scaled(curve().forge_gold_cost(gear))
+
+
+static func armor_forge_material() -> String:
+	return String(ARMOR.material)
 
 
 ## 出口价格的统一入口：先放大 5 倍，再交给 price() 取整。
@@ -844,7 +953,7 @@ const DUEL_FOLLOWERS := 3
 const DUEL_METALS := 1
 ## 重复刷同一关只给这个折扣档。它是**两条挂机线在奖励结构上的分界**：
 ## 营地挂机稳定全额，关卡线首通有大奖、重复刷要打折，所以往前推才是划算的。
-const REPEAT_RATE := 0.55
+static var REPEAT_RATE := 0.55
 
 ## 关卡名按序号取，不按区域取：同一序号在三个区域里是同一类地形，
 ## 只是敌人换皮、数值按区域系数抬。这样以后加区域不用再想一遍命名。
@@ -887,8 +996,12 @@ static func stage_payout(region: int, stage: int, first_clear: bool) -> Dictiona
 ## 招募价：底数 30（乘 PRICE_SCALE 后是 150），每多一人 +20（×5 = +100）。
 ## 第一个额外成员（第 4 人）150 金币 ≈ 25 分钟的营地收入，但它是"职业线 +1"，
 ## 后面的每个都是独立材料线，所以涨幅按人数而不是按营火。
+static var RECRUIT_BASE := 30
+static var RECRUIT_STEP := 20
+
+
 static func recruit_cost(roster_size: int) -> int:
-	return _scaled(30 + maxi(0, roster_size - 3) * 20)
+	return _scaled(RECRUIT_BASE + maxi(0, roster_size - 3) * RECRUIT_STEP)
 
 
 ## 天赋：体质（生命）/ 力量（伤害）/ 敏捷（攻速）三个**互相独立**的倍率，

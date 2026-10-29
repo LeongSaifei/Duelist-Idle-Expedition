@@ -205,6 +205,27 @@ icon = ExtResource("samurai_forge")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 
+[node name="Armor" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
+layout_mode = 2
+metadata/game_ref = "armor_panel"
+
+[node name="Title" parent="Details/Journal/Body/Scroll/Content/Armor"]
+text = "盔甲"
+metadata/game_ref = "armor_title"
+
+[node name="Preview" parent="Details/Journal/Body/Scroll/Content/Armor"]
+metadata/game_ref = "armor_preview"
+
+[node name="Reason" parent="Details/Journal/Body/Scroll/Content/Armor"]
+metadata/game_ref = "armor_reason"
+
+[node name="Action" parent="Details/Journal/Body/Scroll/Content/Armor"]
+text = "强化盔甲"
+metadata/game_ref = "armor_forge"
+icon = ExtResource("samurai_forge")
+theme_override_constants/icon_max_width = 20
+expand_icon = true
+
 [node name="Party" type="Button" parent="Details/Journal/Body/Actions"]
 layout_mode = 2
 text = "安排上阵"

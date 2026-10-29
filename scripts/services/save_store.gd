@@ -7,7 +7,8 @@ const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-const CURRENT_VERSION := 5
+##   v5 槽位身份（slot → archetype + 名字）/ v6 装备物品化（共用盔甲 armor_gear）
+const CURRENT_VERSION := 6
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -217,6 +218,12 @@ static func validate(raw: Variant) -> Dictionary:
 		if not id is String or not ids.has(id) or result.party.has(id):
 			return {}
 		result.party.append(id)
+	# 共用白纸盔甲的强化等级（v6）。迁移会给老档补 0，所以「缺字段」不再可能，
+	# 但这里仍然按"缺省 0"处理：以后真出现手改过的档，宁可当成 0 级也不要整份报废。
+	if source.has("armor_gear"):
+		if not _whole(source.get("armor_gear"), 0, Data.MAX_GEAR):
+			return {}
+		result.armor_gear = int(source.armor_gear)
 	# 成就字段是后加的：旧存档没有它，按"未达成任何成就"处理，不判损坏。
 	var unlocked: Array = []
 	if source.has("achievements"):
@@ -349,6 +356,19 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		migrated = _migrate_v3(migrated)
 	if int(migrated.get("version", 4)) <= 4:
 		migrated = _migrate_v4(migrated)
+	if int(migrated.get("version", 5)) <= 5:
+		migrated = _migrate_v5(migrated)
+	return migrated
+
+
+## v5→v6：装备物品化。老档里成员身上的 `gear` 原样留着 —— 它现在表示"这个人的武器"，
+## 语义没变（还是那 0~10 级强化），只是不再兼任盔甲。
+## 共用白纸盔甲是新增的一件，按 0 级入档：老玩家的装备不会被白送，也不会被回收。
+static func _migrate_v5(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 6
+	if not migrated.get("armor_gear") is int:
+		migrated["armor_gear"] = 0
 	return migrated
 
 

@@ -278,6 +278,12 @@ func member_by_id(id: String) -> Dictionary:
 	return {}
 
 
+## 共用白纸盔甲的强化等级。存档里它是**顶层字段**（一件甲六个人穿），
+## 所有要算数值的地方都从这里读，别各写一遍 `state.get("armor_gear", 0)`。
+func armor_gear() -> int:
+	return clampi(int(state.get("armor_gear", 0)), 0, Data.MAX_GEAR)
+
+
 ## 槽位 →「这局这个人是谁」。职业、数值、立绘都从这里取；
 ## 直接写 hero_of(slot_id) 会拿到"同名职业模板"，随机化之后就是错的。
 func hero_of(id: String) -> Dictionary:
@@ -438,7 +444,7 @@ func begin_battle() -> void:
 	combat_clock = 0.0
 	for id in state.party:
 		var member := member_by_id(id)
-		var unit := Data.stats(member)
+		var unit := Data.stats(member, armor_gear())
 		unit.merge({"id": id, "health": unit.hp, "timer": 0.3 + allies.size() * 0.15, "turns": 0})
 		allies.append(unit)
 	var region: Dictionary = Data.REGIONS[int(state.region)]
@@ -655,8 +661,10 @@ func upgrade(id: String) -> bool:
 	changed.emit()
 	return true
 
-## 强化只吃**该角色自己的那条材料线**：守卫吃铁锭、游侠吃木材、法师吃晶尘……
+## 强化**武器**。只吃该角色自己的那条材料线：守卫吃铁锭、游侠吃木材、法师吃晶尘……
 ## 所以"多招一个职业"不只是多一个人，还多一条产出线，强化不再全挤在木头上。
+##
+## 注意 `member.gear` 现在只表示**武器**的强化等级（装备物品化之后盔甲另走 armor_gear）。
 func forge(id: String) -> bool:
 	var member := member_by_id(id)
 	if member.is_empty() or int(member.gear) >= Data.MAX_GEAR:
@@ -676,18 +684,61 @@ func forge(id: String) -> bool:
 	_ledger("out", "forge", gold_cost, amount if mat_id == "wood" else 0, "%s 强化 +%d（%s ×%d）" % [
 		hero_of(id).name, member.gear, Data.material_name(mat_id), amount])
 	_refresh_stats(id)
-	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
-		hero_of(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
+	message.emit("%s 的%s强化至 +%d（消耗 %d 金币 · %d %s）" % [
+		hero_of(id).name, Data.weapon_name(archetype_of(id)), member.gear, gold_cost, amount,
+		Data.material_name(mat_id)])
+	changed.emit()
+	return true
+
+
+## 强化**共用白纸盔甲**。全旅团一件，所以不吃任何职业的材料线，只吃通用木材 + 金币。
+##
+## 为什么它比武器便宜一档：武器是"每人一把、各练各的"，盔甲是"全队只有一件"。
+## 按武器的价收，等于让玩家为一件装备付六份钱（每个人都在用它）。
+func forge_armor() -> bool:
+	var gear := armor_gear()
+	if gear >= Data.MAX_GEAR:
+		return false
+	var mat_id := Data.armor_forge_material()
+	var amount := Data.armor_forge_amount(gear)
+	var gold_cost := Data.armor_forge_gold_cost(gear)
+	if int(state.gold) < gold_cost:
+		return false
+	if not _spend_material(mat_id, amount):
+		return false
+	state.gold -= gold_cost
+	state["armor_gear"] = gear + 1
+	_ledger("out", "forge", gold_cost, amount if mat_id == "wood" else 0,
+		"%s 强化 +%d（%s ×%d）" % [Data.armor_name(), gear + 1, Data.material_name(mat_id), amount])
+	# 盔甲给的是全队的固定减伤：所有已上场单位的 toughness 都变了，得整体刷新。
+	_refresh_allies()
+	message.emit("%s强化至 +%d：全队每一下少挨 %.1f 点伤害（消耗 %d 金币 · %d %s）" % [
+		Data.armor_name(), gear + 1, Data.armor_toughness(gear + 1), gold_cost, amount,
+		Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
 func _refresh_stats(id: String) -> void:
 	for unit in allies:
 		if unit.id == id:
-			var updated := Data.stats(member_by_id(id))
+			var updated := Data.stats(member_by_id(id), armor_gear())
 			var alive: bool = unit.health > 0
 			unit.health = mini(int(updated.hp), int(unit.health) + int(updated.hp - unit.hp)) if alive else 0
 			unit.merge(updated, true)
+
+
+## 盔甲变了 = 全队的 toughness 一起变，所以不是刷新某一个人，而是把已上场的单位
+## 全部按新数值重算一遍（生命上限没变，这里只是把新韧性带上）。
+func _refresh_allies() -> void:
+	var armor := armor_gear()
+	for unit in allies:
+		var member := member_by_id(String(unit.get("id", "")))
+		if member.is_empty():
+			continue
+		var updated := Data.stats(member, armor)
+		var alive: bool = unit.health > 0
+		unit.health = mini(int(updated.hp), int(unit.health) + int(updated.hp - unit.hp)) if alive else 0
+		unit.merge(updated, true)
 
 func recruit(id: String) -> bool:
 	if hero_of(id).is_empty() or not member_by_id(id).is_empty():
@@ -1037,6 +1088,23 @@ func availability(action: String, id := "") -> Dictionary:
 							missing.append("%s %d" % [Data.material_name(mat_id), cost - material_amount(mat_id)])
 						if not missing.is_empty():
 							reason = "还差 " + " / ".join(missing)
+		"forge_armor":
+			# 共用盔甲：不认成员，只认"那件甲现在几级"。
+			var armor_level := armor_gear()
+			cost = Data.armor_forge_amount(armor_level)
+			gold_cost = Data.armor_forge_gold_cost(armor_level)
+			if armor_level >= Data.MAX_GEAR:
+				reason = "白纸盔甲已经强化到顶了"
+			else:
+				var armor_mat := Data.armor_forge_material()
+				var armor_missing: Array[String] = []
+				if int(state.gold) < gold_cost:
+					armor_missing.append("金币 %d" % (gold_cost - int(state.gold)))
+				if material_amount(armor_mat) < cost:
+					armor_missing.append("%s %d" % [Data.material_name(armor_mat),
+						cost - material_amount(armor_mat)])
+				if not armor_missing.is_empty():
+					reason = "还差 " + " / ".join(armor_missing)
 		"breakthrough":
 			cost = Data.METAL_PER_MILESTONE
 			if member.is_empty():
@@ -1146,6 +1214,7 @@ func execute(action: String, id := "") -> Dictionary:
 	match action:
 		"upgrade": result.ok = upgrade(hero_id)
 		"forge": result.ok = forge(hero_id)
+		"forge_armor": result.ok = forge_armor()
 		"recruit": result.ok = recruit(hero_id)
 		"party": result.ok = toggle_party(hero_id)
 		"camp": result.ok = upgrade_camp()
@@ -1387,7 +1456,8 @@ func snapshot() -> Dictionary:
 		catalog.append(hero)
 		members[id] = {"hero": hero, "slot": id, "archetype": archetype,
 			"member": member, "display_member": display,
-			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
+			"owned": not member.is_empty(), "stats": Data.stats(display, armor_gear()),
+			"actions": commands,
 			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype),
 			"talent": talent_values, "cost": Data.member_cost(display),
 			"talent_tiers": talent_tiers, "talent_attempt": int(talent.get("attempt", 0)),
@@ -1395,13 +1465,16 @@ func snapshot() -> Dictionary:
 			# 每天第一次刷新免费，所以按钮上的价码要跟着免费状态走，不能写死一个数。
 			"talent_cost": 0 if talent_free_ready() else Data.TALENT_REFRESH_COST,
 			"talent_refresh": availability("talent", id),
-			"power": StatMapper.power(archetype, display),
+			"power": StatMapper.power(archetype, display, armor_gear()),
 			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
 			"spec": spec_id, "spec_name": String(Data.spec_of(archetype, spec_id).get("name", "")),
 			"spec_choices": spec_choices,
 			"unlocked": bool(gate.ok), "unlock_text": String(gate.text), "unlock_hint": String(gate.hint),
 			"material": mat_id, "material_name": Data.material_name(mat_id),
 			"material_have": material_amount(mat_id),
+			# 武器现在是"这个职业的那把白纸武器"，名字要能显示出来，否则玩家只知道 +3。
+			"weapon_id": String(Data.weapon(archetype).get("id", "")),
+			"weapon_name": Data.weapon_name(archetype),
 			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
 			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
 			"gear_interval_growth": _gear_interval_growth(display)}
@@ -1421,7 +1494,20 @@ func snapshot() -> Dictionary:
 			# 材料线的结算节奏由营地周期推出：界面不该自己写死"每 15 秒"。
 			"cycles": Data.MATERIAL_EVERY_N_CAMP_TICKS,
 			"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS)})
+	# 共用白纸盔甲：全旅团一件，所以它是顶层的一块，不挂在成员上。
+	# 界面据此渲染"兵装 · 盔甲"那一段（等级、韧性、下一级涨多少、还差什么）。
+	var armor := armor_gear()
+	var armor_mat := Data.armor_forge_material()
+	var armor_block := {"id": String(Data.ARMOR.id), "name": Data.armor_name(),
+		"note": String(Data.ARMOR.note), "gear": armor, "max": Data.MAX_GEAR,
+		"at_limit": armor >= Data.MAX_GEAR,
+		"toughness": Data.armor_toughness(armor),
+		"next_toughness": Data.armor_toughness(mini(Data.MAX_GEAR, armor + 1)),
+		"material": armor_mat, "material_name": Data.material_name(armor_mat),
+		"material_have": material_amount(armor_mat),
+		"action": availability("forge_armor")}
 	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
+		"armor": armor_block,
 		# 队伍费用与营火天花板：界面拿这两个数显示"还能不能加人/扩建"。
 		"party_cost": party_cost(), "party_budget": party_budget(),
 		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(),

@@ -196,7 +196,9 @@ static func _progress(state: Dictionary, kind: String) -> int:
 		"any_level":
 			return _extreme(state, "level", true)
 		"any_gear":
-			return _extreme(state, "gear", true)
+			# 装备物品化之后"任意一件装备"有两处：某个人手上的武器，和全队共用的那件甲。
+			# 只看武器会让"把盔甲练满"这件事在成就里完全看不见。
+			return maxi(_extreme(state, "gear", true), int(state.get("armor_gear", 0)))
 		"all_level":
 			# 没有成员时不算达成，避免空旅团意外解锁。
 			if state.roster.is_empty():

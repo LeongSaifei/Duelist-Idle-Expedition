@@ -4,9 +4,11 @@ extends RefCounted
 ## 基准直接取自战斗内核的 config.gd，不再自己抄一份镜像。
 ##
 ## 规则：
-## - 只有生命、伤害、攻击间隔随养成变化，其余字段是职业身份，恒定。
-## - 护甲（原防御）折算成有效生命：hp × (1 + (防御 - 1 级基础防御)/100)。
-##   用"相对 1 级基础防御"的差值，保证 1 级时倍率正好是 1.0。
+## - 生命、伤害、攻击间隔随养成变化，其余字段是职业身份，恒定。
+## - **武器**（每个职业一把）加伤害、缩攻击间隔；**盔甲**（全旅团共用一件）给固定减伤
+##   `toughness`，内核按"每一下少挨 N 点、最少 1 点"结算。
+##   装备物品化之前，护甲是折算成有效生命 `hp × (1 + 护甲/100)` 的 —— 那条路没了：
+##   一件所有人共用的装备按比例减伤，等于给血多的前排发更多红利。
 ## - 射程要加一个受击半径再交给内核：养成里的 number 是「格」的口径
 ##   （旧内核按边缘到边缘判定，实际中心距 = 射程 + 双方半径），
 ##   新内核按「中心 → 目标受击圆表面」判定，所以存进去的射程要补上自己这一侧半径，
@@ -39,23 +41,30 @@ static func baseline(class_id: String) -> Dictionary:
 
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
 ## 专精也在这里生效：射程/溅射/后摇/移速都是内核已有的字段。
-static func definition(hero_id: String, member: Dictionary) -> Dictionary:
+##
+## `armor_gear` 是那件共用白纸盔甲的强化等级（全旅团状态，不在成员身上）。
+static func definition(hero_id: String, member: Dictionary, armor_gear := 0) -> Dictionary:
 	var base_hero: Dictionary = Data.hero(hero_id)
 	var result := baseline(battle_class(hero_id)).duplicate(true)
 	if base_hero.is_empty():
 		return result
 	var mult: Dictionary = Data.growth_multipliers(member)
+	var precise: Dictionary = Data.stats_precise(member, armor_gear)
 	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
-	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0))
 	if spec.has("backswing"):
 		result["backswing"] = float(spec.backswing)
 	if spec.has("move_speed"):
 		result["move_speed"] = float(spec.move_speed)
 	if spec.has("aoe_radius"):
 		result["aoe_radius"] = float(spec.aoe_radius)
-	result["range"] = snappedf(float(Data.stats_precise(member).range) + HURT_RADIUS, 0.01)
-	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
+	result["range"] = snappedf(float(precise.range) + HURT_RADIUS, 0.01)
+	result["hp"] = snappedf(float(result.hp) * float(mult.hp), 0.01)
 	result["damage"] = snappedf(float(result.damage) * float(mult.damage), 0.01)
+	# 固定减伤走内核的可选字段 toughness。**只在大于 0 时写**：
+	# 缺省不写，1 级 0 强化时这份定义才和内核基准逐位相等（有测试钉着这一条）。
+	var toughness := snappedf(float(precise.toughness), 0.1)
+	if toughness > 0.0:
+		result["toughness"] = toughness
 	var interval: float = float(result.attack_interval) * float(mult.interval)
 	var floor_interval: float = float(result.windup) + float(result.backswing)
 	result["attack_interval"] = snappedf(maxf(interval, floor_interval), 0.01)
@@ -63,6 +72,17 @@ static func definition(hero_id: String, member: Dictionary) -> Dictionary:
 
 
 ## 战力粗估：攻击 × 生命，用于界面显示成长幅度（同归于尽时两者相等）。
-static func power(hero_id: String, member: Dictionary) -> int:
-	var definition_row := definition(hero_id, member)
-	return int(round(float(definition_row.damage) * float(definition_row.hp) / maxf(0.01, float(definition_row.attack_interval))))
+## 韧性按"等效生命"折算进去 —— 否则强化盔甲在战力上看不出任何变化，
+## 而它明明让全队每一下少挨一截。折算口径：韧性 T 对抗"每下 D 点"的敌人时，
+## 等效生命是 ×D/(D-T)，这里取一个中段 D = 20 做常数，只用于展示。
+const REFERENCE_HIT := 20.0
+
+
+static func power(hero_id: String, member: Dictionary, armor_gear := 0) -> int:
+	var definition_row := definition(hero_id, member, armor_gear)
+	var eff_hp := float(definition_row.hp)
+	var toughness := float(definition_row.get("toughness", 0.0))
+	if toughness > 0.0:
+		eff_hp *= REFERENCE_HIT / maxf(1.0, REFERENCE_HIT - toughness)
+	return int(round(float(definition_row.damage) * eff_hp
+		/ maxf(0.01, float(definition_row.attack_interval))))

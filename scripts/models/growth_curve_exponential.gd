@@ -11,8 +11,10 @@ extends RefCounted
 ## 0→10 级累计：(7 × (1.6^9 − 1)) / 0.6 = 790 金币。
 ## 0→10 强化累计：材料 15 × (1.35^10 − 1)/0.35 = 819（专属料 ×1.35 = 1,106），金币 382。
 
-const COST_BASE := 7.0
-const COST_RATE := 1.6
+## ⚠ 五个价格底数与增幅是 `static var`（不是 `const`）：设置 → 开发测试 → 数值编辑器
+## 直接改它们，改完下一笔报价就按新值算。正式版把 tuning 那一段删掉时改回 `const` 即可。
+static var COST_BASE := 7.0
+static var COST_RATE := 1.6
 
 const GEAR_STEP := 1.05
 const GEAR_SPEED_STEP := 0.98
@@ -22,9 +24,9 @@ const GEAR_SPEED_STEP := 0.98
 ## - 金币是通用门票，所有角色一个价
 ## 两个底数分开定（不是共用比例），因为金币还要付升级和扩建，不能跟着材料一起疯涨。
 ## 材料是副轴、金币是主轴：按营火 Lv.20 的产出，材料吃到 9~11 小时、金币吃到 60 小时。
-const FORGE_BASE := 15.0
-const FORGE_RATE := 1.35
-const FORGE_GOLD_BASE := 7.0
+static var FORGE_BASE := 15.0
+static var FORGE_RATE := 1.35
+static var FORGE_GOLD_BASE := 7.0
 
 
 ## 复利：从 1 级走到 steps 步之后的倍率。
