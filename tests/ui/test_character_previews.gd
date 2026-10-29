@@ -118,6 +118,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	# 体型是素材属性：巨人本来就是巨人，比普通人类高一头，但不能高出一倍。
 	check.call(giant_height > reference * 1.15 and giant_height < reference * 1.45,
 		"a giant's art stays within a head of a humanoid (%.2fx)" % (giant_height / maxf(1.0, reference)))
+	# 战场是 2.5D 的平面伪装：格子必须**正方形**，且顶部留一条不带格线的空带给背景板。
+	# 以前格子跟着控件拉伸，面板一宽就变成扁格子，人物像被地平线压扁了。
+	battle.size = Vector2(1000, 600)
+	var square_cell: Vector2 = battle._cell_size()
+	var grid_area: Rect2 = battle._grid_area()
+	var board_origin: Vector2 = battle._map_origin()
+	check.call(is_equal_approx(square_cell.x, square_cell.y),
+		"battle cells are square whatever the panel aspect is (%.1f x %.1f)" % [square_cell.x, square_cell.y])
+	check.call(is_equal_approx(grid_area.position.y, 600.0 * battle.TOP_RESERVE),
+		"the battle field keeps the top 20%% of its height free for a scenery backdrop")
+	var board := Rect2(board_origin, Vector2(square_cell.x * float(battle._cols), square_cell.y * float(battle._rows)))
+	check.call(grid_area.encloses(board) and is_equal_approx(board_origin.x, (1000.0 - board.size.x) * 0.5),
+		"the square board stays inside the reserved area and is centred horizontally")
+	# 换个瘦高的面板，格子还是正方形：边长只由"能塞下的最大公共边长"决定。
+	battle.size = Vector2(420, 900)
+	var tall_cell: Vector2 = battle._cell_size()
+	check.call(is_equal_approx(tall_cell.x, tall_cell.y) and tall_cell.x < square_cell.x,
+		"a narrow panel shrinks the square board instead of stretching it")
 	battle.queue_free()
 	# 血条要"一眼看清"：填充色必须够亮够饱和，槽底必须够暗。
 	var bar := preload("res://scripts/views/expedition_battle.gd").new()

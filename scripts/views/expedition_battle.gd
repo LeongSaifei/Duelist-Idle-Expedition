@@ -108,6 +108,14 @@ const VISUAL_CELLS_DEFAULT := 1.0
 ## 首领血条的金色描边。杂兵是近黑描边 + 阵营色填充，
 ## 首领靠这一圈亮金在满屏单位里被一眼挑出来。
 const BOSS_FRAME := Color("ffc93c")
+## 顶部留给背景板的高度比例。这是 2.5D 的伪装手法：逻辑仍然是平面格子，
+## 但画面上方留一条不带格线的空带，日后把战斗场景背景板（远景 / 地平线 / 天光）
+## 贴进去，格子才有"立在地上"的纵深。所以网格能用的高度只有剩下的 80%。
+##
+## 注意它让网格**不再铺满整块控件**：格子做成正方形之后，
+## 宽高比又不等于列数比行数，必然会在某个方向留白 —— 这条空带是**故意**留的，
+## 不是布局漏算。HUD（波次条、返回按钮）本来就贴在左上角，正好落在这条带子里。
+const TOP_RESERVE := 0.20
 ## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
 const ATTACK_MIN_HOLD := 0.30
 
@@ -180,11 +188,14 @@ func clear() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_inside_tree():
+		# 格子边长与网格原点都是从 size 现算的，所以窗口一变整张图都得重画。
 		_sync_sprites()
+		queue_redraw()
 
 
 func _sync_sprites() -> void:
 	var cell := _cell_size()
+	var origin := _map_origin()
 	var seen := {}
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary:
@@ -200,7 +211,7 @@ func _sync_sprites() -> void:
 				continue
 			_sprites[id] = sprite
 			add_child(sprite)
-		_place(sprite, unit, cell)
+		_place(sprite, unit, cell, origin)
 		_play(sprite, id, unit)
 	for id in _sprites.keys():
 		if seen.has(id):
@@ -235,9 +246,12 @@ func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	return sprite
 
 
-func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
+## 贴图摆到格子上。`origin` 是网格左上角（正方形格子 + 顶部背景板空带之后必须带偏移）。
+## 缩放只用 `cell.y`——格子已经是正方形，用哪个分量都一样，写 `y` 是为了
+## 保住"人物占几格高"这条口径：体型表量的是高度。
+func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2, origin := Vector2.ZERO) -> void:
 	var position: Vector2 = unit.get("position", Vector2.ZERO)
-	sprite.position = Vector2(position.x * cell.x, position.y * cell.y)
+	sprite.position = origin + Vector2(position.x * cell.x, position.y * cell.y)
 	var frames := sprite.sprite_frames
 	var names := frames.get_animation_names()
 	var action: StringName = &"idle" if frames.has_animation(&"idle") else StringName(names[0])
@@ -390,18 +404,48 @@ func _first_animation(sprite: AnimatedSprite2D, candidates: Array) -> StringName
 	return sprite.sprite_frames.get_animation_names()[0] if sprite.sprite_frames.get_animation_names().size() > 0 else &"idle"
 
 
+## 一格多大。**边长相等**（正方形格子），取能塞进可用区域的最大公共边长。
+##
+## 以前是 `size / (列数, 行数)`：格子的宽高各自跟着控件拉伸，
+## 控件一宽，格子就变成扁的，人物站在上面像被地平线压扁了 —— 2.5D 的伪装一眼就穿。
+## 现在先算出一个边长，再两边都用它，剩下的空间交给 `_map_origin()` 居中。
 func _cell_size() -> Vector2:
-	return Vector2(maxf(1.0, size.x) / float(maxi(1, _cols)), maxf(1.0, size.y) / float(maxi(1, _rows)))
+	var side := _cell_side()
+	return Vector2(side, side)
+
+
+func _cell_side() -> float:
+	var area := _grid_area()
+	return maxf(1.0, minf(area.size.x / float(maxi(1, _cols)), area.size.y / float(maxi(1, _rows))))
+
+
+## 网格能用的区域：整块控件扣掉顶部那条给背景板留的空带。
+## 位置从 `y = size.y * TOP_RESERVE` 开始，所以背景板永远在最上面、格子永远在它下面。
+func _grid_area() -> Rect2:
+	var top := maxf(0.0, size.y * TOP_RESERVE)
+	return Rect2(0.0, top, maxf(1.0, size.x), maxf(1.0, maxf(0.0, size.y - top)))
+
+
+## 地图左上角在控件里的位置：在可用区域里居中。
+## 格子是正方形之后，"居中"不是为了好看 —— 是让这段留白左右对称，
+## 免得一边贴边一边空一大块，看起来像是地图没画完。
+func _map_origin() -> Vector2:
+	var cell := _cell_size()
+	var board := Vector2(cell.x * float(maxi(0, _cols)), cell.y * float(maxi(0, _rows)))
+	var area := _grid_area()
+	return area.position + (area.size - board) * 0.5
 
 
 ## 地图：先铺部署带底色，再压墙与固定位。
 ## 墙只挡移动、不挡弹道，所以画成实心块而不是投影——单位是可以贴着它绕的。
-func _draw_map(cell: Vector2) -> void:
+## `origin` 是网格左上角：正方形格子 + 顶部空带之后，格子不再是 `column * cell` 这么简单，
+## 所有落到屏幕上的点都必须过这一层偏移，漏一处整排格子就会错位。
+func _draw_map(cell: Vector2, origin: Vector2) -> void:
 	var map_data: Dictionary = snapshot.get("map", {})
 	for row in _rows:
 		var deployment := _row_of(map_data.get("deployment", []), row)
 		for column in _cols:
-			var rect := Rect2(Vector2(column * cell.x, row * cell.y), cell)
+			var rect := Rect2(origin + Vector2(column * cell.x, row * cell.y), cell)
 			if column < deployment.length():
 				var code := deployment[column]
 				if code == "1":
@@ -414,7 +458,7 @@ func _draw_map(cell: Vector2) -> void:
 			if column >= terrain.length():
 				continue
 			var kind := terrain[column]
-			var rect := Rect2(Vector2(column * cell.x, row * cell.y), cell)
+			var rect := Rect2(origin + Vector2(column * cell.x, row * cell.y), cell)
 			if kind == "#":
 				draw_rect(rect, WALL)
 				draw_rect(rect, WALL_EDGE, false, 2.0)
@@ -433,14 +477,14 @@ func _row_of(rows: Variant, index: int) -> String:
 ## 弹道：箭矢是一小段带方向的线，火球是一团带光晕的橙球。
 ## 以前这里什么都不画 —— 游侠、法师、圣骑士和敌方的射手/法师出手时，
 ## 屏幕上只有"站了一下"，看不出攻击发生过。这正是"攻击动画没效果"的主体。
-func _draw_projectiles(cell: Vector2) -> void:
+func _draw_projectiles(cell: Vector2, origin: Vector2) -> void:
 	for projectile in snapshot.get("projectiles", []):
 		if not projectile is Dictionary:
 			continue
 		var position: Vector2 = projectile.get("position", Vector2.ZERO)
 		var destination: Vector2 = projectile.get("destination", position)
-		var from := Vector2(position.x * cell.x, position.y * cell.y)
-		var to := Vector2(destination.x * cell.x, destination.y * cell.y)
+		var from := origin + Vector2(position.x * cell.x, position.y * cell.y)
+		var to := origin + Vector2(destination.x * cell.x, destination.y * cell.y)
 		var kind := String(projectile.get("kind", "arrow"))
 		var ally := String(projectile.get("team", "red")) == "red"
 		if kind == "fireball":
@@ -460,13 +504,13 @@ func _draw_projectiles(cell: Vector2) -> void:
 
 ## 命中：近战是一道斜散开的刃光，远程是一个扩散的环。
 ## 余晖由战斗模型按真实时间衰减（见 Expedition.HIT_LIFE），这里只负责把 ratio 画成大小与透明度。
-func _draw_hits(cell: Vector2) -> void:
+func _draw_hits(cell: Vector2, origin: Vector2) -> void:
 	var life := maxf(0.01, float(snapshot.get("hit_life", 0.26)))
 	for hit in snapshot.get("hits", []):
 		if not hit is Dictionary:
 			continue
 		var position: Vector2 = hit.get("position", Vector2.ZERO)
-		var center := Vector2(position.x * cell.x, position.y * cell.y)
+		var center := origin + Vector2(position.x * cell.x, position.y * cell.y)
 		var ratio := clampf(float(hit.get("life", 0.0)) / life, 0.0, 1.0)
 		var grow := 1.0 - ratio
 		if String(hit.get("kind", "melee")) == "melee":
@@ -485,17 +529,22 @@ func _draw_hits(cell: Vector2) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), FLOOR)
 	var cell := _cell_size()
-	_draw_map(cell)
+	var origin := _map_origin()
+	var board := Rect2(origin, Vector2(cell.x * float(_cols), cell.y * float(_rows)))
+	# 顶部这条空带（`_grid_area().position.y` 以上）到此为止什么都不画：
+	# 它是留给背景板的位置。铺底色、画格线、摆单位全都不许越过去，
+	# 否则日后的背景板会和格子糊在一起，纵深就又没了。
+	_draw_map(cell, origin)
 	for x in range(_cols + 1):
-		var px := x * cell.x
-		draw_line(Vector2(px, 0.0), Vector2(px, cell.y * _rows), GRID, 1.0)
+		var px := origin.x + x * cell.x
+		draw_line(Vector2(px, board.position.y), Vector2(px, board.end.y), GRID, 1.0)
 	for y in range(_rows + 1):
-		var py := y * cell.y
-		draw_line(Vector2(0.0, py), Vector2(cell.x * _cols, py), GRID, 1.0)
+		var py := origin.y + y * cell.y
+		draw_line(Vector2(board.position.x, py), Vector2(board.end.x, py), GRID, 1.0)
 	# 弹道与命中都画在单位贴图之下（贴图是子节点，天然盖在上面），
 	# 但它们在格子之间飞行/爆开，玩家照样看得见 —— 这里要的是"有东西飞过去"，不是精确遮挡。
-	_draw_projectiles(cell)
-	_draw_hits(cell)
+	_draw_projectiles(cell, origin)
+	_draw_hits(cell, origin)
 	# 血条分两步：先统一排位，再画。
 	# 原因是两个人并排（甚至几乎重叠）站着时，各自头顶那条会直接盖在一起，
 	# 后画的把先画的挡掉，看起来就像某个人没有血条、或者两个人的血量混成一条。
@@ -505,7 +554,7 @@ func _draw() -> void:
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
 			continue
-		bar_rects[_unit_key(unit)] = _place_bar(unit, cell, placed)
+		bar_rects[_unit_key(unit)] = _place_bar(unit, cell, placed, origin)
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary:
 			continue
@@ -514,7 +563,7 @@ func _draw() -> void:
 			continue
 		var max_hp := maxf(1.0, float(unit.get("max_hp", 1.0)))
 		var position: Vector2 = unit.get("position", Vector2.ZERO)
-		var center := Vector2(position.x * cell.x, position.y * cell.y)
+		var center := origin + Vector2(position.x * cell.x, position.y * cell.y)
 		var bar: Rect2 = bar_rects.get(_unit_key(unit), Rect2())
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)
 		if bar.has_area():
@@ -546,9 +595,10 @@ func _unit_key(unit: Dictionary) -> String:
 
 ## 排一条血条的位置：默认挂在头顶，被占就往上抬一层。
 ## 最多抬四层 —— 六个单位挤在同一格也够用；抬到顶还要撞就只能叠着了。
-func _place_bar(unit: Dictionary, cell: Vector2, placed: Array) -> Rect2:
+## `origin` 缺省为零：用例只关心血条的**尺寸**（首领比杂兵宽/高），与网格偏移无关。
+func _place_bar(unit: Dictionary, cell: Vector2, placed: Array, origin := Vector2.ZERO) -> Rect2:
 	var position: Vector2 = unit.get("position", Vector2.ZERO)
-	var center := Vector2(position.x * cell.x, position.y * cell.y)
+	var center: Vector2 = origin + Vector2(position.x * cell.x, position.y * cell.y)
 	# 首领的血条更宽更高：贴图放大了，头顶那条要是还按杂兵尺寸画，
 	# 视觉上会像是"旁边有个小怪的血条飘在它头上"。
 	var boss := bool(unit.get("boss", false))
