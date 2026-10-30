@@ -150,7 +150,7 @@ func _build_settlement() -> void:
 	settle_map_button.tooltip_text = "收起战报，回到地图重新选关。"
 	settle_actions.add_child(settle_map_button)
 	settle_retry_button = _button("重玩", func(): settle_action.emit("retry"))
-	UI.button_icon(settle_retry_button, "repeat", 16)
+	UI.button_icon(settle_retry_button, "restore", 16)
 	settle_retry_button.tooltip_text = "再打一遍这一关。已通关的关卡就是刷关，奖励按重复挑战结算。"
 	settle_actions.add_child(settle_retry_button)
 	settle_next_button = _button("下一关", func(): settle_action.emit("next"))

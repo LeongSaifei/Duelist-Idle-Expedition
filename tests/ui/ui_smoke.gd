@@ -242,7 +242,7 @@ func _test_recruit_surface() -> void:
 		"a cleared stage is marked on the map")
 	check(String(map_view.markers[1].text).begins_with("▶"),
 		"the stage the player is pointing at is highlighted")
-	check(map_view.markers[2].disabled and map_view.markers[2].modulate != Color.WHITE,
+	check(map_view.markers[2].disabled and map_view.markers[2].get_theme_color("font_disabled_color") != map_view.markers[1].get_theme_color("font_color"),
 		"a stage that is still locked is greyed out and disabled")
 	map_view.set_map(null, [], "")
 
@@ -945,9 +945,9 @@ func _test_concealed() -> void:
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		var pixels := window.get_texture().get_image()
-		check(pixels.get_pixel(pixels.get_width() / 3, 2).a == 0.0, "top gaps remain transparent instead of drawing a rectangular background")
+		check(pixels.get_pixel(pixels.get_width() / 3, 2).a > 0.99, "continuous paper header covers the former desktop gaps")
 		var gap := Vector2(window.size.x / 3.0, 2)
-		check(not Geometry2D.is_point_in_polygon(gap, window.mouse_passthrough_polygon), "transparent header gap is excluded from the native input region")
+		check(Geometry2D.is_point_in_polygon(gap, window.mouse_passthrough_polygon), "native input region follows the continuous paper header")
 	ui._show_help()
 	await click(ui.refs.hide_dock)
 	check(not ui.window_mode.concealed and ui.modal.visible, "eye button cannot hide the dock behind an active confirmation")

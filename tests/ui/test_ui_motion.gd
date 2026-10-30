@@ -67,4 +67,26 @@ func run(tree: SceneTree, check: Callable) -> void:
 	motion._settle_framerate()
 	check.call(Engine.max_fps == 60, "open management and dialog windows keep the responsive frame limit")
 	host.free()
+	# Surface shaders belong to paper draw commands, never inherited text/sprites.
+	var panel := PanelContainer.new()
+	panel.size = Vector2(500, 300)
+	tree.root.add_child(panel)
+	var caption := Label.new()
+	caption.text = "清晰的文字"
+	panel.add_child(caption)
+	var surfaces := preload("res://scripts/views/ui_surface_effects.gd").new()
+	panel.add_child(surfaces)
+	surfaces.configure(panel)
+	check.call(panel.material is ShaderMaterial and caption.material == null and not caption.use_parent_material, "paper shading leaves child typography on its original material")
+	panel.size = Vector2(620, 360)
+	check.call(panel.material.get_shader_parameter("surface_size") == panel.size, "paper grain follows resized panel dimensions")
+	surfaces.set_enabled(false)
+	check.call(panel.material.get_shader_parameter("motion_enabled") == 0.0, "reduce motion stops shader light and dust while retaining static paper grain")
+	var extra := PanelContainer.new()
+	panel.add_child(extra)
+	await tree.process_frame
+	check.call(extra.material is ShaderMaterial and extra.material.get_shader_parameter("motion_enabled") == 0.0, "new panels inherit the current reduced-motion preference")
+	surfaces.set_enabled(true)
+	check.call(panel.material.get_shader_parameter("motion_enabled") == 1.0 and extra.material.get_shader_parameter("motion_enabled") == 1.0, "reenabling motion updates all existing surface materials")
+	panel.free()
 	Engine.max_fps = previous_fps

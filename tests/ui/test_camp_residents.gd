@@ -12,6 +12,31 @@ func run(tree: SceneTree, check: Callable) -> void:
 	dock.size = Vector2(1280, 160)
 	dock.arrange()
 	var layer = dock.residents
+	# Facility lighting changes material state, never building geometry or input.
+	var facility: Button = dock.nav.forge
+	var art: TextureRect = facility.art_nodes()[0]
+	var authored_position := art.position
+	var authored_size := art.size
+	facility.set_motion_enabled(false)
+	facility.grab_focus()
+	check.call(facility.hover_amount == 1.0 and art.material.get_shader_parameter("hover_amount") == 1.0, "keyboard focus highlights the whole building even with reduced motion")
+	facility.button_down.emit()
+	check.call(facility.press_amount == 0.0, "reduced motion suppresses building press animation")
+	facility.release_focus()
+	facility.set_motion_enabled(true)
+	facility.grab_focus()
+	await tree.create_timer(0.2).timeout
+	check.call(facility.hover_amount > 0.99 and art.position == authored_position and art.size == authored_size, "facility hover settles without shifting art or its hit area")
+	facility.button_down.emit()
+	check.call(facility.press_amount == 1.0 and dock.nav.camp.press_amount == 0.0, "press feedback lights only the targeted facility")
+	facility.set_motion_enabled(false)
+	check.call(facility.press_amount == 0.0, "reducing motion immediately cancels an in-flight building flash")
+	facility.release_focus()
+	preload("res://scripts/views/camp_texture_motion.gd").apply(dock, false)
+	check.call(dock.get_node("Atmosphere").material.get_shader_parameter("motion_enabled") == 0.0 and dock.scenery.get_node("Sky").material.get_shader_parameter("motion_enabled") == 0.0, "reduced motion freezes clouds, foliage and drifting particles")
+	check.call(dock.foreground_scenery.visible and dock.get_node("Atmosphere").mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground details remain visible while the atmosphere passes input through")
+	preload("res://scripts/views/camp_texture_motion.gd").apply(dock, true)
+	facility.set_motion_enabled(true)
 	for width in [800, 1280, 1920]:
 		dock.size.x = width
 		dock.arrange()

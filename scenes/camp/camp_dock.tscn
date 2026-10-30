@@ -40,47 +40,57 @@
 [ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/settings.svg" id="shared_18"]
 [ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/exit.svg" id="shared_19"]
 
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air_shader"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
+[sub_resource type="ShaderMaterial" id="chrome_material"]
+shader = ExtResource("chrome_shader")
+
+[sub_resource type="ShaderMaterial" id="air_material"]
+resource_local_to_scene = true
+shader = ExtResource("air_shader")
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cwjsx"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xtypw"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86ign"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_66dp2"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sa4p"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7laq"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5w43g"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1sqko"]
-content_margin_left = 24.0
-content_margin_right = 24.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [node name="CampDock" type="Control" unique_id=841014373]
+material = SubResource("chrome_material")
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -114,7 +124,7 @@ texture_filter = 1
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -176.0
+offset_left = -104.0
 offset_bottom = 32.0
 mouse_default_cursor_shape = 2
 theme_override_constants/h_separation = 12
@@ -138,7 +148,7 @@ texture_filter = 1
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_right = 176.0
+offset_right = 104.0
 offset_bottom = 32.0
 mouse_default_cursor_shape = 2
 theme_override_constants/h_separation = 12
@@ -396,6 +406,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Plaque" type="Panel" parent="Roster" unique_id=1161397140]
+material = SubResource("chrome_material")
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
@@ -608,6 +619,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Plaque" type="Panel" parent="Forge" unique_id=1234164389]
+material = SubResource("chrome_material")
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
@@ -817,6 +829,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Plaque" type="Panel" parent="Camp" unique_id=82480027]
+material = SubResource("chrome_material")
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
@@ -947,6 +960,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Plaque" type="Panel" parent="Achievements" unique_id=1518981940]
+material = SubResource("chrome_material")
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
@@ -1145,6 +1159,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Plaque" type="Panel" parent="Pvp" unique_id=1820807814]
+material = SubResource("chrome_material")
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 1.0
@@ -1181,8 +1196,19 @@ horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
 
+[node name="Atmosphere" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 37.0
+offset_top = 34.0
+offset_right = -37.0
+offset_bottom = -24.0
+mouse_filter = 2
+material = SubResource("air_material")
+metadata/camp_shader_motion = true
+
 [node name="Residents" parent="." unique_id=1580467679 instance=ExtResource("camp_residents")]
-visible = false
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -1193,7 +1219,6 @@ offset_bottom = -2.0
 stations = PackedFloat32Array(0.22, 0.46, 0.62, 0.84, 0.09, 0.73)
 
 [node name="ForegroundScenery" parent="." unique_id=1825590372 instance=ExtResource("camp_foreground")]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

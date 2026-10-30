@@ -5,7 +5,7 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const TOP := 32.0
 const RAIL := 36.0
-const TAB_WIDTH := 176.0
+const TAB_WIDTH := 104.0
 ## 顶栏资源格：金币 / 木材 / 铁锭 / 秘银。前两格在 .tscn 里，后两格由
 ## _ensure_extra_resources() 在运行时补——组员的场景只有两种资源，
 ## 在这里补既不冲突场景文件，也不会因为场景重排而错位。
@@ -42,6 +42,7 @@ func _ready() -> void:
 	foreground_scenery = $ForegroundScenery
 	message_timer = $MessageTimer
 	_ensure_extra_resources()
+	_style_chrome()
 	message_timer.timeout.connect(func(): refs.toast.visible = false; _update_status())
 	for button in [refs.home, nav.expedition]:
 		button.mouse_entered.connect(queue_redraw)
@@ -90,6 +91,8 @@ func arrange() -> void:
 	resource_width = minf(340, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	_arrange_resources()
 	residents.set_ground(scenery.position.y + scenery.ground_level() - residents.position.y)
+	if has_node("Atmosphere"):
+		$Atmosphere.material.set_shader_parameter("extent", $Atmosphere.size)
 	queue_redraw()
 
 ## 四格等分右上角。场景里写的 offset 只当编辑器预览，运行时一律按实际宽度重排，
@@ -136,14 +139,26 @@ func _update_status() -> void:
 		refs.toast.visible = false
 
 func window_polygon() -> PackedVector2Array:
+	# The continuous paper header and its native input region share one outline.
 	var w := size.x
-	return PackedVector2Array([Vector2(0, TOP), Vector2(0, 8), Vector2(status_width, 8), Vector2(status_width, TOP), Vector2(w / 2 - TAB_WIDTH, TOP), Vector2(w / 2 - TAB_WIDTH + 15, 0), Vector2(w / 2 + TAB_WIDTH - 15, 0), Vector2(w / 2 + TAB_WIDTH, TOP), Vector2(w - resource_width, TOP), Vector2(w - resource_width, 8), Vector2(w, 8), Vector2(w, size.y), Vector2(0, size.y)])
+	return PackedVector2Array([Vector2(2, 0), Vector2(w - 2, 0), Vector2(w, 2), Vector2(w, size.y), Vector2(0, size.y), Vector2(0, 2)])
 
-func _shape(points: Array, fill: Color, border := Color("8b9075")) -> void:
-	var polygon := PackedVector2Array(points)
-	draw_colored_polygon(polygon, fill)
-	polygon.append(polygon[0])
-	draw_polyline(polygon, border, 2.0, false)
+func _style_chrome() -> void:
+	for button in [refs.home, nav.expedition]:
+		for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			button.add_theme_color_override(state, Color("493e31"))
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_constant_override("h_separation", 8)
+	for button in [refs.compact_dock, refs.save, refs.hide_dock, refs.dock_drag, nav.settings, refs.quit]:
+		# Large input targets remain; only the visual chrome becomes lighter.
+		button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		button.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+		button.add_theme_stylebox_override("hover", UI.ornament("f8f0da", "d0bd96", 4, "button"))
+		for state in ["pressed", "hover_pressed"]:
+			button.add_theme_stylebox_override(state, UI.ornament("dcc8a3", "b29b72", 4, "button"))
+		button.add_theme_stylebox_override("focus", UI.ornament("00000000", "a5794e", 4, "focus"))
+		button.add_theme_constant_override("icon_max_width", 17)
+	refs.camp_badge.add_theme_color_override("font_color", Color("5e7159"))
 
 func _draw() -> void:
 	if refs.is_empty() or size.x < 1:
@@ -152,21 +167,38 @@ func _draw() -> void:
 	var h := size.y
 	var scene := Rect2(0, TOP, w, h - TOP)
 	if background_texture != null:
-		# Cover without stretching; keep the ground at the bottom when height changes.
 		var extent := background_texture.get_size()
 		var factor := maxf(scene.size.x / extent.x, scene.size.y / extent.y)
 		var crop := scene.size / factor
 		draw_texture_rect_region(background_texture, scene, Rect2(Vector2((extent.x - crop.x) / 2, extent.y - crop.y), crop))
 	else:
 		draw_rect(scene, Color("d8e9e5"))
-	draw_rect(scene, Color("84957b"), false, 2)
+	# One quiet paper surround replaces the stacked raised control frames.
+	draw_rect(Rect2(0, 0, w, TOP), Color("eee8d8"))
+	draw_line(Vector2(2, 1), Vector2(w - 2, 1), Color("faf5e8"))
+	draw_line(Vector2(0, TOP - 1), Vector2(w, TOP - 1), Color("b9ad91"))
 	for x in [0.0, w - RAIL]:
-		draw_rect(Rect2(x, TOP, RAIL, h - TOP), Color("d9c99e"))
-		draw_rect(Rect2(x, TOP, RAIL, h - TOP), Color("8c8c6e"), false, 1.5)
-	_shape([Vector2(0, 8), Vector2(status_width - 5, 8), Vector2(status_width, TOP), Vector2(0, TOP)], Color("eee6cc"))
-	_shape([Vector2(w - resource_width + 5, 8), Vector2(w, 8), Vector2(w, TOP), Vector2(w - resource_width, TOP)], Color("eee6cc"))
+		draw_rect(Rect2(x, TOP, RAIL, h - TOP), Color("e7dfca"))
+		for index in [1, 2]:
+			var y: float = TOP + (h - TOP) * index / 3.0
+			draw_line(Vector2(x + 10, y), Vector2(x + RAIL - 10, y), Color("c9b995"))
+	draw_line(Vector2(RAIL - 1, TOP), Vector2(RAIL - 1, h), Color("baae91"))
+	draw_line(Vector2(w - RAIL, TOP), Vector2(w - RAIL, h), Color("baae91"))
+	draw_line(Vector2(0, h - 1), Vector2(w, h - 1), Color("b6a887"))
+	# Compact navigation reads like two labels on a single wooden rail.
 	for i in range(2):
 		var button: Button = refs.home if i == 0 else nav.expedition
-		var active := button.button_pressed or button.is_hovered() or button.has_focus()
+		var selected := button.button_pressed
+		var hovered := button.is_hovered() or button.has_focus()
 		var x := w / 2 - TAB_WIDTH + TAB_WIDTH * i
-		_shape([Vector2(x, TOP), Vector2(x + (15 if i == 0 else 0), 0), Vector2(x + TAB_WIDTH - (15 if i == 1 else 0), 0), Vector2(x + TAB_WIDTH, TOP)], Color("e6d4a9" if active else "c8c5b5"), Color("847460"))
+		if selected or hovered:
+			draw_style_box(UI.ornament("e1cfab" if selected else "f7efdd", "c6b18b", 0, "button"), Rect2(x + 4, 4, TAB_WIDTH - 8, TOP - 8))
+		if selected:
+			draw_line(Vector2(x + 18, TOP - 4), Vector2(x + TAB_WIDTH - 18, TOP - 4), Color("985e45"), 2.0)
+		elif hovered:
+			draw_line(Vector2(x + 22, TOP - 4), Vector2(x + TAB_WIDTH - 22, TOP - 4), Color("b4a17d"))
+	# Resource dividers group the inventory without boxing every number.
+	var slot := resource_width / float(RESOURCES.size())
+	for index in range(1, RESOURCES.size()):
+		var x := w - resource_width + slot * index
+		draw_line(Vector2(x, 10), Vector2(x, 23), Color("d3c6aa"))

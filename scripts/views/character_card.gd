@@ -41,7 +41,7 @@ func apply_codex_skin() -> void:
 	status.add_theme_color_override("font_color", Color("934e3c"))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var selected: bool = state in ["pressed", "hover_pressed"]
-		var style := UI.ornament("d9c5a3" if selected else ("f2e7cc" if state == "hover" else "e9dec3"), "a8553e" if selected else "c5b28e", 4, "card")
+		var style := UI.ornament("e8d6b9" if selected else ("faf4e5" if state == "hover" else "f0ebdc"), "a8553e" if selected else "c8bfaa", 4, "card")
 		style.selected = selected
 		if state == "focus":
 			style.kind = "focus"

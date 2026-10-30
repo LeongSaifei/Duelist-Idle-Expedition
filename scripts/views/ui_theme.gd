@@ -2,11 +2,11 @@ extends RefCounted
 ## Shared paper, ink and vermilion skin for every game surface.
 const Typography = preload("res://scripts/views/typography.gd")
 const DEFAULT_FONT = Typography.BODY
-const INK := Color("43382d")
-const MUTED := Color("806e57")
+const INK := Color("353b34")
+const MUTED := Color("746c5c")
 const GREEN := Color("526448")
 const ORANGE := Color("934e3c")
-const BG := Color("ded0af")
+const BG := Color("e5decb")
 static var pixel_textures := {}
 
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:

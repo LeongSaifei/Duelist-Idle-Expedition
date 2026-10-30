@@ -1,6 +1,11 @@
 extends Control
 ## Map projection only: normalized locations and availability come from the PvE module.
 const UI = preload("res://scripts/views/ui_theme.gd")
+# Reuse still frames from the world's art pack. Static scenery honors reduced
+# motion automatically and never changes the provider's map or stage positions.
+const MOUNTAIN = preload("res://assets/backgrounds/frames/far/fuji/000.png")
+const SHRINE = preload("res://assets/backgrounds/frames/far/shrine_island/000.png")
+const CASTLE = preload("res://assets/backgrounds/frames/far/hill_castle/000.png")
 signal location_requested(id: String)
 var background: Texture2D
 var locations: Array = []
@@ -50,7 +55,9 @@ func _rebuild() -> void:
 		marker.toggle_mode = true
 		marker.set_pressed_no_signal(current)
 		marker.disabled = locked
-		marker.modulate = Color(0.62, 0.66, 0.72) if locked else Color.WHITE
+		if locked:
+			marker.add_theme_stylebox_override("disabled", UI.ornament("d8d9ca", "aaae9b", 6, "button"))
+			marker.add_theme_color_override("font_disabled_color", Color("686e60"))
 		if current:
 			marker.add_theme_color_override("font_color", UI.ORANGE)
 			# 当前关给一圈描边：只靠一个 ▶ 前缀在两三处钉子之间不够醒目。
@@ -90,6 +97,35 @@ func _arrange() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	UI.pixel_box("eee8d7", "a28e73", 8).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
+	UI.ornament("e3e4d5", "b3b49e", 8).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
 	if background != null:
 		draw_texture_rect(background, map_rect, false)
+		return
+	# A faded landscape gives the untextured provider map a sense of place.
+	# Keep the route readable and leave the original normalized hit areas intact.
+	_draw_landmark(MOUNTAIN, Vector2(0.54, 0.06), 0.73, Color(0.58, 0.66, 0.60, 0.26))
+	_draw_landmark(CASTLE, Vector2(0.80, 0.28), 0.29, Color(0.58, 0.62, 0.53, 0.27))
+	_draw_landmark(SHRINE, Vector2(0.15, 0.70), 0.30, Color(0.69, 0.63, 0.48, 0.28))
+	# Cartographic route follows the provider's ordered locations, never inventing
+	# additional stages. Dashes distinguish it from a clickable control.
+	for index in range(1, markers.size()):
+		var a := markers[index - 1].position + markers[index - 1].size / 2
+		var b := markers[index].position + markers[index].size / 2
+		var distance := a.distance_to(b)
+		if distance < 1:
+			continue
+		var direction := (b - a) / distance
+		for step in range(0, int(distance), 12):
+			var from := a + direction * step
+			var to := a + direction * minf(step + 5, distance)
+			draw_line(from, to, Color(0.40, 0.44, 0.35, 0.46), 1.0)
+	# A restrained inset rule frames the scenery without competing with nodes.
+	draw_style_box(UI.ornament("00000000", "c6c7b2", 0), Rect2(Vector2(7, 7), (size - Vector2(14, 14)).max(Vector2.ONE)))
+
+func _draw_landmark(texture: Texture2D, origin: Vector2, width_fraction: float, tint: Color) -> void:
+	var width := minf(size.x * width_fraction, size.y * 1.45)
+	var extent := Vector2(width, width * texture.get_height() / texture.get_width())
+	var center := Vector2(size.x * origin.x, size.y * origin.y)
+	var position := center - Vector2(extent.x / 2, 0)
+	position.y = maxf(10, minf(position.y, size.y - extent.y - 12))
+	draw_texture_rect(texture, Rect2(position, extent), false, tint)

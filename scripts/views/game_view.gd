@@ -22,6 +22,7 @@ signal preferences_changed(values: Dictionary)
 signal economy_test_requested(enabled: bool)
 ## 清理"测试补给被写进存档"留下的库存（旧版本会写盘，那些档需要洗一次）。
 signal economy_repair_requested
+var surface_effects: Node
 var motion_feedback: Node
 var _resource_values := {}
 var presentation: Dictionary = {}
@@ -111,6 +112,9 @@ func update_progress(progress: Dictionary) -> void:
 func _ready() -> void:
 	_bind_scene()
 	_build_extras()
+	surface_effects = preload("res://scripts/views/ui_surface_effects.gd").new()
+	add_child(surface_effects)
+	surface_effects.configure(self)
 	motion_feedback = Motion.new()
 	motion_feedback.name = "InterfaceMotion"
 	add_child(motion_feedback)
@@ -1415,8 +1419,7 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
-	for scenery_node in [camp_dock.scenery, camp_dock.foreground_scenery]:
-		scenery_node.set_motion_enabled(enabled)
+	preload("res://scripts/views/camp_texture_motion.gd").apply(camp_dock, enabled)
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		nav[key].set_motion_enabled(enabled)
 	if achievement_page != null:
@@ -1425,6 +1428,8 @@ func _sync_portrait_playback() -> void:
 		achievement_notice.set_motion_enabled(enabled)
 	if is_instance_valid(camp_dock):
 		camp_dock.residents.set_motion_enabled(enabled)
+	if surface_effects != null:
+		surface_effects.set_enabled(enabled)
 	if motion_feedback != null:
 		motion_feedback.set_enabled(enabled)
 	if refs.has("roster_browser"):

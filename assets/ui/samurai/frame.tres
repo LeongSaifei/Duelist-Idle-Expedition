@@ -1,13 +1,14 @@
-[gd_resource type="StyleBox" load_steps=2 format=3]
+[gd_resource type="StyleBox" format=3]
 
-[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="style"]
+[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="1_61dyr"]
 
 [resource]
-script = ExtResource("style")
-kind = "window"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 20.0
 content_margin_top = 20.0
 content_margin_right = 20.0
 content_margin_bottom = 20.0
-bg_color = Color(0.87058824, 0.81176471, 0.68627451, 1)
-border_color = Color(0.57254902, 0.46274510, 0.32549020, 1)
+script = ExtResource("1_61dyr")
+kind = "window"
+bg_color = Color(0.8980392, 0.87058824, 0.79607844, 1)

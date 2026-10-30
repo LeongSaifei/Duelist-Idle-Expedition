@@ -6,6 +6,11 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/leaves.tres" id="art_3"]
 [ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
 
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]
+[sub_resource type="ShaderMaterial" id="foliage_material"]
+resource_local_to_scene = true
+shader = ExtResource("foliage_shader")
+
 [node name="CampScenery" type="Control" unique_id=261206934]
 texture_filter = 1
 clip_contents = true
@@ -17,6 +22,8 @@ mouse_filter = 2
 script = ExtResource("script")
 
 [node name="Grass01" type="TextureRect" parent="." unique_id=669925192]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 19.0
@@ -40,6 +47,8 @@ texture = ExtResource("art_1")
 expand_mode = 1
 
 [node name="Flowers01" type="TextureRect" parent="." unique_id=1022666367]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 73.0
@@ -51,6 +60,8 @@ texture = ExtResource("art_2")
 expand_mode = 1
 
 [node name="Grass02" type="TextureRect" parent="." unique_id=1651355517]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 279.0
@@ -62,6 +73,8 @@ texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="Leaves01" type="TextureRect" parent="." unique_id=1375330027]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 444.0
@@ -74,6 +87,8 @@ expand_mode = 1
 flip_h = true
 
 [node name="Grass03" type="TextureRect" parent="." unique_id=1556358069]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 467.0
@@ -85,6 +100,8 @@ texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="Flowers02" type="TextureRect" parent="." unique_id=1019169366]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 698.0
@@ -96,6 +113,8 @@ texture = ExtResource("art_2")
 expand_mode = 1
 
 [node name="Grass04" type="TextureRect" parent="." unique_id=1786598949]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 754.0
@@ -108,6 +127,8 @@ expand_mode = 1
 flip_h = true
 
 [node name="Leaves02" type="TextureRect" parent="." unique_id=81927385]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 764.0
@@ -119,6 +140,8 @@ texture = ExtResource("art_3")
 expand_mode = 1
 
 [node name="Grass05" type="TextureRect" parent="." unique_id=770849186]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 882.0
@@ -141,6 +164,8 @@ texture = ExtResource("art_1")
 expand_mode = 1
 
 [node name="Flowers03" type="TextureRect" parent="." unique_id=1837314740]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 978.0
@@ -153,6 +178,8 @@ expand_mode = 1
 flip_h = true
 
 [node name="Leaves03" type="TextureRect" parent="." unique_id=717685933]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 1126.0
@@ -164,6 +191,8 @@ texture = ExtResource("art_3")
 expand_mode = 1
 
 [node name="Grass06" type="TextureRect" parent="." unique_id=1928013006]
+material = SubResource("foliage_material")
+metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
 offset_left = 1161.0

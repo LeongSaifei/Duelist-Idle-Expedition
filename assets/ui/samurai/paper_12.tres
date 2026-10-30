@@ -1,13 +1,14 @@
-[gd_resource type="StyleBox" load_steps=2 format=3]
+[gd_resource type="StyleBox" format=3]
 
-[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="style"]
+[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="1_cvceh"]
 
 [resource]
-script = ExtResource("style")
-kind = "panel"
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
 content_margin_bottom = 12.0
-bg_color = Color(0.93333333, 0.89411765, 0.80000000, 1)
-border_color = Color(0.71372549, 0.63137255, 0.48627451, 1)
+script = ExtResource("1_cvceh")
+bg_color = Color(0.9529412, 0.92941177, 0.8627451, 1)
+border_color = Color(0.7529412, 0.7137255, 0.62352943, 1)
