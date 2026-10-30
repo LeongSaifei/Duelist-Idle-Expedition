@@ -116,6 +116,7 @@ func _ready() -> void:
 		browser.character_presented.connect(func(): motion_feedback.reveal(browser.portrait_view))
 	window_mode.layout_changed.connect(_adapt_layout)
 	window_mode.configure(get_window(), management_window, dialog_window)
+	window_mode.menu_action_requested.connect(handle_desktop_action)
 	window_mode.preferences_changed.connect(_save_settings)
 	_refresh()
 	_return_to_camp()
@@ -1487,3 +1488,32 @@ func has_active_dialog() -> bool:
 
 func focus_dialog() -> void:
 	dialog_window.grab_focus()
+
+
+## Shared by native menus and the status indicator; use the normal save/dialog flow.
+func handle_desktop_action(action: String) -> void:
+	if has_active_dialog():
+		focus_dialog()
+		return
+	match action:
+		"show":
+			_set_concealed(false)
+			_set_compact(false)
+			_return_to_camp()
+			get_window().mode = Window.MODE_WINDOWED
+			get_window().grab_focus()
+		"roster", "expedition", "settings", "achievements":
+			_navigate(action)
+		"save":
+			save_requested.emit()
+		"quit":
+			_request_quit()
+		"compact":
+			_set_compact(not window_mode.compact)
+		"hide":
+			_set_concealed(true)
+		"reset_windows":
+			window_mode.reset_layout()
+		"about":
+			_set_concealed(false)
+			show_modal("关于远征旅团", "远征旅团 · Expedition Guild\n版本 %s\n桌面放置远征游戏" % ProjectSettings.get_setting("application/config/version", "0.1"))

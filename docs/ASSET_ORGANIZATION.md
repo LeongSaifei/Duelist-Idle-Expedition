@@ -19,7 +19,7 @@
 | 历史素材 | `archive/` | 被替代的源图和历史版本，不作为当前运行依赖 |
 | 临时与检查输出 | `.local/artifacts/`、`.local/outputs/` | 中间构建数据、临时帧截图与本地检查结果，不作为运行依赖 |
 
-**动画资源目录统一拼写为 `assets/animations/`，使用复数。禁止创建 `assets/animation/`。** `docs/ANIMATION/` 是历史美术资料目录，其大写名称不代表运行素材路径。
+**动画资源目录统一拼写为 `assets/animations/`，使用复数。禁止创建 `assets/animation/`。** `docs/animation/` 是历史美术资料目录，不作为运行素材目录。
 
 按素材的用途分类，不只看文件后缀。例如 `.tres` 可以是 UI 样式、字体配置或动画资源，分别留在自己的业务目录；PNG 即使包含动画帧，依然是图片素材，应放在相应图片目录。
 

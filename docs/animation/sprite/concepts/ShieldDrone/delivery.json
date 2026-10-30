@@ -1,0 +1,105 @@
+{
+  "unit": "Monsters/Clockwork/ShieldDrone",
+  "pixel_density": 2,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "frame_count": 25,
+  "roles": [
+    {
+      "id": "Monsters/Clockwork/ShieldDrone",
+      "name": "ShieldDrone",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "fly",
+          "frame_count": 4,
+          "fps": 10.0,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "shield",
+          "frame_count": 4,
+          "fps": 8.0,
+          "loop": false
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "name": "LaserShot",
+      "animations": [
+        {
+          "name": "lasershot",
+          "frame_count": 3,
+          "fps": 16.0,
+          "loop": false
+        }
+      ],
+      "parent_id": "Monsters/Clockwork/ShieldDrone",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/LaserShot/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/LaserShot/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "name": "MatrixShield",
+      "animations": [
+        {
+          "name": "matrixshield",
+          "frame_count": 2,
+          "fps": 6.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Monsters/Clockwork/ShieldDrone",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/MatrixShield/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/MatrixShield/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/ShieldDrone_tone/report.json",
+  "preserved_files": 3783,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
+}

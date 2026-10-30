@@ -1,0 +1,89 @@
+{
+  "unit": "Monsters/Abyssal/TideCaller",
+  "pixel_density": 2,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "frame_count": 23,
+  "roles": [
+    {
+      "id": "Monsters/Abyssal/TideCaller",
+      "name": "TideCaller",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "float",
+          "frame_count": 4,
+          "fps": 7.0,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "wave",
+          "frame_count": 4,
+          "fps": 8.0,
+          "loop": false
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Abyssal/TideCaller/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Abyssal/TideCaller/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Abyssal/TideCaller/TidalWave",
+      "name": "TidalWave",
+      "animations": [
+        {
+          "name": "tidalwave",
+          "frame_count": 3,
+          "fps": 12.0,
+          "loop": false
+        }
+      ],
+      "parent_id": "Monsters/Abyssal/TideCaller",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Abyssal/TideCaller/TidalWave/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Abyssal/TideCaller/TidalWave/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/TideCaller_tone/report.json",
+  "preserved_files": 3814,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
+}

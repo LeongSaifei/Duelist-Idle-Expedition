@@ -29,6 +29,10 @@ class AssetLayoutTests(unittest.TestCase):
         (self.root / 'assets' / 'animation').mkdir()
         self.assertTrue(any('plural' in item for item in validate(self.root)))
 
+    def test_rejects_uppercase_art_documentation_directory(self):
+        (self.root / 'docs' / 'animation'.upper()).mkdir(parents=True)
+        self.assertTrue(any('lowercase docs/animation' in item for item in validate(self.root)))
+
     def test_rejects_png_mixed_with_godot_resources(self):
         (self.animations / 'weapon.png').write_bytes(b'PNG fixture')
         self.assertTrue(any('not images' in item for item in validate(self.root)))

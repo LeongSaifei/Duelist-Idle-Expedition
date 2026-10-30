@@ -1,0 +1,89 @@
+{
+  "unit": "Monsters/Clockwork/GearProwler",
+  "pixel_density": 2,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "frame_count": 22,
+  "roles": [
+    {
+      "id": "Monsters/Clockwork/GearProwler",
+      "name": "GearProwler",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "pounce",
+          "frame_count": 4,
+          "fps": 16.0,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "frame_count": 4,
+          "fps": 10.0,
+          "loop": true
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Clockwork/GearProwler/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Clockwork/GearProwler/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "name": "SpringCharge",
+      "animations": [
+        {
+          "name": "springcharge",
+          "frame_count": 2,
+          "fps": 6.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Monsters/Clockwork/GearProwler",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Clockwork/GearProwler/SpringCharge/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Clockwork/GearProwler/SpringCharge/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/GearProwler_tone/report.json",
+  "preserved_files": 3704,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
+}

@@ -1,5 +1,6 @@
 extends Control
 ## Composition root: choose implementations and connect the MVC objects.
+const MacOSMenu = preload("res://scripts/views/macos_menu.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
@@ -47,6 +48,10 @@ func _ready() -> void:
 	if Data.EXPEDITION_ENABLED:
 		expedition_provider = ExpeditionProvider.new(controller.model)
 		bind_expedition(expedition_provider)
+	var desktop_menu := MacOSMenu.new()
+	desktop_menu.name = "MacOSMenu"
+	desktop_menu.action_requested.connect(view.handle_desktop_action)
+	add_child(desktop_menu)
 	get_tree().auto_accept_quit = false
 	if smoke:
 		call_deferred("_run_smoke")
@@ -60,6 +65,8 @@ func _process(delta: float) -> void:
 		expedition_provider.tick(delta)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_ABOUT and is_instance_valid(view):
+		view.handle_desktop_action("about")
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and controller != null:
 		controller.request_quit()
 

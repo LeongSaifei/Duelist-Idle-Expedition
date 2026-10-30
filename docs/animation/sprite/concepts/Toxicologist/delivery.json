@@ -1,0 +1,121 @@
+{
+  "unit": "Humans/Alchemist/Toxicologist",
+  "pixel_density": 2,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "frame_count": 28,
+  "roles": [
+    {
+      "id": "Humans/Alchemist/Toxicologist",
+      "name": "Toxicologist",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "frame_count": 4,
+          "fps": 10.0,
+          "loop": true
+        },
+        {
+          "name": "toss",
+          "frame_count": 4,
+          "fps": 12.0,
+          "loop": false
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/animated_sprite.tscn"
+    },
+    {
+      "id": "Humans/Alchemist/Toxicologist/GasCloud",
+      "name": "GasCloud",
+      "animations": [
+        {
+          "name": "gascloud",
+          "frame_count": 2,
+          "fps": 4.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Humans/Alchemist/Toxicologist",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/GasCloud/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/GasCloud/animated_sprite.tscn"
+    },
+    {
+      "id": "Humans/Alchemist/Toxicologist/PoisonBottleImpact",
+      "name": "PoisonBottleImpact",
+      "animations": [
+        {
+          "name": "poisonbottleimpact",
+          "frame_count": 4,
+          "fps": 12.0,
+          "loop": false
+        }
+      ],
+      "parent_id": "Humans/Alchemist/Toxicologist",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/PoisonBottleImpact/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/PoisonBottleImpact/animated_sprite.tscn"
+    },
+    {
+      "id": "Humans/Alchemist/Toxicologist/PoisonBottleMove",
+      "name": "PoisonBottleMove",
+      "animations": [
+        {
+          "name": "poisonbottlemove",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Humans/Alchemist/Toxicologist",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/PoisonBottleMove/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/PoisonBottleMove/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_98_113_20261028/Toxicologist_tone/report.json",
+  "preserved_files": 3376,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
+}

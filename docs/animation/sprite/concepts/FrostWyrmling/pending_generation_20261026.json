@@ -1,0 +1,177 @@
+{
+  "name": "FrostWyrmling",
+  "pending": [],
+  "status": "complete",
+  "reset_time": "2026-10-26T23:07:55+08:00",
+  "tool": "built-in image_gen",
+  "reference": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261026/Idle/001.png",
+  "spec": {
+    "skill": "sprite-forge",
+    "canvas": [
+      100,
+      100
+    ],
+    "pivot": [
+      50,
+      64
+    ],
+    "name": "FrostWyrmling",
+    "cn": "冰霜雏龙",
+    "sub": "Dragonkin",
+    "height": 26,
+    "actions": "Flying_Idle, Attack, Frost_Shield, Walk, Hit",
+    "mechanic": "寒气冻结刺客，为最低血量友军附冰盾",
+    "desc": "One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted. ",
+    "poses": {
+      "Idle/001": "hover alternate wing UPSTROKE, same torso scale and camera, paws lifted",
+      "Attack/000": "hover wings braced, head stretches RIGHT mouth open with tiny white-blue frost puff, full breath separate",
+      "Frost_Shield/000": "hover front paws cupped around tiny snowflake rune, wings balanced open, protective casting",
+      "Walk/000": "GROUNDED four leg step wings folded, near front paw forward opposite hind paw forward",
+      "Walk/001": "GROUNDED opposite step wings folded, near front paw back opposite hind paw back",
+      "Hit/000": "airborne recoil eyes shut wings inward paws raised"
+    },
+    "effects": {
+      "Breath/000": "Independent white-cyan freezing dragon breath plume pointing RIGHT from narrow left emitter, ice crystals inside mist, no dragon",
+      "Shield/000": "Independent translucent pale blue spherical ICE SHIELD thin faceted hexagonal crystal rim, almost transparent empty center so ally visible, snowflake at top, no character"
+    },
+    "ref": "Idle/001"
+  },
+  "full_animation_plan": {
+    "Flying_Idle": {
+      "frames": [
+        "Idle/001",
+        [
+          "Idle/001",
+          1,
+          [
+            0,
+            -1
+          ]
+        ]
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "Attack": {
+      "frames": [
+        "Idle/001",
+        [
+          "Attack/000",
+          2
+        ],
+        "Idle/001",
+        "Idle/001"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "Hit": {
+      "frames": [
+        "Hit/000",
+        "Idle/001"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "Walk": {
+      "frames": [
+        "Walk/000",
+        "Walk/001"
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "Frost_Shield": {
+      "frames": [
+        "Idle/001",
+        [
+          "Frost_Shield/000",
+          3
+        ],
+        "Idle/001"
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "source_ruler": 740,
+  "anchors": {
+    "Idle/001": [
+      830,
+      950
+    ]
+  },
+  "existing_sources": {
+    "Idle/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261026/Idle/000.png",
+    "Idle/001": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261026/Idle/001.png"
+  },
+  "notes": "原待补16项均已生成并导出；正式资源为200x200、逻辑尺寸100x100。",
+  "failure_history_20261026": [
+    {
+      "pose": "Attack/000",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: hover wings braced, head stretches RIGHT mouth open with tiny white-blue frost puff, full breath separate.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23257}}\")"
+    },
+    {
+      "pose": "Frost_Shield/000",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: hover front paws cupped around tiny snowflake rune, wings balanced open, protective casting.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027275,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23256}}\")"
+    },
+    {
+      "pose": "Walk/000",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: GROUNDED four leg step wings folded, near front paw forward opposite hind paw forward.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23254}}\")"
+    },
+    {
+      "pose": "Walk/001",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: GROUNDED opposite step wings folded, near front paw back opposite hind paw back.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23253}}\")"
+    },
+    {
+      "pose": "Hit/000",
+      "prompt": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One adorable pale blue translucent CRYSTAL baby dragon familiar, 2-head compact proportions, cyan eyes, tiny ice horns, crystalline scales white belly, FOUR short legs TWO ice membrane wings, curled crystal-tipped tail, navy shrine cord snowflake charm. Japanese fantasy spirit, no human rider or costume. Canonical HOVER with wings down outwards, paws lifted.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: airborne recoil eyes shut wings inward paws raised.",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23251}}\")"
+    },
+    {
+      "pose": "Breath/000",
+      "prompt": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent white-cyan freezing dragon breath plume pointing RIGHT from narrow left emitter, ice crystals inside mist, no dragon",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23250}}\")"
+    },
+    {
+      "pose": "Shield/000",
+      "prompt": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent translucent pale blue spherical ICE SHIELD thin faceted hexagonal crystal rim, almost transparent empty center so ally visible, snowflake at top, no character",
+      "error": "image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1793027274,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":23249}}\")"
+    }
+  ],
+  "completed_on": "2026-10-27",
+  "completed_generation": [
+    {
+      "pose": "Attack/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Attack/000.png"
+    },
+    {
+      "pose": "Frost_Shield/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Frost_Shield/000.png"
+    },
+    {
+      "pose": "Walk/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Walk/000.png"
+    },
+    {
+      "pose": "Walk/001",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Walk/001.png"
+    },
+    {
+      "pose": "Hit/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Hit/000.png"
+    },
+    {
+      "pose": "Breath/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Breath/000.png"
+    },
+    {
+      "pose": "Shield/000",
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FrostWyrmling/raw_single_pose_20261027/Shield/000.png"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "skill": "sprite-forge",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "name": "JadeMoth",
+  "cn": "青翠仙蝶",
+  "sub": "Spirits",
+  "height": 20,
+  "actions": "Float_Idle, Attack, Healing_Flap, Hit, Death",
+  "mechanic": "磷粉散射与群体持续治疗",
+  "desc": "One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards. ",
+  "poses": {
+    "Idle/001": "hover with large jade wings raised UPSTROKE, same soft torso scale and camera",
+    "Attack/000": "leans forward-right, wings sweep forward dispersing few pale green pollen flecks, main cloud separate",
+    "Healing_Flap/000": "hover upright wings fully spread gentle DOWNSTROKE, small emerald thorax glow, main dust separate",
+    "Hit/000": "body recoils backwards wings inward protectively antennae droop",
+    "Death/000": "fading spirit droops midair wings fold down eyes closed few dim mint motes",
+    "Death/001": "spent spirit rests inert on side, soft wings folded eyes closed no injury gore"
+  },
+  "effects": {
+    "Pollen/000": "Independent small fan of pale jade magical pollen drifting RIGHT, wispy mint sparkles, no moth",
+    "Heal/000": "Independent gentle falling emerald-gold healing pollen cloud over low circular rune, sparse star motes pale green glow, no character floor"
+  },
+  "ref": "Idle/001",
+  "sources": {
+    "Idle/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Idle/000.png",
+    "Idle/001": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Idle/001.png",
+    "Attack/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Attack/000.png",
+    "Healing_Flap/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Healing_Flap/000.png",
+    "Hit/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Hit/000.png",
+    "Death/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261026/Death/000.png",
+    "Death/001": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261027/Death/001.png",
+    "Pollen/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261027/Pollen/000.png",
+    "Heal/000": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/JadeMoth/raw_single_pose_20261027/Heal/000.png"
+  },
+  "prompts": {
+    "Idle/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Canonical standard floating idle pose as specified. Entire wings and tail inside transparent margins.",
+    "Idle/001": "Exactly ONE isolated pet, no human companion, no other figure, no scene, true alpha transparent PNG, crisp coarse pixel art, single pose. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  CURRENT POSE: hover with large jade wings raised UPSTROKE, same soft torso scale and camera. Reference ONLY the small jade MOTH at upper right of input, ignore and OMIT the human completely. Output moth alone centered, no humanoid anatomy or clothing.",
+    "Attack/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: leans forward-right, wings sweep forward dispersing few pale green pollen flecks, main cloud separate.",
+    "Healing_Flap/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: hover upright wings fully spread gentle DOWNSTROKE, small emerald thorax glow, main dust separate.",
+    "Hit/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: body recoils backwards wings inward protectively antennae droop.",
+    "Death/000": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with deliberately COARSE pixel clusters, crisp hard edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: fading spirit droops midair wings fold down eyes closed few dim mint motes.",
+    "Death/001": "Use case: stylized-concept. Game animation single key pose: exactly ONE full-body character, one pose, no sheets no panels no duplicates. Japanese dark-fantasy samurai pixel art with clean large pixel clusters, crisp edges, limited color palette, minimal readable small-sprite details. True Alpha transparent PNG; no backdrop no floor no cast shadow no checkerboard no text. Three-quarter side view facing RIGHT. Full silhouette and every weapon completely inside canvas with transparent margins. One gentle charming luminous JADE fairy moth familiar, 1.5-head tiny rounded proportions, short soft mint furry torso tiny friendly face, big emerald butterfly-like wings with pale moon patterns scalloped edges, delicate feather antennae tiny tucked legs. Serene Japanese woodland spirit mascot, soft non-threatening butterfly appearance, no scary detailed insect anatomy, no human fairy body or rider. Canonical HOVER wings spread down outwards.  Match canonical input reference identity, camera and anatomical SCALE. Do not enlarge crouched or fallen body to fill canvas. CURRENT SINGLE POSE: spent spirit rests inert on side, soft wings folded eyes closed no injury gore. Same single pet identity as attached reference. Exactly one head; no companion, no extra character. No simulated postprocessing or microtexture.",
+    "Pollen/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent small fan of pale jade magical pollen drifting RIGHT, wispy mint sparkles, no moth Same single pet identity as attached reference. Exactly one head; no companion, no extra character. No simulated postprocessing or microtexture.",
+    "Heal/000": "Use case: stylized-concept. Independent game VFX or projectile SINGLE STATE, coarse crisp pixel art matching supplied reference colors, true Alpha transparent PNG. No background floor shadow text panels. Independent gentle falling emerald-gold healing pollen cloud over low circular rune, sparse star motes pale green glow, no character floor Same single pet identity as attached reference. Exactly one head; no companion, no extra character. No simulated postprocessing or microtexture."
+  },
+  "anchors": {
+    "Idle/001": [
+      740,
+      900
+    ],
+    "Hit/000": [
+      730,
+      900
+    ],
+    "Attack/000": [
+      730,
+      940
+    ],
+    "Healing_Flap/000": [
+      740,
+      900
+    ],
+    "Death/000": [
+      780,
+      900
+    ],
+    "Death/001": [
+      760,
+      1050
+    ],
+    "Pollen/000": [
+      700,
+      700
+    ],
+    "Heal/000": [
+      650,
+      1050
+    ]
+  },
+  "groups": [
+    {
+      "reference": "Idle/001",
+      "source_height": 460,
+      "target_height": 20,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Reference anatomical crown-to-sole ruler manually annotated; hair ornament, carried weapons and effects excluded. Each source support center or virtual action root manually marked. Common nearest-neighbor scale preserves pose compression and reach. No alpha-box fitting.",
+      "animations": {
+        "Float_Idle": {
+          "frames": [
+            "Idle/001",
+            [
+              "Idle/001",
+              1,
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          "fps": 5,
+          "loop": true
+        },
+        "Attack": {
+          "frames": [
+            "Idle/001",
+            [
+              "Attack/000",
+              2
+            ],
+            "Idle/001",
+            "Idle/001"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Hit": {
+          "frames": [
+            "Hit/000",
+            "Idle/001"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "Death": {
+          "frames": [
+            "Death/000",
+            [
+              "Death/001",
+              4
+            ]
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "Healing_Flap": {
+          "frames": [
+            "Idle/001",
+            [
+              "Healing_Flap/000",
+              3
+            ],
+            "Idle/001"
+          ],
+          "fps": 6,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "Pollen",
+      "reference": "Pollen/000",
+      "source_height": 850,
+      "target_height": 26,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "notes": "Manually annotated semantic effect ruler and source origin; independent effect scale; common scale across phases.",
+      "animations": {
+        "Pollen": {
+          "frames": [
+            [
+              "Pollen/000",
+              2
+            ]
+          ],
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    {
+      "suffix": "HealingDust",
+      "reference": "Heal/000",
+      "source_height": 1000,
+      "target_height": 44,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "notes": "Manually annotated semantic effect ruler and source origin; independent effect scale; common scale across phases. Generator included JadeMoth in healing aura despite requesting character-free dust. Retained once-generated original; use this as a complete healing presentation, not a character-free overlay. No crop or quality regeneration.",
+      "animations": {
+        "Healing_Dust": {
+          "frames": [
+            [
+              "Heal/000",
+              3
+            ]
+          ],
+          "fps": 7,
+          "loop": true
+        }
+      }
+    }
+  ],
+  "status": "published",
+  "previous_job": "generation_job_20261026.json",
+  "pixel_density": 2,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "notes": "原待补16项均已生成并导出；正式资源为200x200、逻辑尺寸100x100。 HealingDust包含仙蝶本体，作为完整治疗表现使用，不能当作无角色叠加特效。"
+}

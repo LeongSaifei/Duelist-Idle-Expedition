@@ -15,5 +15,5 @@ __pycache__/
 ~$*
 .~lock.*#
 .agents/skills/*.zip
-docs/ANIMATION/sprite/concepts/**/*.png
-docs/ANIMATION/sprite/concepts/**/*.png.import
+docs/animation/sprite/concepts/**/*.png
+docs/animation/sprite/concepts/**/*.png.import

@@ -56,10 +56,12 @@ def contract(text, scene, density):
                       'autoplay': autoplay[1] if autoplay else ''}}
 
 
-def publish(snapshot=None):
+def publish(snapshot=None, color_mode='unfiltered'):
     # Re-resolve after the grade command creates a first working version.
     V1 = version_dir('samurai_dark_v1')
-    V3 = version_dir('samurai_tone_v3')
+    if color_mode not in ('unfiltered', 'tone'):
+        raise ValueError('Unknown color mode: ' + color_mode)
+    V3 = version_dir('samurai_tone_v3' if color_mode == 'tone' else 'samurai_hd_v2')
     catalog = json.loads((V3 / 'gallery_catalog.json').read_text())
     prepared, images, signatures = [], {}, {}
     for role in catalog['roles']:
@@ -85,6 +87,12 @@ def publish(snapshot=None):
         if original != signatures:
             mismatches = [id for id in signatures if original.get(id) != signatures[id]]
             raise ValueError('Native animation contract mismatch: ' + repr(mismatches[:8]))
+    current = RUNTIME_ANIMATIONS / 'gallery_catalog.json'
+    if current.is_file():
+        existing = {role['id'] for role in json.loads(current.read_text())['roles']}
+        missing = existing - set(signatures)
+        if missing:
+            raise ValueError('Working export omits published resources; use per-character publishing instead: ' + repr(sorted(missing)[:8]))
     # All input hashes and contracts have been checked before updating runtime files.
     for uri, image in images.items():
         relative = Path(uri.removeprefix('res://assets/sprites/'))
@@ -121,6 +129,8 @@ def publish(snapshot=None):
     manifest = {'schema_version': 1, 'roles': signatures, 'images': images,
                 'archive': str(ARCHIVE.relative_to(ROOT)), 'character_count': catalog['character_count'],
                 'effect_count': catalog['effect_count'], 'animation_count': catalog['animation_count']}
+    manifest['color_policy'] = {'default': 'none' if color_mode == 'unfiltered' else 'tone',
+                                'preserve_legacy_sheets': True}
     (RUNTIME_ANIMATIONS / 'asset_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
     print(f'Published {len(images)} textures / {len(prepared)} animation resources to canonical assets directories.')
 
@@ -128,5 +138,7 @@ def publish(snapshot=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--snapshot', type=Path, help='Optional native before-move animation contract')
+    parser.add_argument('--color-mode', choices=['unfiltered', 'tone'], default='unfiltered',
+                        help='Publish C exports directly; tone is a historical opt-in')
     args = parser.parse_args()
-    publish(args.snapshot)
+    publish(args.snapshot, args.color_mode)

@@ -5,7 +5,7 @@ description: Create simple low-resolution pixel-art character poses matching the
 
 # Sprite Forge
 
-为《Duelist-Idle-Expedition》制作角色与附属特效：单姿势透明母图 → 锚点标定 → C 方案二倍精度 → 统一调色与锐化 → 正式目录发布 → 图鉴与清单登记。
+为《Duelist-Idle-Expedition》制作角色与附属特效：单姿势透明母图 → 锚点标定 → C 方案二倍精度 → 原色直接发布 → 图鉴与清单登记。
 
 ## 首要风格：简约低分辨率像素
 
@@ -25,6 +25,7 @@ description: Create simple low-resolution pixel-art character poses matching the
 - 每次生图只生成一个姿势或一个独立特效状态；每个计划姿势只生成一次。使用相同身份参考，不仅沿上一帧串联引用。
 - **PNG 必须是真实 Alpha 透明背景**，主体之外 Alpha 为 0。内置生图调用设置 `transparent_background: true`。禁止地面阴影、接触阴影、投影、环境遮蔽、背景色板及模拟透明的棋盘格；参考图中的背景和阴影一律忽略。角色内部保持平涂色块，不添加光照阴影、柔光或阴影图层。
 - 提示词强调清楚轮廓、大色块、有限色板，避免微纹理和散点高光。不让生图模型模拟最终调色、Bloom 或锐化。
+- **不添加后期滤镜。** C 导出后保留该版本原色，不执行 Sepia、Gloom、HueAdjust、Bloom、UnsharpMask，也不运行 `--tone` 或 `--apply-tone`。已有滤镜应恢复其滤镜前 HD 文件，不能在成品上反向调色猜测原色。
 - 工具不保证生成精确尺寸。保留实际母图，由本地程序缩小；不能将现有 50px 小图放大冒充高清母图。
 - 不做多帧条带、猜网格切割、切片加间距、重叠检查或审美驱动的自动重生成。必要的文件、几何和资源检查仍要执行；失败保留母图并说明原因。429/额度失败时记录待补，不改走 CLI/API 或循环重试。
 
@@ -44,7 +45,7 @@ description: Create simple low-resolution pixel-art character poses matching the
 - 正式 PNG：`assets/sprites/{Category}/{Subclass}/{Unit}/`。
 - 正式动画：`assets/animations/characters/{Category}/{Subclass}/{Unit}/`。
 - 附属特效放所属角色下一级，例如 `{Unit}/Arrow/`；只在图鉴动作菜单中展示，不混作角色卡。
-- 母图 / manifest：`docs/ANIMATION/sprite/concepts/{Unit}/`。
+- 母图 / manifest：`docs/animation/sprite/concepts/{Unit}/`。
 - 制作暂存：`.tools/sprite_cleanup/work/source/{sprites,animations/characters}/`；历史暂存移到 `work/history/`，不要在角色目录里套 `v2/frames-v2`。
 - 中间版本：`.tools/sprite_cleanup/work/versions/`。归档 `archive/character_assets_20261026/` 只读、不导入、不打包。
 
@@ -53,10 +54,10 @@ description: Create simple low-resolution pixel-art character poses matching the
 1. **计划角色与动作。** 先遵守上面的风格规格，再明确身份、逻辑净高、画布、相机、根锚点与必要关键姿势，用时长和计划内复用表达节奏，不强制每个动作八帧。先读 [specifications.md](references/specifications.md)；按需读 [animation_reference.md](references/animation_reference.md)。
 2. **保留标准参考和单姿势母图。** 每张源图存 `raw/{Action}/000.png`。记录参考身体净高和各帧实际源锚点；不可按 Alpha 包围盒自动底对齐或缩放。漂移仅用有根据的 `source_pixel_ratio` 标定。
 3. **制作 manifest，并导出逻辑暂存。** 按 [export_workflow.md](references/export_workflow.md) 使用 `export_animation.py`。此阶段的 1× PNG 用于标定和记录，**不是最终交付**；不得直接覆盖正式 `assets/sprites`。
-4. **C 导出、调色、发布。** 严格按 [processing_pipeline.md](references/processing_pipeline.md) 运行 `--hd`、`--tone`。从母图 BOX 面积平均缩小至二倍目标精度，共用角色全帧色板，再按项目固定滤镜处理；不重复叠加已有调色。新暂存角色会覆盖同 ID 的制作输入，不改归档。
+4. **C 导出、原色发布。** 按 [processing_pipeline.md](references/processing_pipeline.md) 运行 `--hd` 并直接发布未加滤镜的 HD 文件。从母图 BOX 面积平均缩小至二倍目标精度，共用角色全帧色板；不再增加调色、柔光或锐化。单角色发布器默认无滤镜，新暂存角色会覆盖同 ID 的制作输入，不改归档。
 5. **接入图鉴和登记。** 更新中文显示名、该角色的图鉴本传 / 定位 / 招式 / 手记与必要动作译名；不捏造实装战斗数值。用最终 `assets/sprites/...` 执行 `register_sprite.py`，默认登记文档中的素材表，不在素材目录新建表格副本。
 6. **检查并交付。** 确认正式引用、Alpha、画布、pixel_density、根位置与动画时间正确；旧图集不变。报告实际生成帧数、逻辑与资源尺寸、最终路径及缺失项。不得把标定暂存或中间版本当成已交付游戏素材。
 
-单姿势提示词可使用 `scripts/generate_prompt.py`，详见 [prompt_templates.md](references/prompt_templates.md)。导出依赖 Pillow，调色依赖 numpy、macOS Core Image / Xcode，登记依赖 openpyxl；优先使用项目或捆绑 Python。游戏运行不依赖这些制作工具。
+单姿势提示词可使用 `scripts/generate_prompt.py`，详见 [prompt_templates.md](references/prompt_templates.md)。导出依赖 Pillow，C 方案依赖 numpy，登记依赖 openpyxl；优先使用项目或捆绑 Python。默认制作不依赖 Core Image / Xcode；游戏运行不依赖这些制作工具。
 
 `pixelate.py` / `validate_strip.py` 仅用于明确要求的历史条带兼容。旧 `monster_catalog.md` 只供角色内容参考，其旧条带布局和旧导出命令不覆盖本流程。

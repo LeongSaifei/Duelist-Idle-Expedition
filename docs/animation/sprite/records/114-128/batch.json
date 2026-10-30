@@ -1,0 +1,443 @@
+{
+  "range": [
+    114,
+    128
+  ],
+  "date": "2026-10-28",
+  "size_policy": "Workbook has no explicit body-height column; choose skill tiers from each creature design and preserve anchors.",
+  "units": [
+    {
+      "number": 114,
+      "name": "MireFiend",
+      "name_cn": "泥沼魔怪",
+      "unit": "Monsters/Swamp/MireFiend",
+      "height": 50,
+      "tier": "3.5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "泥泞沼泽·深陷绝境",
+      "mechanic": "烂泥与残骸拼凑的水生泥浆怪，使攻击者陷入泥沼移速衰减60%，自身在泥水中受物理伤害减半。",
+      "sheet_row": 60,
+      "pose_plan": "docs/animation/sprite/concepts/MireFiend/pose_plan.json",
+      "planned_images": 11,
+      "status": "complete",
+      "generated_images": 11,
+      "frame_count": 18,
+      "resource_count": 2,
+      "core_action_count": 5,
+      "effect_count": 1
+    },
+    {
+      "number": 115,
+      "name": "Wraith",
+      "name_cn": "幽魂恶鬼",
+      "unit": "Monsters/Undead/Wraith",
+      "height": 61,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "亡魂穿心·噬魄哀嚎",
+      "mechanic": "撕裂黑斗篷与幽绿鬼爪，开局免疫物理伤害3秒，直接穿透前排扑向敌方后排造成虚弱。",
+      "sheet_row": 69,
+      "pose_plan": "docs/animation/sprite/concepts/Wraith/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 116,
+      "name": "VoidBehemoth",
+      "name_cn": "虚空巨怪",
+      "unit": "Monsters/Void/VoidBehemoth",
+      "height": 64,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "虚空坍缩·黑洞奇点",
+      "mechanic": "胸膛生有巨大单眼与厚重晶壳，生命低于20%时引爆虚空黑洞将全场敌我强行牵引聚拢。",
+      "sheet_row": 79,
+      "pose_plan": "docs/animation/sprite/concepts/VoidBehemoth/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 22,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 117,
+      "name": "GearProwler",
+      "name_cn": "齿轮潜伏",
+      "unit": "Monsters/Clockwork/GearProwler",
+      "height": 28,
+      "tier": "2",
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "skill": "发条蓄能·疾速跃扑",
+      "mechanic": "猎豹机械发条傀儡，静止蓄能后以超高速突袭敌方脆弱目标撕咬。",
+      "sheet_row": 84,
+      "pose_plan": "docs/animation/sprite/concepts/GearProwler/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 22,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1,
+      "style_deviation": "角色母图带有多余柔光边缘；已保留并标注，未追加重生成，无柔光的视觉要求尚未完全满足。"
+    },
+    {
+      "number": 118,
+      "name": "ClockworkKing",
+      "name_cn": "机巧工皇",
+      "unit": "Monsters/Clockwork/ClockworkKing",
+      "height": 64,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "发条指令·全面过载",
+      "mechanic": "齿轮王座与悬浮发条权杖，指挥官精英怪，使全场机巧单位攻速提高50%并在战死时自爆。",
+      "sheet_row": 85,
+      "pose_plan": "docs/animation/sprite/concepts/ClockworkKing/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 119,
+      "name": "FlameAutomaton",
+      "name_cn": "炽炉傀儡",
+      "unit": "Monsters/Clockwork/FlameAutomaton",
+      "height": 54,
+      "tier": "3.5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "熔炉倾泻·红炽火浪",
+      "mechanic": "移动型铁炉与排烟囱，打开胸门泼洒滚烫铁水，在地面形成大范围持续燃烧熔岩火海。",
+      "sheet_row": 86,
+      "pose_plan": "docs/animation/sprite/concepts/FlameAutomaton/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 22,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 120,
+      "name": "ShieldDrone",
+      "name_cn": "护盾工蜂",
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "height": 26,
+      "tier": "2",
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "skill": "力场矩阵·伤害偏折",
+      "mechanic": "悬浮双齿轮无人机，持续为周围最强机巧怪物展开抵挡高额伤害的力场偏折矩阵。",
+      "sheet_row": 87,
+      "pose_plan": "docs/animation/sprite/concepts/ShieldDrone/pose_plan.json",
+      "planned_images": 15,
+      "status": "complete",
+      "generated_images": 15,
+      "frame_count": 25,
+      "resource_count": 3,
+      "core_action_count": 6,
+      "effect_count": 2
+    },
+    {
+      "number": 121,
+      "name": "TideCaller",
+      "name_cn": "潮汐先知",
+      "unit": "Monsters/Abyssal/TideCaller",
+      "height": 60,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "怒海狂涛·大浪滔天",
+      "mechanic": "珊瑚法杖与海浪长袍，召唤巨型海啸从战场横向席卷而过，击退全屏玩家并打散阵型。",
+      "sheet_row": 92,
+      "pose_plan": "docs/animation/sprite/concepts/TideCaller/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 122,
+      "name": "Krakenspawn",
+      "name_cn": "海妖幼体",
+      "unit": "Monsters/Abyssal/Krakenspawn",
+      "height": 42,
+      "tier": "3",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "深渊黑墨·致盲缠绕",
+      "mechanic": "八足章鱼人魔，喷吐大范围浓稠黑墨使周围敌人普攻失准，同时触须缠紧目标持续吸血。",
+      "sheet_row": 93,
+      "pose_plan": "docs/animation/sprite/concepts/Krakenspawn/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 123,
+      "name": "DeepseaHunter",
+      "name_cn": "深渊猎手",
+      "unit": "Monsters/Abyssal/DeepseaHunter",
+      "height": 48,
+      "tier": "3.5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "激流突刺·碎甲穿心",
+      "mechanic": "鱼人外骨骼与背刺双叉，在水流波纹中高速冲锋，骨叉破除护甲并造成重伤禁疗。",
+      "sheet_row": 94,
+      "pose_plan": "docs/animation/sprite/concepts/DeepseaHunter/pose_plan.json",
+      "planned_images": 15,
+      "status": "complete",
+      "generated_images": 15,
+      "frame_count": 27,
+      "resource_count": 2,
+      "core_action_count": 7,
+      "effect_count": 1
+    },
+    {
+      "number": 124,
+      "name": "BarnacleGolem",
+      "name_cn": "藤壶魔像",
+      "unit": "Monsters/Abyssal/BarnacleGolem",
+      "height": 52,
+      "tier": "3.5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "藤壶寄生·石甲加固",
+      "mechanic": "沉船龙骨与硬质藤壶拼合的巨怪，受击时在攻击者身上寄生藤壶减移速，自身护甲永久提升。",
+      "sheet_row": 95,
+      "pose_plan": "docs/animation/sprite/concepts/BarnacleGolem/pose_plan.json",
+      "planned_images": 11,
+      "status": "complete",
+      "generated_images": 11,
+      "frame_count": 18,
+      "resource_count": 2,
+      "core_action_count": 5,
+      "effect_count": 1
+    },
+    {
+      "number": 125,
+      "name": "FireImp",
+      "name_cn": "烈焰炎鬼",
+      "unit": "Monsters/Inferno/FireImp",
+      "height": 28,
+      "tier": "2",
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "skill": "地狱火球·连珠狂轰",
+      "mechanic": "红色小恶魔手握燃烧小三叉戟，连续快速跳跃躲避近战，连续投掷追踪火球造成燃烧。",
+      "sheet_row": 98,
+      "pose_plan": "docs/animation/sprite/concepts/FireImp/pose_plan.json",
+      "planned_images": 15,
+      "status": "complete",
+      "generated_images": 15,
+      "frame_count": 25,
+      "resource_count": 3,
+      "core_action_count": 6,
+      "effect_count": 2
+    },
+    {
+      "number": 126,
+      "name": "MagmaColossus",
+      "name_cn": "熔岩巨神",
+      "unit": "Monsters/Inferno/MagmaColossus",
+      "height": 64,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "地脉震爆·熔岩喷涌",
+      "mechanic": "黑曜石与熔浆凝结的庞大石魔，双拳砸地引出三道裂地喷涌的熔岩火柱击飞沿途目标。",
+      "sheet_row": 99,
+      "pose_plan": "docs/animation/sprite/concepts/MagmaColossus/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 127,
+      "name": "BrimstoneDemon",
+      "name_cn": "硫磺魔将",
+      "unit": "Monsters/Inferno/BrimstoneDemon",
+      "height": 60,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "恶魔断罪·斩杀黑炎",
+      "mechanic": "羊角恶魔统领与黑炎双手巨剑，挥出烈火剑气，对生命值低于25%的敌人直接斩杀。",
+      "sheet_row": 100,
+      "pose_plan": "docs/animation/sprite/concepts/BrimstoneDemon/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 22,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    },
+    {
+      "number": 128,
+      "name": "FlameDancer",
+      "name_cn": "烈焰魅魔",
+      "unit": "Monsters/Inferno/FlameDancer",
+      "height": 58,
+      "tier": "5",
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "skill": "炽焰荆棘·鞭挞诱引",
+      "mechanic": "恶魔皮翼与燃烧火鞭，挥鞭抽打并束缚远程敌人，强行拉扯至魅魔身前。",
+      "sheet_row": 101,
+      "pose_plan": "docs/animation/sprite/concepts/FlameDancer/pose_plan.json",
+      "planned_images": 13,
+      "status": "complete",
+      "generated_images": 13,
+      "frame_count": 23,
+      "resource_count": 2,
+      "core_action_count": 6,
+      "effect_count": 1
+    }
+  ],
+  "completed_units": 15,
+  "published_frames": 339,
+  "generation_history": [
+    {
+      "reason": "usage_limit_reached",
+      "http_status": 429,
+      "reset_at_unix": 1793254859,
+      "reset_at_asia_singapore": "2026-10-29 14:20:59 +08:00",
+      "failed_unit": "VoidBehemoth",
+      "failed_pose": "Attack/000",
+      "returned_masters": 26,
+      "remaining_requests": 171,
+      "failure_record": "docs/animation/sprite/concepts/VoidBehemoth/pending_generation_20261028.json",
+      "resume": "Reuse all existing masters; begin with VoidBehemoth Attack/000, then remaining listed plans 117–128. No CLI/API fallback or repeated requests."
+    }
+  ],
+  "resumed_at_asia_singapore": "2026-10-29",
+  "resource_export_status": "complete",
+  "resource_export_completed_date": "2026-10-30",
+  "generation_session_date": "2026-10-29",
+  "visual_requirement_exceptions": [
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "note": "角色母图带有多余柔光边缘；已保留并标注，未追加重生成，无柔光的视觉要求尚未完全满足。"
+    }
+  ],
+  "sheet_row_semantics": "sheet_row 是整理前的物理行号，仅供历史追溯；当前用 number 或完整 unit 匹配，不按物理行定位。"
+}

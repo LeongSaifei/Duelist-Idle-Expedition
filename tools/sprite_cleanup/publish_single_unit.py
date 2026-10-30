@@ -23,7 +23,7 @@ def dump(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def publish(unit, manifest, stamp):
+def publish(unit, manifest, stamp, apply_tone=False):
     manifest = manifest.resolve()
     config = json.loads(manifest.read_text())
     if not re.fullmatch(r'(Humans|Monsters|Familiars)/[A-Za-z]+/[A-Z][A-Za-z]*', unit):
@@ -58,21 +58,24 @@ def publish(unit, manifest, stamp):
     build_hd.DEST, build_hd.URI = hd, uri(hd)
     build_hd.collect_sources = lambda: sources
     build_hd.run()
-    grade_hd.SOURCE, grade_hd.DEST, grade_hd.URI = hd, tone, uri(tone)
-    grade_hd.preview = lambda report: None
-    original_publish = publish_current.publish
-    publish_current.publish = lambda: None
-    try:
-        grade_hd.run()
-    finally:
-        publish_current.publish = original_publish
-    produced = json.loads((tone / 'gallery_catalog.json').read_text())
+    final = hd
+    if apply_tone:
+        grade_hd.SOURCE, grade_hd.DEST, grade_hd.URI = hd, tone, uri(tone)
+        grade_hd.preview = lambda report: None
+        original_publish = publish_current.publish
+        publish_current.publish = lambda **kwargs: None
+        try:
+            grade_hd.run()
+        finally:
+            publish_current.publish = original_publish
+        final = tone
+    produced = json.loads((final / 'gallery_catalog.json').read_text())
     prepared, images, signatures = [], {}, {}
     for role in produced['roles']:
         id = role['id']
         if id not in sources:
             continue
-        resource = tone / 'animations' / id / 'sprite_frames.tres'
+        resource = final / 'animations' / id / 'sprite_frames.tres'
         text, scene = resource.read_text(), resource.with_name('animated_sprite.tscn').read_text()
         signatures[id] = publish_current.contract(text, scene, 2)
         for source_uri in publish_current.texture_map(text).values():
@@ -82,7 +85,8 @@ def publish(unit, manifest, stamp):
             if target.exists():
                 raise ValueError('Refusing to overwrite existing PNG: ' + target_uri)
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
-            images[target_uri] = {'sha256': digest, 'source_archive': str(source.relative_to(ROOT)), 'source_sha256': digest}
+            images[target_uri] = {'sha256': digest, 'source_archive': str(source.relative_to(ROOT)),
+                                  'source_sha256': digest, 'color_processing': 'tone' if apply_tone else 'none'}
             text = text.replace('path="' + source_uri + '"', 'path="' + target_uri + '"')
         runtime_resource = 'res://assets/animations/characters/' + id + '/sprite_frames.tres'
         scene = scene.replace(role['resource'], runtime_resource)
@@ -119,12 +123,12 @@ def publish(unit, manifest, stamp):
     dump(manifest_path, inventory)
     for relative, digest in baseline.items():
         assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
-    report = json.loads((tone / 'report.json').read_text())
     dump(manifest.parent / 'delivery.json', {'unit': unit, 'pixel_density': 2,
          'logical_canvas': config['canvas'], 'resource_canvas': [v * 2 for v in config['canvas']],
          'logical_pivot': config['pivot'], 'resource_pivot': [v * 2 for v in config['pivot']],
          'frame_count': len(images), 'roles': [r for r, _, _ in prepared],
-         'tone_report': str((tone / 'report.json').relative_to(ROOT)), 'preserved_files': len(baseline)})
+         'processing_report': str((final / 'report.json').relative_to(ROOT)),
+         'color_processing': 'tone' if apply_tone else 'none', 'preserved_files': len(baseline)})
     print(f'Published {unit}: {len(images)} frames / {len(prepared)} resources; preserved {len(baseline)} existing files.')
 
 
@@ -133,7 +137,8 @@ if __name__ == '__main__':
     parser.add_argument('--unit', required=True)
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--stamp', default='batch_98_113_20261028')
+    parser.add_argument('--apply-tone', action='store_true', help='Explicit historical filter opt-in; disabled by default')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.stamp):
         parser.error('stamp must be a single safe directory name')
-    publish(args.unit, args.manifest, args.stamp)
+    publish(args.unit, args.manifest, args.stamp, args.apply_tone)

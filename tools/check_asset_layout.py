@@ -32,6 +32,12 @@ def validate(root: Path) -> list[str]:
             error(path, f'invalid or missing manifest ({exc})')
             return {}
 
+    docs = root / 'docs'
+    if docs.is_dir():
+        for path in docs.iterdir():
+            if path.name.casefold() == 'animation' and path.name != 'animation':
+                error(path, 'art documentation must use the lowercase docs/animation directory')
+
     for path in [source, frames, animations]:
         if not path.is_dir():
             error(path, 'required asset directory is missing')

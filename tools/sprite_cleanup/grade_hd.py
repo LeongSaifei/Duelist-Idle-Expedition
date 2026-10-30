@@ -139,7 +139,7 @@ def run(rebuild=False, profile_path=PROFILE):
         (DEST / 'tone_profile.json').write_text(profile_path.read_text())
         preview(report)
     from publish_current import publish
-    publish()
+    publish(color_mode='tone')
     print(f'Applied reference tone to {len(jobs)} PNGs / {len(role_map)} resources. Legacy sheets untouched.')
 
 
