@@ -5,14 +5,22 @@ const ROOT := "res://assets/ui/icons/source/achievements/"
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "manifest.json"))
-	check.call(manifest.entries.size() == Data.ACHIEVEMENTS.size(), "simple pixel artwork covers the complete achievement catalog")
+	# 美术清单只覆盖**公开**成就。秘闻刻意不进清单：
+	# 图标文件名 `<id>.png` 本身就是剧透，八张图一摆出来，名字全泄了。
+	var public_ids: Array = []
+	var secret_ids: Array = []
+	for entry in Data.ACHIEVEMENTS:
+		if bool(entry.get("hidden", false)):
+			secret_ids.append(str(entry.id))
+		else:
+			public_ids.append(str(entry.id))
+	check.call(manifest.entries.size() == public_ids.size(), "simple pixel artwork covers the complete public achievement catalog")
 	var distinct := {}
 	var badge := Badge.new()
 	tree.root.add_child(badge)
 	badge.set_motion_enabled(false)
 	badge.size = Vector2(64, 64)
-	for entry in Data.ACHIEVEMENTS:
-		var id := str(entry.id)
+	for id in public_ids:
 		var path: String = Badge.ARTWORK[id].resource_path
 		var image := Image.load_from_file(path)
 		var record: Dictionary = manifest.entries[id]
@@ -38,7 +46,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(digest == record.sha256 and FileAccess.get_sha256(ROOT + str(record.original)) == record.original_sha256,
 			"compiled icon and untouched generated original match their inventory: " + id)
 		badge.configure(id, true)
-		check.call(badge.artwork_rect().size == Vector2(64, 64), "every icon uses the same exact two-times pixel scale: " + id)
+		check.call(not badge.secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the same exact two-times pixel scale: " + id)
 		distinct[digest] = true
-	check.call(distinct.size() == Data.ACHIEVEMENTS.size(), "every achievement has a distinct simple image")
+	check.call(distinct.size() == public_ids.size(), "every public achievement has a distinct simple image")
+	# 秘闻：没有美术文件，只能画封印；未解锁时也不能借用别人的图。
+	var leaked: Array = []
+	for id in secret_ids:
+		if Badge.ARTWORK.has(id) or manifest.entries.has(id):
+			leaked.append(id)
+	check.call(not secret_ids.is_empty() and leaked.is_empty(), "secret achievements never enter the art manifest (%s)" % ", ".join(leaked))
+	check.call(secret_ids.all(func(id): return not Badge.DESIGNS.has(id)), "secret achievements never borrow a public badge design")
+	badge.configure(String(secret_ids[0]), false, true)
+	check.call(badge.secret and not badge.unlocked and badge.artwork_rect().size == Vector2(64, 64), "a locked secret draws its own seal instead of an icon")
+	badge.configure(String(secret_ids[0]), true, true)
+	check.call(badge.secret and badge.unlocked, "an unlocked secret keeps the seal and drops the lock")
 	badge.free()

@@ -30,6 +30,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(tab.get_meta("ui_icon_player").playing, "shaped navigation still animates its icon")
 		tab.release_focus()
 	layer.present(model.snapshot(), library)
+	# Layouts can hide the decorative layer. Exercise its animation contract
+	# explicitly enabled rather than depending on the editor's visibility preset.
+	if not layer.visible:
+		check.call(not layer.is_processing(), "disabled resident layer pauses its ambient processing")
+		layer.show()
 	check.call(layer.residents.size() == model.state.roster.size(), "camp animates owned members only, not the entire art catalog")
 	check.call(layer.mouse_filter == Control.MOUSE_FILTER_IGNORE and layer.get_index() < dock.foreground_scenery.get_index(), "residents pass input through and sit behind foreground plants")
 	var resident: Dictionary = layer.residents.knight
