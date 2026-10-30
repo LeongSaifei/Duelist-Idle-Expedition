@@ -49,6 +49,8 @@ func _run() -> void:
 	_test_idle_start()
 	_test_economy()
 	_test_economy_test_mode()
+	_test_economy_pollution()
+	_test_economy_camp_output()
 	_test_combat()
 	_test_party()
 	_test_offline()
@@ -790,6 +792,195 @@ func _test_achievements() -> void:
 	tampered.achievements = ["level_5", "not_a_real_achievement"]
 	check(SaveStore.validate(tampered).is_empty(), "achievement: unknown ids are rejected by the save validator")
 
+	# 每条成就都必须写明阶段与奖励：以后加一条忘了写 reward，这里先红。
+	var missing: Array[String] = []
+	var stages := {}
+	for entry in Data.ACHIEVEMENT_STAGES:
+		stages[int(entry.id)] = true
+	for entry in Data.ACHIEVEMENTS:
+		var id := String(entry.id)
+		if not stages.has(int(entry.get("stage", 0))) or Achievements.reward_text(id).is_empty():
+			missing.append(id)
+	check(missing.is_empty(), "achievement: every entry sits in a stage and pays a reward (%s)" % ", ".join(missing))
+	check(not Data.ACHIEVEMENT_STAGES.is_empty(), "achievement: the ladder declares its stages")
+
+	# 奖励真的入账，而且只入一次。
+	var paid := Model.new()
+	paid.state.gold = 0
+	paid.state.wood = 0
+	paid.state.camp = 5
+	paid._check_achievements()
+	var camp_reward := Achievements.reward_of("camp_5")
+	var want_wood := int(camp_reward.get("wood", 0))
+	var want_gold := int(camp_reward.get("gold", 0))
+	check(paid.state.achievements.has("camp_5"), "achievement: the camp milestone unlocks")
+	check(int(paid.state.wood) == want_wood and int(paid.state.gold) == want_gold,
+		"achievement: the unlock pays its reward straight into the purse")
+	paid._check_achievements()
+	check(int(paid.state.wood) == want_wood and int(paid.state.gold) == want_gold,
+		"achievement: re-checking never pays the same reward twice")
+	# 秘银奖励受星台上限约束，不能靠成就绕过 3 枚的存量上限。
+	var capped := Model.new()
+	capped.state.metals = Data.METAL_CAP
+	capped.state.roster = capped.state.roster.duplicate(true)
+	for member in capped.state.roster:
+		member.level = 10
+	capped._check_achievements()
+	check(int(capped.state.metals) == Data.METAL_CAP,
+		"achievement: a metal reward cannot push past the star-platform cap")
+
+	# ── 秘闻（隐藏成就）────────────────────────────────────────────────────
+	# 一条判定一个"反常识"的玩法状态。这里逐条构造最小可判定状态：
+	# 既验"该成立的成立"，也验"差一点点不成立"（否则以后谁把阈值写错都没人发现）。
+	var secret_state := func() -> Dictionary:
+		var state: Dictionary = Data.starting_state()
+		state.roster = state.roster.duplicate(true)
+		return state
+	var secret_done := func(state: Dictionary, id: String) -> bool:
+		for row in Achievements.evaluate(state):
+			if String(row.id) == id:
+				return bool(row.done)
+		return false
+	var public_count := 0
+	var secret_count := 0
+	for entry in Data.ACHIEVEMENTS:
+		if bool(entry.get("hidden", false)):
+			secret_count += 1
+		else:
+			public_count += 1
+	var fresh_snap: Dictionary = Model.new().achievement_snapshot()
+	check(int(fresh_snap.total) == public_count and int(fresh_snap.secret_total) == secret_count,
+		"achievement: the book counts public milestones and secrets separately (%d + %d)" % [
+			int(fresh_snap.total), int(fresh_snap.secret_total)])
+	check(int(fresh_snap.secret_unlocked) == 0,
+		"achievement: a fresh crew has found none of the secrets")
+	check(secret_count >= 6, "achievement: the secret shelf is actually stocked")
+
+	# 遮蔽：未解锁的秘闻连名字、描述、奖励都不给看。
+	# （这里不用跨行 lambda：GDScript 的匿名函数不支持在参数里换行续写，
+	#   写成单行会超长，索性摊成一个循环。）
+	var masked: Array = Achievements.evaluate(Data.starting_state()).filter(func(row): return bool(row.hidden))
+	var masked_ok: bool = masked.size() == secret_count
+	for row in masked:
+		masked_ok = masked_ok and String(row.name) == "？？？" and String(row.desc) == "做到之后才会显现" \
+			and String(row.reward_text).is_empty() and not bool(row.done)
+	check(masked_ok, "achievement: locked secrets show a question mark, not the answer")
+
+	var lone: Dictionary = secret_state.call()
+	lone.party = ["knight"]
+	lone.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	check(secret_done.call(lone, "lone_wolf"), "achievement: solo three clears unlocks 独行客")
+	var paired: Dictionary = secret_state.call()
+	paired.party = ["knight", "ranger"]
+	paired.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	check(not secret_done.call(paired, "lone_wolf"), "achievement: a two-person party never counts as solo")
+
+	var bare: Dictionary = secret_state.call()
+	bare.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
+	check(secret_done.call(bare, "bare_hands"), "achievement: clearing a duel without gear unlocks 赤手空拳")
+	var armed: Dictionary = secret_state.call()
+	armed.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
+	armed.roster[0].gear = 1
+	check(not secret_done.call(armed, "bare_hands"), "achievement: a single forged piece breaks the bare-handed run")
+
+	var even: Dictionary = secret_state.call()
+	even.roster.append({"id": "mage", "archetype": "mage", "level": 5, "gear": 0,
+		"broken": false, "awakened": false, "spec": ""})
+	for member in even.roster:
+		member.level = 5
+	check(secret_done.call(even, "even_keel"), "achievement: four members on the exact same level unlock 步调一致")
+	even.roster[0].level = 6
+	check(not secret_done.call(even, "even_keel"), "achievement: one level of drift breaks 步调一致")
+
+	var carried: Dictionary = secret_state.call()
+	carried.roster[0].level = 15
+	for index in range(1, carried.roster.size()):
+		carried.roster[index].level = 5
+	check(secret_done.call(carried, "carry"), "achievement: a ten-level lead unlocks 一人成军")
+	carried.roster[0].level = 14
+	check(not secret_done.call(carried, "carry"), "achievement: nine levels ahead is not a carry")
+
+	var hoard: Dictionary = secret_state.call()
+	hoard.wood = 60
+	for entry in Data.MATERIALS:
+		if String(entry.id) != "wood":
+			hoard.materials[String(entry.id)] = 60
+	check(secret_done.call(hoard, "hoarder"), "achievement: sixty of every material unlocks 仓廪实")
+	hoard.materials["iron"] = 59
+	check(not secret_done.call(hoard, "hoarder"), "achievement: one spent line breaks 仓廪实")
+
+	var lucky: Dictionary = secret_state.call()
+	lucky.lobby_rolled = 25
+	check(secret_done.call(lucky, "gambler"), "achievement: twenty-five rerolls unlock 手气不错")
+	lucky.lobby_rolled = 24
+	check(not secret_done.call(lucky, "gambler"), "achievement: twenty-four rerolls is not enough")
+
+	var woke: Dictionary = secret_state.call()
+	woke.roster[0].awakened = true
+	check(secret_done.call(woke, "awakened"), "achievement: an awakened member unlocks 破茧")
+
+	var swept: Dictionary = secret_state.call()
+	for region in Data.REGIONS.size():
+		for stage in range(1, Data.STAGES_PER_REGION + 1):
+			swept.cleared.append(Data.stage_id(region, stage))
+	check(secret_done.call(swept, "all_clear"), "achievement: every stage of every region unlocks 走遍三境")
+	swept.cleared.pop_back()
+	check(not secret_done.call(swept, "all_clear"), "achievement: one missing stage keeps 走遍三境 locked")
+
+	# 同归于尽：判定只看存档里有没有"换家"记录，记录本身由远征结算写。
+	var mutual_state: Dictionary = secret_state.call()
+	check(not secret_done.call(mutual_state, "mutual"), "achievement: 同归于尽 stays locked before any mutual finish")
+	mutual_state.mutual_wins = 1
+	check(secret_done.call(mutual_state, "mutual"), "achievement: one mutual finish unlocks 同归于尽")
+
+	# 结算口径：内核把"和"拆成超时/全灭两种，远征只认后者算过。
+	check(Expedition.wave_outcome("red", "") == "victory", "expedition: a clean win is a win")
+	check(Expedition.wave_outcome("draw", "wipe") == "mutual",
+		"expedition: both sides wiped in the same moment still clears the wave")
+	check(Expedition.wave_outcome("draw", "timeout") == "defeat",
+		"expedition: running out of time is still a loss")
+	check(Expedition.wave_outcome("blue", "") == "defeat",
+		"expedition: getting wiped alone is a loss")
+
+	# 结算时写进存档并换掉战报文案；奖励一分不少。
+	var mutual_model := Model.new()
+	mutual_model.state.gold = 0
+	mutual_model.state.wood = 0
+	mutual_model.grant_expedition_reward(100, 50, 0, 0, 1, true)
+	check(int(mutual_model.state.mutual_wins) == 1 and String(mutual_model.recent_loot).begins_with("惨胜"),
+		"expedition: a mutual finish is recorded and reported as a costly win")
+	# 结算会顺手重算成就：这条战报本身就解锁「同归于尽」，所以金币里含它的奖励。
+	var mutual_reward := Achievements.reward_of("mutual")
+	check(int(mutual_model.state.gold) == 100 + int(mutual_reward.get("gold", 0))
+		and int(mutual_model.state.wood) == 50,
+		"expedition: a mutual finish pays the stage reward like any other win")
+	check(mutual_model.state.achievements.has("mutual"),
+		"achievement: the mutual finish unlocks 同归于尽 on the spot")
+	mutual_model.grant_expedition_reward(100, 50, 0, 0, 1, false)
+	check(int(mutual_model.state.mutual_wins) == 1 and String(mutual_model.recent_loot).begins_with("远征胜利"),
+		"expedition: a normal win never bumps the mutual counter")
+
+	# 解锁之后不再遮蔽；而且"已经解锁过"这件事本身够用（条件不再成立也不回退）。
+	var revealed: Dictionary = secret_state.call()
+	revealed.achievements = ["gambler"]
+	var shown: Dictionary = Achievements.evaluate(revealed).filter(func(row): return String(row.id) == "gambler")[0]
+	check(String(shown.name) == "手气不错" and not String(shown.reward_text).is_empty() and bool(shown.done),
+		"achievement: an unlocked secret reveals its name and reward for good")
+
+	# 秘闻照常发奖，且只发一次。
+	var secret_paid := Model.new()
+	secret_paid.state.gold = 0
+	secret_paid.state.wood = 0
+	secret_paid.state.lobby_rolled = 25
+	secret_paid._check_achievements()
+	var lucky_reward := Achievements.reward_of("gambler")
+	check(secret_paid.state.achievements.has("gambler")
+		and int(secret_paid.state.wood) == int(lucky_reward.get("wood", 0)),
+		"achievement: a secret pays its reward like any other")
+	secret_paid._check_achievements()
+	check(int(secret_paid.state.wood) == int(lucky_reward.get("wood", 0)),
+		"achievement: a secret never pays twice")
+
 	# 存档往返保留成就；旧存档缺少该字段时按未达成处理
 	var store := SaveStore.new("user://unit_achievement_%d.json" % Time.get_ticks_usec())
 	check(store.write(model.state) == OK, "achievement: save with achievements writes")
@@ -1006,13 +1197,25 @@ func _test_economy_test_mode() -> void:
 		"test mode still charges for real")
 	check(int(model.economy.out_gold) == Data.level_cost({"id": "knight", "level": 1}),
 		"the ledger records what was spent")
-	# 一笔收入：营地跳一次
-	var before_in := int(model.economy.in_gold)
+	# 一笔收入：营地跳一次。
+	# 断言按**渠道**读，不按总账：测试补满的资源会顺带满足「仓廪实」这类资源型秘闻，
+	# 它的奖励也记在 in_gold 上，拿总账当"营地收入"会跟着漂。渠道口径才是这条要验的东西。
+	var before_in := int(model.economy_channel("camp").in_gold)
 	model.camp_clock = 0.0
 	model.tick(Data.CAMP_PERIOD)
-	check(int(model.economy.in_gold) == before_in + Data.camp_gold(int(model.state.camp)),
+	check(int(model.economy_channel("camp").in_gold) == before_in + Data.camp_gold(int(model.state.camp)),
 		"the ledger records camp income")
 	check(int(model.economy.entries) >= 2, "every event lands as one ledger row")
+	# 账本要能分渠道回答"营地到底赚了多少"：总净额在测试模式下必然为负
+	# （花的是补满的资源），只有分列到渠道才能看出营地本身是正收益。
+	var camp := model.economy_channel("camp")
+	check(int(camp.in_gold) == Data.camp_gold(int(model.state.camp)),
+		"economy: camp income is booked under its own channel")
+	var body: String = model.economy_summary()
+	check(body.contains("营地挂机") and body.contains("总支出"),
+		"economy: the summary separates camp income from spending")
+	check(body.contains("产出不变"),
+		"economy: the summary says so when the next camp level does not raise output")
 	# 文件确实写出来了，而且首行是表头
 	var path := model.economy_log_path()
 	check(FileAccess.file_exists(path), "the ledger is written to a real file")
@@ -1031,6 +1234,97 @@ func _test_economy_test_mode() -> void:
 		"the test switch never leaks into the save file")
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+	# 关掉测试只**还原资产**：补满的金币/木材/材料放回开启前的数量，
+	# 但测试期间的购买、升级、成就都保留 —— 那是真做过的操作，撤销它们只会更糟。
+	# 以前只清账面不清资源，关掉之后金币还是 999,999,999。
+	var back := Model.new()
+	back.state.gold = 27
+	back.state.wood = 5
+	var gold_before := int(back.state.gold)
+	var wood_before := int(back.state.wood)
+	var level_before: int = int(back.member_by_id("knight").level)
+	back.set_test_mode(true)
+	back.tick(Data.CAMP_PERIOD)
+	check(back.state.achievements.has("gold_10000"),
+		"economy: achievements keep working normally while testing")
+	back.upgrade("knight")
+	back.set_test_mode(false)
+	check(int(back.state.gold) == gold_before and int(back.state.wood) == wood_before,
+		"economy: closing the test gives the purse back as it found it (%d/%d)" % [
+			int(back.state.gold), int(back.state.wood)])
+	check(back.material_amount("iron") == 0,
+		"economy: closing the test also empties the stuffed material lines")
+	check(int(back.member_by_id("knight").level) == level_before + 1,
+		"economy: upgrades bought while testing are kept, not rolled back")
+	check(back.state.achievements.has("gold_10000"),
+		"economy: milestones unlocked while testing stay unlocked")
+	check(back.economy_summary().contains("营地挂机"),
+		"economy: the ledger survives the rollback so the run can still be read")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(back.economy_log_path()))
+
+
+## 脏档清洗。旧版本在测试期间照常写盘，于是 999,999,999 金币连同假成就
+## 一起进了 expedition_v1.json。**只修"关闭时还原"对那种档没有用**：
+## 关闭测试还原到的是那份脏档本身，玩家看到的数字纹丝不动（这就是用户实测的现象）。
+## 所以读档时要认出来并洗回去。
+func _test_economy_pollution() -> void:
+	var clean := Model.new()
+	check(clean.test_pollution().is_empty() and clean.repair_test_pollution().is_empty(),
+		"economy: a normal save is never mistaken for a polluted one")
+
+	var dirty := Model.new()
+	dirty.state.gold = Model.TEST_STOCK + 9
+	dirty.state.wood = Model.TEST_STOCK + 309
+	dirty.state.camp = 5
+	var materials: Dictionary = dirty.state.materials
+	for entry in Data.MATERIALS:
+		materials[String(entry.id)] = Model.TEST_MATERIAL_STOCK
+	dirty.state["materials"] = materials
+	dirty.state.achievements = ["gold_10000", "camp_5"]
+	var found: Dictionary = dirty.test_pollution()
+	check(not found.is_empty() and int(found.get("materials", 0)) == Data.MATERIALS.size(),
+		"economy: a save stuffed with test stock is recognised as polluted")
+	var fixed: Dictionary = dirty.repair_test_pollution()
+	check(int(dirty.state.gold) == 9 and int(dirty.state.wood) == 309,
+		"economy: repairing subtracts exactly the test stock and keeps the residue (%d/%d)" % [
+			int(dirty.state.gold), int(dirty.state.wood)])
+	check(dirty.material_amount("iron") == 0 and int(fixed.get("materials", 0)) == Data.MATERIALS.size(),
+		"economy: repairing empties the stuffed material lines")
+	check(not dirty.state.achievements.has("gold_10000") and int(fixed.get("dropped", 0)) == 1,
+		"economy: repairing drops the milestone the stuffed purse unlocked")
+	check(dirty.state.achievements.has("camp_5"),
+		"economy: repairing keeps milestones the real progress still earns")
+	check(dirty.test_pollution().is_empty(),
+		"economy: a repaired save passes the pollution check afterwards")
+
+
+## 经济测试的"实际营地生产"口径（用户要求以 2 人小队为基准实测）。
+## 只测营地这一条线：补满资源但一分钱不花，跑满一小时真实 tick，
+## 账本上营地渠道的入账必须等于 Data 算出来的产量，分渠道净额必须为正。
+## 这条是"营地净收益为什么是负的"的回归——负的是**总净额**（支出来自养成），
+## 营地自己永远是正的，除非产量真的掉了。
+func _test_economy_camp_output() -> void:
+	var model := Model.new()
+	check(model.state.party.size() == 2, "economy: the calibration case is a two-person party")
+	model.set_test_mode(true)
+	var ticks := int(3600.0 / Data.CAMP_PERIOD)
+	var want_gold := ticks * Data.camp_gold(int(model.state.camp))
+	var want_wood := ticks * Data.camp_wood(int(model.state.camp))
+	model.camp_clock = 0.0
+	for i in range(int(3600.0 / 0.05)):
+		model.tick(0.05)
+	var camp := model.economy_channel("camp")
+	check(int(camp.in_gold) == want_gold and int(camp.in_wood) == want_wood,
+		"economy: one idle hour books exactly %d gold / %d wood on the camp channel (got %d / %d)" % [
+			want_gold, want_wood, int(camp.in_gold), int(camp.in_wood)])
+	check(int(camp.out_gold) == 0 and int(camp.out_wood) == 0,
+		"economy: idling only ever books camp income, never camp spending")
+	var hourly := model.camp_hourly()
+	check(absf(float(hourly.gold) - float(want_gold)) < 1.0
+		and absf(float(hourly.wood) - float(want_wood)) < 1.0,
+		"economy: the hourly readout matches what an hour actually pays")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(model.economy_log_path()))
 
 
 ## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
@@ -1094,6 +1388,20 @@ func _test_economy_balance() -> void:
 		"economy: resource lines stay within 8x of each other (fastest %.0f h, slowest %.0f h)" % [fastest, slowest])
 	check(float(needs.gold) > float(needs.wood) + float(needs.iron),
 		"economy: gold remains the main axis, materials are the secondary gates")
+	# 成就奖励是**补贴**，不是主收入：全部 15 条加起来不能超过总需求的 35%，
+	# 否则"挂机/刷关"就没有意义了。改奖励数值时这条会先红。
+	var reward_gold := 0
+	var reward_wood := 0
+	for entry in Data.ACHIEVEMENTS:
+		var reward: Dictionary = entry.get("reward", {})
+		reward_gold += int(reward.get("gold", 0))
+		reward_wood += int(reward.get("wood", 0))
+	check(float(reward_gold) <= float(needs.gold) * 0.35,
+		"economy: achievement rewards stay a subsidy, not the main income (%d of %d gold)" % [
+			reward_gold, int(needs.gold)])
+	check(float(reward_wood) <= float(needs.wood) * 0.35,
+		"economy: achievement rewards stay a subsidy on wood too (%d of %d)" % [
+			reward_wood, int(needs.wood)])
 
 
 ## 两条墙的形状（v3 标定）：

@@ -3,6 +3,10 @@ extends PanelContainer
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Badge = preload("res://scripts/views/achievement_badge.gd")
 signal opened
+## 弹窗尺寸的**唯一口径**：外面摆放（game_view）也从这里取，免得两边写两个数。
+## 88 只够三行字；加上"奖励 …"这一行之后要 104。
+const WIDTH := 350
+const HEIGHT := 104
 var pending: Array[Dictionary] = []
 var current := {}
 var remaining := 0.0
@@ -12,7 +16,7 @@ var motion_enabled := true
 var animation: Tween
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(350, 88)
+	custom_minimum_size = Vector2(WIDTH, HEIGHT)
 	add_theme_stylebox_override("panel", UI.ornament("f0e1b8", "b39055", 10))
 	var row := HBoxContainer.new()
 	add_child(row)
@@ -53,7 +57,10 @@ func _next() -> void:
 	current = pending.pop_front()
 	badge.configure(str(current.id), true)
 	badge.set_motion_enabled(motion_enabled)
-	caption.text = "成就解锁\n%s\n点击查看成就册" % current.name
+	# 奖励文案必须写在弹窗里：奖励已经真的入账了，玩家得知道是什么进了包。
+	var reward := String(current.get("reward_text", ""))
+	var tail := ("\n奖励 %s" % reward) if not reward.is_empty() else ""
+	caption.text = "成就解锁\n%s%s\n点击查看成就册" % [current.name, tail]
 	remaining = 4.0
 	show()
 	set_process(true)

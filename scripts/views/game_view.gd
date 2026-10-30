@@ -20,6 +20,8 @@ signal quit_requested
 signal preferences_changed(values: Dictionary)
 ## 经济测试开关（测试阶段专用）：开 = 资源补满 + 收支记账。
 signal economy_test_requested(enabled: bool)
+## 清理"测试补给被写进存档"留下的库存（旧版本会写盘，那些档需要洗一次）。
+signal economy_repair_requested
 var motion_feedback: Node
 var _resource_values := {}
 var presentation: Dictionary = {}
@@ -56,6 +58,7 @@ var restore_hint: Label
 ## 经济测试的三个控件：开关、账单摘要、打开日志目录。
 var economy_button: Button
 var economy_open_button: Button
+var economy_repair_button: Button
 var economy_summary: Label
 var achievement_page: VBoxContainer
 var achievement_notice: PanelContainer
@@ -610,7 +613,8 @@ func _build_dev_panel() -> void:
 func _build_economy_panel(column: VBoxContainer) -> void:
 	column.add_child(_extra_paragraph(
 		"打开后资源补满（金币/木材 各 10 亿、材料 9999），之后照常扣费，"
-		+ "每一笔收支写进 user:// 的 CSV。用来核对营地/关卡/升级/强化/招募/营火六条线的真实比例。"))
+		+ "每一笔收支写进 user:// 的 CSV。用来核对营地/关卡/升级/强化/招募/营火六条线的真实比例。"
+		+ "测试期间不写存档；关掉即把资源恢复到开启前 —— 期间买的、升的、解锁的都保留。"))
 	economy_button = _extra_button("经济测试：关闭", _toggle_economy_test)
 	UI.button_icon(economy_button, "reward")
 	var row := HFlowContainer.new()
@@ -619,8 +623,18 @@ func _build_economy_panel(column: VBoxContainer) -> void:
 	economy_open_button = _extra_button("打开账单目录", _open_economy_log)
 	UI.button_icon(economy_open_button, "room")
 	row.add_child(economy_open_button)
+	# 旧版本在测试期间照常写盘，会留下"金币 9.99 亿"的脏档。
+	# 读档时已经自动洗过一次，这个按钮留给洗不掉的情况和手动兜底。
+	economy_repair_button = _extra_button("清理测试补给", _repair_economy)
+	economy_repair_button.tooltip_text = "把被测试补给顶起来的资源扣回，并按真实数值重算成就"
+	UI.button_icon(economy_repair_button, "forge")
+	row.add_child(economy_repair_button)
 	economy_summary = _extra_paragraph("经济测试未开启。", UI.INK)
 	column.add_child(economy_summary)
+
+
+func _repair_economy() -> void:
+	economy_repair_requested.emit()
 
 
 func _toggle_economy_test() -> void:
@@ -641,6 +655,9 @@ func _refresh_economy_panel() -> void:
 	var data: Dictionary = presentation.get("economy", {})
 	var enabled := bool(data.get("test_mode", false))
 	economy_button.text = "经济测试：%s" % ("开启" if enabled else "关闭")
+	if economy_repair_button != null:
+		# 没有脏痕迹时按钮就是灰的：让"要不要点"变成看得见的事实，而不是点了才知道。
+		economy_repair_button.disabled = enabled or not bool(data.get("pollution", false))
 	var body := String(data.get("summary", "经济测试未开启。"))
 	var path := String(data.get("path", ""))
 	if not path.is_empty():
@@ -693,7 +710,7 @@ func _place_achievement_notice() -> void:
 	if achievement_notice.get_parent() != host:
 		achievement_notice.reparent(host, false)
 	achievement_notice.position = Vector2(maxf(0, (host.size.x - 350) / 2), 50 if management_window.visible else 36 if host == camp_dock else 4)
-	achievement_notice.size = Vector2(350, 88)
+	achievement_notice.size = Vector2(350, AchievementNotice.HEIGHT)
 
 func _emit_save() -> void:
 	save_requested.emit()

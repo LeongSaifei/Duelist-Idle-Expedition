@@ -177,6 +177,9 @@ var _accum := 0.0
 var _pause := 0.0
 var _finished := false
 var _result := ""
+## 这一关是"同归于尽"打下来的：最后一波双方全灭，敌人的血条清空了，我方也躺平了。
+## 它算胜利（对面没了，关就在那儿），但要在结算里说清楚代价，也是隐藏成就的判据。
+var _mutual := false
 var _party: Array = []
 var _roster: Array = []
 var _visuals: Dictionary = {}
@@ -200,16 +203,12 @@ const HIT_LIFE := 0.26
 var _swings: Dictionary = {}
 var _swing_count: int = 0
 ## 敌人整体强度（不含关卡模板系数）。
-## 波次改成"不回血"之后，队伍在整关里只有一条血，而敌人还是三波叠上来；
-## 这两条常量就是把"三倍于旧单波"的体量压回可打的范围，数值由标定矩阵反推。
+## 波次改成"每波满血"之后，一关是一次 2~4 场独立的小战斗，而不是一条血打到底。
+## 这两条常量把波次叠加的体量压回可打的范围，数值由标定矩阵反推。
 const ENEMY_HP_TUNE := 0.72
 const ENEMY_DMG_TUNE := 0.62
 ## 后续波次的敌人血量衰减系数：第 n 波实际血量 = 模板值 × 本系数^n。
 const WAVE_HP_DECAY := 0.86
-
-## 波间继承的血量比例（"p0" → 0.0~1.0）。波与波之间不回血，
-## 上一波剩多少，下一波就从多少算起；记 0 的人已经阵亡，不再上场。
-var _carry_hp: Dictionary = {}
 
 
 ## ── 关卡索引 ────────────────────────────────────────────────────────────────
@@ -349,14 +348,13 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_pause = 0.0
 	_finished = false
 	_result = ""
+	_mutual = false
 	_events.clear()
 	_visuals.clear()
 	_bosses.clear()
 	_hits.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
-	# 新开一关就是满血出发；只有同一关的波次之间才继承血量。
-	_carry_hp.clear()
 	var started := _start_wave(0, random_seed)
 	if not started.is_empty():
 		_stage = -1
@@ -400,14 +398,19 @@ func tick(delta: float) -> void:
 		if _sim.get_status() != "finished":
 			continue
 		# 内核用 timeout 兜底单波时长，到点判和（result = "draw"）。
-		# 对远征来说"没赢就是输"——超时、全灭、同归于尽都按失败结算。
-		if String(_sim.get_result()) == "red":
+		# "和"其实有两种，必须分开看：
+		# - 超时（draw_reason = "timeout"）：人还活着、血没打完 → 输；
+		# - 双方全灭（draw_reason = "wipe"）：对面已经清空了，只是自己也躺下了 →
+		#   这一波算过。玩家是拿命把这一关换下来的，判负等于否掉他唯一一次胜利。
+		var outcome := wave_outcome(String(_sim.get_result()), String(_sim.get_draw_reason()))
+		if outcome != "defeat":
 			if _wave + 1 >= wave_count(_stage):
+				# 最后一波靠同归于尽结束 → 整关记为"惨胜"，结算面板和隐藏成就都要用。
+				_mutual = outcome == "mutual"
 				_finish("victory")
 			else:
-				# 波间**不回血**：以前每波都满血重开，三波就成了"同一个过程打三遍"，
-				# 玩家感觉不到推进。现在把这一波剩下的血量带进下一波（见 _carry_wave_hp）。
-				_carry_wave_hp()
+				# 波与波之间我方**回满血**（见 _start_wave 里的说明）：
+				# 一波打完就是一场独立的小战斗，只留一个补给停顿。
 				_pause = WAVE_PAUSE
 		else:
 			_finish("defeat")
@@ -422,23 +425,26 @@ func _advance_wave() -> void:
 		_finish("defeat")
 
 
-## 把这一波结束时队伍剩余的血量记下来，交给下一波当开局血量。
-## 阵亡的人不再出现在下一波（记 0 → 不参战），所以"三波"是一段连续的血量消耗，
-## 而不是三次满血重来。
-func _carry_wave_hp() -> void:
-	_carry_hp.clear()
-	if _sim == null:
-		return
-	for unit in _sim.snapshot().units:
-		if String(unit.team) != "red":
-			continue
-		var max_hp := maxf(1.0, float(unit.max_hp))
-		_carry_hp[String(unit.id)] = clampf(float(unit.hp) / max_hp, 0.0, 1.0)
-
-
 func _finish(result: String) -> void:
 	_finished = true
 	_result = result
+
+
+## 一波打完算赢还是算输。抽成纯函数是为了能被单测钉住 ——
+## 这段判定藏在 tick 的循环里，靠模拟去撞"双方同一刻全灭"太不稳定。
+##
+## 返回值是 "victory" / "mutual" / "defeat"：
+## - "red"：清空对面且自己活下来；
+## - "draw" + "wipe"：双方全灭 —— **算过**。对面确实被清空了，
+##   玩家是用最后一点血把这一关换下来的，判负等于否掉他唯一一次胜利；
+## - "draw" + "timeout"：时间到、人还活着、血没打完 —— 输，和以前一致；
+## - 其它（"blue" 等）：输。
+static func wave_outcome(result: String, draw_reason: String) -> String:
+	if result == "red":
+		return "victory"
+	if result == "draw" and draw_reason == "wipe":
+		return "mutual"
+	return "defeat"
 
 
 func _start_wave(index: int, random_seed: int) -> Array[String]:
@@ -459,15 +465,16 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		var member := _member(_roster, hero_id)
 		if not member.is_empty():
 			unit["definition"] = StatMapper.definition(hero_id, member)
-		# 波间不回血：上一波结束时这人剩百分之几，这一波就从百分之几开局。
-		# 阵亡（0）的人不再上场 —— 队伍规模会随着波次缩小，这正是"不重来"的代价。
-		if _wave > 0:
-			var ratio := float(_carry_hp.get("p%d" % i, 0.0))
-			if ratio <= 0.01:
-				continue
-			var definition: Dictionary = unit.get("definition", {})
-			definition["start_hp"] = maxf(1.0, float(definition.get("hp", 1.0)) * ratio)
-			unit["definition"] = definition
+		# 波与波之间我方**回满血**，阵亡的成员下一波重新上场。
+		##
+		# 以前（3d2dedea）是"残血带进下一波、阵亡不复活"，理由是"三波别变成同一个过程打三遍"。
+		# 但那个规则是**单边**的：怪物每一波都是满血的新兵（上一波的全部阵亡），
+		# 只有我方在掉血、在减员。结果一关的成败变成了"你有没有一管血连打三波"，
+		# 而不是"你能不能清掉这三波"——用户口径是后者。
+		##
+		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
+		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
+		# 不再靠惩罚玩家的血量来制造推进感。
 		_visuals["p%d" % i] = Data.visual_of(hero_id)
 		placements.append(unit)
 	var order := 0
@@ -525,6 +532,8 @@ func snapshot() -> Dictionary:
 	var map_data: Dictionary = map_of(_stage) if _stage >= 0 else {}
 	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
 		"elapsed": _elapsed, "finished": _finished, "result": _result,
+		# 同归于尽打下来的关：结算要显示成"惨胜"，成就系统据此判定。
+		"mutual": _mutual,
 		"reward": reward_for(_stage, true) if _stage >= 0 else {},
 		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
 		"map": map_data.duplicate(true),

@@ -30,10 +30,32 @@ var recent_loot := "整装出发，旅途总有新的发现。"
 const TEST_STOCK := 999999999
 const TEST_MATERIAL_STOCK := 9999
 const ECONOMY_LOG_CAP := 4000
+## 渠道的显示名。收入和支出共用一张表：`camp` 两条线都有（挂机产出 / 营火扩建）。
+const ECONOMY_CHANNELS := {
+	"camp": "营地", "stage": "关卡", "expedition": "远征", "offline": "离线",
+	"achievement": "成就", "level": "等级", "forge": "强化", "recruit": "招募",
+}
+## 「营地挂机」那一行必须单独列出来的渠道：它是唯一一条"不看支出也成立"的收入线。
+const ECONOMY_CAMP := "camp"
 var test_mode := false
 var economy: Dictionary = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
-	"entries": 0, "log_path": "", "started_at": ""}
+	"entries": 0, "log_path": "", "started_at": "", "channels": {}}
 var _economy_log: Array = []
+## 开启经济测试前的**资产快照**（金币 / 木材 / 秘银 / 材料）。
+## 测试是旁路，关掉就必须把钱还回去 ——
+## 以前只清账面不清资源，关掉之后金币还是 999,999,999。
+## 只备份资产是刻意的：测试期间的购买与升级应当保留（见 set_test_mode）。
+var _test_backup: Dictionary = {}
+
+## 判断"这个存档是不是被经济测试刷脏了"的阈值。
+##
+## 测试补给是 9.99 亿金币 / 木材、每种材料 9999；正常玩法够不着：
+## 营火 Lv.1 每小时 120 金币，攒到 100 万要 8300 小时。所以 100 万是很宽的安全线 ——
+## 真玩家永远到不了，而任何一次测试补给都必然越过它。
+## 六种材料里有四种顶到 9999 也只可能是补给（材料只靠挂机产，不吃不花）。
+const POLLUTION_GOLD := 1000000
+const POLLUTION_MATERIAL := 9999
+const POLLUTION_MATERIAL_KINDS := 4
 
 func _init(start_immediately := false) -> void:
 	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
@@ -41,15 +63,24 @@ func _init(start_immediately := false) -> void:
 		begin_battle()
 
 
-## 经济测试开关。关闭时保留账面（界面上还能看这一轮的结果），只是不再记账。
+## 经济测试开关。
+##
+## 开：先存一份**资产快照**，再补满资源、开一张新账。
+## 关：只把金币 / 木材 / 材料 / 秘银放回开启前的数量。
+##     测试期间的招募、升级、强化、营火、成就、关卡进度**一律保留** ——
+##     那些是真做过的操作，回退等于把人和进度一起抹掉，比"钱没还回去"更糟。
+##     账面也保留：那是这场测试唯一的产出，界面上还要看。
+## 中途关掉进程也没关系：开关不进存档，资源在测试期间也不写盘（见 game_controller.save）。
 func set_test_mode(enabled: bool) -> void:
 	if test_mode == enabled:
 		return
 	test_mode = enabled
 	if enabled:
+		# 只备份"钱"，不备份整份 state：关闭时要还原的只有资产这一层。
+		_test_backup = _asset_snapshot()
 		economy = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
 			"entries": 0, "log_path": "user://%s" % _economy_file_name(),
-			"started_at": Time.get_datetime_string_from_system()}
+			"started_at": Time.get_datetime_string_from_system(), "channels": {}}
 		_economy_log.clear()
 		_write_log_header()
 		_grant_test_stock()
@@ -57,8 +88,15 @@ func set_test_mode(enabled: bool) -> void:
 		_ledger("in", "test", TEST_STOCK, TEST_STOCK, "经济测试开启：资源补满（不计入账面）", false)
 		message.emit("经济测试已开启：资源补满，收支写入 %s" % economy.log_path)
 	else:
-		message.emit("经济测试已关闭，本轮账单：赚 %d 金币 / 花 %d 金币。" % [
-			int(economy.in_gold), int(economy.out_gold)])
+		var tapped := int(economy.in_gold)
+		var spent := int(economy.out_gold)
+		_restore_assets(_test_backup)
+		_test_backup = {}
+		# 资产变回原样之后补算一次：测试里靠补满的钱达到的成就留在列表里（不回退），
+		# 这里只是保证"关闭后立刻该有的"不需要再等下一次操作。
+		_check_achievements()
+		message.emit("经济测试已关闭：资源已恢复到开启前（购买与升级保留）。本轮账单：赚 %d 金币 / 花 %d 金币。" % [
+			tapped, spent])
 	changed.emit()
 
 
@@ -73,19 +111,48 @@ func _grant_test_stock() -> void:
 	state["materials"] = materials
 
 
+## 经济测试只覆盖**资产**这一层，所以快照也只取这四个字段。
+## 不取整份 state 是刻意的：等级 / 装备 / 营火 / 成员 / 成就 / 关卡进度
+## 都该在测试结束后留在原地 —— 关测试不该把玩家的操作一起撤销。
+func _asset_snapshot() -> Dictionary:
+	return {"gold": int(state.get("gold", 0)), "wood": int(state.get("wood", 0)),
+		"metals": int(state.get("metals", 0)),
+		"materials": (state.get("materials", {}) as Dictionary).duplicate(true)}
+
+
+## 把资产放回快照那一刻。空快照什么都不做（比如开关状态被外部弄乱时）。
+func _restore_assets(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	state.gold = int(snapshot.get("gold", 0))
+	state.wood = int(snapshot.get("wood", 0))
+	state.metals = int(snapshot.get("metals", 0))
+	state["materials"] = (snapshot.get("materials", {}) as Dictionary).duplicate(true)
+
+
 ## 唯一记账口。direction 只认 "in" / "out"；channel 是六条线之一。
 ## 没开测试模式时它什么都不做——正常游玩不应该有额外 IO。
 ## `count` 为 false 时只写文件、不计入账面：用来记"开局补满"这种**不是玩法收入**的行。
 func _ledger(direction: String, channel: String, gold: int, wood: int, note := "", count := true) -> void:
 	if not test_mode:
 		return
+	# 分渠道累计。**总账几乎永远为负**（测试模式花的是补满的资源），
+	# 只看得懂"营地赚了多少"必须靠这一层分列，见 economy_summary()。
+	var slot: Dictionary = economy.channels.get(channel,
+		{"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0, "count": 0})
 	if count:
 		if direction == "in":
 			economy.in_gold = int(economy.in_gold) + gold
 			economy.in_wood = int(economy.in_wood) + wood
+			slot.in_gold = int(slot.in_gold) + gold
+			slot.in_wood = int(slot.in_wood) + wood
 		else:
 			economy.out_gold = int(economy.out_gold) + gold
 			economy.out_wood = int(economy.out_wood) + wood
+			slot.out_gold = int(slot.out_gold) + gold
+			slot.out_wood = int(slot.out_wood) + wood
+	slot.count = int(slot.count) + 1
+	economy.channels[channel] = slot
 	economy.entries = int(economy.entries) + 1
 	var row := {"at": Time.get_datetime_string_from_system(), "direction": direction,
 		"channel": channel, "gold": gold, "wood": wood, "note": note}
@@ -94,13 +161,71 @@ func _ledger(direction: String, channel: String, gold: int, wood: int, note := "
 	_append_log_line(row)
 
 
+## 测试期间某一渠道的明细（不存在时给一份零值，调用方不用判空）。
+func economy_channel(channel: String) -> Dictionary:
+	return economy.channels.get(channel,
+		{"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0, "count": 0})
+
+
+## 营地按当前等级每小时能产多少。这是"实际生产"的口径 ——
+## 跳数与小时换算只写在 Data.CAMP_PERIOD 一处，这里不另存一份。
+func camp_hourly() -> Dictionary:
+	var ticks := 3600.0 / Data.CAMP_PERIOD
+	return {"gold": float(Data.camp_gold(int(state.camp))) * ticks,
+		"wood": float(Data.camp_wood(int(state.camp))) * ticks}
+
+
 func economy_summary() -> String:
 	if String(economy.log_path).is_empty():
 		return "经济测试未开启。"
-	var net := int(economy.in_gold) - int(economy.out_gold)
-	return "赚 %d 金币 / 花 %d 金币（净 %+d）\n赚 %d 木材 / 花 %d 木材 · 共 %d 笔" % [
-		int(economy.in_gold), int(economy.out_gold), net,
-		int(economy.in_wood), int(economy.out_wood), int(economy.entries)]
+	var camp := economy_channel(ECONOMY_CAMP)
+	var hourly := camp_hourly()
+	var other_gold := int(economy.in_gold) - int(camp.in_gold)
+	var other_wood := int(economy.in_wood) - int(camp.in_wood)
+	var spent_gold := int(economy.out_gold)
+	var spent_wood := int(economy.out_wood)
+	var lines: Array[String] = [
+		"营地挂机  +%d 金 / +%d 木（每 %d 秒 %d 金 + %d 木 ≈ %.0f 金/时 · %.0f 木/时）" % [
+			int(camp.in_gold), int(camp.in_wood), int(Data.CAMP_PERIOD),
+			Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)),
+			hourly.gold, hourly.wood],
+		"其它收入  +%d 金 / +%d 木（关卡 %d · 远征 %d · 离线 %d · 成就 %d）" % [
+			other_gold, other_wood,
+			int(economy_channel("stage").in_gold), int(economy_channel("expedition").in_gold),
+			int(economy_channel("offline").in_gold), int(economy_channel("achievement").in_gold)],
+		"总支出    −%d 金 / −%d 木（营火 %d/%d · 等级 %d · 强化 %d/%d · 招募 %d）" % [
+			spent_gold, spent_wood,
+			int(economy_channel("camp").out_gold), int(economy_channel("camp").out_wood),
+			int(economy_channel("level").out_gold),
+			int(economy_channel("forge").out_gold), int(economy_channel("forge").out_wood),
+			int(economy_channel("recruit").out_gold)],
+		"净额      %+d 金 / %+d 木 · 共 %d 笔" % [
+			int(economy.in_gold) - spent_gold, int(economy.in_wood) - spent_wood,
+			int(economy.entries)],
+	]
+	lines.append(_camp_upgrade_note())
+	return "\n".join(lines)
+
+
+## 营火"下一级值不值"的一句话结论。
+## 营火的产出是按 `ceil(等级 × 系数)` 走的台阶，Lv.1~6 都是 1 金/跳 ——
+## 那几级买的是**容量**（可派几人 / 招募上限 / 等级上限），不是产量。
+## 不把这句话写出来，玩家看到"升级了但每小时产出没变、净额还是负的"只会以为坏了。
+func _camp_upgrade_note() -> String:
+	var level := int(state.camp)
+	if camp_at_cap():
+		return "营火 Lv.%d 已到当前区域允许的上限（通关下一区域可继续扩建）。" % level
+	var gold_cost := Data.camp_upgrade_gold(level)
+	var wood_cost := Data.camp_upgrade_wood(level)
+	var hourly := camp_hourly()
+	var grows := Data.camp_gold(level + 1) > Data.camp_gold(level) \
+		or Data.camp_wood(level + 1) > Data.camp_wood(level)
+	if grows:
+		var payback := float(gold_cost) / maxf(1.0, hourly.gold)
+		return "营火 Lv.%d → Lv.%d：%d 金 / %d 木，产出会涨；按当前速率约 %.1f 小时回本（金币线）。" % [
+			level, level + 1, gold_cost, wood_cost, payback]
+	return "营火 Lv.%d → Lv.%d：%d 金 / %d 木，产出不变（这级买的是容量：可派几人、招募上限、等级上限）。" % [
+		level, level + 1, gold_cost, wood_cost]
 
 
 func economy_log_path() -> String:
@@ -488,7 +613,12 @@ func expedition_cleared(stage_id: String) -> bool:
 ## 远征结算：加资源、记进度与首通，不碰自动战斗的关卡指针。
 ## 关卡线（远征）与营地挂机是两条产出线，奖励结构不同：
 ## 营地挂机稳定全额，远征首通有大奖、重复刷打折、决斗关首通还给秘银。
-func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1) -> void:
+##
+## `mutual` = 这一关是"同归于尽"打下来的（双方全灭，但对面确实清空了）。
+## 它和普通胜利同价发奖 —— 结果一样，过程更惨，没道理少给；
+## 但要在存档里留一个数，否则"以同归于尽通关"这件事过后就再也读不出来了。
+func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1,
+		mutual := false) -> void:
 	_record_clear(region, stage)
 	state.gold = int(state.gold) + maxi(0, gold)
 	state.wood = int(state.wood) + maxi(0, wood)
@@ -496,10 +626,12 @@ func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, sta
 	if metals > 0:
 		# 秘银受星台上限约束，溢出的部分不发（和星台自然产出同一套规则）。
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
+	if mutual:
+		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
 	var parts: Array[String] = ["+%d 金币" % gold, "+%d 木材" % wood]
 	if metals > 0:
 		parts.append("+%d 秘银" % metals)
-	recent_loot = "远征胜利！  " + "  ".join(parts)
+	recent_loot = ("惨胜！  " if mutual else "远征胜利！  ") + "  ".join(parts)
 	message.emit(recent_loot)
 	_check_achievements()
 	changed.emit()
@@ -539,7 +671,9 @@ func forge(id: String) -> bool:
 		return false
 	state.gold -= gold_cost
 	member.gear += 1
-	_ledger("out", "forge", gold_cost, 0, "%s 强化 +%d（%s ×%d）" % [
+	# 强化付的是"金币 + 该成员自己的材料线"。材料线里只有游侠那条是木材，
+	# 所以这里要跟着记木材；以前固定写 0，账本上"木材支出"就漏了游侠这一条。
+	_ledger("out", "forge", gold_cost, amount if mat_id == "wood" else 0, "%s 强化 +%d（%s ×%d）" % [
 		hero_of(id).name, member.gear, Data.material_name(mat_id), amount])
 	_refresh_stats(id)
 	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
@@ -785,6 +919,8 @@ func upgrade_camp() -> bool:
 	var before_party := party_cap()
 	var before_roster := roster_cap()
 	var before_cap := Data.level_cap(int(state.camp))
+	var before_gold_tick := Data.camp_gold(int(state.camp))
+	var before_wood_tick := Data.camp_wood(int(state.camp))
 	var gold_cost := Data.camp_upgrade_gold(int(state.camp))
 	var wood_cost := Data.camp_upgrade_wood(int(state.camp))
 	var iron_cost := Data.camp_upgrade_iron(int(state.camp))
@@ -805,8 +941,17 @@ func upgrade_camp() -> bool:
 	if roster_cap() > before_roster:
 		gains.append("可招募 %d 人" % roster_cap())
 	var tail := ("提升：" + "、".join(gains) + "。") if not gains.is_empty() else ""
-	message.emit("营地升级！每 %d 秒产出 %d 金币和 %d 木材。%s" % [
-		int(Data.CAMP_PERIOD), Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)), tail])
+	# 产出是台阶式的（ceil 到整数）：有好几级只加容量、不加产量。
+	# 那种时候必须直说"产出没变"，否则玩家会以为升级没生效 —— 经济测试里
+	# "升了营火净收益还是负的"就是这么被误读成 bug 的。
+	var after_gold_tick := Data.camp_gold(int(state.camp))
+	var after_wood_tick := Data.camp_wood(int(state.camp))
+	if after_gold_tick == before_gold_tick and after_wood_tick == before_wood_tick:
+		message.emit("营地升级到 Lv.%d：产出不变（仍是每 %d 秒 %d 金币 / %d 木材），这一级加的是容量。%s" % [
+			int(state.camp), int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
+	else:
+		message.emit("营地升级！每 %d 秒产出 %d 金币和 %d 木材。%s" % [
+			int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
 	return true
 
 func select_region(index: int) -> bool:
@@ -1018,6 +1163,12 @@ func execute(action: String, id := "") -> Dictionary:
 
 ## 全量重算成就（成就数量在两位数，成本可忽略）。
 ## 只写 state.achievements，不动任何数值，所以不需要重新平衡。
+## 新解锁的每一条都在这里**发放一次奖励**（金币 / 木材 / 秘银），并记进经济测试账本。
+## 发奖只认 `newly_unlocked` 的返回值，而返回值的口径是"不在已解锁列表里"，
+## 所以重复调用不会重复发。
+##
+## 经济测试期间**照常判定**：成就不参与测试旁路，测试不该改变它的行为。
+## 关闭测试只把资产还回去，已经解锁的成就留着 —— 不倒退。
 func _check_achievements() -> void:
 	var unlocked: Array = state.get("achievements", [])
 	var fresh := Achievements.newly_unlocked(state, unlocked)
@@ -1025,20 +1176,125 @@ func _check_achievements() -> void:
 		return
 	for id in fresh:
 		unlocked.append(id)
-		message.emit("成就达成：%s" % Achievements.name_of(id))
+		var reward := Achievements.reward_of(id)
+		var gold := int(reward.get("gold", 0))
+		var wood := int(reward.get("wood", 0))
+		var metals := int(reward.get("metals", 0))
+		state.gold = int(state.gold) + gold
+		state.wood = int(state.wood) + wood
+		# 秘银和其它入口同一套规则：受星台上限约束，溢出的部分不发。
+		if metals > 0:
+			state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
+		_ledger("in", "achievement", gold, wood, "成就 %s" % Achievements.name_of(id))
+		var tail := Achievements.reward_text(id)
+		message.emit("成就达成：%s  ·  奖励 %s" % [Achievements.name_of(id), tail]
+			if not tail.is_empty() else "成就达成：%s" % Achievements.name_of(id))
 	state.achievements = unlocked
 
 
+## 成就快照。**公开成就与秘闻分开计数**：
+## 顶栏和页面大标题的 "x / total" 只统计公开那 15 条 ——
+## 秘闻是"额外发现的东西"，不该把一个本来能刷满的进度条永远钉在 15/23 上。
+## 秘闻自己的完成度用 `secret_unlocked` / `secret_total` 单独展示。
 func achievement_snapshot() -> Dictionary:
 	var rows := Achievements.evaluate(state)
 	var unlocked_count := 0
+	var total := 0
+	var secret_unlocked := 0
+	var secret_total := 0
 	for row in rows:
+		if bool(row.hidden):
+			secret_total += 1
+			if bool(row.done):
+				secret_unlocked += 1
+			continue
+		total += 1
 		if bool(row.done):
 			unlocked_count += 1
-	return {"rows": rows, "unlocked": unlocked_count, "total": rows.size()}
+	return {"rows": rows, "unlocked": unlocked_count, "total": total,
+		"secret_unlocked": secret_unlocked, "secret_total": secret_total}
+
+
+## 存档里有没有经济测试留下的补给库存。有则返回一份描述，没有返回空字典。
+##
+## 这条检测存在的唯一理由是**旧版本真的把脏数据写进了盘**：
+## 那几版测试期间照常 save()，于是 999,999,999 金币连同"顺手刷出来的成就"
+## 一起进了 expedition_v1.json。只修"关闭时还原"对那种档没用 ——
+## 关闭测试还原到的是**那份脏档本身**，玩家看到的数字纹丝不动。
+## 所以读档时要能认出来并且洗回去，否则那个档永远回不到可玩状态。
+func test_pollution() -> Dictionary:
+	var gold := int(state.get("gold", 0))
+	var wood := int(state.get("wood", 0))
+	var materials: Dictionary = state.get("materials", {})
+	var full := 0
+	for entry in Data.MATERIALS:
+		if int(materials.get(String(entry.id), 0)) >= POLLUTION_MATERIAL:
+			full += 1
+	var money := gold >= POLLUTION_GOLD or wood >= POLLUTION_GOLD
+	var stock := full >= POLLUTION_MATERIAL_KINDS
+	if not money and not stock:
+		return {}
+	return {"gold": gold, "wood": wood, "materials": full}
+
+
+## 把被测试刷脏的存档洗回可玩状态：扣掉测试补给那份库存，再按真实数值重算成就。
+##
+## 为什么是"扣掉补给"而不是"回到开局值"：
+## 测试期间赚的、花的也是真实发生的，扣完剩下的就是那一段的净残值；
+## 直接回到开局值会把玩家自己在测试里推的那点进度也一并抹掉。
+## 为什么顺带重算成就：脏档里的 gold_10000 是拿假钱包解锁的，
+## 洗完只剩几十金币却还挂着"已解锁"，是又一处对不上。
+func repair_test_pollution() -> Dictionary:
+	var found := test_pollution()
+	if found.is_empty():
+		return {}
+	var fixed := {"gold": 0, "wood": 0, "materials": 0}
+	if int(state.get("gold", 0)) >= POLLUTION_GOLD:
+		fixed.gold = int(state.gold)
+		state.gold = maxi(0, int(state.gold) - TEST_STOCK)
+	if int(state.get("wood", 0)) >= POLLUTION_GOLD:
+		fixed.wood = int(state.wood)
+		state.wood = maxi(0, int(state.wood) - TEST_STOCK)
+	var materials: Dictionary = state.get("materials", {})
+	for entry in Data.MATERIALS:
+		var id := String(entry.id)
+		if int(materials.get(id, 0)) >= POLLUTION_MATERIAL:
+			fixed.materials = int(fixed.materials) + 1
+			materials[id] = maxi(0, int(materials.get(id, 0)) - TEST_MATERIAL_STOCK)
+	state["materials"] = materials
+	fixed["dropped"] = _rebuild_achievements()
+	fixed["gold_after"] = int(state.gold)
+	fixed["wood_after"] = int(state.wood)
+	message.emit("检测到经济测试残留的补给库存，已扣回：金币 %d · 木材 %d。" % [
+		int(state.gold), int(state.wood)])
+	changed.emit()
+	return fixed
+
+
+## 按"当前状态真实达成的"重建成就列表，返回被剔掉的条数。
+## 只用于洗脏档：那时列表里的条目可能来自一个已经不存在的假钱包。
+## 所有成就的判定量都存在 state 里（成员等级 / 营火 / 金币 / 通关记录），
+## 所以重算不会误伤真的做过的事。
+func _rebuild_achievements() -> int:
+	var previous: Array = state.get("achievements", []).duplicate()
+	# 清空之后再 evaluate，`done` 就只剩"当前进度真的够"这一种口径，
+	# 不会因为"列表里本来就有"而被算成达成。
+	state["achievements"] = []
+	var keep: Array = []
+	for row in Achievements.evaluate(state):
+		if bool(row.done):
+			keep.append(String(row.id))
+	state["achievements"] = keep
+	var dropped := 0
+	for id in previous:
+		if not keep.has(id):
+			dropped += 1
+	return dropped
+
 
 func export_state() -> Dictionary:
 	return state.duplicate(true)
+
 
 func initial_state() -> Dictionary:
 	# 新的一局 = 新的一批人。reset 之后连"谁在这个旅团里"都换掉，
@@ -1072,6 +1328,12 @@ func restore_state(value: Dictionary) -> void:
 	if int(state.stage) >= Data.DUEL_STAGE and not duel_ready():
 		state.stage = Data.DUEL_STAGE - 1
 	stop_battle()
+	# 测试期间读档/重置会换掉整个 state：这时候"开启前的那份资产快照"已经过期了，
+	# 不刷新的话，关掉测试会把玩家刚读进来的资产又覆盖回旧的那份。
+	# 刷新完立刻重新补满，保持"测试开着 = 资源是补满的"这个不变式。
+	if test_mode:
+		_test_backup = _asset_snapshot()
+		_grant_test_stock()
 
 func progress() -> Dictionary:
 	return {"fraction": clampf(camp_clock / Data.CAMP_PERIOD, 0.0, 1.0), "remaining": maxf(0.0, Data.CAMP_PERIOD - camp_clock)}
@@ -1189,7 +1451,7 @@ func snapshot() -> Dictionary:
 		"achievements": achievement_snapshot(),
 		# 经济测试的开关与账单：界面不持有模型，只能从快照里读。
 		"economy": {"test_mode": test_mode, "summary": economy_summary(),
-			"path": economy_log_path()},
+			"path": economy_log_path(), "pollution": not test_pollution().is_empty()},
 		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,
 		"camp": {"level": camp, "period": Data.CAMP_PERIOD, "gold_per_tick": Data.camp_gold(camp),
 			"wood_per_tick": Data.camp_wood(camp),

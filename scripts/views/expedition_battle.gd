@@ -5,7 +5,6 @@ extends Control
 ## 单位用美术目录里的 SpriteFrames（和居所、图鉴同一套资源），
 ## 按 snapshot 里的 phase 切 idle / run / attack1 / death。
 
-const UI = preload("res://scripts/views/ui_theme.gd")
 const Library = preload("res://scripts/views/character_library.gd")
 
 const GRID := Color("cdd7c9")
@@ -19,6 +18,21 @@ const RED_TINT := Color(1.0, 0.86, 0.82)
 const BLUE_TINT := Color(0.78, 0.86, 0.96)
 const FALLBACK_RED := Color("b4553f")
 const FALLBACK_BLUE := Color("4a6f8c")
+
+## ── 血条配色 ────────────────────────────────────────────────────────────────
+## 战斗地图是淡米色/淡灰绿（`FLOOR` / `GRID` 都在 0.85 亮度以上），
+## 原来我方用 `UI.GREEN`（"526448"，一支深橄榄绿）—— 在淡底上几乎是灰的，
+## 敌人那条是 "7f97a8" 的灰蓝，两条挤在一起根本分不出谁是谁。
+##
+## 现在这四条统一按"亮 + 高饱和"取值：HSV 的 S ≥ 0.75、V ≥ 0.85，
+## 同时槽底压到 V ≤ 0.15 —— 亮色压在近黑底上，扫一眼就能看清长度。
+## 这条口径有用例守着（test_character_previews 里量 HSV），改暗了会先红。
+const BAR_ALLY := Color("22dd5e")
+const BAR_ENEMY := Color("3b8cff")
+const BAR_MID := Color("ffb020")
+const BAR_LOW := Color("ff3b30")
+const BAR_BACK := Color("191610")
+const BAR_FRAME := Color("0f0d09")
 
 var snapshot: Dictionary = {}
 var _cols := 10
@@ -66,16 +80,34 @@ var _attack_hold: Dictionary = {}
 ## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
 const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
 const FLASH_LIFE := 0.16
-## 首领的贴图放大倍率（叠加在 1 格高之上）。
-## 1.3 是"明显更大但不至于糊掉相邻格子"的上限：战场是 10×8，
-## 首领站在 (8,3) 附近，再大就会压住两个护卫的立绘。
-const BOSS_SCALE := 1.3
-## The largest human idle figure occupies this many cells.
-## Use the human source-pixel ruler for both teams; bounds only anchor and measure art.
-const FIGURE_CELLS := 1.0
-## 首领血条的金色描边。杂兵是深灰描边 + 阵营色填充，
-## 首领靠这一圈金色在满屏单位里被一眼挑出来。
-const BOSS_FRAME := Color("c8973c")
+## 一个人物在战场上占几格高 —— 基准值。
+##
+## 以前这里走的是"人类类目最高的那张立绘 = 1 格"的标尺，然后用同一把尺子去量怪物。
+## 结果体型完全由**原画本身画多大**决定：FungalGiant 的设计高度是最高人类的 0.66 倍、
+## 杂兵 VoidMage 只有 0.31 倍，于是首领在屏幕上比玩家高出一倍多，玩家反而像个小点。
+##
+## 世界观（用户口径）是：玩家操控的只是一个人，他靠天赋、强化、等级突破变强，
+## 所以**人物画得小是对的**，怪物没有任何理由比他大一圈。
+## 于是改成：每个单位都按自己的可见立绘高度归一化，乘上它**这张贴图**的体型系数
+## （见 VISUAL_CELLS），原画的分辨率差异（pixel_density）不再能决定"谁看起来更大"。
+const FIGURE_CELLS := 0.5
+## 贴图 → 体型系数。**同一种贴图在战场上只允许有一种大小**（用户明确要求），
+## 所以这张表只按 `visual` 查，不看 boss 标记、不看阵营、不看波次。
+##
+## 首领为什么还能一眼认出来：它用的是专属造型（expedition.gd 的 BOSS_VISUALS，
+## FungalGiant / Basilisk / RiftColossus），这三个本身就是"大家伙"，
+## 在表里给的是大一号的值；再加亮金外框 + 更宽的血条。
+## 换句话说，**体型是素材属性，不是这场战斗里的角色**。
+const VISUAL_CELLS := {
+	"Monsters/Void/Colossus": 1.15,
+	"Monsters/Swamp/FungalGiant": 1.25,
+	"Monsters/Swamp/Basilisk": 1.25,
+	"Monsters/Void/RiftColossus": 1.25,
+}
+const VISUAL_CELLS_DEFAULT := 1.0
+## 首领血条的金色描边。杂兵是近黑描边 + 阵营色填充，
+## 首领靠这一圈亮金在满屏单位里被一眼挑出来。
+const BOSS_FRAME := Color("ffc93c")
 ## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
 const ATTACK_MIN_HOLD := 0.30
 
@@ -211,12 +243,13 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	var action: StringName = &"idle" if frames.has_animation(&"idle") else StringName(names[0])
 	var texture := frames.get_frame_texture(action, 0)
 	var figure := _figure_height(String(unit.get("visual", "")), action, texture)
-	# 首领再放大一档：换造型只解决"长得不一样"，解决不了"体型一样"。
-	# 放大 + 金色血条一起给，"这是首领"才真的进得了眼睛。
-	var cells := FIGURE_CELLS * (BOSS_SCALE if bool(unit.get("boss", false)) else 1.0)
-	var visual := String(unit.get("visual", ""))
-	var ruler := _library.preview_extent("Humans").y
-	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, ruler) / _library.pixel_density(visual))
+	# 先决定"这个单位该占几格高"，再反算缩放。
+	# 关键是**用他自己的立绘高度做分母**：谁的原画画得大，谁就被缩得更狠，
+	# 最后屏幕上一样大的只有"同一张贴图"，体型表说了算。
+	var cells := FIGURE_CELLS * visual_cells(String(unit.get("visual", "")))
+	# 屏幕高 = 立绘像素高 × scale，所以"占几格"要拿**自己的立绘高度**做分母。
+	# 用人类标尺做过分母就会把"原画画得大"直接变成"人物更大"，那正是怪物巨化的来源。
+	sprite.scale = Vector2.ONE * (cell.y * cells / maxf(1.0, figure))
 	_figures[String(unit.get("id", ""))] = figure
 	sprite.flip_h = String(unit.get("team", "red")) == "blue"
 	sprite.z_index = 1 if String(unit.get("team", "red")) == "red" else 0
@@ -254,6 +287,22 @@ func unit_height(id: String) -> float:
 	if sprite == null:
 		return 0.0
 	return float(_figures.get(id, 0.0)) * sprite.scale.y
+
+
+## 这张贴图占几格高。**唯一入口**：任何地方想改体型都得经过它，
+## 所以"同一张贴图两种大小"在结构上就不可能发生。
+func visual_cells(visual: String) -> float:
+	return float(VISUAL_CELLS.get(visual, VISUAL_CELLS_DEFAULT))
+
+
+## 血条填充色：阵营色为主，低血覆盖成琥珀/红。
+## 抽成函数是为了让用例能直接量"够不够亮" —— 颜色藏在 _draw 里就没法守。
+func bar_fill(team: String, ratio: float) -> Color:
+	if ratio <= 0.25:
+		return BAR_LOW
+	if ratio <= 0.5:
+		return BAR_MID
+	return BAR_ALLY if team == "red" else BAR_ENEMY
 
 
 func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
@@ -470,20 +519,16 @@ func _draw() -> void:
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)
 		if bar.has_area():
 			# 外框比底色大一圈：压在地形上也分得清边界，叠起来之后还负责把两条隔开。
-			# 首领的外框换成金色 —— 杂兵是同一种深灰，玩家一眼就能挑出那个大家伙。
+			# 首领的外框换成亮金 —— 杂兵是近黑外框，玩家一眼就能挑出那个大家伙。
 			var boss := bool(unit.get("boss", false))
-			draw_rect(bar.grow(1.5), BOSS_FRAME if boss else Color("2f2b24"))
-			draw_rect(bar, Color("6c6a5f"))
-			var fill := UI.GREEN if String(unit.get("team", "red")) == "red" else Color("7f97a8")
+			draw_rect(bar.grow(1.5), BOSS_FRAME if boss else BAR_FRAME)
+			draw_rect(bar, BAR_BACK)
 			# 低血变红：挂着自动战斗时，玩家扫一眼就知道谁快倒了。
-			if ratio <= 0.25:
-				fill = Color("c14a32")
-			elif ratio <= 0.5:
-				fill = Color("d8a03c")
-			draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill)
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)),
+				bar_fill(String(unit.get("team", "red")), ratio))
 			if bar.size.y >= 4.0:
-				draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, maxf(1.0, bar.size.y * 0.28))),
-					Color(1.0, 1.0, 1.0, 0.28))
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, maxf(1.0, bar.size.y * 0.32))),
+					Color(1.0, 1.0, 1.0, 0.42))
 		if _sprites.has(_unit_key(unit)):
 			continue
 		# 没有对应美术资源的单位退回方块，至少还能看出战场局势。
