@@ -14,7 +14,7 @@
 ```sh
 python3 tools/sprite_cleanup/publish_single_unit.py \
   --unit Humans/Samurai/NewUnit \
-  --manifest docs/ANIMATION/sprite/concepts/NewUnit/animation.json
+  --manifest docs/animation/sprite/concepts/NewUnit/animation.json
 ```
 
 角色 manifest 可通过 `effects` 数组声明所属效果，例如 `{"id":"Humans/Samurai/NewUnit/Impact","manifest":"effects/Impact.json"}`。发布器对角色和这些效果调用现有锚定导出、C 方案与原生调色函数，合并图录和哈希清单，不重建其他角色。中间结果放在 `.tools/sprite_cleanup/work/versions/<stamp>/<Unit>_{hd,tone}/`，正式文件仍发布到上面的规范目录。

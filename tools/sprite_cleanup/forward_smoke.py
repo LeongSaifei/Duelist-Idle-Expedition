@@ -53,7 +53,7 @@ for name in ['catalog.json','gallery_catalog.json']:
 archive_sha={str(p.relative_to(archive)):hashlib.sha256(p.read_bytes()).hexdigest() for p in archive.rglob('*') if p.is_file()}
 # Use the skill's own anchored exporter, not a fabricated final resource.
 for id,unit,canvas,pivot,target in [('Humans/Assassin/SkillProbe','SkillProbe',[32,32],[16,24],8),('Humans/Assassin/SkillProbe/TestSpark','TestSpark',[16,16],[8,10],4)]:
- concept=root/'docs/ANIMATION/sprite/concepts'/unit;concept.mkdir(parents=True,exist_ok=True)
+ concept=root/'docs/animation/sprite/concepts'/unit;concept.mkdir(parents=True,exist_ok=True)
  for i in [0,1]:
   image=Image.new('RGBA',(32,32));draw=ImageDraw.Draw(image);draw.rectangle((8+i,8,23,23),fill=(150,80+i*20,60,255));image.save(concept/f'{i}.png')
  manifest={'schema_version':1,'unit_name':unit,'canvas':canvas,'pivot':pivot,'scale_reference':{'source':'0.png','body_height_px':16,'target_height_px':target},'animations':{'Idle':{'fps':4,'loop':True,'frames':[{'source':'0.png','anchor':[16,24],'duration':2}]},'Attack1':{'fps':8,'loop':False,'frames':[{'source':'1.png','anchor':[16,24],'duration':1}]}}}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Excel Registration & Synchronization Engine for Duelist-Idle-Expedition.
-Maintains docs/ANIMATION/sprite/sprite list.xlsx. An existing legacy secondary
+Maintains docs/animation/sprite/sprite_list.xlsx. An existing legacy secondary
 workbook may be updated, but no new workbook is created in assets/sprites.
 Synchronizes:
 - Sheet 1 ('sprite list'): Character rows, sliced asset inventories, skills, mechanics
@@ -16,6 +16,33 @@ from pathlib import Path
 import openpyxl
 
 PROJECT = Path(__file__).resolve().parents[4]
+
+
+def sync_animation_details(workbook, roles):
+    """Keep one row per published animation, keyed by full parent role ID."""
+    if '动画明细' not in workbook.sheetnames:
+        return
+    sheet = workbook['动画明细']
+    identities = {row[5]: (row[0], row[3])
+                  for row in workbook['sprite list'].iter_rows(min_row=2, values_only=True)}
+    if sheet.max_row > 1:
+        sheet.delete_rows(2, sheet.max_row - 1)
+    for role in sorted(roles, key=lambda r: (identities.get(r.get('parent_id', r['id']), (9999, ''))[0], r['id'])):
+        parent = role.get('parent_id', role['id'])
+        if parent not in identities:
+            continue
+        number, name = identities[parent]
+        for action in role['animations']:
+            sheet.append([number, name, parent, '附属特效' if role.get('parent_id') else '角色本体',
+                          role['id'], action['name'], action['frame_count'], action['fps'],
+                          bool(action['loop']), role.get('pixel_density', 1), role['resource'], role.get('scene', '')])
+    if 'SpriteAnimations' in sheet.tables:
+        sheet.tables['SpriteAnimations'].ref = f'A1:L{sheet.max_row}'
+        sheet.tables['SpriteAnimations'].autoFilter.ref = sheet.tables['SpriteAnimations'].ref
+    for row in sheet.iter_rows(min_row=2):
+        sheet.row_dimensions[row[0].row].height = 30
+        for cell in row:
+            cell.alignment = openpyxl.styles.Alignment(vertical='top', wrap_text=True)
 
 FACTIONS_CN = {
     'Humans': '人类',
@@ -165,14 +192,33 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
     if mechanic:
         detail.cell(target_row, 16, mechanic)
 
-    # Write sliced files
+    # Organized workbooks list action names; legacy workbooks keep file lists.
+    compact = detail.cell(1, 9).value == '待机动作'
+    catalog_path = PROJECT / 'assets/animations/characters/gallery_catalog.json'
+    roles = json.loads(catalog_path.read_text())['roles'] if catalog_path.is_file() else []
+    role_id = f'{faction}/{subclass}/{name_en}'
+    role = next((v for v in roles if v['id'] == role_id), None)
+    if compact:
+        action_groups = {key: [] for key in groups}
+        for action in role['animations'] if role else []:
+            name = action['name']
+            key = name.casefold()
+            group = ('idle' if 'idle' in key else 'attack' if key.startswith('attack') else
+                     'move' if key in ('run', 'runfast', 'walk', 'move', 'float', 'hover', 'fly', 'crawl', 'slither') else
+                     'hit' if key.startswith('hit') else 'death' if key.startswith('death') else 'special')
+            action_groups[group].append(name)
+        action_groups['special'].extend('特效:' + v['id'].rsplit('/', 1)[-1]
+                                       for v in roles if v.get('parent_id') == role_id)
+        groups = {key: ', '.join(values) or '—' for key, values in action_groups.items()}
+
+    # Write the compatible summary columns.
     detail.cell(target_row, 9, groups['idle'])
     detail.cell(target_row, 10, groups['attack'])
     detail.cell(target_row, 11, groups['move'])
     detail.cell(target_row, 12, groups['hit'])
     detail.cell(target_row, 13, groups['death'])
     detail.cell(target_row, 14, groups['special'])
-    detail.cell(target_row, 15, all_sprites)
+    detail.cell(target_row, 15, '见「动画明细」；PNG清单见 asset_manifest.json' if compact else all_sprites)
 
     # Optional audit columns in the reconciled workbook use the full role ID.
     if detail.cell(1, 17).value == 'PNG数量':
@@ -189,6 +235,7 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
 
     if 'SpriteInventory' in detail.tables:
         detail.tables['SpriteInventory'].ref = f'A1:U{detail.max_row}'
+        detail.tables['SpriteInventory'].autoFilter.ref = detail.tables['SpriteInventory'].ref
     # Extend bounded overview formulas when a new character row is appended.
     for row in overview:
         for cell in row:
@@ -231,10 +278,14 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
             overview.cell(row_idx, 4, None)
             overview.cell(row_idx, 5, None)
 
-    # If any new subclass is present in detail but not in overview, append it
+    # Insert new subclasses before the summary so formulas never include themselves.
     for code, info in groups_by_subclass.items():
         if code not in overview_rows:
-            new_r = overview.max_row + 1
+            total_row = next((r for r in range(2, overview.max_row + 1)
+                              if overview.cell(r, 1).value == '合计'), None)
+            new_r = total_row or overview.max_row + 1
+            if total_row:
+                overview.insert_rows(total_row)
             overview_rows[code] = new_r
             overview.cell(new_r, 1, overview_faction if code == subclass.casefold() else str(info['faction']))
             overview.cell(new_r, 2, overview_subclass if code == subclass.casefold() else str(info['sub_raw']))
@@ -242,6 +293,21 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
             overview.cell(new_r, 3, len(units))
             overview.cell(new_r, 4, ', '.join(en for en, _ in units))
             overview.cell(new_r, 5, ', '.join(cn for _, cn in units))
+
+    for row_idx in overview_rows.values():
+        overview.cell(row_idx, 3, f'=COUNTIFS(\'sprite list\'!$B$2:$B${detail.max_row},A{row_idx},\'sprite list\'!$C$2:$C${detail.max_row},B{row_idx})')
+        for target, source in ((7, 'Q'), (8, 'R'), (9, 'S')):
+            overview.cell(row_idx, target, f'=SUMIFS(\'sprite list\'!${source}$2:${source}${detail.max_row},\'sprite list\'!$B$2:$B${detail.max_row},A{row_idx},\'sprite list\'!$C$2:$C${detail.max_row},B{row_idx})')
+    total_row = next((r for r in range(2, overview.max_row + 1)
+                      if overview.cell(r, 1).value == '合计'), None)
+    if total_row:
+        for col in ('C', 'G', 'H', 'I'):
+            overview[f'{col}{total_row}'] = f'=SUM({col}2:{col}{total_row-1})'
+    if 'SpriteOverview' in overview.tables:
+        overview.tables['SpriteOverview'].ref = f'A1:I{(total_row - 1) if total_row else overview.max_row}'
+        overview.tables['SpriteOverview'].autoFilter.ref = overview.tables['SpriteOverview'].ref
+
+    sync_animation_details(wb, roles)
 
     # Atomic workbook save
     fd, temp_file = tempfile.mkstemp(suffix='.xlsx', dir=excel_path.parent)
@@ -280,7 +346,7 @@ def register_unit(faction, subclass, name_en, name_cn, folder=None, excel=None,
     if excel:
         workbooks.append(Path(excel).resolve())
     else:
-        primary_excel = (PROJECT / 'docs' / 'ANIMATION' / 'sprite' / 'sprite list.xlsx').resolve()
+        primary_excel = (PROJECT / 'docs' / 'animation' / 'sprite' / 'sprite_list.xlsx').resolve()
         if primary_excel.is_file():
             workbooks.append(primary_excel)
 
@@ -291,7 +357,7 @@ def register_unit(faction, subclass, name_en, name_cn, folder=None, excel=None,
             workbooks.append(secondary_excel)
 
     if not workbooks:
-        raise FileNotFoundError('No valid sprite list.xlsx found in project docs or assets')
+        raise FileNotFoundError('No valid sprite_list.xlsx found in project docs')
 
     for wb_path in workbooks:
         sync_single_workbook(
@@ -314,7 +380,7 @@ def main():
     p.add_argument('--name-en', required=True, help='English unit name in PascalCase without digits (e.g. Abomination)')
     p.add_argument('--name-cn', required=True, help='Chinese unit name up to 4 characters (e.g. 憎恶巨怪)')
     p.add_argument('--folder', type=Path, help='Custom folder path for unit assets')
-    p.add_argument('--excel', type=Path, help='Custom path to sprite list.xlsx')
+    p.add_argument('--excel', type=Path, help='Custom path to sprite_list.xlsx')
     p.add_argument('--skill', default='', help='Signature skill name (e.g. 腐肉缝合·血腥肉钩)')
     p.add_argument('--action-plan', default='', help='Action implementation plan')
     p.add_argument('--mechanic', default='', help='Combat mechanic and design notes')

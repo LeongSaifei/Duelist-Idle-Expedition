@@ -59,7 +59,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 - 将对应角色的 `animated_sprite.tscn` 拖入场景即可播放，或把 `sprite_frames.tres` 赋给已有 AnimatedSprite2D。
 - 早期多帧图集保留原有效果；后期独立帧采用二倍精度、统一调色及锐化。正式场景自带缩放，逻辑体型与锚点不变。
 - `asset_manifest.json` 记录图片哈希、动画规格与像素密度。旧素材及历史处理版本保存在 `archive/character_assets_20261026/`，不导入和打包。
-- 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/ANIMATION/README.md)。
+- 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/animation/README.md)。
 - 打开 `scenes/dev/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。
 
 旧横向图集生成器用于兼容制作流程，不应覆盖当前双精度正式资源。
@@ -74,7 +74,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 `assets/backgrounds/originals/` 的 18 张原始透明 PNG 已整理为 98 个独立素材：
 远景 16、中景 42、前景 19、城镇 15、装饰 6。目录导航见 [背景素材说明](assets/backgrounds/README.md)。
 
-完整背景预览图和可编辑 Sketch 原稿见 [背景素材资料](docs/ANIMATION/background)。
+完整背景预览图和可编辑 Sketch 原稿见 [背景素材资料](docs/animation/background)。
 
 - 将 `assets/animations/backgrounds/scenes/<分类>/*.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
 - `static/` 保存原图的 AtlasTexture，`textures/` 保存引用动画帧图的 AnimatedTexture；静态和动画分开。

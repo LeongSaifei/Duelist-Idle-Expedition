@@ -20,7 +20,7 @@
 
 ```sh
 python3 .agents/skills/sprite-forge/scripts/export_animation.py \
-  --manifest docs/ANIMATION/sprite/concepts/Duelist/animation.json \
+  --manifest docs/animation/sprite/concepts/Duelist/animation.json \
   --sprite-dir .tools/sprite_cleanup/work/source/sprites/Humans/Assassin/Duelist \
   --animation-dir .tools/sprite_cleanup/work/source/animations/characters/Humans/Assassin/Duelist \
   --dry-run

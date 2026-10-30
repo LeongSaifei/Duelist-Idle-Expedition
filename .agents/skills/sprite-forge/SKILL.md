@@ -44,7 +44,7 @@ description: Create simple low-resolution pixel-art character poses matching the
 - 正式 PNG：`assets/sprites/{Category}/{Subclass}/{Unit}/`。
 - 正式动画：`assets/animations/characters/{Category}/{Subclass}/{Unit}/`。
 - 附属特效放所属角色下一级，例如 `{Unit}/Arrow/`；只在图鉴动作菜单中展示，不混作角色卡。
-- 母图 / manifest：`docs/ANIMATION/sprite/concepts/{Unit}/`。
+- 母图 / manifest：`docs/animation/sprite/concepts/{Unit}/`。
 - 制作暂存：`.tools/sprite_cleanup/work/source/{sprites,animations/characters}/`；历史暂存移到 `work/history/`，不要在角色目录里套 `v2/frames-v2`。
 - 中间版本：`.tools/sprite_cleanup/work/versions/`。归档 `archive/character_assets_20261026/` 只读、不导入、不打包。
 

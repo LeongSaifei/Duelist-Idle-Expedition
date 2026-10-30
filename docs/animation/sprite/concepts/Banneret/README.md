@@ -1,0 +1,28 @@
+# Banneret 执旗官
+
+素材表序号101。招牌技能：荣耀战旗·军心如铁。
+
+插下铁矛战旗，周围全体友军攻速提升25%，免疫第一次恐惧与冻结。
+
+本交付为视觉素材，不修改战斗逻辑或数值。
+
+逻辑画布162×162，根(81,101)，标准待机净高约50px；角色正式资源324×324、pixel_density=2，场景scale=(0.5,0.5)、offset=(-162,-202)。特效使用各自manifest中的独立画布。透明PNG，无地面投影。
+
+正式图片：assets/sprites/Humans/Knight/Banneret/。
+角色场景：assets/animations/characters/Humans/Knight/Banneret/animated_sprite.tscn。
+
+|资源|动作|帧数|FPS|循环|
+|---|---|---:|---:|---|
+|本体|attack1|4|14.0|否|
+|本体|death|3|7.0|否|
+|本体|flagplant|4|10.0|否|
+|本体|hit|2|12.0|否|
+|本体|idle|3|6.0|是|
+|本体|run|4|10.0|是|
+|/BattleFlag|battleflag|2|12.0|是|
+
+共22张正式PNG；6个角色动作、1套独立效果。死亡停留末帧，单次爆裂效果使用显式透明终帧。
+
+母图、各次提示词与来源位于raw/；动作计划、手工锚点和标尺分别见pose_plan.json、calibration.json、animation.json。逐姿势生成一次，不做条带切割或自动重生。
+
+复现发布：python3 tools/sprite_cleanup/publish_single_unit.py --unit Humans/Knight/Banneret --manifest docs/animation/sprite/concepts/Banneret/animation.json。脚本拒绝覆盖已有资源；重做前须先保存历史版本。
