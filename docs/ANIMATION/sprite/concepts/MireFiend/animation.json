@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "unit_name": "MireFiend",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 1150,
+    "target_height_px": 50
+  },
+  "animations": {
+    "Idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            600,
+            1260
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            780,
+            860
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 5,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "manifest": "effects/MudPuddle.json"
+    }
+  ],
+  "calibration_notes": "Manual body crown near y=110 through sole y=1260; protruding driftwood branches excluded from body ruler. Shared grounded source root [600,1260], preserve intentional crouching and arm reach. No alpha-bound scaling or alignment. Final defeated heap uses a manually located root beneath its core, with the original large chunk scale and compressed height retained."
+}

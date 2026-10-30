@@ -1,0 +1,85 @@
+{
+  "number": 126,
+  "name": "MagmaColossus",
+  "name_cn": "熔岩巨神",
+  "unit": "Monsters/Inferno/MagmaColossus",
+  "height": 64,
+  "tier": "5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "A huge nonhuman obsidian stone colossus, broad blocky charcoal torso with three large orange magma seams, heavy basalt shoulder blocks and two giant blunt fists, thick short stone legs, tiny square orange eyes. No fine rock texture, smoke backdrop or halo. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a massive downward magma fist slam: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a massive downward magma fist slam. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Walk",
+      "000",
+      "Walk in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Walk",
+      "001",
+      "Walk in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "Eruption",
+      "000",
+      "Anticipation: prepare to raise both fists then drive them into the ground to summon a volcanic fissure."
+    ],
+    [
+      "Eruption",
+      "001",
+      "Decisive event: raise both fists then drive them into the ground to summon a volcanic fissure. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated slumped collapse with arms lowered, torso leaning to one side. Keep the naturally shorter pose, do not zoom in."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated collapsed heap of the same large body chunks, lying low horizontally, no explosion, scenery or floor. Do not zoom in."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "LavaEruption",
+      "action": "LavaEruption",
+      "height": 64,
+      "poses": [
+        "Initial compact state of one isolated orange-red vertical lava jet erupting from a narrow broken charcoal fissure mark, sparse pixel chunks, no solid floor, landscape or creature.",
+        "Expanded or alternate late state of one isolated orange-red vertical lava jet erupting from a narrow broken charcoal fissure mark, sparse pixel chunks, no solid floor, landscape or creature. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

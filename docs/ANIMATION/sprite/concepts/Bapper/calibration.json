@@ -1,0 +1,115 @@
+{
+  "body_height_px": 1150,
+  "reference_notes": "Identity headwrap crown about y=150 to boot sole y=1300, excluding the loose headwrap tail and held grenade. Common source-camera ground retained for standing, running and throws; original foot positions are not bottom-aligned. Final horizontal death uses a 1.3 face/headwrap-span correction.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        620,
+        1300
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        620,
+        1300
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        630,
+        1300
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        500,
+        1300
+      ]
+    },
+    "Run/000": {
+      "anchor": [
+        620,
+        1300
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        620,
+        1300
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        620,
+        1300
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        590,
+        1300
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        830
+      ],
+      "source_pixel_ratio": 1.3
+    }
+  },
+  "effects": {
+    "BombMove": {
+      "reference_height": 315,
+      "target_height": 10,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          810,
+          600
+        ],
+        [
+          920,
+          600
+        ]
+      ],
+      "source_pixel_ratios": [
+        1,
+        1.15
+      ],
+      "loop": true,
+      "notes": "Manual iron-shell centers and stable shell-diameter ruler; fuse flare changes independently."
+    },
+    "BombExplode": {
+      "reference_height": 980,
+      "target_height": 52,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "anchors": [
+        [
+          680,
+          710
+        ],
+        [
+          725,
+          775
+        ]
+      ],
+      "loop": false,
+      "notes": "Manually measured bright blast centers are the burst roots; the late radial expansion is intentional."
+    }
+  }
+}

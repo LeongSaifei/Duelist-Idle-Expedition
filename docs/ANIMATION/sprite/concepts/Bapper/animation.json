@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "unit_name": "Bapper",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 1150,
+    "target_height_px": 40
+  },
+  "animations": {
+    "Idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            630,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            500,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Run": {
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            590,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            800,
+            830
+          ],
+          "source_pixel_ratio": 1.3,
+          "duration": 5,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Alchemist/Bapper/BombMove",
+      "manifest": "effects/BombMove.json"
+    },
+    {
+      "id": "Humans/Alchemist/Bapper/BombExplode",
+      "manifest": "effects/BombExplode.json"
+    }
+  ],
+  "calibration_notes": "Identity headwrap crown about y=150 to boot sole y=1300, excluding the loose headwrap tail and held grenade. Common source-camera ground retained for standing, running and throws; original foot positions are not bottom-aligned. Final horizontal death uses a 1.3 face/headwrap-span correction."
+}

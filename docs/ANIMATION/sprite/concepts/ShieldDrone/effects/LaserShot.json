@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShieldDroneLaserShot",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/LaserShot/LaserShot/000.png",
+    "body_height_px": 300,
+    "target_height_px": 8
+  },
+  "animations": {
+    "LaserShot": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/LaserShot/LaserShot/000.png",
+          "anchor": [
+            1000,
+            410
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LaserShot/LaserShot/001.png",
+          "anchor": [
+            1000,
+            400
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LaserShot/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

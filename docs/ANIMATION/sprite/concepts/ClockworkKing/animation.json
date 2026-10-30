@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "unit_name": "ClockworkKing",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 950,
+    "target_height_px": 64
+  },
+  "animations": {
+    "Idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hover": {
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Hover/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Hover/001.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Hover/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Hover/001.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Overload": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Overload/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Overload/001.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 4,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            560,
+            1430
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            600,
+            1350
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            850,
+            780
+          ],
+          "source_pixel_ratio": 1.2,
+          "duration": 5,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Clockwork/ClockworkKing/GearBurst",
+      "manifest": "effects/GearBurst.json"
+    }
+  ],
+  "calibration_notes": "Manual seated body ruler from crown about y=75 to boot/robe tip about y=1025, excluding the throne base and projecting scepter. Virtual source ground [560,1430] leaves the throne slightly airborne; all seated and hover phases retain this common camera root. Fallen pose uses a 1.2 mask/helmet-span correction instead of fitting the horizontal pile to upright height."
+}

@@ -1,0 +1,111 @@
+{
+  "body_height_px": 1120,
+  "reference_notes": "Manual stone-head crown around y=125 through sole y=1245, excluding raised fists. Shared grounded source root [610,1250] for the main camera. Wide impact camera uses 0.9 knuckle/face-span correction; raised-fist eruption camera uses 0.8. Collapsing plates use 0.9, enlarged fallen knuckle blocks 1.2. Intentional crouching/heap shortening retained without alpha-bound fitting.",
+  "action_fps": {
+    "Eruption": 8
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Eruption/001": {
+      "anchor": [
+        610,
+        1250
+      ],
+      "duration": 3
+    },
+    "Hit/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        670,
+        1150
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Eruption/000": {
+      "anchor": [
+        650,
+        1170
+      ],
+      "source_pixel_ratio": 0.8
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        920
+      ],
+      "source_pixel_ratio": 1.2
+    }
+  },
+  "effects": {
+    "LavaEruption": {
+      "reference_height": 1100,
+      "target_height": 64,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "anchors": [
+        [
+          660,
+          1160
+        ],
+        [
+          660,
+          1170
+        ]
+      ],
+      "loop": false,
+      "fps": 12,
+      "durations": [
+        1,
+        2
+      ],
+      "notes": "Manual first jet tip-to-fissure height about 1100 source pixels. Roots are at the narrow fissure base, not at particle extremes; explicit transparent terminal clears the eruption."
+    }
+  }
+}

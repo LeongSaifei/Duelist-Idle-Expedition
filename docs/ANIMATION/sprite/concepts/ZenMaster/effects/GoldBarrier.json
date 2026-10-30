@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "ZenMasterGoldBarrier",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/GoldBarrier/GoldBarrier/000.png",
+    "body_height_px": 950,
+    "target_height_px": 64
+  },
+  "animations": {
+    "GoldBarrier": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/GoldBarrier/GoldBarrier/000.png",
+          "anchor": [
+            665,
+            1150
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/GoldBarrier/GoldBarrier/001.png",
+          "anchor": [
+            640,
+            1160
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

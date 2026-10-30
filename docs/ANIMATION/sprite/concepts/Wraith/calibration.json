@@ -1,0 +1,106 @@
+{
+  "body_height_px": 1270,
+  "reference_notes": "Manual hood crown about source y=65 to lower robe wisp about y=1335, ghost hands excluded. Virtual world ground y=1500 retains about eight logical pixels of levitation, rather than aligning the wisp to a floor. No alpha-bound fitting or bottom alignment. Phase B uses its wider source camera at root [650,1400]. Hood spans remain comparable, so no overall-pose zoom correction is applied. Final fallen cloak root is manually placed beneath torso; its horizontal extent is retained.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Float/000": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Float/001": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Phase/000": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        580,
+        1500
+      ]
+    },
+    "Phase/001": {
+      "anchor": [
+        650,
+        1400
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        620,
+        1370
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        820
+      ]
+    }
+  },
+  "effects": {
+    "PhaseTrail": {
+      "reference_height": 560,
+      "target_height": 18,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          820,
+          530
+        ],
+        [
+          850,
+          530
+        ]
+      ],
+      "loop": false,
+      "fps": 14,
+      "durations": [
+        1,
+        2
+      ],
+      "notes": "Manual first ribbon vertical ruler about 560 source pixels; center attachment anchors, with expansion in second state retained."
+    }
+  },
+  "action_fps": {
+    "Phase": 16
+  }
+}

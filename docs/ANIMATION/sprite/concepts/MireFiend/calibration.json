@@ -1,0 +1,79 @@
+{
+  "body_height_px": 1150,
+  "reference_notes": "Manual body crown near y=110 through sole y=1260; protruding driftwood branches excluded from body ruler. Shared grounded source root [600,1260], preserve intentional crouching and arm reach. No alpha-bound scaling or alignment. Final defeated heap uses a manually located root beneath its core, with the original large chunk scale and compressed height retained.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        780,
+        860
+      ]
+    }
+  },
+  "effects": {
+    "MudPuddle": {
+      "reference_height": 590,
+      "target_height": 28,
+      "anchors": [
+        [
+          780,
+          890
+        ],
+        [
+          800,
+          900
+        ]
+      ],
+      "loop": true,
+      "fps": 6,
+      "notes": "Manual first splash vertical span about source y=290..880 gives 590 source pixels, mapped to 28 logical pixels tall and about 54 wide. Root beneath central pool; second splash intentionally expands without fit normalization."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "number": 100,
+  "name": "Crusader",
+  "name_cn": "十字军",
+  "unit": "Humans/Knight/Crusader",
+  "height": 52,
+  "tier": "3.5",
+  "identity": "Stout armored holy warrior in simple silver armor and an ivory-white robe over dark trousers, restrained gold cross motif, a plain visor helmet, both hands wield a broad two-handed greatsword. Simple Japanese armor silhouette, keep the white crusader robe and broad blade.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready idle stance. Clear face and equipment silhouette."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
+    ],
+    [
+      "Attack1",
+      "000",
+      "Anticipation for heavy descending greatsword slash: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack1",
+      "001",
+      "The decisive event of heavy descending greatsword slash: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Attack2",
+      "000",
+      "Anticipation for rising diagonal greatsword cut: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack2",
+      "001",
+      "The decisive event of rising diagonal greatsword cut: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Run",
+      "000",
+      "Run movement in place toward the right, stride A: right leg forward, left leg back, torso inclined right, equipment secure."
+    ],
+    [
+      "Run",
+      "001",
+      "Run movement in place toward the right, stride B: left leg forward, right leg back, same body scale and camera, equipment secure."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left; shoulders jerk back, knees buckle slightly, keep all equipment visible. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse onto one knee, head and torso lowered, equipment held low. Preserve naturally shorter crouched body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose lying on the side horizontally, head towards right and legs left, equipment resting beside the body. Entire character visible. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "HolyBeam",
+      "action": "HolyBeam",
+      "height": 64,
+      "poses": [
+        "Initial compact state of an isolated upright ivory-gold cross-shaped holy impact beam, sparse hard pixel blocks, no scenery or character.",
+        "Expanded or alternate late state of an isolated upright ivory-gold cross-shaped holy impact beam, sparse hard pixel blocks, no scenery or character; use a visibly changed shape, same colors and scale."
+      ]
+    }
+  ]
+}

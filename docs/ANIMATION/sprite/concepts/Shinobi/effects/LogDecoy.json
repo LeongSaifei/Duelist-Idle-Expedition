@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShinobiLogDecoy",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "../raw/LogDecoy/LogDecoy/000.png",
+    "body_height_px": 326,
+    "target_height_px": 14
+  },
+  "animations": {
+    "LogDecoy": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/LogDecoy/LogDecoy/000.png",
+          "anchor": [
+            800,
+            870
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LogDecoy/LogDecoy/001.png",
+          "anchor": [
+            700,
+            930
+          ],
+          "source_pixel_ratio": 1.25,
+          "duration": 6
+        },
+        {
+          "source": "../raw/LogDecoy/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "action": "Idle",
+  "index": "000",
+  "pose": "Neutral ready idle pose, whole creature and equipment visible.",
+  "effect": false,
+  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-cbb02c8c-8219-4f2f-bb81-a4d61d031174.png",
+  "prompt": "Exactly ONE pixel-art game sprite pose. First attached image is STYLE ONLY: use its SIMPLE LOW-RES flat pixel construction; do not copy its mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, broad material shapes, no fine ornaments or texture. Look like a nearest-neighbor enlarged tiny sprite, NOT a high-definition illustration. No gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Genuine alpha-transparent PNG, outside subject alpha 0. NO backdrop, painted checkerboard, floor, ground/contact/cast/drop shadow, ambient occlusion, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter view, complete subject and equipment visible with transparent margins. Krakenspawn 海妖幼体. One compact fantasy octopus creature, broad muted violet mantle head, two simple pale cyan eyes, exactly eight thick short rounded tentacles arranged as grouped broad shapes. No human face, humanoid torso, exposed organs or insect features. Simple friendly-readable dark sea monster silhouette. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references. Standard idle body height 42 logical pixels, 3 head-height proportions. ONE pose at this instant: Neutral ready idle pose, whole creature and equipment visible.",
+  "date": "2026-10-29"
+}

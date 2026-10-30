@@ -1,0 +1,109 @@
+{
+  "body_height_px": 1070,
+  "reference_notes": "Manual body head-ridge crown around y=145 through boot/stone-foot sole y=1215 in Idle/000. Protruding shoulder crystal peaks are excluded from the body ruler. Shared source root below central torso, no alpha-bound scaling or bottom alignment. Source zoom corrections are manually estimated from chest-eye and intact torso/foot segments: raised-arm Attack A 0.75, crouched impact 0.85, walking 0.9, slumping 0.9 and fallen 0.8. These retain physical component sizes, without stretching the whole pose to idle height. Fallen heap root is below its torso core.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        620,
+        1215
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        620,
+        1215
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        620,
+        1240
+      ],
+      "source_pixel_ratio": 0.75
+    },
+    "Attack/001": {
+      "anchor": [
+        650,
+        1170
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Walk/000": {
+      "anchor": [
+        650,
+        1170
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Walk/001": {
+      "anchor": [
+        650,
+        1170
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Blackhole/000": {
+      "anchor": [
+        620,
+        1215
+      ]
+    },
+    "Blackhole/001": {
+      "anchor": [
+        620,
+        1215
+      ],
+      "duration": 3
+    },
+    "Hit/000": {
+      "anchor": [
+        620,
+        1215
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1180
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Death/001": {
+      "anchor": [
+        770,
+        900
+      ],
+      "source_pixel_ratio": 0.8
+    }
+  },
+  "effects": {
+    "BlackholeVFX": {
+      "reference_height": 910,
+      "target_height": 62,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "anchors": [
+        [
+          650,
+          650
+        ],
+        [
+          640,
+          650
+        ]
+      ],
+      "loop": true,
+      "fps": 6,
+      "notes": "First outer spiral spans about 910 source pixels vertically; explicit spiral-center attachment roots. Expanded second ring keeps its larger radius."
+    }
+  },
+  "action_fps": {
+    "Blackhole": 8
+  }
+}

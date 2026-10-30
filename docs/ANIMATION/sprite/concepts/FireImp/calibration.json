@@ -1,0 +1,137 @@
+{
+  "body_height_px": 950,
+  "reference_notes": "Manual horn crown around y=250 through boot sole y=1200; raised burning trident and tail tips excluded. Shared idle root [620,1200]. Wider attack/run cameras use manually located ground roots and skull/hand span ratios 0.85, 0.9 and 0.95. Hop roots deliberately lie below the source canvas to preserve lift; kneeling/prone heads use 0.9/0.8 instead of fitting shortened poses to idle height.",
+  "action_fps": {
+    "Hop": 12
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        620,
+        1200
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        620,
+        1200
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Attack/001": {
+      "anchor": [
+        680,
+        1170
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Run/000": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.95
+    },
+    "Run/001": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.95
+    },
+    "Hop/000": {
+      "anchor": [
+        620,
+        1400
+      ]
+    },
+    "Hop/001": {
+      "anchor": [
+        620,
+        1580
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        650,
+        1150
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Death/001": {
+      "anchor": [
+        780,
+        850
+      ],
+      "source_pixel_ratio": 0.8
+    }
+  },
+  "effects": {
+    "FireballSmall": {
+      "reference_height": 400,
+      "target_height": 10,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          1220,
+          430
+        ],
+        [
+          1100,
+          580
+        ]
+      ],
+      "loop": true,
+      "fps": 12,
+      "notes": "Manual first fireball vertical diameter about 400 source pixels. Projectile-head centers anchor both states, tails trail left; the pulse expands naturally without fit scaling."
+    },
+    "FireballImpact": {
+      "reference_height": 850,
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "anchors": [
+        [
+          650,
+          1050
+        ],
+        [
+          800,
+          1000
+        ]
+      ],
+      "loop": false,
+      "fps": 12,
+      "durations": [
+        1,
+        2
+      ],
+      "notes": "Manual first fire-impact vertical span about 850 source pixels. Ground impact centers retained, expanded splash followed by an explicit transparent terminal."
+    }
+  }
+}

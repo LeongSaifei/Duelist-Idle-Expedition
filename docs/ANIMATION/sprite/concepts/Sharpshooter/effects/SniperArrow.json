@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "SharpshooterSniperArrow",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/SniperArrow/SniperArrow/000.png",
+    "body_height_px": 260,
+    "target_height_px": 9
+  },
+  "animations": {
+    "SniperArrow": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/SniperArrow/SniperArrow/000.png",
+          "anchor": [
+            1160,
+            438
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/SniperArrow/SniperArrow/001.png",
+          "anchor": [
+            1260,
+            397
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

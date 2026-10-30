@@ -1,0 +1,107 @@
+{
+  "body_height_px": 980,
+  "reference_notes": "Manual boiler roof around y=270 to sole y=1250, excluding tall chimney and flame extensions. Shared grounded camera root [610,1250] preserves gait without alpha-bound alignment. Smaller impact/recoil camera corrected from furnace-door and fist spans by 0.85; open-door preparation 0.9. Fallen wreck door span uses 1.1 correction and remains naturally shorter.",
+  "action_fps": {
+    "Spew": 8
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        610,
+        1250
+      ]
+    },
+    "Spew/001": {
+      "anchor": [
+        610,
+        1250
+      ],
+      "duration": 3
+    },
+    "Attack/001": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Spew/000": {
+      "anchor": [
+        650,
+        1140
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Hit/000": {
+      "anchor": [
+        650,
+        1150
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1150
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        780,
+        900
+      ],
+      "source_pixel_ratio": 1.1
+    }
+  },
+  "effects": {
+    "LavaSpill": {
+      "reference_height": 650,
+      "target_height": 28,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "anchors": [
+        [
+          850,
+          850
+        ],
+        [
+          850,
+          900
+        ]
+      ],
+      "loop": true,
+      "fps": 8,
+      "notes": "Manual first flame-fan vertical span about 650 source pixels. Roots lie beneath central spill; later flare grows naturally and remains transparent outside the fire shapes."
+    }
+  }
+}

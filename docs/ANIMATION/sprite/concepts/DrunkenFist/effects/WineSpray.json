@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "DrunkenFistWineSpray",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    25,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/WineSpray/WineSpray/000.png",
+    "body_height_px": 430,
+    "target_height_px": 20
+  },
+  "animations": {
+    "WineSpray": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/WineSpray/WineSpray/000.png",
+          "anchor": [
+            475,
+            565
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/WineSpray/WineSpray/001.png",
+          "anchor": [
+            300,
+            675
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/WineSpray/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "GearProwlerSpringCharge",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/SpringCharge/SpringCharge/000.png",
+    "body_height_px": 600,
+    "target_height_px": 22
+  },
+  "animations": {
+    "SpringCharge": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/SpringCharge/SpringCharge/000.png",
+          "anchor": [
+            720,
+            660
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/SpringCharge/SpringCharge/001.png",
+          "anchor": [
+            690,
+            620
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

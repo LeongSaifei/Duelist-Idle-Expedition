@@ -1,0 +1,108 @@
+{
+  "body_height_px": 1100,
+  "reference_notes": "Manual horn/hair crown around y=85 through boot sole y=1185, excluding low whip loops, coat tips and wing tips. Common source root [610,1200] for the fixed standing camera. Wide lash pose uses its explicit ground root without enlarging its natural lunge; kneeling/prone states retain reduced height, with final head/hand span correction 1.3. No alpha-bound fitting or automatic foot alignment.",
+  "action_fps": {
+    "WhipPull": 10
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "WhipPull/000": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "WhipPull/001": {
+      "anchor": [
+        610,
+        1200
+      ],
+      "duration": 3
+    },
+    "Hit/000": {
+      "anchor": [
+        610,
+        1200
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        610,
+        1230
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        780,
+        970
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        610,
+        1150
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        900,
+        740
+      ],
+      "source_pixel_ratio": 1.3
+    }
+  },
+  "effects": {
+    "FireWhip": {
+      "reference_height": 900,
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          750,
+          600
+        ],
+        [
+          800,
+          600
+        ]
+      ],
+      "loop": false,
+      "fps": 14,
+      "durations": [
+        1,
+        2
+      ],
+      "notes": "Manual first segmented whip-arc vertical span about 900 source pixels; independent arc centers. The second lash expands naturally; explicit transparent terminal clears the arc."
+    }
+  }
+}

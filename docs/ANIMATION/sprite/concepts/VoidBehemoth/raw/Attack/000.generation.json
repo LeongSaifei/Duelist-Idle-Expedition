@@ -1,0 +1,9 @@
+{
+  "action": "Attack",
+  "index": "000",
+  "pose": "Anticipation for both heavy arms smashing down together: coil body and draw weapon or limb back.",
+  "effect": false,
+  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-d5b1a9ae-6bbd-4c5b-8935-effa96c99e02.png",
+  "prompt": "Exactly ONE pixel-art game sprite pose. First attached image is STYLE ONLY: use its SIMPLE LOW-RES flat pixel construction; do not copy its mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, broad material shapes, no fine ornaments or texture. Look like a nearest-neighbor enlarged tiny sprite, NOT a high-definition illustration. No gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Genuine alpha-transparent PNG, outside subject alpha 0. NO backdrop, painted checkerboard, floor, ground/contact/cast/drop shadow, ambient occlusion, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter view, complete subject and equipment visible with transparent margins. VoidBehemoth 虚空巨怪. A massive nonhuman void crystal behemoth, broad dark violet stone torso with one giant pale lavender eye in its chest, heavy purple grouped crystal shoulder shells, two huge blunt arms, short thick legs, small headless ridge. No teeth, entrails or gore; the chest eye is a simple abstract oval. Standard idle body height 64 logical pixels, 5 head-height proportions. Second image is CANONICAL IDENTITY: keep exactly the same character, palette, anatomy and equipment. Preserve physical body scale; do not zoom in on crouched or fallen poses. ONE pose at this instant: Anticipation for both heavy arms smashing down together: coil body and draw weapon or limb back.",
+  "date": "2026-10-29"
+}

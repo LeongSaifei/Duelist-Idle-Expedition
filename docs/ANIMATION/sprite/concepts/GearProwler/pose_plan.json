@@ -1,0 +1,85 @@
+{
+  "number": 117,
+  "name": "GearProwler",
+  "name_cn": "齿轮潜伏",
+  "unit": "Monsters/Clockwork/GearProwler",
+  "height": 28,
+  "tier": "2",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "identity": "One quadruped mechanical cheetah automaton, four articulated brass legs and steel paws, broad bronze torso, short segmented metal tail, angular cat head with one cyan eye, one large clock spring on its back. No insect parts. Flat grouped metal shapes, Japanese antique clockwork fantasy.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a low forward mechanical jaw bite with front claws extended: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a low forward mechanical jaw bite with front claws extended. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Run",
+      "000",
+      "Run in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Run",
+      "001",
+      "Run in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "Pounce",
+      "000",
+      "Anticipation: prepare to a horizontal feline leaping pounce, front paws stretched right and rear paws tucked."
+    ],
+    [
+      "Pounce",
+      "001",
+      "Decisive event: a horizontal feline leaping pounce, front paws stretched right and rear paws tucked. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated lowering pose: body tips and appendages draw inward or buckle. Keep exact original anatomy, not a humanoid kneel."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose resting low on its side with appendages folded, the same creature fully visible. No floor, shadow or extra creature."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "SpringCharge",
+      "action": "SpringCharge",
+      "height": 22,
+      "poses": [
+        "Initial compact state of one isolated compact brass clock-spring coil with a few cyan energy ticks, no creature, body or scenery.",
+        "Expanded or alternate late state of one isolated compact brass clock-spring coil with a few cyan energy ticks, no creature, body or scenery. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

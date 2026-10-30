@@ -1,0 +1,77 @@
+{
+  "number": 106,
+  "name": "Nightstalker",
+  "name_cn": "夜行猎手",
+  "unit": "Humans/Assassin/Nightstalker",
+  "height": 38,
+  "tier": "3",
+  "identity": "Compact low-stanced hunter in tight charcoal leather night armor and a plain half mask, muted burgundy scarf, both hands wear curved metal claw hooks. Japanese night hunter cues, no insect anatomy and no spider motifs.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready idle stance. Clear face and equipment silhouette."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
+    ],
+    [
+      "Attack1",
+      "000",
+      "Anticipation for a fast right claw hook slash: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack1",
+      "001",
+      "The decisive event of a fast right claw hook slash: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Attack2",
+      "000",
+      "Anticipation for a crossed double-claw finishing slash: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack2",
+      "001",
+      "The decisive event of a crossed double-claw finishing slash: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "RunFast",
+      "000",
+      "RunFast movement in place toward the right, stride A: right leg forward, left leg back, torso inclined right, equipment secure."
+    ],
+    [
+      "RunFast",
+      "001",
+      "RunFast movement in place toward the right, stride B: left leg forward, right leg back, same body scale and camera, equipment secure."
+    ],
+    [
+      "ShadowStep",
+      "000",
+      "Anticipation: prepare to a low sudden forward phase-step lunge with both claw hooks ready, one solid character only."
+    ],
+    [
+      "ShadowStep",
+      "001",
+      "Decisive special action: a low sudden forward phase-step lunge with both claw hooks ready, one solid character only. One character only, no duplicate figure, maintain anatomy and camera."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left; shoulders jerk back, knees buckle slightly, keep all equipment visible. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse onto one knee, head and torso lowered, equipment held low. Preserve naturally shorter crouched body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose lying on the side horizontally, head towards right and legs left, equipment resting beside the body. Entire character visible. No floor or shadow."
+    ]
+  ],
+  "effects": []
+}

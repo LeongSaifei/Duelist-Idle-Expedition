@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "MireFiendMudPuddle",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/MudPuddle/MudPuddle/000.png",
+    "body_height_px": 590,
+    "target_height_px": 28
+  },
+  "animations": {
+    "MudPuddle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/MudPuddle/MudPuddle/000.png",
+          "anchor": [
+            780,
+            890
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/MudPuddle/MudPuddle/001.png",
+          "anchor": [
+            800,
+            900
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

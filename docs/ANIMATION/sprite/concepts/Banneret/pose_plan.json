@@ -1,0 +1,77 @@
+{
+  "number": 101,
+  "name": "Banneret",
+  "name_cn": "执旗官",
+  "unit": "Humans/Knight/Banneret",
+  "height": 50,
+  "tier": "3.5",
+  "identity": "Armored standard bearer in iron-blue armor and red sash, compact helmet, holding one iron spear with a small muted red rectangular battle banner near its tip. Broad clean fabric and armor regions, no heraldic lettering.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready idle stance. Clear face and equipment silhouette."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
+    ],
+    [
+      "Attack1",
+      "000",
+      "Anticipation for a forward spear thrust: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack1",
+      "001",
+      "The decisive event of a forward spear thrust: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Run",
+      "000",
+      "Run movement in place toward the right, stride A: right leg forward, left leg back, torso inclined right, equipment secure."
+    ],
+    [
+      "Run",
+      "001",
+      "Run movement in place toward the right, stride B: left leg forward, right leg back, same body scale and camera, equipment secure."
+    ],
+    [
+      "FlagPlant",
+      "000",
+      "Anticipation: prepare to drive the spear standard vertically down to plant the battle flag, then hold a firm commanding stance."
+    ],
+    [
+      "FlagPlant",
+      "001",
+      "Decisive special action: drive the spear standard vertically down to plant the battle flag, then hold a firm commanding stance. One character only, no duplicate figure, maintain anatomy and camera."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left; shoulders jerk back, knees buckle slightly, keep all equipment visible. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse onto one knee, head and torso lowered, equipment held low. Preserve naturally shorter crouched body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose lying on the side horizontally, head towards right and legs left, equipment resting beside the body. Entire character visible. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "BattleFlag",
+      "action": "BattleFlag",
+      "height": 55,
+      "poses": [
+        "Initial compact state of one isolated planted iron spear with a muted red banner rippling, no character, no ground or shadow.",
+        "Expanded or alternate late state of one isolated planted iron spear with a muted red banner rippling, no character, no ground or shadow; use a visibly changed shape, same colors and scale."
+      ]
+    }
+  ]
+}

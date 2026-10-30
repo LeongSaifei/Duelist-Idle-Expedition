@@ -1,0 +1,77 @@
+{
+  "number": 98,
+  "name": "Kensei",
+  "name_cn": "破军",
+  "unit": "Humans/Samurai/Kensei",
+  "height": 52,
+  "tier": "3.5",
+  "identity": "A broad-shouldered heavily armored Japanese odachi swordsman, charcoal iron lamellar armor reduced to broad flat plates, dark indigo waist cloth, a simple crimson waist cord, compact iron kabuto helmet with a small crest, both hands wield one massive broad odachi. No shield. Powerful stout 3.5-head-height body, not a giant tall human.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready stance facing right, knees relaxed, massive odachi held diagonally in front without blocking the face."
+    ],
+    [
+      "Idle",
+      "001",
+      "A slight breathing idle variation, shoulders settle, same grounded stance, odachi remains diagonal in front."
+    ],
+    [
+      "Attack1",
+      "000",
+      "Heavy downward cut anticipation: both arms raise the odachi above and behind the head, knees bend, torso coils. Full blade visible."
+    ],
+    [
+      "Attack1",
+      "001",
+      "Heavy downward chopping impact to the right: torso bends forward, both hands drive the massive odachi downward-right toward ankle level, wide grounded stance. Sparse hard ivory pixel slash, no ground or shadow."
+    ],
+    [
+      "Attack2",
+      "000",
+      "Second attack anticipation: both hands pull the odachi far back left at waist height, hips twist, lowered stance."
+    ],
+    [
+      "Attack2",
+      "001",
+      "Wide horizontal cleaving sweep toward the right: both arms extend the massive odachi forward-right across chest level, hips unwind. One thin hard-edged pixel arc only."
+    ],
+    [
+      "Run",
+      "000",
+      "Heavy running stride A towards the right in place: right leg forward, left leg back, torso forward, massive odachi held securely and fully visible."
+    ],
+    [
+      "Run",
+      "001",
+      "Heavy running stride B towards the right in place: left leg forward, right leg back, same body scale and camera, massive odachi held securely."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left, shoulders jerk back, knees bend, odachi dips slightly but stays held. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse: down on one knee, helmeted head lowered, both hands loosen grip, heavy sword tip lowered. Natural shorter body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final death pose lying on side horizontally, head toward the right and legs to the left, odachi resting beside the armored body. Entire body and sword visible; no ground or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "GroundShatter",
+      "action": "GroundShatter",
+      "height": 70,
+      "poses": [
+        "ONE isolated game impact VFX state: sparse jagged pale stone fragments and ochre sharp fissure strokes spread outward from a center impact at lower middle; initial compact ground-shatter burst. No solid ground, floor tile or disc; disconnected fragments with transparent gaps. No character or weapon.",
+        "ONE isolated game impact VFX state: expanded stone fragment spray and broken ochre fissure strokes at lower middle, fragments dispersed outward and starting to vanish. No solid ground, floor tile or disc; disconnected fragments with transparent gaps. No character or weapon."
+      ]
+    }
+  ]
+}

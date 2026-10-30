@@ -1,0 +1,110 @@
+{
+  "body_height_px": 1160,
+  "reference_notes": "Manual coral crown around y=155 to robe hem y=1315; taller coral staff excluded. Virtual ground [600,1450] retains about seven logical pixels of float. Attack source-camera corrections 0.85 estimated from face/coral-crown spans, not overall pose bounds. Crouching death is grounded naturally; final prone face/hand span uses 1.3 correction.",
+  "action_fps": {
+    "Wave": 8
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Float/000": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Float/001": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Wave/000": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Wave/001": {
+      "anchor": [
+        600,
+        1450
+      ],
+      "duration": 3
+    },
+    "Hit/000": {
+      "anchor": [
+        600,
+        1450
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        600,
+        1400
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Attack/001": {
+      "anchor": [
+        620,
+        1400
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1130
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        900,
+        820
+      ],
+      "source_pixel_ratio": 1.3
+    }
+  },
+  "effects": {
+    "TidalWave": {
+      "reference_height": 780,
+      "target_height": 62,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "anchors": [
+        [
+          780,
+          950
+        ],
+        [
+          800,
+          950
+        ]
+      ],
+      "loop": false,
+      "fps": 12,
+      "durations": [
+        1,
+        2
+      ],
+      "notes": "Manual first wave crest-to-base span about 780 source pixels; roots lie beneath the wave body. The taller second wave keeps its natural expansion; explicit transparent terminal clears it."
+    }
+  }
+}

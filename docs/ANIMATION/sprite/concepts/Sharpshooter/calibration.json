@@ -1,0 +1,137 @@
+{
+  "body_height_px": 1170,
+  "reference_notes": "Identity hood crown about y=200 through boot sole y=1370, excluding bow and quiver. Manual stance roots; running roots are below airborne soles. Final death uses a 1.25 hood/face-span calibration. Charged attack holds anticipation longer by frame duration, without new generation.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        560,
+        1370
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        560,
+        1370
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        600,
+        1370
+      ],
+      "duration": 6
+    },
+    "Attack/001": {
+      "anchor": [
+        600,
+        1370
+      ]
+    },
+    "Run/000": {
+      "anchor": [
+        610,
+        1448
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        610,
+        1448
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        650,
+        1375
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        700,
+        1200
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        820,
+        815
+      ],
+      "source_pixel_ratio": 1.25
+    }
+  },
+  "effects": {
+    "SniperArrow": {
+      "reference_height": 260,
+      "target_height": 9,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          1160,
+          438
+        ],
+        [
+          1260,
+          397
+        ]
+      ],
+      "loop": true,
+      "notes": "Manual shaft-centerline roots and fletching-height ruler; the full steel arrow length stays stable between flight states."
+    },
+    "AimVFX": {
+      "reference_height": 356,
+      "target_height": 12,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          643,
+          623
+        ],
+        [
+          634,
+          630
+        ]
+      ],
+      "loop": true,
+      "fps": 4,
+      "notes": "Manual reticle centers; the larger late ring is an intentional targeting pulse."
+    },
+    "ArrowImpact": {
+      "reference_height": 720,
+      "target_height": 22,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          700,
+          670
+        ],
+        [
+          640,
+          730
+        ]
+      ],
+      "loop": false,
+      "notes": "Manual spark/steel impact centers, no opaque background or arrow shaft."
+    }
+  }
+}
