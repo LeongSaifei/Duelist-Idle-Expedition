@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "unit_name": "BrimstoneDemon",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 1180,
+    "target_height_px": 60
+  },
+  "animations": {
+    "Idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack2/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack2/001.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Run": {
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 0.95,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 0.95,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 0.95,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 0.95,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            560,
+            1300
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            570,
+            1250
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            900,
+            750
+          ],
+          "source_pixel_ratio": 0.9,
+          "duration": 5,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Inferno/BrimstoneDemon/BlackFlame",
+      "manifest": "effects/BlackFlame.json"
+    }
+  ],
+  "calibration_notes": "Manual horn crown about y=110 to greave sole y=1290; large sword, flame tips and cape tails excluded. Same nearly 1145x1374 source camera retains a common world root [560,1300]. Raised-arm and crouched attacks keep their shorter/wider pose silhouettes. Running visor/gauntlet spans use only 0.95 source correction; prone helmet uses 0.9. No alpha-bound fit or bottom-alignment."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "ElectromancerLightningStrike",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/LightningStrike/LightningStrike/000.png",
+    "body_height_px": 1200,
+    "target_height_px": 64
+  },
+  "animations": {
+    "LightningStrike": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/LightningStrike/LightningStrike/000.png",
+          "anchor": [
+            650,
+            1200
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LightningStrike/LightningStrike/001.png",
+          "anchor": [
+            570,
+            1520
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LightningStrike/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

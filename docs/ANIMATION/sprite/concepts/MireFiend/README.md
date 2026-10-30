@@ -1,0 +1,27 @@
+# MireFiend 泥沼魔怪
+
+素材表序号114。招牌技能：泥泞沼泽·深陷绝境。
+
+烂泥与残骸拼凑的水生泥浆怪，使攻击者陷入泥沼移速衰减60%，自身在泥水中受物理伤害减半。
+
+本次交付为视觉素材，不改变战斗逻辑或数值。
+
+角色逻辑画布[162, 162]，根[81, 101]，标准待机净高约50px；资源画布[324, 324]、pixel_density=2，场景scale=(0.5,0.5)、offset=[-162, -202]。特效使用各自manifest的独立画布。真实透明PNG，无地面阴影。
+
+正式图片：assets/sprites/Monsters/Swamp/MireFiend/。
+角色场景：assets/animations/characters/Monsters/Swamp/MireFiend/animated_sprite.tscn。
+
+|资源|动作|帧数|FPS|循环|
+|---|---|---:|---:|---|
+||attack|4|14.0|否|
+||death|3|7.0|否|
+||hit|2|12.0|否|
+||idle|3|6.0|是|
+||walk|4|7.0|是|
+|/MudPuddle|mudpuddle|2|6.0|是|
+
+共18张正式PNG，5个角色动作、1套独立效果。死亡动画停留末帧，单次效果使用显式透明终帧。
+
+母图与实际调用提示词位于raw/；动作计划、手工标尺及源锚点见pose_plan.json、calibration.json、animation.json。每姿势生成一次，不做条带切割、重叠检查或审美重生。
+
+发布命令：python3 tools/sprite_cleanup/publish_single_unit.py --unit Monsters/Swamp/MireFiend --manifest docs/ANIMATION/sprite/concepts/MireFiend/animation.json --stamp batch_114_128_20261028。该脚本拒绝覆盖已有资源，重新制作前必须保留历史。

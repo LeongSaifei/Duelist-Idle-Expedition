@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "PyromancerMeteorMove",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/MeteorMove/MeteorMove/000.png",
+    "body_height_px": 700,
+    "target_height_px": 34
+  },
+  "animations": {
+    "MeteorMove": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/MeteorMove/MeteorMove/000.png",
+          "anchor": [
+            975,
+            710
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/MeteorMove/MeteorMove/001.png",
+          "anchor": [
+            1185,
+            730
+          ],
+          "source_pixel_ratio": 1.2,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

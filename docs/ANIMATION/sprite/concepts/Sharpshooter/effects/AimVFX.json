@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "SharpshooterAimVFX",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/AimVFX/AimVFX/000.png",
+    "body_height_px": 356,
+    "target_height_px": 12
+  },
+  "animations": {
+    "AimVFX": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/AimVFX/AimVFX/000.png",
+          "anchor": [
+            643,
+            623
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/AimVFX/AimVFX/001.png",
+          "anchor": [
+            634,
+            630
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

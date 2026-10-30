@@ -1,0 +1,92 @@
+{
+  "unit": "Humans/Monk/DrunkenFist",
+  "pixel_density": 2,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "frame_count": 27,
+  "roles": [
+    {
+      "id": "Humans/Monk/DrunkenFist",
+      "name": "DrunkenFist",
+      "animations": [
+        {
+          "name": "attack1",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "drink",
+          "frame_count": 4,
+          "fps": 8.0,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "frame_count": 4,
+          "fps": 10.0,
+          "loop": true
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Monk/DrunkenFist/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Monk/DrunkenFist/animated_sprite.tscn"
+    },
+    {
+      "id": "Humans/Monk/DrunkenFist/WineSpray",
+      "name": "WineSpray",
+      "animations": [
+        {
+          "name": "winespray",
+          "frame_count": 3,
+          "fps": 12.0,
+          "loop": false
+        }
+      ],
+      "parent_id": "Humans/Monk/DrunkenFist",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Humans/Monk/DrunkenFist/WineSpray/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Humans/Monk/DrunkenFist/WineSpray/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_98_113_20261028/DrunkenFist_tone/report.json",
+  "preserved_files": 3270
+}

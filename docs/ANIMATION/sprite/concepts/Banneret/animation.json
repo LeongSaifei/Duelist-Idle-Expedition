@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "unit_name": "Banneret",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 1040,
+    "target_height_px": 50
+  },
+  "animations": {
+    "Idle": {
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            530,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            300,
+            1170
+          ],
+          "source_pixel_ratio": 0.9,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Run": {
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            530,
+            1350
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            530,
+            1484
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            530,
+            1350
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            530,
+            1484
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "FlagPlant": {
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/FlagPlant/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/FlagPlant/001.png",
+          "anchor": [
+            650,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            540,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            470,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            540,
+            1450
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            580,
+            1200
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            800,
+            760
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 5,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Knight/Banneret/BattleFlag",
+      "manifest": "effects/BattleFlag.json"
+    }
+  ],
+  "calibration_notes": "Identity helmet crown about y=405 through boot sole y=1445, excluding the tall banner spear and trailing crest. Roots manually mark the stance center; the thrust uses a 0.9 helmet-span correction, not full-pose fitting. Running roots use virtual ground lines beneath the airborne soles."
+}

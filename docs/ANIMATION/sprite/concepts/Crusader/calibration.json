@@ -1,0 +1,92 @@
+{
+  "body_height_px": 1200,
+  "reference_notes": "Identity helmet crown about y=260 through boot sole y=1460, excluding the greatsword. Manual foot roots. Raised-sword anticipation uses a 0.9 helmet/head span calibration; no fitting to full-pose bounds. Rising cut also uses a 0.9 helmet-span correction. Run roots are virtual ground lines beneath airborne feet.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        450,
+        1460
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        450,
+        1460
+      ]
+    },
+    "Attack1/000": {
+      "anchor": [
+        530,
+        1240
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Attack1/001": {
+      "anchor": [
+        480,
+        1415
+      ]
+    },
+    "Attack2/000": {
+      "anchor": [
+        520,
+        1450
+      ]
+    },
+    "Attack2/001": {
+      "anchor": [
+        550,
+        1280
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Hit/000": {
+      "anchor": [
+        510,
+        1390
+      ]
+    },
+    "Run/000": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        600,
+        1260
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        510,
+        1160
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        820,
+        740
+      ]
+    }
+  },
+  "effects": {
+    "HolyBeam": {
+      "reference_height": 1200,
+      "target_height": 64,
+      "anchors": [
+        [
+          610,
+          1240
+        ],
+        [
+          630,
+          1180
+        ]
+      ],
+      "loop": false,
+      "notes": "Roots are the visible lower beam impact junctions, measured manually; source height spans the upright beam."
+    }
+  }
+}

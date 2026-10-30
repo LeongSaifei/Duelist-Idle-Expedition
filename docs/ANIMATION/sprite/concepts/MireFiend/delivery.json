@@ -1,0 +1,80 @@
+{
+  "unit": "Monsters/Swamp/MireFiend",
+  "pixel_density": 2,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "frame_count": 18,
+  "roles": [
+    {
+      "id": "Monsters/Swamp/MireFiend",
+      "name": "MireFiend",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "frame_count": 4,
+          "fps": 7.0,
+          "loop": true
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Swamp/MireFiend/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Swamp/MireFiend/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "name": "MudPuddle",
+      "animations": [
+        {
+          "name": "mudpuddle",
+          "frame_count": 2,
+          "fps": 6.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Monsters/Swamp/MireFiend",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Swamp/MireFiend/MudPuddle/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Swamp/MireFiend/MudPuddle/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/MireFiend_tone/report.json",
+  "preserved_files": 3588
+}

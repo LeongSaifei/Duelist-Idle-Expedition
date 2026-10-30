@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "PyromancerBurningGround",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/BurningGround/BurningGround/000.png",
+    "body_height_px": 390,
+    "target_height_px": 20
+  },
+  "animations": {
+    "BurningGround": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/BurningGround/BurningGround/000.png",
+          "anchor": [
+            990,
+            690
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/BurningGround/BurningGround/001.png",
+          "anchor": [
+            975,
+            715
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

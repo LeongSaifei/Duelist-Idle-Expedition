@@ -1,0 +1,85 @@
+{
+  "number": 115,
+  "name": "Wraith",
+  "name_cn": "幽魂恶鬼",
+  "unit": "Monsters/Undead/Wraith",
+  "height": 61,
+  "tier": "5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "A tall floating nonhuman wraith in a torn charcoal cloak, empty dark hood with two small green eyes, two spectral green claw hands, lower robe tapering into two ragged wisps. No visible legs or skull detail, sparse ghost-green flat pixels. Japanese yokai ghost cues.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for one spectral claw sweeping forward: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of one spectral claw sweeping forward. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Float",
+      "000",
+      "Movement toward the right, hover phase A, body inclines right and trailing parts shift left. Keep original anatomy and airborne height."
+    ],
+    [
+      "Float",
+      "001",
+      "Movement toward the right, hover phase B, small bob and opposite trailing-part position. Keep the same physical body size."
+    ],
+    [
+      "Phase",
+      "000",
+      "Anticipation: prepare to become partially ghostlike, cloak and claws trailing to the left during a forward phase lunge."
+    ],
+    [
+      "Phase",
+      "001",
+      "Decisive event: become partially ghostlike, cloak and claws trailing to the left during a forward phase lunge. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated sinking collapse, torso lowered and arms slack, equipment low. Preserve natural shorter pose without zooming."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated horizontal pose lying on the side, head toward right and feet or trailing robe left, equipment beside the body. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "PhaseTrail",
+      "action": "PhaseTrail",
+      "height": 44,
+      "poses": [
+        "Initial compact state of one isolated torn dark-green spectral ribbon trail with a few green square pixels, no body silhouette or caster.",
+        "Expanded or alternate late state of one isolated torn dark-green spectral ribbon trail with a few green square pixels, no body silhouette or caster. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

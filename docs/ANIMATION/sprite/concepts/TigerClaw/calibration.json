@@ -1,0 +1,94 @@
+{
+  "body_height_px": 1300,
+  "reference_notes": "Fully clothed adult redesign approved by user. Manual crown-to-boot ruler about y=130..1430, excluding claw tips and shoulder cape. Shared ground anchor for standing poses; extended Attack1 has a smaller source-camera scale, calibrated from head and glove spans. Original rejected variant is preserved separately and never used as identity. Run B camera ratio 0.9 from head/glove size. Airborne pounce roots preserve virtual ground below the cropped source canvas; they are not bottom-aligned. Kneeling/fallen head spans give source ratios 0.95/0.9; roots are manually located beneath torso, with natural compressed body height retained.",
+  "action_fps": {
+    "Pounce": 16
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Attack1/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Attack2/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Attack2/001": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Attack1/001": {
+      "anchor": [
+        520,
+        1250
+      ],
+      "source_pixel_ratio": 0.88
+    },
+    "Run/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        650,
+        1250
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Pounce/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Pounce/001": {
+      "anchor": [
+        650,
+        1430
+      ],
+      "source_pixel_ratio": 1.05
+    },
+    "Hit/000": {
+      "anchor": [
+        530,
+        1430
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1220
+      ],
+      "source_pixel_ratio": 0.95
+    },
+    "Death/001": {
+      "anchor": [
+        900,
+        800
+      ],
+      "source_pixel_ratio": 0.9
+    }
+  },
+  "effects": {},
+  "source_curation": "采用用户确认的完整内衫成年武者造型，旧版6张母图及拒绝记录保留在original_20261028/，不参与新动画。"
+}

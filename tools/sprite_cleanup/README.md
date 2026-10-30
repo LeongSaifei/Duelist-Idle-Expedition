@@ -5,7 +5,21 @@
 - `assets/sprites/`：全部当前 PNG。
 - `assets/animations/characters/`：全部当前 SpriteFrames、独立角色场景、图录和校验清单。
 
-共 96 个角色、55 套附属效果，1,169 张 PNG、151 套动画资源。早期 38 套多帧图集保持已有样式；后期 113 套独立帧资源使用 C 方案二倍精度、统一调色及锐化。逻辑体型、锚点与动画时间信息保持不变。
+当前角色、附属效果及动画数量以 `assets/animations/characters/gallery_catalog.json` 为准，PNG 与资源契约以同目录 `asset_manifest.json` 为准。早期 38 套多帧图集保持已有样式；后期独立帧资源使用 C 方案二倍精度、统一调色及锐化。逻辑体型、锚点与动画时间信息保持不变。
+
+## 按角色新增素材
+
+新角色可先准备含手工源锚点的 `animation.json`，再调用单角色发布器：
+
+```sh
+python3 tools/sprite_cleanup/publish_single_unit.py \
+  --unit Humans/Samurai/NewUnit \
+  --manifest docs/ANIMATION/sprite/concepts/NewUnit/animation.json
+```
+
+角色 manifest 可通过 `effects` 数组声明所属效果，例如 `{"id":"Humans/Samurai/NewUnit/Impact","manifest":"effects/Impact.json"}`。发布器对角色和这些效果调用现有锚定导出、C 方案与原生调色函数，合并图录和哈希清单，不重建其他角色。中间结果放在 `.tools/sprite_cleanup/work/versions/<stamp>/<Unit>_{hd,tone}/`，正式文件仍发布到上面的规范目录。
+
+该入口只接受尚无同 ID 暂存和正式贴图的新资源；已有资源需先保存可恢复历史，再按既有更新流程处理。它不生图、不猜锚点、不做条带切割或审美重试。发布后仍须补齐图鉴、登记素材表，并执行导入和下方的验证命令。
 
 ## 历史与制作目录
 

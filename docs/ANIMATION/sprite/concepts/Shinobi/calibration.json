@@ -1,0 +1,135 @@
+{
+  "body_height_px": 1130,
+  "reference_notes": "Identity hood crown about y=150 through boot sole y=1280; kunai and headband tails excluded. Running uses the same manually identified source-camera ground as idle, retaining the original changing foot positions. Final death uses a 1.25 hood/face-span correction. No alpha-bound fitting or automatic bottom alignment.",
+  "action_fps": {
+    "ShurikenThrow": 16
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        650,
+        1280
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        650,
+        1280
+      ]
+    },
+    "Attack1/000": {
+      "anchor": [
+        630,
+        1280
+      ]
+    },
+    "Attack1/001": {
+      "anchor": [
+        480,
+        1210
+      ]
+    },
+    "Run/000": {
+      "anchor": [
+        650,
+        1280
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        650,
+        1280
+      ]
+    },
+    "ShurikenThrow/000": {
+      "anchor": [
+        610,
+        1280
+      ]
+    },
+    "ShurikenThrow/001": {
+      "anchor": [
+        630,
+        1280
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        680,
+        1280
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        630,
+        1210
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        775
+      ],
+      "source_pixel_ratio": 1.25
+    }
+  },
+  "effects": {
+    "Shuriken": {
+      "reference_height": 680,
+      "target_height": 18,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          665,
+          660
+        ],
+        [
+          685,
+          685
+        ]
+      ],
+      "loop": true,
+      "notes": "Manual central hub anchors for rotation/instancing around eight directions; changing blade trails are intentional."
+    },
+    "LogDecoy": {
+      "reference_height": 326,
+      "target_height": 14,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "anchors": [
+        [
+          800,
+          870
+        ],
+        [
+          700,
+          930
+        ]
+      ],
+      "source_pixel_ratios": [
+        1,
+        1.25
+      ],
+      "loop": false,
+      "fps": 8,
+      "durations": [
+        1,
+        6
+      ],
+      "notes": "Manual log-base roots; stable cylinder diameter calibrates the late source at 1.25. The broken log holds briefly, then a transparent terminal clears it."
+    }
+  }
+}

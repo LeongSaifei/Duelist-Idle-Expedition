@@ -1,0 +1,85 @@
+{
+  "number": 122,
+  "name": "Krakenspawn",
+  "name_cn": "海妖幼体",
+  "unit": "Monsters/Abyssal/Krakenspawn",
+  "height": 42,
+  "tier": "3",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "One compact fantasy octopus creature, broad muted violet mantle head, two simple pale cyan eyes, exactly eight thick short rounded tentacles arranged as grouped broad shapes. No human face, humanoid torso, exposed organs or insect features. Simple friendly-readable dark sea monster silhouette. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for one front tentacle sweeping forward in a broad slap: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of one front tentacle sweeping forward in a broad slap. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Crawl",
+      "000",
+      "Crawl in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Crawl",
+      "001",
+      "Crawl in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "Ink",
+      "000",
+      "Anticipation: prepare to pull the front tentacles inward then expel a compact jet of dark ink toward the right."
+    ],
+    [
+      "Ink",
+      "001",
+      "Decisive event: pull the front tentacles inward then expel a compact jet of dark ink toward the right. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated lowering pose: body tips and appendages draw inward or buckle. Keep exact original anatomy, not a humanoid kneel."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose resting low on its side with appendages folded, the same creature fully visible. No floor, shadow or extra creature."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "BlackInk",
+      "action": "BlackInk",
+      "height": 48,
+      "poses": [
+        "Initial compact state of one isolated low dark indigo ink splash cloud with a few large violet droplets and transparent gaps, no creature or seabed.",
+        "Expanded or alternate late state of one isolated low dark indigo ink splash cloud with a few large violet droplets and transparent gaps, no creature or seabed. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

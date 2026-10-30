@@ -1,0 +1,102 @@
+{
+  "unit": "Monsters/Inferno/FireImp",
+  "pixel_density": 2,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "frame_count": 25,
+  "roles": [
+    {
+      "id": "Monsters/Inferno/FireImp",
+      "name": "FireImp",
+      "animations": [
+        {
+          "name": "attack",
+          "frame_count": 4,
+          "fps": 14.0,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "frame_count": 3,
+          "fps": 7.0,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "hop",
+          "frame_count": 4,
+          "fps": 12.0,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "frame_count": 3,
+          "fps": 6.0,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "frame_count": 4,
+          "fps": 10.0,
+          "loop": true
+        }
+      ],
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Inferno/FireImp/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Inferno/FireImp/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Inferno/FireImp/FireballImpact",
+      "name": "FireballImpact",
+      "animations": [
+        {
+          "name": "fireballimpact",
+          "frame_count": 3,
+          "fps": 12.0,
+          "loop": false
+        }
+      ],
+      "parent_id": "Monsters/Inferno/FireImp",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Inferno/FireImp/FireballImpact/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Inferno/FireImp/FireballImpact/animated_sprite.tscn"
+    },
+    {
+      "id": "Monsters/Inferno/FireImp/FireballSmall",
+      "name": "FireballSmall",
+      "animations": [
+        {
+          "name": "fireballsmall",
+          "frame_count": 2,
+          "fps": 12.0,
+          "loop": true
+        }
+      ],
+      "parent_id": "Monsters/Inferno/FireImp",
+      "pixel_density": 2,
+      "resource": "res://assets/animations/characters/Monsters/Inferno/FireImp/FireballSmall/sprite_frames.tres",
+      "scene": "res://assets/animations/characters/Monsters/Inferno/FireImp/FireballSmall/animated_sprite.tscn"
+    }
+  ],
+  "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/FireImp_tone/report.json",
+  "preserved_files": 3921
+}

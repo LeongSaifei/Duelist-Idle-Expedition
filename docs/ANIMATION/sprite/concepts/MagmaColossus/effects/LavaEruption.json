@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "MagmaColossusLavaEruption",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/LavaEruption/LavaEruption/000.png",
+    "body_height_px": 1100,
+    "target_height_px": 64
+  },
+  "animations": {
+    "LavaEruption": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/LavaEruption/LavaEruption/000.png",
+          "anchor": [
+            660,
+            1160
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LavaEruption/LavaEruption/001.png",
+          "anchor": [
+            660,
+            1170
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 2
+        },
+        {
+          "source": "../raw/LavaEruption/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

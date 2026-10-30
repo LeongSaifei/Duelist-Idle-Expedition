@@ -1,0 +1,85 @@
+{
+  "number": 128,
+  "name": "FlameDancer",
+  "name_cn": "烈焰魅魔",
+  "unit": "Monsters/Inferno/FlameDancer",
+  "height": 58,
+  "tier": "5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "One adult female demon whip warrior in a fully covering charcoal tunic, long burgundy split battle coat over dark trousers, closed gloves and boots, small swept horns and two folded dark red bat wings. She holds one orange flame whip as a simple segmented pixel cord. Practical full-coverage clothing, neutral face, no sexual styling or exposed torso. Japanese dark-fantasy warrior cues. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a forward flame whip lash with the whip uncoiling to the right: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a forward flame whip lash with the whip uncoiling to the right. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Walk",
+      "000",
+      "Walk in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Walk",
+      "001",
+      "Walk in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "WhipPull",
+      "000",
+      "Anticipation: prepare to brace the rear foot and pull the flame whip firmly back toward the body."
+    ],
+    [
+      "WhipPull",
+      "001",
+      "Decisive event: brace the rear foot and pull the flame whip firmly back toward the body. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated sinking collapse, torso lowered and arms slack, equipment low. Preserve natural shorter pose without zooming."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated horizontal pose lying on the side, head toward right and feet or trailing robe left, equipment beside the body. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "FireWhip",
+      "action": "FireWhip",
+      "height": 54,
+      "poses": [
+        "Initial compact state of one isolated curved orange-red segmented pixel flame whip arc, no handle, hand or character.",
+        "Expanded or alternate late state of one isolated curved orange-red segmented pixel flame whip arc, no handle, hand or character. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

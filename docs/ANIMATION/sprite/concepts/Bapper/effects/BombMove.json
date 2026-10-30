@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "BapperBombMove",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/BombMove/BombMove/000.png",
+    "body_height_px": 315,
+    "target_height_px": 10
+  },
+  "animations": {
+    "BombMove": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/BombMove/BombMove/000.png",
+          "anchor": [
+            810,
+            600
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/BombMove/BombMove/001.png",
+          "anchor": [
+            920,
+            600
+          ],
+          "source_pixel_ratio": 1.15,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

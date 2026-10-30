@@ -1,0 +1,85 @@
+{
+  "number": 121,
+  "name": "TideCaller",
+  "name_cn": "潮汐先知",
+  "unit": "Monsters/Abyssal/TideCaller",
+  "height": 60,
+  "tier": "5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "One slender adult aquatic oracle in a dark teal full-length wave-shaped robe, pale blue skin, simple coral branch crown and one broad red coral staff. Fully clothed, ordinary humanoid upper body, lower robe floats gently. No detailed scales or water background; Japanese sea-yokai fantasy. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a deliberate coral staff point toward the right: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a deliberate coral staff point toward the right. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Float",
+      "000",
+      "Movement toward the right, hover phase A, body inclines right and trailing parts shift left. Keep original anatomy and airborne height."
+    ],
+    [
+      "Float",
+      "001",
+      "Movement toward the right, hover phase B, small bob and opposite trailing-part position. Keep the same physical body size."
+    ],
+    [
+      "Wave",
+      "000",
+      "Anticipation: prepare to raise the coral staff overhead then sweep the free palm right to summon a tidal wave."
+    ],
+    [
+      "Wave",
+      "001",
+      "Decisive event: raise the coral staff overhead then sweep the free palm right to summon a tidal wave. Only one coherent character, maintain anatomy and physical scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated sinking collapse, torso lowered and arms slack, equipment low. Preserve natural shorter pose without zooming."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated horizontal pose lying on the side, head toward right and feet or trailing robe left, equipment beside the body. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "TidalWave",
+      "action": "TidalWave",
+      "height": 62,
+      "poses": [
+        "Initial compact state of one isolated curling teal and ivory pixel wave crest traveling right, a few connected broad water shapes, no ocean background, floor or caster.",
+        "Expanded or alternate late state of one isolated curling teal and ivory pixel wave crest traveling right, a few connected broad water shapes, no ocean background, floor or caster. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

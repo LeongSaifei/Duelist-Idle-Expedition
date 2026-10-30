@@ -1,0 +1,86 @@
+{
+  "body_height_px": 1130,
+  "reference_notes": "Identity helmet crown about y=330 to boot sole y=1460; long halberd and high plume are excluded. Manual foot roots; crouch and lunges retain shorter silhouettes. Anticipation source uses 0.9 based on helmet/face span, not pose bounds.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        520,
+        1460
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        500,
+        1460
+      ]
+    },
+    "Attack1/000": {
+      "anchor": [
+        600,
+        1180
+      ],
+      "source_pixel_ratio": 0.9
+    },
+    "Attack1/001": {
+      "anchor": [
+        530,
+        970
+      ]
+    },
+    "Attack2/000": {
+      "anchor": [
+        520,
+        1420
+      ]
+    },
+    "Attack2/001": {
+      "anchor": [
+        530,
+        970
+      ]
+    },
+    "Block/000": {
+      "anchor": [
+        520,
+        1410
+      ]
+    },
+    "Block/001": {
+      "anchor": [
+        550,
+        1300
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        580,
+        1340
+      ]
+    },
+    "Run/000": {
+      "anchor": [
+        610,
+        1300
+      ]
+    },
+    "Run/001": {
+      "anchor": [
+        580,
+        1512
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        500,
+        1185
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        730
+      ]
+    }
+  },
+  "effects": {}
+}

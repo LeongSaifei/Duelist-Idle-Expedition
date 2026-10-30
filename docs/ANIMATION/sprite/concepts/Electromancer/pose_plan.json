@@ -1,0 +1,67 @@
+{
+  "number": 103,
+  "name": "Electromancer",
+  "name_cn": "雷鸣术士",
+  "unit": "Humans/Warlock/Electromancer",
+  "height": 61,
+  "tier": "5",
+  "identity": "Slender floating thunder mage, indigo and grey long robe, pale blue sash, simple dark headband and white hair grouped as broad shapes. Empty hands conducting sparse cyan zigzag electric marks. No staff, flat colors, no glow halo.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready idle stance. Clear face and equipment silhouette."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a raised palm calling lightning down toward the right: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack",
+      "001",
+      "The decisive event of a raised palm calling lightning down toward the right: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Float",
+      "000",
+      "Floating movement towards the right, feet or robe lifted slightly, body inclined right, appendages trailing left."
+    ],
+    [
+      "Float",
+      "001",
+      "Opposite phase of floating movement, robe shifted and body a little higher, same body scale."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left; shoulders jerk back, knees buckle slightly, keep all equipment visible. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse onto one knee, head and torso lowered, equipment held low. Preserve naturally shorter crouched body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose lying on the side horizontally, head towards right and legs left, equipment resting beside the body. Entire character visible. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "LightningStrike",
+      "action": "LightningStrike",
+      "height": 64,
+      "poses": [
+        "Initial compact state of one isolated sharp forked cyan-white lightning strike descending vertically, sparse square pixel branches, no cloud backdrop or character.",
+        "Expanded or alternate late state of one isolated sharp forked cyan-white lightning strike descending vertically, sparse square pixel branches, no cloud backdrop or character; use a visibly changed shape, same colors and scale."
+      ]
+    }
+  ]
+}

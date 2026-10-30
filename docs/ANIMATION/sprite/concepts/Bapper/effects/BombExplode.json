@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "unit_name": "BapperBombExplode",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "../raw/BombExplode/BombExplode/000.png",
+    "body_height_px": 980,
+    "target_height_px": 52
+  },
+  "animations": {
+    "BombExplode": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/BombExplode/BombExplode/000.png",
+          "anchor": [
+            680,
+            710
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/BombExplode/BombExplode/001.png",
+          "anchor": [
+            725,
+            775
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/BombExplode/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

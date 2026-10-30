@@ -1,0 +1,112 @@
+{
+  "body_height_px": 1230,
+  "reference_notes": "Identity hat crown about y=50 through boot sole y=1280, excluding cane and coat side tails. Common source-camera ground retained across walk/standing frames; no alpha-bound fitting or bottom alignment. Fallen pose uses manually compared mask/hat span at source ratio 1.25; anchor lies beneath torso at source y=700, preserving the reduced horizontal height.",
+  "action_fps": {
+    "Heal": 8
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        500,
+        1280
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Heal/000": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Heal/001": {
+      "anchor": [
+        620,
+        1280
+      ],
+      "duration": 4
+    },
+    "Hit/000": {
+      "anchor": [
+        620,
+        1280
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        650,
+        1135
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        900,
+        700
+      ],
+      "source_pixel_ratio": 1.25
+    }
+  },
+  "effects": {
+    "SerumVFX": {
+      "reference_height": 900,
+      "target_height": 36,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          660,
+          650
+        ],
+        [
+          640,
+          670
+        ]
+      ],
+      "source_pixel_ratios": [
+        1,
+        1.2
+      ],
+      "loop": false,
+      "fps": 10,
+      "durations": [
+        1,
+        3
+      ],
+      "notes": "Manual sigil center anchors and comparison of full symbol span; independent overlay centered on its attachment root."
+    }
+  }
+}

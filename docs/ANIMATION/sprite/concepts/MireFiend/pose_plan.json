@@ -1,0 +1,75 @@
+{
+  "number": 114,
+  "name": "MireFiend",
+  "name_cn": "泥沼魔怪",
+  "unit": "Monsters/Swamp/MireFiend",
+  "height": 50,
+  "tier": "3.5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "A bulky nonhuman swamp mud elemental, broad ochre-green mud torso, two long muddy arms, short heavy legs, a few grouped grey driftwood and stone chunks, two pale yellow eye pixels. No gore, human remains or detailed debris. Japanese dark-fantasy yokai silhouette.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a heavy forward slap with one broad mud palm: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a heavy forward slap with one broad mud palm. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Walk",
+      "000",
+      "Walk in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Walk",
+      "001",
+      "Walk in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated slumped collapse with arms lowered, torso leaning to one side. Keep the naturally shorter pose, do not zoom in."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated collapsed heap of the same large body chunks, lying low horizontally, no explosion, scenery or floor. Do not zoom in."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "MudPuddle",
+      "action": "MudPuddle",
+      "height": 54,
+      "poses": [
+        "Initial compact state of one isolated low irregular ochre-green mud splash pool with a few upward droplets, transparent gaps, no scenery or creature.",
+        "Expanded or alternate late state of one isolated low irregular ochre-green mud splash pool with a few upward droplets, transparent gaps, no scenery or creature. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

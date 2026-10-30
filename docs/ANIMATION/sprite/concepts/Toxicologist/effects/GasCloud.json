@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "ToxicologistGasCloud",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/GasCloud/GasCloud/000.png",
+    "body_height_px": 610,
+    "target_height_px": 32
+  },
+  "animations": {
+    "GasCloud": {
+      "fps": 4,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/GasCloud/GasCloud/000.png",
+          "anchor": [
+            650,
+            1030
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/GasCloud/GasCloud/001.png",
+          "anchor": [
+            760,
+            940
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

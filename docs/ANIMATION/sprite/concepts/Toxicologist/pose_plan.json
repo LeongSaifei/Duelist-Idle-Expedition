@@ -1,0 +1,95 @@
+{
+  "number": 111,
+  "name": "Toxicologist",
+  "name_cn": "萃毒师",
+  "unit": "Humans/Alchemist/Toxicologist",
+  "height": 42,
+  "tier": "3",
+  "identity": "Compact masked toxic alchemist wearing a plain dark olive coat, simple round brass respirator mask, copper hand sprayer with a short hose and a single green glass vial at belt. Keep glass flat and opaque colored, broad shapes, no realistic reflections.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral full-body combat-ready idle stance. Clear face and equipment silhouette."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a forward hand-sprayer squeeze releasing poison: draw the arms or weapon back and coil the body, knees slightly bent."
+    ],
+    [
+      "Attack",
+      "001",
+      "The decisive event of a forward hand-sprayer squeeze releasing poison: extend the arms or weapon toward the right; the motion is clearly distinct from anticipation. Sparse sharp pixel accents only."
+    ],
+    [
+      "Run",
+      "000",
+      "Run movement in place toward the right, stride A: right leg forward, left leg back, torso inclined right, equipment secure."
+    ],
+    [
+      "Run",
+      "001",
+      "Run movement in place toward the right, stride B: left leg forward, right leg back, same body scale and camera, equipment secure."
+    ],
+    [
+      "Toss",
+      "000",
+      "Anticipation: prepare to an overhand throw of a small green poison bottle toward the right."
+    ],
+    [
+      "Toss",
+      "001",
+      "Decisive special action: an overhand throw of a small green poison bottle toward the right. One character only, no duplicate figure, maintain anatomy and camera."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief hurt recoil left; shoulders jerk back, knees buckle slightly, keep all equipment visible. No blood or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated collapse onto one knee, head and torso lowered, equipment held low. Preserve naturally shorter crouched body, do not enlarge."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated pose lying on the side horizontally, head towards right and legs left, equipment resting beside the body. Entire character visible. No floor or shadow."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "GasCloud",
+      "action": "GasCloud",
+      "height": 56,
+      "poses": [
+        "Initial compact state of one isolated low green poison cloud made from a few hard-edged clustered pixel puffs, transparent gaps, no character, ground or solid floor disk.",
+        "Expanded or alternate late state of one isolated low green poison cloud made from a few hard-edged clustered pixel puffs, transparent gaps, no character, ground or solid floor disk; use a visibly changed shape, same colors and scale."
+      ]
+    },
+    {
+      "name": "PoisonBottleMove",
+      "action": "PoisonBottleMove",
+      "height": 20,
+      "poses": [
+        "Initial compact state of one isolated small green glass poison bottle flying diagonally right, no hand or character.",
+        "Expanded or alternate late state of one isolated small green glass poison bottle flying diagonally right, no hand or character; use a visibly changed shape, same colors and scale."
+      ]
+    },
+    {
+      "name": "PoisonBottleImpact",
+      "action": "PoisonBottleImpact",
+      "height": 30,
+      "poses": [
+        "Initial compact state of one isolated small green liquid splash with a few bottle fragments, no character, floor or shadow.",
+        "Expanded or alternate late state of one isolated small green liquid splash with a few bottle fragments, no character, floor or shadow; use a visibly changed shape, same colors and scale."
+      ]
+    }
+  ]
+}

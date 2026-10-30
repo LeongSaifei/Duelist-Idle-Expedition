@@ -1,0 +1,9 @@
+{
+  "action": "GroundShatter/GroundShatter",
+  "index": "000",
+  "pose": "ONE isolated game impact VFX state: sparse jagged pale stone fragments and ochre sharp fissure strokes spread outward from a center impact at lower middle; initial compact ground-shatter burst. No solid ground, floor tile or disc; disconnected fragments with transparent gaps. No character or weapon.",
+  "effect": true,
+  "height": 70,
+  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-9823a3a1-13e1-4f1c-a806-e92c164edb18.png",
+  "prompt": "Exactly ONE full-body pixel-art game character pose. Attached first image is STYLE ONLY: match its SIMPLE LOW-RES pixel construction, do not copy mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, no tiny ornament or individual armor plates, no smooth gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Look like a nearest-neighbor enlargement of a tiny sprite, NOT a high-definition illustration. Genuine alpha-transparent PNG: outside subject alpha 0. Absolutely NO backdrop, painted checkerboard, ground, contact shadow, cast shadow, drop shadow, ambient occlusion, floor, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter camera, all equipment and feet visible with transparent margins. Generate ONLY an isolated special-effect state, not a character. Design at about 70 logical pixels across, sparse hard-edged pixel marks. ONE isolated game impact VFX state: sparse jagged pale stone fragments and ochre sharp fissure strokes spread outward from a center impact at lower middle; initial compact ground-shatter burst. No solid ground, floor tile or disc; disconnected fragments with transparent gaps. No character or weapon."
+}

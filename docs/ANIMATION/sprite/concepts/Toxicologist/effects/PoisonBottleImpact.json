@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "unit_name": "ToxicologistPoisonBottleImpact",
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "../raw/PoisonBottleMove/PoisonBottleMove/001.png",
+    "body_height_px": 600,
+    "target_height_px": 24
+  },
+  "animations": {
+    "PoisonBottleImpact": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/PoisonBottleMove/PoisonBottleMove/001.png",
+          "anchor": [
+            380,
+            800
+          ],
+          "source_pixel_ratio": 1.1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/PoisonBottleImpact/PoisonBottleImpact/000.png",
+          "anchor": [
+            650,
+            800
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/PoisonBottleImpact/PoisonBottleImpact/001.png",
+          "anchor": [
+            930,
+            870
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/PoisonBottleImpact/empty.png",
+          "anchor": [
+            8,
+            8
+          ],
+          "duration": 1,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "unit_name": "FlameAutomatonLavaSpill",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/LavaSpill/LavaSpill/000.png",
+    "body_height_px": 650,
+    "target_height_px": 28
+  },
+  "animations": {
+    "LavaSpill": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/LavaSpill/LavaSpill/000.png",
+          "anchor": [
+            850,
+            850
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        },
+        {
+          "source": "../raw/LavaSpill/LavaSpill/001.png",
+          "anchor": [
+            850,
+            900
+          ],
+          "source_pixel_ratio": 1,
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

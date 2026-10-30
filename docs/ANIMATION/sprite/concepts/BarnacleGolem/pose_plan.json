@@ -1,0 +1,75 @@
+{
+  "number": 124,
+  "name": "BarnacleGolem",
+  "name_cn": "藤壶魔像",
+  "unit": "Monsters/Abyssal/BarnacleGolem",
+  "height": 52,
+  "tier": "3.5",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "identity": "A bulky nonhuman golem assembled from broad dark driftwood beams and a few large ivory barnacle clusters, stout legs, heavy timber arms, small teal eyes in a square plank head. One forearm is a heavy ship beam. No detailed shell microtexture or human remains. Use only fully opaque, hard-edged pixel clusters. Binary alpha edges: outside the subject is completely transparent. No soft outer aura, colored haze, feathering, blurred rim or glowing silhouette; ignore any lighting in identity references.",
+  "actions": [
+    [
+      "Idle",
+      "000",
+      "Neutral ready idle pose, whole creature and equipment visible."
+    ],
+    [
+      "Idle",
+      "001",
+      "Subtle breathing or mechanical settling variation, same physical body scale and camera."
+    ],
+    [
+      "Attack",
+      "000",
+      "Anticipation for a heavy sideways blow with the ship-beam forearm: coil body and draw weapon or limb back."
+    ],
+    [
+      "Attack",
+      "001",
+      "Decisive event of a heavy sideways blow with the ship-beam forearm. Clearly distinct limb position, same character, sparse pixel accents."
+    ],
+    [
+      "Walk",
+      "000",
+      "Walk in place toward the right, locomotion phase A, leading limbs forward and trailing limbs back. Preserve specified anatomy, no extra limbs."
+    ],
+    [
+      "Walk",
+      "001",
+      "Walk in place toward the right, locomotion phase B, alternate limb positions, same physical body size."
+    ],
+    [
+      "Hit",
+      "000",
+      "Brief recoil to the left, original appendages buckle or jerk back. Same anatomy and equipment, no blood, wounds or white overlay."
+    ],
+    [
+      "Death",
+      "000",
+      "Defeated slumped collapse with arms lowered, torso leaning to one side. Keep the naturally shorter pose, do not zoom in."
+    ],
+    [
+      "Death",
+      "001",
+      "Final defeated collapsed heap of the same large body chunks, lying low horizontally, no explosion, scenery or floor. Do not zoom in."
+    ]
+  ],
+  "effects": [
+    {
+      "name": "BarnacleArmor",
+      "action": "BarnacleArmor",
+      "height": 40,
+      "poses": [
+        "Initial compact state of one isolated small cluster of three broad ivory barnacles on a broken teal protective arc, hollow gaps, no character or ground.",
+        "Expanded or alternate late state of one isolated small cluster of three broad ivory barnacles on a broken teal protective arc, hollow gaps, no character or ground. Visibly changed state with the same design colors."
+      ]
+    }
+  ]
+}

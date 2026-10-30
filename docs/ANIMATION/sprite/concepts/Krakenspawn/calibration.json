@@ -1,0 +1,109 @@
+{
+  "body_height_px": 1040,
+  "reference_notes": "Manual mantle crown about y=60 to supporting tentacle tip y=1100; no equipment. Shared crawl root [720,1100] preserves tentacle motion without bottom-alignment. Coiled ink sources use 0.85 from mantle/eye spans and their smaller camera ground; shortening from tentacle curling is retained. Fallen compact body is not enlarged.",
+  "action_fps": {
+    "Ink": 8
+  },
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Crawl/000": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Crawl/001": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        720,
+        1100
+      ]
+    },
+    "Ink/000": {
+      "anchor": [
+        700,
+        960
+      ],
+      "source_pixel_ratio": 0.85
+    },
+    "Ink/001": {
+      "anchor": [
+        700,
+        960
+      ],
+      "source_pixel_ratio": 0.85,
+      "duration": 3
+    },
+    "Death/001": {
+      "anchor": [
+        800,
+        950
+      ]
+    }
+  },
+  "effects": {
+    "BlackInk": {
+      "reference_height": 800,
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "anchors": [
+        [
+          700,
+          940
+        ],
+        [
+          800,
+          1000
+        ]
+      ],
+      "loop": false,
+      "fps": 8,
+      "durations": [
+        1,
+        4
+      ],
+      "notes": "Manual first ink cloud vertical span about 800 source pixels; low central splash roots retained. The second cloud expands naturally, then an explicit transparent terminal clears the effect."
+    }
+  }
+}

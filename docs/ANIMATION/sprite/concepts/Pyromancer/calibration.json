@@ -1,0 +1,122 @@
+{
+  "body_height_px": 1010,
+  "reference_notes": "Identity hood crown about y=180 to boot sole about y=1190; staff and ember crystal excluded. All roots are manually measured stance/ground positions. Casting compression is intentional; no full-pose fit or alpha-bottom alignment.",
+  "poses": {
+    "Idle/000": {
+      "anchor": [
+        650,
+        1195
+      ]
+    },
+    "Idle/001": {
+      "anchor": [
+        640,
+        1200
+      ]
+    },
+    "Attack/000": {
+      "anchor": [
+        660,
+        1240
+      ]
+    },
+    "Attack/001": {
+      "anchor": [
+        500,
+        1190
+      ]
+    },
+    "Walk/000": {
+      "anchor": [
+        630,
+        1290
+      ]
+    },
+    "Walk/001": {
+      "anchor": [
+        630,
+        1200
+      ]
+    },
+    "Hit/000": {
+      "anchor": [
+        750,
+        1180
+      ]
+    },
+    "Death/000": {
+      "anchor": [
+        730,
+        1060
+      ]
+    },
+    "Death/001": {
+      "anchor": [
+        850,
+        760
+      ]
+    }
+  },
+  "effects": {
+    "MeteorMove": {
+      "reference_height": 700,
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "anchors": [
+        [
+          975,
+          710
+        ],
+        [
+          1185,
+          730
+        ]
+      ],
+      "source_pixel_ratios": [
+        1,
+        1.2
+      ],
+      "loop": true,
+      "notes": "Projectile roots are the rock-core centers. Second source uses the same rock-core diameter landmark for 1.2 scale calibration; fire tail shape remains free to change."
+    },
+    "MeteorExplode": {
+      "reference_height": 1100,
+      "target_height": 56,
+      "anchors": [
+        [
+          680,
+          1150
+        ],
+        [
+          685,
+          1070
+        ]
+      ],
+      "loop": false,
+      "notes": "Roots manually placed at the fire/stone impact junction; burst expands around this event point."
+    },
+    "BurningGround": {
+      "reference_height": 390,
+      "target_height": 20,
+      "anchors": [
+        [
+          990,
+          690
+        ],
+        [
+          975,
+          715
+        ]
+      ],
+      "loop": true,
+      "notes": "Both strip flame-base centers measured manually; changing flame extent is intentional and is not used to fit scale."
+    }
+  }
+}
