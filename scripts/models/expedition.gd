@@ -56,16 +56,20 @@ const LEVEL_DMG_STEP := 0.05
 ##   terrain    → "." 地面 / "#" 墙（只挡移动，不挡弹道）/ "F" 固定远程位（只允许法师与射手）
 ## 省略 terrain 时整张图都是地面。墙格不允许同时是可部署格，这条由内核校验。
 const MAPS := {
-	"camp_road": {"id": "camp_road", "name": "营地外道", "width": 10, "height": 8,
-		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-			"1110000222", "1110000222", "1110000222", "1110000222"]},
-	# 隘口：正中一道墙，只在第 2、5 行留缺口。远程单位隔着墙照样打得到，
+	# 第一阶段的地图是 **10 列 × 6 行**。行数从 8 压到 6 不是为了好看：
+	# 格子的高度就是这个场地的高度除以行数，行数少一档，人物就大一圈。
+	# 8 行时每格只剩 50 像素上下，人物缩成一粒米，场地横向也铺不开。
+	# 6 行把行高直接抬了 1/3，正好配合"列宽铺满"（见 expedition_battle._cell_size）。
+	"camp_road": {"id": "camp_road", "name": "营地外道", "width": 10, "height": 6,
+		"deployment": ["1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222"]},
+	# 隘口：正中一道墙，只在第 2、5 行（下标 1、4）留缺口。远程单位隔着墙照样打得到，
 	# 近战得先绕到缺口——这是墙"只挡移动、不挡弹道"唯一看得见的地方。
-	"pass": {"id": "pass", "name": "碎石隘口", "width": 10, "height": 8,
-		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-			"1110000222", "1110000222", "1110000222", "1110000222"],
-		"terrain": ["....#.....", "....#.....", "..........", "....#.....",
-			"....#.....", "..........", "....#.....", "....#....."]},
+	"pass": {"id": "pass", "name": "碎石隘口", "width": 10, "height": 6,
+		"deployment": ["1110000222", "1110000222", "1110000222",
+			"1110000222", "1110000222", "1110000222"],
+		"terrain": ["....#.....", "..........", "....#.....",
+			"....#.....", "..........", "....#....."]},
 }
 
 ## 关卡表不手写 15 条，而是「5 个关卡模板 × 3 个区域系数」生成：
@@ -79,9 +83,9 @@ const STAGE_TEMPLATES := [
 	{"desc": "三波散兵 · 约 45 秒", "map": "camp_road", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.0, "dmg": 0.22},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 2.0, "dmg": 0.22}]},
+				{"class_id": "warrior", "cell": [8, 4], "hp": 2.0, "dmg": 0.22}]},
 			{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.4, "dmg": 0.24},
-				{"class_id": "archer", "cell": [9, 6], "hp": 2.2, "dmg": 0.20}]},
+				{"class_id": "archer", "cell": [9, 5], "hp": 2.2, "dmg": 0.20}]},
 			{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.8, "dmg": 0.26},
 				{"class_id": "archer", "cell": [9, 2], "hp": 2.6, "dmg": 0.22}]}]},
 	{"desc": "三波混编 · 墙后对射", "map": "pass", "scale": 1.0,
@@ -89,7 +93,7 @@ const STAGE_TEMPLATES := [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.2, "dmg": 0.28},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.8, "dmg": 0.30}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.4, "dmg": 0.30},
-				{"class_id": "archer", "cell": [9, 5], "hp": 3.0, "dmg": 0.28}]},
+				{"class_id": "archer", "cell": [9, 4], "hp": 3.0, "dmg": 0.28}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.6, "dmg": 0.32},
 				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.34},
 				{"class_id": "archer", "cell": [9, 1], "hp": 3.2, "dmg": 0.30}]}]},
@@ -97,19 +101,19 @@ const STAGE_TEMPLATES := [
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.4, "dmg": 0.34},
 				{"class_id": "mage", "cell": [9, 2], "hp": 2.6, "dmg": 0.28},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 2.8, "dmg": 0.36}]},
+				{"class_id": "warrior", "cell": [8, 4], "hp": 2.8, "dmg": 0.36}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.6, "dmg": 0.36},
 				{"class_id": "mage", "cell": [9, 4], "hp": 2.9, "dmg": 0.30},
 				{"class_id": "archer", "cell": [9, 1], "hp": 3.0, "dmg": 0.36}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.5, "dmg": 0.34},
 				{"class_id": "mage", "cell": [9, 3], "hp": 2.8, "dmg": 0.28},
-				{"class_id": "archer", "cell": [9, 5], "hp": 2.9, "dmg": 0.36},
+				{"class_id": "archer", "cell": [9, 4], "hp": 2.9, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.9, "dmg": 0.38}]}]},
 	{"desc": "四波前锋营 · 约 70 秒", "map": "pass", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 3.0, "dmg": 0.38},
-				{"class_id": "archer", "cell": [9, 6], "hp": 2.8, "dmg": 0.34}]},
+				{"class_id": "archer", "cell": [9, 5], "hp": 2.8, "dmg": 0.34}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.8, "dmg": 0.38},
 				{"class_id": "mage", "cell": [9, 4], "hp": 3.0, "dmg": 0.32},
 				{"class_id": "archer", "cell": [9, 1], "hp": 3.0, "dmg": 0.36}]},
@@ -117,9 +121,9 @@ const STAGE_TEMPLATES := [
 				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.42},
 				{"class_id": "mage", "cell": [9, 3], "hp": 3.0, "dmg": 0.34}]},
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 3.2, "dmg": 0.42},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 3.4, "dmg": 0.44},
+				{"class_id": "warrior", "cell": [8, 4], "hp": 3.4, "dmg": 0.44},
 				{"class_id": "archer", "cell": [9, 2], "hp": 3.2, "dmg": 0.38},
-				{"class_id": "mage", "cell": [9, 6], "hp": 3.0, "dmg": 0.34}]}]},
+				{"class_id": "mage", "cell": [9, 5], "hp": 3.0, "dmg": 0.34}]}]},
 	# 区域决斗：单波、四打一，敌方是一个血量极高的首领 + 两个护卫。
 	# 只有一档奖励（首通给秘银），打完这一区域就结束了 —— 它是区域的收束，不是可刷的关。
 	# 单波意味着"满血打一场"，比四波的第 4 关容易得多，所以数值必须明显抬上去，
@@ -136,7 +140,7 @@ const STAGE_TEMPLATES := [
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 11.0, "dmg": 0.72, "boss": true},
 				{"class_id": "mage", "cell": [9, 2], "hp": 3.6, "dmg": 0.42},
-				{"class_id": "archer", "cell": [9, 5], "hp": 3.6, "dmg": 0.44}]}]},
+				{"class_id": "archer", "cell": [9, 4], "hp": 3.6, "dmg": 0.44}]}]},
 ]
 
 ## 敌方职业 → 怪物造型（Monsters 目录下的九个之一）。
@@ -165,9 +169,10 @@ const BOSS_VISUALS := [
 ##   之后重复刷只给 Data.REPEAT_RATE 的金币/木材、不再给秘银 → 鼓励往前推，而不是把第一关刷到天荒地老。
 ## 具体数字**不在这里写**：统一由 Data.stage_reward() 算，两条线才不会各给一个数。
 
-## 我方四个上阵格（格心）。地图 10×8，摆在第 3、5 行是为了让战场上下留白匀称，
-## 不然单位全挤在上半屏，下半屏空着像没画完。第 0~1 列必须是红方部署位。
-const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4)]
+## 我方四个上阵格（格心）。地图 10×6，摆在**第 2、5 行**（下标 1、4）是为了让战场
+## 上下留白匀称：两排贴着上下边界各留一格，中间隔三行，不然单位全挤在上半屏。
+## 第 0~1 列必须是红方部署位。
+const SLOTS := [Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 4), Vector2i(1, 4)]
 
 var _sim: RefCounted = null
 var _stage := -1
@@ -464,12 +469,18 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	for i in mini(_party.size(), SLOTS.size()):
 		var hero_id := String(_party[i])
 		var slot: Vector2i = SLOTS[i]
+		# ⚠️ 名单里存的是**槽位 id**（"knight" / "ranger" …），**不是职业**。
+		# 开局掷槽位时槽位号与职业是两条独立的线（见 `game_data.roll_slots`）：
+		# 槽位 "knight" 的成员可能是"埃德加·统领"，槽位 "ranger" 可能是"莱恩·法师"。
+		# 拿槽位号当职业，战场就会把统领当守卫打、把法师当游侠打 —— 数值、射程、
+		# 攻速、立绘、专精全线错位，而且人数一个不差，界面上看不出来。
+		var member := _member(_roster, hero_id)
+		var archetype := StatMapper.archetype_of(hero_id, member)
 		var unit := {"id": "p%d" % i, "team": "red",
-			"class_id": StatMapper.battle_class(hero_id),
+			"class_id": StatMapper.battle_class(archetype),
 			"position": Vector2(float(slot.x) + 0.5, float(slot.y) + 0.5)}
 		# 同职业的两个角色（守卫/统领、法师/圣骑士）会共用 definitions 里的同一套数值，
 		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
-		var member := _member(_roster, hero_id)
 		if not member.is_empty():
 			unit["definition"] = StatMapper.definition(hero_id, member, _armor_gear)
 		# 波与波之间我方**回满血**，阵亡的成员下一波重新上场。
@@ -482,7 +493,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
 		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
 		# 不再靠惩罚玩家的血量来制造推进感。
-		_visuals["p%d" % i] = Data.visual_of(hero_id)
+		_visuals["p%d" % i] = Data.visual_of(archetype)
 		placements.append(unit)
 	var order := 0
 	var factors := _level_factor()

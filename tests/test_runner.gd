@@ -28,13 +28,71 @@ const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
 var failures := 0
 var checks := 0
+## 只跑某一组：`-- --only identity`（`--only=identity` 也行）。空串 = 全跑。
+## 它只决定"跑哪些"，不改任何一条断言 —— 全量仍是提交前的唯一门禁。
+var only := ""
+## 同步用例表：[标签, 函数名]。标签要能一眼读出"这一组在守什么"，
+## 因为 `--only` 就是按它筛的：identity / economy / expedition / battle / …
+const SYNC_TESTS := [
+	["window_layout", "_test_window_layout"],
+	["idle_start", "_test_idle_start"],
+	["economy", "_test_economy"],
+	["economy", "_test_economy_test_mode"],
+	["economy", "_test_economy_pollution"],
+	["economy", "_test_economy_camp_output"],
+	["combat", "_test_combat"],
+	["party", "_test_party"],
+	["offline", "_test_offline"],
+	["growth", "_test_growth"],
+	["economy_balance", "_test_economy_balance"],
+	["walls", "_test_walls"],
+	["prices", "_test_prices"],
+	["unlocks", "_test_unlocks"],
+	["slots_repair", "_test_slots_repair"],
+	["materials", "_test_materials"],
+	["talent", "_test_talent"],
+	["art_binding", "_test_art_binding"],
+	["achievements", "_test_achievements"],
+	["migration", "_test_migration"],
+	["expedition", "_test_expedition"],
+	["expedition_ladder", "_test_expedition_ladder"],
+	["battle_sync", "_test_battle_sync"],
+	["battle_feedback", "_test_battle_feedback"],
+	["battle_animation", "_test_battle_animation"],
+	["expedition_payout", "_test_expedition_payout"],
+	["expedition_abort", "_test_expedition_abort"],
+	["identity", "_test_party_identity"],
+	["idle_squads", "_test_idle_squads"],
+	["saves", "_test_saves"],
+	["gear_items", "_test_gear_items"],
+	["tuning", "_test_tuning"],
+]
 
 ## 阶梯标定用的养成档位：每档是 (等级, 强化)。
 ## 把两个轴合并成一个"成本序号"，才能比较"这一关比上一关贵多少"。
 const LADDER_TIERS := [[1, 0], [5, 0], [10, 2], [14, 5], [17, 8], [20, 10], [26, 10], [35, 10]]
 
 func _initialize() -> void:
+	only = _arg_value("--only")
 	call_deferred("_run")
+
+
+## 读 `-- --only xxx`。写成独立函数是为了让 `_initialize` 保持两行。
+func _arg_value(flag: String) -> String:
+	var args := OS.get_cmdline_user_args()
+	for i in args.size():
+		var arg := String(args[i])
+		if arg.begins_with(flag + "="):
+			return arg.substr(flag.length() + 1)
+		if arg == flag and i + 1 < args.size():
+			return String(args[i + 1])
+	return ""
+
+
+## 这个组要不要跑。空筛选 = 全跑；否则按标签包含匹配（`--only expedition` 会跑
+## expedition / expedition_ladder / expedition_payout / expedition_abort 四组）。
+func _wants(tag: String) -> bool:
+	return only.is_empty() or tag.find(only) >= 0
 
 func check(condition: bool, description: String) -> void:
 	checks += 1
@@ -49,48 +107,26 @@ func advance(model: RefCounted, seconds: float) -> void:
 		model.tick(0.05)
 
 func _run() -> void:
-	_test_window_layout()
-	_test_idle_start()
-	_test_economy()
-	_test_economy_test_mode()
-	_test_economy_pollution()
-	_test_economy_camp_output()
-	_test_combat()
-	_test_party()
-	_test_offline()
-	_test_growth()
-	_test_economy_balance()
-	_test_walls()
-	_test_prices()
-	_test_unlocks()
-	_test_slots_repair()
-	_test_materials()
-	_test_talent()
-	_test_art_binding()
-	_test_achievements()
-	_test_migration()
-	_test_expedition()
-	_test_expedition_ladder()
-	_test_battle_sync()
-	_test_battle_feedback()
-	_test_battle_animation()
-	_test_expedition_payout()
-	_test_expedition_abort()
-	_test_saves()
-	_test_gear_items()
-	_test_tuning()
-	Framework.new().run(self, check)
-	await PreviewTests.new().run(self, check)
-	await SceneTests.new().run(self, check)
-	await LobbyTests.new().run(self, check)
-	await GrowthPanels.new().run(self, check)
-	await ResidentTests.new().run(self, check)
-	await MotionTests.new().run(self, check)
-	AchievementArtTests.new().run(self, check)
-	await IconTests.new().run(self, check)
-	TypographyTests.new().run(self, check)
-	ActiveStyleTests.new().run(self, check)
-	HDAssetTests.new().run(self, check)
+	print("TESTS: start%s" % ("" if only.is_empty() else " (only=%s)" % only))
+	for entry in SYNC_TESTS:
+		var tag := String(entry[0])
+		if _wants(tag):
+			call(String(entry[1]))
+	if _wants("framework"):
+		Framework.new().run(self, check)
+	# 界面那一批要 await，写不进上面的表里；它们统一挂在 "ui" 这个标签下。
+	if _wants("ui"):
+		await PreviewTests.new().run(self, check)
+		await SceneTests.new().run(self, check)
+		await LobbyTests.new().run(self, check)
+		await GrowthPanels.new().run(self, check)
+		await ResidentTests.new().run(self, check)
+		await MotionTests.new().run(self, check)
+		AchievementArtTests.new().run(self, check)
+		await IconTests.new().run(self, check)
+		TypographyTests.new().run(self, check)
+		ActiveStyleTests.new().run(self, check)
+		HDAssetTests.new().run(self, check)
 	# 单测同样会在 user:// 里建临时存档；跑完自己收拾，别让它们越攒越多。
 	for file in DirAccess.get_files_at("user://"):
 		var name := String(file)
@@ -1582,7 +1618,7 @@ func _test_battle_sync() -> void:
 	var timed = Sim.new()
 	timed.start(Expedition.map_of(0).duplicate(true), [
 		{"id": "a", "team": "red", "class_id": "tank", "position": Vector2(0.5, 2.5)},
-		{"id": "b", "team": "blue", "class_id": "tank", "position": Vector2(8.5, 6.5)}],
+		{"id": "b", "team": "blue", "class_id": "tank", "position": Vector2(8.5, 5.5)}],
 		classes, {"timeout": 0.5})
 	var timed_guard := 0
 	while timed.get_status() == "running" and timed_guard < 600:
@@ -1863,6 +1899,196 @@ func _test_expedition_abort() -> void:
 	check(not provider.run.active() and provider.stage_index == 1,
 		"abort: picking another stage mid-run stops the old run first")
 	check(provider.preparation().reason.contains("中止"), "abort: the player is told why the run ended early")
+
+
+## 并行挂机：槽位规则、成员互斥、标签切换、以及"打完默认刷同一关"这条口径。
+func _test_party_identity() -> void:
+	# ── 不变量：名单上写的人 = 战场上打的人 ────────────────────────────────
+	#
+	# 线上真出过的事故（2026-10-30，玩家截图）：存档把**槽位**和**职业**分开存
+	# （槽位 knight → 统领/埃德加，槽位 ranger → 法师/莱恩），而队伍名单里存的是槽位 id。
+	# 战场把槽位 id 当职业用，于是"莱恩·法师"在战场上被当成**游侠**打：
+	# 立绘换成弓手、射程 3.8 而不是 2.8、出手间隔 1.05 而不是 1.9。
+	# 因为上阵人数一个不差，从界面上完全看不出来 —— 只有对着职业看才会发现。
+	#
+	# 这一组断言**不看流程跑不跑得通**，只钉三条逻辑：
+	#   ① 上阵人数 = 名单人数，名单外的人一个都不许上场；
+	#   ② 每个单位的职业 / 立绘 / 数值 = 他**自己 archetype** 的那一套；
+	#   ③ 同一件事在「名册卡片」和「战场」两处必须给出同一个答案。
+	var model := Model.new()
+	model.state.camp = 8
+	model.state.slots = {
+		"knight": {"archetype": "warden", "name": "埃德加"},
+		"ranger": {"archetype": "mage", "name": "莱恩"},
+		"cleric": {"archetype": "rogue", "name": "凯恩"},
+	}
+	var plain_talent := {"hp": 1.0, "atk": 1.0, "spd": 1.0}
+	model.state.roster = [
+		{"id": "knight", "archetype": "warden", "level": 1, "gear": 0, "broken": false,
+			"awakened": false, "spec": "", "talent": plain_talent},
+		{"id": "ranger", "archetype": "mage", "level": 1, "gear": 0, "broken": false,
+			"awakened": false, "spec": "", "talent": plain_talent},
+		{"id": "cleric", "archetype": "rogue", "level": 1, "gear": 0, "broken": false,
+			"awakened": false, "spec": "", "talent": plain_talent},
+	]
+	model.state.party = ["knight", "ranger"]
+	var run := Expedition.new()
+	var errors: Array = run.begin(0, model.state.party, model.state.roster, 7, 0)
+	check(errors.is_empty(), "identity: the listed party can start the first stage at all")
+	var allies: Array = []
+	for unit in run.snapshot().get("units", []):
+		if String(unit.get("team", "")) == "red":
+			allies.append(unit)
+	check(allies.size() == model.state.party.size(),
+		"identity: exactly as many units enter the field as the party lists (%d of %d)" % [
+			allies.size(), model.state.party.size()])
+	# 名单外的凯恩（槽位 cleric / 刺客）绝不许出现在战场上 —— 这就是玩家截图里那只"没上阵却在打"的单位。
+	var intruder := false
+	for unit in allies:
+		if String(unit.get("visual", "")) == Data.visual_of("rogue"):
+			intruder = true
+	check(not intruder, "identity: a member who is not in the party never shows up on the field")
+	# 单位的职业与立绘，一律取成员自己的 archetype（不是槽位号）。
+	for i in allies.size():
+		var slot_id := String(model.state.party[i])
+		var member: Dictionary = model.state.roster[i]
+		var archetype := StatMapper.archetype_of(slot_id, member)
+		var unit: Dictionary = allies[i]
+		check(String(unit.get("class_id", "")) == StatMapper.battle_class(archetype),
+			"identity: slot %s fights as %s, not as the slot id" % [slot_id, archetype])
+		check(String(unit.get("visual", "")) == Data.visual_of(archetype),
+			"identity: slot %s is drawn with the %s artwork" % [slot_id, archetype])
+	# 数值也是同一个来源：法师射程 2.5 格、游侠 3.5 格（都是 `Data.HEROES` 的口径，
+	# 战斗定义会再补一个受击半径），拿错了一开打就露。
+	var mage_row: Dictionary = StatMapper.definition("ranger", model.state.roster[1], 0)
+	var mage_base: Dictionary = StatMapper.baseline("mage")
+	var archer_base: Dictionary = StatMapper.baseline("archer")
+	var mage_reach := float(Data.hero("mage").range) + StatMapper.HURT_RADIUS
+	var archer_reach := float(Data.hero("ranger").range) + StatMapper.HURT_RADIUS
+	check(is_equal_approx(float(mage_row.range), snappedf(mage_reach, 0.01)) and mage_reach < archer_reach,
+		"identity: a slot holding a mage is given the mage's range (%.2f), not the archer's (%.2f)" % [
+			mage_reach, archer_reach])
+	check(is_equal_approx(float(mage_row.attack_interval), float(mage_base.attack_interval))
+		and not is_equal_approx(float(mage_base.attack_interval), float(archer_base.attack_interval)),
+		"identity: a slot holding a mage keeps the mage's attack interval")
+	check(is_equal_approx(float(mage_row.damage), float(mage_base.damage)),
+		"identity: a slot holding a mage keeps the mage's damage template")
+	# ③ 跨层一致：名册卡片上的职业/立绘，必须和战场算出来的一模一样。
+	var cards: Dictionary = model.snapshot().get("members", {})
+	for i in allies.size():
+		var slot_id := String(model.state.party[i])
+		var card: Dictionary = cards.get(slot_id, {})
+		var hero_row: Dictionary = card.get("hero", {})
+		check(not hero_row.is_empty() and String(card.get("battle_class", "")) == String(allies[i].get("class_id", "")),
+			"identity: the roster card and the battlefield agree on %s's battle class" % slot_id)
+		check(String(hero_row.get("visual_id", "")) == String(allies[i].get("visual", "")),
+			"identity: the roster card and the battlefield agree on %s's artwork" % slot_id)
+	# 旧存档兜底：成员没有 archetype 时，"槽位号即职业"，行为与随机化之前完全一致。
+	var legacy := Expedition.new()
+	legacy.begin(0, ["knight"], [{"id": "knight", "level": 1, "gear": 0, "broken": false,
+		"awakened": false, "spec": "", "talent": plain_talent}], 3, 0)
+	var legacy_visual := ""
+	for unit in legacy.snapshot().get("units", []):
+		if String(unit.get("team", "")) == "red":
+			legacy_visual = String(unit.get("visual", ""))
+	check(legacy_visual == Data.visual_of("knight"),
+		"identity: a member without archetype still falls back to the slot id")
+
+
+func _test_idle_squads() -> void:
+	# 槽位规则本身是纯函数，先钉死它：每 2 人一档，最少 1 个、最多 IDLE_SLOTS_LIMIT 个。
+	check(Data.idle_slots(3) == 1 and Data.idle_slots(4) == 2 and Data.idle_slots(6) == 3,
+		"idle: every two members buy one more idle slot")
+	check(Data.idle_slots(0) == 1 and Data.idle_slots(99) == Data.IDLE_SLOTS_LIMIT,
+		"idle: the slot count is clamped to one at the bottom and to the cap at the top")
+	check(Data.next_idle_slot_gap(3) == 1 and Data.next_idle_slot_gap(6) == -1,
+		"idle: the hint names exactly how many more members unlock the next slot")
+
+	# 4 个人 = 2 个挂机位。**没有人同时站在两个位子里**，1 号位永远跟着旅团页的出征名单。
+	var model := Model.new()
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
+	model.state.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0,
+		"broken": false, "awakened": false, "spec": "",
+		"talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}})
+	var provider = Provider.new(model)
+	check(provider.squad_count() == 2, "idle: four members open a second idle slot")
+	var rows: Array = provider.squads()
+	var lead: Array = rows[0].ids
+	var second: Array = rows[1].ids
+	check(not lead.is_empty() and not second.is_empty(), "idle: both slots get a party to work with")
+	var shared := 0
+	for id in lead:
+		if second.has(id):
+			shared += 1
+	check(shared == 0, "idle: a member never stands in two idle squads at once")
+	check(lead == model.state.party, "idle: the first slot always mirrors the party picked in the roster page")
+	check(not second.has("knight"), "idle: the auto-filled slot only takes members nobody else claimed")
+
+	# 1 号位开工，切到 2 号标签再切回来：后台那一场必须继续走，不许被归零。
+	provider.select_squad(0)
+	provider._seed = 7
+	provider.request_stage(Expedition.stage_id_at(0))
+	provider.request_start()
+	check(provider.run.active(), "idle: 出发 starts the fight on the current tab")
+	for i in range(60 * 2):
+		provider.tick(1.0 / 60.0)
+	var before := float(provider.run.snapshot().get("elapsed", 0.0))
+	provider.select_squad(1)
+	for i in range(60 * 2):
+		provider.tick(1.0 / 60.0)
+	provider.select_squad(0)
+	var after := float(provider.run.snapshot().get("elapsed", 0.0))
+	check(provider.run.active() and after > before,
+		"idle: a background slot keeps fighting while another tab is on screen")
+	check(provider.stage_index == 0, "idle: switching tabs does not move the slot to another stage")
+
+	# 首通：打完自动推进到下一关（这是唯一会前进的情况）。
+	var pushed: Array = []
+	provider.battle_changed.connect(func(snap): pushed.append(snap))
+	var guard := 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	check(model.expedition_cleared(Expedition.stage_id_at(0)), "idle: the first clear is recorded")
+	var settlement: Dictionary = {}
+	if not pushed.is_empty():
+		settlement = pushed[-1].get("settlement", {})
+	check(bool(settlement.get("advance", false)) and not String(settlement.get("advance_label", "")).is_empty(),
+		"idle: the settlement announces the walk-on after a first clear")
+	# 战后小憩 4 秒后自己开下一场，落点是首通推进上去的那一关。
+	for i in range(60 * 5):
+		provider.tick(1.0 / 60.0)
+	check(provider.stage_index == 1 and provider.run.active(),
+		"idle: a first clear walks on to the next stage by itself")
+
+	# 回到已经通关的第 1 关再打一场：重复刷**不许**往前走。
+	provider._seed = 7
+	provider.request_stage(Expedition.stage_id_at(0))
+	provider.request_start()
+	guard = 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	check(provider.stage_index == 0, "idle: a repeat win never walks on — it keeps farming the same stage")
+	settlement = {}
+	if not pushed.is_empty():
+		settlement = pushed[-1].get("settlement", {})
+	check(not bool(settlement.get("advance", false)),
+		"idle: the settlement says outright that it will stay on this stage")
+	for i in range(60 * 6):
+		provider.tick(1.0 / 60.0)
+	check(provider.stage_index == 0 and provider.run.active(),
+		"idle: after the break the very same stage starts again")
+
+	# 「返回地图」= 暂停，不是"等 4 秒又自己开起来"。
+	check(provider.abort_run(), "idle: abort stops a live fight")
+	for i in range(60 * 8):
+		provider.tick(1.0 / 60.0)
+	check(not provider.run.active() and provider.stage_index == 0,
+		"idle: an aborted slot stays stopped instead of restarting itself")
+	check(provider.preparation().reason.contains("中止") or provider.preparation().reason.contains("出发"),
+		"idle: a stopped slot tells the player how to start it again")
 
 
 func _test_saves() -> void:

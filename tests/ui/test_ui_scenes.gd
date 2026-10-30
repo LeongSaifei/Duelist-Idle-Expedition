@@ -87,6 +87,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var preparation := Preparation.instantiate()
 	tree.root.add_child(preparation)
 	check.call(preparation.map_view.get_child_count() == 1, "map empty state is scene-authored and is not duplicated at ready")
+	# 挂机标签栏：只有一个挂机位时不该出现（一个标签的"标签栏"是纯噪音）；
+	# 两个位子折成两个标签，同一时刻只有一个是被按下的，点哪个人就切到哪个人。
+	check.call(preparation.tab_bar != null and not preparation.tab_bar.visible,
+		"a single idle slot shows no tab bar at all")
+	var picked: Array = []
+	preparation.squad_selected.connect(func(index): picked.append(index))
+	preparation.set_squads([
+		{"title": "挂机 1", "state": "打第 1/3 波", "stage": "风语林地 · 第 1 关",
+			"members": "守卫 / 游侠", "wins": 2, "losses": 0, "auto": true},
+		{"title": "挂机 2", "state": "已暂停", "stage": "风语林地 · 第 1 关",
+			"members": "牧师", "wins": 0, "losses": 1, "auto": false}], 0)
+	check.call(preparation.tab_bar.visible and preparation.tab_bar.get_child_count() == 2,
+		"two idle slots fold into two tabs instead of two windows")
+	check.call(preparation.tab_bar.get_child(0).button_pressed and not preparation.tab_bar.get_child(1).button_pressed,
+		"only the idle slot on screen is the pressed tab")
+	check.call(preparation.tab_bar.get_child(1).text.contains("已暂停"),
+		"a tab says what its own slot is doing while it is folded away")
+	preparation.tab_bar.get_child(1).pressed.emit()
+	check.call(picked == [1] and preparation.tab_bar.get_child(1).button_pressed \
+		and not preparation.tab_bar.get_child(0).button_pressed,
+		"clicking a tab asks for that slot and leaves exactly one tab pressed")
+	preparation.set_squads([], 0)
+	check.call(not preparation.tab_bar.visible, "closing the last slot takes the tab bar away")
 	preparation.free()
 
 	# The editor's embedded game window can have arbitrary dimensions.

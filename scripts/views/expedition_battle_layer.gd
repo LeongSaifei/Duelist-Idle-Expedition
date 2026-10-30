@@ -179,11 +179,14 @@ func _update_hud(snapshot: Dictionary) -> void:
 func _show_settlement(data: Dictionary) -> void:
 	var won := bool(data.get("won", false))
 	var first := bool(data.get("first_clear", false))
+	var mutual := bool(data.get("mutual", false))
 	settle_title.text = "远征胜利" if won else "远征失利"
+	if mutual:
+		settle_title.text = "惨胜 · 同归于尽"
 	settle_title.add_theme_color_override("font_color", UI.GREEN if won else UI.ORANGE)
-	settle_detail.text = "%s · 打到第 %d/%d 波 · %d 秒" % [
-		str(data.get("stage", "")), int(data.get("wave", 0)), int(data.get("waves", 0)),
-		int(data.get("seconds", 0))]
+	settle_detail.text = "挂机 %d · %s · 打到第 %d/%d 波 · %d 秒" % [
+		int(data.get("idle", 1)), str(data.get("stage", "")), int(data.get("wave", 0)),
+		int(data.get("waves", 0)), int(data.get("seconds", 0))]
 	settle_loot.visible = won
 	if won:
 		var loot := "+%d 金币   +%d 木材" % [int(data.get("gold", 0)), int(data.get("wood", 0))]
@@ -196,9 +199,18 @@ func _show_settlement(data: Dictionary) -> void:
 			settle_note.text = "重复挑战 · 奖励按 %d%% 结算" % int(round(float(data.get("rate", 1.0)) * 100.0))
 	else:
 		settle_note.text = "队伍全灭或超出单波时限。"
+	# 挂机时的结算不是"停在这里等你想"，而是一段战后小憩：
+	# 倒计时结束自己接着打，而且**默认还是这一关**，只有首通才往前走一格。
 	var delay := int(round(float(data.get("delay", 0.0))))
 	var auto := bool(data.get("auto", false))
-	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else "打完一场就停在这里，下一步由你选。"
+	if auto and delay > 0:
+		if bool(data.get("advance", false)):
+			settle_hint.text = "%d 秒后自动推进到「%s」（首通）" % [
+				delay, str(data.get("advance_label", ""))]
+		else:
+			settle_hint.text = "%d 秒后自动再刷这一关" % delay
+	else:
+		settle_hint.text = "挂机已暂停 —— 选一个出口继续。"
 	# 「下一关」只在赢了、而且下面那关真的打得开时出现；
 	# 打完区域最后一关时它必须消失，否则就是一个点了没反应的按钮。
 	var has_next := bool(data.get("has_next", false))

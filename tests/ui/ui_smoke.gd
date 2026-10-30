@@ -260,9 +260,9 @@ func _test_recruit_surface() -> void:
 	#    造型、体型、血条三条里至少不能全一样 —— 否则玩家会拿打杂兵的经验
 	#    去接一个 11 倍血的怪。这里量的是真实渲染结果，不是常量表。
 	var field = ui.expedition.battle_layer.battle_view
-	field.set_snapshot({"map": {"width": 10, "height": 8,
-			"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-				"1110000222", "1110000222", "1110000222", "1110000222"]},
+	field.set_snapshot({"map": {"width": 10, "height": 6,
+			"deployment": ["1110000222", "1110000222", "1110000222",
+				"1110000222", "1110000222", "1110000222"]},
 		"units": [
 			{"id": "e00", "team": "blue", "class_id": "tank", "position": Vector2(8.5, 3.5),
 				"hp": 500.0, "max_hp": 500.0, "visual": "Monsters/Swamp/FungalGiant",

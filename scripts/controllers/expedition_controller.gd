@@ -20,13 +20,16 @@ func bind_provider(value: Module) -> void:
 	page.start_requested.connect(provider.request_start)
 	page.abort_requested.connect(provider.abort_run)
 	page.settle_action_requested.connect(_on_settle_action)
+	page.squad_selected.connect(provider.select_squad)
 	provider.preparation_changed.connect(page.set_preparation)
 	provider.activity_changed.connect(status.set_activity)
 	provider.activity_cleared.connect(status.clear_activity)
 	provider.availability_changed.connect(_availability_changed)
 	provider.map_changed.connect(page.set_map)
 	provider.battle_changed.connect(page.set_battle)
+	provider.squads_changed.connect(page.set_squads)
 	_availability_changed(provider.is_available())
+	page.set_squads(provider.squads(), 0)
 
 ## 结算面板的三个按钮。页面只发一个字符串，动作怎么落地由这一层决定，
 ## 免得页面知道 provider 有哪几个方法。
@@ -62,12 +65,15 @@ func reset_session() -> void:
 	page.reset_preparation()
 	status.clear_activity()
 	page.set_battle({})
+	page.set_squads([], 0)
 
 func unbind_provider() -> void:
 	if provider != null:
 		for pair in [[page.stage_selection_requested, provider.request_stage_selection],
 			[page.stage_location_requested, provider.request_stage], [provider.map_changed, page.set_map],
 			[provider.battle_changed, page.set_battle],
+			[page.squad_selected, provider.select_squad],
+			[provider.squads_changed, page.set_squads],
 			[page.team_selection_requested, provider.request_team_selection], [page.start_requested, provider.request_start],
 			[page.abort_requested, provider.abort_run],
 			[page.settle_action_requested, _on_settle_action],

@@ -12,6 +12,8 @@ signal stage_location_requested(id: String)
 signal abort_requested
 ## 结算面板上的「返回地图 / 重玩 / 下一关」，原样转给 provider。
 signal settle_action_requested(action: String)
+## 点了某个挂机标签。只换"看哪一个"，不打断任何一场战斗。
+signal squad_selected(index: int)
 
 var stage_button: Button
 var team_button: Button
@@ -31,6 +33,11 @@ var preparation_row: BoxContainer
 var battle_layer: Control
 var maintenance_banner: PanelContainer
 var maintenance_mode := false
+## 挂机标签栏：多个挂机位同时存在，但**屏幕上永远只摊开一个**，
+## 其余折成标签排在上面，点一下就换过来（像浏览器标签页，而不是开好几个窗口）。
+var tab_bar: HBoxContainer
+var _tab_buttons: Array = []
+var _tab_signature := ""
 
 func _ready() -> void:
 	var nodes := Bindings.collect(self, "expedition_ref")
@@ -42,11 +49,73 @@ func _ready() -> void:
 	team_button.pressed.connect(func(): team_selection_requested.emit())
 	start_button.pressed.connect(_request_start)
 	compact_view.get_node("Button").pressed.connect(func(): expand_requested.emit())
+	_build_tabs()
 	_build_maintenance()
 	_build_battle_layer()
 	resized.connect(_arrange)
 	_arrange()
 	_refresh_buttons()
+
+## 标签栏常驻在整页最上面（维护横幅会插到它前面）。
+## 只有一个挂机位时整条都收起来 —— 一个标签的"标签栏"是纯噪音。
+func _build_tabs() -> void:
+	tab_bar = HBoxContainer.new()
+	tab_bar.name = "IdleTabs"
+	tab_bar.add_theme_constant_override("separation", 4)
+	tab_bar.visible = false
+	full_view.add_child(tab_bar)
+	full_view.move_child(tab_bar, 0)
+
+
+## 挂机标签：每到一层就重建 / 更新按钮。内容没变就不动，
+## 否则每 0.25 秒重建一次按钮会一直在抢焦点。
+func set_squads(rows: Array, active: int) -> void:
+	if tab_bar == null:
+		return
+	var signature := str(active)
+	for row in rows:
+		signature += "|%s;%s;%s" % [row.title, row.state, row.auto]
+	if signature == _tab_signature:
+		return
+	_tab_signature = signature
+	tab_bar.visible = rows.size() > 1
+	while _tab_buttons.size() > rows.size():
+		var extra: Button = _tab_buttons.pop_back()
+		tab_bar.remove_child(extra)
+		extra.queue_free()
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var button: Button
+		if i < _tab_buttons.size():
+			button = _tab_buttons[i]
+		else:
+			button = _make_tab_button(i)
+			_tab_buttons.append(button)
+			tab_bar.add_child(button)
+		button.text = "%s · %s" % [String(row.title), String(row.state)]
+		button.button_pressed = i == active
+		button.tooltip_text = "%s\n出战：%s\n已刷 %d 胜 / %d 负" % [
+			String(row.stage), String(row.members), int(row.wins), int(row.losses)]
+
+
+func _make_tab_button(index: int) -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	button.custom_minimum_size = Vector2(0, 30)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 12)
+	button.pressed.connect(func(): _on_tab_pressed(index))
+	return button
+
+
+## 点标签：先把"只有一个按下"这件事在本层摆平，再通知 provider。
+## 不这么做的话，点当前标签（provider 认为没变化、不回声）会留下两个同时按下的标签。
+func _on_tab_pressed(index: int) -> void:
+	for i in range(_tab_buttons.size()):
+		var button: Button = _tab_buttons[i]
+		button.set_pressed_no_signal(i == index)
+	squad_selected.emit(index)
 
 ## 战场层盖在地图上（与 MapView 同一父节点、排在它后面）。
 func _build_battle_layer() -> void:
@@ -126,6 +195,9 @@ func set_provider_available(available: bool) -> void:
 		set_map(null, [])
 		set_battle({})
 		reset_preparation()
+		if tab_bar != null:
+			tab_bar.visible = false
+			_tab_signature = ""
 	else:
 		map_view.visible = true
 	_refresh_buttons()

@@ -4,7 +4,10 @@ param(
     [switch]$Test,
     [switch]$SmokeTest,
     [switch]$Reimport,
-    [switch]$Quiet
+    [switch]$Quiet,
+    # Run a single test group only; tags live in tests/test_runner.gd (SYNC_TESTS).
+    # Iteration uses this instead of the full suite (~80 s), a group takes seconds.
+    [string]$Only
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -248,7 +251,11 @@ try {
     }
     if ($Test) {
         Write-Host "Using Godot: $GodotPath"
-        & $GodotPath @launchArguments --headless --script tests/test_runner.gd
+        # Everything after `--` is user arguments; the test script reads --only via
+        # OS.get_cmdline_user_args().
+        $testArguments = @('--headless', '--script', 'tests/test_runner.gd')
+        if ($Only) { $testArguments += @('--', '--only', $Only) }
+        & $GodotPath @launchArguments @testArguments
         exit $LASTEXITCODE
     }
     if ($SmokeTest) {

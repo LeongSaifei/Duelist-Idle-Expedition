@@ -369,6 +369,13 @@ func job_cap() -> int:
 	return Data.job_cap(int(state.camp))
 
 
+## 能同时开几个挂机：每 2 名成员多开一个（见 `Data.idle_slots`）。
+## 它不是营火的派生量而是**人数的派生量** —— 营火管"一队能带几个"，
+## 人数管"能同时带几队"。想让第二条产出线变宽，只能去招人、练人。
+func idle_slots() -> int:
+	return Data.idle_slots(state.roster.size())
+
+
 ## 队伍费用：只卡人数的话最优解永远固定，加上费用才有取舍。
 func party_cost(extra := "") -> int:
 	var total := 0
@@ -603,7 +610,10 @@ func _win() -> void:
 	rest = 3.0
 	if boss and region < Data.REGIONS.size() - 1:
 		state.unlocked = maxi(int(state.unlocked), region + 1)
-	if state.auto_advance:
+	# 自动推进的默认行为：**只有首通才往前走，重复刷就停在这一关**。
+	# 以前是无条件 +1，于是"挂机刷材料"会一路把玩家推到打不过的下一关然后卡死在那儿；
+	# 现在想往后推就自己打赢一场新的，想刷就让它一直刷同一关（远征那条线同一口径）。
+	if state.auto_advance and first:
 		if stage < Data.STAGES_PER_REGION - 1 or (stage == Data.STAGES_PER_REGION - 1 and duel_ready()):
 			state.stage += 1
 		elif region < Data.REGIONS.size() - 1:

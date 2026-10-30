@@ -112,9 +112,9 @@ const BOSS_FRAME := Color("ffc93c")
 ## 但画面上方留一条不带格线的空带，日后把战斗场景背景板（远景 / 地平线 / 天光）
 ## 贴进去，格子才有"立在地上"的纵深。所以网格能用的高度只有剩下的 80%。
 ##
-## 注意它让网格**不再铺满整块控件**：格子做成正方形之后，
-## 宽高比又不等于列数比行数，必然会在某个方向留白 —— 这条空带是**故意**留的，
-## 不是布局漏算。HUD（波次条、返回按钮）本来就贴在左上角，正好落在这条带子里。
+## 注意它让网格**少用一截高度**：横向仍然是铺满的（见 `_cell_size()`），
+## 这条空带是**故意**留的，不是布局漏算。HUD（波次条、返回按钮）本来就贴在左上角，
+## 正好落在这条带子里。
 const TOP_RESERVE := 0.20
 ## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
 const ATTACK_MIN_HOLD := 0.30
@@ -246,9 +246,9 @@ func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	return sprite
 
 
-## 贴图摆到格子上。`origin` 是网格左上角（正方形格子 + 顶部背景板空带之后必须带偏移）。
-## 缩放只用 `cell.y`——格子已经是正方形，用哪个分量都一样，写 `y` 是为了
-## 保住"人物占几格高"这条口径：体型表量的是高度。
+## 贴图摆到格子上。`origin` 是网格左上角（顶部背景板空带之后必须带偏移）。
+## 缩放只用 `cell.y`——体型表量的是"占几格高"，而格子横向可能比纵向略宽
+## （列宽铺满的代价，见 `_cell_size()`），拿 `x` 会把人拉胖。
 func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2, origin := Vector2.ZERO) -> void:
 	var position: Vector2 = unit.get("position", Vector2.ZERO)
 	sprite.position = origin + Vector2(position.x * cell.x, position.y * cell.y)
@@ -404,19 +404,21 @@ func _first_animation(sprite: AnimatedSprite2D, candidates: Array) -> StringName
 	return sprite.sprite_frames.get_animation_names()[0] if sprite.sprite_frames.get_animation_names().size() > 0 else &"idle"
 
 
-## 一格多大。**边长相等**（正方形格子），取能塞进可用区域的最大公共边长。
+## 一格多大：**列宽铺满整块场地**，行高吃掉剩余高度（但不超过列宽）。
 ##
-## 以前是 `size / (列数, 行数)`：格子的宽高各自跟着控件拉伸，
-## 控件一宽，格子就变成扁的，人物站在上面像被地平线压扁了 —— 2.5D 的伪装一眼就穿。
-## 现在先算出一个边长，再两边都用它，剩下的空间交给 `_map_origin()` 居中。
+## 以前是"取能塞进去的最大正方形"（`min(宽/列, 高/行)`），结果 10×6 的场地在宽屏里
+## 只用到 6 成宽度，左右各空出两百多像素 —— 那不是"留白"，那是没铺完。
+##
+## 现在：横向一列都不留空，纵向把背景板带子下面那块全用掉。
+## 于是格子在宽屏上是"宽略大于高"的，这不是被拉长，是 2.5D 地面的透视 ——
+## 10 列铺满 + 20% 背景板带 + 严格正方形，三者在同一个窗口里数学上不可能同时成立，
+## 只能牺牲"行高 = 列宽"这一条，而它恰好是最不要紧的那条（判定全在格子里算）。
+## 窗口又高又窄时（高/行 ≥ 宽/列），行高会被钳回列宽，格子自动变回正方形。
 func _cell_size() -> Vector2:
-	var side := _cell_side()
-	return Vector2(side, side)
-
-
-func _cell_side() -> float:
 	var area := _grid_area()
-	return maxf(1.0, minf(area.size.x / float(maxi(1, _cols)), area.size.y / float(maxi(1, _rows))))
+	var width := maxf(1.0, area.size.x / float(maxi(1, _cols)))
+	var height := maxf(1.0, area.size.y / float(maxi(1, _rows)))
+	return Vector2(width, minf(height, width))
 
 
 ## 网格能用的区域：整块控件扣掉顶部那条给背景板留的空带。
@@ -427,8 +429,8 @@ func _grid_area() -> Rect2:
 
 
 ## 地图左上角在控件里的位置：在可用区域里居中。
-## 格子是正方形之后，"居中"不是为了好看 —— 是让这段留白左右对称，
-## 免得一边贴边一边空一大块，看起来像是地图没画完。
+## 宽度通常已经铺满（列宽铺满），这一步只在**瘦高面板**下起作用 ——
+## 那时行高被截回列宽，纵向会剩下一条，居中摆着比贴顶好看。
 func _map_origin() -> Vector2:
 	var cell := _cell_size()
 	var board := Vector2(cell.x * float(maxi(0, _cols)), cell.y * float(maxi(0, _rows)))
@@ -438,7 +440,7 @@ func _map_origin() -> Vector2:
 
 ## 地图：先铺部署带底色，再压墙与固定位。
 ## 墙只挡移动、不挡弹道，所以画成实心块而不是投影——单位是可以贴着它绕的。
-## `origin` 是网格左上角：正方形格子 + 顶部空带之后，格子不再是 `column * cell` 这么简单，
+## `origin` 是网格左上角：顶部空带 + 行高截顶之后，格子不再是 `column * cell` 这么简单，
 ## 所有落到屏幕上的点都必须过这一层偏移，漏一处整排格子就会错位。
 func _draw_map(cell: Vector2, origin: Vector2) -> void:
 	var map_data: Dictionary = snapshot.get("map", {})

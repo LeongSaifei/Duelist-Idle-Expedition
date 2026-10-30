@@ -625,6 +625,38 @@ const PARTY_LIMIT := 4
 const ROSTER_LIMIT := 6
 const JOB_LIMIT := 6
 
+## ── 并行挂机（多开） ─────────────────────────────────────────────────────────
+## 一个挂机位 = 一支队伍守着一关反复刷。**每 2 名成员就能多开一个挂机位**，
+## 于是"多练角色"直接变成"多一条产出线" —— 这是并行挂机存在的唯一理由：
+## 只能开一个挂机时，四个角色一起上阵是最优解，练第五个角色毫无回报。
+##
+## 为什么按「人数 ÷ 2」而不是「人数 ÷ 派遣槽位」：派遣槽位随营火从 2 涨到 4，
+## 用它做除数的话营火 Lv.12 时 6 个人反而只能开 1 队（6÷4=1），
+## 人练得越多开得越少 —— 恰好反了。固定 2 人一档，人数是唯一的自变量：
+## 3 人 1 个、4~5 人 2 个、6 人 3 个，一路看得见回报。
+##
+## 「人数够」只是必要条件：每个挂机位仍然要过派遣槽位与费用预算两道门，
+## 而且**一个成员不能同时出现在两个挂机里**，所以人多不等于自动多开得起来。
+const IDLE_MEMBERS_PER_SLOT := 2
+## 硬上限**挂在招募上限上**，不是一个另填的数字：旅团最多 6 人，6 ÷ 2 = 3 队。
+## 写成 4 的话那条规则永远兑现不了（招不到第 8 个人），界面还会一直提示
+## "再招 2 人可开第 4 个挂机" —— 一句玩家永远做不到的话。
+const IDLE_SLOTS_LIMIT := ROSTER_LIMIT / IDLE_MEMBERS_PER_SLOT
+
+
+## 旅团里这么多人，能同时开几个挂机。
+static func idle_slots(roster_size: int) -> int:
+	return clampi(int(maxi(0, roster_size) / IDLE_MEMBERS_PER_SLOT), 1, IDLE_SLOTS_LIMIT)
+
+
+## 还要再招/再练几个人才能多开一个挂机位（已经到顶返回 -1）。
+## 界面拿它写"再招 1 人就能开第 2 个挂机"，不让玩家自己算。
+static func next_idle_slot_gap(roster_size: int) -> int:
+	var slots := idle_slots(roster_size)
+	if slots >= IDLE_SLOTS_LIMIT:
+		return -1
+	return maxi(1, (slots + 1) * IDLE_MEMBERS_PER_SLOT - int(maxi(0, roster_size)))
+
 
 static func curve() -> RefCounted:
 	return Growth.make(CURVE_KIND)

@@ -34,6 +34,21 @@ static func battle_class(hero_id: String) -> String:
 	return String(CLASS_OF.get(hero_id, "warrior"))
 
 
+## 槽位 id + 成员 → **职业**（archetype）。
+##
+## `id` 是身份（存档键 / 队伍名单 / 名册键），`archetype` 才是职业
+## （数值模板 / 立绘 / 武器 / 专精 / 材料线）。开局掷槽位时这两者是独立的：
+## 槽位 "knight" 上坐的可能是"埃德加·统领"，槽位 "ranger" 可能是"莱恩·法师"。
+## 成员没有 `archetype`（旧存档、测试夹具）时回落到"槽位号即职业"，
+## 与 `Data.archetype_of_member()` 完全同一口径。
+static func archetype_of(hero_id: String, member: Dictionary) -> String:
+	if not member.is_empty():
+		var stored := Data.archetype_of_member(member)
+		if not stored.is_empty():
+			return stored
+	return hero_id
+
+
 ## 某个战斗职业的基准数值（内核 config.gd 的真相，不在这里另存一份）。
 static func baseline(class_id: String) -> Dictionary:
 	return BATTLE_CONFIG.classes().get(class_id, BATTLE_CONFIG.classes()["warrior"])
@@ -42,15 +57,21 @@ static func baseline(class_id: String) -> Dictionary:
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
 ## 专精也在这里生效：射程/溅射/后摇/移速都是内核已有的字段。
 ##
+## `hero_id` 是**槽位 id**（存档键 / 队伍名单里的身份），`member.archetype` 才是职业。
+## 两者不是一回事：开局掷槽位时槽位号与职业是两条独立的线，槽位 "knight" 上坐的
+## 可能是"埃德加·统领"。所以职业一律从成员身上取，`hero_id` 只在成员缺失时兜底
+## （旧存档、测试夹具里没绑 archetype 的场合）。
+##
 ## `armor_gear` 是那件共用白纸盔甲的强化等级（全旅团状态，不在成员身上）。
 static func definition(hero_id: String, member: Dictionary, armor_gear := 0) -> Dictionary:
-	var base_hero: Dictionary = Data.hero(hero_id)
-	var result := baseline(battle_class(hero_id)).duplicate(true)
+	var archetype := archetype_of(hero_id, member)
+	var base_hero: Dictionary = Data.hero(archetype)
+	var result := baseline(battle_class(archetype)).duplicate(true)
 	if base_hero.is_empty():
 		return result
 	var mult: Dictionary = Data.growth_multipliers(member)
 	var precise: Dictionary = Data.stats_precise(member, armor_gear)
-	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
+	var spec: Dictionary = Data.spec_of(archetype, String(member.get("spec", "")))
 	if spec.has("backswing"):
 		result["backswing"] = float(spec.backswing)
 	if spec.has("move_speed"):

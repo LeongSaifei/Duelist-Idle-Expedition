@@ -7,6 +7,9 @@ signal availability_changed(available: bool)
 signal map_changed(texture: Texture2D, locations: Array, selected_id: String)
 ## 战斗快照：PvE 侧推送"可供渲染的一帧"，空字典表示当前没有战斗（回到地图）。
 signal battle_changed(snapshot: Dictionary)
+## 挂机标签栏：rows 是每个挂机位的一行摘要，active 是当前正在显示的位子下标。
+## 位子可以有好几个，但**同一时刻只有一个摊在屏幕上**，其余折叠成标签。
+signal squads_changed(rows: Array, active: int)
 
 func is_available() -> bool:
 	return false
@@ -23,6 +26,16 @@ func map_presentation() -> Dictionary:
 
 func request_stage(id: String) -> void:
 	request_stage_selection()
+
+
+## 同时能开几个挂机、每个位子现在什么样。默认实现：一个都没有。
+func squads() -> Array:
+	return []
+
+
+## 切到第几个挂机位（只换"看哪一个"，不打断战斗）。
+func select_squad(index: int) -> void:
+	pass
 
 func request_team_selection() -> void:
 	pass
