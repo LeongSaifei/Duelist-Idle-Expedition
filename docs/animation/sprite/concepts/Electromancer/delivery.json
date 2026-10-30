@@ -76,5 +76,8 @@
     }
   ],
   "tone_report": ".tools/sprite_cleanup/work/versions/batch_98_113_20261028/Electromancer_tone/report.json",
-  "preserved_files": 3020
+  "preserved_files": 3020,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
 }

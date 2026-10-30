@@ -1,6 +1,6 @@
 # Duelist-Idle-Expedition · 远征旅团
 
-Windows 桌面放置游戏，Godot 4.7.2 / GDScript。养成系统已接通：营地产出、招募与天赋、等级／突破／觉醒／强化、3 个区域 15 关的远征与自动战斗；对战页与部分营地设施仍是占位。每次交付包含什么、数值规则怎么算、验证结果与已知问题见 [版本说明](docs/RELEASE_NOTES.md)。
+Windows / macOS 桌面放置游戏，Godot 4.7.2 / GDScript。养成系统已接通：营地产出、招募与天赋、等级／突破／觉醒／强化、3 个区域 15 关的远征与自动战斗；对战页与部分营地设施仍是占位。每次交付包含什么、数值规则怎么算、验证结果与已知问题见 [版本说明](docs/RELEASE_NOTES.md)。
 
 素材存放、移动与生成遵循 [素材整理规范](docs/ASSET_ORGANIZATION.md)。
 
@@ -13,6 +13,17 @@ Windows 桌面放置游戏，Godot 4.7.2 / GDScript。养成系统已接通：�
 启动时会保留一个控制台窗口，逐段报告进度（校验素材缓存 → 重建素材 → 启动引擎），游戏窗口真正出现后该窗口自动关闭。只有贴图、字体这类**需要 Godot 导入**的资源变化时才重扫素材库，约 20~40 秒，期间会显示引擎自己的百分比；改脚本或场景不触发重扫。要强制重建素材缓存用 `-Reimport`。
 
 macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.command`。
+
+macOS 菜单栏常驻山峰与剑图标，可显示营地、打开旅团／远征／设置、保存、切换悬浮窗、隐藏和保存后退出。应用菜单支持 `⌘,` 设置、`⌘S` 保存、`⌘0` 显示营地、`⌘1` 旅团、`⌘2` 远征；`⌘Q` 走正常保存流程。Dock 右键菜单也提供恢复营地与设置入口。
+
+在 Godot 安装同版本导出模板后，选择 `macOS` 预设导出 Universal 应用（Apple Silicon / Intel），或运行：
+
+```sh
+mkdir -p .local/build/macos
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release macOS
+```
+
+输出为 `.local/build/macos/ExpeditionGuild.zip`，内含带原生图标的 `.app`。预设使用本地临时签名；公开分发仍需开发者签名与公证。应用图标源文件与重建命令见 [应用图标说明](assets/ui/icons/source/application/README.md)。
 
 也可用 Godot 4.7.2 标准版导入 `project.godot`，按 F5 运行。默认字体为仓库内的方正像素系列，字号与字重见 [字体规范](docs/UI/typography.md)。
 
@@ -57,7 +68,7 @@ macOS 安装 Godot 到“应用程序”后，使用 `tools/启动游戏-macOS.c
 
 - `gallery_catalog.json` 是完整图录，`catalog.json` 保留早期图集目录供兼容。
 - 将对应角色的 `animated_sprite.tscn` 拖入场景即可播放，或把 `sprite_frames.tres` 赋给已有 AnimatedSprite2D。
-- 早期多帧图集保留原有效果；后期独立帧采用二倍精度、统一调色及锐化。正式场景自带缩放，逻辑体型与锚点不变。
+- 早期多帧图集保留原有效果；后期独立帧采用二倍精度，直接使用未加滤镜的 C 导出原色。正式场景自带缩放，逻辑体型与锚点不变。
 - `asset_manifest.json` 记录图片哈希、动画规格与像素密度。旧素材及历史处理版本保存在 `archive/character_assets_20261026/`，不导入和打包。
 - 制作流程与验证命令见 [素材处理工具](tools/sprite_cleanup/README.md)，目录职责及历史记录见 [美术资料索引](docs/animation/README.md)。
 - 打开 `scenes/dev/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。

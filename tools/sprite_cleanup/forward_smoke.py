@@ -1,12 +1,10 @@
 """Isolated end-to-end skill smoke test. No AI calls or game asset writes.
 
-Requires macOS Core Image, Pillow/numpy, and a local Godot executable.
+Requires Pillow/numpy and a local Godot executable. Default publication uses no filters.
 """
 from pathlib import Path
 import tempfile,shutil,json,subprocess,sys,hashlib
 from PIL import Image,ImageDraw
-from grade_hd import native_engine
-native_engine()
 real=Path(__file__).resolve().parents[2]
 root=Path(tempfile.mkdtemp(prefix='sprite-skill-forward-')).resolve();log=[]
 py=sys.executable
@@ -16,7 +14,6 @@ legacy_id='Humans/Knight/LegacyProbe'
 for source in (real/'tools/sprite_cleanup').iterdir():
  if source.suffix in ['.py','.swift','.json','.txt']:
   target=root/'tools/sprite_cleanup'/source.name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
-bin=root/'.tools/sprite_cleanup/apply_tone';bin.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(real/'.tools/sprite_cleanup/apply_tone',bin)
 def call(args):
  p=subprocess.run(args,cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=90)
  log.append(p.stdout)
@@ -60,23 +57,45 @@ for id,unit,canvas,pivot,target in [('Humans/Assassin/SkillProbe','SkillProbe',[
  path=concept/'animation.json';path.write_text(json.dumps(manifest))
  call([py,str(real/'.agents/skills/sprite-forge/scripts/export_animation.py'),'--project-root',str(root),'--manifest',str(path),'--sprite-dir',str(stage/'sprites'/id),'--animation-dir',str(stage/'animations/characters'/id)])
 call([py,'tools/sprite_cleanup/build_hd.py'])
-call([py,'tools/sprite_cleanup/grade_hd.py'])
+call([py,'tools/sprite_cleanup/publish_current.py'])
 call([py,'tools/sprite_cleanup/verify_current.py'])
 cat=json.loads((root/'assets/animations/characters/gallery_catalog.json').read_text());assert (cat['character_count'],cat['effect_count'])==(2,1)
 new=next(r for r in cat['roles'] if r['id'].endswith('/SkillProbe'));fx=next(r for r in cat['roles'] if r['id'].endswith('/TestSpark'))
 assert fx['parent_id']==new['id'] and new['pixel_density']==2
 assert Image.open(root/'assets/sprites/Humans/Assassin/SkillProbe/Idle/000.png').size==(64,64)
 assert Image.open(root/'assets/sprites/Humans/Assassin/SkillProbe/TestSpark/Idle/000.png').size==(32,32)
+hd_png=root/'.tools/sprite_cleanup/work/versions/samurai_hd_v2/sprites/Humans/Assassin/SkillProbe/Idle/000.png'
+assert hd_png.read_bytes()==(root/'assets/sprites/Humans/Assassin/SkillProbe/Idle/000.png').read_bytes()
+assert not (root/'.tools/sprite_cleanup/work/versions/samurai_tone_v3').exists()
 assert hashlib.sha256((root/'assets/sprites'/legacy_id/'Idle.png').read_bytes()).digest()==hashlib.sha256(sprite.read_bytes()).digest()
 for relative,expected in archive_sha.items():assert hashlib.sha256((archive/relative).read_bytes()).hexdigest()==expected
+# Also exercise the per-character publisher: both it and global publication must default to HD bytes.
+exporter=root/'.agents/skills/sprite-forge/scripts/export_animation.py'
+exporter.parent.mkdir(parents=True,exist_ok=True)
+shutil.copy2(real/'.agents/skills/sprite-forge/scripts/export_animation.py',exporter)
+concept=root/'docs/animation/sprite/concepts/PublishedProbe'
+shutil.copytree(root/'docs/animation/sprite/concepts/SkillProbe',concept)
+manifest=json.loads((concept/'animation.json').read_text())
+manifest['unit_name']='PublishedProbe'
+manifest['effects']=[{'id':'Humans/Assassin/PublishedProbe/TestSpark','manifest':'../TestSpark/animation.json'}]
+(concept/'animation.json').write_text(json.dumps(manifest))
+before={str(p.relative_to(root/'assets')):hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in (root/'assets').rglob('*') if p.is_file() and p.name not in ('gallery_catalog.json','asset_manifest.json')}
+call([py,'tools/sprite_cleanup/publish_single_unit.py','--unit','Humans/Assassin/PublishedProbe',
+      '--manifest',str(concept/'animation.json'),'--stamp','no_filter_probe'])
+for relative,expected in before.items():assert hashlib.sha256((root/'assets'/relative).read_bytes()).hexdigest()==expected
+delivery=json.loads((concept/'delivery.json').read_text());assert delivery['color_processing']=='none'
+hd_png=root/'.tools/sprite_cleanup/work/versions/no_filter_probe/PublishedProbe_hd/sprites/Humans/Assassin/PublishedProbe/Idle/000.png'
+assert hd_png.read_bytes()==(root/'assets/sprites/Humans/Assassin/PublishedProbe/Idle/000.png').read_bytes()
+assert not (root/'.tools/sprite_cleanup/work/versions/no_filter_probe/PublishedProbe_tone').exists()
 (root/'project.godot').write_text('config_version=5\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
 script=root/'scripts/views/character_library.gd';script.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/'scripts/views/character_library.gd',script)
 (root/'probe.gd').write_text('''extends SceneTree
 const Library = preload("res://scripts/views/character_library.gd")
 func _initialize() -> void:
  var lib := Library.new(true)
- assert(lib.entries.size() == 3)
- assert(lib.roles("Humans").size() == 2)
+ assert(lib.entries.size() == 5)
+ assert(lib.roles("Humans").size() == 3)
  assert(lib.effects("Humans/Assassin/SkillProbe").size() == 1)
  assert(lib.pixel_density("Humans/Assassin/SkillProbe") == 2)
  for id in lib.entries:
@@ -91,4 +110,4 @@ func _initialize() -> void:
 import os
 engine=os.environ.get('SPRITE_FORGE_GODOT') or shutil.which('Godot') or shutil.which('godot') or '/Applications/Godot.app/Contents/MacOS/Godot';call([engine,'--headless','--path',str(root),'--editor','--import','--quit']);call([engine,'--headless','--path',str(root),'--script','probe.gd'])
 if 'FORWARD_NATIVE_OK' not in log[-1]:raise RuntimeError(log[-1])
-(root/'forward.log').write_text('\n'.join(log));print('PASS: legacy sheet + new character + owned effect, source export -> HD -> all five filters -> canonical publication -> native Godot; archives unchanged.');print('Isolated project:',root)
+(root/'forward.log').write_text('\n'.join(log));print('PASS: legacy sheet + new character + owned effect, source export -> HD -> unfiltered publication -> native Godot; archives unchanged.');print('Isolated project:',root)

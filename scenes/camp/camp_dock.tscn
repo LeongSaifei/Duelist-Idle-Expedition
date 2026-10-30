@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/votive_board.tres" id="achievement_board"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres" id="achievement_hall"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_residents.tscn" id="camp_residents"]
 [ext_resource type="Texture2D" uid="uid://cxb5i5326e6m5" path="res://assets/ui/icons/source/reward.svg" id="plaque_achievements"]
 [ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp.svg" id="plaque_camp"]
 [ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/forge.svg" id="plaque_forge"]
@@ -38,8 +39,6 @@
 [ext_resource type="Texture2D" uid="uid://omluke78k8sk" path="res://assets/ui/icons/source/move.svg" id="shared_17"]
 [ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/settings.svg" id="shared_18"]
 [ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/exit.svg" id="shared_19"]
-
-[ext_resource type="PackedScene" path="res://scenes/camp/camp_residents.tscn" id="camp_residents"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
 content_margin_left = 24.0
@@ -284,15 +283,18 @@ metadata/dock_nav = "roster"
 
 [node name="Barracks" type="TextureRect" parent="Roster" unique_id=1306979680]
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -27.60001
+offset_left = -27.600006
 offset_top = -60.0
-offset_right = 76.39999
+offset_right = 82.399994
 offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("25_epsjq")
 expand_mode = 1
@@ -327,9 +329,11 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -69.60001
-offset_top = -102.0
-offset_right = -11.60001
+offset_top = -107.0
+offset_right = -3.600006
 offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("26_6q0lf")
 expand_mode = 1
@@ -430,7 +434,8 @@ metadata/facility_ref = "caption"
 
 [node name="Forge" type="Button" parent="." unique_id=1861333410]
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.2
 anchor_right = 0.4
 anchor_bottom = 1.0
@@ -487,18 +492,22 @@ color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Forge" type="TextureRect" parent="Forge" unique_id=1069028836]
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -72.60001
-offset_top = -87.0
-offset_right = 13.39999
+offset_left = -81.800026
+offset_top = -98.0
+offset_right = 19.99997
 offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("29_688qs")
 expand_mode = 1
+stretch_mode = 4
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Forge/Forge" unique_id=604859751]
@@ -562,15 +571,18 @@ color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="BarrelPile" type="TextureRect" parent="Forge" unique_id=1752305642]
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -85.60001
-offset_top = -37.0
+offset_top = -31.0
 offset_right = -59.60001
-offset_bottom = -18.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("31_rvp15")
 expand_mode = 1
@@ -695,10 +707,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -90.00001
-offset_top = -100.0
-offset_right = 24.0
-offset_bottom = -17.0
+offset_left = -94.00001
+offset_top = -111.0
+offset_right = 37.0
+offset_bottom = -19.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -735,10 +747,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -394.0
-offset_top = -47.0
-offset_right = -380.0
-offset_bottom = -17.0
+offset_left = 171.0
+offset_top = -48.0
+offset_right = 185.0
+offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -843,7 +855,8 @@ metadata/facility_ref = "caption"
 
 [node name="Achievements" type="Button" parent="." unique_id=481905372]
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.6
 anchor_right = 0.8
 anchor_bottom = 1.0
@@ -867,8 +880,8 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -54.600006
-offset_top = -124.0
-offset_right = 75.80002
+offset_top = -120.0
+offset_right = 74.80002
 offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -1168,15 +1181,19 @@ horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
 
-[node name="Residents" parent="." instance=ExtResource("camp_residents")]
+[node name="Residents" parent="." unique_id=1580467679 instance=ExtResource("camp_residents")]
+visible = false
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 37.0
 offset_top = 34.0
 offset_right = -37.0
 offset_bottom = -2.0
+stations = PackedFloat32Array(0.22, 0.46, 0.62, 0.84, 0.09, 0.73)
 
 [node name="ForegroundScenery" parent="." unique_id=1825590372 instance=ExtResource("camp_foreground")]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

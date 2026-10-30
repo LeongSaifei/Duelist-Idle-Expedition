@@ -26,3 +26,7 @@
 母图与实际调用提示词位于raw/；动作计划、手工标尺及源锚点见pose_plan.json、calibration.json、animation.json。每姿势生成一次，不做条带切割、重叠检查或审美重生。
 
 发布命令：python3 tools/sprite_cleanup/publish_single_unit.py --unit Monsters/Inferno/MagmaColossus --manifest docs/animation/sprite/concepts/MagmaColossus/animation.json --stamp batch_114_128_20261028。该脚本拒绝覆盖已有资源，重新制作前必须保留历史。
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

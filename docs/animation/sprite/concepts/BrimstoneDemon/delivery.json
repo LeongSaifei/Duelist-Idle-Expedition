@@ -82,5 +82,8 @@
     }
   ],
   "tone_report": ".tools/sprite_cleanup/work/versions/batch_114_128_20261028/BrimstoneDemon_tone/report.json",
-  "preserved_files": 3979
+  "preserved_files": 3979,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
 }

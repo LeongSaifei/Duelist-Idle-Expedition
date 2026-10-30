@@ -28,3 +28,7 @@
 发布命令：python3 tools/sprite_cleanup/publish_single_unit.py --unit Monsters/Clockwork/GearProwler --manifest docs/animation/sprite/concepts/GearProwler/animation.json --stamp batch_114_128_20261028。该脚本拒绝覆盖已有资源，重新制作前必须保留历史。
 
 尚未满足的视觉要求：角色母图带有多余柔光边缘；已保留并标注，未追加重生成，无柔光的视觉要求尚未完全满足。
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

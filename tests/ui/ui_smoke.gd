@@ -967,7 +967,7 @@ func _test_concealed() -> void:
 	ui.window_mode.indicator.pressed.emit()
 	await frame()
 	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.mode == Window.MODE_WINDOWED and window.position == original_position and window.size == original_size, "tray click restores the full scene and its original geometry")
-	check(not ui.window_mode.indicator.visible, "tray icon retires once the camp is back")
+	check(ui.window_mode.indicator.visible == (OS.get_name() == "macOS"), "macOS keeps its menu bar entry after restoring; other platforms retire the tray icon")
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
 	await frame()

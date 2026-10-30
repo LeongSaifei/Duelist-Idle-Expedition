@@ -114,5 +114,8 @@
     }
   ],
   "tone_report": ".tools/sprite_cleanup/work/versions/batch_98_113_20261028/Toxicologist_tone/report.json",
-  "preserved_files": 3376
+  "preserved_files": 3376,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
 }

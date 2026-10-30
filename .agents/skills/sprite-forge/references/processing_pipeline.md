@@ -1,8 +1,8 @@
-# 二倍精度、统一调色与正式发布
+# 二倍精度、无滤镜发布
 
 执行前读取项目 `tools/sprite_cleanup/README.md` 和实际参数文件；以下步骤使用仓库现有工具，不另写近似滤镜。操作均为本地处理，不消耗生图额度。
 
-造型先遵守 [简约像素规格](simple_pixel_style.md)。这条链只统一资源精度与最终色调，不能把高细节立绘变成用户选定的简约像素造型。2×输出不能被解释为增加细节预算；固定Bloom/Gloom也不能成为在母图中画大面积光雾的理由。本规范保留当前运行精度和滤镜参数，不因修改提示词就批量处理已有素材。
+造型先遵守 [简约像素规格](simple_pixel_style.md)。C 方案处理尺寸与共用色板；默认直接发布该版本，不添加统一调色、Gloom、Bloom 或锐化。2×是资源密度，不增加细节预算。
 
 ## 1. 输入与范围
 
@@ -23,25 +23,19 @@
 
 输出暂存在 `.tools/sprite_cleanup/work/versions/samurai_hd_v2/`；不是正式交付目录。
 
-## 3. 固定调色与锐化
+## 3. 保留 C 导出原色
+
+新增角色优先使用 `tools/sprite_cleanup/publish_single_unit.py`，该入口默认从 HD 导出直接发布，不调用 Core Image。
+
+完整 HD 工作版覆盖全部当前角色时，可以执行：
 
 ```sh
-./tools/sprite_cleanup/cleanup_sprites.sh --tone --rebuild
+python3 tools/sprite_cleanup/publish_current.py
 ```
 
-从未调色的 HD 输入，按 `tools/sprite_cleanup/tone_profile.json` 顺序烘焙原生 Core Image：
+发布器默认选择未加滤镜的 `samurai_hd_v2`；如果工作版缺少已发布角色会报错，不能用过期整批工作版覆盖新增角色。按角色追加制作优先使用单角色发布器。
 
-| 顺序 | 效果 | 当前参数 |
-| --- | --- | --- |
-| 1 | Sepia / CISepiaTone | 27% |
-| 2 | Gloom / CIGloom | 半径 10px，55% |
-| 3 | Hue / CIHueAdjust | 30° |
-| 4 | Bloom / CIBloom | 半径 15px，80% |
-| 5 | Sharpen / CIUnsharpMask | 半径 2.5px，30% |
-
-半径单位为逻辑像素；2× 输入实际使用 20 / 30 / 5 个资源像素。不要重复叠加已有调色，不使用 HSV 旋转或普通模糊冒充 Core Image，不在最终滤镜后再次减色。最终恢复源 Alpha 和全透明区域 RGB，保持透明轮廓。
-
-该命令会调用 `publish_current.py` 自动发布正式文件。需要 macOS / Xcode；缺少原生滤镜环境时，保留母图和 HD 成果并准确报告尚未完成调色，不生成近似成品冒充完整流程。
+旧 `--tone`、`--apply-tone` 和 tone_profile.json 只保留为历史兼容，不属于当前制作步骤。禁止自动调用它们。需要去掉已有滤镜时，从已验证的 HD 输入复制相同 PNG；不尝试逆向滤镜，不重新采样、不修改 Alpha、画布和动画时序。
 
 ## 4. 正式目录与混合精度
 
@@ -65,7 +59,6 @@ Godot --headless --path . --script tests/sprites/test_gallery.gd
 # 下面的 python3 应使用具备依赖的解释器
 python3 tools/sprite_cleanup/verify_current.py --archive
 python3 tools/sprite_cleanup/verify_hd.py
-python3 tools/sprite_cleanup/verify_tone.py
 python3 .agents/skills/sprite-forge/scripts/register_sprite.py \
   --faction Humans --subclass Assassin --name-en Duelist --name-cn 决斗家 \
   --folder assets/sprites/Humans/Assassin/Duelist

@@ -28,3 +28,7 @@
 复现发布：python3 tools/sprite_cleanup/publish_single_unit.py --unit Humans/Warlock/Archon --manifest docs/animation/sprite/concepts/Archon/animation.json。脚本拒绝覆盖已有资源；重做前须先保存历史版本。
 
 保留但未用于正式动画的母图：raw/Hover/001.png。原因及同角色姿势复用方案见calibration.json；未额外重生成。
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

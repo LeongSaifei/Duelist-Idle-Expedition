@@ -72,5 +72,8 @@
     }
   ],
   "tone_report": ".tools/sprite_cleanup/work/versions/batch_98_113_20261028/TigerClaw_tone/report.json",
-  "preserved_files": 3538
+  "preserved_files": 3538,
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
 }

@@ -62,5 +62,8 @@
       "loop": true
     }
   ],
-  "tone_report": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/report.json"
+  "tone_report": ".tools/sprite_cleanup/work/versions/ronin_tone_20261028/report.json",
+  "color_processing": "none",
+  "color_updated_date": "2026-10-30",
+  "color_source": "pre-filter HD; tone_report, when present, is historical"
 }

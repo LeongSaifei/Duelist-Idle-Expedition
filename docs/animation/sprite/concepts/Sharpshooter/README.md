@@ -27,3 +27,7 @@
 母图、各次提示词与来源位于raw/；动作计划、手工锚点和标尺分别见pose_plan.json、calibration.json、animation.json。逐姿势生成一次，不做条带切割或自动重生。
 
 复现发布：python3 tools/sprite_cleanup/publish_single_unit.py --unit Humans/Ranger/Sharpshooter --manifest docs/animation/sprite/concepts/Sharpshooter/animation.json。脚本拒绝覆盖已有资源；重做前须先保存历史版本。
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

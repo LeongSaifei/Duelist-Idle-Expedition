@@ -30,3 +30,7 @@
 复现发布：python3 tools/sprite_cleanup/publish_single_unit.py --unit Humans/Alchemist/Toxicologist --manifest docs/animation/sprite/concepts/Toxicologist/animation.json。脚本拒绝覆盖已有资源；重做前须先保存历史版本。
 
 母图编排说明：PoisonBottleMove/001 is a broken-bottle state. Runtime flight deliberately reuses the intact 000 state; 001 instead introduces PoisonBottleImpact. No regeneration or image slicing.
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

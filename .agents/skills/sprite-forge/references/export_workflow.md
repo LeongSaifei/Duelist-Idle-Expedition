@@ -1,6 +1,6 @@
 # 锚定姿势与逻辑暂存
 
-`scripts/export_animation.py` 读取单姿势 PNG 与 JSON manifest，输出 1× 标定 PNG、原始动画定义和 `export_report.json`。它不生图、不猜锚点；最终二倍精度和调色见 [processing_pipeline.md](processing_pipeline.md)。
+`scripts/export_animation.py` 读取单姿势 PNG 与 JSON manifest，输出 1× 标定 PNG、原始动画定义和 `export_report.json`。它不生图、不猜锚点；最终二倍精度与无滤镜发布见 [processing_pipeline.md](processing_pipeline.md)。
 
 ## Manifest 坐标约定
 

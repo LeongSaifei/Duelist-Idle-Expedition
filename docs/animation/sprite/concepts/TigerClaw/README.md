@@ -28,3 +28,7 @@
 复现发布：python3 tools/sprite_cleanup/publish_single_unit.py --unit Humans/Monk/TigerClaw --manifest docs/animation/sprite/concepts/TigerClaw/animation.json。脚本拒绝覆盖已有资源；重做前须先保存历史版本。
 
 母图编排说明：采用用户确认的完整内衫成年武者造型，旧版6张母图及拒绝记录保留在original_20261028/，不参与新动画。
+
+## 颜色更新（2026-10-30）
+
+正式 PNG 已恢复滤镜前 HD 原色，不再叠加统一后期滤镜；画布、Alpha、锚点及动画时序保持不变。旧 tone 报告属于历史记录。母图已有的颜色与光效保留。

@@ -6,6 +6,7 @@ signal layout_changed
 signal preferences_changed
 ## 托盘图标被点时发这个：真正的"恢复"动作在 game_view 手里（它知道要切回哪个模式）。
 signal restore_requested
+signal menu_action_requested(action: String)
 var pinned := false
 var compact := false
 var concealed := false
@@ -55,6 +56,8 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	dialog.always_on_top = true
 	management_screen = _screen(dock)
 	refresh(true)
+	if _persistent_indicator():
+		_ensure_indicator.call_deferred()
 
 func _screen(window: Window) -> int:
 	if DisplayServer.get_name() == "headless":
@@ -231,7 +234,7 @@ func set_concealed(enabled: bool) -> void:
 ## 屏幕上永远留着一个小方块，而且它就在营地下沿，视觉上还是一坨界面。
 ##
 ## 现在改成：**最小化**窗口 + 系统托盘图标（StatusIndicator）。
-## 左键点图标 = 恢复，托盘菜单里还有"显示营地 / 退出"兜底。
+## 菜单提供恢复和退出；macOS 菜单栏图标在营地显示时也常驻。
 ##
 ## 为什么是"最小化"而不是 `hide()`：营地就是主窗口（root viewport），
 ## Godot 对主窗口直接报 "Can't change visibility of main window." —— `hide()` 是空操作。
@@ -243,7 +246,7 @@ func _apply_conceal(enabled: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if enabled:
-		if _ensure_indicator() == null:
+		if not DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR) or _ensure_indicator() == null:
 			return
 		indicator.visible = true
 		_tray_hidden = true
@@ -256,24 +259,36 @@ func _apply_conceal(enabled: bool) -> void:
 			dock.mode = Window.MODE_WINDOWED
 			signatures.erase(dock)
 			refresh(false, -1, _screen(dock))
-			dock.move_to_foreground()
+			dock.grab_focus()
 		if indicator != null:
-			indicator.visible = false
+			indicator.visible = _persistent_indicator()
 
 
-## 托盘图标只建一次。图标跟窗口标题一起说明"这是什么"，
-## 菜单是"点了图标没反应"时的兜底入口。
+## macOS 常驻菜单栏；其他平台仅在营地隐藏时显示托盘。
+func _persistent_indicator() -> bool:
+	return OS.get_name() == "macOS" and DisplayServer.get_name() != "headless" and DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR)
+
+
 func _ensure_indicator() -> StatusIndicator:
 	if indicator != null:
 		return indicator
 	indicator = StatusIndicator.new()
 	indicator.name = "TrayIndicator"
-	indicator.icon = load("res://assets/icon.svg")
+	indicator.icon = load("res://assets/ui/icons/source/application/menu_bar.svg" if OS.get_name() == "macOS" else "res://assets/icon.svg")
 	indicator.tooltip = "远征旅团 · 营地"
 	dock.add_child(indicator)
 	var menu := PopupMenu.new()
 	menu.name = "TrayMenu"
 	menu.add_item("显示营地", 0)
+	if OS.get_name() == "macOS":
+		menu.add_item("旅团整备", 2)
+		menu.add_item("远征地图", 3)
+		menu.add_separator()
+		menu.add_item("保存进度", 4)
+		menu.add_item("设置…", 5)
+		menu.add_item("切换悬浮窗", 6)
+		menu.add_item("隐藏营地", 7)
+		menu.add_separator()
 	menu.add_item("退出游戏", 1)
 	menu.id_pressed.connect(_on_tray_menu)
 	indicator.add_child(menu)
@@ -287,9 +302,9 @@ func _on_tray_menu(id: int) -> void:
 	if id == 0:
 		restore_requested.emit()
 		return
-	var tree := dock.get_tree() if dock != null else null
-	if tree != null:
-		tree.quit()
+	var actions := {1: "quit", 2: "roster", 3: "expedition", 4: "save", 5: "settings", 6: "compact", 7: "hide"}
+	if actions.has(id):
+		menu_action_requested.emit.call_deferred(actions[id])
 
 func export_dock_preferences() -> Dictionary:
 	var positions := dock_positions.duplicate()
