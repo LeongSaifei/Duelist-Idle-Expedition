@@ -1,0 +1,170 @@
+{
+  "date": "2026-10-30",
+  "files": [
+    {
+      "path": "tools/battle_lab/pve_v2/data/levels/tutorial_v2_01_mage.json",
+      "sha256": "0e07393fdf13cd0273fa6f2ff0f8ba7802a97dfcbed8f21bdad6925584fd3435"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/levels/tutorial_v2_02_archer.json",
+      "sha256": "7b95f43f349775cfbca09a7f5a48ff542a5cba367f51d75abed66b25c776382d"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/levels/tutorial_v2_03_tank.json",
+      "sha256": "a46b9a0b6f6750f7069a5a85c311c5165240073253d53c6db5beded17c53dccd"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/levels/tutorial_v2_04_warrior.json",
+      "sha256": "630629d8a1ba9e06939ab22bd7f6605699b0b078e94bfb6f15c15f71db6a3d54"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_01_mage_solution_01.json",
+      "sha256": "8f8dcdfa83bb7be200a5ecc7b27e79dcc5bf1dc947e8f73087f9a4de28e22c9b"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_01_mage_solution_02.json",
+      "sha256": "a894295d8dbfc6ecf8bfb3ba043e2de37bb7063e2e7869642e2a6720cace1db0"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_01_mage_solution_03.json",
+      "sha256": "483ebb204a64d523af470d9b99b206e764f966febbef88e5fa957404299ce96e"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_02_archer_solution_01.json",
+      "sha256": "25c634cce4a2d4b6b63897e17dbbf4d6960449d1e9ea0a52b9f36383786d8840"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_02_archer_solution_02.json",
+      "sha256": "67810c4ea167dec0c9d65e81edb6991a708fce19803cd87fbb00dd026e717461"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_02_archer_solution_03.json",
+      "sha256": "a422833b21cb1ce4c579723aeb5ee78a96d41d0b2d8447616fdd9c0f86ecf07f"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_03_tank_solution_01.json",
+      "sha256": "9bd37bf0f130a0e0db2cd3851609016fee274a2e3cd100fef9fbe5fa9b264ff2"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_03_tank_solution_02.json",
+      "sha256": "b0486c5f278cb20f0895ac66ac00bb552983922442cfc560b1b66f95fc790bd3"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_03_tank_solution_03.json",
+      "sha256": "429f0449ba5b703294dc5ccc2405f44c4e858637e5d68ce01f297a82c41f58dc"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_04_warrior_solution_01.json",
+      "sha256": "8adab269697c7e439ff96a7089c0f89d4727f22e441ed1699f4ea4ef350758d2"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_04_warrior_solution_02.json",
+      "sha256": "186410ef2843bdabcf9526049eebfe8b718cfa58d5e15cbe6ce00fff0a0c46f0"
+    },
+    {
+      "path": "tools/battle_lab/pve_v2/data/rosters/tutorial_v2_04_warrior_solution_03.json",
+      "sha256": "4d2e279572ec83be29a80ccd8b3077ca2c8d0a85ace8a75c9950193b868e6ee7"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/BALANCE_CHANGELOG.md",
+      "sha256": "82764f86d18786ca9866d98450d0c8d9c7a6a5c2aa54f67406f3894b6a7065eb"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/matrix_results.json",
+      "sha256": "2ca8360f5803390ac0c91af04a70887d1b18ffd8a66d337684a70901bbd04c3c"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/README.md",
+      "sha256": "a88dcd7017960e80656269cf4285add9a2f1209b3ceabfde614ebfccd9d0f474"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/spatial_negative.json",
+      "sha256": "db57ea72d8ce33f0076e88da421f676a4f544fb131d23f745dd5cc116083dea9"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/summary.json",
+      "sha256": "e2832d0fd14714bd604061567e77a8ae921bc6d5d3df9deaf69e9c238b038f67"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/tutorial_v2_01_mage.png",
+      "sha256": "2e698d82009a2f7f5de3949975f51c66c30b8cc1a36432b6999451dad290786c"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/tutorial_v2_02_archer.png",
+      "sha256": "faf55b84134fcfabbdeb9cb8b9474f9ac16efcc693c4a226ab170a58f14ffdf8"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/tutorial_v2_03_tank.png",
+      "sha256": "938d49e788335d21cbecd036f411964097d68dd2a9ed88144dbf442a513b6b41"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/tutorial_v2_04_warrior.png",
+      "sha256": "02e368e1bf57d4f1bc7910be1ef8d3c18ccb41876fd1e35efac0d33816839e7e"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/validation.json",
+      "sha256": "3f621e007c0428fddaacab6780ddee56acc051748ab3eb95ad24ad8661624e7e"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v0/tutorial_v2_01_tank.json",
+      "sha256": "96af6dadaf6968144cab409f2137455fdec52d5ce624030e269481b680ac9913"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v0/tutorial_v2_02_mage.json",
+      "sha256": "babeea17c35bfae0de03772c81089c4845c3d51cc4999611f9b9c05a63c4ab49"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v0/tutorial_v2_03_archer.json",
+      "sha256": "946405cf4e1a2884b8d48f072d625abca4ba754bb4976dec88250c8112227df2"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v0/tutorial_v2_04_warrior.json",
+      "sha256": "110e9770bc87026e78cd00c1eb4e3ab5b91b65d081fc9aa8e26ff7541c938fbc"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v1/tutorial_v2_01_tank.json",
+      "sha256": "f9d2ef9c78a3eaf170b1ba29081baba25d4b32bbad9dd428bd8a5205492c9442"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v1/tutorial_v2_02_mage.json",
+      "sha256": "1969cf447ef1ab6df3587536907be13dc5bf86225029ea1335f1c31f3a9204a2"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v1/tutorial_v2_03_archer.json",
+      "sha256": "946405cf4e1a2884b8d48f072d625abca4ba754bb4976dec88250c8112227df2"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v1/tutorial_v2_04_warrior.json",
+      "sha256": "110e9770bc87026e78cd00c1eb4e3ab5b91b65d081fc9aa8e26ff7541c938fbc"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v2/tutorial_v2_01_tank.json",
+      "sha256": "2246de191c962e47c5a2575324521e3a5fb267375d810a6302475d765a651667"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v3/tutorial_v2_01_tank.json",
+      "sha256": "603563cc90f9fedc6853dd9a8240a9d317d0d2f92a315b8263004fcbf35401fe"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v4/tutorial_v2_01_tank.json",
+      "sha256": "1f5698a273f8eb8e13f048737d6ed95fcac05b804783912fbf3011f458b4aff4"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v5/tutorial_v2_01_tank.json",
+      "sha256": "a5aa72b341f3a4075b9ebd7cfbbed05ff8fdc081c33e204c7ec933954463c933"
+    },
+    {
+      "path": "docs/battle/tutorials_v2_20261030/versions/v5/tutorial_v2_04_warrior.json",
+      "sha256": "110e9770bc87026e78cd00c1eb4e3ab5b91b65d081fc9aa8e26ff7541c938fbc"
+    }
+  ],
+  "levels": 4,
+  "reference_rosters": 12,
+  "matrix_cases": 864,
+  "random_negative_cases": 256,
+  "without_profession_cases": 616,
+  "without_profession_wins": 0,
+  "delivery_checks": 78,
+  "global_classes_changed": false,
+  "pushed": false
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_04_warrior",
+  "placements": [
+    {
+      "cell": [
+        5.0,
+        3.0
+      ],
+      "class_id": "tank",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        3.0,
+        5.0
+      ],
+      "class_id": "warrior",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        7.0,
+        5.0
+      ],
+      "class_id": "warrior",
+      "id": "p3"
+    },
+    {
+      "cell": [
+        5.0,
+        7.0
+      ],
+      "class_id": "warrior",
+      "id": "p4"
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+[
+  {
+    "id": "tutorial_v2_01_mage",
+    "name": "教学①：一击成群（法师）",
+    "source_id": "tutorial_v2_02_mage",
+    "hero": "mage",
+    "width": 9,
+    "height": 7,
+    "deployment": 15,
+    "cap": 3,
+    "waves": 1,
+    "enemies": 18,
+    "matrix_cases": 160,
+    "matrix_wins": 96,
+    "without_hero_cases": 63,
+    "without_hero_wins": 0,
+    "examples": [
+      {
+        "classes": [
+          "mage",
+          "tank",
+          "warrior"
+        ],
+        "red_alive": 3,
+        "red_hp": 444.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "mage",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              0.0,
+              2.0
+            ],
+            "class_id": "tank",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          }
+        ],
+        "seconds": 4.7
+      },
+      {
+        "classes": [
+          "mage",
+          "warrior",
+          "warrior"
+        ],
+        "red_alive": 3,
+        "red_hp": 240.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "mage",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              0.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          }
+        ],
+        "seconds": 4.73333333333333
+      },
+      {
+        "classes": [
+          "archer",
+          "archer",
+          "mage"
+        ],
+        "red_alive": 3,
+        "red_hp": 300.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              0.0,
+              2.0
+            ],
+            "class_id": "archer",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              4.0
+            ],
+            "class_id": "mage",
+            "id": "p3"
+          }
+        ],
+        "seconds": 3.75
+      }
+    ],
+    "revision": "connected_20261030"
+  },
+  {
+    "id": "tutorial_v2_02_archer",
+    "name": "教学②：越墙支援（射手）",
+    "source_id": "tutorial_v2_03_archer",
+    "hero": "archer",
+    "width": 11,
+    "height": 9,
+    "deployment": 12,
+    "cap": 3,
+    "waves": 1,
+    "enemies": 3,
+    "matrix_cases": 192,
+    "matrix_wins": 111,
+    "without_hero_cases": 81,
+    "without_hero_wins": 0,
+    "examples": [
+      {
+        "classes": [
+          "tank",
+          "tank",
+          "archer"
+        ],
+        "red_alive": 1,
+        "red_hp": 100.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              1.0
+            ],
+            "class_id": "tank",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              1.0,
+              2.0
+            ],
+            "class_id": "tank",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p3"
+          }
+        ],
+        "seconds": 31.35
+      },
+      {
+        "classes": [
+          "mage",
+          "mage",
+          "archer"
+        ],
+        "red_alive": 1,
+        "red_hp": 100.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              1.0
+            ],
+            "class_id": "mage",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              1.0,
+              2.0
+            ],
+            "class_id": "mage",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p3"
+          }
+        ],
+        "seconds": 35.0666666666667
+      },
+      {
+        "classes": [
+          "warrior",
+          "warrior",
+          "archer"
+        ],
+        "red_alive": 1,
+        "red_hp": 100.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              1.0
+            ],
+            "class_id": "warrior",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              1.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p3"
+          }
+        ],
+        "seconds": 27.7333333333333
+      }
+    ],
+    "revision": "connected_20261030"
+  },
+  {
+    "id": "tutorial_v2_03_tank",
+    "name": "教学③：稳住前线（坦克）",
+    "source_id": "tutorial_v2_01_tank",
+    "hero": "tank",
+    "width": 9,
+    "height": 7,
+    "deployment": 15,
+    "cap": 3,
+    "waves": 1,
+    "enemies": 2,
+    "matrix_cases": 256,
+    "matrix_wins": 20,
+    "without_hero_cases": 108,
+    "without_hero_wins": 0,
+    "examples": [
+      {
+        "classes": [
+          "tank",
+          "archer",
+          "archer"
+        ],
+        "red_alive": 3,
+        "red_hp": 232.0,
+        "roster": [
+          {
+            "cell": [
+              0.0,
+              1.0
+            ],
+            "class_id": "tank",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              5.0
+            ],
+            "class_id": "archer",
+            "id": "p3"
+          }
+        ],
+        "seconds": 18.9833333333333
+      },
+      {
+        "classes": [
+          "mage",
+          "tank",
+          "mage"
+        ],
+        "red_alive": 2,
+        "red_hp": 40.0,
+        "roster": [
+          {
+            "cell": [
+              0.0,
+              1.0
+            ],
+            "class_id": "mage",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "tank",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              5.0
+            ],
+            "class_id": "mage",
+            "id": "p3"
+          }
+        ],
+        "seconds": 22.5
+      },
+      {
+        "classes": [
+          "tank",
+          "archer",
+          "warrior"
+        ],
+        "red_alive": 1,
+        "red_hp": 36.0,
+        "roster": [
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "tank",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "archer",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              0.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          }
+        ],
+        "seconds": 25.2166666666667
+      }
+    ],
+    "revision": "connected_20261030"
+  },
+  {
+    "id": "tutorial_v2_04_warrior",
+    "name": "教学④：四面迎敌（战士）",
+    "source_id": "tutorial_v2_04_warrior",
+    "hero": "warrior",
+    "width": 11,
+    "height": 11,
+    "deployment": 21,
+    "cap": 4,
+    "waves": 1,
+    "enemies": 4,
+    "matrix_cases": 256,
+    "matrix_wins": 3,
+    "without_hero_cases": 81,
+    "without_hero_wins": 0,
+    "examples": [
+      {
+        "blue_hp": 0.0,
+        "classes": [
+          "warrior",
+          "warrior",
+          "warrior",
+          "warrior"
+        ],
+        "cpu_ms": 71.57,
+        "layout": 0,
+        "level": "tutorial_v2_04_warrior",
+        "outcome": "clear",
+        "red_alive": 4,
+        "red_hp": 96.0,
+        "roster": [
+          {
+            "cell": [
+              5.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              3.0,
+              5.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              7.0,
+              5.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              5.0,
+              7.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 9.91666666666667
+      },
+      {
+        "blue_hp": 0.0,
+        "classes": [
+          "tank",
+          "warrior",
+          "warrior",
+          "warrior"
+        ],
+        "cpu_ms": 180.53,
+        "layout": 0,
+        "level": "tutorial_v2_04_warrior",
+        "outcome": "clear",
+        "red_alive": 1,
+        "red_hp": 9.0,
+        "roster": [
+          {
+            "cell": [
+              5.0,
+              3.0
+            ],
+            "class_id": "tank",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              3.0,
+              5.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              7.0,
+              5.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              5.0,
+              7.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 27.8
+      },
+      {
+        "blue_hp": 0.0,
+        "classes": [
+          "warrior",
+          "tank",
+          "warrior",
+          "warrior"
+        ],
+        "cpu_ms": 179.454,
+        "layout": 0,
+        "level": "tutorial_v2_04_warrior",
+        "outcome": "clear",
+        "red_alive": 1,
+        "red_hp": 9.0,
+        "roster": [
+          {
+            "cell": [
+              5.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              3.0,
+              5.0
+            ],
+            "class_id": "tank",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              7.0,
+              5.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              5.0,
+              7.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 27.8
+      }
+    ],
+    "revision": "crossroads_mages_20261030"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "revision": "crossroads_mages_20261030",
+  "previous_manifest": "revisions/pre_crossroads_mages_20261030/INSTALLED_MANIFEST.json",
+  "pushed": false,
+  "level_sha256": "37c5086b2657c62b872e64a23e783559ad68f3b1ff55a98113c1623192cdfef2",
+  "cases": 256,
+  "placement_scope": "original four positions only; not all 21-cell formations"
+}

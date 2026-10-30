@@ -105,7 +105,7 @@ static func classes() -> Dictionary:
 	return {
 		"tank": {
 			"hp": 400.0,
-			"damage": 7.0,
+			"damage": 6.0,
 			"attack_interval": 1.2,
 			"range": 0.45,
 			"windup": 0.0,
@@ -117,7 +117,7 @@ static func classes() -> Dictionary:
 			"aoe_radius": 0.0
 		},
 		"warrior": {
-			"hp": 160.0,
+			"hp": 180.0,
 			"damage": 24.0,
 			"attack_interval": 1.2,
 			"range": 0.3,

@@ -1,0 +1,24 @@
+{
+  "revision": "tank_wide_war180_20261030",
+  "previous_manifest": "revisions/pre_tank_warrior180_20261030/INSTALLED_MANIFEST.json",
+  "pushed": false,
+  "class_balance": {
+    "warrior_hp_before": 160,
+    "warrior_hp_after": 180,
+    "tank_damage": 6
+  },
+  "level_sha256": "02f496768e826230a42b7f8ff0ee01972cf93080d87150826531cb4de3093897",
+  "report": "tank_wide180_results.json",
+  "reference_rosters_replayed": 12,
+  "enemy_stats": {
+    "hp": 150,
+    "damage": 30,
+    "interval": 0.8,
+    "range": 0.3,
+    "move_speed": 1.8,
+    "aoe_radius": 0
+  },
+  "without_tank_cases": 405,
+  "without_tank_wins": 2,
+  "strict_tank_requirement_met": false
+}

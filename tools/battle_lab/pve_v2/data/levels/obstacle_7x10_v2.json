@@ -1,0 +1,283 @@
+{
+  "schema_version": 2,
+  "id": "obstacle_7x10_v2",
+  "name": "障碍测试：7×10曲折地形",
+  "description": "从旧版 hard_7x10_6v10.json 迁移障碍布局；新增己方与敌方固定远程位 F。两波测试配置，每波 10 名敌人；数值仅供功能试玩，非平衡性关卡。",
+  "map": {
+    "width": 7,
+    "height": 10,
+    "deployment": [
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000"
+    ],
+    "terrain": [
+      "..#...F",
+      "F...#.F",
+      "..#....",
+      ".......",
+      "..##...",
+      ".......",
+      "..##...",
+      "...##..",
+      "F...#..",
+      "....#.."
+    ]
+  },
+  "rules": {
+    "max_units": 6,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "grunt": {
+      "class_id": "warrior",
+      "name": "前哨步兵",
+      "description": "低血量近战，成群推进。",
+      "stats": {
+        "hp": 55.0,
+        "damage": 5.0,
+        "attack_interval": 1.4,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "brute": {
+      "class_id": "tank",
+      "name": "重装前哨",
+      "description": "高血量、慢速，负责吸收伤害。",
+      "stats": {
+        "hp": 130.0,
+        "damage": 8.0,
+        "attack_interval": 1.6,
+        "range": 0.45,
+        "windup": 0.0,
+        "backswing": 0.2,
+        "move_speed": 0.9,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "acolyte": {
+      "class_id": "mage",
+      "name": "前哨术士",
+      "description": "远程法术单位，血量很低。",
+      "stats": {
+        "hp": 45.0,
+        "damage": 6.0,
+        "attack_interval": 2.0,
+        "range": 2.4,
+        "windup": 0.3,
+        "backswing": 0.2,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 5.0,
+        "aoe_radius": 0.8
+      }
+    },
+    "archer": {
+      "class_id": "archer",
+      "name": "测试射手",
+      "description": "用于测试远程射击与固定驻守。",
+      "stats": {
+        "hp": 90.0,
+        "damage": 10.0,
+        "attack_interval": 1.2,
+        "range": 3.2,
+        "windup": 0.2,
+        "backswing": 0.2,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 7.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "第1波：地形测试",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "archer",
+          "cell": [
+            6,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            1
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "archer",
+          "cell": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "e4",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            3
+          ]
+        },
+        {
+          "id": "e5",
+          "template_id": "grunt",
+          "cell": [
+            6,
+            4
+          ]
+        },
+        {
+          "id": "e6",
+          "template_id": "brute",
+          "cell": [
+            6,
+            5
+          ]
+        },
+        {
+          "id": "e7",
+          "template_id": "archer",
+          "cell": [
+            6,
+            6
+          ]
+        },
+        {
+          "id": "e8",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            7
+          ]
+        },
+        {
+          "id": "e9",
+          "template_id": "grunt",
+          "cell": [
+            6,
+            8
+          ]
+        },
+        {
+          "id": "e10",
+          "template_id": "brute",
+          "cell": [
+            6,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "第2波：地形测试",
+      "enemies": [
+        {
+          "id": "e11",
+          "template_id": "archer",
+          "cell": [
+            6,
+            0
+          ]
+        },
+        {
+          "id": "e12",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            1
+          ]
+        },
+        {
+          "id": "e13",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "e14",
+          "template_id": "grunt",
+          "cell": [
+            6,
+            3
+          ]
+        },
+        {
+          "id": "e15",
+          "template_id": "brute",
+          "cell": [
+            6,
+            4
+          ]
+        },
+        {
+          "id": "e16",
+          "template_id": "archer",
+          "cell": [
+            6,
+            5
+          ]
+        },
+        {
+          "id": "e17",
+          "template_id": "acolyte",
+          "cell": [
+            6,
+            6
+          ]
+        },
+        {
+          "id": "e18",
+          "template_id": "grunt",
+          "cell": [
+            6,
+            7
+          ]
+        },
+        {
+          "id": "e19",
+          "template_id": "brute",
+          "cell": [
+            6,
+            8
+          ]
+        },
+        {
+          "id": "e20",
+          "template_id": "archer",
+          "cell": [
+            6,
+            9
+          ]
+        }
+      ]
+    }
+  ]
+}

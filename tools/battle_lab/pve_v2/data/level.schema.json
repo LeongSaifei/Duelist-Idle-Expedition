@@ -1,0 +1,287 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://duelist-idle-expedition.invalid/schema/pve-v2-level.json",
+	"title": "PvE level (schema v2)",
+	"description": "PvE v2 关卡文档。固定 1x 战斗；没有生成时间/数量/间隔、复活或清波等待字段。每个 wave 的敌人开波即全部存在于固定格；同一格可在不同波复用，波内格必须互异。整片部署区（所有 deployment=\"1\" 的格）不得与任一波敌人格相交。地图地形与对角缝复用 tools/battle_lab/scripts/map_legality.gd。权威校验是 tools/battle_lab/pve_v2/v2_level.gd；跨字段规则（模板引用、id 全关卡唯一、部署互斥、F 职业、人数与部署格上限、单位总数）无法用 JSON Schema 完全表达，由运行时校验。旧 schema 1 字段（spawns/revives/revive_delay/wait_after_clear/time/count/interval/wave）出现在本格式中一律报错，不会迁移。",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schema_version",
+		"id",
+		"name",
+		"map",
+		"enemy_templates",
+		"waves"
+	],
+	"properties": {
+		"schema_version": {
+			"const": 2
+		},
+		"id": {
+			"type": "string",
+			"minLength": 1,
+			"pattern": "\\S"
+		},
+		"name": {
+			"type": "string"
+		},
+		"description": {
+			"type": "string",
+			"description": "作者注记，可选；省略按空串处理。"
+		},
+		"map": {
+			"$ref": "#/$defs/map"
+		},
+		"rules": {
+			"$ref": "#/$defs/rules"
+		},
+		"enemy_templates": {
+			"$ref": "#/$defs/enemy_templates"
+		},
+		"waves": {
+			"$ref": "#/$defs/waves"
+		}
+	},
+	"$defs": {
+		"deployment_row": {
+			"type": "string",
+			"description": "一行部署字符，长度等于 map.width，只允许 0/1；至少一个 1。",
+			"pattern": "^[01]{1,32}$"
+		},
+		"terrain_row": {
+			"type": "string",
+			"description": "一行地形字符，长度等于 map.width，只允许 .（地面）/ #（障碍）/ F（固定远程位）。",
+			"pattern": "^[.#F]{1,32}$"
+		},
+		"map": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"width",
+				"height",
+				"deployment"
+			],
+			"properties": {
+				"width": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"height": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 32
+				},
+				"deployment": {
+					"type": "array",
+					"description": "height 行部署字符串，每行 width 个 0/1 字符。所有 1 格构成整片部署区，必须与所有波次敌人格互斥。",
+					"minItems": 1,
+					"maxItems": 32,
+					"items": {
+						"$ref": "#/$defs/deployment_row"
+					}
+				},
+				"terrain": {
+					"type": "array",
+					"description": "可选地形层：height 行，每行 width 个字符。省略表示全地面。对角缝非法；# 不能同时 deployment=1；F 上只能部署/生成 mage/archer。",
+					"minItems": 1,
+					"maxItems": 32,
+					"items": {
+						"$ref": "#/$defs/terrain_row"
+					}
+				}
+			}
+		},
+		"rules": {
+			"type": "object",
+			"description": "全部字段可省略，省略时用默认值补齐；schema 2 不再有 revives/revive_delay。",
+			"additionalProperties": false,
+			"properties": {
+				"max_units": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 12,
+					"default": 4
+				},
+				"timeout": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 3600,
+					"default": 120,
+					"description": "整关 ACTIVE 战斗时间总和上限（秒）。"
+				},
+				"default_seed": {
+					"type": "integer",
+					"minimum": -9007199254740991,
+					"maximum": 9007199254740991,
+					"default": 0
+				}
+			}
+		},
+		"stats": {
+			"type": "object",
+			"description": "10 个标量统计字段，可只给一部分；缺省字段按最新核心职业默认值补齐。radius 只是受击/绘制半径，不参与寻路；range 是攻击者中心到目标受击边缘的距离。",
+			"additionalProperties": false,
+			"properties": {
+				"hp": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"damage": {
+					"type": "number",
+					"minimum": 0
+				},
+				"attack_interval": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"range": {
+					"type": "number",
+					"minimum": 0
+				},
+				"windup": {
+					"type": "number",
+					"minimum": 0
+				},
+				"backswing": {
+					"type": "number",
+					"minimum": 0
+				},
+				"move_speed": {
+					"type": "number",
+					"exclusiveMinimum": 0
+				},
+				"radius": {
+					"type": "number",
+					"const": 0.3,
+					"description": "普通单位受击半径固定为0.3格；省略时采用职业默认值0.3。"
+				},
+				"projectile_speed": {
+					"type": "number",
+					"minimum": 0
+				},
+				"aoe_radius": {
+					"type": "number",
+					"minimum": 0
+				}
+			}
+		},
+		"enemy_template": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"class_id",
+				"stats"
+			],
+			"properties": {
+				"class_id": {
+					"enum": [
+						"tank",
+						"warrior",
+						"mage",
+						"archer"
+					]
+				},
+				"stats": {
+					"$ref": "#/$defs/stats"
+				},
+				"name": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				}
+			}
+		},
+		"enemy_templates": {
+			"type": "object",
+			"description": "模板 id -> 模板定义；至少一个模板，waves[].enemies[].template_id 必须引用存在的模板。",
+			"minProperties": 1,
+			"propertyNames": {
+				"minLength": 1,
+				"pattern": "\\S"
+			},
+			"additionalProperties": {
+				"$ref": "#/$defs/enemy_template"
+			}
+		},
+		"cell": {
+			"type": "array",
+			"description": "[x, y] 棋盘格（0 基），必须落在 map 内；障碍格与 F 限制由运行时校验。",
+			"minItems": 2,
+			"maxItems": 2,
+			"prefixItems": [
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				},
+				{
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 31
+				}
+			],
+			"items": false
+		},
+		"enemy": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"id",
+				"template_id",
+				"cell"
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^e[1-9][0-9]*$",
+					"description": "敌人单位 id，全关卡唯一且不复用；开波即存在。"
+				},
+				"template_id": {
+					"type": "string",
+					"minLength": 1
+				},
+				"cell": {
+					"$ref": "#/$defs/cell"
+				}
+			}
+		},
+		"wave": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"id",
+				"enemies"
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "\\S"
+				},
+				"name": {
+					"type": "string"
+				},
+				"enemies": {
+					"type": "array",
+					"description": "本波全部敌人；开波即全部存在，每格最多一人。同一格可在不同波复用。",
+					"minItems": 1,
+					"maxItems": 512,
+					"items": {
+						"$ref": "#/$defs/enemy"
+					}
+				}
+			}
+		},
+		"waves": {
+			"type": "array",
+			"description": "按数组顺序开战；每波 id 唯一。全部波次敌人总数不超过 512。",
+			"minItems": 1,
+			"maxItems": 64,
+			"items": {
+				"$ref": "#/$defs/wave"
+			}
+		}
+	}
+}

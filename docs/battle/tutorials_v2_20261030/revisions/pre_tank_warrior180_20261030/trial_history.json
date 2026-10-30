@@ -1,0 +1,50 @@
+[
+  {
+    "label": "原三人狭道，战士180HP",
+    "cases": 256,
+    "wins": 26,
+    "without_tank_cases": 108,
+    "without_tank_wins": 2,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  },
+  {
+    "label": "四人宽道，三名270HP远程重卫",
+    "cases": 768,
+    "wins": 72,
+    "without_tank_cases": 243,
+    "without_tank_wins": 2,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  },
+  {
+    "label": "四人宽道，三名300HP远程重卫；筛选测试",
+    "cases": 381,
+    "wins": 14,
+    "without_tank_cases": 243,
+    "without_tank_wins": 2,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  },
+  {
+    "label": "三名180HP高伤近战；筛选测试",
+    "cases": 381,
+    "wins": 0,
+    "without_tank_cases": 243,
+    "without_tank_wins": 0,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  },
+  {
+    "label": "三名150HP高伤近战，远后排；筛选测试",
+    "cases": 381,
+    "wins": 1,
+    "without_tank_cases": 243,
+    "without_tank_wins": 0,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  },
+  {
+    "label": "三名150HP高伤近战，近后排；筛选测试",
+    "cases": 254,
+    "wins": 6,
+    "without_tank_cases": 162,
+    "without_tank_wins": 2,
+    "scope": "候选参数或站位不同，不宜直接比较通关率；用于留档。"
+  }
+]

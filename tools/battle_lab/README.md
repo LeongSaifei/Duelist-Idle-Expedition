@@ -100,3 +100,14 @@ godot --headless --path . --script res://tests/battle_core/test_wall_union.gd
 ```
 
 障碍由可重叠矩形覆盖，内部公共边不会变成通道；正常外轮廓的贴墙接触、点移动和圆形受击规则保持不变。此修复不改变独立对打的平局规则或正式远征的胜负包装。
+
+## PvE v2 独立模式
+
+- `launch-pve-v2.cmd`：新版测试器；`launch-pve-v2-editor.cmd`：新版编辑器。
+- 红蓝台顶部“PvE v2”菜单进入；原“PvE关卡测试/编辑”仍为旧版，保留当前教学关。
+- 新版只读写schema_version 2关卡和阵容，旧JSON先用pve_v2的独立转换工具处理。新规则与转换方式见 [新版说明](pve_v2/README.md)。
+- 新版验证：`Start-BattleLab.ps1 -Mode PveV2 -Test`；新版启动检查：`Start-BattleLab.ps1 -Mode PveV2 -SmokeTest`。
+
+新版入口的日志、偏好与user://隔离于 `.local/artifacts/battle_lab_v2/`。此模式不改正式远征接入，不自动迁移旧坦克教学关。
+
+地图合法性补充（2026-10-30）：所有非障碍格（包括F、不可部署空地与未使用区域）必须四方向连通，且至少有一个非障碍格。对角接触不视为连通，禁止对角缝的既有规则保留。共享map_legality.gd在加载、保存及开战前校验；旧格式显式转换也拒绝不连通地图。

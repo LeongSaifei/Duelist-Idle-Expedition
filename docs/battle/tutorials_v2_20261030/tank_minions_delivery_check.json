@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "reference_rosters": 4,
+  "formal_level_unchanged": true,
+  "player_config_unchanged": true,
+  "results": [
+    {
+      "errors": [],
+      "index": 1,
+      "level": "tutorial_v2_03_tank_minions_trial",
+      "outcome": "clear",
+      "seconds": 14.0333333333333
+    },
+    {
+      "errors": [],
+      "index": 2,
+      "level": "tutorial_v2_03_tank_minions_trial",
+      "outcome": "clear",
+      "seconds": 13.7666666666667
+    },
+    {
+      "errors": [],
+      "index": 3,
+      "level": "tutorial_v2_03_tank_minions_trial",
+      "outcome": "clear",
+      "seconds": 9.08333333333333
+    },
+    {
+      "errors": [],
+      "index": 4,
+      "level": "tutorial_v2_03_tank_minions_trial",
+      "outcome": "clear",
+      "seconds": 16.0166666666667
+    }
+  ],
+  "pushed": false
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "id": "disconnected_test",
+  "name": "不连通校验夹具",
+  "map": {
+    "width": 8,
+    "height": 6,
+    "terrain": [
+      "...#....",
+      "...#....",
+      "...#....",
+      "...#....",
+      "...#....",
+      "...#...."
+    ],
+    "deployment": [
+      "11000000",
+      "11000000",
+      "11000000",
+      "11000000",
+      "11000000",
+      "11000000"
+    ]
+  },
+  "rules": {
+    "max_units": 3,
+    "timeout": 180,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "grunt": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 55,
+        "damage": 5,
+        "radius": 0.3
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "grunt",
+          "cell": [
+            6,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "revision": "crossroads_20261030",
+  "previous_manifest": "revisions/pre_crossroads_20261030/INSTALLED_MANIFEST.json",
+  "pushed": false,
+  "level_sha256": "c4b64e8b936a8e4f808791c0c99d86e0393d2167718a9cf37e276fb2106107be",
+  "checks": "Level.validate与256组战斗模拟；前次77项完整回归属前一修订。"
+}

@@ -1,0 +1,7786 @@
+{
+  "date": "2026-10-30",
+  "actual_level_changed": false,
+  "reason": "未找到同时保留三套坦克参考阵容并排除普通三战士解的候选，未将负优化写回实际关卡。",
+  "scope": "8组参数，每组16种三战士+远程站位及3份现有坦克参考阵容；有限实验，无全局最优或职业必要性的数学保证。",
+  "player_stats": {
+    "warrior_hp": 180,
+    "warrior_damage": 24,
+    "tank_hp": 400,
+    "tank_damage": 6
+  },
+  "level_sha256_unchanged": "02f496768e826230a42b7f8ff0ee01972cf93080d87150826531cb4de3093897",
+  "variants": [
+    {
+      "variant": "h210d24",
+      "enemy_hp": 210,
+      "enemy_damage": 24,
+      "interval": 0.8,
+      "dps": 30.0,
+      "three_warrior_wins": 0,
+      "reference_wins": 0,
+      "standard_front_archer": {
+        "alive": 0,
+        "errors": [],
+        "hp": 0.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "party_dead",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 13.8333333333333,
+        "variant": "h210d24"
+      }
+    },
+    {
+      "variant": "h240d20",
+      "enemy_hp": 240,
+      "enemy_damage": 20,
+      "interval": 0.8,
+      "dps": 25.0,
+      "three_warrior_wins": 0,
+      "reference_wins": 0,
+      "standard_front_archer": {
+        "alive": 0,
+        "errors": [],
+        "hp": 0.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "party_dead",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 14.6333333333333,
+        "variant": "h240d20"
+      }
+    },
+    {
+      "variant": "h210d16",
+      "enemy_hp": 210,
+      "enemy_damage": 16,
+      "interval": 0.8,
+      "dps": 20.0,
+      "three_warrior_wins": 16,
+      "reference_wins": 3,
+      "standard_front_archer": {
+        "alive": 4,
+        "errors": [],
+        "hp": 272.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 9.73333333333333,
+        "variant": "h210d16"
+      }
+    },
+    {
+      "variant": "h240d16",
+      "enemy_hp": 240,
+      "enemy_damage": 16,
+      "interval": 0.8,
+      "dps": 20.0,
+      "three_warrior_wins": 13,
+      "reference_wins": 3,
+      "standard_front_archer": {
+        "alive": 3,
+        "errors": [],
+        "hp": 252.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 11.0833333333333,
+        "variant": "h240d16"
+      }
+    },
+    {
+      "variant": "h270d16",
+      "enemy_hp": 270,
+      "enemy_damage": 16,
+      "interval": 0.8,
+      "dps": 20.0,
+      "three_warrior_wins": 10,
+      "reference_wins": 1,
+      "standard_front_archer": {
+        "alive": 2,
+        "errors": [],
+        "hp": 152.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 13.8166666666667,
+        "variant": "h270d16"
+      }
+    },
+    {
+      "variant": "h240d18",
+      "enemy_hp": 240,
+      "enemy_damage": 18,
+      "interval": 0.8,
+      "dps": 22.5,
+      "three_warrior_wins": 9,
+      "reference_wins": 2,
+      "standard_front_archer": {
+        "alive": 3,
+        "errors": [],
+        "hp": 154.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 12.1333333333333,
+        "variant": "h240d18"
+      }
+    },
+    {
+      "variant": "h300d14",
+      "enemy_hp": 300,
+      "enemy_damage": 14,
+      "interval": 0.8,
+      "dps": 17.5,
+      "three_warrior_wins": 11,
+      "reference_wins": 2,
+      "standard_front_archer": {
+        "alive": 2,
+        "errors": [],
+        "hp": 154.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 15.6833333333333,
+        "variant": "h300d14"
+      }
+    },
+    {
+      "variant": "h240d14",
+      "enemy_hp": 240,
+      "enemy_damage": 14,
+      "interval": 0.8,
+      "dps": 17.5,
+      "three_warrior_wins": 16,
+      "reference_wins": 3,
+      "standard_front_archer": {
+        "alive": 4,
+        "errors": [],
+        "hp": 290.0,
+        "label": "front_line_rear_ranged_archer",
+        "outcome": "clear",
+        "roster": [
+          {
+            "cell": [
+              1.0,
+              3.0
+            ],
+            "class_id": "archer",
+            "id": "p1"
+          },
+          {
+            "cell": [
+              2.0,
+              2.0
+            ],
+            "class_id": "warrior",
+            "id": "p2"
+          },
+          {
+            "cell": [
+              2.0,
+              3.0
+            ],
+            "class_id": "warrior",
+            "id": "p3"
+          },
+          {
+            "cell": [
+              2.0,
+              4.0
+            ],
+            "class_id": "warrior",
+            "id": "p4"
+          }
+        ],
+        "seconds": 11.0833333333333,
+        "variant": "h240d14"
+      }
+    }
+  ],
+  "results": [
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 70.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.6166666666667,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.0333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 70.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.9166666666667,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.3333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 8.53333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 7.63333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.43333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.91666666666667,
+      "variant": "before"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 70.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.4333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 70.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.0,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 7.25,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 8.38333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 8.4,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.8333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 8.43333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 40.0,
+      "label": "reference_1",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.8333333333333,
+      "variant": "before"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 110.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.3,
+      "variant": "before"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 100.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.6166666666667,
+      "variant": "before"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.8333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.0333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.3333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.3333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.65,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.45,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.7166666666667,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.5166666666667,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.85,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.2333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.8,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 8.96666666666667,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.95,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.8833333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.2333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.8333333333333,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_1",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.5666666666667,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_2",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 18.6666666666667,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_3",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.7,
+      "variant": "h210d24"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.6333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.4333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.9333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.7333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.45,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.25,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.3166666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.7166666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.45,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.6333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.8333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.76666666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.75,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3166666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.8333333333333,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_1",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 17.8666666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_2",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 21.8666666666667,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_3",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.7,
+      "variant": "h240d20"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 272.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 9.73333333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 256.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1166666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.9333333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 256.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1166666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 168.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.6333333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 68.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.3666666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 256.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.05,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 256.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1666666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 272.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.05,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 256.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.3666666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 192.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1166666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 124.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.25,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 220.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 224.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.1,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 240.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.0666666666667,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 224.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 10.15,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 248.0,
+      "label": "reference_1",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 20.0833333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 296.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 19.1833333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 284.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.9833333333333,
+      "variant": "h210d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 220.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.25,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 17.85,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.05,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 220.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 220.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.25,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 252.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 140.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.4166666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.5666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 172.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.5166666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 172.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.2666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 220.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.2666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 140.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.4833333333333,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 152.0,
+      "label": "reference_1",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 22.3833333333333,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 168.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 22.7,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 184.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.5666666666667,
+      "variant": "h240d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 152.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.8166666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 68.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 17.6333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 136.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.5333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 36.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 19.9333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.25,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.25,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 84.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.7166666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 20.3166666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 168.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.0333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 152.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.8333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 72.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.65,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.9666666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.75,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 36.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.5666666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 140.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.9333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 19.6333333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_1",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 26.6833333333333,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_2",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 29.0666666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 100.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 18.8166666666667,
+      "variant": "h270d16"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 154.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.1333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 154.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.1333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 100.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.6333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 172.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.0666666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.3166666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 28.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.7166666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 82.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.35,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 154.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.45,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 172.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.0333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.8,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 13.1833333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.0833333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 154.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.6333333333333,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_1",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 25.8666666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 82.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 23.8166666666667,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 22.35,
+      "variant": "h240d18"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 154.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.6833333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 166.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.5333333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 166.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.85,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 166.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.6833333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 17.3333333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.3166666666667,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 112.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.95,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 112.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 16.4,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 168.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.2333333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 166.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.85,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 17.8,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.5666666666667,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 21.9833333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 72.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.5666666666667,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 126.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.1333333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 16.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 20.9666666666667,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 0,
+      "errors": [],
+      "hp": 0.0,
+      "label": "reference_1",
+      "outcome": "party_dead",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 30.6666666666667,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 72.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 29.8833333333333,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 2.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 27.15,
+      "variant": "h300d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 290.0,
+      "label": "front_line_rear_ranged_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 290.0,
+      "label": "front_line_rear_ranged_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 276.0,
+      "label": "front_line_far_rear_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 290.0,
+      "label": "front_line_far_rear_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.0833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 126.0,
+      "label": "flanks_and_center_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.0333333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 1,
+      "errors": [],
+      "hp": 86.0,
+      "label": "flanks_and_center_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 14.55,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 262.0,
+      "label": "compact_melee_front_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 262.0,
+      "label": "compact_melee_front_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            0.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.25,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 290.0,
+      "label": "ranged_bait_original_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 290.0,
+      "label": "ranged_bait_original_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3666666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 194.0,
+      "label": "ranged_bait_spread_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.3166666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 2,
+      "errors": [],
+      "hp": 112.0,
+      "label": "ranged_bait_spread_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.45,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 222.0,
+      "label": "ranged_bait_offset_up_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 12.5166666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 220.0,
+      "label": "ranged_bait_offset_up_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            1.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.2666666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 262.0,
+      "label": "ranged_bait_offset_down_archer",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.2666666666667,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 220.0,
+      "label": "ranged_bait_offset_down_mage",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "mage",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "warrior",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            5.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 11.35,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 264.0,
+      "label": "reference_1",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "mage",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 22.4833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 3,
+      "errors": [],
+      "hp": 306.0,
+      "label": "reference_2",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            1.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            1.0,
+            3.0
+          ],
+          "class_id": "archer",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            1.0,
+            4.0
+          ],
+          "class_id": "tank",
+          "id": "p4"
+        }
+      ],
+      "seconds": 21.5833333333333,
+      "variant": "h240d14"
+    },
+    {
+      "alive": 4,
+      "errors": [],
+      "hp": 276.0,
+      "label": "reference_3",
+      "outcome": "clear",
+      "roster": [
+        {
+          "cell": [
+            2.0,
+            2.0
+          ],
+          "class_id": "archer",
+          "id": "p1"
+        },
+        {
+          "cell": [
+            2.0,
+            4.0
+          ],
+          "class_id": "archer",
+          "id": "p2"
+        },
+        {
+          "cell": [
+            0.0,
+            2.0
+          ],
+          "class_id": "tank",
+          "id": "p3"
+        },
+        {
+          "cell": [
+            0.0,
+            4.0
+          ],
+          "class_id": "warrior",
+          "id": "p4"
+        }
+      ],
+      "seconds": 15.3833333333333,
+      "variant": "h240d14"
+    }
+  ]
+}

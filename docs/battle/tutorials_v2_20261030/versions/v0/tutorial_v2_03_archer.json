@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_03_archer",
+  "name": "教学③：越墙支援（射手）",
+  "description": "先处理本区守卫，再利用射手的长射程攻击右下固定哨兵。两片地面不连通，障碍不挡弹体；法师射程不足以从己方区域触及哨兵。",
+  "map": {
+    "width": 11,
+    "height": 9,
+    "terrain": [
+      ".....######",
+      ".....######",
+      ".....######",
+      ".....######",
+      "###########",
+      "#######F...",
+      "#######....",
+      "#######....",
+      "#######...."
+    ],
+    "deployment": [
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "00000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 3,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "guard": {
+      "class_id": "warrior",
+      "name": "巡逻守卫",
+      "description": "本区的普通近战守卫。",
+      "stats": {
+        "hp": 110.0,
+        "damage": 7.0,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "sentry": {
+      "class_id": "archer",
+      "name": "孤岛哨兵",
+      "description": "固定在独立区域；射手能利用长射程从墙角附近射击。",
+      "stats": {
+        "hp": 100.0,
+        "damage": 3.0,
+        "attack_interval": 1.2,
+        "range": 3.0,
+        "windup": 0.1,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 8.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "guard",
+          "cell": [
+            4,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "guard",
+          "cell": [
+            4,
+            3
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "sentry",
+          "cell": [
+            7,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_03_tank",
+  "placements": [
+    {
+      "cell": [
+        0.0,
+        1.0
+      ],
+      "class_id": "tank",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        0.0,
+        3.0
+      ],
+      "class_id": "archer",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        0.0,
+        5.0
+      ],
+      "class_id": "archer",
+      "id": "p3"
+    }
+  ]
+}

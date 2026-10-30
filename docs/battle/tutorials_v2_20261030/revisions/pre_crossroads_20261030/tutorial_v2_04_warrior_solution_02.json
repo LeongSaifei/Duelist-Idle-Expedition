@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_04_warrior",
+  "placements": [
+    {
+      "cell": [
+        2.0,
+        1.0
+      ],
+      "class_id": "warrior",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        2.0,
+        2.0
+      ],
+      "class_id": "warrior",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        2.0,
+        3.0
+      ],
+      "class_id": "mage",
+      "id": "p3"
+    }
+  ]
+}

@@ -1,0 +1,1102 @@
+extends RefCounted
+
+## point-circle-battle-v1 strict configuration loader and validators.
+##
+## This is the isolated point-circle replacement for scripts/battle_core/battle_config.gd.
+## The only persistent format is:
+##
+##   format    : "point-circle-battle-v1" (String)
+##   map       : {id, name, width, height, deployment[, terrain]}
+##   classes   : four class dictionaries with body_size and optional hurt metadata
+##   placements: [{id, team, class_id, position[, body_size[, hurt_shape, hurt_radius]]}]
+##   options   : {max_units, timeout, retarget_interval, random_seed, target_epsilon}
+##
+## `body_size` is DISPLAY bounds (and the rect hurt size); it is never movement
+## clearance. Every unit moves as a mathematical center point.
+##
+## Optional class/placement hurt fields:
+##   hurt_shape  : "circle" (default) or "rect"
+##   hurt_radius : positive finite circle radius; default min(body_size)/2
+## A rect hurt shape uses body_size/2 and therefore rejects hurt_radius. Rect
+## targets must be static, so their effective class move_speed must be 0.
+##
+## Optional descriptive metadata `fixture_id` / `notes` is accepted and preserved in
+## the normalized data for GUI/benchmark reporting, but it is not battle input.
+##
+## JSON positions/body_size are two-element arrays. Runtime values are Vector2.
+## There is no radius fallback and no legacy-shape fallback: a legacy file must be
+## converted explicitly before this loader accepts it.
+
+const TEAM_RED := "red"
+const TEAM_BLUE := "blue"
+
+const FORMAT := "point-circle-battle-v1"
+
+const CLASS_KEYS := ["tank", "warrior", "mage", "archer"]
+const CLASS_FIELDS := [
+	"hp",
+	"damage",
+	"attack_interval",
+	"range",
+	"windup",
+	"backswing",
+	"move_speed",
+	"body_size",
+	"projectile_speed",
+	"aoe_radius"
+]
+## Optional hurt metadata accepted on classes and placements. It stays out of the
+## required numeric field list above, but when present it is validated strictly.
+const CLASS_OPTIONAL_FIELDS := ["hurt_shape", "hurt_radius"]
+const HURT_SHAPES := ["circle", "rect"]
+
+const REQUIRED_TOP_KEYS := ["format", "map", "classes", "placements", "options"]
+## Root-generated fixtures carry these harmless descriptions. They are accepted as
+## metadata but are not copied into the normalized battle data. Any other top-level
+## field is still rejected, so a misspelled battle field cannot be ignored silently.
+const OPTIONAL_TOP_KEYS := ["fixture_id", "notes"]
+const TOP_KEYS := ["format", "map", "classes", "placements", "options", "fixture_id", "notes"]
+const MAP_KEYS := ["id", "name", "width", "height", "deployment", "terrain"]
+const PLACEMENT_KEYS := ["id", "team", "class_id", "position", "body_size", "hurt_shape", "hurt_radius"]
+const OPTION_KEYS := ["max_units", "timeout", "retarget_interval", "random_seed", "target_epsilon"]
+
+## Runtime/topology tolerances. The contract fixes the geometry tolerance at 1e-5.
+const EPS := 1e-5
+const NUMERIC_EPSILON := 1e-9
+## Deployment stays grid-centered/one-unit-per-cell (legacy deployment rule). The
+## continuous/overlapping-body rule applies to movement after the battle starts.
+const CENTER_EPSILON := 1e-4
+const DEFAULT_BODY_SIZE := Vector2(0.6, 0.6)
+
+
+## Four class ids in UI order.
+static func class_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for class_id in CLASS_KEYS:
+		ids.append(String(class_id))
+	return ids
+
+
+## Class definition field names, used by the GUI parameter/debug panels.
+static func class_fields() -> Array[String]:
+	var fields: Array[String] = []
+	for field in CLASS_FIELDS:
+		fields.append(String(field))
+	return fields
+
+
+## Default simulation options. Values match the original battle core; seed/tolerance
+## are included so strict fixtures always carry the complete option set.
+static func default_options() -> Dictionary:
+	return {
+		"max_units": 4,
+		"timeout": 120.0,
+		"retarget_interval": 0.2,
+		"random_seed": 0,
+		"target_epsilon": 1e-5
+	}
+
+
+## Default class statistics. The only rule changes versus the old circle battle are:
+##   body_size = [0.6, 0.6] (old radius 0.3)
+##   range = old range + old radius (exactly once)
+## All other statistics are unchanged.
+static func classes() -> Dictionary:
+	return {
+		"tank": {
+			"hp": 400.0,
+			"damage": 7.0,
+			"attack_interval": 1.2,
+			"range": 0.45,
+			"windup": 0.0,
+			"backswing": 0.15,
+			"move_speed": 1.5,
+			"body_size": Vector2(0.6, 0.6),
+			"hurt_shape": "circle",
+			"projectile_speed": 0.0,
+			"aoe_radius": 0.0
+		},
+		"warrior": {
+			"hp": 160.0,
+			"damage": 24.0,
+			"attack_interval": 1.2,
+			"range": 0.3,
+			"windup": 0.0,
+			"backswing": 0.15,
+			"move_speed": 1.5,
+			"body_size": Vector2(0.6, 0.6),
+			"hurt_shape": "circle",
+			"projectile_speed": 0.0,
+			"aoe_radius": 0.0
+		},
+		"mage": {
+			"hp": 100.0,
+			"damage": 12.0,
+			"attack_interval": 1.8,
+			"range": 2.4,
+			"windup": 0.3,
+			"backswing": 0.2,
+			"move_speed": 1.5,
+			"body_size": Vector2(0.6, 0.6),
+			"hurt_shape": "circle",
+			"projectile_speed": 5.0,
+			"aoe_radius": 0.8
+		},
+		"archer": {
+			"hp": 100.0,
+			"damage": 15.0,
+			"attack_interval": 1.2,
+			"range": 3.2,
+			"windup": 0.2,
+			"backswing": 0.15,
+			"move_speed": 1.5,
+			"body_size": Vector2(0.6, 0.6),
+			"hurt_shape": "circle",
+			"projectile_speed": 7.0,
+			"aoe_radius": 0.0
+		}
+	}
+
+
+## Map presets for standalone GUI/tests. Fixtures are generated by the root; these
+## are convenience maps only. Terrain uses '.' ground, '#' wall, 'F' fixed platform.
+static func maps() -> Array:
+	return [_normal_map(), _open_map()]
+
+
+static func map_by_id(map_id: String) -> Dictionary:
+	for map_data in maps():
+		if String(map_data["id"]) == map_id:
+			return map_data
+	return {}
+
+
+## Read and strictly normalize one point-circle-battle-v1 JSON file.
+## Returns {"errors": Array[String], "data": Dictionary}; data is empty on error.
+static func load_file(path: String) -> Dictionary:
+	var errors: Array[String] = []
+	if path.strip_edges().is_empty():
+		errors.append("配置路径为空")
+		return {"errors": errors, "data": {}}
+	if not FileAccess.file_exists(path):
+		errors.append("配置文件不存在：%s" % path)
+		return {"errors": errors, "data": {}}
+	var text := FileAccess.get_file_as_string(path)
+	if text.strip_edges().is_empty():
+		errors.append("配置文件为空：%s" % path)
+		return {"errors": errors, "data": {}}
+	var json := JSON.new()
+	var parse_error := json.parse(text)
+	if parse_error != OK:
+		errors.append("JSON 解析失败（第 %d 行）：%s" % [json.get_error_line(), json.get_error_message()])
+		return {"errors": errors, "data": {}}
+	return normalize(json.data)
+
+
+## Strictly normalize an already-parsed dictionary. `data` may be a Variant so a
+## non-object JSON value produces a readable error instead of a type crash.
+static func normalize(data: Variant) -> Dictionary:
+	var errors: Array[String] = []
+	if typeof(data) != TYPE_DICTIONARY:
+		errors.append("顶层 JSON 必须是对象")
+		return {"errors": errors, "data": {}}
+	var root: Dictionary = data
+	for raw_key in root.keys():
+		var key: String = String(raw_key)
+		if not TOP_KEYS.has(key):
+			errors.append("未知顶层字段：%s" % key)
+	for required in REQUIRED_TOP_KEYS:
+		if not root.has(required):
+			errors.append("缺少顶层字段：%s" % required)
+	for metadata_key in OPTIONAL_TOP_KEYS:
+		if root.has(metadata_key) and typeof(root[metadata_key]) != TYPE_STRING:
+			errors.append("%s 必须是字符串" % metadata_key)
+	var format_raw = root.get("format", null)
+	if typeof(format_raw) != TYPE_STRING:
+		errors.append("format 必须是字符串 %s" % FORMAT)
+	elif String(format_raw) != FORMAT:
+		errors.append("format 必须是 %s，实际是 %s" % [FORMAT, String(format_raw)])
+
+	var map_norm: Dictionary = {}
+	if root.has("map"):
+		map_norm = _normalize_map(root["map"], errors)
+	var classes_norm: Dictionary = {}
+	if root.has("classes"):
+		classes_norm = _normalize_classes(root["classes"], errors)
+
+	var options_norm: Dictionary = default_options()
+	if root.has("options"):
+		options_norm = _normalize_options(root["options"], errors)
+
+	var placements_norm: Array = []
+	if root.has("placements"):
+		placements_norm = _normalize_placements(root["placements"], classes_norm, errors)
+
+	if not map_norm.is_empty() and not placements_norm.is_empty():
+		errors.append_array(validate_deployment(map_norm, placements_norm, int(options_norm["max_units"]), classes_norm))
+
+	if not errors.is_empty():
+		return {"errors": errors, "data": {}}
+	var data_out: Dictionary = {
+		"format": FORMAT,
+		"map": map_norm,
+		"classes": classes_norm,
+		"placements": placements_norm,
+		"options": options_norm
+	}
+	# Preserve the optional descriptive metadata for the GUI/benchmark report. It is
+	# not battle input and is absent from converter output.
+	for metadata_key in OPTIONAL_TOP_KEYS:
+		if root.has(metadata_key) and typeof(root[metadata_key]) == TYPE_STRING:
+			data_out[metadata_key] = String(root[metadata_key])
+	return {"errors": [], "data": data_out}
+
+
+## Strict map validation and normalization. Unknown keys are rejected on purpose:
+## silently ignoring a misspelled terrain field would change a battle's meaning.
+static func _normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		errors.append("map 必须是对象")
+		return {}
+	var source: Dictionary = raw
+	for raw_key in source.keys():
+		var key: String = String(raw_key)
+		if not MAP_KEYS.has(key):
+			errors.append("map 未知字段：%s" % key)
+
+	var map_out: Dictionary = {}
+	var id_raw = source.get("id", null)
+	if typeof(id_raw) != TYPE_STRING or String(id_raw).strip_edges().is_empty():
+		errors.append("map.id 必须是非空字符串")
+	else:
+		map_out["id"] = String(id_raw)
+	var name_raw = source.get("name", null)
+	if typeof(name_raw) != TYPE_STRING:
+		errors.append("map.name 必须是字符串")
+	else:
+		map_out["name"] = String(name_raw)
+
+	# JSON numbers arrive as float even when the file spells them as integers, so
+	# accept finite integral numerics and normalize to int (strict: fractional values
+	# are still rejected).
+	var width := _normalize_integer(source.get("width", null), "map.width", errors)
+	var height := _normalize_integer(source.get("height", null), "map.height", errors)
+	if width <= 0:
+		errors.append("map.width 必须为正整数")
+	if height <= 0:
+		errors.append("map.height 必须为正整数")
+	map_out["width"] = width
+	map_out["height"] = height
+
+	var deployment_raw = source.get("deployment", null)
+	if typeof(deployment_raw) != TYPE_ARRAY:
+		errors.append("map.deployment 必须是字符串数组")
+	else:
+		var deployment: Array = deployment_raw
+		var deployment_out: Array[String] = []
+		if deployment.size() != height:
+			errors.append("map.deployment 行数与 height 不一致")
+		for row_index in deployment.size():
+			if typeof(deployment[row_index]) != TYPE_STRING:
+				errors.append("map.deployment 第 %d 行必须是字符串" % (row_index + 1))
+				continue
+			var line := String(deployment[row_index])
+			if line.length() != width:
+				errors.append("map.deployment 第 %d 行长度与 width 不一致" % (row_index + 1))
+			for column_index in line.length():
+				var code := line[column_index]
+				if code != "0" and code != "1" and code != "2":
+					errors.append("map.deployment 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+					break
+			deployment_out.append(line)
+		if deployment_out.size() == height:
+			map_out["deployment"] = deployment_out
+
+	if source.has("terrain"):
+		var terrain_raw = source["terrain"]
+		if typeof(terrain_raw) != TYPE_ARRAY:
+			errors.append("map.terrain 必须是字符串数组")
+		else:
+			var terrain: Array = terrain_raw
+			var terrain_out: Array[String] = []
+			if terrain.size() != height:
+				errors.append("map.terrain 行数与 height 不一致")
+			for row_index in terrain.size():
+				if typeof(terrain[row_index]) != TYPE_STRING:
+					errors.append("map.terrain 第 %d 行必须是字符串" % (row_index + 1))
+					continue
+				var line := String(terrain[row_index])
+				if line.length() != width:
+					errors.append("map.terrain 第 %d 行长度与 width 不一致" % (row_index + 1))
+				for column_index in line.length():
+					var kind := line[column_index]
+					if kind != "." and kind != "#" and kind != "F":
+						errors.append("map.terrain 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+						break
+				terrain_out.append(line)
+			if terrain_out.size() == height:
+				map_out["terrain"] = terrain_out
+				_validate_wall_deployment(map_out, errors)
+	return map_out
+
+
+## A wall cell may not also be a deployment cell. Same rule as the old battle map.
+static func _validate_wall_deployment(map_data: Dictionary, errors: Array[String]) -> void:
+	if not map_data.has("terrain") or not map_data.has("deployment"):
+		return
+	var terrain: Array = map_data["terrain"]
+	var deployment: Array = map_data["deployment"]
+	for row_index in mini(terrain.size(), deployment.size()):
+		var terrain_line := String(terrain[row_index])
+		var deployment_line := String(deployment[row_index])
+		for column_index in mini(terrain_line.length(), deployment_line.length()):
+			if terrain_line[column_index] != "#":
+				continue
+			var code := deployment_line[column_index]
+			if code == "1" or code == "2":
+				errors.append("map (%d, %d) 是障碍格且允许部署" % [column_index, row_index])
+
+
+static func _normalize_classes(raw: Variant, errors: Array[String]) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		errors.append("classes 必须是对象")
+		return {}
+	var source: Dictionary = raw
+	var known := class_ids()
+	for raw_key in source.keys():
+		var key: String = String(raw_key)
+		if not known.has(key):
+			errors.append("未知职业：%s" % key)
+	var result: Dictionary = {}
+	for class_id in known:
+		if not source.has(class_id):
+			errors.append("缺少职业配置 %s" % class_id)
+			continue
+		var raw_definition = source[class_id]
+		if typeof(raw_definition) != TYPE_DICTIONARY:
+			errors.append("职业 %s 的配置必须是对象" % class_id)
+			continue
+		var definition: Dictionary = raw_definition
+		var has_radius := false
+		for raw_key in definition.keys():
+			var field: String = String(raw_key)
+			if field == "radius":
+				has_radius = true
+				continue
+			if CLASS_OPTIONAL_FIELDS.has(field):
+				continue
+			if not CLASS_FIELDS.has(field):
+				errors.append("职业 %s 未知字段：%s" % [class_id, field])
+		if has_radius:
+			errors.append("职业 %s 使用了旧字段 radius；point-circle-battle-v1 只接受 body_size，且不做回退" % class_id)
+		var normalized: Dictionary = {}
+		for field in CLASS_FIELDS:
+			var field_name := String(field)
+			if not definition.has(field_name):
+				errors.append("%s 缺少字段 %s" % [class_id, field_name])
+				continue
+			if field_name == "body_size":
+				var body = _normalize_vec2(definition[field_name], "职业 %s.body_size" % class_id, errors)
+				if typeof(body) == TYPE_VECTOR2:
+					var body_vec: Vector2 = body
+					if body_vec.x <= 0.0 or body_vec.y <= 0.0:
+						errors.append("职业 %s.body_size 的两个分量必须为正" % class_id)
+					normalized["body_size"] = body_vec
+				continue
+			var number_raw = definition[field_name]
+			if typeof(number_raw) != TYPE_INT and typeof(number_raw) != TYPE_FLOAT:
+				errors.append("%s.%s 必须是数值" % [class_id, field_name])
+				continue
+			var number := float(number_raw)
+			if not is_finite(number):
+				errors.append("%s.%s 必须是有限数值" % [class_id, field_name])
+				continue
+			normalized[field_name] = number
+		if normalized.has("body_size"):
+			var body_vec: Vector2 = normalized["body_size"]
+			var hurt := _normalize_hurt_fields(definition, "职业 %s" % class_id, body_vec, false, errors)
+			for hurt_key in hurt.keys():
+				normalized[hurt_key] = hurt[hurt_key]
+			errors.append_array(validate_class_definition(class_id, normalized))
+		result[class_id] = normalized
+	return result
+
+
+static func _normalize_placements(
+	raw: Variant, classes: Dictionary, errors: Array[String]
+) -> Array:
+	if typeof(raw) != TYPE_ARRAY:
+		errors.append("placements 必须是数组")
+		return []
+	var source: Array = raw
+	var result: Array = []
+	var seen_ids: Dictionary = {}
+	for index in source.size():
+		var label := "第 %d 个部署" % (index + 1)
+		var raw_placement = source[index]
+		if typeof(raw_placement) != TYPE_DICTIONARY:
+			errors.append("%s 必须是对象" % label)
+			continue
+		var placement: Dictionary = raw_placement
+		for raw_key in placement.keys():
+			var key: String = String(raw_key)
+			if not PLACEMENT_KEYS.has(key):
+				errors.append("%s 未知字段：%s" % [label, key])
+		var normalized: Dictionary = {}
+		var id_raw = placement.get("id", null)
+		if typeof(id_raw) != TYPE_STRING or String(id_raw).is_empty():
+			errors.append("%s 的 id 必须是非空字符串" % label)
+		else:
+			var unit_id := String(id_raw)
+			if seen_ids.has(unit_id):
+				errors.append("部署 id 重复：%s" % unit_id)
+			else:
+				seen_ids[unit_id] = true
+			normalized["id"] = unit_id
+		var team_raw = placement.get("team", null)
+		if typeof(team_raw) != TYPE_STRING:
+			errors.append("%s 的 team 必须是字符串" % label)
+		else:
+			var team := String(team_raw)
+			if team != TEAM_RED and team != TEAM_BLUE:
+				errors.append("%s 的 team 非法：%s" % [label, team])
+			else:
+				normalized["team"] = team
+		var class_raw = placement.get("class_id", null)
+		if typeof(class_raw) != TYPE_STRING or String(class_raw).is_empty():
+			errors.append("%s 的 class_id 必须是非空字符串" % label)
+		else:
+			var class_id := String(class_raw)
+			if not classes.has(class_id):
+				errors.append("%s 的职业 %s 不存在" % [label, class_id])
+			else:
+				normalized["class_id"] = class_id
+		var position_raw = placement.get("position", null)
+		var position = _normalize_vec2(position_raw, "%s.position" % label, errors)
+		if typeof(position) == TYPE_VECTOR2:
+			normalized["position"] = position
+		var body_size: Vector2 = DEFAULT_BODY_SIZE
+		if placement.has("body_size"):
+			var override = _normalize_vec2(placement["body_size"], "%s.body_size" % label, errors)
+			if typeof(override) == TYPE_VECTOR2:
+				body_size = override
+				if body_size.x <= 0.0 or body_size.y <= 0.0:
+					errors.append("%s.body_size 的两个分量必须为正" % label)
+		elif normalized.has("class_id") and classes.has(String(normalized["class_id"])):
+			var definition = classes[String(normalized["class_id"])]
+			if typeof(definition) == TYPE_DICTIONARY and definition.has("body_size"):
+				var class_body = definition["body_size"]
+				if typeof(class_body) == TYPE_VECTOR2:
+					body_size = class_body
+		normalized["body_size"] = body_size
+		_normalize_placement_hurt(placement, normalized, classes, body_size, label, errors)
+		result.append(normalized)
+	return result
+
+
+static func _normalize_options(raw: Variant, errors: Array[String]) -> Dictionary:
+	var result := default_options()
+	if typeof(raw) != TYPE_DICTIONARY:
+		errors.append("options 必须是对象")
+		return result
+	var source: Dictionary = raw
+	for raw_key in source.keys():
+		var key: String = String(raw_key)
+		if not OPTION_KEYS.has(key):
+			errors.append("options 未知字段：%s" % key)
+	if source.has("max_units"):
+		var value := _normalize_integer(source["max_units"], "options.max_units", errors)
+		if value < 1:
+			errors.append("options.max_units 必须是正整数")
+		else:
+			result["max_units"] = value
+	if source.has("timeout"):
+		var value_raw = source["timeout"]
+		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
+			errors.append("options.timeout 必须是正有限数")
+		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
+			errors.append("options.timeout 必须是正有限数")
+		else:
+			result["timeout"] = float(value_raw)
+	if source.has("retarget_interval"):
+		var value_raw = source["retarget_interval"]
+		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
+			errors.append("options.retarget_interval 必须是正有限数")
+		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
+			errors.append("options.retarget_interval 必须是正有限数")
+		else:
+			result["retarget_interval"] = float(value_raw)
+	if source.has("random_seed"):
+		result["random_seed"] = _normalize_integer(source["random_seed"], "options.random_seed", errors)
+	if source.has("target_epsilon"):
+		var value_raw = source["target_epsilon"]
+		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
+			errors.append("options.target_epsilon 必须是正有限数")
+		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
+			errors.append("options.target_epsilon 必须是正有限数")
+		else:
+			result["target_epsilon"] = float(value_raw)
+	return result
+
+
+## JSON has no integer type: accept an integral numeric and normalize to int.
+static func _normalize_integer(raw: Variant, label: String, errors: Array[String]) -> int:
+	if typeof(raw) == TYPE_INT:
+		return int(raw)
+	if typeof(raw) == TYPE_FLOAT:
+		var value := float(raw)
+		if is_finite(value) and absf(value - roundf(value)) <= 1e-9:
+			return int(roundf(value))
+		errors.append("%s 必须是整数" % label)
+		return 0
+	errors.append("%s 必须是整数" % label)
+	return 0
+
+
+static func _normalize_vec2(raw: Variant, label: String, errors: Array[String]) -> Variant:
+	var x := 0.0
+	var y := 0.0
+	if typeof(raw) == TYPE_VECTOR2:
+		var vector: Vector2 = raw
+		x = vector.x
+		y = vector.y
+	elif typeof(raw) == TYPE_ARRAY:
+		var values: Array = raw
+		if values.size() != 2:
+			errors.append("%s 必须是二元数组 [x, y]" % label)
+			return null
+		if not _is_number(values[0]) or not _is_number(values[1]):
+			errors.append("%s 的两个分量必须是数值" % label)
+			return null
+		x = float(values[0])
+		y = float(values[1])
+	else:
+		errors.append("%s 必须是二元数组 [x, y]" % label)
+		return null
+	if not is_finite(x) or not is_finite(y):
+		errors.append("%s 必须是有限坐标" % label)
+		return null
+	return Vector2(x, y)
+
+
+static func _is_number(raw: Variant) -> bool:
+	return typeof(raw) == TYPE_INT or typeof(raw) == TYPE_FLOAT
+
+
+## Validate and normalize optional class hurt metadata. The default circle radius
+## is NOT materialized here: a placement-level default must follow the final display
+## body_size, so an absent class radius stays absent (the placement fills it in).
+static func _normalize_hurt_fields(
+	source: Dictionary, label: String, body_size: Vector2, materialize_radius: bool, errors: Array[String]
+) -> Dictionary:
+	var shape := "circle"
+	if source.has("hurt_shape"):
+		var shape_raw = source["hurt_shape"]
+		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
+			errors.append("%s.hurt_shape 必须是 circle 或 rect" % label)
+		else:
+			shape = String(shape_raw)
+	var radius_defined := false
+	var radius := 0.0
+	if source.has("hurt_radius"):
+		var radius_raw = source["hurt_radius"]
+		if not _is_number(radius_raw):
+			errors.append("%s.hurt_radius 必须是正有限数" % label)
+		else:
+			var value := float(radius_raw)
+			if not is_finite(value) or value <= 0.0:
+				errors.append("%s.hurt_radius 必须是正有限数" % label)
+			else:
+				radius = value
+				radius_defined = true
+	if shape == "rect" and source.has("hurt_radius"):
+		errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+	var result: Dictionary = {"hurt_shape": shape}
+	if shape == "circle":
+		if not radius_defined and materialize_radius:
+			radius = _default_circle_radius(body_size)
+		if radius_defined or materialize_radius:
+			result["hurt_radius"] = radius
+	return result
+
+
+## Resolve one placement's effective hurt metadata. The placement value wins,
+## otherwise the class value is inherited. A circle with neither defaults to
+## min(effective display body_size)/2; a rect always uses body_size/2.
+static func _normalize_placement_hurt(
+	placement: Dictionary,
+	normalized: Dictionary,
+	classes: Dictionary,
+	body_size: Vector2,
+	label: String,
+	errors: Array[String]
+) -> void:
+	var class_definition: Dictionary = {}
+	var class_id := String(normalized.get("class_id", ""))
+	if not class_id.is_empty() and classes.has(class_id):
+		var raw_definition = classes[class_id]
+		if typeof(raw_definition) == TYPE_DICTIONARY:
+			class_definition = raw_definition
+	var shape := String(class_definition.get("hurt_shape", "circle"))
+	if shape != "circle" and shape != "rect":
+		shape = "circle"
+	if placement.has("hurt_shape"):
+		var shape_raw = placement["hurt_shape"]
+		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
+			errors.append("%s 的 hurt_shape 必须是 circle 或 rect" % label)
+		else:
+			shape = String(shape_raw)
+	var radius_defined := false
+	var radius := 0.0
+	if placement.has("hurt_radius"):
+		var radius_raw = placement["hurt_radius"]
+		if not _is_number(radius_raw):
+			errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+		else:
+			var value := float(radius_raw)
+			if not is_finite(value) or value <= 0.0:
+				errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+			else:
+				radius = value
+				radius_defined = true
+	var class_radius_defined := false
+	if class_definition.has("hurt_radius"):
+		var class_radius_raw = class_definition["hurt_radius"]
+		if _is_number(class_radius_raw) and is_finite(float(class_radius_raw)) and float(class_radius_raw) > 0.0:
+			class_radius_defined = true
+			if not radius_defined:
+				radius = float(class_radius_raw)
+	if shape == "rect":
+		if radius_defined or class_radius_defined:
+			errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+		normalized["hurt_shape"] = "rect"
+		return
+	normalized["hurt_shape"] = "circle"
+	if not radius_defined and not class_radius_defined:
+		radius = _default_circle_radius(body_size)
+	normalized["hurt_radius"] = radius
+
+
+## Circle hurt radius default: half of the smaller display dimension.
+static func _default_circle_radius(body_size: Vector2) -> float:
+	return maxf(0.0, minf(body_size.x, body_size.y) * 0.5)
+
+
+# ---------------------------------------------------------------------------
+# Public validators (signatures follow the original config where usable)
+# ---------------------------------------------------------------------------
+
+## Validate one class definition. `body_size` is required; `radius` is not a field
+## and is reported as an unknown legacy field by the strict loader.
+static func validate_class_definition(class_id: String, definition: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var values: Dictionary = {}
+	for field in CLASS_FIELDS:
+		var field_name := String(field)
+		if not definition.has(field_name):
+			errors.append("%s 缺少字段 %s" % [class_id, field_name])
+			continue
+		var raw = definition[field_name]
+		if field_name == "body_size":
+			if typeof(raw) != TYPE_VECTOR2:
+				errors.append("%s.body_size 必须是 Vector2" % class_id)
+			else:
+				var body: Vector2 = raw
+				if not is_finite(body.x) or not is_finite(body.y) or body.x <= 0.0 or body.y <= 0.0:
+					errors.append("%s.body_size 必须是正有限向量" % class_id)
+				else:
+					values[field_name] = body
+			continue
+		var raw_type := typeof(raw)
+		if raw_type != TYPE_INT and raw_type != TYPE_FLOAT:
+			errors.append("%s.%s 必须是数值" % [class_id, field_name])
+			continue
+		var number := float(raw)
+		if not is_finite(number):
+			errors.append("%s.%s 必须是有限数值" % [class_id, field_name])
+			continue
+		values[field_name] = number
+	if not errors.is_empty():
+		return errors
+
+	var is_melee := class_id == "tank" or class_id == "warrior"
+	var is_ranged := class_id == "archer" or class_id == "mage"
+
+	var hurt_shape := "circle"
+	if definition.has("hurt_shape"):
+		var shape_raw = definition["hurt_shape"]
+		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
+			errors.append("%s.hurt_shape 必须是 circle 或 rect" % class_id)
+		else:
+			hurt_shape = String(shape_raw)
+	var has_hurt_radius := definition.has("hurt_radius")
+	if has_hurt_radius:
+		var hurt_radius_raw = definition["hurt_radius"]
+		if (
+			not _is_number(hurt_radius_raw)
+			or not is_finite(float(hurt_radius_raw))
+			or float(hurt_radius_raw) <= 0.0
+		):
+			errors.append("%s.hurt_radius 必须是正有限数" % class_id)
+	if hurt_shape == "rect" and has_hurt_radius:
+		errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % class_id)
+
+	var hp := float(values["hp"])
+	var damage := float(values["damage"])
+	var attack_interval := float(values["attack_interval"])
+	var attack_range := float(values["range"])
+	var windup := float(values["windup"])
+	var backswing := float(values["backswing"])
+	var move_speed := float(values["move_speed"])
+	var projectile_speed := float(values["projectile_speed"])
+	var aoe_radius := float(values["aoe_radius"])
+
+	if hp <= 0.0:
+		errors.append("%s.hp 必须为正有限数" % class_id)
+	if hurt_shape == "rect":
+		if absf(move_speed) > NUMERIC_EPSILON:
+			errors.append("%s.move_speed 必须为 0（rect 受击目标必须静止）" % class_id)
+	elif move_speed <= 0.0:
+		errors.append("%s.move_speed 必须为正有限数" % class_id)
+	if damage < 0.0:
+		errors.append("%s.damage 必须为非负数" % class_id)
+	if attack_range < 0.0:
+		errors.append("%s.range 必须为非负数" % class_id)
+	if windup < 0.0:
+		errors.append("%s.windup 必须为非负数" % class_id)
+	if backswing < 0.0:
+		errors.append("%s.backswing 必须为非负数" % class_id)
+	if aoe_radius < 0.0:
+		errors.append("%s.aoe_radius 必须为非负数" % class_id)
+	if is_ranged and projectile_speed <= 0.0:
+		errors.append("远程职业 %s 的 projectile_speed 必须为正数" % class_id)
+	if not is_ranged and not is_melee and projectile_speed < 0.0:
+		errors.append("%s.projectile_speed 必须为非负数" % class_id)
+	if attack_interval <= 0.0:
+		errors.append("%s.attack_interval 必须为正数" % class_id)
+	elif attack_interval + NUMERIC_EPSILON < windup + backswing:
+		errors.append("%s.attack_interval 必须不小于 windup+backswing" % class_id)
+	if is_melee and windup > 0.0:
+		errors.append("近战职业 %s 的 windup 必须为 0" % class_id)
+	return errors
+
+
+## Validate all four canonical classes; unknown class ids are rejected.
+static func validate_classes(definitions: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if definitions.is_empty():
+		errors.append("职业配置为空")
+		return errors
+	var known := class_ids()
+	for class_id in known:
+		if not definitions.has(class_id):
+			errors.append("缺少职业配置 %s" % class_id)
+			continue
+		var definition = definitions[class_id]
+		if typeof(definition) != TYPE_DICTIONARY:
+			errors.append("职业 %s 的配置必须是字典" % class_id)
+			continue
+		errors.append_array(validate_class_definition(class_id, definition))
+	for raw_key in definitions.keys():
+		var key: String = String(raw_key)
+		if not known.has(key):
+			errors.append("未知职业 %s" % key)
+	return errors
+
+
+## Validate a runtime map dictionary (width/height/deployment/terrain).
+static func validate_map(map_data: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if map_data.is_empty():
+		errors.append("地图配置为空")
+		return errors
+	if typeof(map_data.get("id", null)) != TYPE_STRING or String(map_data["id"]).strip_edges().is_empty():
+		errors.append("地图 id 必须是非空字符串")
+	if typeof(map_data.get("name", null)) != TYPE_STRING:
+		errors.append("地图 name 必须是字符串")
+	var width_raw = map_data.get("width", null)
+	var height_raw = map_data.get("height", null)
+	if typeof(width_raw) != TYPE_INT or typeof(height_raw) != TYPE_INT:
+		errors.append("地图 width/height 必须是整数")
+		return errors
+	var width := int(width_raw)
+	var height := int(height_raw)
+	if width <= 0 or height <= 0:
+		errors.append("地图 width/height 必须为正整数")
+		return errors
+	var deployment_raw = map_data.get("deployment", null)
+	if typeof(deployment_raw) != TYPE_ARRAY:
+		errors.append("地图 deployment 必须是字符串数组")
+		return errors
+	var rows: Array = deployment_raw
+	if rows.size() != height:
+		errors.append("地图 deployment 行数与 height 不一致")
+		return errors
+	for row_index in rows.size():
+		if typeof(rows[row_index]) != TYPE_STRING:
+			errors.append("地图第 %d 行必须是字符串" % (row_index + 1))
+			continue
+		var line := String(rows[row_index])
+		if line.length() != width:
+			errors.append("地图第 %d 行长度与 width 不一致" % (row_index + 1))
+			continue
+		for column_index in line.length():
+			var code := line[column_index]
+			if code != "0" and code != "1" and code != "2":
+				errors.append("地图第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+				break
+	if map_data.has("terrain"):
+		var terrain_raw = map_data["terrain"]
+		if typeof(terrain_raw) != TYPE_ARRAY:
+			errors.append("地图 terrain 必须是字符串数组")
+		else:
+			var terrain_rows: Array = terrain_raw
+			if terrain_rows.size() != height:
+				errors.append("地图 terrain 行数与 height 不一致")
+			else:
+				for row_index in terrain_rows.size():
+					if typeof(terrain_rows[row_index]) != TYPE_STRING:
+						errors.append("地图 terrain 第 %d 行必须是字符串" % (row_index + 1))
+						continue
+					var terrain_line := String(terrain_rows[row_index])
+					if terrain_line.length() != width:
+						errors.append("地图 terrain 第 %d 行长度与 width 不一致" % (row_index + 1))
+						continue
+					var deployment_line := ""
+					if row_index < rows.size() and typeof(rows[row_index]) == TYPE_STRING:
+						deployment_line = String(rows[row_index])
+					for column_index in terrain_line.length():
+						var kind := terrain_line[column_index]
+						if kind != "." and kind != "#" and kind != "F":
+							errors.append("地图 terrain 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+							break
+						if kind == "#" and column_index < deployment_line.length():
+							var code := deployment_line[column_index]
+							if code == "1" or code == "2":
+								errors.append("地图 (%d, %d) 是障碍格且允许部署" % [column_index, row_index])
+	return errors
+
+
+## Validate deployment. Bodies may overlap freely and only the CENTER point is
+## validated: it must sit in the owning team's deployment cell and outside wall
+## interiors. Display extents (body_size) may overhang walls or the map border.
+## Rect hurt targets must be static, so their effective class move_speed must be 0.
+## `classes` may be empty for a placement-only validation; normalized placements
+## already carry their effective hurt fields.
+static func validate_deployment(
+	map_data: Dictionary, placements: Array, max_units: int = 4, classes: Dictionary = {}
+) -> Array[String]:
+	var errors: Array[String] = []
+	if max_units <= 0:
+		errors.append("人数上限必须为正整数")
+		return errors
+	if placements.is_empty():
+		errors.append("至少需要部署一个单位")
+		return errors
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if width <= 0 or height <= 0:
+		return errors
+	var seen_ids: Dictionary = {}
+	var occupied: Dictionary = {}
+	var red_count := 0
+	var blue_count := 0
+	for index in placements.size():
+		var label := "第 %d 个部署" % (index + 1)
+		var raw = placements[index]
+		if typeof(raw) != TYPE_DICTIONARY:
+			errors.append("%s 必须是字典" % label)
+			continue
+		var placement: Dictionary = raw
+		if typeof(placement.get("id", null)) != TYPE_STRING or String(placement["id"]).is_empty():
+			errors.append("%s 的 id 必须是非空字符串" % label)
+		else:
+			var unit_id := String(placement["id"])
+			if seen_ids.has(unit_id):
+				errors.append("部署 id 重复：%s" % unit_id)
+			else:
+				seen_ids[unit_id] = true
+		var team := ""
+		if typeof(placement.get("team", null)) != TYPE_STRING:
+			errors.append("%s 的 team 必须是字符串" % label)
+		else:
+			team = String(placement["team"])
+			if team != TEAM_RED and team != TEAM_BLUE:
+				errors.append("%s 的 team 非法：%s" % [label, team])
+				team = ""
+		var class_id := ""
+		if typeof(placement.get("class_id", null)) != TYPE_STRING or String(placement["class_id"]).is_empty():
+			errors.append("%s 的 class_id 必须是非空字符串" % label)
+		else:
+			class_id = String(placement["class_id"])
+		var position_raw = placement.get("position", null)
+		if typeof(position_raw) != TYPE_VECTOR2:
+			errors.append("%s 的 position 必须是 Vector2" % label)
+			continue
+		var position: Vector2 = position_raw
+		if not is_finite(position.x) or not is_finite(position.y):
+			errors.append("%s 的 position 必须是有限坐标" % label)
+			continue
+		var cell := Vector2i(int(floor(position.x)), int(floor(position.y)))
+		if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+			errors.append("%s 超出地图边界" % label)
+			continue
+		var center := Vector2(float(cell.x) + 0.5, float(cell.y) + 0.5)
+		if position.distance_to(center) > CENTER_EPSILON:
+			errors.append("%s 必须落在格心，一格一人" % label)
+		var cell_key := "%d,%d" % [cell.x, cell.y]
+		if occupied.has(cell_key):
+			errors.append("同一格重复部署：(%d, %d)" % [cell.x, cell.y])
+		else:
+			occupied[cell_key] = true
+		var terrain_kind := terrain_kind_at(map_data, cell)
+		if terrain_kind == "#":
+			errors.append("%s 位于障碍格 (%d, %d)" % [label, cell.x, cell.y])
+		elif terrain_kind == "F":
+			if class_id != "mage" and class_id != "archer":
+				errors.append("%s 的固定点 (%d, %d) 只允许法师或射手出生" % [label, cell.x, cell.y])
+		if team != "":
+			if allowed_team_at(map_data, cell) != team:
+				errors.append("%s 的格子 (%d, %d) 不允许 %s 方部署" % [label, cell.x, cell.y, team])
+			if team == TEAM_RED:
+				red_count += 1
+			else:
+				blue_count += 1
+		# body_size is display bounds only. It must be a positive finite vector, but
+		# it may overhang walls/borders: only the center point is validated.
+		var body_size: Vector2 = DEFAULT_BODY_SIZE
+		if placement.has("body_size"):
+			if typeof(placement["body_size"]) != TYPE_VECTOR2:
+				errors.append("%s 的 body_size 必须是 Vector2" % label)
+				continue
+			body_size = placement["body_size"]
+			if body_size.x <= 0.0 or body_size.y <= 0.0 or not is_finite(body_size.x) or not is_finite(body_size.y):
+				errors.append("%s 的 body_size 必须是正有限向量" % label)
+				continue
+		var class_definition: Dictionary = {}
+		if not class_id.is_empty() and classes.has(class_id):
+			var raw_definition = classes[class_id]
+			if typeof(raw_definition) == TYPE_DICTIONARY:
+				class_definition = raw_definition
+		var effective_shape := String(class_definition.get("hurt_shape", "circle"))
+		if effective_shape != "circle" and effective_shape != "rect":
+			effective_shape = "circle"
+		if placement.has("hurt_shape"):
+			var shape_raw = placement["hurt_shape"]
+			if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
+				errors.append("%s 的 hurt_shape 必须是 circle 或 rect" % label)
+			else:
+				effective_shape = String(shape_raw)
+		if placement.has("hurt_radius"):
+			var radius_raw = placement["hurt_radius"]
+			if (
+				not _is_number(radius_raw)
+				or not is_finite(float(radius_raw))
+				or float(radius_raw) <= 0.0
+			):
+				errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+		var radius_source := placement.has("hurt_radius") or class_definition.has("hurt_radius")
+		if effective_shape == "rect":
+			if radius_source:
+				errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+			if class_definition.has("move_speed"):
+				var speed_raw = class_definition["move_speed"]
+				if _is_number(speed_raw) and absf(float(speed_raw)) > NUMERIC_EPSILON:
+					errors.append("%s 的 rect 受击目标必须静止（move_speed=0）" % label)
+	if red_count == 0:
+		errors.append("红方至少需要一个单位")
+	if blue_count == 0:
+		errors.append("蓝方至少需要一个单位")
+	if red_count > max_units:
+		errors.append("红方单位数超过上限 %d" % max_units)
+	if blue_count > max_units:
+		errors.append("蓝方单位数超过上限 %d" % max_units)
+	return errors
+
+
+# ---------------------------------------------------------------------------
+# Map cell helpers (same notation as the old battle core)
+# ---------------------------------------------------------------------------
+
+static func deployment_code_at(map_data: Dictionary, cell: Vector2i) -> String:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if width <= 0 or height <= 0:
+		return ""
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return ""
+	var deployment = map_data.get("deployment", null)
+	if typeof(deployment) != TYPE_ARRAY:
+		return ""
+	var rows: Array = deployment
+	if cell.y >= rows.size():
+		return ""
+	if typeof(rows[cell.y]) != TYPE_STRING:
+		return ""
+	var line := String(rows[cell.y])
+	if cell.x >= line.length():
+		return ""
+	return line[cell.x]
+
+
+## '.' ground, '#' obstacle, 'F' fixed platform. Out of bounds is '#'.
+static func terrain_kind_at(map_data: Dictionary, cell: Vector2i) -> String:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return "#"
+	var terrain = map_data.get("terrain", null)
+	if typeof(terrain) != TYPE_ARRAY:
+		return "."
+	var rows: Array = terrain
+	if cell.y >= rows.size():
+		return "."
+	if typeof(rows[cell.y]) != TYPE_STRING:
+		return "."
+	var line := String(rows[cell.y])
+	if cell.x >= line.length():
+		return "."
+	return line[cell.x]
+
+
+static func allowed_team_at(map_data: Dictionary, cell: Vector2i) -> String:
+	var code := deployment_code_at(map_data, cell)
+	if code == "1":
+		return TEAM_RED
+	if code == "2":
+		return TEAM_BLUE
+	return ""
+
+
+static func is_deployment_allowed(map_data: Dictionary, cell: Vector2i, team: String) -> bool:
+	return allowed_team_at(map_data, cell) == team
+
+
+# ---------------------------------------------------------------------------
+# Preset maps
+# ---------------------------------------------------------------------------
+
+static func _normal_map() -> Dictionary:
+	var rows: Array[String] = []
+	for _index in 8:
+		rows.append("1110000222")
+	return {
+		"id": "normal",
+		"name": "常规 10x8",
+		"width": 10,
+		"height": 8,
+		"deployment": rows
+	}
+
+
+static func _open_map() -> Dictionary:
+	var rows: Array[String] = []
+	for _index in 10:
+		rows.append("111100000002222")
+	return {
+		"id": "open15x10",
+		"name": "开放 15x10",
+		"width": 15,
+		"height": 10,
+		"deployment": rows
+	}

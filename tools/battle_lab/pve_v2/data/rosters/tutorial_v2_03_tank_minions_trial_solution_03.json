@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_03_tank_minions_trial",
+  "placements": [
+    {
+      "cell": [
+        2.0,
+        3.0
+      ],
+      "class_id": "tank",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        1.0,
+        2.0
+      ],
+      "class_id": "warrior",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        1.0,
+        3.0
+      ],
+      "class_id": "warrior",
+      "id": "p3"
+    },
+    {
+      "cell": [
+        1.0,
+        4.0
+      ],
+      "class_id": "mage",
+      "id": "p4"
+    }
+  ]
+}

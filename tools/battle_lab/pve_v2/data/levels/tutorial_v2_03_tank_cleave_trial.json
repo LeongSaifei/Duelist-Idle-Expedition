@@ -1,0 +1,101 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_03_tank_cleave_trial",
+  "name": "试验：近战群攻卫（坦克）",
+  "description": "近战局部群攻卫配两名杂兵：前排承伤，远程保持距离。四人自由布阵。",
+  "map": {
+    "width": 9,
+    "height": 7,
+    "terrain": [
+      "...###...",
+      "...###...",
+      ".........",
+      ".........",
+      ".........",
+      "...###...",
+      "...###..."
+    ],
+    "deployment": [
+      "000000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "fodder": {
+      "class_id": "warrior",
+      "name": "轻装杂兵",
+      "description": "极低生命近战，单体攻击。",
+      "stats": {
+        "hp": 6,
+        "damage": 4,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "cleaver": {
+      "class_id": "mage",
+      "name": "近战群攻卫",
+      "description": "法师型短射程群攻，贴近后攻击目标附近的小范围区域。",
+      "stats": {
+        "hp": 400,
+        "damage": 30,
+        "attack_interval": 0.8,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 64.0,
+        "aoe_radius": 0.8
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "cleaver",
+          "cell": [
+            7,
+            3
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "fodder",
+          "cell": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "fodder",
+          "cell": [
+            6,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

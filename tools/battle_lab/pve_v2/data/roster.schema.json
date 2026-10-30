@@ -1,0 +1,74 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://duelist-idle-expedition.invalid/schema/pve-v2-roster.json",
+	"title": "PvE roster (schema v2)",
+	"description": "PvE v2 阵容文档。level_id 必须与关卡 id 完全一致；placements 为红方玩家单位，一格一人、最多 min(rules.max_units, 部署格数)。id 必须是 p<正整数> 且在全关卡唯一、不复用。grid cell 为 0 基 [x, y]。",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schema_version",
+		"level_id",
+		"placements"
+	],
+	"properties": {
+		"schema_version": {
+			"const": 2
+		},
+		"level_id": {
+			"type": "string",
+			"minLength": 1
+		},
+		"placements": {
+			"type": "array",
+			"minItems": 1,
+			"maxItems": 12,
+			"items": {
+				"$ref": "#/$defs/placement"
+			}
+		}
+	},
+	"$defs": {
+		"placement": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"id",
+				"class_id",
+				"cell"
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^p[1-9][0-9]*$"
+				},
+				"class_id": {
+					"enum": [
+						"tank",
+						"warrior",
+						"mage",
+						"archer"
+					]
+				},
+				"cell": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 2,
+					"prefixItems": [
+						{
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 31
+						},
+						{
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 31
+						}
+					],
+					"items": false,
+					"description": "必须是 deployment=\"1\" 的格；F 上只能放 mage/archer。"
+				}
+			}
+		}
+	}
+}

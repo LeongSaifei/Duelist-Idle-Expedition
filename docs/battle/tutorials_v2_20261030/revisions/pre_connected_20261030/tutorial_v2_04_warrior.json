@@ -1,0 +1,157 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_04_warrior",
+  "name": "教学④：独当一面（战士）",
+  "description": "上下两片战场不能互相支援。下路安排一个善于单挑的战士；上路用另两人应对杂兵。部署名额有限，尝试让一个人解决一股敌人。",
+  "map": {
+    "width": 8,
+    "height": 11,
+    "terrain": [
+      "........",
+      "........",
+      "........",
+      "########",
+      "########",
+      "########",
+      "########",
+      "........",
+      "........",
+      "........",
+      "........"
+    ],
+    "deployment": [
+      "11100000",
+      "11100000",
+      "11100000",
+      "00000000",
+      "00000000",
+      "00000000",
+      "00000000",
+      "11100000",
+      "11100000",
+      "11100000",
+      "11100000"
+    ]
+  },
+  "rules": {
+    "max_units": 3,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "duelist": {
+      "class_id": "warrior",
+      "name": "侧翼斗士",
+      "description": "持续近战输出；战士以高单体伤害取胜，坦克单挑则伤害不足。",
+      "stats": {
+        "hp": 180.0,
+        "damage": 15.0,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "mob": {
+      "class_id": "warrior",
+      "name": "上路散兵",
+      "description": "数量较多的普通近战；可以用不同的双人组合处理。",
+      "stats": {
+        "hp": 40.0,
+        "damage": 4.0,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "duelist",
+          "cell": [
+            6,
+            8
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "mob",
+          "cell": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "mob",
+          "cell": [
+            6,
+            0
+          ]
+        },
+        {
+          "id": "e4",
+          "template_id": "mob",
+          "cell": [
+            7,
+            0
+          ]
+        },
+        {
+          "id": "e5",
+          "template_id": "mob",
+          "cell": [
+            5,
+            1
+          ]
+        },
+        {
+          "id": "e6",
+          "template_id": "mob",
+          "cell": [
+            6,
+            1
+          ]
+        },
+        {
+          "id": "e7",
+          "template_id": "mob",
+          "cell": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": "e8",
+          "template_id": "mob",
+          "cell": [
+            5,
+            2
+          ]
+        },
+        {
+          "id": "e9",
+          "template_id": "mob",
+          "cell": [
+            6,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

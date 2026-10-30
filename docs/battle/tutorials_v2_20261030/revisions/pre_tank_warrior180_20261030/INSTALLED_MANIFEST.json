@@ -1,0 +1,19 @@
+{
+  "revision": "crossroads_tank6_20261030",
+  "previous_manifest": "revisions/pre_crossroads_tank6_20261030/INSTALLED_MANIFEST.json",
+  "pushed": false,
+  "level_sha256": "5bb19514bdb63942976b464c353cb9619758e424fdaa82a3b5e824a7aea1db01",
+  "cases": 256,
+  "placement_scope": "original four positions only; not all 21-cell formations",
+  "class_balance": {
+    "tank_damage_before": 7,
+    "tank_damage_after": 6,
+    "enemy_mage_damage": 15
+  },
+  "class_files_changed": [
+    "scripts\\battle_core\\point_circle\\config.gd",
+    "tools\\battle_lab\\fixtures\\fixture_normal.json",
+    "tools\\battle_lab\\fixtures\\normal_7x10_6v10.json",
+    "tools\\battle_lab\\pve\\fixtures\\normal_7x10_6v10.json"
+  ]
+}

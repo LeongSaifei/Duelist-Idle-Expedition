@@ -1,0 +1,109 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_03_tank_minions_trial",
+  "name": "试验：精英与杂兵（坦克）",
+  "description": "两名高攻速重剑士配两名杂兵，四人宽前线试验。正式坦克关保留。",
+  "map": {
+    "width": 9,
+    "height": 7,
+    "terrain": [
+      "...###...",
+      "...###...",
+      ".........",
+      ".........",
+      ".........",
+      "...###...",
+      "...###..."
+    ],
+    "deployment": [
+      "000000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "assault_warrior": {
+      "class_id": "warrior",
+      "name": "高攻速重剑士",
+      "description": "210生命，单次30伤害，间隔0.65秒；单体近战。",
+      "stats": {
+        "hp": 210,
+        "damage": 30,
+        "attack_interval": 0.65,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "fodder": {
+      "class_id": "warrior",
+      "name": "轻装杂兵",
+      "description": "极低生命近战，单体攻击。",
+      "stats": {
+        "hp": 6,
+        "damage": 4,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "assault_warrior",
+          "cell": [
+            7,
+            2
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "assault_warrior",
+          "cell": [
+            7,
+            4
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "fodder",
+          "cell": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "e4",
+          "template_id": "fodder",
+          "cell": [
+            6,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

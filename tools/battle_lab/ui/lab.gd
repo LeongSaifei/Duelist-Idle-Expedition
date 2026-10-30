@@ -805,6 +805,14 @@ func _build_ui() -> void:
 		mode_button.pressed.connect(open_pve_tool.bind(bool(entry.editor)))
 		header.add_child(mode_button)
 		_pve_buttons.append(mode_button)
+	var v2_menu := MenuButton.new()
+	v2_menu.text = "PvE v2"
+	v2_menu.name = "PveV2Menu"
+	v2_menu.get_popup().add_item("新版关卡测试", 0)
+	v2_menu.get_popup().add_item("新版关卡编辑", 1)
+	v2_menu.get_popup().id_pressed.connect(func(id: int): open_pve_tool(id == 1, true))
+	header.add_child(v2_menu)
+	_pve_buttons.append(v2_menu)
 	var header_spacer := Control.new()
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(header_spacer)
@@ -1325,11 +1333,13 @@ func _on_editor_apply(document: Dictionary) -> void:
 
 
 ## PvE tools own detached level documents; returning preserves the red/blue draft.
-func open_pve_tool(editor: bool = false) -> Array[String]:
+func open_pve_tool(editor: bool = false, version2: bool = false) -> Array[String]:
 	if phase != "preparing" or _map_editor != null:
 		return ["请先重置战斗并关闭地图编辑器，再打开 PvE 工具。"]
 	if _pve_tool != null: return []
 	var path := "res://tools/battle_lab/pve/pve_editor.gd" if editor else "res://tools/battle_lab/pve/pve_tester.gd"
+	if version2:
+		path = "res://tools/battle_lab/pve_v2/pve_v2_editor.gd" if editor else "res://tools/battle_lab/pve_v2/pve_v2_tester.gd"
 	var script = load(path)
 	if script == null:
 		var errors: Array[String] = ["无法加载 PvE 工具，请查看日志。"]

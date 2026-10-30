@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_01_tank",
+  "name": "教学①：稳住前线（坦克）",
+  "description": "两名横扫重卫从中央狭道接敌。把坦克放在接敌前方，其他角色在后方保持输出距离；狭道不阻挡弹体。所有职业均可选。",
+  "map": {
+    "width": 9,
+    "height": 7,
+    "terrain": [
+      "...###...",
+      "...###...",
+      "...###...",
+      ".........",
+      "...###...",
+      "...###...",
+      "...###..."
+    ],
+    "deployment": [
+      "000000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 3,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "sweeper": {
+      "class_id": "mage",
+      "name": "横扫重卫",
+      "description": "耐打的近距离范围攻击敌人；扎堆的脆皮近战容易一起受伤。",
+      "stats": {
+        "hp": 280.0,
+        "damage": 7.0,
+        "attack_interval": 0.6,
+        "range": 2.0,
+        "windup": 0.1,
+        "backswing": 0.15,
+        "move_speed": 1.0,
+        "radius": 0.3,
+        "projectile_speed": 8.0,
+        "aoe_radius": 1.05
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "sweeper",
+          "cell": [
+            7,
+            2
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "sweeper",
+          "cell": [
+            7,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

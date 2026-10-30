@@ -1,0 +1,100 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_04_warrior",
+  "name": "教学④：四面迎敌（战士）",
+  "description": "十字路口四面接敌：四个部署位自由选职业，用战士单挑守住来路。敌人仅作单体近战攻击。",
+  "map": {
+    "width": 11,
+    "height": 11,
+    "terrain": [
+      "####...####",
+      "####...####",
+      "####...####",
+      "####...####",
+      "...........",
+      "...........",
+      "...........",
+      "####...####",
+      "####...####",
+      "####...####",
+      "####...####"
+    ],
+    "deployment": [
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "00000100000",
+      "00000000000",
+      "00010001000",
+      "00000000000",
+      "00000100000",
+      "00000000000",
+      "00000000000",
+      "00000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 180.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "duelist": {
+      "class_id": "warrior",
+      "name": "突击步兵",
+      "description": "四路各一名，单体近战，无范围伤害。",
+      "stats": {
+        "hp": 180,
+        "damage": 15,
+        "attack_interval": 1.0,
+        "range": 0.3,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "四路同时进攻",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "duelist",
+          "cell": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "duelist",
+          "cell": [
+            0,
+            5
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "duelist",
+          "cell": [
+            10,
+            5
+          ]
+        },
+        {
+          "id": "e4",
+          "template_id": "duelist",
+          "cell": [
+            5,
+            10
+          ]
+        }
+      ]
+    }
+  ]
+}

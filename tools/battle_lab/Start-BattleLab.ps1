@@ -1,7 +1,8 @@
-﻿param([string]$GodotPath = '', [switch]$Test, [switch]$SmokeTest, [ValidateSet('Duel','Pve','Editor')][string]$Mode = 'Duel')
+﻿param([string]$GodotPath = '', [switch]$Test, [switch]$SmokeTest, [ValidateSet('Duel','Pve','Editor','PveV2','EditorV2')][string]$Mode = 'Duel')
 $ErrorActionPreference = 'Stop'
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$logRoot = Join-Path $repoRoot '.local/artifacts\battle_lab'
+$v2Mode = $Mode -in @('PveV2','EditorV2')
+$logRoot = Join-Path $repoRoot $(if ($v2Mode) { '.local/artifacts/battle_lab_v2' } else { '.local/artifacts/battle_lab' })
 try {
     if (-not $GodotPath) {
         $candidates = @((Join-Path $repoRoot '.tools\Godot-4.7.2\Godot_v4.7.2-stable_win64.exe'), $env:GODOT_PATH)
@@ -20,7 +21,7 @@ try {
         $GodotPath = $engine
     }
     $GodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
-    $scenePath = switch ($Mode) { 'Pve' { 'res://tools/battle_lab/pve/main.tscn' } 'Editor' { 'res://tools/battle_lab/pve/editor.tscn' } default { 'res://tools/battle_lab/main.tscn' } }
+    $scenePath = switch ($Mode) { 'Pve' { 'res://tools/battle_lab/pve/main.tscn' } 'Editor' { 'res://tools/battle_lab/pve/editor.tscn' } 'PveV2' { 'res://tools/battle_lab/pve_v2/main.tscn' } 'EditorV2' { 'res://tools/battle_lab/pve_v2/editor.tscn' } default { 'res://tools/battle_lab/main.tscn' } }
     New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
     $oldAppData = $env:APPDATA
     try {
@@ -29,6 +30,10 @@ try {
         if ($Test -or $SmokeTest) {
             $coreCases = @('test_map_border', 'test_wall_union')
             $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration','test_pve_rules','test_pve_ui','test_pve_waves','test_pve_preview_model','test_pve_preview_board','test_pve_entry','test_pve_normal_fixture','test_pve_tank_lesson') + $coreCases } else { @('smoke') }
+            if ($Test -and $v2Mode) {
+                $cases = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'tools/battle_lab/pve_v2/tests') -Filter 'test_*.gd' -File | Sort-Object Name | ForEach-Object { $_.BaseName })
+                if ($cases.Count -eq 0) { throw 'No PvE v2 test scripts found.' }
+            }
             foreach ($case in $cases) {
                 $stdout = Join-Path $logRoot ($case + '.stdout.log')
                 $stderr = Join-Path $logRoot ($case + '.stderr.log')
@@ -36,7 +41,7 @@ try {
                 if ($case -eq 'smoke') {
                     $arguments += @($scenePath, '--quit-after', '180')
                 } else {
-                    $scriptRoot = if ($case -in $coreCases) { 'res://tests/battle_core/' } elseif ($case -like 'test_pve_*') { 'res://tools/battle_lab/pve/tests/' } else { 'res://tools/battle_lab/tests/' }
+                    $scriptRoot = if ($v2Mode) { 'res://tools/battle_lab/pve_v2/tests/' } elseif ($case -in $coreCases) { 'res://tests/battle_core/' } elseif ($case -like 'test_pve_*') { 'res://tools/battle_lab/pve/tests/' } else { 'res://tools/battle_lab/tests/' }
                     $arguments += @('--script', ($scriptRoot + $case + '.gd'), '--', ('--out="' + (Join-Path $logRoot ($case + '.json')) + '"'))
                 }
                 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WorkingDirectory $repoRoot -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr

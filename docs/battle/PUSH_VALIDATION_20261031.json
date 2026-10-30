@@ -1,0 +1,190 @@
+{
+  "date": "2026-10-31",
+  "selected_regressions": [
+    {
+      "name": "cleave_delivery",
+      "exit_code": 0,
+      "seconds": 1.16,
+      "summary": [
+        "RESULT_JSON {\"checks\":5,\"failures\":[],\"passed\":true,\"results\":[{\"area_errors\":0,\"errors\":[],\"index\":1,\"max_targets_per_hit\":1,\"outcome\":\"clear\",\"ranged_hits\":0,\"seconds\":10.6833333333333},{\"area_errors\":0,\"errors\":[],\"index\":2,\"max_targets_per_hit\":1,\"outcome\":\"clear\",\"ranged_hits\":2,\"seconds\":13.9666666666667},{\"area_errors\":0,\"errors\":[],\"index\":3,\"max_targets_per_hit\":2,\"outcome\":\"clear\",\"ranged_hits\":4,\"seconds\":16.3166666666667},{\"area_errors\":0,\"errors\":[],\"index\":4,\"max_targets_per_hit\":2,\"outcome\":\"clear\",\"ranged_hits\":0,\"seconds\":11.8},{\"area_errors\":0,\"errors\":[],\"index\":5,\"max_targets_per_hit\":4,\"outcome\":\"party_dead\",\"ranged_hits\":0,\"seconds\":6.2}]}"
+      ],
+      "script_errors": [],
+      "report": {
+        "checks": 5,
+        "failures": [],
+        "passed": true,
+        "results": [
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 1,
+            "max_targets_per_hit": 1,
+            "outcome": "clear",
+            "ranged_hits": 0,
+            "seconds": 10.6833333333333
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 2,
+            "max_targets_per_hit": 1,
+            "outcome": "clear",
+            "ranged_hits": 2,
+            "seconds": 13.9666666666667
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 3,
+            "max_targets_per_hit": 2,
+            "outcome": "clear",
+            "ranged_hits": 4,
+            "seconds": 16.3166666666667
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 4,
+            "max_targets_per_hit": 2,
+            "outcome": "clear",
+            "ranged_hits": 0,
+            "seconds": 11.8
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 5,
+            "max_targets_per_hit": 4,
+            "outcome": "party_dead",
+            "ranged_hits": 0,
+            "seconds": 6.2
+          }
+        ]
+      }
+    },
+    {
+      "name": "simulation",
+      "exit_code": 0,
+      "seconds": 1.05,
+      "summary": [
+        "V2 SIM RESULT: 184 checks, 0 failures"
+      ],
+      "script_errors": []
+    },
+    {
+      "name": "navigation_cache",
+      "exit_code": 0,
+      "seconds": 12.34,
+      "summary": [
+        "{\"checks\":179,\"failures\":[],\"passed\":true}"
+      ],
+      "script_errors": []
+    },
+    {
+      "name": "connectivity",
+      "exit_code": 0,
+      "seconds": 0.68,
+      "summary": [
+        "REPORT_JSON {\"checks\":66,\"failures\":[],\"passed\":true}"
+      ],
+      "script_errors": [],
+      "report": {
+        "checks": 66,
+        "failures": [],
+        "passed": true
+      }
+    },
+    {
+      "name": "preview_async",
+      "exit_code": 0,
+      "seconds": 7.34,
+      "summary": [
+        "{\"checks\":54,\"failures\":[],\"metrics\":{\"all_waves_wall_ms\":1274.811,\"cached_click_max_ms\":0.277,\"first_click_ms\":0.095,\"set_context_ms\":18.562},\"passed\":true}"
+      ],
+      "script_errors": []
+    }
+  ],
+  "additional_regressions": [
+    {
+      "name": "converter",
+      "exit_code": 0,
+      "script_errors": []
+    },
+    {
+      "name": "trial_replay",
+      "exit_code": 0,
+      "script_errors": [],
+      "report": {
+        "checks": 5,
+        "failures": [],
+        "passed": true,
+        "results": [
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 1,
+            "max_targets_per_hit": 1,
+            "outcome": "clear",
+            "ranged_hits": 0,
+            "seconds": 10.6833333333333
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 2,
+            "max_targets_per_hit": 1,
+            "outcome": "clear",
+            "ranged_hits": 2,
+            "seconds": 13.9666666666667
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 3,
+            "max_targets_per_hit": 2,
+            "outcome": "clear",
+            "ranged_hits": 4,
+            "seconds": 16.3166666666667
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 4,
+            "max_targets_per_hit": 2,
+            "outcome": "clear",
+            "ranged_hits": 0,
+            "seconds": 11.8
+          },
+          {
+            "area_errors": 0,
+            "errors": [],
+            "index": 5,
+            "max_targets_per_hit": 4,
+            "outcome": "party_dead",
+            "ranged_hits": 0,
+            "seconds": 6.2
+          }
+        ]
+      }
+    },
+    {
+      "name": "tester_smoke",
+      "exit_code": 0,
+      "script_errors": []
+    },
+    {
+      "name": "editor_smoke",
+      "exit_code": 0,
+      "script_errors": []
+    }
+  ],
+  "asset_layout_exit": 0,
+  "file_io_regression": {
+    "status": "blocked_by_environment",
+    "suite": "test_v2_data",
+    "checks_passed": 71,
+    "checks_total": 79,
+    "notes": "Godot自动化进程在迁移目录和当前账户临时目录均无法创建/写入文件，错误7/12/20；因此8项写入/往返/子进程转换检查未通过。未将本报告表述为全套通过，未修改安全设置或弱化测试。"
+  },
+  "sensitive_scan": "No dsh token / GitHub token / private key / OpenAI key matches in reviewed pending text files. LOCAL_IDEAS.md remains ignored."
+}
