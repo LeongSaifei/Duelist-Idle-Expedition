@@ -1,11 +1,9 @@
-> 2026-10-24 更新：当前独立 v28 模块已入库，入口与使用方式见 [BATTLE_CORE_V28.md](BATTLE_CORE_V28.md)。尚未接入游戏。下文记录的是旧实验/旧PvE接口，其中部分目录不在当前main中，不能据此直接替换当前游戏调用链。
->
-> 2026-10-24 补记（`feat/growth-system` 分支）：v28 **已经接入游戏**。远征（养成战斗）已整体换到
-> `scripts/battle_core/point_circle/`，旧 `battle_sim.gd` / `battle_config.gd` 已从本分支删除，
-> 所以下文"当前正式 PvE 入口 = `pve_sim.gd` + `battle_sim.gd`"这一栏在本分支不再成立。
-> 接入细节见 `GROWTH_SYSTEM.md` §17。
+# 战斗核心接口文档（旧实验与 PvE）
 
-# 战斗核心接口文档
+> 本文主体整理于 2026-10-22，保留 v4/v5/v6 实验核心与旧 PvE 的接口细节。“当前正式 PvE”等称呼是当时的状态，`experiments/` 中部分路径不在当前仓库。正式养成远征现已接入 v28，当前入口见 [战斗接入导航](integration.md)，核心说明见 [v28](BATTLE_CORE_V28.md) 和 [缓冲 API](BATTLE_CORE_BUFFERING.md)。不要据此替换当前游戏调用链。
+
+历史接入过程见 [养成演进记录](../gameplay/GROWTH_SYSTEM.md) §17。
+
 
 更新：2026-10-22。本文根据当前本地源码整理，描述已经实现的接口，不代表未来接口承诺。代码路径以仓库根目录为基准。适用 Godot 4.7.2 / GDScript。
 

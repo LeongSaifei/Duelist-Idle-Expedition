@@ -37,3 +37,11 @@ sprite/
 4. 若新增角色行，必须扩展原生表格与统计公式范围，并同步动画明细。资源目录变化按仓库素材规范验证。
 
 批次历史见 [98–113](records/98-113/README.md)、[114–128](records/114-128/README.md)。来源、当前与历史文件的判定见 [制作资料索引](concepts/README.md)。
+
+## 在 Godot 中使用
+
+正式 PNG 位于 `assets/sprites/`，Godot 定义位于 `assets/animations/characters/`。完整目录读取 `gallery_catalog.json`；`catalog.json` 保留早期图集兼容用途，不代表当前全部资源。
+
+将角色的 `animated_sprite.tscn` 拖入场景即可播放，或将 `sprite_frames.tres` 赋给 AnimatedSprite2D。角色场景已包含对应精度的显示缩放；不要为了统一画布尺寸改写源帧和锚点。
+
+打开 `scenes/dev/previews/sprite_animation_preview.tscn` 按 F6，可独立选择角色、动作、镜像、缩放、暂停与倍速。资源发布和检查见 [处理工具](../../../tools/sprite_cleanup/README.md)，当前数量与颜色来源见 [美术资料首页](../README.md)。旧横向图集生成器用于兼容流程，不能覆盖当前 HD 正式资源。

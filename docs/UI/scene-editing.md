@@ -1,6 +1,6 @@
 # 在 Godot 编辑器中调整界面
 
-打开 `scenes/main.tscn`，展开 `GameView`，或直接打开下列子场景。固定控件已经保存在场景文件中；运行时脚本不再重新创建这些控件。
+打开 `scenes/main.tscn`，展开 `GameView`，或直接打开下列子场景。主要固定控件保存在场景文件中；角色卡片、整备信息栏、属性分组与部分装饰由脚本在运行时创建或重排。编辑器预览与最终运行布局可能不同，尤其需要结合 `roster_page.gd` 查看。
 
 | 场景 | 用途 |
 | --- | --- |
@@ -43,13 +43,13 @@
 
 景物不再通过 `_draw()`、`pieces` 数组或坐标生成器绘制。`camp_facility.gd` 只负责牌匾交互状态，`camp_scenery.gd` 与 `camp_texture_motion.gd` 只处理动画暂停/恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
 
-字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，像素边框和图标资源在 `assets/ui/skin/`；场景中的 Theme Overrides 可以覆盖公共主题。
+字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，公共边框与纸面样式在 `assets/ui/samurai/`，图标图片在 `assets/ui/icons/`；场景中的 Theme Overrides 可以覆盖公共主题。
 
 ## 脚本与动态内容
 
 `scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点、连接交互、投影数据，动态填充成员卡片；`enemy_gallery.gd` 动态填充敌人卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
 
-`scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。日式暗黑主题、交互与素材说明见 [dark-art-direction.md](dark-art-direction.md)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
+`scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。当前主题见 [统一主题](samurai-theme.md)，整备页的布局和卡片说明见 [旅团整备](roster-preparation.md)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
 
 编辑组件本身时优先打开它的源场景；在父场景中修改实例需要启用 Editable Children，并注意这是该实例的覆盖。
 
@@ -57,10 +57,10 @@
 
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/test_runner.gd
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . -- --smoke-test --keyboard-smoke
+/Applications/Godot.app/Contents/MacOS/Godot --path . -- --smoke-test --keyboard-smoke
 ```
 
-场景回归检查覆盖固定节点在进入场景树前存在、修改文字和重排节点后绑定仍有效、不会重复创建固定控件，以及调整窗口大小后保留建筑的编辑位置。完整流程使用隔离存档。键盘模式检查真实焦点和键盘输入，不代表原生鼠标命中验证；当前无窗口模式的鼠标测试在迁移前后均有相同的 57 项失败。
+场景回归检查覆盖固定节点在进入场景树前存在、修改文字和重排节点后绑定仍有效、不会重复创建固定控件，以及调整窗口大小后保留建筑的编辑位置。完整流程使用隔离存档。键盘模式检查真实焦点和键盘输入，不代表原生鼠标命中验证；验收命令与失败报告的记录方式见 [检查与验收](../development/testing.md)，不把无窗口测试当成桌面行为通过证明。
 
 ## 武者名录与图鉴的共用组件
 
@@ -70,20 +70,14 @@
 | --- | --- |
 | `character_index.tscn` | 搜索、数量、卡片网格、滚动与空状态；Header / Filters 容器接收页面专属分类控件 |
 | `character_portrait.tscn` | 标题、纸纹鸟居舞台、等比像素预览、动作、重播、暂停、倍速与翻页；Extras 接收页面专属按钮 |
-| `character_journal.tscn` | 可滚动资料与固定底部操作区；Content 接收属性/技能/本传，Actions 接收固定的上阵按钮 |
+| `character_journal.tscn` | 可滚动资料与固定底部操作区；Content 接收属性/技能/本传，Actions 保留给页面专属操作；旅团不再放上下阵按钮 |
 
 `enemy_gallery.gd` 提供图鉴分类、条目和技能演示；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`GameView` 投影养成状态，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
 
-在上述共用子场景中调整间距、舞台和播放器会同时作用于两页。页面专属内容在各自继承场景中编辑。名录的 `game_ref` 绑定保存在场景中，进入场景树前即可读取。两页使用同一绘卷主题 `assets/ui/codex/theme.tres`，主操作采用朱印色，未解锁仅灰化立绘。
+在上述共用子场景中调整间距、舞台和播放器会同时作用于两页。页面专属内容在各自继承场景中编辑。名录的 `game_ref` 绑定保存在场景中，进入场景树前即可读取。两页继承统一主题 `assets/ui/game_theme.tres`，主操作采用朱印色；旅团卡片使用独立浮纸材质，未实装状态由数据与提示表达。
 
 ## 旅团整备的信息架构
 
-![统一旅团整备：出阵、成长与兵装](roster-preparation.png)
+整备页当前为：左侧插画名录，中间上半区信息栏与动画、下半区横排上阵卡片，右侧属性、战技和培养操作。上下阵通过拖放即时执行，没有右侧上下阵按钮和二次确认。窗口大小变化时保持上阵栏位于展示区下方。
 
-不再维护独立锻造页，也不再用四个顶部标签展示相同名录。左侧只有一份武者列表，搜索框下的筛选提供“全部武者 / 已加入旅团 / 待招募”；出阵成员由 `party_lineup.tscn` 显示为快捷按钮，点击后选中对应已拥有武者。卡片同时显示等级与出阵标记。
-
-右侧先显示属性和固有战技，随后是修习与兵装。两项培养操作复用 `growth_action.tscn`（标题、下级收益、不可用原因、操作按钮）。未拥有角色只显示招募，未实装素材不提供培养数值；兵装只对已拥有角色开放。上阵/撤下按钮固定在右侧底部，仍经过原有确认流程。
-
-营地 `nav.forge` 保留为旧调用方的兼容入口，重定向到同一旅团页并定位强化按钮；不再生成第二套卡片、动画播放器或管理页面。强化成本来自模型快照，显示角色对应材料与金币，不按木材写死。快捷键为 1—6（远征、旅团、营地、竞技场、设置、成就）。
-
-旅团名录与图鉴共用 `gallery_catalog.json` 的完整人类目录（当前 33 人），通过 `roles("Humans")` 自动排除投射物等独立特效。`hero.visual_id` 只绑定已设计的养成成员；新增素材可搜索、选中和播放动画，未绑定数据时显示“未实装”。以后新增武者只需更新完整目录，不再另维护旅团的素材白名单。
+完整行为、运行时节点重排、动画比例与文件职责统一维护在 [旅团整备](roster-preparation.md)。旅团与图鉴通过 `roles("Humans")` 读取正式图录的全部人类本体，排除附属效果；只有 `hero.visual_id` 已绑定的玩法成员开放招募和培养，不另建素材白名单。

@@ -38,6 +38,8 @@ scenes/
 | 背景动画预览 | [dev/previews/background_animation_preview.tscn](dev/previews/background_animation_preview.tscn) |
 | 横版背景预览 | [dev/previews/background_side_scroller.tscn](dev/previews/background_side_scroller.tscn) |
 
+旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/roster-preparation.md)。
+
 具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。成就册目前由 `scripts/views/achievement_page.gd` 构建，入口建筑在 `camp/camp_dock.tscn`。
 
 战斗实验室、PvE 编辑器与测试器已整合远端脚本，正式入口位于 `dev/battle/`。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
@@ -51,3 +53,5 @@ scenes/
 - 预览、编辑和调试工具场景放 `dev/`。场景对应脚本继续使用现有 `scripts/` 分类。
 - 素材包自带的角色 / 背景动画场景继续留在 `assets/animations/`，遵循 [素材整理规范](../docs/ASSET_ORGANIZATION.md)。
 - 移动场景时保留场景 UID、节点、资源 ID、布局及 `.uid` 等关联文件，并同步更新引用、测试、工具和文档。
+
+文档总入口见 [文档导航](../docs/README.md)，完整代码和素材分工见 [工程目录](../docs/development/project-structure.md)。

@@ -1,0 +1,53 @@
+# 检查与验收
+
+[开发文档](README.md) · [素材整理规范](../ASSET_ORGANIZATION.md)
+
+从仓库根目录执行命令。以下 `Godot` 表示本机 Godot 4.7.2 可执行文件；macOS 通常为 `/Applications/Godot.app/Contents/MacOS/Godot`。
+
+## 按改动选择检查
+
+| 改动 | 检查 |
+| --- | --- |
+| 只改 Markdown 与文档目录 | 检查相对链接、导航、路径引用和 `git diff --check`；不必启动游戏 |
+| 脚本、模型、组件 | 自动测试；涉及界面时增加真实窗口检查 |
+| 运行图片、动画、资源路径 | 素材目录检查、Godot 导入、相关自动测试与回归 |
+| 营地或界面布局、拖放与窗口 | 原生窗口验证命中、滚动、缩放和鼠标操作；截图检查排版 |
+| 战斗、地图或核心接入 | 统一战斗检查与相关夹具；入口见战斗文档 |
+
+## 基础命令
+
+```sh
+python3 tools/check_asset_layout.py
+Godot --headless --path . --editor --import --quit
+Godot --headless --path . --script tests/test_runner.gd
+Godot --path . -- --smoke-test --keyboard-smoke
+git diff --check
+```
+
+目录或素材变化时按上述顺序执行。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
+
+## Windows 入口
+
+```powershell
+.\tools\Start-Game.ps1 -Test
+.\tools\Start-Game.ps1 -SmokeTest
+```
+
+测试使用独立存档；截图输出到 `.local/artifacts/`。鼠标检查要求桌面解锁且游戏窗口无遮挡。`godot --path . -- --smoke-test --keyboard-smoke` 可检查键盘流程和渲染，不替代鼠标验收。
+
+界面冒烟测试会开**真实窗口**逐个点按钮，因此带 300 秒看门狗：超时无条件退出，跑完自动清掉本次的临时存档，不会留下点了没反应的窗口。测试用例中途抛错时协程不会走到 `quit()`，这是看门狗存在的唯一理由。
+
+## 专项入口
+
+| 范围 | 命令或说明 |
+| --- | --- |
+| 旅团布局与真实拖放 | `Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke` |
+| 卡片悬浮与材质 | `Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test` |
+| 全局主题 | `Godot --path . --script tools/ui/preview_samurai_theme.gd -- --smoke-test` |
+| 角色图录 | `Godot --headless --path . --script tests/sprites/test_gallery.gd` |
+| 背景资源 | [背景制作与验证](../../assets/backgrounds/authoring/README.md) |
+| 战斗与开发工具 | `python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>` |
+
+卡片预览截图写入 `.local/artifacts/roster-redesign/` 与 `.local/artifacts/floating-cards/`。部分主题工具会更新 `docs/UI/` 中已跟踪的预览图，运行后检查 diff 再决定是否保留。
+
+验证数量、失败项和性能数据随版本变化，历史数字见 [版本说明](../RELEASE_NOTES.md)。报告时记录执行环境、实际命令与失败内容，不把旧日志当成当前通过证明。

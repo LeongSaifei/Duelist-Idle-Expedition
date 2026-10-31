@@ -1,6 +1,6 @@
 # 动画与美术资料
 
-更新时间：2026-10-30。新增、移动素材前先读 [素材整理规范](../ASSET_ORGANIZATION.md)。
+[文档首页](../README.md)。统计核对：2026-10-31。新增、移动素材前先读 [素材整理规范](../ASSET_ORGANIZATION.md)。
 
 | 查找内容 | 入口 |
 | --- | --- |
@@ -9,6 +9,7 @@
 | 角色生产记录与母图 | [制作资料索引](sprite/concepts/README.md) |
 | 最近两批交付 | [98–113](sprite/records/98-113/README.md)、[114–128](sprite/records/114-128/README.md) |
 | 旧版表格预览与脑图 | [历史参考](sprite/reference/README.md) |
+| UI 角色插画封面与来源 | [卡片素材](../../assets/ui/cards/README.md) |
 | 背景设计资料 | [背景资料](background/README.md) |
 | 素材制作与导出 | [sprite-forge](../../.agents/skills/sprite-forge/SKILL.md)、[处理工具](../../tools/sprite_cleanup/README.md) |
 

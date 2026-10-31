@@ -1,87 +1,58 @@
-# Humans illustrated card covers
+# Humans 角色插画封面
 
-`humans/` contains one finished illustration for every top-level Humans role in
-`assets/animations/characters/gallery_catalog.json` (50 covers). These are cover
-portraits, separate from the untouched pixel animations on the center stage.
+[素材规范](../../../docs/ASSET_ORGANIZATION.md) · [旅团整备与卡片表现](../../../docs/UI/roster-preparation.md)
 
-The illustrations were generated individually with the built-in ImageGen tool on
-2026-10-31, using a labeled contact sheet of the canonical pixel characters as
-identity reference. Shared direction: hand-painted gouache, fine paper grain,
-mature proportions, readable waist-up framing, parchment atmosphere, restrained
-ivory light and teal shadows. No text, borders or UI are baked into the pictures.
-The slot-card framing is a UI treatment inspired by collectible card slots; no
-commercial-game art is used.
+本目录保存名录与上阵卡片使用的插画；中间舞台继续播放原来的像素动画，两套图片各自独立。
 
-`humans/manifest.json` records each character ID, source animation resource,
-illustration filename, generated source identifier, reference coordinates, SHA-256
-and the prompt template. `humans/prompts.json` preserves all 50 exact prompts;
-`reference/human_pixel_identity.jpg` preserves the labeled reference sheet. ShadowBlade received
-an additional correction: pointed charcoal-purple hood, concealed face with golden
-eyes, violet-black leather, bronze trim and curved dagger; remove red headband,
-ribbons and sash while retaining the series' gouache finish.
+## 目录与来源
 
-To prepare new identity references, run:
+| 路径 | 内容 |
+| --- | --- |
+| `humans/*.png` | 当前 50 个 Humans 本体角色各一张正式插画，使用稳定文件名 |
+| `humans/*.png.import` | Godot 导入身份与设置；运行纹理长边限制为 512，原始 PNG 保留 |
+| `humans/manifest.json` | 角色完整 ID、动画资源、图片名、生成来源标识、参考图坐标和 SHA-256 |
+| `humans/prompts.json` | 50 张插画的完整提示词 |
+| `reference/human_pixel_identity.jpg` | 标注了角色 ID 的像素角色参考拼图 |
+
+插画于 2026-10-31 使用内置 ImageGen 逐角色生成，身份参考来自正式像素素材。统一风格为手绘水粉、细纸纹、成熟比例、清晰半身构图、羊皮纸氛围、克制的象牙色光与青色阴影。图片不包含文字、边框或 UI；卡槽式构图仅借鉴收集卡片的呈现方式，没有使用商业游戏原图。
+
+ShadowBlade 另外校正为尖顶炭紫兜帽、遮面金眼、紫黑皮甲、青铜饰边与弯匕首，移除红色头带、飘带和腰带，保留同系列水粉质感。具体来源以清单和原始提示词为准。
+
+## 更新封面
+
+准备新角色身份参考：
 
 ```sh
 Godot --path . --script tools/ui/prepare_human_card_references.gd
 ```
 
-References and intermediate output go to `.local/artifacts/roster-redesign/`.
-That tool never overwrites production illustrations. Copy selected ImageGen
-outputs into the matching stable filename, retain the existing `.import` identity,
-update the manifest hash and provenance, then reimport. Runtime imports limit the
-long edge to 512 pixels; the original finished PNGs remain available here.
-Card artwork uses linear filtering; character animation retains nearest filtering.
+工具将参考与中间结果写入 `.local/artifacts/roster-redesign/`，不会覆盖正式插画。
 
-Validation and isolated native preview:
+替换或补充素材时：
+
+1. 先检查正式图录 `assets/animations/characters/gallery_catalog.json` 和现有清单，用完整角色 ID 匹配，附属效果不作为新角色。
+2. 选定插画后放入对应稳定文件名，保留已有 `.import` 身份，不改像素角色源图。
+3. 同步清单中的来源、文件哈希与提示词；文件名需符合 `character_card.gd::set_cover()` 根据完整 ID 自动拼接的规则。
+4. 重新导入并执行素材检查、自动检查与原生预览。
+
+插画使用线性过滤；像素动画保留最近邻过滤与原有像素密度。视觉裁切由 `character_card_cover.gd` 处理，优先保留头部构图，不靠修改原图适配每个卡槽。
+
+## 卡片材质与界面职责
+
+`character_card.gd` 保持固定输入矩形，使用独立视觉纸面与软阴影。材质位于 `assets/ui/shaders/floating_card_stock.gdshader` 和 `floating_card_shadow.gdshader`；选中抬升、指针倾斜与减少动态效果由表现脚本控制，不画进 PNG。
+
+名录布局、悬浮信息、即时拖放编队、动画右键菜单与共同比例尺统一说明在 [旅团整备](../../../docs/UI/roster-preparation.md)，避免在素材文档重复维护操作规则。
+
+## 验证与预览
+
+从仓库根目录执行，`Godot` 替换为本机引擎路径：
 
 ```sh
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_runner.gd
 Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke
-```
-
-Drag an owned roster card onto an empty deployment slot. Drag a deployed slot
-back to the roster to recall it. Changes apply immediately through the existing capacity and eligibility rules,
-without confirmation dialogs, and never start an expedition. Clicking a filled slot only selects its
-member for inspection. Unowned/unimplemented covers remain inspectable but do not
-offer deployment.
-
-## Floating paper presentation
-
-Character cards now keep a fixed input/drag rectangle and an independent visual
-surface. `floating_card_stock.gdshader` supplies fixed paper fibers, fine grain,
-directional relief lighting and a restrained moving light patch. A separate
-`floating_card_shadow.gdshader` casts a broad soft shadow onto the surface below.
-Selection lifts the visual sheet; hover gives a smaller lift and pointer-driven
-foreshortening/tilt. No selected outline, red side stripe or generic button glow
-is drawn over these cards. Their existing PNGs and import identities are unchanged.
-
-The reduced-motion setting removes pointer tilt, transitions and shader time
-variation while retaining static selection depth. Decoration passes input through;
-layout, clicking and drag targets stay fixed. The visual-only demo uses no saves:
-
-```sh
 Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test
 ```
 
-It writes native frames and selected-card screenshots under
-`.local/artifacts/floating-cards/` for comparison and motion review.
-
-## Roster display and deployment layout
-
-The center column contains a narrow information rail (name, class, level and
-status), a full animation display beside it, and a horizontal deployment-card
-row underneath. Deployment portraits use the same floating stock as roster cards;
-labels are hidden and the member name/class/level are available on hover. The row
-stays beneath the display even at compact window sizes.
-
-Permanent animation button rows are hidden in the roster. Right-click the display
-to choose an action or pause/resume. Other read-only almanac screens retain their
-existing playback controls.
-
-Roster animations use one category-wide, density-normalized ruler computed from
-all Humans animation bounds, with a shared foot baseline. There is no per-character
-close-up fitting, so changing characters or actions preserves original relative
-sizes. The source frames and pixel densities are unchanged.
+原生预览使用隔离存档；截图与动效检查输出位于 `.local/artifacts/roster-redesign/` 和 `.local/artifacts/floating-cards/`，不作为正式运行依赖。

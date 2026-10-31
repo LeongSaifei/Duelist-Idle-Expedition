@@ -1,5 +1,7 @@
 # v28 standalone battle core
 
+> Historical checkpoint: the standalone-delivery statements below describe 2026-10-24. For current game integration, see [current integration](integration.md); the source hashes describe the frozen checkpoint, not later fixes.
+
 This module is published separately from the current game MVC/UI. Nothing in the game preloads it and the existing game entry scene is unchanged.
 
 ## Synchronous checkpoint
@@ -25,7 +27,7 @@ Point navigation, circular moving hurt shapes, static rectangular bosses, obstac
 
 `godot --headless --path . --script tests/battle_core/test_point_circle.gd -- --out=.local/artifacts/v28_core_checks.json`
 
-Self-contained JSON fixtures under `tests/fixtures/point_circle/`: normal, boss, 15x10 stress, hardest 8v12 and 7x10 6v10. Source hashes and relocated module hashes are recorded in BATTLE_CORE_V28_PROVENANCE.json. No dependency on ignored experiments/artifacts.
+Self-contained JSON fixtures under `tests/fixtures/point_circle/`: normal, boss, 15x10 stress, hardest 8v12 and 7x10 6v10. Source hashes and relocated module hashes are recorded in [BATTLE_CORE_V28_PROVENANCE.json](BATTLE_CORE_V28_PROVENANCE.json). No dependency on ignored experiments/artifacts.
 
 Snapshot tags: `core-v28-sync-20261024` (synchronous checkpoint); `core-v28-buffered-20261024` (background computation with bounded playback queue). See [buffered API](BATTLE_CORE_BUFFERING.md) and [acceptance](BATTLE_CORE_BUFFERING_ACCEPTANCE.md). The game entry scene remains unchanged.
 

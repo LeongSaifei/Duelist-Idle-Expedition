@@ -83,27 +83,22 @@
 
 ## 美术：营地背景、设施
 
+当前营地由可编辑场景组合，不再通过 `shell.nav[id].artwork` 动态替换建筑图。原来的四季单图交付约定属于早期方案，当前编辑入口见 [场景导航](../scenes/README.md) 与 [场景编辑](UI/scene-editing.md)。
+
 | 接入点 | 输入／约定 |
 | --- | --- |
-| `shell.camp_dock.set_background(texture: Texture2D)` | 静态背景纹理；等比填满、横向居中裁切、纵向底部对齐 |
-| `shell.nav[id].artwork = texture`，随后 `queue_redraw()` | 透明设施纹理；底部居中、等比显示；`id` 为 `roster`、`forge`、`camp`、`pvp` |
-| 四季背景 | 当前交付画布约定为 **2560×256 PNG**，四季尺寸与地面高度一致；按钮、文字、建筑、角色不合入背景 |
-| 背景显示区 | 标准 1280×128 逻辑像素；整条营地 1280×160，顶部占 32，两侧按钮栏各占 36；小屏营地高 136，背景高 104 |
-| 构图安全区 | 重点景物放在中央，两侧允许裁切；建议地面从原图 y=192 附近开始 |
-| 设施素材 | 每个设施独立透明 PNG，底部中心对齐；四季变体保持相同画布与底部基线 |
-| 头像、立绘、角色动画 | 尚无统一素材加载接口；需与角色／战斗模块确认格式后接入 |
-| 季节动画、视差、自动轮换 | 尚未实现；当前接口仅切换静态背景 |
+| `shell.camp_dock.set_background(texture: Texture2D)` | 保留的静态背景纹理接口，不负责生成四季动画或布局 |
+| `scenes/camp/camp_dock.tscn` | 各建筑的独立透明贴图、影子、牌匾与入口范围；在场景中编辑 |
+| `scenes/camp/camp_scenery.tscn`、`camp_foreground.tscn` | 远景、树木、地面与前景景物 |
+| 角色像素动画 | `CharacterLibrary` 读取 `assets/animations/characters/gallery_catalog.json`，图片在 `assets/sprites/` |
+| 插画封面 | `assets/ui/cards/humans/`；角色对应关系与来源见同目录 manifest |
+| 材质与交互 | `scripts/views/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
 
-```gdscript
-# 素材路径为接入示例，文件由美术成员提供。
-shell.camp_dock.set_background(load("res://assets/camp/spring.png"))
-shell.nav.roster.artwork = load("res://assets/camp/residence.png")
-shell.nav.roster.queue_redraw()
-```
+新增或移动素材前阅读 [素材整理规范](ASSET_ORGANIZATION.md)。运行图片和 Godot 动画定义分目录，建筑保持透明，图标动画不作用于建筑主体。
 
 ## 养成与数值
 
-入口：`shell.actions`，实现位于 `scripts/controllers/game_actions.gd`。这是直接转发到玩法模块的底层入口；完整操作及保存流程使用 `shell.controller.perform(action, id)`。界面按钮通过信号进入控制器，队伍调整先确认再执行。
+入口：`shell.actions`，实现位于 `scripts/controllers/game_actions.gd`。这是直接转发到玩法模块的底层入口；完整操作及保存流程使用 `shell.controller.perform(action, id)`。界面操作通过信号进入控制器；旅团上下阵通过拖放直接执行并保存，不弹二次确认，执行时仍重新校验。
 
 | 接口 | 返回／约定 |
 | --- | --- |
