@@ -38,6 +38,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 	# "没有 forge、但有 achievements"，不再钉死 5 这个数字——页面增减是主分支的常态。
 	check.call(not game.pages.has("forge") and game.pages.has("achievements"),
 		"growth: the forge page is gone and equipment lives in the roster")
+	var model = preload("res://scripts/models/game_model.gd").new()
+	model.state.camp = 8
+	model.state.gold = 0
+	model.state.wood = 0
+	model.state.materials["iron"] = 0
+	game.render(model.snapshot())
+	game._navigate("camp")
+	await tree.process_frame
+	var page = game.pages.camp
+	check.call(page.overview.get_node("Income/Gold/Amount").text == "+240" and game.refs.camp_upgrade.disabled, "camp overview: hourly income and expansion availability come from the model")
+	var costs: HFlowContainer = page.expansion.get_node("Costs")
+	var first_cost := costs.get_child(0)
+	page.present(model.snapshot())
+	check.call(costs.get_child_count() == 3 and costs.get_child(0) == first_cost and first_cost.tooltip_text.contains("现有 0"), "camp overview: unchanged costs keep stable controls and disclose exact shortages")
+	check.call(not game.refs.history.visible, "camp overview: the long activity journal starts folded")
+	game.show_message("营地设计验证")
+	page.get_node("Scroll/Content/JournalToggle").pressed.emit()
+	check.call(game.refs.history.visible and game.refs.history.text.contains("营地设计验证"), "camp overview: folding the journal never discards recorded events")
+	model.state.camp = 12
+	game.render(model.snapshot())
+	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "本境已筑成", "camp overview: the region ceiling replaces costs with the actual progression gate")
+	page.set_motion_enabled(false)
+	check.call(page.get_node("Scroll/Content/Top/Overview/Body/Art/House").texture.pause, "camp overview: reduced motion freezes the illustration's private animation")
 
 	game.queue_free()
 	await tree.process_frame

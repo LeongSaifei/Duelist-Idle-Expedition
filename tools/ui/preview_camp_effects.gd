@@ -37,6 +37,8 @@ func _capture() -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute("res://.local/artifacts/camp-polish")
+	if OS.get_cmdline_user_args().has("--lighting-compare"):
+		await _compare_lighting(window, dock)
 	window.get_texture().get_image().save_png("res://.local/artifacts/camp-polish/idle.png")
 	if OS.get_cmdline_user_args().has("--record"):
 		DirAccess.make_dir_recursive_absolute("res://.local/artifacts/camp-polish/frames")
@@ -64,3 +66,29 @@ func _capture() -> void:
 	DisplayServer.warp_mouse(previous_mouse)
 	print("CAMP_PREVIEW_COMPLETE")
 	quit()
+
+func _compare_lighting(window: Window, dock: Control) -> void:
+	var motion = preload("res://scripts/views/camp_texture_motion.gd")
+	motion.apply(dock, false)
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		dock.nav[key].set_motion_enabled(false)
+	dock.residents.set_motion_enabled(false)
+	var surfaces: Array[ShaderMaterial] = []
+	for item in dock.find_children("*", "CanvasItem", true, false):
+		if item.material is ShaderMaterial and item.material.shader.code.contains("camp_lighting.gdshaderinc"):
+			surfaces.append(item.material)
+	var folder := "res://.local/artifacts/camp-lighting/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for enabled in [false, true]:
+		for material in surfaces:
+			material.set_shader_parameter("lighting_strength", 0.8 if enabled else 0.0)
+		for frame in 3:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var name := "after" if enabled else "before"
+		window.get_texture().get_image().save_png(folder + name + ".png")
+	motion.apply(dock, true)
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		dock.nav[key].set_motion_enabled(true)
+	dock.residents.set_motion_enabled(true)
+	print("CAMP_LIGHTING_COMPARE_COMPLETE surfaces=%d" % surfaces.size())

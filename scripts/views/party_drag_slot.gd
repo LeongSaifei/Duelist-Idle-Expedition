@@ -19,8 +19,9 @@ func _ready() -> void:
 	_arrange()
 func _arrange() -> void:
 	super._arrange()
-	cover.position = Vector2(7,10)
-	cover.size = (size-Vector2(14,16)).max(Vector2.ONE)
+	var art_width := maxf(1.0, minf(size.x-14, (size.y-16)*COVER_ASPECT))
+	cover.size = Vector2(art_width,art_width/COVER_ASPECT)
+	cover.position = Vector2((size.x-art_width)*0.5,10)
 	art_material.set_shader_parameter("extent",cover.size)
 	if is_instance_valid(empty_icon):
 		empty_icon.size = Vector2(24,24)

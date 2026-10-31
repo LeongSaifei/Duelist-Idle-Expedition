@@ -82,6 +82,20 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(inn.texture.pause and inn.texture.current_frame == 0, "reduced motion freezes native building animation without moving it")
 	facility.set_motion_enabled(true)
 	check.call(not inn.texture.pause and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming animation preserves manually edited transforms")
+	var texture_motion = preload("res://scripts/views/camp_texture_motion.gd")
+	texture_motion.apply(dock, false)
+	facility.set_motion_enabled(false)
+	var lighting_nodes := [dock.get_node("Scenery/GrassGround"), dock.get_node("Scenery/Path"), dock.get_node("Scenery/Sky"), dock.get_node("Atmosphere"), inn]
+	var frozen := true
+	for node in lighting_nodes:
+		frozen = frozen and node.material.get_shader_parameter("motion_enabled") == 0.0
+	check.call(frozen, "reduced motion freezes cloud shadows, sunlight, ground and building lighting together")
+	texture_motion.apply(dock, true)
+	facility.set_motion_enabled(true)
+	var resumed := true
+	for node in lighting_nodes:
+		resumed = resumed and node.material.get_shader_parameter("motion_enabled") == 1.0
+	check.call(resumed and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming unified light preserves the editor-authored building position")
 	dock.free()
 
 	var preparation := Preparation.instantiate()

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://assets/ui/shaders/camp_lighting.gdshaderinc"
 uniform float motion_enabled = 1.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -15,6 +16,7 @@ void fragment() {
 	sky = mix(sky, vec3(1.0, 0.97, 0.88), smoothstep(0.48, 0.76, cloud) * 0.64);
 	float light = exp(-dot((UV - vec2(0.28, 0.1)) * vec2(2.0, 0.8), (UV - vec2(0.28, 0.1)) * vec2(2.0, 0.8)) * 3.0);
 	sky += vec3(0.06, 0.035, 0.0) * light;
+	sky += vec3(0.045, 0.032, 0.012) * camp_sunbeams(UV, t) * lighting_strength;
 	float grain = (hash(floor(FRAGCOORD.xy)) - 0.5) * 0.018;
 	COLOR = vec4(sky + grain, 1.0);
 }

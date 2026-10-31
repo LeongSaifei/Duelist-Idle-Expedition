@@ -26,9 +26,11 @@ resource_local_to_scene = true
 shader = ExtResource("sky_shader")
 
 [sub_resource type="ShaderMaterial" id="ground_material"]
+resource_local_to_scene = true
 shader = ExtResource("ground_shader")
 
 [sub_resource type="ShaderMaterial" id="grass_material"]
+resource_local_to_scene = true
 shader = ExtResource("ground_shader")
 shader_parameter/grass = 1.0
 
@@ -203,6 +205,7 @@ expand_mode = 1
 
 [node name="GrassGround" type="ColorRect" parent="." unique_id=1303316214]
 material = SubResource("grass_material")
+metadata/camp_shader_motion = true
 layout_mode = 0
 offset_top = 93.0
 anchor_right = 1.0
@@ -213,6 +216,7 @@ color = Color(0.65098, 0.709804, 0.552941, 1)
 
 [node name="Path" type="ColorRect" parent="." unique_id=1249437249]
 material = SubResource("ground_material")
+metadata/camp_shader_motion = true
 layout_mode = 0
 offset_top = 109.0
 anchor_right = 1.0

@@ -5,6 +5,7 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
 const STOCK = preload("res://assets/ui/shaders/floating_card_stock.gdshader")
 const SHADOW = preload("res://assets/ui/shaders/floating_card_shadow.gdshader")
+const COVER_ASPECT := 3.0 / 4.0
 var surface := Control.new()
 var paper := Panel.new()
 var shadow := ColorRect.new()
@@ -86,11 +87,12 @@ func _arrange() -> void:
 	stock_material.set_shader_parameter("extent",body.size)
 	shadow_material.set_shader_parameter("card_size",body.size)
 	var top := 24.0 if not status.text.is_empty() else 9.0
+	var art_width := maxf(1.0, minf(size.x-12, (size.y-top-21)*COVER_ASPECT))
 	preview.position = Vector2(6,top)
 	preview.size = Vector2(size.x-12,size.y-top-21).max(Vector2.ONE)
 	preview.arrange()
-	cover.position = preview.position
-	cover.size = preview.size
+	cover.position = Vector2((size.x-art_width)*0.5,top)
+	cover.size = Vector2(art_width,art_width/COVER_ASPECT)
 	cover.modulate = preview.modulate
 	art_material.set_shader_parameter("extent",cover.size)
 	caption.position = Vector2(5,size.y-20)

@@ -58,7 +58,7 @@ func _preview() -> void:
 	fixture.app = app
 	fixture.ui = ui
 	fixture._install_visual_fixture()
-	app.controller.model.state.camp = 8
+	app.controller.model.state.camp = 12
 	app.controller.refresh()
 	ui._navigate("roster")
 	ui._filter_roster(1)

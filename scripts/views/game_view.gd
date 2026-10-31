@@ -52,7 +52,6 @@ var save_status := "每 10 秒自动保存"
 var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
 ## 组员的每个页面都是 .tscn 写死的，我们这条线多出来的面板一律运行时挂上去，
 ## 免得每次合并都要在场景文件里三方对撞（见 _build_extras）。
-var camp_caps: Label
 var reset_button: Button
 var restore_button: Button
 var restore_hint: Label
@@ -69,12 +68,11 @@ var achievement_entry: Button
 var restore_available := false
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
-var forge_materials: HBoxContainer
+var forge_materials: Container
 ## 大厅面板：还没入队的那批人（名字/职业/天赋都是本局掷的）。
 var lobby_rows: VBoxContainer
 var lobby_header: Button
 var lobby_signature := ""
-var forge_material_signature := ""
 ## 居所详情里的天赋块（见 _build_talent_block）。只读：天赋随人固定，没有刷新入口。
 var talent_block: VBoxContainer
 var talent_rows: VBoxContainer
@@ -106,7 +104,7 @@ func update_progress(progress: Dictionary) -> void:
 		_update_floating()
 	if refs.has("camp_progress") and active_page == "camp":
 		refs.camp_progress.value = camp_progress.fraction * 100.0
-		refs.camp_timer.text = "下一轮产出  %.1f 秒" % camp_progress.remaining
+		refs.camp_timer.text = "入库倒计时  %.1f 秒" % camp_progress.remaining
 
 
 func _ready() -> void:
@@ -203,12 +201,8 @@ func _connect_scene_actions(node: Node) -> void:
 		_connect_scene_actions(child)
 
 
-## ── 兼容层：把我们这条线新加的面板挂到组员的场景上 ───────────────────────────
-## 场景版界面的代价是"多一个面板就要动 .tscn"，而那是最容易三方冲突的文件。
-## 所以这里只在运行时往页面现有的滚动容器里追加，场景文件一行不改：
-## 组员照旧编辑他们的 .tscn，我们的面板照样存在，合并时不会再打架。
+## Connect authored camp sections and compose the remaining optional panels.
 func _build_extras() -> void:
-	_build_camp_caps()
 	_build_lobby()
 	_build_forge_materials()
 	_build_talent_block()
@@ -373,61 +367,13 @@ func _talent_color(value: float) -> Color:
 ## 四条材料线 + 秘银的地方 —— 顶栏只有几个数字，不显示每条线的产出速度。
 ## 材料本来就是营地产出，挂在营地页最前面顺理成章，也不挤占旅团的立绘列。
 func _build_forge_materials() -> void:
-	var page: Node = pages.get("camp")
-	var host: Node = _page_content(page)
-	if host == null or host == page:
-		return
-	var strip := PanelContainer.new()
-	strip.name = "ForgeMaterials"
-	strip.add_theme_stylebox_override("panel", UI.ornament("efe6cf"))
-	var row := HBoxContainer.new()
-	row.name = "Rows"
-	row.add_theme_constant_override("separation", 14)
-	strip.add_child(row)
-	host.add_child(strip)
-	host.move_child(strip, 0)
-	forge_materials = row
-	forge_material_signature = ""
+	forge_materials = pages.camp.materials
 
 
-## ── 大厅：还没入队的人 ──────────────────────────────────────────────────────
-## 这批人是**本局掷出来的**：名字从名字池抽、职业是六个模板的一个排列。
-## 所以面板上写的是"陶恩 · 圣骑士"，而不是"这里应该有个游侠"。
-## 换一批 = refresh_lobby，会连名字、职业、天赋一起重掷；
-## 已经入队的人不受影响（天赋跟随角色，不跟随大厅）。
 func _build_lobby() -> void:
-	var page: Node = pages.get("camp")
-	var host: Node = _page_content(page)
-	if host == null or host == page:
-		return
-	var panel := PanelContainer.new()
-	panel.name = "Lobby"
-	panel.add_theme_stylebox_override("panel", UI.ornament("efe6cf"))
-	var column := VBoxContainer.new()
-	column.name = "Rows"
-	column.add_theme_constant_override("separation", 6)
-	panel.add_child(column)
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8)
-	column.add_child(header)
-	var heading := Label.new()
-	heading.text = "大厅 · 新人在等"
-	heading.theme_type_variation = "SectionLabel"
-	heading.add_theme_color_override("font_color", UI.ORANGE)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(heading)
-	var swap := Button.new()
-	swap.name = "Swap"
-	swap.theme_type_variation = &"CaptionQuietButton"
-	swap.pressed.connect(func(): action_requested.emit("lobby", ""))
-	header.add_child(swap)
-	lobby_header = swap
-	lobby_rows = VBoxContainer.new()
-	lobby_rows.add_theme_constant_override("separation", 4)
-	column.add_child(lobby_rows)
-	host.add_child(panel)
-	# 材料栏挂在营地页最前面，大厅紧跟其后：先看"家里有什么"，再看"能招谁"。
-	host.move_child(panel, mini(1, host.get_child_count() - 1))
+	lobby_rows = pages.camp.visitors
+	lobby_header = pages.camp.swap
+	lobby_header.pressed.connect(func(): action_requested.emit("lobby", ""))
 	lobby_signature = ""
 
 
@@ -452,7 +398,7 @@ func _refresh_lobby() -> void:
 		child.queue_free()
 	if rows.is_empty():
 		var empty := Label.new()
-		empty.text = "大厅空了：能招的人都已经入队。扩建营火可以放开更多名额。"
+		empty.text = "旅伴已齐 · 暂无来访者"
 		empty.theme_type_variation = "CaptionLabel"
 		empty.add_theme_color_override("font_color", UI.MUTED)
 		lobby_rows.add_child(empty)
@@ -469,6 +415,14 @@ func _lobby_card(entry: Dictionary, cost: int) -> Control:
 	var hero: Dictionary = entry.get("hero", {})
 	var card := HBoxContainer.new()
 	card.add_theme_constant_override("separation", 10)
+	var portrait := preload("res://scripts/views/character_card_cover.gd").new()
+	portrait.custom_minimum_size = Vector2(30,40)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var visual := str(hero.get("visual_id",""))
+	var cover_path := "res://assets/ui/cards/humans/"+visual.trim_prefix("Humans/").replace("/","_").to_lower()+".png"
+	if visual.begins_with("Humans/") and ResourceLoader.exists(cover_path):
+		portrait.texture = load(cover_path)
+		card.add_child(portrait)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override("separation", 1)
@@ -484,6 +438,12 @@ func _lobby_card(entry: Dictionary, cost: int) -> Control:
 		String(tiers.get("hp", "")), String(tiers.get("atk", "")), String(tiers.get("spd", ""))]
 	talent.theme_type_variation = "CaptionLabel"
 	talent.add_theme_color_override("font_color", UI.MUTED)
+	var highlights: Array[String] = []
+	for key in ["hp","atk","spd"]:
+		if str(tiers.get(key,"普通")) != "普通":
+			highlights.append({"hp":"体质","atk":"力量","spd":"敏捷"}[key]+str(tiers[key]))
+	talent.tooltip_text = talent.text
+	talent.text = " · ".join(highlights) if not highlights.is_empty() else "天赋均衡"
 	text.add_child(talent)
 	var action := Button.new()
 	action.theme_type_variation = &"CaptionQuietButton"
@@ -504,93 +464,10 @@ func _lobby_card(entry: Dictionary, cost: int) -> Control:
 ## 材料栏只在内容真的变了才重建：_refresh 会被每次数值推送触发，
 ## 逐帧 new/queue_free 一批节点既浪费也会让布局抖。
 func _refresh_forge_materials() -> void:
-	if forge_materials == null or presentation.is_empty():
-		return
-	var active := ""
-	var member_id := str(visual_members.get(selected_visual, ""))
-	if not member_id.is_empty():
-		active = String(presentation.members.get(member_id, {}).get("material", ""))
-	var entries: Array = []
-	for row in presentation.get("material_rows", []):
-		entries.append({"name": String(row.name), "value": _number(int(row.amount)),
-			"rate": "+%d" % int(row.income), "tooltip": "%s · 每 %d 秒 +%d（营地每 %d 轮结算一次）" % [
-				String(row.note), int(row.period), int(row.income), int(row.cycles)],
-			"tone": "active" if String(row.id) == active else "normal"})
-	# 秘银不吃营地周期（星台每 12 小时凝 1 枚），所以单独一条、单独标色。
-	var metals := int(presentation.get("metals", 0))
-	var cap := int(presentation.get("metal_cap", 0))
-	entries.append({"name": "秘银", "value": "%d/%d" % [metals, cap],
-		"rate": "满" if metals >= cap else _wait_text(float(presentation.get("metal_remaining", 0.0))),
-		"tooltip": "突破与觉醒用 · 星台每 12 小时凝 1 枚，上限 %d 枚" % cap, "tone": "metal"})
-	var signature := JSON.stringify(entries)
-	if signature == forge_material_signature:
-		return
-	forge_material_signature = signature
-	for child in forge_materials.get_children():
-		forge_materials.remove_child(child)
-		child.queue_free()
-	var heading := Label.new()
-	heading.text = "材料"
-	heading.theme_type_variation = "SectionLabel"
-	heading.add_theme_color_override("font_color", UI.ORANGE)
-	forge_materials.add_child(heading)
-	for entry in entries:
-		var tone := String(entry.tone)
-		var item := HBoxContainer.new()
-		item.add_theme_constant_override("separation", 4)
-		item.tooltip_text = String(entry.tooltip)
-		var name_label := Label.new()
-		name_label.text = String(entry.name)
-		name_label.add_theme_font_size_override("font_size", 12)
-		name_label.add_theme_color_override("font_color", _material_tone(tone, false))
-		item.add_child(name_label)
-		var amount := Label.new()
-		amount.text = String(entry.value)
-		amount.add_theme_font_size_override("font_size", 13)
-		amount.add_theme_color_override("font_color", _material_tone(tone, true))
-		item.add_child(amount)
-		var rate := Label.new()
-		rate.text = String(entry.rate)
-		rate.add_theme_font_size_override("font_size", 10)
-		rate.add_theme_color_override("font_color", UI.MUTED)
-		item.add_child(rate)
-		forge_materials.add_child(item)
+	if forge_materials != null and not presentation.is_empty():
+		pages.camp.present_materials(presentation)
 
 
-## 工坊页是深色皮肤，所以这里用亮色：当前角色的料最亮，秘银用钢蓝区分。
-func _material_tone(tone: String, strong: bool) -> Color:
-	match tone:
-		"active":
-			return Color("f0d29a") if strong else Color("d9bf8d")
-		"metal":
-			return Color("9fc2dd") if strong else Color("7fa6c9")
-		_:
-			return UI.INK if strong else UI.MUTED
-
-
-func _wait_text(seconds: float) -> String:
-	if seconds <= 0.0:
-		return "即将凝结"
-	if seconds < 3600.0:
-		return "还差 %d 分" % maxi(1, int(round(seconds / 60.0)))
-	return "还差 %.1f 小时" % (seconds / 3600.0)
-
-
-## 营地面板：等级上限 / 派遣 / 招募 / 职业四条容量，以及"再升几级能放开"。
-func _build_camp_caps() -> void:
-	var host := _page_content(pages.get("camp"))
-	if host == null:
-		return
-	var column := _extra_panel(host, "营火容量")
-	# 贴着营地本体放在第二格：容量是"扩建之后能放开什么"的直接答案，
-	# 落到页面最底部玩家要滚下去才看得到。
-	host.move_child(column.get_parent(), 1)
-	camp_caps = _extra_paragraph("")
-	camp_caps.add_theme_color_override("font_color", UI.INK)
-	column.add_child(camp_caps)
-
-
-## 设置页的「开发测试」：重置 → 确定 → 备份可恢复。
 func _build_dev_panel() -> void:
 	var host := _page_content(pages.get("settings"))
 	if host == null:
@@ -865,7 +742,8 @@ func _navigate(key: String) -> void:
 	refs.codex_back.hide()
 	nav.forge.set_pressed_no_signal(false)
 	management_window.title = "远征旅团 · " + PAGE_NAMES.get(key, "管理")
-	refs.window_title.text = {"roster": "旅团整备", "camp": "营地管理", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置", "achievements": "旅途成就"}[key]
+	refs.window_title.text = {"roster": "行旅", "camp": "本阵", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置", "achievements": "旅途成就"}[key]
+	_compact_roster_header(key in ["roster","camp"])
 	if key == "expedition":
 		_show_codex(false)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
@@ -921,41 +799,13 @@ func _refresh() -> void:
 	_refresh_forge_materials()
 	_refresh_equipment()
 	_refresh_economy_panel()
-	var camp: Dictionary = presentation.camp
-	refs.camp_title.text = "旅团营地  Lv.%d" % camp.level
-	# 涨幅是分段的（前 10 级 1.7、之后 1.35），所以不能直接报 CAMP_UPGRADE_RATE。
-	var step_rate := Data.CAMP_UPGRADE_RATE_LATE if int(camp.level) >= Data.CAMP_UPGRADE_KNEE \
-		else Data.CAMP_UPGRADE_RATE
-	refs.camp_income.text = "每 %d 秒自动到账\n金币 +%d    木材 +%d\n\n扩建后每 %d 秒 +%d 金币 / +%d 木材（成本每级贵 %d%%）。" % [
-		int(camp.period), camp.gold_per_tick, camp.wood_per_tick, int(camp.period),
-		int(camp.get("next_gold_per_tick", camp.gold_per_tick)),
-		int(camp.get("next_wood_per_tick", camp.wood_per_tick)),
-		int(round((step_rate - 1.0) * 100.0))]
-	# 营火有天花板了：撞到区域进度的上限时，按钮上就该写"去通关"，而不是继续报价。
-	var camp_ceiling := int(presentation.get("camp_cap", 0))
-	if bool(presentation.get("camp_at_cap", false)):
-		refs.camp_upgrade.text = "已达本区域上限 Lv.%d · 通关后开放" % camp_ceiling
-	else:
-		refs.camp_upgrade.text = "扩建 · %s 金币 + %s 木材 + %s 铁锭（可至 Lv.%d）" % [
-			_number(int(camp.upgrade.gold)), _number(int(camp.upgrade.wood)),
-			_number(int(camp.upgrade.get("iron", 0))), camp_ceiling]
-	if camp_caps != null:
-		camp_caps.text = "营火天花板 Lv.%d（由已通关区域决定）\n等级上限 Lv.%d（扩建后 Lv.%d）\n派遣 %d/%d 人 · 费用 %d/%d%s\n招募 %d/%d 人%s\n职业 %d/%d 种%s\n区域进度 %d/%d · 追随者 %d/%d" % [
-			camp_ceiling,
-			int(presentation.level_cap), int(camp.get("next_level_cap", presentation.level_cap)),
-			presentation.party.size(), int(presentation.party_limit),
-			int(presentation.get("party_cost", 0)), int(presentation.get("party_budget", 0)),
-			_next_hint(presentation.party_next_camp, "可多派 1 人"),
-			int(presentation.roster_count), int(presentation.roster_limit), _next_hint(presentation.roster_next_camp, "可多招 1 人"),
-			int(presentation.get("job_count", 0)), int(presentation.job_limit), _next_hint(presentation.job_next_camp, "可多 1 种职业"),
-			int(presentation.get("progress", 0)), int(presentation.get("progress_full", 0)),
-			int(presentation.get("followers", 0)), int(presentation.get("duel_followers", 0))]
+	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
+	pages.camp.present(presentation)
 	# 成就改成主分支独立的一页（功绩阁），这里只负责把页面数据刷新一遍。
 	_refresh_achievements()
 	if restore_button != null:
 		restore_button.disabled = not restore_available
 		restore_hint.text = "最近一次重置前的备份：可恢复。" if restore_available else "还没有重置备份 —— 先重置一次，这里才会亮。"
-	_bind_availability(refs.camp_upgrade, refs.camp_reason, presentation.camp.action)
 	expedition.set_maintenance(not bool(presentation.get("expedition_enabled", true)))
 	var names: Array[String] = []
 	for id in presentation.party:
@@ -1366,13 +1216,6 @@ func _show_achievements() -> void:
 	_navigate("achievements")
 
 
-## 容量面板上那句"（营火 Lv.8 后可多派 1 人）"；next_camp 为 -1 表示这条线已经到顶。
-func _next_hint(next_camp: Variant, text: String) -> String:
-	var value := int(next_camp)
-	if value <= 0:
-		return "（已到顶）"
-	return "（营火 Lv.%d 后%s）" % [value, text]
-
 func reset_session() -> void:
 	expedition.reset_preparation()
 	floating_status.clear_activity()
@@ -1441,6 +1284,7 @@ func _sync_portrait_playback() -> void:
 		surface_effects.set_enabled(enabled)
 	if motion_feedback != null:
 		motion_feedback.set_enabled(enabled)
+	pages.camp.set_motion_enabled(enabled)
 	if refs.has("roster_browser"):
 		refs.roster_browser.set_motion_enabled(enabled)
 	if refs.has("enemy_gallery"):
@@ -1449,6 +1293,21 @@ func _sync_portrait_playback() -> void:
 func get_preferences() -> Dictionary:
 	return {"pinned": refs.pinned.button_pressed, "reduce_motion": refs.motion.button_pressed,
 		"dock_scale": window_mode.ui_scale}
+
+func _compact_roster_header(compact: bool) -> void:
+	var header: HBoxContainer = refs.window_title.get_parent()
+	var layout: VBoxContainer = header.get_parent()
+	refs.window_title.theme_type_variation = "CaptionLabel" if compact else "DisplayLabel"
+	layout.add_theme_constant_override("separation",6 if compact else 12)
+	layout.get_node("HeaderDivider").visible = not compact
+	for name in ["Help","CloseWindow"]:
+		var button: Button = header.get_node(name)
+		button.custom_minimum_size = Vector2(24,24) if compact else Vector2(32,32)
+		button.add_theme_constant_override("icon_max_width",16 if compact else 20)
+	var frame: StyleBox = preload("res://assets/ui/samurai/frame.tres").duplicate()
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
+		frame.set_content_margin(side,12 if compact else 20)
+	refs.management.add_theme_stylebox_override("panel",frame)
 
 func _adapt_layout() -> void:
 	if not refs.has("roster_details"):

@@ -554,11 +554,11 @@ const CAMP_UPGRADE_IRON := 1.0
 const SPECIALTY_FORGE_RATE := 1.35
 
 ## 队伍容量是**三条独立的曲线**，都挂在大本营上：
-## - 派遣：一次能带几个人出征（2 → 4）
+## - 派遣：一次能带几个人出征（2 → 5，营火 Lv.12 解锁第五席）
 ## - 招募：旅团里最多能有几个人（4 → 6）
 ## - 职业：最多同时拥有几种职业（3 → 6，一职业一人，所以实践中它等于招募上限）
 ## 分开定是为了以后同职业出第二个角色时不用改结构。
-const PARTY_LIMIT := 4
+const PARTY_LIMIT := 5
 const ROSTER_LIMIT := 6
 const JOB_LIMIT := 6
 

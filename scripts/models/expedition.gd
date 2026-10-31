@@ -164,9 +164,9 @@ const BOSS_VISUALS := [
 ##   之后重复刷只给 Data.REPEAT_RATE 的金币/木材、不再给秘银 → 鼓励往前推，而不是把第一关刷到天荒地老。
 ## 具体数字**不在这里写**：统一由 Data.stage_reward() 算，两条线才不会各给一个数。
 
-## 我方四个上阵格（格心）。地图 10×8，摆在第 3、5 行是为了让战场上下留白匀称，
+## 我方五个上阵格（格心）。地图 10×8，前四席在第 3、5 行，第五席位于后排中间，
 ## 不然单位全挤在上半屏，下半屏空着像没画完。第 0~1 列必须是红方部署位。
-const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4)]
+const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 3)]
 
 var _sim: RefCounted = null
 var _stage := -1

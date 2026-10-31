@@ -1,149 +1,364 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expand.svg" id="samurai_expand"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/reward.svg" id="samurai_reward"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
+[ext_resource type="Script" path="res://scripts/views/camp_management.gd" id="page"]
+[ext_resource type="Script" path="res://scripts/views/camp_overview_art.gd" id="art"]
+[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/thatch_house.tres" id="house"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expand.svg" id="expand"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/reward.svg" id="reward"]
 
 [node name="CampPage" type="VBoxContainer" unique_id=770041894]
 layout_mode = 2
 size_flags_horizontal = 3
-theme = ExtResource("shared_6")
+size_flags_vertical = 3
+script = ExtResource("page")
+theme = ExtResource("theme")
 metadata/game_page = "camp"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1960566314]
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=1960566314]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=449977622]
+[node name="Content" type="VBoxContainer" parent="Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer" unique_id=708192550]
+[node name="Top" type="HFlowContainer" parent="Scroll/Content"]
 layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 
-[node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1709293684]
+[node name="Overview" type="PanelContainer" parent="Scroll/Content/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+custom_minimum_size = Vector2(400, 0)
+theme_override_styles/panel = ExtResource("paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer" unique_id=685755020]
+[node name="Body" type="HBoxContainer" parent="Scroll/Content/Top/Overview"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="CampTitle" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=725823036]
+[node name="Info" type="VBoxContainer" parent="Scroll/Content/Top/Overview/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Eyebrow" type="Label" parent="Scroll/Content/Top/Overview/Body/Info"]
+visible = false
+layout_mode = 2
+text = "灯火常明"
+theme_type_variation = "CaptionLabel"
+
+[node name="CampTitle" type="Label" parent="Scroll/Content/Top/Overview/Body/Info" unique_id=725823036]
+layout_mode = 2
+text = "营火 Lv.1"
 theme_type_variation = "DisplayLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "旅团营地  Lv.1"
 metadata/game_ref = "camp_title"
 
-[node name="CampIncome" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1391660872]
-theme_type_variation = "BodyLabel"
+[node name="Boundary" type="Label" parent="Scroll/Content/Top/Overview/Body/Info"]
+layout_mode = 2
+text = "本境可筑至 Lv.12"
+theme_type_variation = "CaptionLabel"
+
+[node name="Income" type="HBoxContainer" parent="Scroll/Content/Top/Overview/Body/Info"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Gold" type="VBoxContainer" parent="Scroll/Content/Top/Overview/Body/Info/Income"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "每 5.0 秒自动到账
-金币 +3    木材 +1
+theme_override_constants/separation = 2
 
-扩建后每轮增加 3 金币和 1 木材。"
-autowrap_mode = 3
+[node name="Amount" type="Label" parent="Scroll/Content/Top/Overview/Body/Info/Income/Gold"]
+layout_mode = 2
+text = "+120"
+theme_type_variation = "DisplayLabel"
+
+[node name="Caption" type="Label" parent="Scroll/Content/Top/Overview/Body/Info/Income/Gold"]
+layout_mode = 2
+text = "金币 / 小时"
+theme_type_variation = "CaptionLabel"
+
+[node name="Wood" type="VBoxContainer" parent="Scroll/Content/Top/Overview/Body/Info/Income"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Amount" type="Label" parent="Scroll/Content/Top/Overview/Body/Info/Income/Wood"]
+layout_mode = 2
+text = "+120"
+theme_type_variation = "DisplayLabel"
+
+[node name="Caption" type="Label" parent="Scroll/Content/Top/Overview/Body/Info/Income/Wood"]
+layout_mode = 2
+text = "木材 / 小时"
+theme_type_variation = "CaptionLabel"
+
+[node name="CampIncome" type="Label" parent="Scroll/Content/Top/Overview/Body/Info" unique_id=1391660872]
+layout_mode = 2
+text = "每 30 秒自动入库"
+theme_type_variation = "CaptionLabel"
 metadata/game_ref = "camp_income"
 
-[node name="CampTimer" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=1328593490]
-theme_type_variation = "CaptionLabel"
+[node name="CampProgress" type="ProgressBar" parent="Scroll/Content/Top/Overview/Body/Info" unique_id=770633816]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-metadata/game_ref = "camp_timer"
-
-[node name="CampProgress" type="ProgressBar" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=770633816]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-theme_override_styles/background = ExtResource("samurai_progress_track")
-theme_override_styles/fill = ExtResource("samurai_progress_fill")
+custom_minimum_size = Vector2(0, 6)
 show_percentage = false
 metadata/game_ref = "camp_progress"
 
-[node name="CampUpgrade" type="Button" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=2045033983]
-custom_minimum_size = Vector2(0, 32)
+[node name="CampTimer" type="Label" parent="Scroll/Content/Top/Overview/Body/Info" unique_id=1328593490]
 layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "扩建 · 120 金币 + 20 木材"
-metadata/game_ref = "camp_upgrade"
-icon = ExtResource("samurai_expand")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
+text = "入库倒计时"
+theme_type_variation = "CaptionLabel"
+metadata/game_ref = "camp_timer"
 
-theme_type_variation = "PrimaryButton"
-
-[node name="CampReason" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer/VBoxContainer" unique_id=2025552563]
-theme_type_variation = "BodyLabel"
+[node name="Art" type="Control" parent="Scroll/Content/Top/Overview/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
+size_flags_stretch_ratio = 1.1
+custom_minimum_size = Vector2(170, 148)
+mouse_filter = 2
+script = ExtResource("art")
+
+[node name="House" type="TextureRect" parent="Scroll/Content/Top/Overview/Body/Art"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -22.0
+mouse_filter = 2
+texture = ExtResource("house")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+
+[node name="Expansion" type="PanelContainer" parent="Scroll/Content/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(260, 0)
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="VBoxContainer" parent="Scroll/Content/Top/Expansion"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Scroll/Content/Top/Expansion/Body"]
+layout_mode = 2
+text = "筑营"
+theme_type_variation = "SectionLabel"
+
+[node name="NextLevel" type="Label" parent="Scroll/Content/Top/Expansion/Body"]
+layout_mode = 2
+text = "Lv.1 → 2"
+theme_type_variation = "HeadingLabel"
+
+[node name="Costs" type="HFlowContainer" parent="Scroll/Content/Top/Expansion/Body"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+
+[node name="Benefit" type="Label" parent="Scroll/Content/Top/Expansion/Body"]
+layout_mode = 2
+text = "修习上限 Lv.6 → 7"
+theme_type_variation = "CaptionLabel"
+
+[node name="CampUpgrade" type="Button" parent="Scroll/Content/Top/Expansion/Body" unique_id=2045033983]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "扩建营火"
+theme_type_variation = "PrimaryButton"
+icon = ExtResource("expand")
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+metadata/game_ref = "camp_upgrade"
+
+[node name="CampReason" type="Label" parent="Scroll/Content/Top/Expansion/Body" unique_id=2025552563]
+layout_mode = 2
+text = ""
+theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 metadata/game_ref = "camp_reason"
 
-[node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=467870208]
+[node name="Capacity" type="HFlowContainer" parent="Scroll/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="Training" type="PanelContainer" parent="Scroll/Content/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+custom_minimum_size = Vector2(130, 0)
+theme_override_styles/panel = ExtResource("paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2" unique_id=1961796075]
+[node name="Body" type="HBoxContainer" parent="Scroll/Content/Capacity/Training"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=891639166]
-theme_type_variation = "DisplayLabel"
+[node name="Caption" type="Label" parent="Scroll/Content/Capacity/Training/Body"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "离线也有收获"
+text = "修习上限"
+theme_type_variation = "CaptionLabel"
+size_flags_horizontal = 3
 
-[node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=399557784]
-theme_type_variation = "BodyLabel"
+[node name="Value" type="Label" parent="Scroll/Content/Capacity/Training/Body"]
+layout_mode = 2
+text = "—"
+theme_type_variation = "SectionLabel"
+
+[node name="Party" type="PanelContainer" parent="Scroll/Content/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "下次回来时，自动结算离线期间的营地产出，最多累计 8 小时。
+custom_minimum_size = Vector2(130, 0)
+theme_override_styles/panel = ExtResource("paper")
 
-暂停与战斗倍速不改变营地产量。"
-autowrap_mode = 3
-
-[node name="ShowOfflineButton" type="Button" parent="ScrollContainer/VBoxContainer/HBoxContainer/PanelContainer2/VBoxContainer" unique_id=947188141]
-custom_minimum_size = Vector2(0, 32)
+[node name="Body" type="HBoxContainer" parent="Scroll/Content/Capacity/Party"]
 layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "查看本次离线收益"
-metadata/game_action = {
-"method": "show_offline"
-}
-icon = ExtResource("samurai_reward")
-theme_override_constants/icon_max_width = 20
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Scroll/Content/Capacity/Party/Body"]
+layout_mode = 2
+text = "出征席位"
+theme_type_variation = "CaptionLabel"
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Scroll/Content/Capacity/Party/Body"]
+layout_mode = 2
+text = "—"
+theme_type_variation = "SectionLabel"
+
+[node name="Roster" type="PanelContainer" parent="Scroll/Content/Capacity"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 0)
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="HBoxContainer" parent="Scroll/Content/Capacity/Roster"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Scroll/Content/Capacity/Roster/Body"]
+layout_mode = 2
+text = "旅团名额"
+theme_type_variation = "CaptionLabel"
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Scroll/Content/Capacity/Roster/Body"]
+layout_mode = 2
+text = "—"
+theme_type_variation = "SectionLabel"
+
+[node name="Jobs" type="PanelContainer" parent="Scroll/Content/Capacity"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 0)
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="HBoxContainer" parent="Scroll/Content/Capacity/Jobs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Scroll/Content/Capacity/Jobs/Body"]
+layout_mode = 2
+text = "职业种类"
+theme_type_variation = "CaptionLabel"
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Scroll/Content/Capacity/Jobs/Body"]
+layout_mode = 2
+text = "—"
+theme_type_variation = "SectionLabel"
+
+[node name="Lower" type="HFlowContainer" parent="Scroll/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Store" type="PanelContainer" parent="Scroll/Content/Lower"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(360, 0)
+theme_override_styles/panel = ExtResource("paper")
+
+[node name="Body" type="VBoxContainer" parent="Scroll/Content/Lower/Store"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Scroll/Content/Lower/Store/Body"]
+layout_mode = 2
+text = "行囊物资"
+theme_type_variation = "SectionLabel"
+
+[node name="Materials" type="HFlowContainer" parent="Scroll/Content/Lower/Store/Body"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Offline" type="HBoxContainer" parent="Scroll/Content/Lower/Store/Body"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Scroll/Content/Lower/Store/Body/Offline"]
+layout_mode = 2
+text = "离线累积 · 最多 8 小时"
+theme_type_variation = "CaptionLabel"
+size_flags_horizontal = 3
+
+[node name="ShowOfflineButton" type="Button" parent="Scroll/Content/Lower/Store/Body/Offline" unique_id=947188141]
+layout_mode = 2
+text = "结算记录"
+theme_type_variation = "CaptionQuietButton"
+icon = ExtResource("reward")
 expand_icon = true
+theme_override_constants/icon_max_width = 16
+metadata/game_action = {"method": "show_offline"}
 
-[node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=1071339152]
+[node name="Visitors" type="PanelContainer" parent="Scroll/Content/Lower"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+custom_minimum_size = Vector2(300, 0)
+theme_override_styles/panel = ExtResource("paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1672017185]
+[node name="Body" type="VBoxContainer" parent="Scroll/Content/Lower/Visitors"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Scroll/Content/Lower/Visitors/Body"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=654744659]
-theme_type_variation = "HeadingLabel"
+[node name="Heading" type="Label" parent="Scroll/Content/Lower/Visitors/Body/Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "旅途手记"
+text = "来访者"
+theme_type_variation = "SectionLabel"
+size_flags_horizontal = 3
 
-[node name="History" type="RichTextLabel" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=51614154]
-custom_minimum_size = Vector2(0, 155)
+[node name="Swap" type="Button" parent="Scroll/Content/Lower/Visitors/Body/Header"]
 layout_mode = 2
+text = "换一批"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="Rows" type="VBoxContainer" parent="Scroll/Content/Lower/Visitors/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="JournalToggle" type="Button" parent="Scroll/Content"]
+layout_mode = 2
+text = "旅途手记  ＋"
+theme_type_variation = "QuietButton"
+alignment = 0
+tooltip_text = "查看最近的营地与远征记录"
+
+[node name="History" type="RichTextLabel" parent="Scroll/Content" unique_id=51614154]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
 scroll_following = true
 metadata/game_ref = "history"

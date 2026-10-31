@@ -64,8 +64,7 @@ func adapt_layout() -> void:
 		_sync_compact_info()
 		lineup.summary.text = "上阵  %d / %d" % [lineup.members.size(),lineup.capacity]
 		lineup.summary.tooltip_text = "拖入角色卡上阵，拖回名录撤下；立即生效。"
-		for slot in lineup.slots.get_children():
-			slot.custom_minimum_size = Vector2(24,60 if compact else 104)
+		lineup.set_card_height(60 if compact else 104)
 		lineup.slots.visible = true
 		for row in stat_rows:
 			row.get_node("Caption").visible = journal_view.size.x >= 300
@@ -100,7 +99,7 @@ func _style_journal() -> void:
 		text.add_theme_constant_override("line_spacing", 4)
 	for name in ["Seal", "SkillHeading", "Training/Title", "Equipment/Title"]:
 		content.get_node(name).theme_type_variation = "SectionLabel"
-	portrait_view.size_flags_stretch_ratio = 1.12
+	portrait_view.size_flags_stretch_ratio = 1.45
 	journal_view.size_flags_stretch_ratio = 1.0
 
 func _build_display() -> void:
@@ -128,6 +127,14 @@ func _build_display() -> void:
 	for label in [portrait_view.title,portrait_view.subtitle,portrait_view.badge]:
 		label.minimum_size_changed.connect(_sync_compact_info)
 	portrait_view.stage.reparent(upper_display)
+	portrait_view.stage.ground_ratio = 0.86
+	portrait_view.stage.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	portrait_view.preview.ground_ratio = 0.86
+	portrait_view.preview.scale_step = 0.25
+	portrait_view.preview.focus_idle_camera = true
+	var actor_light := ShaderMaterial.new()
+	actor_light.shader = preload("res://assets/ui/shaders/portrait_actor_light.gdshader")
+	portrait_view.preview.actor.material = actor_light
 	portrait_view.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	portrait_view.stage.mouse_filter = Control.MOUSE_FILTER_STOP
 	portrait_view.stage.focus_mode = Control.FOCUS_ALL

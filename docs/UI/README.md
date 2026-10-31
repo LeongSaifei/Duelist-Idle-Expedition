@@ -29,6 +29,32 @@
 
 原生窗口预览和回归命令见 [检查与验收](../development/testing.md)。界面图片、动画和 Shader 的放置规则见 [素材规范](../ASSET_ORGANIZATION.md)。
 
+## 营地光照
+
+营地的建筑、树叶、草地与道路通过 `assets/ui/shaders/camp_lighting.gdshaderinc` 共用一套光照场。云影使用场景坐标缓慢移动，斜向天光与暖色地面光斑保持同一方向；屋顶和树冠有轻微受光，阴面偏冷。装饰不改变建筑的布局或点击范围，原像素素材保持不变。
+
+材质参数 `lighting_strength` 控制新增光照强度，默认 0.8，设为 0 可对照基础材质。共享场基于营地的 1280×160 设计画布，修改画布或场景区边距时需要同步 `camp_coordinates()`。减少动态效果将所有光照时钟归零，保留静态明暗；地面材质有独立实例，避免设置串到其他场景。
+
+原生对照与悬浮录制（隔离预览，不读写玩家存档）：
+
+```sh
+Godot --path . --script tools/ui/preview_camp_effects.gd -- --smoke-test --lighting-compare --record
+```
+
+前后对照输出到 `.local/artifacts/camp-lighting/`，悬浮与环境动态帧输出到 `.local/artifacts/camp-polish/frames/`。这是 2D 材质光照与云影表现，不是实体几何投射的实时阴影系统。
+
+## 营地管理：本阵总览
+
+`scenes/ui/pages/camp_page.tscn` 将营地分为四个层级：上方的营火小景与小时产出、旁边的扩建费用与收益、中间的容量指标、下方的行囊物资与来访者。日志默认折叠，离线收益保留结算记录入口；详细结算规则、库存和天赋通过悬浮说明查看。
+
+固定布局与绑定在场景中，`scripts/views/camp_management.gd` 负责快照展示与材料卡片；`camp_overview_art.gd` 只绘制小景。招募、扩建、换一批和离线记录继续经过 GameView / Controller，未改变经济、离线结算或招募规则。金币与木材按模型的实际结算周期换算小时产出，费用、资源不足和区域上限也取自快照。
+
+```sh
+Godot --path . --script tools/ui/preview_camp_management.gd -- --smoke-test
+```
+
+原生预览使用隔离存档，截图输出到 `.local/artifacts/camp-management/`。页面使用流式容器和独立滚动，窄窗口自动换行。减少动态效果暂停小景的独立动画，不修改共用素材。
+
 ## 历史方案
 
 [早期暗色管理界面](dark-art-direction.md) 保留为设计演变记录，不能用于判断当前配色、选中样式和上下阵流程。既有预览图保留原文件名；重新生成时同步检查说明，避免把旧截图标成当前效果。

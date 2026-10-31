@@ -1,0 +1,37 @@
+{
+  "id": "expedition-guild",
+  "created": "2026-11-01",
+  "generator": "ImageGen visual exploration; native SVG implementation; Godot direct vector rasterization and iconutil packaging.",
+  "artwork": "Flowing mountain-and-wind emblem: ink teal and sage folded strokes on a mist-white tile.",
+  "prompts": "prompts.json",
+  "master": "expedition-guild.svg",
+  "runtime": "expedition-guild.png",
+  "native_macos": "expedition-guild.icns",
+  "native_windows": "expedition-guild.ico",
+  "macos_logical_sizes": [
+    16,
+    32,
+    128,
+    256,
+    512
+  ],
+  "macos_densities": [
+    1,
+    2
+  ],
+  "windows_sizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "sha256": {
+    "expedition-guild.svg": "d1a8caa665ccedf370374c65ee8d7e6d892803568c74c1de613d6c8ea171d709",
+    "expedition-guild.png": "aa74f06e20105aba2a7b5ccb49d61bf243630cee0bcc3a7878bbd8449d53cdaf",
+    "expedition-guild.icns": "3ddcd938aa384bcfa96aa7335939f81fc9bde21c3b743d3d8cf0234bb09561d3",
+    "expedition-guild.ico": "05ae582eb8255ac857e5585d7e7ac5220a62072792614764d9e93764357bd9a5"
+  }
+}

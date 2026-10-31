@@ -294,9 +294,9 @@ func _test_party() -> void:
 	check(not model.toggle_party("ranger") and model.state.party.size() == 2,
 		"camp 1 caps the party at two")
 
-	# 三条容量曲线：派遣 2→3→4（封顶 4）、招募 4→5→6、职业 4→5→6。
-	check(Data.party_cap(1) == 2 and Data.party_cap(4) == 3 and Data.party_cap(8) == 4 and Data.party_cap(99) == 4,
-		"party capacity steps 2 -> 3 -> 4 with camp, never past 4")
+	# 三条容量曲线：派遣 2→3→4→5、招募 4→5→6、职业 4→5→6。
+	check(Data.party_cap(1) == 2 and Data.party_cap(4) == 3 and Data.party_cap(8) == 4 and Data.party_cap(12) == 5 and Data.party_cap(99) == 5,
+		"party capacity steps 2 -> 3 -> 4 -> 5 with camp, never past 5")
 	check(Data.roster_cap(1) == 4 and Data.roster_cap(6) == 5 and Data.roster_cap(12) == 6,
 		"roster capacity steps 4 -> 5 -> 6 with camp")
 	# 职业上限必须**不低于**人数上限：开局三个成员已经把 3 种职业占满，
@@ -321,6 +321,13 @@ func _test_party() -> void:
 	check(model.roster_cap() == 5 and model.state.roster.size() == 5, "camp 8 lets the roster grow to five")
 	check(model.toggle_party("mage") and model.state.party.size() == 4, "can deploy fourth member")
 	check(not model.toggle_party("rogue") and model.state.party.size() == 4, "party limit enforced")
+	model.state.camp = 12
+	check(model.toggle_party("rogue") and model.state.party.size() == 5, "camp 12 unlocks the fifth deployment slot")
+	check(SaveStore.validate(model.export_state()).get("party",[]).size() == 5, "a five-member party survives save validation")
+	var five_battle := Expedition.new()
+	var five_errors := five_battle.begin(0,model.state.party,model.state.roster,1)
+	var red_units: Array = five_battle.snapshot().get("units",[]).filter(func(unit): return unit.get("team","") == "red")
+	check(five_errors.is_empty() and red_units.size() == 5, "expedition spawns all five deployed members")
 
 	# 招募上限要自己说出来：旅团满员时原因必须是"旅团已满"，而不是含糊地怪金币。
 	var gated := Model.new()

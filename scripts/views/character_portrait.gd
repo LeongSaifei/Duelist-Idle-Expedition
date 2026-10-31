@@ -73,6 +73,7 @@ func play_selected() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	stage.set_motion_enabled(enabled)
 	sync_motion()
 
 func sync_motion() -> void:

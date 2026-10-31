@@ -7,6 +7,21 @@ const Slot = preload("res://scripts/views/party_drag_slot.gd")
 var capacity := 0
 var offers := {}
 var motion_enabled := true
+var card_height := 104.0
+func _ready() -> void:
+	resized.connect(_resize_slots)
+	slots.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+func set_card_height(value: float) -> void:
+	card_height = value
+	_resize_slots()
+func _resize_slots() -> void:
+	var count := slots.get_child_count()
+	if count == 0:
+		return
+	var max_width := (card_height-16)*Slot.COVER_ASPECT+14
+	var width := minf(max_width,maxf(20,(size.x-8*(count-1))/count))
+	for slot in slots.get_children():
+		slot.custom_minimum_size = Vector2(width,(width-14)/Slot.COVER_ASPECT+16)
 func set_motion_enabled(value: bool) -> void:
 	motion_enabled = value
 	for slot in slots.get_children():
@@ -28,7 +43,7 @@ func _drop_data(_position: Vector2, data: Variant) -> void:
 var members: Array = []
 
 func present(entries: Array, limit: int, selected: String) -> void:
-	capacity = limit
+	capacity = clampi(limit,0,preload("res://scripts/models/game_data.gd").PARTY_LIMIT)
 	members = entries
 	slots.columns = maxi(1, capacity)
 	summary.text = "上阵  %d / %d" % [entries.size(), capacity]
@@ -37,7 +52,7 @@ func present(entries: Array, limit: int, selected: String) -> void:
 		button.lineup = self
 		button.set_meta("ui_allow_caption_trim",true)
 		button.custom_minimum_size = Vector2(28,104)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.clip_text = true
 		button.toggle_mode = true
 		var index := slots.get_child_count()
@@ -55,3 +70,4 @@ func present(entries: Array, limit: int, selected: String) -> void:
 		var entry_id := str(entry.get("id", ""))
 		var is_current := filled and (entry_id == selected or str(entry.get("visual", "")) == selected)
 		button.present_member(entry,is_current)
+	_resize_slots()
