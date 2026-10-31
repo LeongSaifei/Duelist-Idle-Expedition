@@ -7,6 +7,9 @@ var visual_id := ""
 var action: StringName = &"idle"
 var motion_enabled := true
 var visible_bounds := Rect2()
+@export var ground_ratio := 0.0
+@export var zoom_ratio := 1.0
+@export var lock_action_scale := false
 @export var max_display_size := Vector2.ZERO
 ## Portraits share a category-wide ruler; compact cards may fit individually.
 @export var preserve_relative_size := true
@@ -56,15 +59,22 @@ func arrange() -> void:
 		room.x = minf(room.x, max_display_size.x)
 	if max_display_size.y > 0:
 		room.y = minf(room.y, max_display_size.y)
+	if ground_ratio > 0:
+		room.y = minf(room.y, size.y * ground_ratio - 4)
 	var density := library.pixel_density(visual_id) if library != null else 1.0
 	var reference := visible_bounds.size / density
 	if preserve_relative_size and library != null:
-		reference = library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
-	var fit := minf(room.x / reference.x, room.y / reference.y)
+		reference = library.animation_extent(visual_id.get_slice("/",0)) if lock_action_scale else library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
+	var fit := minf(room.x / reference.x, room.y / reference.y) * zoom_ratio
+	# A viewer camera may zoom toward small characters, but never crop the full
+	# animation or change its aspect ratio/native pixel step.
+	var actual := visible_bounds.size / density
+	if not lock_action_scale:
+		fit = minf(fit,minf(room.x/actual.x,room.y/actual.y))
 	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
 	actor.scale = Vector2.ONE * factor / density
 	actor.offset = -Vector2(floorf(visible_bounds.get_center().x), visible_bounds.end.y)
-	actor.position = Vector2(floorf(size.x / 2), floorf((size.y + reference.y * factor) / 2))
+	actor.position = Vector2(floorf(size.x / 2), floorf(size.y * ground_ratio) if ground_ratio > 0 else floorf((size.y + reference.y * factor) / 2))
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled

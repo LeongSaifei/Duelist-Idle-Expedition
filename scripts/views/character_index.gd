@@ -1,6 +1,20 @@
 extends PanelContainer
 ## Shared character index; page controllers provide filters and card state.
 signal character_selected(id: String)
+signal recall_requested(id: String)
+var recall_hover := false
+var roster_drag_enabled := false
+var deployed_ids: Array = []
+var party_offers := {}
+func can_recall(data: Variant) -> bool:
+	return roster_drag_enabled and data is Dictionary and data.get("kind", "") == "roster_member" and data.get("source", "") == "lineup" and deployed_ids.has(str(data.get("id", ""))) and bool(party_offers.get(str(data.get("id", "")), {}).get("ok", false))
+func _can_drop_data(_position: Vector2, data: Variant) -> bool:
+	recall_hover = can_recall(data)
+	queue_redraw()
+	return recall_hover
+func _drop_data(_position: Vector2, data: Variant) -> void:
+	if can_recall(data):
+		recall_requested.emit(str(data.id))
 const Card = preload("res://scripts/views/character_card.gd")
 @onready var heading: Label = $Content/Heading/Title
 @onready var count: Label = $Content/Heading/Count
@@ -13,7 +27,15 @@ var cards: Dictionary = {}
 var normal_card_height := 94.0
 var motion_enabled := true
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END:
+		recall_hover = false
+		queue_redraw()
+func _draw() -> void:
+	if recall_hover:
+		draw_rect(Rect2(Vector2(2,2),size-Vector2(4,4)),Color("7a9365"),false,2.0)
 func _ready() -> void:
+	mouse_exited.connect(func(): recall_hover = false; queue_redraw())
 	scroll.resized.connect(_resize_cards)
 
 func add_character(library: RefCounted, id: String, visible_now := false) -> Button:
@@ -25,6 +47,7 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	card.preview.preserve_relative_size = true
 	card.apply_codex_skin()
 	card.caption.text = library.title(id)
+	card.recall_target = self
 	card.tooltip_text = library.title(id) + " · " + str(library.entries[id].name)
 	card.visible = visible_now
 	card.pressed.connect(func(): character_selected.emit(id))
@@ -39,7 +62,9 @@ func prepare_card(library: RefCounted, id: String) -> void:
 	var card = cards[id]
 	if card.preview.visual_id.is_empty():
 		card.preview.set_visual(library, id)
-	card.preview.set_motion_enabled(motion_enabled)
+	card.set_motion_enabled(motion_enabled)
+	if id.begins_with("Humans/"):
+		card.set_cover(id)
 
 func visible_ids() -> Array:
 	var result: Array = []
@@ -55,13 +80,13 @@ func mark_selected(id: String) -> void:
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	for card in cards.values():
-		card.preview.set_motion_enabled(enabled)
+		card.set_motion_enabled(enabled)
 
 func adapt(narrow: bool) -> void:
 	grid.columns = 2 if narrow else 3
 	custom_minimum_size.x = 180 if narrow else 264
 
 func _resize_cards() -> void:
-	var height := clampf(scroll.size.y, 30.0, normal_card_height)
+	var height := clampf(scroll.size.y, 84.0, normal_card_height)
 	for card in cards.values():
 		card.custom_minimum_size.y = height

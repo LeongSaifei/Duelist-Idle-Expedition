@@ -20,6 +20,7 @@ const Library = preload("res://scripts/views/character_library.gd")
 @onready var animation_info: Label = $Content/AnimationInfo
 var library: RefCounted
 var character_id := ""
+var compact_surface := false
 var paused := false
 var motion_enabled := true
 
@@ -80,6 +81,11 @@ func sync_motion() -> void:
 	UI.button_icon(playback, "play" if paused else "pause")
 
 func adapt(short: bool, narrow := false) -> void:
+	stage.custom_minimum_size.y = 64 if short else 24
+	$Content.add_theme_constant_override("separation",4 if short else 6)
+	if short != compact_surface:
+		compact_surface = short
+		add_theme_stylebox_override("panel",UI.ornament("f5efdf","b6a17c",8 if short else 12))
 	# Keep actions reachable at minimum window height; trim secondary text first.
 	navigation.visible = true
 	badge.visible = not short

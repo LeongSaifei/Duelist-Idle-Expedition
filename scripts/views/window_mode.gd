@@ -36,6 +36,8 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	dialog = dialog_window
 	dock.gui_embed_subwindows = false
 	dock.title = "远征旅团 · 营地"
+	management.title = "远征旅团 · 旅团整备"
+	dialog.title = "远征旅团 · 确认"
 	dock.unresizable = true
 	dock.always_on_top = true
 	dock.transparent = true

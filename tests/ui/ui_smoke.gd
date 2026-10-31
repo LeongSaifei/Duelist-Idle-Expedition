@@ -181,10 +181,10 @@ func _test_recruit_surface() -> void:
 	var slots: Array = lineup.slots.get_children()
 	var clickable := 0
 	for slot in slots:
-		if not slot.disabled and not str(slot.text).is_empty() and str(slot.text) != "空位":
+		if not slot.disabled and not str(slot.member_id).is_empty():
 			clickable += 1
 	check(clickable == lineup.members.size(),
-		"every deployed member has a clickable lineup button (%d of %d)" % [clickable, lineup.members.size()])
+		"every deployed member has a clickable deployment card (%d of %d)" % [clickable, lineup.members.size()])
 
 	# 2) 大厅：刷出来的候选必须都能招。出现一张「未解锁」就等于这一批白刷。
 	var cards: Array = ui.lobby_rows.get_children()
@@ -329,6 +329,12 @@ func _test_window_usability() -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible, "a second Escape closes the map")
 	ui.window_mode.reset_layout()
+	await frame()
+
+func _drop_selected_into_lineup() -> void:
+	var card = ui.roster_cards[ui.selected_visual]
+	var data := {"kind":"roster_member", "id":card.member_id, "visual":ui.selected_visual, "source":"roster"}
+	ui.refs.roster_browser.lineup._drop_data(Vector2.ZERO, data)
 	await frame()
 
 func _preview_preserves_proportions(preview: Control) -> bool:
@@ -641,27 +647,16 @@ func run(shell: Control) -> void:
 	await click(ui.roster_cards[ART.mage])
 	await click(ui.refs.upgrade)
 	check(not app.controller.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
-	await click(ui.refs.party)
-	check(ui.modal.visible and not app.controller.model.state.party.has("mage"), "party change waits for confirmation")
-	await key(KEY_SPACE)
-	check(not app.controller.model.running and not app.controller.model.state.party.has("mage"), "space in dialog never changes battle or party")
-	# Keyboard activation may dismiss the cancel button, but must never deploy.
-	if not ui.modal.visible:
-		await click(ui.refs.party)
-	await click(ui.refs.modal_cancel)
-	check(not app.controller.model.state.party.has("mage"), "cancel leaves party unchanged")
-	await click(ui.refs.party)
-	await click(ui.refs.modal_ok)
-	check(app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "confirmation deploys the third member")
-	check(idle(), "confirming member changes does not initialize battle")
+	await _drop_selected_into_lineup()
+	check(not ui.modal.visible and app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "drag deployment takes effect immediately without a modal")
+	check(idle(), "immediate deployment does not initialize battle")
 	await click(ui.roster_cards[ART.rogue])
 	await click(ui.refs.upgrade)
-	await click(ui.refs.party)
-	await click(ui.refs.modal_ok)
-	check(app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
+	await _drop_selected_into_lineup()
+	check(not ui.modal.visible and app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
 	check(idle(), "a fourth deployment still does not start a battle")
 	await click(ui.roster_cards[ART.cleric])
-	check(ui.refs.party.disabled and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
+	check(not ui.refs.roster_browser.lineup.can_deploy({"kind":"roster_member", "id":ui.selected_hero, "source":"roster"}) and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
 	await click(ui.nav.forge)
 	await click(ui.roster_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood

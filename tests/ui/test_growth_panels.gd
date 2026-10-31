@@ -21,7 +21,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(game.pages.roster.is_ancestor_of(block),
 			"growth: the talent block lives inside the roster page")
 		var interval: Node = game.refs.stat_values.interval
-		var rows: Node = interval.get_parent()
+		var rows: Node = game.refs.roster_browser.journal_view.content.get_node("Attributes")
 		check.call(block.get_parent() == rows.get_parent(),
 			"growth: the talent block shares the archive column with the attribute rows")
 		check.call(block.get_index() == rows.get_index() + 1,

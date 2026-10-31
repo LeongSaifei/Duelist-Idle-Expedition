@@ -120,6 +120,7 @@ var entries: Dictionary = {}
 var _frames: Dictionary = {}
 var _bounds: Dictionary = {}
 var _preview_extents: Dictionary = {}
+var _animation_extents: Dictionary = {}
 
 func _init(include_generated := false) -> void:
 	var path := GALLERY_CATALOG if include_generated else CATALOG
@@ -189,3 +190,14 @@ func effects(id: String) -> Array:
 
 func pixel_density(id: String) -> float:
 	return maxf(1.0, float(entries.get(id, {}).get("pixel_density", 1.0)))
+
+## One shared canvas ruler for every actor and every action in a category.
+func animation_extent(category: String) -> Vector2:
+	if not _animation_extents.has(category):
+		var extent := Vector2.ONE
+		for role in roles(category):
+			var id := str(role.id)
+			for animation in role.animations:
+				extent = extent.max(bounds(id,str(animation.name)).size/pixel_density(id))
+		_animation_extents[category] = extent
+	return _animation_extents[category]

@@ -137,11 +137,8 @@ func _test_injection(check: Callable) -> void:
 	view.action_requested.emit("upgrade", "custom-role")
 	check.call(gameplay.calls == 1 and storage.saved.calls == 1, "view intention executes once through controller and persists the result")
 	view.action_requested.emit("party", "custom-role")
-	check.call(gameplay.calls == 1 and view.pending.is_valid(), "party command waits for confirmation")
-	view.modal.visible = false
-	view.pending.call()
-	view.pending = Callable()
-	check.call(gameplay.calls == 2, "confirmed command returns to injected module")
+	check.call(gameplay.calls == 2 and not view.pending.is_valid() and not view.modal.visible, "party command executes immediately without a confirmation dialog")
+	check.call(storage.saved.calls == 2, "immediate party changes persist through the injected module")
 	storage.writable = false
 	var exits := [0]
 	controller.exit_requested.connect(func(): exits[0] += 1)

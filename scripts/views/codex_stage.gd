@@ -1,26 +1,36 @@
 extends PanelContainer
-## Code-native paper and faded scenery; shared by every almanac entry.
-const SHRINE := preload("res://assets/animations/backgrounds/textures/far/shrine_island.tres")
+## A layered miniature stage; the full character animation stays on its own plane.
+const SHRINE := preload("res://assets/backgrounds/frames/far/shrine_island/000.png")
+const HILLS := preload("res://assets/backgrounds/frames/far/pine_peak/000.png")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
-
+func _ellipse(center: Vector2, extent: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for index in 64:
+		var angle := TAU * index / 64.0
+		points.append(center + Vector2(cos(angle), sin(angle)) * extent)
+	draw_colored_polygon(points, color)
 func _draw() -> void:
-	var area := size
-	if area.x < 1 or area.y < 1:
+	if size.x < 4 or size.y < 4:
 		return
-	# Sparse fixed fibers avoid animated noise or a full-screen bitmap.
-	for index in range(90):
-		var point := Vector2(fmod(index * 79.0 + 13, area.x), fmod(index * 47.0 + 7, area.y))
-		draw_line(point, point + Vector2(2 + index % 5, 0), Color(0.4, 0.33, 0.22, 0.07))
-	var radius := minf(area.x, area.y) * 0.22
-	draw_circle(Vector2(area.x * 0.68, area.y * 0.31), radius, Color(0.62, 0.24, 0.18, 0.13))
-	var width := area.x * 0.88
-	var height := width / 2.025
-	draw_texture_rect(SHRINE, Rect2(Vector2(area.x * 0.06, area.y * 0.64 - height * 0.5), Vector2(width, height)), false, Color(0.43, 0.42, 0.32, 0.18))
-	for index in range(4):
-		var y := area.y * 0.79 + index * 5
-		draw_line(Vector2(area.x * 0.18 + index * 7, y), Vector2(area.x * 0.82 - index * 6, y), Color(0.47, 0.39, 0.25, 0.1))
-	for point in [Vector2(5, 5), Vector2(area.x - 5, 5), Vector2(5, area.y - 5), area - Vector2(5, 5)]:
-		draw_circle(point, 1.0, Color("a58a63"))
+	for y in int(size.y):
+		var color := Color("c3cec4").lerp(Color("eee4ce"),float(y)/size.y)
+		draw_rect(Rect2(0,y,size.x,1),color)
+	var horizon := size.y * 0.69
+	var wide := size.x * 1.25
+	draw_texture_rect(HILLS,Rect2(Vector2(-size.x*0.08,horizon-wide*0.40),Vector2(wide,wide*0.46)),false,Color(0.72,0.76,0.68,0.18))
+	draw_circle(Vector2(size.x*0.73,size.y*0.28),minf(size.x,size.y)*0.14,Color(0.85,0.64,0.45,0.20))
+	var shrine_width := size.x * 0.72
+	draw_texture_rect(SHRINE,Rect2(Vector2(size.x*0.14,horizon-shrine_width*0.49),Vector2(shrine_width,shrine_width*0.49)),false,Color(0.60,0.63,0.55,0.25))
+	var foot := Vector2(size.x*0.5,size.y*0.80)
+	var radius := Vector2(size.x*0.30,minf(size.y*0.07,size.x*0.10))
+	_ellipse(foot+Vector2(0,12),radius*Vector2(1.08,1.05),Color(0.20,0.25,0.22,0.11))
+	_ellipse(foot+Vector2(0,7),radius,Color("998e76"))
+	_ellipse(foot,radius,Color("d8ceb5"))
+	_ellipse(foot-Vector2(0,1),radius*Vector2(0.96,0.91),Color("e6ddc5"))
+	_ellipse(foot+Vector2(0,1),radius*Vector2(0.38,0.30),Color(0.24,0.26,0.20,0.13))
+	for index in 3:
+		var x := size.x*(0.26+0.24*index)
+		draw_line(Vector2(x,foot.y-radius.y*0.65),Vector2(x,foot.y+radius.y*0.65),Color(0.50,0.46,0.35,0.10))

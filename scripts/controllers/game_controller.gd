@@ -99,17 +99,10 @@ func set_economy_test(enabled: bool) -> void:
 func request_action(action: String, id: String) -> void:
 	if view.has_active_dialog():
 		return
-	if action == "party":
-		var available: Dictionary = actions.availability(action, id)
-		if not available.ok:
-			view.show_message(available.reason)
-			return
-		view.show_modal("调整队伍配置？", "保存成员配置，不会开始远征。远征队伍需在准备流程中另行选择。", "确认调整", perform.bind(action, id), true)
-	else:
-		perform(action, id)
+	perform(action, id)
 
 func perform(action: String, id: String) -> Dictionary:
-	# Revalidate at execution, including after confirmation dialogs.
+	# Revalidate every command at execution, including immediate drag/drop changes.
 	var result: Dictionary = actions.perform(action, id)
 	if result.ok:
 		save(false)

@@ -101,7 +101,7 @@ func _play_icon(control: Control) -> void:
 			wake(player.duration + 0.05)
 
 func _reserve_icon_space(button: Button) -> void:
-	if button.icon == null or button.text.is_empty():
+	if button.icon == null or button.text.is_empty() or button.get_meta("ui_allow_caption_trim",false):
 		return
 	if not button.has_meta("ui_icon_minimum_base"):
 		button.set_meta("ui_icon_minimum_base", button.custom_minimum_size.x)
@@ -118,8 +118,8 @@ func _reserve_icon_space(button: Button) -> void:
 	var minimum := ceilf(text_width + padding + icon_width + button.get_theme_constant("h_separation"))
 	button.custom_minimum_size.x = maxf(float(button.get_meta("ui_icon_minimum_base")), minimum)
 
-func _dock_tab(button: BaseButton) -> bool:
-	return str(button.get_meta("dock_ref", "")) == "home" or str(button.get_meta("dock_nav", "")) == "expedition"
+func _owns_feedback(button: BaseButton) -> bool:
+	return bool(button.get_meta("ui_custom_feedback",false)) or str(button.get_meta("dock_ref", "")) == "home" or str(button.get_meta("dock_nav", "")) == "expedition"
 
 func _effect(button: BaseButton) -> Node2D:
 	if button.has_meta("ui_motion_effect"):
@@ -144,7 +144,7 @@ func _hover(button: BaseButton) -> void:
 		player.set_enabled(enabled and not button.disabled)
 		if player.hover_to(active):
 			wake(player.duration + 0.05)
-	if enabled and not button.disabled and not _dock_tab(button):
+	if enabled and not button.disabled and not _owns_feedback(button):
 		_effect(button).hover_to(active)
 	elif button.has_meta("ui_motion_effect"):
 		button.get_meta("ui_motion_effect").reset()
@@ -154,7 +154,7 @@ func _press(button: BaseButton) -> void:
 		return
 	wake()
 	if enabled:
-		if not _dock_tab(button):
+		if not _owns_feedback(button):
 			_effect(button).click()
 		_play_icon(button)
 

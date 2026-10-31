@@ -41,7 +41,7 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Management/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="CodexBack" type="Button" parent="Management/Layout/Header" unique_id=512498731]
 visible = false
@@ -55,13 +55,6 @@ icon = ExtResource("back")
 icon_alignment = 1
 theme_override_constants/icon_max_width = 20
 expand_icon = true
-
-[node name="Seal" type="Label" parent="Management/Layout/Header"]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-text = "陣"
-theme_override_colors/font_color = Color(0.75, 0.31, 0.23, 1)
-custom_minimum_size = Vector2(32, 0)
 
 [node name="WindowTitle" type="Label" parent="Management/Layout/Header"]
 theme_type_variation = "DisplayLabel"
