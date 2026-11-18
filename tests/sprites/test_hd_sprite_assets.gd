@@ -15,7 +15,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 		var expected: Dictionary = manifest.roles[id]
 		var frames: SpriteFrames = library.frames(id)
 		var first_action: StringName = frames.get_animation_names()[0]
-		var is_sheet := frames.get_frame_texture(first_action, 0) is AtlasTexture
+		var first := frames.get_frame_texture(first_action, 0)
+		var is_sheet := first is AtlasTexture and not first.has_meta("pose_bounds")
 		var density := library.pixel_density(id)
 		if is_sheet:
 			legacy += 1
@@ -26,7 +27,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 			for action in expected.animations:
 				for index in frames.get_frame_count(action.name):
 					var dimensions: Array = action.frames[index].size
-					canvases = canvases and frames.get_frame_texture(action.name, index).get_size() == Vector2(dimensions[0], dimensions[1])
+					var pose := frames.get_frame_texture(action.name, index) as AtlasTexture
+					canvases = canvases and pose != null and pose.has_meta("pose_bounds") and pose.get_size() == Vector2(dimensions[0], dimensions[1])
 		var actor := (load(role.scene) as PackedScene).instantiate() as AnimatedSprite2D
 		var old_scale := Vector2(expected.scene.scale[0], expected.scene.scale[1])
 		var old_offset := Vector2(expected.scene.offset[0], expected.scene.offset[1])

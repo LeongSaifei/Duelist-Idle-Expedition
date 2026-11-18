@@ -37,15 +37,15 @@ static func make_frames(key: String) -> Array[Texture2D]:
 		var first: AtlasTexture = BANK.get_frame_texture(key, 0)
 		var sheet := first.atlas.get_image()
 		var frames: Array[Texture2D] = []
+		var neutral := UI.icon(key)
 		for index in BANK.get_frame_count(key):
+			if index == 0 or index == BANK.get_frame_count(key) - 1:
+				frames.append(neutral)
+				continue
 			var source: AtlasTexture = BANK.get_frame_texture(key, index)
 			var pixels := sheet.get_region(Rect2i(source.region))
 			pixels.fix_alpha_edges()
 			frames.append(ImageTexture.create_from_image(pixels))
-		# Neutral endpoints use the exact existing SVG texture, including its
-		# import settings, so entering/leaving a hover cannot change its edges.
-		frames[0] = UI.icon(key)
-		frames[frames.size() - 1] = frames[0]
 		for frame in frames:
 			frame.set_meta("samurai_symbol", key)
 		frame_cache[key] = frames

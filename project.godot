@@ -35,6 +35,10 @@ window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/per_pixel_transparency/allowed=true
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/trimmed_pose/plugin.cfg")
+
 [gui]
 
 theme/custom="res://assets/ui/game_theme.tres"

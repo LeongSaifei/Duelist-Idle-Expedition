@@ -35,9 +35,9 @@ func present_member(entry: Dictionary, selected: bool) -> void:
 	text = ""
 	caption.text = ""
 	status.text = ""
-	cover.texture = null
-	if occupied and not visual_id.is_empty():
-		set_cover(visual_id)
+	if not occupied or visual_id.is_empty() or not set_cover(visual_id):
+		cover.texture = null
+		cover_id = ""
 	preview.hide()
 	cover.visible = cover.texture != null
 	tooltip_text = "%s · %s\nLv.%d · 拖回名录撤下" % [str(entry.get("name",member_id)),str(entry.get("job","")),int(entry.get("level",1))] if occupied else "将旅团角色卡拖入此处上阵"

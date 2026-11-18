@@ -16,6 +16,7 @@ import shutil
 import build_hd
 import grade_hd
 import publish_current
+from configure_pose_imports import configure
 from asset_paths import ROOT, uri, is_active_role
 
 
@@ -111,6 +112,7 @@ def publish(unit, manifest, stamp, apply_tone=False):
         (target / 'sprite_frames.tres').write_text(text)
         (target / 'animated_sprite.tscn').write_text(scene)
         catalog['roles'].append(role)
+    configure(ROOT / 'assets/sprites' / unit)
     catalog['roles'].sort(key=lambda r: r['id'])
     catalog['character_count'] = sum('parent_id' not in r for r in catalog['roles'])
     catalog['effect_count'] = len(catalog['roles']) - catalog['character_count']
