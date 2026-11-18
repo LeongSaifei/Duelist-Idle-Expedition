@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+from configure_pose_imports import configure
 from PIL import Image
 from asset_paths import ROOT, ARCHIVE, SOURCE_SPRITES, RUNTIME_SPRITES, RUNTIME_ANIMATIONS, V1, V3, resolve_version, version_dir
 from asset_paths import active_catalog
@@ -104,6 +105,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
         target_import = Path(str(target) + '.import')
         if original_import.exists() and not target_import.exists():
             shutil.copyfile(original_import, target_import)
+    configure(RUNTIME_SPRITES)
     for role, text, scene_text, replacements in prepared:
         target = RUNTIME_ANIMATIONS / role['id']
         target.mkdir(parents=True, exist_ok=True)

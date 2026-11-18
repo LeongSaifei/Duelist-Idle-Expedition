@@ -33,7 +33,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 				animation_data = animation_data and texture.get_size() == Vector2(size[0], size[1])
 				# SpriteFrames durations are float32; JSON keeps the rational hold as float64.
 				animation_data = animation_data and is_equal_approx(frames.get_frame_duration(name, index), float(action.frames[index].duration))
-				if texture is AtlasTexture:
+				if texture is AtlasTexture and not texture.has_meta("pose_bounds"):
 					texture = texture.atlas
 				all_textures = all_textures and texture != null and texture.resource_path.begins_with(SPRITES)
 		var packed := load(role.scene) as PackedScene

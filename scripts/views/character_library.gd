@@ -46,7 +46,8 @@ func bounds(id: String, action: StringName) -> Rect2:
 		var area := Rect2()
 		if resource != null and resource.has_animation(action):
 			for index in resource.get_frame_count(action):
-				var used := Rect2(resource.get_frame_texture(action, index).get_image().get_used_rect())
+				var texture := resource.get_frame_texture(action, index)
+				var used: Rect2 = texture.get_meta("pose_bounds") if texture.has_meta("pose_bounds") else Rect2(texture.get_image().get_used_rect())
 				if used.has_area():
 					area = area.merge(used) if area.has_area() else used
 		_bounds[key] = area

@@ -60,13 +60,12 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	_resize_cards()
 	return card
 
-func prepare_card(library: RefCounted, id: String) -> void:
+func prepare_card(library: RefCounted, id: String, include_covered_preview := false) -> void:
 	var card = cards[id]
-	if card.preview.visual_id.is_empty():
+	var has_cover: bool = id.begins_with("Humans/") and card.set_cover(id)
+	if card.preview.visual_id.is_empty() and (not has_cover or include_covered_preview):
 		card.preview.set_visual(library, id)
 	card.set_motion_enabled(motion_enabled)
-	if id.begins_with("Humans/"):
-		card.set_cover(id)
 
 func visible_ids() -> Array:
 	var result: Array = []

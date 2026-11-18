@@ -8,6 +8,13 @@ artifacts/
 *.log
 .DS_Store
 
+# Packaged game builds can also be copied outside the usual export directories.
+ExpeditionGuild*.exe
+ExpeditionGuild*.msi
+ExpeditionGuild*.zip
+ExpeditionGuild*.dmg
+ExpeditionGuild*.pck
+
 # Rebuildable working outputs and local high-resolution authoring images.
 outputs/
 __pycache__/

@@ -11,6 +11,7 @@ var paper := Panel.new()
 var shadow := ColorRect.new()
 var cover := preload("res://scripts/views/character_card_cover.gd").new()
 var member_id := ""
+var cover_id := ""
 var owned := false
 var recall_target: Control
 var preview := PixelActor.new()
@@ -208,12 +209,17 @@ func set_motion_enabled(enabled: bool) -> void:
 	last_active = -1
 	_sync_state()
 
-func set_cover(id: String) -> void:
+func set_cover(id: String) -> bool:
+	if cover_id == id and cover.texture != null:
+		return true
 	var path := "res://assets/ui/cards/humans/" + id.trim_prefix("Humans/").replace("/","_").to_lower() + ".png"
 	if ResourceLoader.exists(path):
 		cover.texture = load(path)
+		cover_id = id
 		preview.hide()
 		cover.modulate = preview.modulate
+		return true
+	return false
 
 func _get_drag_data(_position: Vector2) -> Variant:
 	if disabled or not owned or member_id.is_empty():
@@ -224,7 +230,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.custom_minimum_size = Vector2(64,80)
 	set_drag_preview(image)
-	return {"kind":"roster_member","id":member_id,"visual":preview.visual_id,"source":"roster"}
+	return {"kind":"roster_member","id":member_id,"visual":cover_id if cover.texture != null else preview.visual_id,"source":"roster"}
 
 func _can_drop_data(_position: Vector2, data: Variant) -> bool:
 	return recall_target != null and recall_target.can_recall(data)

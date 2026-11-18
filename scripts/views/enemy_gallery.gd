@@ -78,7 +78,7 @@ func _filter(index: int) -> void:
 		card.visible = matches
 		if matches:
 			visible_count += 1
-			index_view.prepare_card(library, id)
+			index_view.prepare_card(library, id, true)
 			if first.is_empty():
 				first = id
 	count.text = "%d / %d" % [visible_count, library.roles(category).size()]

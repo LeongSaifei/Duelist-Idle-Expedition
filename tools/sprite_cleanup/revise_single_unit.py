@@ -15,6 +15,7 @@ import shutil
 
 import build_hd
 import publish_current
+from configure_pose_imports import configure
 from asset_paths import ROOT, uri, is_active_role
 
 
@@ -187,6 +188,7 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
         target = ROOT/target_uri.removeprefix('res://')
         if not target.is_file() or sha(target) != record['sha256']:
             raise AssertionError('Published texture missing or changed: '+target_uri)
+    configure(ROOT / 'assets/sprites' / unit)
     updated_roles = {r['id']:r for r,_,_ in prepared}
     for role,text,scene in prepared:
         target = ROOT/'assets/animations/characters'/role['id']
