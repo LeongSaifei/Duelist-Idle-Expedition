@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "roles": [
+    "Monsters/Abyssal/AnglerCultist",
+    "Monsters/Abyssal/AnglerCultist/BlindFlash"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Abyssal/AnglerCultist": 18,
+    "Monsters/Abyssal/AnglerCultist/BlindFlash": 7
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_anglercultist_ab52ceaad726/AnglerCultist_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "ab52ceaad726"
+}

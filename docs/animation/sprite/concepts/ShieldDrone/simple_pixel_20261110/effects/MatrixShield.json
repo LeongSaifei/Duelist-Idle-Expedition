@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShieldDroneMatrixShield",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/MatrixShield/MatrixShield/000.png",
+    "body_height_px": 440,
+    "target_height_px": 40
+  },
+  "calibration_notes": "Hand-selected shield hexagon height y400..840 maps40 logical pixels. Detached gold corner arcs are outside the ruler; fixed shield center with no alpha-box fitting.",
+  "animations": {
+    "MatrixShield": {
+      "fps": 18.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/000.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/001.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/002.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/003.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/004.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MatrixShield/MatrixShield/005.png",
+          "anchor": [
+            625,
+            600
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

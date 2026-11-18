@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "LichFrostStorm",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/FrostStorm/FrostStorm/003.png",
+    "body_height_px": 660,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Hand-selected full vortex-band height y310..970 maps64 logical pixels. Detached snow squares are accents outside the ruler. Root is the stable bottom of the vortex, with no alpha-box fitting.",
+  "animations": {
+    "FrostStorm": {
+      "fps": 10.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/000.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/001.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/002.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/003.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/004.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FrostStorm/FrostStorm/005.png",
+          "anchor": [
+            625,
+            985
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

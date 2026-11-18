@@ -1,0 +1,1118 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b403a351-70ba-4755-a553-6bec9e288120.png",
+      "source_sha256": "835d717086dfc7027f68ff2574f91db9be7953e70958855666ece10d84544a81",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-269ca333-4455-452a-ac7b-bd068403be79.png",
+      "source_sha256": "13139231e27b7be9cad4d237bb751c663a7e77c4db8e89148c9ddcd54f66d86f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b8d9be7b-e7a6-452b-a6fb-a2baa79c0ed5.png",
+      "source_sha256": "89ade09f58eafb48a1d0f43b9b3b365e0a8bc3e3c745a9bf5f6a6cab6ac219e7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7e7fdc21-9e31-43b7-858c-929e4f0172db.png",
+      "source_sha256": "6d0b1308bbf28c51d6632ea0ab0c6dcc026d2acf4c350ec333d247dc5c2b5e8b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0c4faf5c-7b4a-4911-8d4c-f419bf2ee64b.png",
+      "source_sha256": "e867807345a79a98f1ad159e0ad2d148cb478fdabaa15c4ddb04fab339e244bd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0d3a10ae-9740-4628-b466-4babf80abcc3.png",
+      "source_sha256": "4882f280d4efa4ad0f212c94004bb51cd310e808db53812660fb9cfa9867eb70",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ce8a5e47-f8c0-463c-900a-c9048238ffb5.png",
+      "source_sha256": "6f2e132244ca2360ab722e53ae8519ea0f8a8c02e701f1f8391b801789b926ba",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-71c9e3a6-144d-4ea4-a3b5-a5231bb03395.png",
+      "source_sha256": "662d41339804c1befbce7f3d4650b5463bd2fa4adbb4ae795c5a271996c75917",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-46aa341d-a9d8-4127-927c-2b5c8724d1f7.png",
+      "source_sha256": "3e734df5fb93446b1462ff37c0f79d4b20ab6bf1b521cbcfd86476d5decb2e72",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a95fe770-2799-4394-8311-83f797f5bc75.png",
+      "source_sha256": "c22cd84670352e05d76e5613d4319482a0d122e8096ae053faaa7848e870093c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8ccd3faf-dcdf-4729-b480-eaaf69947b3c.png",
+      "source_sha256": "001399cc328f2256fd84f81420618155931b157be27350b2d1e3ff9d56f974f7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2fa0fb19-5a44-4176-8d03-5565aab4e2aa.png",
+      "source_sha256": "05004eeb6c4dfaa0a1fca1d35b9096a60f14ae3f83da7ff96ac5c865d0b2bc9a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6fdf950a-11bb-4472-ae46-f5ebcadc843a.png",
+      "source_sha256": "25f9284cefdd9daa26314627d3c7f0131b200f6d5fce0486b98715f6b2316b5f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8fc00897-1001-47ac-932b-e48a86f80176.png",
+      "source_sha256": "e2a1aee25be77842c1a098f8b87f9ef1fd10cc7c142608387c141283ac00ebbe",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f25abe7a-1e21-4663-a82e-77cbf9da3ce9.png",
+      "source_sha256": "3f4c2e37b8e97a0f2b2f10741185e4c150219224ed2d3dc18a010eaa02a6f8f6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-746a4abe-9763-4704-bd41-c9942b06e98a.png",
+      "source_sha256": "ec7c3d6eba2ba9a8857f65b56dc82459e142ba0a9d9e2c5eb1151cf80060ddd5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 0,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3aef5fe6-bcca-4233-ad3a-36105a92c1f9.png",
+      "source_sha256": "bb09446d46a27caef7ef131787716b573cd65dca050147696432a4d1b660656b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 1,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3aec8681-2e72-4885-baa7-a6ffc9ca66fa.png",
+      "source_sha256": "92a4202cf03449726565bc627763cb5d02fb6af9075ad7995f56f38b19874de0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 2,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-787ea6d5-b0fd-4dcb-9f21-6c74adf4794d.png",
+      "source_sha256": "86c88d13b75efb973c5a43bb7e113aa22270cdadc8839e4c9137630f3a7d89e2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 3,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35192bd2-cfa1-40e6-95b7-eec9631fe42c.png",
+      "source_sha256": "981cc1e9754c36ca0db7e2561c19986ab2dd5dd433a52037054bb25f17dba7f4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 4,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6afbbc16-737e-4126-a699-a72a01201d08.png",
+      "source_sha256": "9e89d999b87d8a4650666bcf014f004a6d93379bdfc8f0c5d604213c0b06452f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Flash_Blind",
+      "index": 5,
+      "runtime_action": "flash_blind",
+      "kind": "main",
+      "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-87837505-3698-4b59-8830-5b209217f9d4.png",
+      "source_sha256": "928561610f3ef36da981e16ca5f5280ab46a93e92bb4120b78b4f9a399b885d6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Flash_Blind/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8bc99823-f1ed-48d4-8de8-6b02a36223d9.png",
+      "source_sha256": "a18fc75e3be7e2ac79ff29776bcf53a6c3a11437c82cc546c165879960425df1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9737447e-d6f7-424b-af8d-3487ca160eed.png",
+      "source_sha256": "69c6489f1fd6402ab6c0fee32af77146b3f993fcc027fdfe86692e52143e24ab",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5010aa46-30b5-4659-bc34-6d89c69a4b41.png",
+      "source_sha256": "18d73983665b5e051f3f27307efbc22922487c179c4f42a56bbc3b7a7b0ead4a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7b5654d9-f3a5-46b1-842d-fb528185165e.png",
+      "source_sha256": "8c549791a28c390a76f92ce62852454079bedff4409524c0ae4cba647190a465",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, AnglerCultist. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Design for a logical body height of 42px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/raw_single_pose_20261026/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/019.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5125d3d2-d595-4135-b8bd-331d1b4cbafe.png",
+      "source_sha256": "2b37c48238f2ebe0d5dd49885b856d40b64729e5216576c3cd08f84385f29b6f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4f60c9ee-7c6e-443e-ac5b-dc622cd9f9ba.png",
+      "source_sha256": "7c26c6bcba61b03f1f3bb4f73a51835e884ae3fb9f25495ff819b6047ea78218",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-62e177f6-ba9f-4109-9352-9cb3773ad5d1.png",
+      "source_sha256": "812e447c4ffe9751b1589a8d6513abfff0fa89081da02664e301625ff311dc52",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-12792c49-0e8d-4197-bee5-8b8efd01ed6a.png",
+      "source_sha256": "d99e08209b3080757d917d7a88999485104bf2f6b003b10f864b3639c310123a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-24d670ba-cbf8-4c4d-8042-a1ff3bb357d7.png",
+      "source_sha256": "c48974e41cb3ea6fbf3864d7bf3de7f04c9f64630788526c2151140d60072c51",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5c24abef-d99d-4dce-8817-07c939371536.png",
+      "source_sha256": "687953e92d9302d1587c77dd7461b20aec69caf25686944bfe3f6767085fbcca",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1989ee95-fb5d-4472-a3c6-d04302e42269.png",
+      "source_sha256": "7b09b694926b85a73f3385f902f13c8ad5d405623f9b8a893936fe03cd964b66",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-76675ed6-fd60-405f-b161-ecdcad6c29d1.png",
+      "source_sha256": "9a5a2aeb3956326f57ccca743966ce68165e00ed2a06a1f6dc5fb1e6f5848057",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 0,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-863e0d19-9113-47eb-aad5-3fb762b112c2.png",
+      "source_sha256": "a963fe61aa3fc704b81aecf0236add09881314aa7062b9ce4dcba63a4994223e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 1,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8cbe25c5-b89a-4a4d-ad01-b10e1d97e183.png",
+      "source_sha256": "b1170b390cd487e248c1fa08edec454d8ca2ab0cf871be3d6bf15e3840058ded",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 2,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35503581-f4b3-4f2a-a1b3-455073664919.png",
+      "source_sha256": "a228886d5b5c992ea6dab77dcb6ffdf4ceba5c52024494242d9c93cec19e76ec",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 3,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a32df001-9280-4e64-ab47-1a23a2bf7164.png",
+      "source_sha256": "5dbc15a4b6b7b43e13bb96de5d8124787905521a4be22e9032dbea3f43fe6060",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 4,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-755d907f-4555-44e5-a2cb-96e053710c6f.png",
+      "source_sha256": "d8e2bd1fd331e1f53dab1d7b5d55603bf082acbbb0269d253d7509f6236e03f5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 5,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-76b6603d-1702-4fa3-a1b3-eae81d4608b0.png",
+      "source_sha256": "54baad53a6ba045529414cb7ead026eeeb3b44b624341f341eeab9dde8773229",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 6,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d5ead7a2-ee58-4985-a5f8-a5a21e08a591.png",
+      "source_sha256": "6627cfe9f759092a00a0d5e70af9767a7d9332f9af101b1da47df03fa38885a8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 7,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3ec15eed-8292-41ca-a81d-66902f3889d5.png",
+      "source_sha256": "45f06bd5ef564c11da39d666a18040f78991dc9651635c8760c0210fe1ece3d2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 0,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 1/6: small anticipation/start",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 1/6: small anticipation/start Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8d540a55-73f6-455c-b9cb-c0c1b952ca9d.png",
+      "source_sha256": "157ed139cedbc89312a5b1fcb876f2f88eb3cc6547096ee920fc8fd91c03401f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 1,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 2/6: initial opening",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 2/6: initial opening Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/FX/BlindFlash/Flash_Blind/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-033144c5-a679-4e53-9d8f-287c30967bb6.png",
+      "source_sha256": "0901f9095246e536b5493d43e05dbb1237d01b33ee5ff35bb9a6f8f003b1ea29",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 2,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 3/6: expanding event",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 3/6: expanding event Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/FX/BlindFlash/Flash_Blind/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-47889fa3-daad-4592-bf51-c98292b747db.png",
+      "source_sha256": "e5f718f14c70ab0f6eaf1c48194c2fbbf297dc9490dac6e841d69229ccebbd6d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 3,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 4/6: peak compact form",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 4/6: peak compact form Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/FX/BlindFlash/Flash_Blind/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f6d4e6ab-c990-44a1-9754-bf9a1d6fbc8b.png",
+      "source_sha256": "5ce720d83b3aa6b463ed13aede2ba1b00605bb573043ba11cde9ce331c2036fa",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 4,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 5/6: contracting fragments",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 5/6: contracting fragments Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/FX/BlindFlash/Flash_Blind/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f62d4ff9-8e12-4fb5-997d-911e2997260c.png",
+      "source_sha256": "7d26e8772ecad549cdcbc737b94d784fa94577f54816dc3ea8a37c38da9242b8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "action": "FX/BlindFlash/Flash_Blind",
+      "index": 5,
+      "runtime_action": "flash_blind",
+      "kind": "effect",
+      "pose": "One-shot phase 6/6: sparse settling final state",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 6/6: sparse settling final state Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/FX/BlindFlash/Flash_Blind/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f7a89c5e-90a0-4a08-a056-393025d5c3b7.png",
+      "source_sha256": "e1d0ed54991152e387b2aad993fbfe59e582d4f4bf8d505c3eb78cbe1aa0ae6d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/BlindFlash/Flash_Blind/005.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://b6iqmvd0s1g2k"]
+[gd_scene format=3 uid="uid://cnyk2mn1nefl"]
 
 [ext_resource type="PackedScene" path="res://assets/animations/backgrounds/scenes/far/cloud_fuji.tscn" id="asset_0"]
 [ext_resource type="PackedScene" path="res://assets/animations/backgrounds/scenes/far/pine_peak.tscn" id="asset_1"]
@@ -36,7 +36,7 @@
 [ext_resource type="PackedScene" path="res://assets/animations/backgrounds/scenes/near/lantern_silhouette.tscn" id="asset_33"]
 [ext_resource type="PackedScene" path="res://assets/animations/backgrounds/scenes/near/barrel_stack.tscn" id="asset_34"]
 [ext_resource type="PackedScene" path="res://assets/animations/backgrounds/scenes/near/bell_silhouette.tscn" id="asset_35"]
-[ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Assassin/Assassin/sprite_frames.tres" id="hero"]
+[ext_resource type="SpriteFrames" uid="uid://l2ykhxwi5774" path="res://assets/animations/characters/Humans/Assassin/Assassin/sprite_frames.tres" id="hero"]
 [ext_resource type="Script" uid="uid://b1c1dk3bgbuyt" path="res://scripts/backgrounds/demo_player.gd" id="player"]
 [ext_resource type="Script" uid="uid://ch0t1h12ur2nm" path="res://scripts/backgrounds/demo_road.gd" id="road"]
 [ext_resource type="Script" uid="uid://fymylcw6xq1l" path="res://scripts/backgrounds/background_demo.gd" id="world"]

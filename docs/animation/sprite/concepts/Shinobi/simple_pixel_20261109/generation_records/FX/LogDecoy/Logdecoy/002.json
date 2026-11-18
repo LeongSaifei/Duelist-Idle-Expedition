@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/Shinobi",
+  "role_id": "Humans/Assassin/Shinobi/LogDecoy",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109",
+  "action": "FX/LogDecoy/Logdecoy",
+  "index": 2,
+  "runtime_action": "logdecoy",
+  "kind": "effect",
+  "pose": "Rising action: main contours expand or rotate a little, no extra objects.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: LogDecoy for Shinobi. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Shinobi identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short upright plain brown wooden shinobi decoy log, a few broad bark bands and one simple cut end, no human face, arms, elaborate grain or environment. Design for a tiny final logical height about 14px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action logdecoy, independent state 3/6. CURRENT DISTINCT STATE: Rising action: main contours expand or rotate a little, no extra objects.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-85bca17d-0f7d-4d5e-8ac5-e510ca1341bb.png",
+  "source_sha256": "97a3e0c052ee89eff34ee0c27da8ff0beecbedfcb7beea29a5422cab4db5b0e7",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/LogDecoy/Logdecoy/002.png",
+  "generator": "built-in image_gen"
+}

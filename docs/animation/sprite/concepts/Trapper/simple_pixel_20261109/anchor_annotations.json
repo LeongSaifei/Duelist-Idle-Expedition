@@ -1,0 +1,113 @@
+{
+  "unit": "Humans/Ranger/Trapper",
+  "method": "Manual crown, floor and pressure-plate root annotations; fixed scale, no alpha-box fitting",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 915,
+    "reference_crown": [
+      650,
+      205
+    ],
+    "reference_sole_y": 1120,
+    "root": [
+      650,
+      1120
+    ],
+    "notes": "Hair crown y205 to boot plane y1120 maps40 logical pixels; tools and satchel are excluded. Each kneeling/collapse frame has a manually observed floor root. Running airborne phases retain the same virtual ground.",
+    "frames": {
+      "Death": [
+        [
+          650,
+          1118
+        ],
+        [
+          650,
+          1120
+        ],
+        [
+          650,
+          1118
+        ],
+        [
+          650,
+          1100
+        ],
+        [
+          650,
+          1010
+        ],
+        [
+          650,
+          980
+        ],
+        [
+          650,
+          1050
+        ],
+        [
+          650,
+          900
+        ]
+      ],
+      "Trap_Place": [
+        [
+          650,
+          1130
+        ],
+        [
+          650,
+          1150
+        ],
+        [
+          650,
+          1150
+        ],
+        [
+          650,
+          1165
+        ],
+        [
+          650,
+          1115
+        ],
+        [
+          650,
+          1115
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Trap": {
+      "reference_source": "raw/FX/Trap/Trap_Poison/000.png",
+      "reference_height_px": 539,
+      "reference_jaw_top_y": 382,
+      "reference_base_y": 921,
+      "root": [
+        627,
+        920
+      ],
+      "notes": "Manually measured iron jaw-to-base span y382–921 maps12 logical pixels. Ground root is below the pressure plate, not the visual center. Closed jaws retain this scale.",
+      "frames": {
+        "Trap_Poison": [
+          [
+            627,
+            920
+          ],
+          [
+            627,
+            885
+          ],
+          [
+            627,
+            880
+          ],
+          [
+            627,
+            890
+          ]
+        ]
+      }
+    }
+  }
+}

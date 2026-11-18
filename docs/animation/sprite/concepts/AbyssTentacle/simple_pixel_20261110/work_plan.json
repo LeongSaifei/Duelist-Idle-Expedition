@@ -1,0 +1,74 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Void/AbyssTentacle",
+  "number": 43,
+  "name_cn": "深渊触手",
+  "main": {
+    "unit": "Monsters/Void/AbyssTentacle",
+    "name": "AbyssTentacle",
+    "name_cn": "深渊触手",
+    "number": 43,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/animation_single_pose_20261024.json",
+    "target_height": 64,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": false,
+        "old_seconds": 0.8333333333333334,
+        "folder": "Death",
+        "runtime_folder": "Death",
+        "terminal_blank": true,
+        "frame_durations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          4.666666666666666
+        ],
+        "old_visible_seconds": 0.5,
+        "old_terminal_blank_seconds": 0.3333333333333333
+      },
+      "hit": {
+        "count": 4,
+        "fps": 20.0,
+        "loop": false,
+        "old_seconds": 0.2,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      }
+    }
+  },
+  "effects": [],
+  "pending_pose_count": 26,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

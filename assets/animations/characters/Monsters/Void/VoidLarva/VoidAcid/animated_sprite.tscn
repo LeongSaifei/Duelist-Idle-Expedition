@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Monsters/Void/VoidLarva/VoidAcid/sprite_frames.tres" id="frames"]
 
-[node name="VoidLarva" type="AnimatedSprite2D"]
+[node name="VoidLarvaVoidAcid" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

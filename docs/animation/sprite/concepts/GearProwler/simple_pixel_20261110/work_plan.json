@@ -1,0 +1,106 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Clockwork/GearProwler",
+  "number": 117,
+  "name_cn": "齿轮潜伏",
+  "main": {
+    "unit": "Monsters/Clockwork/GearProwler",
+    "name": "GearProwler",
+    "name_cn": "齿轮潜伏",
+    "number": 117,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/animation.json",
+    "target_height": 28,
+    "canvas": [
+      100,
+      100
+    ],
+    "pivot": [
+      50,
+      64
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "pounce": {
+        "count": 6,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.375,
+        "folder": "Pounce",
+        "runtime_folder": "Pounce"
+      },
+      "run": {
+        "count": 8,
+        "fps": 20.0,
+        "loop": true,
+        "old_seconds": 0.4,
+        "folder": "Run",
+        "runtime_folder": "Run"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "name": "GearProwler",
+      "effect": "SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/effects/SpringCharge.json",
+      "target_height": 22,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine.",
+      "actions": {
+        "springcharge": {
+          "count": 6,
+          "fps": 18.0,
+          "loop": true,
+          "old_seconds": 0.3333333333333333,
+          "folder": "SpringCharge",
+          "runtime_folder": "SpringCharge"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

@@ -11,12 +11,13 @@ import json
 import re
 import struct
 from pathlib import Path
+from asset_paths import ACTIVE_CATEGORIES
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "archive/character_assets_20261026/source/sprites"
 OUTPUT = ROOT / ".tools/sprite_cleanup/legacy_generated"
 SETTINGS = Path(__file__).with_name("sprite_animation_settings.json")
-GROUPS = ("Humans", "Monsters", "Familiars")
+GROUPS = ACTIVE_CATEGORIES
 
 
 def quoted(value):

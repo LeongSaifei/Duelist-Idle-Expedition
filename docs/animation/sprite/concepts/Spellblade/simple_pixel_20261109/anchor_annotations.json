@@ -1,0 +1,65 @@
+{
+  "unit": "Humans/Samurai/Spellblade",
+  "method": "Manual topknot, boot plane and centered elemental arcs",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 912,
+    "reference_crown": [
+      560,
+      200
+    ],
+    "reference_sole_y": 1112,
+    "root": [
+      620,
+      1112
+    ],
+    "notes": "Topknot y200 to sole plane y1112 maps50 logical pixels. Both elemental blades excluded from body ruler; collapsed frames have individual contact roots.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1105
+        ],
+        [
+          620,
+          1085
+        ],
+        [
+          620,
+          1070
+        ],
+        [
+          620,
+          1060
+        ],
+        [
+          620,
+          1010
+        ],
+        [
+          620,
+          1145
+        ],
+        [
+          620,
+          925
+        ],
+        [
+          620,
+          835
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "ElementBurst": {
+      "reference_source": "raw/FX/ElementBurst/Elementburst/000.png",
+      "reference_height_px": 496,
+      "root": [
+        627,
+        680
+      ],
+      "notes": "Two opposing crescents span y426–922, mapped44 logical pixels. Center pivot at(627,680), no ground attachment or per-state fitting."
+    }
+  }
+}

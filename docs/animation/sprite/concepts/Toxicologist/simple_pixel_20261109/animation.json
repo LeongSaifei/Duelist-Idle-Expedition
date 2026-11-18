@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "unit_name": "Toxicologist",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 979,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Manually marked head/crown y157 to boot/contact plane y1136; maps 42 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors marked by hand on reviewed individual poses.",
+  "animations": {
+    "Attack": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            620,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            620,
+            1151
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            620,
+            1166
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            620,
+            975
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            620,
+            995
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            620,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            620,
+            965
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 20.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Toss": {
+      "fps": 12.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Toss/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Toss/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Toss/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Toss/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Toss/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Toss/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Alchemist/Toxicologist/GasCloud",
+      "manifest": "effects/GasCloud.json"
+    },
+    {
+      "id": "Humans/Alchemist/Toxicologist/PoisonBottleImpact",
+      "manifest": "effects/PoisonBottleImpact.json"
+    },
+    {
+      "id": "Humans/Alchemist/Toxicologist/PoisonBottleMove",
+      "manifest": "effects/PoisonBottleMove.json"
+    }
+  ]
+}

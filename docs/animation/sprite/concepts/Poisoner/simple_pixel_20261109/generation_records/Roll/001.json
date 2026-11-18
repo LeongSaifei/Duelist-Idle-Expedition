@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Assassin/Poisoner",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Poisoner/simple_pixel_20261109",
+  "action": "Roll",
+  "index": 1,
+  "runtime_action": "roll",
+  "kind": "character",
+  "pose": "A compact evasive roll toward the right: crouch, tuck head and shoulders, turn onto upper back, rotate hips over, bring feet down and rise into guard. Keep skeletal scale unchanged. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Poisoner. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Poisoner IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A compact hooded Japanese rogue, muted olive hooded short cloak and dark navy trousers, small green poison flask on belt, TWO short simple daggers, one in each hand. A simple blowpipe secured across the back, no huge poison aura. Design at 38 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action roll, chronological key pose 2/6. CURRENT DISTINCT POSE: A compact evasive roll toward the right: crouch, tuck head and shoulders, turn onto upper back, rotate hips over, bring feet down and rise into guard. Keep skeletal scale unchanged. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Poisoner/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5e011911-4753-4d32-bc70-3c0107182b63.png",
+  "source_sha256": "bb6e5eae5169c14e276ab31845b4f4d74602461b0fa77350a85d78516265565d",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Roll/001.png",
+  "generator": "built-in image_gen"
+}

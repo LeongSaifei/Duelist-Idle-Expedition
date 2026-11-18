@@ -1,0 +1,516 @@
+{
+  "unit_name": "TideCaller",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/animation.json",
+  "reference_scale": 0.05172413793103448,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        106,
+        96
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Idle/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.060851926977687626,
+      "visible_bounds": [
+        46,
+        27,
+        114,
+        94
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.060851926977687626,
+      "visible_bounds": [
+        44,
+        21,
+        118,
+        92
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Float",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Float/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Float/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        59,
+        28,
+        107,
+        95
+      ]
+    },
+    {
+      "action": "Float",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Float/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Float/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        106,
+        95
+      ]
+    },
+    {
+      "action": "Float",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Float/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Float/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        59,
+        28,
+        107,
+        95
+      ]
+    },
+    {
+      "action": "Float",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Float/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Float/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        106,
+        95
+      ]
+    },
+    {
+      "action": "Wave",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Wave/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Wave",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Wave/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Wave/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        27,
+        108,
+        97
+      ]
+    },
+    {
+      "action": "Wave",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Wave/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Wave/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        52,
+        27,
+        107,
+        96
+      ]
+    },
+    {
+      "action": "Wave",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Wave/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        52,
+        29,
+        108,
+        95
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        55,
+        28,
+        105,
+        95
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1450
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        52,
+        29,
+        108,
+        95
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1130
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05172413793103448,
+      "visible_bounds": [
+        50,
+        57,
+        110,
+        107
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/TideCaller/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/TideCaller/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        900,
+        820
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03978779840848806,
+      "visible_bounds": [
+        47,
+        81,
+        115,
+        101
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "generator": "built-in image_gen",
+  "entries": [
+    {
+      "id": "knight",
+      "visual": "Humans/Knight/Bulwark",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A short dark-haired guard with an exposed face, rounded dull silver shoulder armor, blue-gray/dark navy tunic and trousers, pale steel boots and gauntlets, and a long straight pale steel sword held low. Keep the face readable, lower face uncovered as in the sprite. Replace the excessive black scarf with a simple blue-gray collar. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/knight_bulwark.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/knight.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/knight.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    },
+    {
+      "id": "ranger",
+      "visual": "Humans/Ranger/Marksman",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A young pale blond long-haired elf archer with pointed ears and visible unmasked face, a forest-green hooded cloak/tunic, a small muted brick-red fabric accent, brown leather bracers, and a large simple wooden longbow. Remove the fox mask and replace white hair with the sprite's pale straw blond hair; preserve the green archer identity. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/ranger_marksman.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/ranger.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/ranger.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    },
+    {
+      "id": "cleric",
+      "visual": "Humans/Knight/Paladin",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: An armored paladin with a silver closed angular helmet and white plume/hair, silver-blue shoulder plates, a forest-green under-tunic/cloak, muted burgundy neck fabric, and a long pale steel sword. Match the pixel sprite's helmet and green/silver palette; simplify excessive fur and ornaments. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/knight_paladin.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/cleric.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/cleric.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    },
+    {
+      "id": "mage",
+      "visual": "Humans/Warlock/Sorcerer",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: An elderly bearded human wizard with an exposed pale face under a deep blue hood, a short white beard, blue outer hooded coat edged in pale ochre, plum-purple tunic and trousers, dark belt, and a crooked wooden staff with a tiny mint-green light. Remove the fox mask and pointed wide hat; match the blue hood silhouette and older face in the sprite. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/warlock_sorcerer.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/mage.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/mage.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    },
+    {
+      "id": "rogue",
+      "visual": "Humans/Assassin/Assassin",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A lean young assassin with visible unmasked face, short bright muted crimson-red swept hair/headwrap, dark navy fitted tunic and trousers, blue-gray boots and bracers, and a long pale curved blade held low. Remove the full demon mask, black ponytail and long decorative ribbons; match the simple red head silhouette and navy outfit. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/assassin_assassin.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/rogue.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/rogue.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    },
+    {
+      "id": "warden",
+      "visual": "Humans/Knight/Commander",
+      "prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A sturdy brown-haired bearded commander wearing a plain small ochre crown/headband, muted brick-red shoulder cape with a thin pale trim, blue-gray plate tunic and greaves, and a straight long steel sword. Keep the existing man recognizable, simplify gold fittings, match the sprite's compact red cape and blue-gray armor. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "cover": "res://assets/ui/cards/humans/knight_commander.png",
+      "source": "res://assets/ui/cards/authoring/source/gameplay_identity/warden.png",
+      "reference": "res://assets/ui/cards/reference/gameplay_identity/warden.png",
+      "canvas_size": [
+        1086,
+        1448
+      ]
+    }
+  ]
+}

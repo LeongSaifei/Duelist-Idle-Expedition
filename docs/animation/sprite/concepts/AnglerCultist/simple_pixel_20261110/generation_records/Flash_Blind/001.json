@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "role_id": "Monsters/Abyssal/AnglerCultist",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+  "action": "Flash_Blind",
+  "index": 1,
+  "runtime_action": "flash_blind",
+  "kind": "main",
+  "pose": "Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action flash_blind. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Raise the curved lure and staff slightly, angle the lure disk forward, hold a compact presentation pose, dip the head, lower the lure and recover. Flat amber disk only, no flare. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3aec8681-2e72-4885-baa7-a6ffc9ca66fa.png",
+  "source_sha256": "92a4202cf03449726565bc627763cb5d02fb6af9075ad7995f56f38b19874de0",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Flash_Blind/001.png",
+  "generator": "built-in image_gen"
+}

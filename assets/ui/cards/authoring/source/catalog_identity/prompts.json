@@ -1,0 +1,1117 @@
+{
+  "generator": "built-in image_gen",
+  "scope": "44 remaining canonical Humans portraits; six previously refined gameplay portraits retained",
+  "date": "2026-11-09",
+  "style_reference": "res://assets/ui/cards/humans/knight_bulwark.png",
+  "entries": [
+    {
+      "action": "idle",
+      "caption": "投弹工匠",
+      "cover": "res://assets/ui/cards/humans/alchemist_bapper.png",
+      "crop": [
+        131,
+        121,
+        64,
+        82
+      ],
+      "frame": 0,
+      "id": "alchemist_bapper",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/alchemist_bapper.png",
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Bapper/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Alchemist/Bapper",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/alchemist_bapper.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Young exposed-faced bomb maker, short dark hair, off-white cloth cap with round goggles perched on it, olive short-sleeved work shirt, cream undersleeves, brown crossed straps and belt, navy trousers. Holds a small dark round bomb; simplify the old portrait's numerous hanging gold trinkets. Keep the cap soft, not a straw hat.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Young exposed-faced bomb maker, short dark hair, off-white cloth cap with round goggles perched on it, olive short-sleeved work shirt, cream undersleeves, brown crossed straps and belt, navy trousers. Holds a small dark round bomb; simplify the old portrait's numerous hanging gold trinkets. Keep the cap soft, not a straw hat. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "疯狂炼金",
+      "cover": "res://assets/ui/cards/humans/alchemist_madchemist.png",
+      "crop": [
+        125,
+        116,
+        62,
+        89
+      ],
+      "frame": 0,
+      "id": "alchemist_madchemist",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/alchemist_madchemist.png",
+      "resource": "res://assets/animations/characters/Humans/Alchemist/MadChemist/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Alchemist/MadChemist",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/alchemist_madchemist.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Disheveled gray-white swept hair and an uncovered, older pale face as visible in the sprite; navy and brown long work coat, leather belts, compact brass-and-green chemical backpack, one small green flask in the raised hand. Match the sprite's coat and backpack silhouette, avoid excessive gold jewelry and unrelated decorative bottles.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Disheveled gray-white swept hair and an uncovered, older pale face as visible in the sprite; navy and brown long work coat, leather belts, compact brass-and-green chemical backpack, one small green flask in the raised hand. Match the sprite's coat and backpack silhouette, avoid excessive gold jewelry and unrelated decorative bottles. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "鸟嘴医者",
+      "cover": "res://assets/ui/cards/humans/alchemist_plaguedoctor.png",
+      "crop": [
+        125,
+        85,
+        77,
+        119
+      ],
+      "frame": 0,
+      "id": "alchemist_plaguedoctor",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/alchemist_plaguedoctor.png",
+      "resource": "res://assets/animations/characters/Humans/Alchemist/PlagueDoctor/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Alchemist/PlagueDoctor",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/alchemist_plaguedoctor.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Black wide-brim hat, unmistakable long ivory bird-beak mask with round dark eye lenses, dark charcoal-blue long coat, simple brown belt and leather gloves, curved brown cane. Retain the beak and covered face; simplify layered cloak trim and avoid extra gold chains.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Black wide-brim hat, unmistakable long ivory bird-beak mask with round dark eye lenses, dark charcoal-blue long coat, simple brown belt and leather gloves, curved brown cane. Retain the beak and covered face; simplify layered cloak trim and avoid extra gold chains. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "纵火师",
+      "cover": "res://assets/ui/cards/humans/alchemist_pyromaniac.png",
+      "crop": [
+        131,
+        100,
+        69,
+        107
+      ],
+      "frame": 0,
+      "id": "alchemist_pyromaniac",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/alchemist_pyromaniac.png",
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Alchemist/Pyromaniac",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/alchemist_pyromaniac.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Dark head-protecting hood and dark face mask, weathered rust-red/brown heavy work coat, compact copper fuel tank pack with a pale connecting hose and a utilitarian flamethrower nozzle. Match the covered head and practical tank/hose shape; remove the old portrait's exposed bearded face and topknot.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Dark head-protecting hood and dark face mask, weathered rust-red/brown heavy work coat, compact copper fuel tank pack with a pale connecting hose and a utilitarian flamethrower nozzle. Match the covered head and practical tank/hose shape; remove the old portrait's exposed bearded face and topknot. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "萃毒师",
+      "cover": "res://assets/ui/cards/humans/alchemist_toxicologist.png",
+      "crop": [
+        125,
+        109,
+        77,
+        94
+      ],
+      "frame": 0,
+      "id": "alchemist_toxicologist",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/alchemist_toxicologist.png",
+      "resource": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Alchemist/Toxicologist",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/alchemist_toxicologist.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Olive hood and a compact circular respirator with two dark lenses, brown-olive protective coat, teal-green chemical canister pack and flexible hose, a small reddish vial/sprayer raised in one hand. Keep the respirator clearly readable; reduce arbitrary bones, huge pouches and excessive torn cloth.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Olive hood and a compact circular respirator with two dark lenses, brown-olive protective coat, teal-green chemical canister pack and flexible hose, a small reddish vial/sprayer raised in one hand. Keep the respirator clearly readable; reduce arbitrary bones, huge pouches and excessive torn cloth. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "决斗家",
+      "cover": "res://assets/ui/cards/humans/assassin_duelist.png",
+      "crop": [
+        134,
+        93,
+        106,
+        114
+      ],
+      "frame": 0,
+      "id": "assassin_duelist",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_duelist.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/Duelist/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Assassin/Duelist",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_duelist.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Slim duelist in a dark brown-black wide-brim hat with one burgundy feather, visible pale face and dark hair, burgundy scarf, fitted dark coat and pale shirt, a slender straight fencing rapier held outward. Keep one thin rapier and its modest guard, not a broad katana.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Slim duelist in a dark brown-black wide-brim hat with one burgundy feather, visible pale face and dark hair, burgundy scarf, fitted dark coat and pale shirt, a slender straight fencing rapier held outward. Keep one thin rapier and its modest guard, not a broad katana. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "夜行猎手",
+      "cover": "res://assets/ui/cards/humans/assassin_nightstalker.png",
+      "crop": [
+        127,
+        117,
+        70,
+        88
+      ],
+      "frame": 0,
+      "id": "assassin_nightstalker",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_nightstalker.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/Nightstalker/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Assassin/Nightstalker",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_nightstalker.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Uncovered upper face beneath messy dark teal-black hair tied into a short high ponytail, narrow burgundy scarf covering only the lower face, fitted dark gray and navy outfit with muted red sash, two short curved pale steel blades. Keep the compact ponytail and light silhouette; remove excessive armor and ornamental gold buckles.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Uncovered upper face beneath messy dark teal-black hair tied into a short high ponytail, narrow burgundy scarf covering only the lower face, fitted dark gray and navy outfit with muted red sash, two short curved pale steel blades. Keep the compact ponytail and light silhouette; remove excessive armor and ornamental gold buckles. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "幻影怪盗",
+      "cover": "res://assets/ui/cards/humans/assassin_phantomthief.png",
+      "crop": [
+        130,
+        117,
+        58,
+        88
+      ],
+      "frame": 0,
+      "id": "assassin_phantomthief",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_phantomthief.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/PhantomThief/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Assassin/PhantomThief",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_phantomthief.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Dark brown-black broad-brim hat with a narrow upright feather, small pale pointed masquerade mask exactly like the sprite, deep brown coat and sweeping dark burgundy-lined cape, dark navy trousers and one slim short blade. Keep the mask small and the cape readable; avoid the old portrait's exaggerated long plague-doctor beak.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Dark brown-black broad-brim hat with a narrow upright feather, small pale pointed masquerade mask exactly like the sprite, deep brown coat and sweeping dark burgundy-lined cape, dark navy trousers and one slim short blade. Keep the mask small and the cape readable; avoid the old portrait's exaggerated long plague-doctor beak. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "剧毒使",
+      "cover": "res://assets/ui/cards/humans/assassin_poisoner.png",
+      "crop": [
+        134,
+        125,
+        59,
+        79
+      ],
+      "frame": 0,
+      "id": "assassin_poisoner",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_poisoner.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/Poisoner/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Assassin/Poisoner",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_poisoner.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Olive hood pulled low over a dark face covering, brown-olive layered leather outfit, dark green vial belt and slim pale blade with a small muted green poison accent. Preserve the simple hood silhouette rather than elaborate crown-like ornaments or all-over gold studs.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Olive hood pulled low over a dark face covering, brown-olive layered leather outfit, dark green vial belt and slim pale blade with a small muted green poison accent. Preserve the simple hood silhouette rather than elaborate crown-like ornaments or all-over gold studs. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "游荡者",
+      "cover": "res://assets/ui/cards/humans/assassin_rogue.png",
+      "crop": [
+        63,
+        70,
+        53,
+        55
+      ],
+      "frame": 0,
+      "id": "assassin_rogue",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_rogue.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/Rogue/sprite_frames.tres",
+      "scale": 5,
+      "visual": "Humans/Assassin/Rogue",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_rogue.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Short dark hair with an exposed face, broad burgundy neck wrap and brown shoulder mantle, fitted sleeveless dark gray top, brown belt and navy trousers, one broad short pale steel sword held low. Keep the visible face, muscular bare arms and simple waist gear; no large face mask.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Short dark hair with an exposed face, broad burgundy neck wrap and brown shoulder mantle, fitted sleeveless dark gray top, brown belt and navy trousers, one broad short pale steel sword held low. Keep the visible face, muscular bare arms and simple waist gear; no large face mask. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "影刃",
+      "cover": "res://assets/ui/cards/humans/assassin_shadowblade.png",
+      "crop": [
+        138,
+        125,
+        51,
+        79
+      ],
+      "frame": 0,
+      "id": "assassin_shadowblade",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_shadowblade.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Assassin/ShadowBlade",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_shadowblade.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "A very dark plum-charcoal hood with a swept trailing tip, face almost entirely in shadow with a narrow muted eye slit, charcoal-plum leather suit and one curved pale short sword, restrained brown-bronze arm pieces. Match the compact shadow silhouette; remove the old portrait's extravagant gold armor and ornate shoulder spikes.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: A very dark plum-charcoal hood with a swept trailing tip, face almost entirely in shadow with a narrow muted eye slit, charcoal-plum leather suit and one curved pale short sword, restrained brown-bronze arm pieces. Match the compact shadow silhouette; remove the old portrait's extravagant gold armor and ornate shoulder spikes. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "影忍",
+      "cover": "res://assets/ui/cards/humans/assassin_shinobi.png",
+      "crop": [
+        125,
+        123,
+        63,
+        80
+      ],
+      "frame": 0,
+      "id": "assassin_shinobi",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/assassin_shinobi.png",
+      "resource": "res://assets/animations/characters/Humans/Assassin/Shinobi/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Assassin/Shinobi",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/assassin_shinobi.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Navy wrapped hood and dark lower-face mask, narrow red headband with two short tails, dark blue fitted ninja outfit, burgundy waist sash and simple pale wrapped wrists, a small kunai. Keep the head wrapping close and the red accents narrow; remove long hair/topknot and excessive armor plates.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Navy wrapped hood and dark lower-face mask, narrow red headband with two short tails, dark blue fitted ninja outfit, burgundy waist sash and simple pale wrapped wrists, a small kunai. Keep the head wrapping close and the red accents narrow; remove long hair/topknot and excessive armor plates. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "执旗官",
+      "cover": "res://assets/ui/cards/humans/knight_banneret.png",
+      "crop": [
+        135,
+        68,
+        84,
+        136
+      ],
+      "frame": 0,
+      "id": "knight_banneret",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/knight_banneret.png",
+      "resource": "res://assets/animations/characters/Humans/Knight/Banneret/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Knight/Banneret",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/knight_banneret.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Closed dull silver helmet with a short red plume, blue-gray plate and rounded shoulder guards, burgundy scarf and small cloth panels, upright spear/banner pole with a simple muted crimson rectangular pennant. Preserve the red plume and pennant identity but reduce gilding and intricate heraldry.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Closed dull silver helmet with a short red plume, blue-gray plate and rounded shoulder guards, burgundy scarf and small cloth panels, upright spear/banner pole with a simple muted crimson rectangular pennant. Preserve the red plume and pennant identity but reduce gilding and intricate heraldry. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "重骑",
+      "cover": "res://assets/ui/cards/humans/knight_cavalry.png",
+      "crop": [
+        54,
+        44,
+        32,
+        39
+      ],
+      "frame": 0,
+      "id": "knight_cavalry",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/knight_cavalry.png",
+      "resource": "res://assets/animations/characters/Humans/Knight/Cavalry/sprite_frames.tres",
+      "scale": 7,
+      "visual": "Humans/Knight/Cavalry",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/knight_cavalry.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Heavy blocky gray closed helmet with a small exposed dark visor opening, plain steel shoulder plates, navy undershirt, burgundy chest tabard, leather belt and short dark cape, pale steel gauntlets. Make the armor utilitarian rather than gold-encrusted; keep the squat helmet and burgundy center.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Heavy blocky gray closed helmet with a small exposed dark visor opening, plain steel shoulder plates, navy undershirt, burgundy chest tabard, leather belt and short dark cape, pale steel gauntlets. Make the armor utilitarian rather than gold-encrusted; keep the squat helmet and burgundy center. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "十字军",
+      "cover": "res://assets/ui/cards/humans/knight_crusader.png",
+      "crop": [
+        130,
+        79,
+        84,
+        124
+      ],
+      "frame": 0,
+      "id": "knight_crusader",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/knight_crusader.png",
+      "resource": "res://assets/animations/characters/Humans/Knight/Crusader/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Knight/Crusader",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/knight_crusader.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Fully enclosed rounded pale steel helmet with a simple slit visor, gray plate armor, off-white long tabard with a small muted gold cross-like motif as in the sprite, straight long pale steel sword. Preserve the off-white tabard silhouette, simplify surface engraving and remove excessive golden edging.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Fully enclosed rounded pale steel helmet with a simple slit visor, gray plate armor, off-white long tabard with a small muted gold cross-like motif as in the sprite, straight long pale steel sword. Preserve the off-white tabard silhouette, simplify surface engraving and remove excessive golden edging. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "禁卫",
+      "cover": "res://assets/ui/cards/humans/knight_guardian.png",
+      "crop": [
+        123,
+        74,
+        86,
+        130
+      ],
+      "frame": 0,
+      "id": "knight_guardian",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/knight_guardian.png",
+      "resource": "res://assets/animations/characters/Humans/Knight/Guardian/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Knight/Guardian",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/knight_guardian.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Closed silver helm with a short dark blue plume, dark navy plate armor with a few simple gold edges, broad shoulder guards, a plain dark blue chest panel and a long pale steel polearm with a curved axe blade. Replace the old portrait's cream crusader tabard with the sprite's dark blue armor.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Closed silver helm with a short dark blue plume, dark navy plate armor with a few simple gold edges, broad shoulder guards, a plain dark blue chest panel and a long pale steel polearm with a curved axe blade. Replace the old portrait's cream crusader tabard with the sprite's dark blue armor. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "审判官",
+      "cover": "res://assets/ui/cards/humans/knight_inquisitor.png",
+      "crop": [
+        103,
+        93,
+        105,
+        113
+      ],
+      "frame": 0,
+      "id": "knight_inquisitor",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/knight_inquisitor.png",
+      "resource": "res://assets/animations/characters/Humans/Knight/Inquisitor/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Knight/Inquisitor",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/knight_inquisitor.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Pale cloth hood over a mostly hidden face, weathered dark bronze plate/leather armor and deep brown robes, narrow cream-red cloth strips, heavy dark chain leading to a compact iron censer/flail with a restrained ember glow. Preserve the hood and chained weapon; remove excessive bloodlike red stains and ornate gold filigree.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Pale cloth hood over a mostly hidden face, weathered dark bronze plate/leather armor and deep brown robes, narrow cream-red cloth strips, heavy dark chain leading to a compact iron censer/flail with a restrained ember glow. Preserve the hood and chained weapon; remove excessive bloodlike red stains and ornate gold filigree. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "醉拳宗师",
+      "cover": "res://assets/ui/cards/humans/monk_drunkenfist.png",
+      "crop": [
+        120,
+        93,
+        87,
+        109
+      ],
+      "frame": 0,
+      "id": "monk_drunkenfist",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/monk_drunkenfist.png",
+      "resource": "res://assets/animations/characters/Humans/Monk/DrunkenFist/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Monk/DrunkenFist",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/monk_drunkenfist.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Dark hair tied in a small high bun, warm exposed face with dark moustache and short beard, loose cream-yellow open-front robe, simple red waist sash, navy trousers and a small brown drinking gourd. Keep a relaxed but capable posture, less ragged fabric and fewer dangling accessories.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Dark hair tied in a small high bun, warm exposed face with dark moustache and short beard, loose cream-yellow open-front robe, simple red waist sash, navy trousers and a small brown drinking gourd. Keep a relaxed but capable posture, less ragged fabric and fewer dangling accessories. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "铁拳",
+      "cover": "res://assets/ui/cards/humans/monk_ironfist.png",
+      "crop": [
+        137,
+        103,
+        55,
+        101
+      ],
+      "frame": 0,
+      "id": "monk_ironfist",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/monk_ironfist.png",
+      "resource": "res://assets/animations/characters/Humans/Monk/IronFist/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Monk/IronFist",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/monk_ironfist.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Bald, muscular tan-skinned monk, uncovered face, simple rust-orange sleeveless wrap gi, dark navy trousers, broad dark gray iron gauntlets and brown waist belt. Crucially remove the old portrait's thick black hair/topknot and full beard; preserve the bald head and armored fists.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Bald, muscular tan-skinned monk, uncovered face, simple rust-orange sleeveless wrap gi, dark navy trousers, broad dark gray iron gauntlets and brown waist belt. Crucially remove the old portrait's thick black hair/topknot and full beard; preserve the bald head and armored fists. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "虎拳煞",
+      "cover": "res://assets/ui/cards/humans/monk_tigerclaw.png",
+      "crop": [
+        127,
+        98,
+        75,
+        105
+      ],
+      "frame": 0,
+      "id": "monk_tigerclaw",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/monk_tigerclaw.png",
+      "resource": "res://assets/animations/characters/Humans/Monk/TigerClaw/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Monk/TigerClaw",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/monk_tigerclaw.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Short tied-back dark hair with a small ponytail, exposed face, compact orange striped wrap vest over a dark navy martial outfit, red-orange sash, heavy gray metal claw gauntlets with three short curved blades. Keep the orange vest compact; remove the oversized tiger-fur cloak and wild loose hair.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Short tied-back dark hair with a small ponytail, exposed face, compact orange striped wrap vest over a dark navy martial outfit, red-orange sash, heavy gray metal claw gauntlets with three short curved blades. Keep the orange vest compact; remove the oversized tiger-fur cloak and wild loose hair. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "风舞者",
+      "cover": "res://assets/ui/cards/humans/monk_winddancer.png",
+      "crop": [
+        121,
+        118,
+        60,
+        88
+      ],
+      "frame": 0,
+      "id": "monk_winddancer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/monk_winddancer.png",
+      "resource": "res://assets/animations/characters/Humans/Monk/WindDancer/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Monk/WindDancer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/monk_winddancer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Dark hair tied in a small high bun with only a few loose strands, uncovered face, light green open wrap top, pale ivory sash with short trailing ends, dark charcoal loose cropped trousers and bare feet. Preserve the old portrait's facial identity where the small sprite cannot resolve it, but replace long flowing hair and elaborate layered robe with this airy simple silhouette.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Dark hair tied in a small high bun with only a few loose strands, uncovered face, light green open wrap top, pale ivory sash with short trailing ends, dark charcoal loose cropped trousers and bare feet. Preserve the old portrait's facial identity where the small sprite cannot resolve it, but replace long flowing hair and elaborate layered robe with this airy simple silhouette. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "禅心尊者",
+      "cover": "res://assets/ui/cards/humans/monk_zenmaster.png",
+      "crop": [
+        106,
+        68,
+        102,
+        120
+      ],
+      "frame": 0,
+      "id": "monk_zenmaster",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/monk_zenmaster.png",
+      "resource": "res://assets/animations/characters/Humans/Monk/ZenMaster/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Monk/ZenMaster",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/monk_zenmaster.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Bald serene monk with an exposed face, simple loose saffron-orange open robe, dark gray trousers and a narrow pale sash, hands held close in a calm martial/prayer pose. No staff is visible in the canonical sprite: remove the old illustration's large staff and oversized ornate prayer-bead necklace.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Bald serene monk with an exposed face, simple loose saffron-orange open robe, dark gray trousers and a narrow pale sash, hands held close in a calm martial/prayer pose. No staff is visible in the canonical sprite: remove the old illustration's large staff and oversized ornate prayer-bead necklace. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "重弩士",
+      "cover": "res://assets/ui/cards/humans/ranger_ballista.png",
+      "crop": [
+        126,
+        106,
+        105,
+        99
+      ],
+      "frame": 0,
+      "id": "ranger_ballista",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_ballista.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Ballista/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Ranger/Ballista",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_ballista.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Compact conical straw/wood helmet, dark covered lower face, weathered brown-red torso armor, navy cloth beneath, simple shoulder guards and an oversized utilitarian heavy crossbow of wood and dark steel held horizontally. Preserve the crossbow silhouette and remove excessive gold mechanism detailing.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Compact conical straw/wood helmet, dark covered lower face, weathered brown-red torso armor, navy cloth beneath, simple shoulder guards and an oversized utilitarian heavy crossbow of wood and dark steel held horizontally. Preserve the crossbow silhouette and remove excessive gold mechanism detailing. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "炮手",
+      "cover": "res://assets/ui/cards/humans/ranger_cannoneer.png",
+      "crop": [
+        130,
+        101,
+        89,
+        104
+      ],
+      "frame": 0,
+      "id": "ranger_cannoneer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_cannoneer.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Cannoneer/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Ranger/Cannoneer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_cannoneer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Dark swept hair tied loosely back and an exposed face, rust-brown shoulder coat over navy clothing, leather straps and heavy gray gauntlets, a large horizontal dark steel hand cannon with simple copper bands. Reduce the old portrait's decorative gold filigree and keep the barrel practical and clearly readable.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Dark swept hair tied loosely back and an exposed face, rust-brown shoulder coat over navy clothing, leather straps and heavy gray gauntlets, a large horizontal dark steel hand cannon with simple copper bands. Reduce the old portrait's decorative gold filigree and keep the barrel practical and clearly readable. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "驯鹰师",
+      "cover": "res://assets/ui/cards/humans/ranger_falconer.png",
+      "crop": [
+        135,
+        114,
+        56,
+        91
+      ],
+      "frame": 0,
+      "id": "ranger_falconer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_falconer.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Falconer/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Ranger/Falconer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_falconer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Brown hair in a small high tied-back style, exposed youthful face, muted olive and gray-brown long hunting coat, pale sleeves, simple leather belt and falconry glove, a small brown falcon perched on the raised wrist. Preserve the bird as a secondary silhouette, simplify dangling feathers and elaborate cloak hardware.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Brown hair in a small high tied-back style, exposed youthful face, muted olive and gray-brown long hunting coat, pale sleeves, simple leather belt and falconry glove, a small brown falcon perched on the raised wrist. Preserve the bird as a secondary silhouette, simplify dangling feathers and elaborate cloak hardware. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "狙击手",
+      "cover": "res://assets/ui/cards/humans/ranger_sharpshooter.png",
+      "crop": [
+        127,
+        111,
+        69,
+        93
+      ],
+      "frame": 0,
+      "id": "ranger_sharpshooter",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_sharpshooter.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Sharpshooter/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Ranger/Sharpshooter",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_sharpshooter.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Olive-green hood around an exposed face, short dark hair visible at the brow, dark green cloak over brown leather and navy clothing, simple quiver with pale arrows and a tall dark bow. Keep the hood narrow and practical, without large fur trim or excessive badges.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Olive-green hood around an exposed face, short dark hair visible at the brow, dark green cloak over brown leather and navy clothing, simple quiver with pale arrows and a tall dark bow. Keep the hood narrow and practical, without large fur trim or excessive badges. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "标枪使",
+      "cover": "res://assets/ui/cards/humans/ranger_skirmisher.png",
+      "crop": [
+        61,
+        55,
+        32,
+        42
+      ],
+      "frame": 0,
+      "id": "ranger_skirmisher",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_skirmisher.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Skirmisher/sprite_frames.tres",
+      "scale": 7,
+      "visual": "Humans/Ranger/Skirmisher",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_skirmisher.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Uncovered dark-skinned face framed by short dark hair, slim burgundy scarf, pale cream sleeveless chest wrap, dark brown trousers, simple red-brown forearm wraps, one long narrow spear carried diagonally. Remove the old portrait's large black gas mask and ornate hood; show the canonical exposed face.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Uncovered dark-skinned face framed by short dark hair, slim burgundy scarf, pale cream sleeveless chest wrap, dark brown trousers, simple red-brown forearm wraps, one long narrow spear carried diagonally. Remove the old portrait's large black gas mask and ornate hood; show the canonical exposed face. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "荒原陷捕",
+      "cover": "res://assets/ui/cards/humans/ranger_trapper.png",
+      "crop": [
+        140,
+        122,
+        44,
+        83
+      ],
+      "frame": 0,
+      "id": "ranger_trapper",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_trapper.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Trapper/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Ranger/Trapper",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_trapper.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Reddish-brown low hood and partly shaded uncovered face, weathered olive-gray patched coat, burgundy belt cloth, small practical pouches and short iron trap/bow gear matching the reference. Preserve the compact rough-cloth hunter silhouette; reduce the large fur mantle and unrelated ornate trap mechanisms.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Reddish-brown low hood and partly shaded uncovered face, weathered olive-gray patched coat, burgundy belt cloth, small practical pouches and short iron trap/bow gear matching the reference. Preserve the compact rough-cloth hunter silhouette; reduce the large fur mantle and unrelated ornate trap mechanisms. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "风行者",
+      "cover": "res://assets/ui/cards/humans/ranger_windrunner.png",
+      "crop": [
+        118,
+        108,
+        94,
+        96
+      ],
+      "frame": 0,
+      "id": "ranger_windrunner",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/ranger_windrunner.png",
+      "resource": "res://assets/animations/characters/Humans/Ranger/Windrunner/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Ranger/Windrunner",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/ranger_windrunner.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Deep green hood, largely shadowed face, light brown braid/ponytail visible at the side, dark green short cloak with several tattered tails, olive leather torso and a long graceful pale bow. Match the dark hood and flowing compact cloak; remove the old illustration's uncovered long dark hair and elaborate feather trim.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Deep green hood, largely shadowed face, light brown braid/ponytail visible at the side, dark green short cloak with several tattered tails, olive leather torso and a long graceful pale bow. Match the dark hood and flowing compact cloak; remove the old illustration's uncovered long dark hair and elaborate feather trim. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "狂战",
+      "cover": "res://assets/ui/cards/humans/samurai_berserker.png",
+      "crop": [
+        66,
+        56,
+        39,
+        45
+      ],
+      "frame": 0,
+      "id": "samurai_berserker",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_berserker.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Berserker/sprite_frames.tres",
+      "scale": 6,
+      "visual": "Humans/Samurai/Berserker",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_berserker.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Short swept-back silver-white hair and an exposed face, heavy dark green shoulder cloak, plain dark teal/navy tunic and black trousers, burgundy sash, a broad pale curved blade held low. Crucially remove the old portrait's skull-like face mask, towering white hair and huge ornate fur armor.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Short swept-back silver-white hair and an exposed face, heavy dark green shoulder cloak, plain dark teal/navy tunic and black trousers, burgundy sash, a broad pale curved blade held low. Crucially remove the old portrait's skull-like face mask, towering white hair and huge ornate fur armor. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "剑客",
+      "cover": "res://assets/ui/cards/humans/samurai_blademaster.png",
+      "crop": [
+        76,
+        70,
+        37,
+        52
+      ],
+      "frame": 0,
+      "id": "samurai_blademaster",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_blademaster.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Blademaster/sprite_frames.tres",
+      "scale": 5,
+      "visual": "Humans/Samurai/Blademaster",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_blademaster.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Large low conical dark plum hat, pale face mostly shadowed under its brim, burgundy-pink outer kimono over lavender-gray inner layers, plum waist sash and a long simple pale katana. Preserve the broad hat and compact robe shapes, reduce hanging cords and oversized trailing cloth.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Large low conical dark plum hat, pale face mostly shadowed under its brim, burgundy-pink outer kimono over lavender-gray inner layers, plum waist sash and a long simple pale katana. Preserve the broad hat and compact robe shapes, reduce hanging cords and oversized trailing cloth. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "判官",
+      "cover": "res://assets/ui/cards/humans/samurai_executioner.png",
+      "crop": [
+        62,
+        54,
+        26,
+        41
+      ],
+      "frame": 0,
+      "id": "samurai_executioner",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_executioner.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Executioner/sprite_frames.tres",
+      "scale": 7,
+      "visual": "Humans/Samurai/Executioner",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_executioner.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Short brown-red hair, exposed upper face above a plain high dark scarf, muted pink short-sleeved tunic, dark plum trousers and black wrist guards, a short broad steel blade. Keep the bare upper arms and compact clothing; remove the old portrait's long ragged coat and unnecessary armor.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Short brown-red hair, exposed upper face above a plain high dark scarf, muted pink short-sleeved tunic, dark plum trousers and black wrist guards, a short broad steel blade. Keep the bare upper arms and compact clothing; remove the old portrait's long ragged coat and unnecessary armor. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "破军",
+      "cover": "res://assets/ui/cards/humans/samurai_kensei.png",
+      "crop": [
+        120,
+        83,
+        115,
+        121
+      ],
+      "frame": 0,
+      "id": "samurai_kensei",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_kensei.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Kensei/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Samurai/Kensei",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_kensei.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Closed dark blue kabuto helmet with a small gold forehead crest, heavy navy-black lamellar shoulder armor with restrained dull gold trim, burgundy sash and a long curved pale katana. Crucially remove the old portrait's broad straw hat, exposed hair and scarf-heavy silhouette.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Closed dark blue kabuto helmet with a small gold forehead crest, heavy navy-black lamellar shoulder armor with restrained dull gold trim, burgundy sash and a long curved pale katana. Crucially remove the old portrait's broad straw hat, exposed hair and scarf-heavy silhouette. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "浪人",
+      "cover": "res://assets/ui/cards/humans/samurai_ronin.png",
+      "crop": [
+        123,
+        97,
+        73,
+        106
+      ],
+      "frame": 0,
+      "id": "samurai_ronin",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_ronin.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Ronin/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Samurai/Ronin",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_ronin.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Wide simple conical straw hat, shadowed uncovered face, dark blue loose kimono, simple burgundy sash and pale leg/wrist wraps, one long pale katana carried low. Replace brown-red ornate layered armor with the sprite's plain blue robe, preserving a quiet wandering-swordsman silhouette.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Wide simple conical straw hat, shadowed uncovered face, dark blue loose kimono, simple burgundy sash and pale leg/wrist wraps, one long pale katana carried low. Replace brown-red ornate layered armor with the sprite's plain blue robe, preserving a quiet wandering-swordsman silhouette. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "魔刃武士",
+      "cover": "res://assets/ui/cards/humans/samurai_spellblade.png",
+      "crop": [
+        113,
+        101,
+        100,
+        105
+      ],
+      "frame": 0,
+      "id": "samurai_spellblade",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_spellblade.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Spellblade/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Samurai/Spellblade",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_spellblade.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Long dark hair tied back and an exposed face, simple white short-sleeved top under dark blue-black samurai armor, broad dark lamellar waist panels, red waist cord, sword with a small restrained cyan/magenta energy edge. Remove the large gold-white ceremonial overcoat; retain two-tone steel and the small dual-color blade accent only.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Long dark hair tied back and an exposed face, simple white short-sleeved top under dark blue-black samurai armor, broad dark lamellar waist panels, red waist cord, sword with a small restrained cyan/magenta energy edge. Remove the large gold-white ceremonial overcoat; retain two-tone steel and the small dual-color blade accent only. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "剑圣",
+      "cover": "res://assets/ui/cards/humans/samurai_swordsaint.png",
+      "crop": [
+        46,
+        43,
+        44,
+        39
+      ],
+      "frame": 0,
+      "id": "samurai_swordsaint",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_swordsaint.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/SwordSaint/sprite_frames.tres",
+      "scale": 6,
+      "visual": "Humans/Samurai/SwordSaint",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_swordsaint.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Short black hair and an exposed face, dusty pink simple martial top with a dark scarf/sash, dark charcoal trousers and long pale katana held across/behind the shoulder. Remove the long flowing hair, ornate gold shoulder pieces and excessive layered fabric; keep the plain pink silhouette.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Short black hair and an exposed face, dusty pink simple martial top with a dark scarf/sash, dark charcoal trousers and long pale katana held across/behind the shoulder. Remove the long flowing hair, ornate gold shoulder pieces and excessive layered fabric; keep the plain pink silhouette. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "战将",
+      "cover": "res://assets/ui/cards/humans/samurai_warlord.png",
+      "crop": [
+        64,
+        51,
+        31,
+        54
+      ],
+      "frame": 0,
+      "id": "samurai_warlord",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/samurai_warlord.png",
+      "resource": "res://assets/animations/characters/Humans/Samurai/Warlord/sprite_frames.tres",
+      "scale": 5,
+      "visual": "Humans/Samurai/Warlord",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/samurai_warlord.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Tall simple gold crown, dark exposed bearded face, muted burgundy armor/tunic, long deep green cape falling from the shoulders, plain dark trousers and a pale long blade. Replace the old portrait's huge ivory fur mantle and elaborate golden chains with the canonical green cape and compact crown.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Tall simple gold crown, dark exposed bearded face, muted burgundy armor/tunic, long deep green cape falling from the shoulders, plain dark trousers and a pale long blade. Replace the old portrait's huge ivory fur mantle and elaborate golden chains with the canonical green cape and compact crown. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "执政官",
+      "cover": "res://assets/ui/cards/humans/warlock_archon.png",
+      "crop": [
+        112,
+        56,
+        105,
+        131
+      ],
+      "frame": 0,
+      "id": "warlock_archon",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_archon.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Archon/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Warlock/Archon",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_archon.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Pale silver-white hair beneath a delicate small branching ivory crown, face visible rather than hidden behind a full mask, flowing cream and muted purple robe, simple dark waist panel, a slender staff with a small purple ring tip and a subdued violet orb. Remove the old portrait's heavy gold full-face mask and excessively spiked armor.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Pale silver-white hair beneath a delicate small branching ivory crown, face visible rather than hidden behind a full mask, flowing cream and muted purple robe, simple dark waist panel, a slender staff with a small purple ring tip and a subdued violet orb. Remove the old portrait's heavy gold full-face mask and excessively spiked armor. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "时序法师",
+      "cover": "res://assets/ui/cards/humans/warlock_chronomancer.png",
+      "crop": [
+        122,
+        82,
+        82,
+        124
+      ],
+      "frame": 0,
+      "id": "warlock_chronomancer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_chronomancer.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Chronomancer/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Warlock/Chronomancer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_chronomancer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Pale silver hair with small braids, an uncovered mature face, long ivory and teal split robes with sparse antique-bronze details, a compact brass clock/astrolabe held at shoulder height. Match the canonical sleeve/teal-panel placement and reduce the old portrait's dense necklaces and giant background machinery.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Pale silver hair with small braids, an uncovered mature face, long ivory and teal split robes with sparse antique-bronze details, a compact brass clock/astrolabe held at shoulder height. Match the canonical sleeve/teal-panel placement and reduce the old portrait's dense necklaces and giant background machinery. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "雷鸣术士",
+      "cover": "res://assets/ui/cards/humans/warlock_electromancer.png",
+      "crop": [
+        116,
+        44,
+        103,
+        144
+      ],
+      "frame": 0,
+      "id": "warlock_electromancer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_electromancer.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Electromancer/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Warlock/Electromancer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_electromancer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Long silver-white hair swept back from an exposed face, high charcoal-blue collar, layered dark plum robe with pale blue-gray sash panels and broad sleeves, small cyan sparks around the open hands. Remove the pointed wizard hat, red scarf and giant ornate staff from the old portrait; no staff is visible in the sprite.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Long silver-white hair swept back from an exposed face, high charcoal-blue collar, layered dark plum robe with pale blue-gray sash panels and broad sleeves, small cyan sparks around the open hands. Remove the pointed wizard hat, red scarf and giant ornate staff from the old portrait; no staff is visible in the sprite. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "爆破法师",
+      "cover": "res://assets/ui/cards/humans/warlock_evoker.png",
+      "crop": [
+        57,
+        44,
+        33,
+        53
+      ],
+      "frame": 0,
+      "id": "warlock_evoker",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_evoker.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Evoker/sprite_frames.tres",
+      "scale": 5,
+      "visual": "Humans/Warlock/Evoker",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_evoker.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Tall dark pointed hood/hat, face shaded underneath it, broad muted burgundy shoulder mantle over a dark navy robe, brown belt and a simple dark staff topped with one small pale orb. Keep the staff simple and the face mostly shaded; remove the old portrait's large antler-like staff head and flowing white hair.",
+      "prompt": "Edit reference image 1, the current Evoker card portrait. Reference image 2 is the authoritative canonical pixel sprite identity. Reference image 3 defines the approved restrained gouache card style. Make ONE localized identity correction to the head: replace the exposed white-haired woman's face and white ponytail with a deep charcoal-navy POINTED CLOTH HOOD/COWL whose hollow opening hides the whole face in cool blue-gray shadow. No visible hair, no pale skin, no facial tattoos, no exposed human face. The head must read as the anonymous shadow-faced Evoker from the pixel sprite. The cloth hood flows into the neck; do not draw a separate wide-brim witch hat. Keep the current burgundy shoulder mantle, dark navy robe, brown belt, simple orb staff, gloved hands, pose, painted paper texture, quiet muted shrine mountain scenery, soft daytime light and full 3:4 portrait composition exactly as they are. Preserve the mature, refined hand-painted water-gouache illustration, subdued ivory and ink palette; avoid black featureless digital fills. No typography, borders, card UI, collage, extra people or extra equipment. Deliver one finished opaque full-bleed portrait illustration.",
+      "revision": {
+        "reason": "The first generated candidate kept exposed white hair/face despite canonical shaded hood; localized head identity correction.",
+        "prior_prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Tall dark pointed hood/hat, face shaded underneath it, broad muted burgundy shoulder mantle over a dark navy robe, brown belt and a simple dark staff topped with one small pale orb. Keep the staff simple and the face mostly shaded; remove the old portrait's large antler-like staff head and flowing white hair. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board.",
+        "edit_target": "res://archive/ui/cards/pre_catalog_refinement_20261109/rejected_evoker.png",
+        "references": [
+          "res://assets/ui/cards/reference/catalog_identity/warlock_evoker.png",
+          "res://assets/ui/cards/humans/knight_bulwark.png"
+        ]
+      }
+    },
+    {
+      "action": "idle",
+      "caption": "死灵法师",
+      "cover": "res://assets/ui/cards/humans/warlock_necromancer.png",
+      "crop": [
+        108,
+        72,
+        57,
+        95
+      ],
+      "frame": 0,
+      "id": "warlock_necromancer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_necromancer.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Necromancer/sprite_frames.tres",
+      "scale": 3,
+      "visual": "Humans/Warlock/Necromancer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_necromancer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Deep slate-blue hood enclosing a shadowed face, loose blue-gray robe with narrow orange-gold trim and burgundy inner cloth, a long straight dark staff holding a large dark violet teardrop flame. Replace the old portrait's exposed silver hair, broad witch hat and highly ornate skeletal costume with the canonical hood and restrained trim.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Deep slate-blue hood enclosing a shadowed face, loose blue-gray robe with narrow orange-gold trim and burgundy inner cloth, a long straight dark staff holding a large dark violet teardrop flame. Replace the old portrait's exposed silver hair, broad witch hat and highly ornate skeletal costume with the canonical hood and restrained trim. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "火炎术士",
+      "cover": "res://assets/ui/cards/humans/warlock_pyromancer.png",
+      "crop": [
+        115,
+        67,
+        99,
+        136
+      ],
+      "frame": 0,
+      "id": "warlock_pyromancer",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_pyromancer.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Pyromancer/sprite_frames.tres",
+      "scale": 2,
+      "visual": "Humans/Warlock/Pyromancer",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_pyromancer.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Pale exposed face, orange-red hair visible inside a simple dark hood, brown and muted copper robe with a narrow pale border, plain belt and straight staff with a small red-orange flame on top. Remove the oversized witch hat and extravagant fur mantle; keep fire limited to the staff flame and a faint palm accent.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Pale exposed face, orange-red hair visible inside a simple dark hood, brown and muted copper robe with a narrow pale border, plain belt and straight staff with a small red-orange flame on top. Remove the oversized witch hat and extravagant fur mantle; keep fire limited to the staff flame and a faint palm accent. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    },
+    {
+      "action": "idle",
+      "caption": "术士",
+      "cover": "res://assets/ui/cards/humans/warlock_warlock.png",
+      "crop": [
+        57,
+        45,
+        32,
+        55
+      ],
+      "frame": 0,
+      "id": "warlock_warlock",
+      "reference": "res://assets/ui/cards/reference/catalog_identity/warlock_warlock.png",
+      "resource": "res://assets/animations/characters/Humans/Warlock/Warlock/sprite_frames.tres",
+      "scale": 5,
+      "visual": "Humans/Warlock/Warlock",
+      "source": "res://assets/ui/cards/authoring/source/catalog_identity/warlock_warlock.png",
+      "canvas_size": [
+        1086,
+        1448
+      ],
+      "date": "2026-11-09",
+      "identity_notes": "Muted red pointed hood over a shadowed face, maroon long robe with a narrow plain gold placket and pale cream cuffs, tall staff with a forked dull-gold head, a small ember-red spell accent at one hand. Replace the ornate layered hat, giant fur collar and overwhelming gold jewelry with this clean red-robed silhouette.",
+      "prompt": "Use case: identity-preserve. Make one finished replacement character-card illustration, portrait aspect ratio 3:4. Image 1 is the existing card/composition reference; Image 2 is the authoritative canonical battle-sprite identity; Image 3 is the approved illustration-style reference from this same game. Faithfully translate image 2's head shape, exposed or covered face, hair, clothing silhouette, weapon and dominant colors into refined hand-painted gouache. Where tiny sprite features are ambiguous, preserve image 1's facial likeness rather than inventing a new mask, ethnicity, or accessory. Specific identity corrections: Muted red pointed hood over a shadowed face, maroon long robe with a narrow plain gold placket and pale cream cuffs, tall staff with a forked dull-gold head, a small ember-red spell accent at one hand. Replace the ornate layered hat, giant fur collar and overwhelming gold jewelry with this clean red-robed silhouette. Keep the established full-bleed waist-up/three-quarter card composition, mature believable proportions and readable character silhouette. Match image 3's restrained warm ivory washi-paper texture, muted ink/navy/olive/cedar palette, soft upper-left daylight and quiet low-contrast Japanese mountain/shrine background. Give the face and primary weapon clear focal detail, simplify noisy gold filigree and small background ornaments, avoid overwhelming glow. Keep the head fully within the frame with breathing room above it; the character should fill about 75% of the width. Render an illustrated person, never enlarged sprite pixels. No text, numbers, card border, watermark, UI, extra characters or unrelated props. Keep the canonical character distinct from the other cards. Output only the single finished portrait, not a reference board."
+    }
+  ]
+}

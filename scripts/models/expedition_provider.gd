@@ -2,7 +2,7 @@ extends "res://scripts/contracts/expedition_module.gd"
 ## 远征模块的实现：把 Expedition（战斗模型）接到界面的准备流程上。
 ##
 ## 它是「养成的队伍」和「战斗核心」之间唯一的粘合层：
-## - 地图：把 3 个关卡摆成地图上的 3 个点，点一下就选中
+## - 地图：全部已登记关卡组成一条可继续扩展的路线；点选地标准备出征
 ## - 出发：拿当前编队和存档里的成员数值调 Expedition.begin()
 ## - 推进：由 main 每帧调用 tick()，按固定步长推进模拟
 ## - 结算：胜利后调 model.grant_expedition_reward()，然后自动再打一遍（挂机）
@@ -12,10 +12,7 @@ extends "res://scripts/contracts/expedition_module.gd"
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 
-## 地图上五个关卡点的归一化坐标（0..1，相对地图区域）。
-## 一张地图 = 一个区域，所以钉子只有 5 个；跨区域靠主界面的地图切换，不靠一张图上摆 15 个点。
-const PINS := [Vector2(0.22, 0.62), Vector2(0.38, 0.38), Vector2(0.55, 0.58),
-	Vector2(0.72, 0.34), Vector2(0.86, 0.56)]
+const LANDMARKS := ["outpost", "pass", "supply", "camp"]
 
 ## 胜利后停多久再自动开下一轮（也用作结算面板的停留时间）。0 表示不自动重复。
 const REPEAT_DELAY := 4.0
@@ -50,15 +47,14 @@ func preparation() -> Dictionary:
 	var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(stage_index))
 	var payout: Dictionary = Expedition.reward_for(stage_index, not cleared)
 	var region := Expedition.region_of(stage_index)
-	var stage := Expedition.stage_of(stage_index)
 	var reward_text := "首通 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
 	if int(payout.metals) > 0:
 		reward_text += " + %d 秘银" % int(payout.metals)
 	if cleared:
 		# 已经通关过：首通那一档已经领走了，这里只说"再打能给多少"，免得和结算面板打架。
 		reward_text = "已通关 · 再战 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
-	var stage_text := "%s · 第 %d 关 %s · %d 波 · %s" % [
-		String(Data.REGIONS[region].name), stage, Expedition.stage_name_at(stage_index),
+	var stage_text := "%s · %s · %d 波 · %s" % [
+		String(Data.REGIONS[region].name), Expedition.stage_name_at(stage_index),
 		Expedition.wave_count(stage_index), reward_text]
 	if run.active():
 		return {"stage": stage_text, "team": team, "valid": false, "reason": "远征进行中……"}
@@ -88,6 +84,9 @@ func preparation() -> Dictionary:
 func _stage_gate(index: int) -> Dictionary:
 	if index < 0 or index >= Expedition.total_stages():
 		return {"ok": false, "reason": "没有这一关"}
+	var region := Expedition.region_of(index)
+	if region > int(model.state.unlocked):
+		return {"ok": false, "reason": "先完成前一区域的决斗，开启「%s」。" % String(Data.REGIONS[region].name)}
 	var stage := Expedition.stage_of(index)
 	if stage == Data.DUEL_STAGE:
 		var progress: int = model.region_progress(Expedition.region_of(index))
@@ -101,20 +100,18 @@ func _stage_gate(index: int) -> Dictionary:
 	if stage > 1:
 		var previous := Expedition.stage_id_at(index - 1)
 		if not model.expedition_cleared(previous):
-			return {"ok": false, "reason": "先通关第 %d 关「%s」。" % [
-				stage - 1, Expedition.stage_name_at(index - 1)]}
+			return {"ok": false, "reason": "先通关%s。" % Expedition.stage_name_at(index - 1)}
 	return {"ok": true, "reason": ""}
 
 
 func map_presentation() -> Dictionary:
-	# 一张地图 = 一个区域：只摆当前区域的 5 关。
-	var region := clampi(int(model.state.region), 0, Data.REGIONS.size() - 1)
+	# The route follows the complete catalogue; adding regions/stages extends it.
+	var focus_index := stage_index if stage_index >= 0 else _next_playable()
+	var current_region := clampi(Expedition.region_of(focus_index) if focus_index >= 0 else int(model.state.region), 0, Data.REGIONS.size() - 1)
 	var entries: Array = []
-	var first_index := Expedition.stage_index(region, 1)
-	for offset in Data.STAGES_PER_REGION:
-		var i := first_index + offset
+	for i in Expedition.total_stages():
+		var region := Expedition.region_of(i)
 		var stage := Expedition.stage_of(i)
-		var pin: Vector2 = PINS[offset] if offset < PINS.size() else Vector2(0.5, 0.5)
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var gate := _stage_gate(i)
 		var note := String(Expedition.template_of(i).get("desc", ""))
@@ -123,15 +120,29 @@ func map_presentation() -> Dictionary:
 		if not bool(gate.ok):
 			note = String(gate.reason)
 		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
-			"position": pin, "available": not run.active() and bool(gate.ok),
+			"route_index": i, "route_focus": i == focus_index,
+			"landmark_id": Expedition.stage_id_at(i),
+			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
+			"available": not run.active() and bool(gate.ok),
 			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
-			"stage": stage}
+			"stage": stage,
+			"region_name": String(Data.REGIONS[region].name), "region_index": region,
+			"region_color": Color(Data.REGIONS[region].color),
+			"waves": Expedition.wave_count(i), "description": String(Expedition.template_of(i).get("desc","")),
+			"terrain_name": String(Expedition.map_of(i).get("name","")),
+			"reward": Expedition.reward_for(i,not cleared)}
+		var enemy_visuals: Array[String]=[]
+		for wave in Expedition.template_of(i).get("waves",[]):
+			for enemy in wave.get("enemies",[]):
+				var visual: String=Expedition.boss_visual(i) if enemy.get("boss",false) else str(Expedition.ENEMY_VISUALS.get(str(enemy.get("class_id","")),""))
+				if not visual.is_empty() and not enemy_visuals.has(visual):enemy_visuals.append(visual)
+		entry["enemy_visuals"]=enemy_visuals
 		if i == stage_index:
 			entry["reason"] = note + " · 已选中"
 		entries.append(entry)
 	return {"texture": null, "locations": entries,
 		"selected_id": Expedition.stage_id_at(stage_index) if stage_index >= 0 else "",
-		"region": region, "region_name": String(Data.REGIONS[region].name)}
+		"region": current_region, "region_name": String(Data.REGIONS[current_region].name)}
 
 
 func request_stage_selection() -> void:
@@ -147,7 +158,12 @@ func request_stage_selection() -> void:
 ## 下一关 = 按顺序第一个"已解锁且还没通关"的关卡；全通了就停在最后一关。
 func _next_playable() -> int:
 	var fallback := -1
-	for index in Expedition.total_stages():
+	# Continue the selected chapter (or the save's chapter on first opening).
+	var region := Expedition.region_of(stage_index) if stage_index>=0 else clampi(int(model.state.region), 0, Data.REGIONS.size() - 1)
+	var first := Expedition.stage_index(region, 1)
+	var duel_cleared: bool=model.expedition_cleared(Expedition.stage_id_at(Expedition.stage_index(region,Data.DUEL_STAGE)))
+	var end:=Expedition.total_stages() if duel_cleared else first+Data.STAGES_PER_REGION
+	for index in range(first, end):
 		if not bool(_stage_gate(index).get("ok", false)):
 			continue
 		fallback = index
@@ -319,11 +335,14 @@ func _settle(snap: Dictionary) -> void:
 	# 同归于尽也算赢（对面清空了），但要把代价带到结算文案里。
 	var mutual := won and bool(snap.get("mutual", false))
 	if won:
-		model.grant_expedition_reward(int(payout.gold), int(payout.wood),
+		var credited: Dictionary = model.grant_expedition_reward(int(payout.gold), int(payout.wood),
 			int(payout.metals), region, stage, mutual)
+		payout.merge(credited, true)
 		var loot := "+%d 金币 +%d 木材" % [int(payout.gold), int(payout.wood)]
 		if int(payout.metals) > 0:
 			loot += " +%d 秘银" % int(payout.metals)
+		if int(payout.get("metals_overflow", 0)) > 0:
+			loot += " · 秘银已满，超出部分未入账"
 		if mutual:
 			_result_text = "惨胜！双方同归于尽，这一关还是被拿下来了。%s  （%d 秒）%s" % [
 				loot, int(round(seconds)),
@@ -346,10 +365,11 @@ func _settle(snap: Dictionary) -> void:
 	var next_index := stage_index + 1
 	var has_next := next_index < Expedition.total_stages() and bool(_stage_gate(next_index).get("ok", false))
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
-		"mutual": mutual,
+		"mutual": mutual, "defeat_reason": str(snap.get("defeat_reason", "")),
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
-		"metals": int(payout.metals), "first_clear": first, "auto": auto_repeat,
+		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
+		"first_clear": first, "auto": auto_repeat,
 		# 「重玩」在已经通关的关卡上就是刷关，按钮文案要跟着变。
 		"cleared_before": (not first) if won else model.expedition_cleared(stage_id),
 		"duel": stage == Data.DUEL_STAGE, "rate": Data.REPEAT_RATE,

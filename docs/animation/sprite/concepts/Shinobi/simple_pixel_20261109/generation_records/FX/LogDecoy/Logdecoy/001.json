@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/Shinobi",
+  "role_id": "Humans/Assassin/Shinobi/LogDecoy",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109",
+  "action": "FX/LogDecoy/Logdecoy",
+  "index": 1,
+  "runtime_action": "logdecoy",
+  "kind": "effect",
+  "pose": "Early expansion: the same main shape opens slightly, first square accents separate.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: LogDecoy for Shinobi. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Shinobi identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short upright plain brown wooden shinobi decoy log, a few broad bark bands and one simple cut end, no human face, arms, elaborate grain or environment. Design for a tiny final logical height about 14px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action logdecoy, independent state 2/6. CURRENT DISTINCT STATE: Early expansion: the same main shape opens slightly, first square accents separate.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0ab8dc4c-e836-49b1-bc40-f19a5f4c8acf.png",
+  "source_sha256": "fcdd258dade409a181025d6b9efbc278fae21e18ea8e36cf22dca1fbbd4bd0d4",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/LogDecoy/Logdecoy/001.png",
+  "generator": "built-in image_gen"
+}

@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Clockwork/TeslaCore",
+  "role_id": "Monsters/Clockwork/TeslaCore/Pulse",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TeslaCore/simple_pixel_20261110",
+  "action": "FX/Pulse/Overload_Pulse",
+  "index": 5,
+  "runtime_action": "overload_pulse",
+  "kind": "effect",
+  "pose": "One-shot phase 6/6: sparse settling final state",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Pulse, runtime action overload_pulse. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple cyan pixel ring made of four separated thick arc segments, no sphere or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 32 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 6/6: sparse settling final state Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TeslaCore/simple_pixel_20261110/raw/FX/Pulse/Overload_Pulse/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TeslaCore/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-843c8543-f91b-4c74-8ad7-1e2747f6a118.png",
+  "source_sha256": "c64121c478444225562295af3b883e755ad9b6d4398840115634c3206272a9dc",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Pulse/Overload_Pulse/005.png",
+  "generator": "built-in image_gen"
+}

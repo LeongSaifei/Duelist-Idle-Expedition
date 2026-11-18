@@ -10,6 +10,7 @@ import re
 import shutil
 from PIL import Image
 from asset_paths import ROOT, ARCHIVE, SOURCE_SPRITES, RUNTIME_SPRITES, RUNTIME_ANIMATIONS, V1, V3, resolve_version, version_dir
+from asset_paths import active_catalog
 
 
 def sha(path):
@@ -62,7 +63,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
     if color_mode not in ('unfiltered', 'tone'):
         raise ValueError('Unknown color mode: ' + color_mode)
     V3 = version_dir('samurai_tone_v3' if color_mode == 'tone' else 'samurai_hd_v2')
-    catalog = json.loads((V3 / 'gallery_catalog.json').read_text())
+    catalog = active_catalog(json.loads((V3 / 'gallery_catalog.json').read_text()))
     prepared, images, signatures = [], {}, {}
     for role in catalog['roles']:
         resource = resolve_version(role['resource'])
@@ -117,7 +118,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
         scene_text = re.sub(r'\s+uid="uid://[^\"]+"', '', scene_text)
         (target / 'animated_sprite.tscn').write_text(scene_text.replace(source_scene, new_resource))
     for filename, source in [('catalog.json', V1), ('gallery_catalog.json', V3)]:
-        values = json.loads((source / filename).read_text())
+        values = active_catalog(json.loads((source / filename).read_text()))
         for role in values['roles']:
             role['resource'] = 'res://assets/animations/characters/' + role['id'] + '/sprite_frames.tres'
             role['scene'] = 'res://assets/animations/characters/' + role['id'] + '/animated_sprite.tscn'

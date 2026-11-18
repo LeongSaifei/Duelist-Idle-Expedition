@@ -21,6 +21,7 @@ const Library = preload("res://scripts/views/character_library.gd")
 var library: RefCounted
 var character_id := ""
 var compact_surface := false
+var idle_only := false
 var paused := false
 var motion_enabled := true
 
@@ -60,7 +61,7 @@ func set_character(source: RefCounted, id: String, include_effects := false, for
 func play_selected() -> void:
 	if library == null or action_picker.selected < 0:
 		return
-	var value := str(action_picker.get_selected_metadata())
+	var value: String = library.default_action(character_id) if idle_only else str(action_picker.get_selected_metadata())
 	var id := value.get_slice("::", 0) if value.contains("::") else character_id
 	var action := value.get_slice("::", 1) if value.contains("::") else value
 	preview.set_visual(library, id)

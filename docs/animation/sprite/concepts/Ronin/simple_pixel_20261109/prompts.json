@@ -1,0 +1,1108 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Humans/Samurai/Ronin",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 0,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 1/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-adaec7e3-7c1c-4f0d-b2e0-c18d2d4f789d.png",
+      "source_sha256": "b8727be3b18067e713de3162bf97d63d699278f3c29b3c54f2663822e17fb2c0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 1,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 2/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9d5b0007-bd95-4f92-af54-8d18cb6241ac.png",
+      "source_sha256": "bfd39245ae27301811673c3a56e654d93e828a7d5e72265478b46fe6a67afd76",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 2,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 3/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0d755be4-d946-4dbf-9b7a-1f8617c0e1d4.png",
+      "source_sha256": "1995889779e319e048b023380bcca40ecfb189c4be0777d3a7f1990b75c29a98",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 3,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 4/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ff3cbf47-bf21-47b7-b0ec-8a8ba693b331.png",
+      "source_sha256": "0714bcc30627cf7fe8496e41ca9a9a0eed0bedddcb27970c27c2a372b6837492",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 4,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 5/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-96cf8c98-1166-4438-bb59-c8464980da13.png",
+      "source_sha256": "4243f8507749a97253494f78dc0fcd9988ccbe69689e8b571030b9d5ea360cac",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 5,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 6/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-db5e2a7b-bc16-4e6a-bd88-d1ee3fe05625.png",
+      "source_sha256": "2b696259ada8b2ddfcc00468910686c35657927a37bc3ece220fff567d05fbe3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 6,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 7/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7999401c-950c-4eeb-92db-3150c00c6bdc.png",
+      "source_sha256": "5595134dc1713b72f2792a343d9f69b70919d09f7275afc05fa38d5078b25619",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 7,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 8/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-131c69d0-d77b-4cc6-94b9-625daa84de19.png",
+      "source_sha256": "36a339e7470c3266ef7190274d5890ae5261915cc0c282ad4ccfc4c3aab421bd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 0,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 1/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cb8a4631-e11f-4f5c-a125-a0009007dca4.png",
+      "source_sha256": "9db073bc8f4156bb60398be2efee76e0977a5ed544b4ec0362382cd842bb2056",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 1,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 2/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d5cebd05-6309-4076-9a5e-da594878a998.png",
+      "source_sha256": "21c0b67f494433bd565b707c1e24d479306aa042d387b3c1e51192c7212a70f3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 2,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 3/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7ee289ab-ce7d-4cb4-947e-5afaac5496af.png",
+      "source_sha256": "606f94e5371cd89a36d0826d1383e5ef91f7a03b5174db7cee999fcf8fa8f089",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 3,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 4/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f50013ef-63a6-4416-96dd-ea2c92f0abbd.png",
+      "source_sha256": "568f288f34ddc23d0a88b73172e44451d32582c1a3b5219638acf78c5f399331",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 4,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 5/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8f3c768a-ddff-4f4a-879c-bbd2b28f4bd9.png",
+      "source_sha256": "4686bfc4e2a1da2a7aca5e0407e8737b10e2d7a249dc357b674f645a56ffbcf4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 5,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 6/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d65b3f79-6f8d-4f53-b822-459ab128572d.png",
+      "source_sha256": "e5a2405245a7c156d77c3bddce517fda125eeef3d8b7de7bc16cd37a48fca3e7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 6,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 7/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eb5af880-d360-4d58-ae47-5a8385ebbf8b.png",
+      "source_sha256": "8abe77f209b4ef144987bcb9e8a009e56148803bb8969ce40dbff15405d89d6a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 7,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 8/8. CURRENT DISTINCT POSE: Draw the ONE katana from the hip into a concise iaido slash toward the right, follow through with the blade, then bring it back toward the sheath. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4327469a-d15f-4f8e-bd79-f42d3600c029.png",
+      "source_sha256": "f85f041fed1bb0abf1b359c2ec736adececc8faa5c5f3eec364e60cd7bb79bce",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 0,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 1/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-150acfea-aa89-41b8-9835-dff114374f75.png",
+      "source_sha256": "922468ba27dc1890ac1003a5dad96331ff0575918fd80f036aaad47f5f86730f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 1,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 2/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-68982524-5e39-48a1-bc17-1f2cf586046c.png",
+      "source_sha256": "d22ff71f064a5ca66b6897c1f829539cd76bee18ff6dbe65e85b3d805853fb51",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 2,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 3/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eab63fdd-37ad-4d5c-b572-491edf4620bb.png",
+      "source_sha256": "e2c38d1a2c5c1720c9e6b56781e039c2f49168aab149ad1c3b981979d116a0e2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 3,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 4/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7dc4937b-c2fc-44a5-87c6-0f51b2e68060.png",
+      "source_sha256": "dbabc61ac17e9d3880ebb721573626d0b61b994177720a04f88cbb96572e78ba",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 4,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 5/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-fc4d125e-b1ea-4d6b-8eec-1b340224540e.png",
+      "source_sha256": "0b7edcdacff6c6b713211735398beacbecfa2349476b7ba5551c39bb2312a3e7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Dash",
+      "index": 5,
+      "runtime_action": "dash",
+      "kind": "character",
+      "pose": "A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action dash, chronological key pose 6/6. CURRENT DISTINCT POSE: A low burst toward the right: compress at the rear leg, push off, lean the torso forward with weapon secured, reach the forward extension and brake into guard. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a42e8374-5066-497e-8989-9d0386e3b90a.png",
+      "source_sha256": "a1674d01cba4ac5fc3f01388c5775b24c5500607fae19436842ef72d2242d6c5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Dash/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 1/8. CURRENT DISTINCT POSE: Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-00c900ef-442b-4cf6-a318-9dfadfdc3b30.png",
+      "source_sha256": "5b69bde67f51fffed21679edc850844b0bd0e8cd7fdb5a5a14353a90614cc198",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 2/8. CURRENT DISTINCT POSE: Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-13bc1d99-fd5f-4a3c-8f06-b245004e1216.png",
+      "source_sha256": "533e4ed602b618243bd5efc517dae30f06ec1c1a7d7fc52725125d0a211615ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 3/8. CURRENT DISTINCT POSE: One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-af4601d9-54e1-4af6-a82e-f38e1ab80f55.png",
+      "source_sha256": "2227d3107ddba3027aab15c41641fb0081e37bfdd9a758392ad56612bc15c2f1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 4/8. CURRENT DISTINCT POSE: Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d64956e8-5b5a-43f8-a217-a546e9073566.png",
+      "source_sha256": "3138edecdaf54697ea5094ef6a116ca9f785e7d8b894b253094abf981193de0a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 5/8. CURRENT DISTINCT POSE: Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ab8ee79b-c7a6-4940-9e64-4c8af601b03e.png",
+      "source_sha256": "a4355461184c5274d5c9d25dc883c539690aafe3760b88f7317dd6706b906287",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 6/8. CURRENT DISTINCT POSE: Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-38bfbaf4-8789-47be-88ac-4085185370b9.png",
+      "source_sha256": "ccd47ca6d3d657e63f527014cb5ca003693db709c0912d3b78875994730789a7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 7/8. CURRENT DISTINCT POSE: Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ec509959-d241-41e7-8d7c-25bb36e334e8.png",
+      "source_sha256": "751fb1769076586ef178372b46e8cddb8d4ea501d00324a6307d60189f71e93a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 8/8. CURRENT DISTINCT POSE: Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7a17ad1f-ec9e-4eef-8484-2187ae707852.png",
+      "source_sha256": "9a9f897d20bafe7d3d0a7547c51f1aa8a64462d44e1db84c28503397e23f2256",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 1/4. CURRENT DISTINCT POSE: Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c81a1e59-59df-4ae9-a0bd-66d205632524.png",
+      "source_sha256": "e2010b182a8d3c0d20c5070e0bc9947e1aeaf264c938edbb4f321141a720d652",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 2/4. CURRENT DISTINCT POSE: Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-041654a1-5a56-47fd-b3af-98f35f6b2698.png",
+      "source_sha256": "52dbce53c789ec90fe75cff18592bdea018e490835e5ef00ef80bb5bf56f49ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 3/4. CURRENT DISTINCT POSE: Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-52d482ed-b67b-4fbd-afe0-3abe5d316344.png",
+      "source_sha256": "28dfb00e860cdf323c057f45c65294c366f230d0e6bbf6cf8b40010fbc6d16e6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 4/4. CURRENT DISTINCT POSE: Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-493c8d56-ae29-4766-b7c5-97557a86d423.png",
+      "source_sha256": "d64244cf6ba28623fbbffc51ab82a20546c5d25587591bc923b8e33298b5a9f4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 0,
+      "kind": "character",
+      "pose": "Neutral ready idle establishing body ruler, class costume and equipment.",
+      "prompt": "Use case: stylized-concept. Asset: ONE full-body SINGLE neutral idle pixel sprite of Ronin. Image 1 is the mandatory pixel STYLE and detail ceiling; image 2 is the approved simple Chronomancer STYLE family (do NOT copy its clothes or tools); image 3 is ONLY the old Ronin IDENTITY, never its detail density. REDESIGN as an actually simple sprite at 50 logical pixels crown-to-sole, about 12–18 flat design colors, 2–3 large contiguous flat color shapes per garment, consistent LARGE square pixel steps, minimally marked face. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Calm ready idle with both feet planted, three-quarter RIGHT-facing. Head, torso, hands, feet and weapon must be readable at the tiny logical height. Image must look like a nearest-neighbor enlargement of that tiny hand-drawn sprite, never a detailed illustration with a pixel filter. Preserve main silhouette and class equipment, simplify all texture/trim/engraving. Flat unlit colors, no lighting highlights, no soft shading, no gradients or antialiasing, no scattered pixel noise. Entire figure and weapons safely inside square canvas with generous margins, body roughly middle 65% image height and soles near 85% height. Transparent PNG with real alpha0 outside silhouette. NO floor, NO ground/contact/cast/drop shadow or ambient occlusion, no background, halo or fog. No text, grid, strip, multiple poses or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.local/artifacts/sprite-style-audit-20261109/frames/097.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cbb01d59-72f4-43c4-ba00-5cadb9b56c6e.png",
+      "source_sha256": "3355aeab0e0324c4e4c55457fab2ad230b962ec294851729ab2edfc99fa5c3dc",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 2/8. CURRENT DISTINCT POSE: Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8420d760-8dc7-493a-9f29-95813a570a79.png",
+      "source_sha256": "575942b5d7b8931f57e001475a0071f8755e5b6254a7f0b47e39f49d6b2c3fab",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 3/8. CURRENT DISTINCT POSE: Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f14ce20c-6cc5-494c-b477-d7e8af871588.png",
+      "source_sha256": "3fb6f03629a4ba804bdce74db1bc5a68c5b5cfc2cbf1fa3993711f03b43144a7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 4/8. CURRENT DISTINCT POSE: Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-84b53a90-0bde-4309-a172-631db4a5bf12.png",
+      "source_sha256": "b6abf0c63acf87e7efd598b82e803a4a4de433731ca0d5bd97f94615a9ee454f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 5/8. CURRENT DISTINCT POSE: Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bac6db85-c431-4466-aba9-84fd27989bbd.png",
+      "source_sha256": "b0b7cb01cee07678fc81589461e8c31b9c16edec934397043a3bae36bb7864b6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-817fa5d4-b763-4b67-8961-27307355755c.png",
+      "source_sha256": "c9aa355d5959108292ec156823c02216721959b6bd461c70ecf43e53463f8786",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 7/8. CURRENT DISTINCT POSE: Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1997a76a-feb6-4c75-9fae-5ce47f3ebe29.png",
+      "source_sha256": "a4ff12deba1397448e861f80d4c4eb616e3b427a813d24c049cf29201dfda1da",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 8/8. CURRENT DISTINCT POSE: Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cbb2425d-e8a6-4fdc-b4ea-604ffa70d918.png",
+      "source_sha256": "709c564e6aa5f5e3e25bd2405ff9d48dfff8d1645e63c526768bdde9690a56cb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 1/8. CURRENT DISTINCT POSE: Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f5804727-5933-43e3-8721-34b7fc37a07b.png",
+      "source_sha256": "42d99fb2d08e6faf4a8763f1b0a98d77cdf0bd5b14a809ae7eeb9ab16c4eabc2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 2/8. CURRENT DISTINCT POSE: Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c05f5194-f680-47b4-abe2-5879595c33b4.png",
+      "source_sha256": "96f436d0770268728b44a8c545e4f6223321c835dc53384a2c2da0d28d239a0d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 3/8. CURRENT DISTINCT POSE: Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c3b7156e-f949-4721-ba5d-767ea6061f8a.png",
+      "source_sha256": "496bdd4d8942764e36b27938a9893fcd571a942da1400f82e50324cb06b0877e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 4/8. CURRENT DISTINCT POSE: Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3ed9881d-6a82-414f-a039-be42dfd84894.png",
+      "source_sha256": "901b7e19f4cb8df80ffb93c9544d9ca0e25909430892369e856bb9d79b7c10a9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 5/8. CURRENT DISTINCT POSE: Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-efce2a21-c67c-494b-a7dc-5550cd742958.png",
+      "source_sha256": "10dc518d2504397e9b930d48910657b5ede8480962ed4427f2d53f90dd5831dd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ca63107c-f02b-4599-a993-c9ad8e27f924.png",
+      "source_sha256": "0832d25e8e0d68cf80bd99484f5b14a20603baddee2d529e8786409a8232500e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 7/8. CURRENT DISTINCT POSE: Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-000c2d29-59a6-451f-841d-82ad122421dd.png",
+      "source_sha256": "f31d47d8e7f97916049a6438eb085614141d8993a81ef60ec30d9663e894cf31",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Samurai/Ronin",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Ronin. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Ronin IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lone Japanese ronin, wide straw kasa hat, plain deep navy kimono and wide hakama, muted russet waist sash, dark sandals. ONE katana at the left hip with right hand near the hilt. Face mostly a small shadow patch, no straw texture. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 8/8. CURRENT DISTINCT POSE: Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Ronin/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-27d491d0-a4fb-4370-8e31-881fc725ca72.png",
+      "source_sha256": "f14438aafce5050b26330e1e54a6dae6dde953b1c070b4ec3acea8fe40b9043b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

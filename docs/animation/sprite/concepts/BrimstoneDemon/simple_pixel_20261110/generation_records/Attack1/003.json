@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Inferno/BrimstoneDemon",
+  "role_id": "Monsters/Inferno/BrimstoneDemon",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BrimstoneDemon/simple_pixel_20261110",
+  "action": "Attack1",
+  "index": 3,
+  "runtime_action": "attack1",
+  "kind": "main",
+  "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BrimstoneDemon, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A tall fully armored charcoal-and-dark-red demon knight with two curled ram horns and one large ember-edged two-handed sword. Short ragged dark-red cape, broad armor panels and tiny face marks, no exposed torso or intricate trim. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BrimstoneDemon/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b1b95a75-9564-4239-9019-2c0723cb3f07.png",
+  "source_sha256": "7d52f5b1077451ad0339a1aaf416d1cc535da4eeccc28fd5e00a1b73dfdb7dee",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack1/003.png",
+  "generator": "built-in image_gen"
+}

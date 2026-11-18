@@ -1,0 +1,127 @@
+{
+  "achievement_all": {
+    "caption": "全部功绩",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_all.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_all.png",
+    "source_crop": [
+      177,
+      207,
+      1077,
+      1089
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "77d70f5491839bd856206d3568ad4aa9e0b67374039ba3c1ce4c1ae772a001bc",
+    "sha256": "5f18cbdf51a6bfac7291ac3a82342a320c58343a9542e07d6efbf42fa76a02ed"
+  },
+  "achievement_camp": {
+    "caption": "扎下营盘",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_camp.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_camp.png",
+    "source_crop": [
+      201,
+      232,
+      1053,
+      1021
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "cda872f6e9695a112d48eae614c81a6a9d589764650fc4e245684361bb290276",
+    "sha256": "8eb2521775ee4f1336025875dc2d38730e4d541b2ca94526f55e57f06328c727"
+  },
+  "achievement_training": {
+    "caption": "磨砺自身",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_training.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_training.png",
+    "source_crop": [
+      255,
+      249,
+      999,
+      1003
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "bae0668ed58c78561303a95a01d61032ab182eaccdc7111ea61f7235659a0240",
+    "sha256": "a1c6af34858dc45867beb3f939f390d53b20c65d96f452398773b98e4c1cb108"
+  },
+  "achievement_journey": {
+    "caption": "远行千里",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_journey.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_journey.png",
+    "source_crop": [
+      254,
+      363,
+      1000,
+      912
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "dc54d1773d74279b917b4f0feb0d44117d8fc816b2f8ecfd3418a15d7bf51eb9",
+    "sha256": "2c1773506c549605a7e22761aea3ba38657a91da22156eddf2473bab798fd2ca"
+  },
+  "achievement_secret": {
+    "caption": "秘闻",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_secret.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_secret.png",
+    "source_crop": [
+      373,
+      245,
+      881,
+      1009
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "2dcf690b1dde830f06e2ae1c4e87e6d2349dc267e12a6d659a3e9ffbe61ca2c5",
+    "sha256": "1855f912d6edc356645c4a338e273939ec800573de04162587566ba1f30378a7"
+  }
+}

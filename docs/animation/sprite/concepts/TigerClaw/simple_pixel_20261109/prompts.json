@@ -1,0 +1,1108 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Humans/Monk/TigerClaw",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 0,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 1/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-96e61feb-3322-4880-b2f8-1bdb3b6dbede.png",
+      "source_sha256": "6bc9f23f53269789c7e31637fedf686c778f2acb2d4d195c14f48d5fc4f73cce",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 1,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 2/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d4c20b7d-f231-4dca-80e8-71cc0df6008b.png",
+      "source_sha256": "e40e2cf8089e03e1cbe38bdf7044302e51c0fb3999e8cd6cd3c07c552ca59ad5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 2,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 3/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0606d6d7-2d8d-43ee-bd50-00e1bd50a3d1.png",
+      "source_sha256": "b1b104e5b226b7244238ad4f6d14f7e498ee2a607c33afe8a217a2d3098eaaa6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 3,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 4/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-259836ce-b454-4b93-a87a-4bd0cf46438e.png",
+      "source_sha256": "a364cd1dec93b9d374cd7f31682e13f128abae98b640da33f94e542b30a9efed",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 4,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 5/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c24de1cf-b371-4136-9c58-57a5f99c6f78.png",
+      "source_sha256": "266f7334409d1fead7951918ae6a566d0e8e6ffb38a812b28d5f46f7bda7f6f7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 5,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 6/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7cb9dcd0-c4e2-4be7-917f-84ec764f94c8.png",
+      "source_sha256": "5c3ba1d1c4fd3f597c0785790cd11752a3bd98f5d8311729a482a6f9a73b2ad1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 6,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 7/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3f06eadb-89bc-4416-aee6-a968e407dd3e.png",
+      "source_sha256": "5bba5aab2973b209b50d52000a4bd5592e7b2b28ee0aa617c83be395f822bb87",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack1",
+      "index": 7,
+      "runtime_action": "attack1",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 8/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ef3e5bfa-7371-4b8f-9361-e6a0d47e5669.png",
+      "source_sha256": "4b1a3b107171467f3e618f381a8a08f89095b8c307fa698953538a6522a49710",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 0,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 1/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f1eceb09-e15f-4c5e-a5cf-e464ac3cfc7d.png",
+      "source_sha256": "6f5b1d540f0d7acf8c0cf69076341ca5725d41c8cae47fffb79b774bf08ff69a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 1,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 2/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7daea849-1250-4254-a811-fa5a2f452ff2.png",
+      "source_sha256": "c08d336ce3701ef04368d546f1e2a515fb5fb0afbb7cd90e1d771172d8532c58",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 2,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 3/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-30597199-5979-4966-a8d0-c4b564cc35b5.png",
+      "source_sha256": "d2d44852ab14d8156c04c021b34b71d27000bbefe1ddbdbde4cebbb9fb063df8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 3,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 4/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7dd690aa-c612-4826-aa6f-1d8059af393e.png",
+      "source_sha256": "b851fecde0344d0a8938bc6986b3840d81ed480539e9fb7b3bdb945f838e914e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 4,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 5/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-46d6f0f5-ff38-4dd1-b265-dbc280d1ff57.png",
+      "source_sha256": "7c397999c86ae60dd7ab87185298cd95ebb87e464c8fba4cea9af17648812856",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 5,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 6/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-25ab063c-91cf-43f3-9163-dc0df9e95ebf.png",
+      "source_sha256": "dccda6fc7753981e35694328e25b140838acb407fce61e9204c9970882a31b85",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 6,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 7/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bd4ca550-e496-4389-82b7-9f7a40fadd9a.png",
+      "source_sha256": "d6e58423007387c5bcecc639bcf43b5581bdcc1efb0614e213c43ab2b656b8d5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Attack2",
+      "index": 7,
+      "runtime_action": "attack2",
+      "kind": "character",
+      "pose": "A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 8/8. CURRENT DISTINCT POSE: A short powerful rake with one three-pronged claw gauntlet while the other protects the chest; shoulder rotation and weight shift clearly readable. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-30adc85f-4764-4bdc-a811-86917c0390ab.png",
+      "source_sha256": "b361a65ac2c83e7102aa364072e5162655bb4ccb967a33aab3c15d1d06a06c47",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 1/8. CURRENT DISTINCT POSE: Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-042e4257-250d-411e-8e65-fffd9ea108a3.png",
+      "source_sha256": "0e9e1e356e9b70fa26770fbe7b1fc22846eca7b4ecef75b39492c6f6aef86294",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 2/8. CURRENT DISTINCT POSE: Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-22ed0182-cf92-4327-8fa3-795b4e9840b1.png",
+      "source_sha256": "82fe87af1dcee133f6bdd7ff17b7d031d4e7e3b4751d95145d2eea3e28b7d036",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 3/8. CURRENT DISTINCT POSE: One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3183001b-bd6a-41ff-9e51-ec2df98cf322.png",
+      "source_sha256": "e3a3a213a552b79e970802b6d40a07de983a2db86c1f0762d6624975598319e4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 4/8. CURRENT DISTINCT POSE: Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1f915c62-ad4b-4c63-ab00-cc00d5f9afa4.png",
+      "source_sha256": "100bb314b23e38c60632fe864d103e155996b786589e79bb48c729aa9705577e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 5/8. CURRENT DISTINCT POSE: Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-29af652c-de9f-46f2-b5ae-ffcf968bafb2.png",
+      "source_sha256": "7395064ec66d06559a5e649ace19de569e38ea0ca8e15c18448ae2ab9fd7ee77",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 6/8. CURRENT DISTINCT POSE: Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4b50bdc8-eca7-4080-9e52-f806c4ef3036.png",
+      "source_sha256": "f5cd9613e7013352c6dcec01fbf34084d38a9aa8a2227f95377b72e24ef0ec21",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 7/8. CURRENT DISTINCT POSE: Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-67e070d9-21c9-4314-ab30-85ac9f41861d.png",
+      "source_sha256": "e6cbda934df4afab51e294b9430367ddfcae2409223afe8596e43de35993c458",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 8/8. CURRENT DISTINCT POSE: Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9df43e98-676f-424d-8900-5764322af7a7.png",
+      "source_sha256": "cb63eb7e9bbf99d02e146416c4893fe05db2c5d8169cbb8f63ce57df7eca7ceb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 1/4. CURRENT DISTINCT POSE: Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-87cafc3b-a95e-4715-8878-e258f0126cb7.png",
+      "source_sha256": "61dc23af946c832bcc5f92241d2f41780b9fbbbb29b66c5c0bbeec647c2f113e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 2/4. CURRENT DISTINCT POSE: Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3e68392b-0608-44db-a1c4-7dfbbfa231e8.png",
+      "source_sha256": "e7c8e008a9f3c873acbd71fce204d639467af007db84bc625f1a395fffc19eca",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 3/4. CURRENT DISTINCT POSE: Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5b2e8bf7-1fb5-4441-b6da-0f532a9005d3.png",
+      "source_sha256": "9cb8036480a324665c43fbfaf6056343568a876d876385e37e97f4c831a6d662",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 4/4. CURRENT DISTINCT POSE: Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-19bc449e-617c-4f10-8ce6-8a7042958e13.png",
+      "source_sha256": "354d8f47377fd929862a333512ee929afd1ca936de15d92f4e1a080ef79d7837",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 0,
+      "kind": "character",
+      "pose": "Neutral ready idle establishing body ruler, class costume and equipment.",
+      "prompt": "Use case: stylized-concept. Asset: ONE full-body SINGLE neutral idle pixel sprite of TigerClaw. Image 1 is the mandatory pixel STYLE and detail ceiling; image 2 is the approved simple Chronomancer STYLE family (do NOT copy its clothes or tools); image 3 is ONLY the old TigerClaw IDENTITY, never its detail density. REDESIGN as an actually simple sprite at 50 logical pixels crown-to-sole, about 12–18 flat design colors, 2–3 large contiguous flat color shapes per garment, consistent LARGE square pixel steps, minimally marked face. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Calm ready idle with both feet planted, three-quarter RIGHT-facing. Head, torso, hands, feet and weapon must be readable at the tiny logical height. Image must look like a nearest-neighbor enlargement of that tiny hand-drawn sprite, never a detailed illustration with a pixel filter. Preserve main silhouette and class equipment, simplify all texture/trim/engraving. Flat unlit colors, no lighting highlights, no soft shading, no gradients or antialiasing, no scattered pixel noise. Entire figure and weapons safely inside square canvas with generous margins, body roughly middle 65% image height and soles near 85% height. Transparent PNG with real alpha0 outside silhouette. NO floor, NO ground/contact/cast/drop shadow or ambient occlusion, no background, halo or fog. No text, grid, strip, multiple poses or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.local/artifacts/sprite-style-audit-20261109/frames/110.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b951f799-f2a5-4c92-ab31-864f4dcae1b4.png",
+      "source_sha256": "8db319f912491b9ff586597921630c30b1dea269b7278191d88b580f71349776",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 2/8. CURRENT DISTINCT POSE: Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-51b15056-b393-4ace-b4d2-0964a48df8c1.png",
+      "source_sha256": "5533af7d144418663f977cfdd2636c5101d6ce1cf043e40872d6690cacecd30b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 3/8. CURRENT DISTINCT POSE: Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f4cea2f3-ff0b-4063-9806-4af03b19486a.png",
+      "source_sha256": "8410c0c9d00fe5e398b0229f39e20c8cde996571f9714a7d28d5b32bed9bcb30",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 4/8. CURRENT DISTINCT POSE: Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-707338f3-889a-48d7-950b-d2c2ce660937.png",
+      "source_sha256": "c67534c02584f422abe3b014c7f7c910e340464551b68ad16138520b516c32a9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 5/8. CURRENT DISTINCT POSE: Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e54f3cd3-80f1-4b40-a5be-222a96a67b79.png",
+      "source_sha256": "4f64c2fe55593b1f2beabb660e2531596a49b449d924097830e79607825130ef",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-95b0efa6-b635-4e1b-bd5c-3c12d864b7ef.png",
+      "source_sha256": "93baac3b85b5755fe267d363e36e05204301dc32f24b3a4a6206bbd85c816851",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 7/8. CURRENT DISTINCT POSE: Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9bf95323-b419-4f35-9155-e34557075360.png",
+      "source_sha256": "49895c8722c52d786e4cd9640a39bbcf6ea5b3a5bfb6106be3400ac4d23aad3e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 8/8. CURRENT DISTINCT POSE: Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cb1f9755-544a-436f-be35-d4d5f3797e98.png",
+      "source_sha256": "b4d35d8b93d55c53eb4d22c6525e79759c274009c7417fe3e28584a1012854c2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 0,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 1/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-10b72f85-faf2-4167-a98a-5c0707230b48.png",
+      "source_sha256": "42237bb095286bdee8254cb2c001d1b8567741909c96eba03cce3675e981b3ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 1,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 2/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ecbaba69-9009-43dd-8a35-ff1818d9bf0b.png",
+      "source_sha256": "445858ed91f34426e024c9808da4d17ba94555b660b3ffb1c0023bed56c801d1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 2,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 3/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e2b65a0f-7c56-4751-9b05-f7fbd770d547.png",
+      "source_sha256": "1fbe125e5f59305ad13572658d824372bb9b44cdc968b89e606f8858d4d17b2f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 3,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 4/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7d992847-a537-42fb-adb8-bfde10e70948.png",
+      "source_sha256": "cb72c98a77d9de7cff3432a5ffbdc9180ec3582c1fcd819ae6a531673195186c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 4,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 5/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2690c291-d7bc-4d47-a3c5-001e114d201c.png",
+      "source_sha256": "ec627c6ff1dbd3e8c9d4988409169df0a0e8161ded635ea03423d087edfeb626",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Pounce",
+      "index": 5,
+      "runtime_action": "pounce",
+      "kind": "character",
+      "pose": "A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action pounce, chronological key pose 6/6. CURRENT DISTINCT POSE: A powerful clawed pounce toward the right: deep crouch, drive off rear foot, airborne knees tucked, extend both claw hands, land on front foot and recover. No size change in the airborne pose. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-22b84d7d-ed47-4c57-83d5-bb9a54678c76.png",
+      "source_sha256": "c06c6e89c261ecee81af18aef1d8fdb2fdf3a0c39e3136980003efdd9338e73f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 1/8. CURRENT DISTINCT POSE: Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5a61e862-05b2-49bf-af03-19dbab18b57d.png",
+      "source_sha256": "ac95dd244a539ba618486e3a1ec24d8cf629175079c2a962ee584ef798a6423b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 2/8. CURRENT DISTINCT POSE: Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bf6ba581-dd56-4f80-85c1-8774ad3737fe.png",
+      "source_sha256": "e7c2a0b228843ff8e53f31dae1934bccacd4785b7fa458c1ff9ee020ac51a0e6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 3/8. CURRENT DISTINCT POSE: Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f0cf398c-e280-419b-8bda-794117180dec.png",
+      "source_sha256": "6d54b9f97d60e02084b32f88e8defad2005788772e8056cef7d352199e269dfb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 4/8. CURRENT DISTINCT POSE: Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f7bfc017-3fb2-41b0-bcf4-ffb80d5a775e.png",
+      "source_sha256": "3c5e862f32306c7f1f7d796cd554f1d80971e5166bc7dc6712e2ef393d77bae6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 5/8. CURRENT DISTINCT POSE: Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d609d91d-2df7-40cd-9f6b-80c0d4d6d974.png",
+      "source_sha256": "4437da762f123826af52211077bad53e722c1d8d05ffe4a4b725be51042d4b12",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e3a5e781-d5c7-40d8-afd3-718122b54cf2.png",
+      "source_sha256": "06345633a8aedcf0812dcb8fd8910a115709a386f0365061129ed89ef378f995",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 7/8. CURRENT DISTINCT POSE: Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d0bbad10-c3c1-4073-9733-43b34ba144b5.png",
+      "source_sha256": "622e983446ad0e98836381133a67d1ef9fd732f820368ce9f1b5c2eb49f6463a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Monk/TigerClaw",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME TigerClaw. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical TigerClaw IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A strong adult martial monk, short dark spiky hair, plain ochre shoulder mantle with ONLY two broad dark tiger stripe shapes, navy martial trousers, russet sash, bare feet. TWO simple steel claw gauntlets with three thick short prongs per hand. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 8/8. CURRENT DISTINCT POSE: Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TigerClaw/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0045eccf-fee0-47c2-902e-4bb76f8c2d6c.png",
+      "source_sha256": "2635b0611a20094bfc8ebf7b208494d9ca36ac6eb70522f9d185902c24a1f7eb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

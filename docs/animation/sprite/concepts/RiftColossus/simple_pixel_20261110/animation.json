@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "RiftColossus",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 750,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Canonical body ruler y375..1125 maps64 logical pixels. Root y1125; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Stone giant death sources0,3,6,5,1,4,2,7 lower the rune torso into a bowed resting mass. Hand contacts use fists/feet on the floor; back crystals remain outside the body ruler.",
+  "animations": {
+    "Attack": {
+      "fps": 11.2,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1045
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1045
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1090
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1155
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Rift_Open": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Rift_Open/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Rift_Open/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Rift_Open/002.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Rift_Open/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Rift_Open/004.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Rift_Open/005.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/002.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/004.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/005.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/006.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/007.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Void/RiftColossus/GroundRift",
+      "manifest": "effects/GroundRift.json"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "unit": "Monsters/Undead/BoneReaper",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 905,
+    "reference_crown": [
+      625,
+      250
+    ],
+    "reference_sole_y": 1155,
+    "root": [
+      625,
+      1155
+    ],
+    "notes": "Canonical body ruler y250..1155 maps52 logical pixels. Root y1155; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Four-arm death sources0,1,4,3,2,7,5,6 end with the skull deeply bowed and limbs folded. Contact roots use the kneeling legs/hip, excluding the four scythes from the anatomical ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1145
+        ],
+        [
+          625,
+          1155
+        ],
+        [
+          625,
+          1140
+        ],
+        [
+          625,
+          1125
+        ],
+        [
+          625,
+          1125
+        ],
+        [
+          625,
+          1115
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1090
+        ]
+      ]
+    }
+  },
+  "effects": {}
+}

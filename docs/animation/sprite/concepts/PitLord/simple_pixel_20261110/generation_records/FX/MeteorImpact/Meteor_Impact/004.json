@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Inferno/PitLord",
+  "role_id": "Monsters/Inferno/PitLord/MeteorImpact",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110",
+  "action": "FX/MeteorImpact/Meteor_Impact",
+  "index": 4,
+  "runtime_action": "meteor_impact",
+  "kind": "effect",
+  "pose": "One-shot phase 5/6: contracting fragments Render only the compact impact/burst state, no intact creature or shooter.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MeteorImpact, runtime action meteor_impact. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. THREE low broad burnt-orange impact lobes and four charcoal rock chunks spreading from a shared center, no ground plane or victims. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 44 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 5/6: contracting fragments Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110/raw/FX/MeteorImpact/Meteor_Impact/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5e0bf347-e28d-4c61-b26c-fa4535681728.png",
+  "source_sha256": "6085efd8221cfb2a9ea18a27c5a2378e9e940a37a6dd45042fe6b7b50038cda6",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/MeteorImpact/Meteor_Impact/004.png",
+  "generator": "built-in image_gen"
+}

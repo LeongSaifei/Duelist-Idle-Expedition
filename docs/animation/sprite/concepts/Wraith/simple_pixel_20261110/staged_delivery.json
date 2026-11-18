@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Undead/Wraith",
+  "roles": [
+    "Monsters/Undead/Wraith",
+    "Monsters/Undead/Wraith/PhaseTrail"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Undead/Wraith": 18,
+    "Monsters/Undead/Wraith/PhaseTrail": 6
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_wraith_70a7bd817673/Wraith_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "70a7bd817673"
+}

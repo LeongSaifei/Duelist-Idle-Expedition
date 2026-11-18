@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Samurai/Spellblade",
+  "role_id": "Humans/Samurai/Spellblade/ElementBurst",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Spellblade/simple_pixel_20261109",
+  "action": "FX/ElementBurst/Elementburst",
+  "index": 0,
+  "runtime_action": "elementburst",
+  "kind": "effect",
+  "pose": "First appearance: a compact readable core, sparse main color shapes.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: ElementBurst for Spellblade. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Spellblade identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small burst of two separate elemental pixel crescents, ONE muted orange and ONE pale cyan, with at most four small square sparks. No weapon or person. Design for a tiny final logical height about 44px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action elementburst, independent state 1/4. CURRENT DISTINCT STATE: First appearance: a compact readable core, sparse main color shapes.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Spellblade/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-65779ce6-0e8b-4467-a768-7c3d58b81709.png",
+  "source_sha256": "5c780059dff921a1abac1ecf9c2fb0a7fea71105da95639355eda74d3af2ca2c",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/ElementBurst/Elementburst/000.png",
+  "generator": "built-in image_gen"
+}

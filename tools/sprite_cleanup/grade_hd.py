@@ -17,6 +17,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 from asset_paths import ROOT, V2 as SOURCE, WORK, uri, resolve_version
+from asset_paths import active_catalog, is_active_role
 
 DEST = WORK / 'samurai_tone_v3'
 URI = uri(DEST)
@@ -82,7 +83,10 @@ def run(rebuild=False, profile_path=PROFILE):
         raise ValueError('Tone output already exists; use --rebuild. Input always comes from the ungraded HD export.')
     profile = json.loads(profile_path.read_text())
     source_report = json.loads((SOURCE / 'report.json').read_text())
-    catalog = json.loads((SOURCE / 'gallery_catalog.json').read_text())
+    source_report['roles'] = [role for role in source_report['roles'] if is_active_role(role['id'])]
+    source_report['frame_count'] = sum(len(role['frames']) for role in source_report['roles'])
+    source_report['preserved_sheet_resources'] = [id for id in source_report.get('preserved_sheet_resources', []) if is_active_role(id)]
+    catalog = active_catalog(json.loads((SOURCE / 'gallery_catalog.json').read_text()))
     jobs, frames = [], []
     # Resolve and hash every input before producing any game output.
     for role in source_report['roles']:

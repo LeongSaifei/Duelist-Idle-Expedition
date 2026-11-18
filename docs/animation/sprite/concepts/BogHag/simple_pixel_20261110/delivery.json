@@ -1,0 +1,30 @@
+{
+  "unit": "Monsters/Swamp/BogHag",
+  "roles": [
+    "Monsters/Swamp/BogHag",
+    "Monsters/Swamp/BogHag/Bottle"
+  ],
+  "frame_count": 54,
+  "logical_body_height": 56,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_boghag_b49b7d524853/BogHag_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 6447
+}

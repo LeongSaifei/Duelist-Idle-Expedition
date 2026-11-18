@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Clockwork/ShieldDrone",
+  "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+  "action": "FX/LaserShot/LaserShot",
+  "index": 2,
+  "runtime_action": "lasershot",
+  "kind": "effect",
+  "pose": "One-shot phase 3/6: expanding event",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 3/6: expanding event Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/LaserShot/LaserShot/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0739b4ef-e16a-444b-9512-7dfbe88e0b0a.png",
+  "source_sha256": "c4daedd311eb485ae53a06c53f6967724149d413da119cc2e6185c1c9a3d2986",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/LaserShot/LaserShot/002.png",
+  "generator": "built-in image_gen"
+}

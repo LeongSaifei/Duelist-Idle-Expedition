@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Void/VoidLarva",
+  "role_id": "Monsters/Void/VoidLarva",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/VoidLarva/simple_pixel_20261110",
+  "action": "Attack",
+  "index": 0,
+  "runtime_action": "attack",
+  "kind": "main",
+  "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: ready with first small weight shift.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: VoidLarva, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A tiny compact purple alien grub, round violet eye-core, three large dark body segments and a few tiny curled legs. Low horizontal posture facing RIGHT. One flat magenta eye accent; no glow. Logical body height 20px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/VoidLarva/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-976c205d-0759-474d-b40f-67b0321f35b5.png",
+  "source_sha256": "82c05f44a523633c254e78181734decb293da0c2f41bc7340172dd68783a3a94",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack/000.png",
+  "generator": "built-in image_gen"
+}

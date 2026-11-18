@@ -1,0 +1,24 @@
+{
+  "unit": "Humans/Assassin/Poisoner",
+  "role_id": "Humans/Assassin/Poisoner/SmokeCloud",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Poisoner/simple_pixel_20261109",
+  "action": "FX/SmokeCloud/Smoke_Cloud",
+  "index": 5,
+  "runtime_action": "smoke_cloud",
+  "kind": "effect",
+  "pose": "Closing state: sparse last clear pieces or near-initial loop form, never a completely blank image.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SmokeCloud for Poisoner. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Poisoner identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A sparse small cluster of THREE broad dark olive/plum smoke puffs, separate angular flat shapes with a clear empty center; no soft fog or gradient. Design for a tiny final logical height about 36px and 96x96 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action smoke_cloud, independent state 6/6. CURRENT DISTINCT STATE: Closing state: sparse last clear pieces or near-initial loop form, never a completely blank image.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Poisoner/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bd01bf2d-17f2-421f-99ce-5fd7f56d5571.png",
+  "source_sha256": "ffa229ac2da9c82ce4e97d1a6110b231f28be21095302259dbdc60206b3113ea",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "unused_drawn_states/FX/SmokeCloud/Smoke_Cloud/005_ffa229ac2da9c82ce4e97d1a6110b231f28be21095302259dbdc60206b3113ea.png",
+  "generator": "built-in image_gen",
+  "superseded_source": "raw/FX/SmokeCloud/Smoke_Cloud/005.png"
+}

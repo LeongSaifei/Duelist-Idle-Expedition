@@ -1,5 +1,5 @@
 extends RefCounted
-## Native optical roles: original Ronin Latin first, unchanged Chinese fallback.
+## Shared readable CJK/Latin family; six semantic sizes, real weight variations.
 const CAPTION = preload("res://assets/fonts/profiles/caption.tres")
 const BODY = preload("res://assets/fonts/profiles/body.tres")
 const ACTION = preload("res://assets/fonts/profiles/action.tres")

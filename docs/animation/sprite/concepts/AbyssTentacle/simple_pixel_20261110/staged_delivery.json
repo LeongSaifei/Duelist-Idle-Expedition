@@ -1,0 +1,15 @@
+{
+  "unit": "Monsters/Void/AbyssTentacle",
+  "roles": [
+    "Monsters/Void/AbyssTentacle"
+  ],
+  "frames": 28,
+  "colors": {
+    "Monsters/Void/AbyssTentacle": 17
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_abysstentacle_27abe7ac59ca/AbyssTentacle_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "27abe7ac59ca"
+}

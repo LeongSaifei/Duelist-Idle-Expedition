@@ -1,0 +1,76 @@
+{
+  "unit": "Monsters/Inferno/PitLord",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 910,
+    "reference_crown": [
+      625,
+      300
+    ],
+    "reference_sole_y": 1210,
+    "root": [
+      625,
+      1210
+    ],
+    "notes": "Canonical body ruler y300..1210 maps64 logical pixels. Root y1210; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Horned lord death sources1,0,7,2,3,4,6,5 descend into the deepest bowed armored rest. Roots follow knees/boots, excluding wings, horns and the flame blade from the body ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1155
+        ],
+        [
+          625,
+          1095
+        ],
+        [
+          625,
+          1145
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1095
+        ],
+        [
+          625,
+          1075
+        ],
+        [
+          625,
+          1065
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Meteor": {
+      "reference_source": "raw/FX/Meteor/Meteor_Move/000.png",
+      "reference_height_px": 400,
+      "root": [
+        700,
+        650
+      ],
+      "notes": "Hand-selected meteor-rock body diameter y450..850 maps18 logical pixels. The flame tail is outside the body ruler; fixed projectile center700,650.",
+      "frames": {}
+    },
+    "MeteorImpact": {
+      "reference_source": "raw/FX/MeteorImpact/Meteor_Impact/003.png",
+      "reference_height_px": 550,
+      "root": [
+        625,
+        930
+      ],
+      "notes": "Hand-selected peak impact span y380..930 maps44 logical pixels. Root is the lower impact contact; fire tongues and rock fragments stay within the fixed canvas.",
+      "frames": {}
+    }
+  }
+}

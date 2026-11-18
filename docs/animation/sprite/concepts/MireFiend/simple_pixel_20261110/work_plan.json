@@ -1,0 +1,98 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Swamp/MireFiend",
+  "number": 114,
+  "name_cn": "泥沼魔怪",
+  "main": {
+    "unit": "Monsters/Swamp/MireFiend",
+    "name": "MireFiend",
+    "name_cn": "泥沼魔怪",
+    "number": 114,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/animation.json",
+    "target_height": 50,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": true,
+        "old_seconds": 0.5714285714285714,
+        "folder": "Walk",
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "name": "MireFiend",
+      "effect": "MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/effects/MudPuddle.json",
+      "target_height": 28,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "description": "ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature.",
+      "actions": {
+        "mudpuddle": {
+          "count": 6,
+          "fps": 18.0,
+          "loop": true,
+          "old_seconds": 0.3333333333333333,
+          "folder": "MudPuddle",
+          "runtime_folder": "MudPuddle"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 40,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

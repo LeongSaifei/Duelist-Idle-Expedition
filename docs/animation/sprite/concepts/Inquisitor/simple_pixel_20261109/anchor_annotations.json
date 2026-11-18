@@ -1,0 +1,65 @@
+{
+  "unit": "Humans/Knight/Inquisitor",
+  "method": "Hand-marked hood, boot and collapse floors",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 900,
+    "reference_crown": [
+      620,
+      212
+    ],
+    "reference_sole_y": 1112,
+    "root": [
+      650,
+      1112
+    ],
+    "notes": "Hood y212 to boot floor1112 maps52 logical pixels; hanging flail is excluded. Each collapsed pose uses its visible contact floor.",
+    "frames": {
+      "Death": [
+        [
+          650,
+          1110
+        ],
+        [
+          650,
+          1090
+        ],
+        [
+          650,
+          1120
+        ],
+        [
+          650,
+          1110
+        ],
+        [
+          650,
+          1010
+        ],
+        [
+          650,
+          1095
+        ],
+        [
+          650,
+          1030
+        ],
+        [
+          650,
+          880
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "SilenceSeal": {
+      "reference_source": "raw/FX/SilenceSeal/Silenceseal/000.png",
+      "reference_height_px": 382,
+      "root": [
+        627,
+        652
+      ],
+      "notes": "Octagonal seal crown462 to lower edge844 maps28 logical pixels; center(627,652), preserves centered spell attachment."
+    }
+  }
+}

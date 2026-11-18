@@ -5,13 +5,15 @@ import json
 import numpy as np
 from PIL import Image
 from asset_paths import ROOT, V2 as DEST, SOURCE_ANIMATIONS as SOURCE, V1 as BASE, resolve_version
+from asset_paths import is_active_role
 
 report = json.loads((DEST / 'report.json').read_text())
 config = json.loads((DEST / 'style.json').read_text())
 palette = {tuple(bytes.fromhex(color)) for color in config['palette']}
 count = 0
 master_hashes = {}
-for role in report['roles']:
+roles = [role for role in report['roles'] if is_active_role(role['id'])]
+for role in roles:
     source_path = ROOT / role['source_report'] if 'source_report' in role else SOURCE / role['id'] / 'export_report.json'
     source = json.loads(source_path.read_text())
     assert role['canvas'] == [v*2 for v in source['canvas']], role['id']
@@ -33,9 +35,10 @@ for role in report['roles']:
             assert colors.issubset(palette) and len(colors) <= config['character_colors'], path
         count += 1
 catalog = json.loads((DEST / 'gallery_catalog.json').read_text())
-for id in report['preserved_sheet_resources']:
+preserved = [id for id in report['preserved_sheet_resources'] if is_active_role(id)]
+for id in preserved:
     entry = next(r for r in catalog['roles'] if r['id'] == id)
     assert entry['resource'] == 'res://assets/pixel_style/samurai_dark_v1/animations/' + id + '/sprite_frames.tres', id
     assert entry['pixel_density'] == 1, id
-assert count == report['frame_count']
-print(f'Verified {count} HD frames / {len(report["roles"])} resources; all {len(report["preserved_sheet_resources"])} legacy references preserved.')
+assert count == sum(len(role['frames']) for role in roles)
+print(f'Verified {count} active HD frames / {len(roles)} resources; all {len(preserved)} active legacy references preserved.')

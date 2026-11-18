@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Assassin/Shinobi",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109",
+  "action": "Attack1",
+  "index": 4,
+  "runtime_action": "attack1",
+  "kind": "character",
+  "pose": "A compact short-kunai slash or thrust from a low shinobi guard, with the free hand balancing and headband tails trailing; no long sword. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Shinobi. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Shinobi IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A compact traditional Japanese shinobi in plain navy hood, mouth mask, short navy tunic and loose trousers, muted crimson headband tails, dark foot wraps. ONE short kunai in right hand, left hand empty, only a small belt pouch. Design at 38 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 5/8. CURRENT DISTINCT POSE: A compact short-kunai slash or thrust from a low shinobi guard, with the free hand balancing and headband tails trailing; no long sword. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Shinobi/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-20d26f02-63ab-47d7-92cb-a343c243b5cd.png",
+  "source_sha256": "eb316dc4826ab8228d146f2ecddfcd12c18ca2abf068955fa377052442b6b19d",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack1/004.png",
+  "generator": "built-in image_gen"
+}

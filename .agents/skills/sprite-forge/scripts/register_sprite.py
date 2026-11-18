@@ -12,10 +12,13 @@ import json
 import os
 import re
 import tempfile
+import sys
 from pathlib import Path
 import openpyxl
 
 PROJECT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(PROJECT/'tools/sprite_cleanup'))
+from asset_paths import is_active_role
 
 
 def sync_animation_details(workbook, roles):
@@ -25,9 +28,13 @@ def sync_animation_details(workbook, roles):
     sheet = workbook['动画明细']
     identities = {row[5]: (row[0], row[3])
                   for row in workbook['sprite list'].iter_rows(min_row=2, values_only=True)}
+    retired = [list(row) for row in sheet.iter_rows(min_row=2, values_only=True)
+               if row[2] and not is_active_role(row[2])]
     if sheet.max_row > 1:
         sheet.delete_rows(2, sheet.max_row - 1)
     for role in sorted(roles, key=lambda r: (identities.get(r.get('parent_id', r['id']), (9999, ''))[0], r['id'])):
+        if not is_active_role(role['id']):
+            continue
         parent = role.get('parent_id', role['id'])
         if parent not in identities:
             continue
@@ -36,6 +43,8 @@ def sync_animation_details(workbook, roles):
             sheet.append([number, name, parent, '附属特效' if role.get('parent_id') else '角色本体',
                           role['id'], action['name'], action['frame_count'], action['fps'],
                           bool(action['loop']), role.get('pixel_density', 1), role['resource'], role.get('scene', '')])
+    for row in retired:
+        sheet.append(row)
     if 'SpriteAnimations' in sheet.tables:
         sheet.tables['SpriteAnimations'].ref = f'A1:L{sheet.max_row}'
         sheet.tables['SpriteAnimations'].autoFilter.ref = sheet.tables['SpriteAnimations'].ref
@@ -130,6 +139,8 @@ def matches_unit(row_path, row_name, row_faction, row_subclass, faction, subclas
 
 def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn,
                          skill='', action_plan='', mechanic=''):
+    if not is_active_role(f'{faction}/{subclass}/{name_en}'):
+        raise ValueError('Retired category: preserve historical workbook rows without republishing')
     if not excel_path.is_file():
         raise FileNotFoundError(f'Workbook does not exist: {excel_path}')
 
@@ -282,7 +293,7 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
     for code, info in groups_by_subclass.items():
         if code not in overview_rows:
             total_row = next((r for r in range(2, overview.max_row + 1)
-                              if overview.cell(r, 1).value == '合计'), None)
+                              if str(overview.cell(r, 1).value).startswith('合计')), None)
             new_r = total_row or overview.max_row + 1
             if total_row:
                 overview.insert_rows(total_row)
@@ -299,7 +310,7 @@ def sync_single_workbook(excel_path, folder, faction, subclass, name_en, name_cn
         for target, source in ((7, 'Q'), (8, 'R'), (9, 'S')):
             overview.cell(row_idx, target, f'=SUMIFS(\'sprite list\'!${source}$2:${source}${detail.max_row},\'sprite list\'!$B$2:$B${detail.max_row},A{row_idx},\'sprite list\'!$C$2:$C${detail.max_row},B{row_idx})')
     total_row = next((r for r in range(2, overview.max_row + 1)
-                      if overview.cell(r, 1).value == '合计'), None)
+                      if str(overview.cell(r, 1).value).startswith('合计')), None)
     if total_row:
         for col in ('C', 'G', 'H', 'I'):
             overview[f'{col}{total_row}'] = f'=SUM({col}2:{col}{total_row-1})'
@@ -373,6 +384,29 @@ def register_unit(faction, subclass, name_en, name_cn, folder=None, excel=None,
         )
 
 
+def inventory_payload(faction, subclass, name_en, name_cn, folder=None):
+    """Read final assets for external workbook authoring; never writes Excel."""
+    unit = f'{faction}/{subclass}/{name_en}'
+    directory = Path(folder).resolve() if folder else PROJECT/'assets/sprites'/unit
+    if not directory.is_dir():
+        raise FileNotFoundError(directory)
+    roles = json.loads((PROJECT/'assets/animations/characters/gallery_catalog.json').read_text())['roles']
+    selected = [role for role in roles if role['id'] == unit or role.get('parent_id') == unit]
+    parent = next(role for role in selected if role['id'] == unit)
+    groups = {key: [] for key in ['idle','attack','move','hit','death','special']}
+    for action in parent['animations']:
+        name = action['name']; key = name.casefold()
+        group = ('idle' if 'idle' in key else 'attack' if key.startswith('attack') else
+                 'move' if key in ('run','runfast','walk','move','float','hover','fly','crawl','slither') else
+                 'hit' if key.startswith('hit') else 'death' if key.startswith('death') else 'special')
+        groups[group].append(name)
+    groups['special'].extend('特效:'+r['id'].rsplit('/',1)[-1] for r in selected if r.get('parent_id') == unit)
+    return {'unit':unit, 'name_cn':name_cn, 'png_count':sum(1 for p in directory.rglob('*.png')),
+            'core_actions':len(parent['animations']), 'effect_count':len(selected)-1,
+            'pixel_density':parent.get('pixel_density',1), 'roles':selected,
+            'groups':{key:', '.join(values) or '—' for key,values in groups.items()}}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--faction', required=True, help='Faction name (Humans, Monsters, Familiars)')
@@ -384,8 +418,16 @@ def main():
     p.add_argument('--skill', default='', help='Signature skill name (e.g. 腐肉缝合·血腥肉钩)')
     p.add_argument('--action-plan', default='', help='Action implementation plan')
     p.add_argument('--mechanic', default='', help='Combat mechanic and design notes')
+    p.add_argument('--inventory-json', type=Path, help='Read final PNG/catalogue inventory to JSON; do not edit any workbook')
 
     args = p.parse_args()
+
+    if args.inventory_json:
+        payload = inventory_payload(args.faction,args.subclass,args.name_en,args.name_cn,args.folder)
+        args.inventory_json.parent.mkdir(parents=True,exist_ok=True)
+        args.inventory_json.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
+        print('Final asset inventory written; workbook unchanged')
+        return
 
     try:
         register_unit(

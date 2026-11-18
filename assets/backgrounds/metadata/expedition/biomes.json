@@ -1,0 +1,330 @@
+{
+  "generator": "tools/backgrounds/build_expedition_biomes.py",
+  "generation": "built-in image_gen; prompts in source/expedition/biomes/prompts.json",
+  "composition": "continuous route mesh, ten regions, world-space ecotones shared by all layers",
+  "region_count": 10,
+  "atlas_cell": [
+    768,
+    384
+  ],
+  "atlases": {
+    "vista": {
+      "texture": "assets/backgrounds/frames/expedition/biomes/vista_atlas.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/vista_atlas_normal.png"
+    },
+    "strata": {
+      "texture": "assets/backgrounds/frames/expedition/biomes/strata_atlas.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/strata_atlas_normal.png"
+    }
+  },
+  "transition_half_width": 180,
+  "sun_direction": [
+    -0.55,
+    -0.36,
+    1.0
+  ],
+  "source_colors": "preserved; muted grading is applied only by expedition materials",
+  "entries": {
+    "forest_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/forest_vista.png",
+      "source_sha256": "e94d85391485d09521c037346c49c20193531c39c95ee2d61083625fb483a779",
+      "texture": "assets/backgrounds/frames/expedition/biomes/forest_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/forest_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "forest_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/forest_strata.png",
+      "source_sha256": "260364dfc6927d95a345a0c9808c3d31313b963fb4f73148287c6166642d7e3e",
+      "texture": "assets/backgrounds/frames/expedition/biomes/forest_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/forest_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "highland_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/highland_vista.png",
+      "source_sha256": "a7c440580d4f1082d6ea4f8d62648120ca55040e9cd08f2faab1f2ba51cadc40",
+      "texture": "assets/backgrounds/frames/expedition/biomes/highland_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/highland_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "highland_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/highland_strata.png",
+      "source_sha256": "2870650d6486c533e18305e5000be8efad1f458f79a63161aa3c027e055882dc",
+      "texture": "assets/backgrounds/frames/expedition/biomes/highland_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/highland_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "ruins_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/ruins_vista.png",
+      "source_sha256": "3e1e6588e900e03a2d59138c63d57625dbbdc17845e7ebf17d72d5a06c1fd291",
+      "texture": "assets/backgrounds/frames/expedition/biomes/ruins_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/ruins_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "ruins_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/ruins_strata.png",
+      "source_sha256": "6a1f3692b8beb641051009704dce8059c1468f773dd0073658fd9bd684e16192",
+      "texture": "assets/backgrounds/frames/expedition/biomes/ruins_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/ruins_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "marsh_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/marsh_vista.png",
+      "source_sha256": "b504a1e49969ef5b8e528c8719c59539913d91c94731b9635840248d44add744",
+      "texture": "assets/backgrounds/frames/expedition/biomes/marsh_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/marsh_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "marsh_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/marsh_strata.png",
+      "source_sha256": "8673c32114fcaf9bcfce36423abff85e53227868374aaa667915ae34760a4b76",
+      "texture": "assets/backgrounds/frames/expedition/biomes/marsh_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/marsh_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "marsh_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/marsh_fringe.png",
+      "source_sha256": "3894b02b975d92254eb718d967615113bcaa0487ba265842b374f7343f2cbfdb",
+      "texture": "assets/backgrounds/frames/expedition/biomes/marsh_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/marsh_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "fungal_cavern_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/fungal_cavern_vista.png",
+      "source_sha256": "d2bd2aa804c6f3bf4710d51c3553ff33463776793e52e2d7344e2ed55e82b9e1",
+      "texture": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "fungal_cavern_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/fungal_cavern_strata.png",
+      "source_sha256": "a83f7dbf10206baf4e688a4fcd6a46ac695e75596d555b774a17fe2b76e226f2",
+      "texture": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "fungal_cavern_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/fungal_cavern_fringe.png",
+      "source_sha256": "3ccfabc98603e060e0a40d6037e42e44679c211d34d7af4588c8cdbc83d1f614",
+      "texture": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/fungal_cavern_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "crystal_cavern_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/crystal_cavern_vista.png",
+      "source_sha256": "d1c9f0219016d8cc9ed28ad2f7bb71801c47e469cbb67c3ab5e14e45d3e906d4",
+      "texture": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "crystal_cavern_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/crystal_cavern_strata.png",
+      "source_sha256": "bb3bf70cd6eb3aae60f31947b68bb311d224958cd9ca9eb46e13e82906598634",
+      "texture": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "crystal_cavern_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/crystal_cavern_fringe.png",
+      "source_sha256": "410a890919a6cdfdb8c90f7488d92ee3d0b91677352b929be16a21764af9cf98",
+      "texture": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/crystal_cavern_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "frostwood_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/frostwood_vista.png",
+      "source_sha256": "20fa41d3f4145cf79908474bd698976a431b4fb27000273099015c4d778eeebc",
+      "texture": "assets/backgrounds/frames/expedition/biomes/frostwood_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/frostwood_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "frostwood_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/frostwood_strata.png",
+      "source_sha256": "de02615e847eebed8f28aeac870abfbb7f05ed476dfc5fd367b692f88cb6fe7c",
+      "texture": "assets/backgrounds/frames/expedition/biomes/frostwood_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/frostwood_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "frostwood_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/frostwood_fringe.png",
+      "source_sha256": "a9e14084046f253806a53fb7faecf27ad74ec12cd31317af33a1a1ef7bed8ac9",
+      "texture": "assets/backgrounds/frames/expedition/biomes/frostwood_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/frostwood_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "snow_peaks_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/snow_peaks_vista.png",
+      "source_sha256": "a19a07459917cdfc3957de7f5a7fc8b89368277057c89a255f304fc0a19984aa",
+      "texture": "assets/backgrounds/frames/expedition/biomes/snow_peaks_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/snow_peaks_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "snow_peaks_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/snow_peaks_strata.png",
+      "source_sha256": "f5ce3bbab96b8dd309b0fb7447772b547f4aa6119c88f2fc1a57dacda2a70e9c",
+      "texture": "assets/backgrounds/frames/expedition/biomes/snow_peaks_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/snow_peaks_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "snow_peaks_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/snow_peaks_fringe.png",
+      "source_sha256": "e32cadcc43b0bb583050f7914a54f99094945f32d8076b223f3a622d304ceb5a",
+      "texture": "assets/backgrounds/frames/expedition/biomes/snow_peaks_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/snow_peaks_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "basalt_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/basalt_vista.png",
+      "source_sha256": "8c97e8dd8138158725efb1db5be509aff61ccde7f9768e50b23440a6c2f20c3b",
+      "texture": "assets/backgrounds/frames/expedition/biomes/basalt_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/basalt_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "basalt_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/basalt_strata.png",
+      "source_sha256": "cd603f4bbc8a9a57f1a3615a2f3b2270d2e6be584c04f07506f4a001f68f4338",
+      "texture": "assets/backgrounds/frames/expedition/biomes/basalt_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/basalt_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "basalt_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/basalt_fringe.png",
+      "source_sha256": "b0ae29903e842f5061ac8839c0dd8c89758f8bafd39e1dbb951494b8c84745fa",
+      "texture": "assets/backgrounds/frames/expedition/biomes/basalt_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/basalt_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    },
+    "ashen_fort_vista": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/ashen_fort_vista.png",
+      "source_sha256": "37390a9ed240f2313c2f23521fb6b943b5816c2b9d72f4b4602de3a13c8a752a",
+      "texture": "assets/backgrounds/frames/expedition/biomes/ashen_fort_vista.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/ashen_fort_vista_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "ashen_fort_strata": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/ashen_fort_strata.png",
+      "source_sha256": "066ffdfd8e58278e022dab99fa0d4419c47f17c0c50dfa2d13588ed2d48fdd01",
+      "texture": "assets/backgrounds/frames/expedition/biomes/ashen_fort_strata.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/ashen_fort_strata_normal.png",
+      "native_size": [
+        768,
+        384
+      ],
+      "sampling": "nearest"
+    },
+    "ashen_fort_fringe": {
+      "source": "assets/backgrounds/authoring/source/expedition/biomes/ashen_fort_fringe.png",
+      "source_sha256": "6dbac574441825209c90c63f274df00624bc0c4a70f1924d1e88622e26e0bd13",
+      "texture": "assets/backgrounds/frames/expedition/biomes/ashen_fort_fringe.png",
+      "normal": "assets/backgrounds/frames/expedition/biomes/ashen_fort_fringe_normal.png",
+      "native_size": [
+        192,
+        192
+      ],
+      "sampling": "nearest"
+    }
+  },
+  "prompt_sets": [
+    "assets/backgrounds/authoring/source/expedition/biomes/prompts.json",
+    "assets/backgrounds/authoring/source/expedition/biomes/expansion.prompts.json"
+  ]
+}

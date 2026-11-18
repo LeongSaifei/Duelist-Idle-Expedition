@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "unit_name": "Kensei",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 788,
+    "target_height_px": 52
+  },
+  "calibration_notes": "Manually marked head/crown y353 to boot/contact plane y1141; maps 52 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse floors independently marked.",
+  "animations": {
+    "Attack1": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/002.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/004.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/005.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/006.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/007.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack2/000.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/001.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/002.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/004.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/005.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/006.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/007.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1160
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1005
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            990
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            955
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 20.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Samurai/Kensei/GroundShatter",
+      "manifest": "effects/GroundShatter.json"
+    }
+  ]
+}

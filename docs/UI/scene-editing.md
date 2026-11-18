@@ -18,6 +18,7 @@
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
 | `scenes/ui/components/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
 | `scenes/ui/windows/confirmation_dialog.tscn` | 通用确认弹窗 |
+| `scenes/ui/components/offline_receipt.tscn` | 离线收益卡片、时长与入账状态 |
 
 目录总览与预览 / 调试工具入口见 [场景导航](../../scenes/README.md)。
 

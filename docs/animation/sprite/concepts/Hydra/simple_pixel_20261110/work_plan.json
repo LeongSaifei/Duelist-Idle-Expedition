@@ -1,0 +1,107 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Swamp/Hydra",
+  "number": 64,
+  "name_cn": "毒沼九头",
+  "main": {
+    "unit": "Monsters/Swamp/Hydra",
+    "name": "Hydra",
+    "name_cn": "毒沼九头",
+    "number": 64,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/animation_single_pose_20261025.json",
+    "target_height": 50,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 11.2,
+        "loop": false,
+        "old_seconds": 0.7142857142857143,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 6.4,
+        "loop": false,
+        "old_seconds": 1.25,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 14.0,
+        "loop": false,
+        "old_seconds": 0.2857142857142857,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "revive": {
+        "count": 6,
+        "fps": 6.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Revive",
+        "runtime_folder": "Revive"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Swamp/Hydra",
+      "id": "Monsters/Swamp/Hydra/PoisonSpray",
+      "name": "Hydra",
+      "effect": "PoisonSpray",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/animation_single_pose_20261025_PoisonSpray.json",
+      "target_height": 8,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        20,
+        81
+      ],
+      "description": "A short horizontal cone of sparse olive-green droplets, originating LEFT and expanding RIGHT. No creature or mouth.",
+      "actions": {
+        "poisonspray_move": {
+          "count": 6,
+          "fps": 48.0,
+          "loop": true,
+          "old_seconds": 0.125,
+          "folder": "PoisonSpray_Move",
+          "runtime_folder": "PoisonSpray_Move"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

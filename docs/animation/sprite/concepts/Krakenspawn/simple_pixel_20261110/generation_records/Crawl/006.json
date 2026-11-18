@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/Krakenspawn",
+  "role_id": "Monsters/Abyssal/Krakenspawn",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110",
+  "action": "Crawl",
+  "index": 6,
+  "runtime_action": "crawl",
+  "kind": "main",
+  "pose": "An IN-PLACE crawling cycle: leading appendages reach forward, broad body compresses, rear appendages pass, body extends and recovers. Retain all intended segments/limbs, no translation. CURRENT KEY: first limbs passing.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: Krakenspawn, action crawl. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A compact plum octopus creature with a large rounded mantle, exactly EIGHT thick short tentacles and one visible cyan eye mark facing RIGHT. Few broad lavender underside blocks, no tiny suckers or glossy skin. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE crawling cycle: leading appendages reach forward, broad body compresses, rear appendages pass, body extends and recovers. Retain all intended segments/limbs, no translation. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110/technical_repairs/Idle/000_identity_correction.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4c66ada5-6a40-4fa9-8537-d1448c6a0241.png",
+  "source_sha256": "c4087134a4b82c84db844ec37cfb90df4a57dea05700181c116d5a82f8effed2",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Crawl/006.png",
+  "generator": "built-in image_gen"
+}

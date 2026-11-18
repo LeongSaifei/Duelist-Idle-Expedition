@@ -1,5 +1,7 @@
 # 背景动画制作与重建
 
+正交战斗棋盘使用独立的 [战损石庭场景包工作流](../metadata/shrine_board/README.md)，入口为 `tools/backgrounds/build_shrine_board.py`；下文的旧横版背景生成器不处理棋盘素材。
+
 当前目录只保存离线制作输入、中间图集和制作说明。
 完整目录导航见 [../README.md](../README.md)。游戏帧图在 `../frames/`，
 完整图集在 `../atlases/`，Godot定义在 `assets/animations/backgrounds/`。

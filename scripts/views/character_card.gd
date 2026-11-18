@@ -16,6 +16,9 @@ var recall_target: Control
 var preview := PixelActor.new()
 var caption := Label.new()
 var status := Label.new()
+var compact_layout := false
+var selection_mark := ColorRect.new()
+var level_badge := preload("res://scripts/views/level_badge.gd").new()
 var stock_material := ShaderMaterial.new()
 var art_material := ShaderMaterial.new()
 var shadow_material := ShaderMaterial.new()
@@ -50,6 +53,10 @@ func _init() -> void:
 	add_child(shadow)
 	add_child(surface)
 	surface.add_child(paper)
+	selection_mark.color = Color("8c553e")
+	selection_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	selection_mark.hide()
+	surface.add_child(selection_mark)
 	cover.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.clip_contents = true
@@ -61,8 +68,10 @@ func _init() -> void:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		Typography.apply(label, &"caption")
 		surface.add_child(label)
+	surface.add_child(level_badge)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	status.minimum_size_changed.connect(_arrange)
+	caption.minimum_size_changed.connect(_arrange)
 	apply_codex_skin()
 	resized.connect(_arrange)
 	set_process(false)
@@ -75,6 +84,16 @@ func _ready() -> void:
 	visibility_changed.connect(_sync_state)
 	_arrange()
 	_sync_state()
+
+func set_status(value: String) -> void:
+	status.text = value
+	# Content refresh must not depend on a font's minimum-size change.
+	_arrange()
+
+func set_compact_layout(value: bool) -> void:
+	if compact_layout == value:return
+	compact_layout = value
+	_arrange()
 
 func _arrange() -> void:
 	surface.size = size
@@ -97,8 +116,41 @@ func _arrange() -> void:
 	art_material.set_shader_parameter("extent",cover.size)
 	caption.position = Vector2(5,size.y-20)
 	caption.size = Vector2(size.x-10,17)
+	var caption_font: Font=caption.get_theme_font("font")
+	var caption_size:=12
+	while caption_size>10 and caption_font.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>caption.size.x:
+		caption_size-=1
+	if caption.get_theme_font_size("font_size")!=caption_size:caption.add_theme_font_size_override("font_size",caption_size)
+	level_badge.visible = status.text.begins_with("Lv.")
+	status.visible = not level_badge.visible
+	if level_badge.visible:
+		var pieces := status.text.trim_prefix("Lv.").split(" · ", true, 1)
+		level_badge.set_level(int(pieces[0]), pieces[1] if pieces.size() > 1 else "")
+		level_badge.position = Vector2(7, 6)
+		level_badge.size = Vector2(size.x - 14, 18)
 	status.position = Vector2(7,8)
 	status.size = Vector2(size.x-14,15)
+	var status_size:=12
+	while status_size>10 and status.get_theme_font("font").get_string_size(status.text,HORIZONTAL_ALIGNMENT_LEFT,-1,status_size).x>status.size.x:status_size-=1
+	if status.get_theme_font_size("font_size")!=status_size:status.add_theme_font_size_override("font_size",status_size)
+	if compact_layout:
+		cover.position = Vector2(7, 6)
+		cover.size = Vector2(26,34)
+		preview.position = cover.position
+		preview.size = cover.size
+		caption.position = Vector2(40,22)
+		caption.size = Vector2(maxf(1,size.x-46),18)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		caption.add_theme_font_size_override("font_size",12)
+		status.position = Vector2(40,4)
+		status.size = Vector2(maxf(1,size.x-46),18)
+		level_badge.position = status.position
+		level_badge.size = status.size
+	else:
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	art_material.set_shader_parameter("extent",cover.size)
+	selection_mark.position = body.position
+	selection_mark.size = Vector2(2,body.size.y)
 	_apply_surface()
 
 func apply_codex_skin() -> void:
@@ -114,6 +166,7 @@ func apply_codex_skin() -> void:
 	paper.add_theme_stylebox_override("panel",stock)
 
 func _sync_state() -> void:
+	selection_mark.visible = button_pressed
 	var hover := is_hovered() and is_visible_in_tree()
 	var active := not disabled and (button_pressed or hover or has_focus())
 	set_process(motion_enabled and hover and not disabled)
@@ -123,7 +176,7 @@ func _sync_state() -> void:
 	last_active = key
 	if state_tween != null:
 		state_tween.kill()
-	var target := (1.0 if button_pressed else 0.65) if active else 0.0
+	var target := (0.6 if button_pressed else 0.35) if active else 0.0
 	if motion_enabled and is_visible_in_tree():
 		state_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		state_tween.tween_property(self,"elevation",target,0.18)

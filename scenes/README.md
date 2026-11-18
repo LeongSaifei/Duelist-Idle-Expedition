@@ -35,10 +35,21 @@ scenes/
 | 图鉴 | [ui/components/enemy_gallery.tscn](ui/components/enemy_gallery.tscn) |
 | 共用角色索引、播放器、资料区 | [ui/components/character_browser.tscn](ui/components/character_browser.tscn) 及同目录 `character_*` |
 | 角色动画预览 | [dev/previews/sprite_animation_preview.tscn](dev/previews/sprite_animation_preview.tscn) |
+| 魔物动画重绘（已接入） | [制作索引](../docs/animation/sprite/MONSTER_PIXEL_REVISION.md)；打开[动画预览](dev/previews/sprite_animation_preview.tscn)按F6，可查看41只魔物的整套动作与所属特效；旧待机基准仅保留制作历史 |
 | 背景动画预览 | [dev/previews/background_animation_preview.tscn](dev/previews/background_animation_preview.tscn) |
 | 横版背景预览 | [dev/previews/background_side_scroller.tscn](dev/previews/background_side_scroller.tscn) |
+| 远征50地标与10组场景美术预览 | [dev/previews/expedition_art_gallery.tscn](dev/previews/expedition_art_gallery.tscn)，仅美术、无存档或战斗 |
+| 战斗棋盘完整场景 | [dev/previews/shrine_board.tscn](dev/previews/shrine_board.tscn) |
+| 正式远征战斗表现预览 | [dev/battle/combat_preview.tscn](dev/battle/combat_preview.tscn)（滚轮缩放、中键拖动、F 复位；空格暂停、R 重播） |
+| 可变尺寸地图美术编辑器 | [dev/battle/map_art_editor.tscn](dev/battle/map_art_editor.tscn) |
 
 旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/roster-preparation.md)。
+
+战斗棋盘是项目组合的场景预览，放在 `dev/previews/`；图片与水流动画定义分别保留在 `assets/backgrounds/`、`assets/animations/backgrounds/textures/`。完整窗口预览使用 `Godot --path . --script tools/backgrounds/preview_shrine_board.gd`，素材及重建说明见 [棋盘场景包](../assets/backgrounds/metadata/shrine_board/README.md)。
+
+可变尺寸地图请打开 `dev/battle/map_art_editor.tscn` 后按 F6，支持地形、部署区、材质、桥与外围自动拼接，详见 [地图美术编辑说明](../docs/battle/MAP_ART_EDITOR.md)。
+
+远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/expedition-preparation.md)。
 
 具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。成就册目前由 `scripts/views/achievement_page.gd` 构建，入口建筑在 `camp/camp_dock.tscn`。
 
@@ -55,3 +66,5 @@ scenes/
 - 移动场景时保留场景 UID、节点、资源 ID、布局及 `.uid` 等关联文件，并同步更新引用、测试、工具和文档。
 
 文档总入口见 [文档导航](../docs/README.md)，完整代码和素材分工见 [工程目录](../docs/development/project-structure.md)。
+
+武士空岛 2.5D 新美术方向：[预览场景](dev/previews/samurai_floating_island.tscn)，完整透明图与接入边界见 [说明](../assets/backgrounds/metadata/samurai_island/README.md)。

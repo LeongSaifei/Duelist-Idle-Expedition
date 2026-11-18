@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/ClockworkSniper",
+  "role_id": "Monsters/Clockwork/ClockworkSniper",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ClockworkSniper/simple_pixel_20261110",
+  "action": "Attack",
+  "index": 0,
+  "runtime_action": "attack",
+  "kind": "main",
+  "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ClockworkSniper, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A slim brass-and-charcoal clockwork rifleman, a small pagoda-shaped helmet, one red lens dot, long thin wooden-and-metal rifle facing RIGHT. Broad coat panels and a few large joints, no mechanical filigree. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ClockworkSniper/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f81b99fb-a4b7-4076-821a-4ed181679b8d.png",
+  "source_sha256": "fafbcc5494c7a00783b0d41b82c3a71dced7227176228bfe8d40556914945794",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack/000.png",
+  "generator": "built-in image_gen"
+}

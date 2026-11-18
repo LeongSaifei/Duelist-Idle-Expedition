@@ -41,6 +41,10 @@ func present_member(entry: Dictionary, selected: bool) -> void:
 	preview.hide()
 	cover.visible = cover.texture != null
 	tooltip_text = "%s · %s\nLv.%d · 拖回名录撤下" % [str(entry.get("name",member_id)),str(entry.get("job","")),int(entry.get("level",1))] if occupied else "将旅团角色卡拖入此处上阵"
+	if occupied:
+		var recall: Dictionary = lineup.offers.get(member_id, {})
+		if not bool(recall.get("ok", true)) and not str(recall.get("reason", "")).is_empty():
+			tooltip_text = "%s · %s\nLv.%d · %s" % [str(entry.get("name", member_id)), str(entry.get("job", "")), int(entry.get("level", 1)), str(recall.reason)]
 	set_pressed_no_signal(selected and occupied)
 	_arrange()
 func _notification(what: int) -> void:

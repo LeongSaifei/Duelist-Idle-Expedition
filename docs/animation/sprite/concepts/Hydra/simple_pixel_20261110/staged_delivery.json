@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Swamp/Hydra",
+  "roles": [
+    "Monsters/Swamp/Hydra",
+    "Monsters/Swamp/Hydra/PoisonSpray"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Swamp/Hydra": 18,
+    "Monsters/Swamp/Hydra/PoisonSpray": 8
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_hydra_0684a2808386/Hydra_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "0684a2808386"
+}

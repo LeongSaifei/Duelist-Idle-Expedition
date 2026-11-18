@@ -1,84 +1,58 @@
-# 字体规范 · Ronin UI 与方正像素系列
+# 游戏 UI 字体与视觉规范
 
-适用范围：营地条、悬浮窗、成员名录、工坊、远征、设置、图鉴、确认弹窗，以及脚本绘制的游戏文字。中文来源为项目 `assets/fonts/` 中的六个 `FZXIANGSU*.TTF` 文件；数字、英文与常用西文标点使用新绘制的 `assets/fonts/ronin/RoninUI-*.ttf`。
+游戏 UI 统一使用随项目打包的 Noto Sans SC。中文、英文、数字共用字形家族和行高，减少像素字体在小字号和系统缩放下的可读性问题。角色图像、图标仍保留像素美术；美术编辑器继续使用系统默认字体。
 
-![数字与英文新旧对比](ronin-latin-specimen.png)
+## 字体角色
 
-Ronin UI 是项目原创的比例英文字体，数字默认等宽；六个原生字号保持与现有中文相同的行高。绘制源、码位范围与重建命令见 [Ronin UI](../../assets/fonts/ronin/README.md)。
+字号为 Godot 逻辑像素；屏幕截图会随 DPI 放大。字重来自可变字体真实轴，不使用合成加粗。
 
-## 1. 字号版本与字重
+| 角色 | 字号 | 字重 | 行间距 | 使用位置 |
+| --- | ---: | ---: | ---: | --- |
+| Caption | 12 | 450 | 3 | 辅助信息、卡片名称、资源余额、小窗口头部 |
+| Body | 14 | 450 | 5 | 正文、输入框 |
+| Action | 15 | 450 | 4 | 按钮、导航 |
+| Section / Value | 16 | 550 | 3 | 小标题、属性数值 |
+| Heading | 18 | 550 | 5 | 分区标题 |
+| Display | 24 | 550 | 3 | 角色名、弹窗标题 |
 
-已读取六个字体的内部元数据：`OS/2.usWeightClass` 全部为 **400**，Subfamily 全部为 **Regular**。文件中的 `12、14、15、16、18、24` 是不同字号的像素字形版本，不是 Thin / Medium / Bold 等不同字重。
+`assets/fonts/profiles/` 保持六个原有资源路径与 UID；所有角色的主字体为 `runtime/noto_sans_sc.res`。六个 profile 不再引用方正像素字体回退；旧方正运行封装、Ronin 源文件与封装仅作为历史资源保留。原生字体行高由 Noto 字形度量决定，不再硬编码旧像素字体的 13～25px 行高。
 
-本项目用「匹配的像素字形版本 + 原生字号 + 留白与强调色」建立层级。不得将 24 版缩到 14px 冒充粗体，不使用 `variation_embolden` 合成伪粗体。将来若有真正的 Medium / Bold 文件，应按其真实权重新增资源；当前规范统一标注 Regular / 400。
+## 统一视觉
 
-## 2. 字体角色表
+保持低饱和暖纸、深墨正文和少量朱红强调。纸面 shader 的颗粒、纤维和边缘阴影收弱，普通面板边框降低对比；不增加新装饰、强光或高饱和背景。公共纸面和边框由 `paper_surface.gdshader` 与 `samurai_style_box.gd` 控制。
 
-下表字号均为 **Godot 逻辑像素**，不是 Retina 屏幕截图中的物理像素。多行步长由字体固有行高加 `line_spacing` 得到；单行控件仍按字形自身的行高测量。
+一个区域使用 2～3 个文字层级。用容器和间距对齐；避免全角空格、拉伸文字、字描边模拟字重。小窗口调整列数、滚动和说明密度，不缩放单独文字。按钮保留可用的点击区域。
 
-| 角色 | 字体文件 | 字重 | 字号 | 固有行高 / 多行步长 | 使用位置 |
-| --- | --- | --- | ---: | ---: | --- |
-| Display | `FZXIANGSU24.TTF` | Regular 400 | 24 | 25 / 28 | 页面标题、角色名、确认弹窗标题、空状态标题 |
-| Heading | `FZXIANGSU18.TTF` | Regular 400 | 18 | 19 / 24 | 分区标题、悬浮窗主状态、图鉴小节标题 |
-| Section / Value | `FZXIANGSU16.TTF` | Regular 400 | 16 | 17 / 20 | 档案与战技小标题、详情属性数值 |
-| Action | `FZXIANGSU15.TTF` | Regular 400 | 15 | 16 / 20 | 主按钮、普通按钮、横向导航标签 |
-| Body | `FZXIANGSU14.TTF` | Regular 400 | 14 | 15 / 20 | 正文说明、搜索输入、常规菜单、复选框说明 |
-| Caption | `FZXIANGSU12.TTF` | Regular 400 | 12 | 13 / 16 | 流派与副标题、卡片名称、数量、提示、营地资源、小型招式控件 |
+## Godot 接入
 
-页面中的简短角色状态和资源余额使用 Caption；详情面板内需要突出比较的属性数值使用 Value。一个局部区域优先使用 2～3 个层级，不为每项内容另创字号。
+公共主题 `assets/ui/game_theme.tres` 默认 Body 14。固定场景使用语义变体，动态文字使用 `scripts/views/typography.gd`，不直接依赖本机字体。
 
-## 3. 排版与状态
-
-- 中文、英文和数字使用同一角色资源：角色优先选择 Ronin UI 的数字、英文与西文标点，中文回退到对应字号的方正像素。不要在控件中临时切换系统字体。
-- 不用全角空格、重复空格或拉伸文字来对齐。使用 Container、Margin、Separation 与对齐属性。标题中的 `·` 是语义分隔符。
-- 常规文字跟随公共主题色；标题与正文保持高对比，辅助信息采用主题的 muted 色，重要分区采用旧金色。朱红用于选中和主要操作，不额外制造“红色粗体”。
-- 描边不用于模拟字重。只有文字叠在角色图像上时允许 1px 暗色描边，例如卡片等级。
-- 按钮和导航保留既有最小点击区域（通常 36～40px），不能按字形高度压缩按钮。文字水平垂直居中。
-- 多行说明允许自然换行；角色名与短标签优先单行，空间不足时调整布局或省略。窄窗口通过列数与滚动适配，不随意缩小字体。
-
-## 4. Godot 接入
-
-全局默认字体：`assets/fonts/profiles/body.tres`。六个 `profiles/*.tres` 是 `FontVariation` 包装资源，以 `runtime/ronin_ui_*.res` 为主字体，以 `runtime/fz_pixel_*.res` 为中文回退。两类运行时资源分别封装对应 TTF 字节和渲染参数，不修改源文件，保持零合成加粗、零合成倾斜。全局主题会在 Godot 首次导入缓存建立前加载，不能直接依赖缓存中的 `.fontdata`；这些原生资源保证新机器首次打开项目时也可加载字体。
-
-公共主题：`assets/ui/game_theme.tres`。在 Inspector 的 **Theme Type Variation** 中选择：
-
-| 控件 | 变体 | 角色 |
-| --- | --- | --- |
-| Label | `DisplayLabel` | Display 24 |
-| Label | `HeadingLabel` | Heading 18 |
-| Label | `SectionLabel` / `ValueLabel` | Section 16 |
-| Label | `BodyLabel` | Body 14 |
-| Label | `CaptionLabel` | Caption 12 |
-| Button | `PrimaryButton` / `QuietButton` / `TabButton` | Action 15，同时保留各自视觉样式 |
-| Button | `CaptionButton` / `CaptionQuietButton` | Caption 12，用于紧凑操作 |
-| OptionButton | `CaptionOption` | Caption 12，用于招式选择 |
-
-固定场景使用主题变体，不再单独覆盖任意 `font_size`。动态控件通过 `scripts/views/typography.gd` 指定角色：
+| 控件 | 变体 |
+| --- | --- |
+| Label | DisplayLabel / HeadingLabel / SectionLabel / ValueLabel / BodyLabel / CaptionLabel |
+| Button | PrimaryButton / QuietButton / TabButton |
+| 小型控件 | CaptionButton / CaptionQuietButton / CaptionOption |
 
 ```gdscript
 const Typography = preload("res://scripts/views/typography.gd")
-Typography.apply(title, &"display")
+Typography.apply(title, &"heading")
 Typography.apply(description, &"body")
 Typography.apply(counter, &"caption")
 ```
 
-原生 `draw_string()` 同时使用该角色的 `font` 和 `size`；不能只换字号而继续拿 Body 字体绘制所有层级。旧战斗视图的字号请求已经映射到这六个规范角色。
+原生 `draw_string()` 同时取语义角色的字体和字号。RichTextLabel 保持共享主题，不额外伪造粗体或斜体。
 
-RichTextLabel 的普通、加粗、斜体槽位均使用 Body 14 Regular，不伪造不存在的字重或斜体。需要明显强调的信息应拆为 Section / Heading 控件，或使用主题强调色。
+## 来源、重建与验证
 
-## 5. 像素渲染与维护
-
-六个中文 TTF 的导入设置统一为：抗锯齿 None、子像素定位 Disabled、Hinting Normal（标准字形校正）、Oversampling 1.0、MSDF 关闭、Mipmap 关闭。Ronin UI 的自绘轮廓已经对齐整数像素，使用 Hinting None，其他像素渲染设置相同。控件使用项目现有的最近邻纹理过滤。字体资源保持原始字形，不额外加粗或做水平压缩。18 像素版在关闭 Hinting 且采用单色栅格化时会出现空白字形，因此不能将该设置改为 None。
-
-在字体的原生字号或整数倍下检查字形最可靠；窗口按显示器缩放时，截图物理像素不一定等于表内字号。不得通过 `Control.scale` 对局部文字单独拉伸。
-
-角色定义的唯一入口是 `scripts/views/typography.gd`。修改原始 TTF 或渲染设置后，依次重建运行时资源和主题：
+官方源文件、SIL OFL 许可证与版本校验记录在 `assets/fonts/noto/`。完整字节封装为 `.res`，无导入缓存时也能加载公共主题。使用灰度抗锯齿与 Light hinting；字重以 TextServer 的整数 OpenType tag 写入，避免无效字符串键令渲染退回默认 Thin。
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/ui/build_runtime_fonts.gd
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/ui/build_typography_theme.gd
+Godot --headless --path . --script tools/fonts/build_readable_ui.gd
+Godot --headless --path . --script tools/ui/build_typography_theme.gd
+python3 tools/check_asset_layout.py
+Godot --headless --path . --editor --import --quit
+Godot --headless --path . --script tests/test_runner.gd
+Godot --path . --script tests/ui/test_ui_polish.gd
 ```
 
-第一条命令封装 Ronin UI 与原始中文字体；第二条只重新应用字体、字号和行距，保留主题的颜色、边框、按钮样式。旧 Ark Pixel 字体、原位图字体资源和旧转换工具已移除。
-
-修改后检查：常用中文无需系统回退；主标题、正文、按钮和辅助信息确实来自不同的对应文件；222 项界面流程中的按钮仍可操作；小窗口中无横向溢出。`tests/ui/test_typography.gd` 额外验证主题继承和常用中文覆盖。
+字体测试递归验证所有实际依赖字体的源文件存在及源字节一致性，并验证中文和符号覆盖、等宽数字、主题继承、真实渲染 RID 的字重。原生 UI 检查覆盖小窗口、页签切换、固定费用区和升级 / 强化按键，不读写玩家存档。

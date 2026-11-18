@@ -1,0 +1,74 @@
+{
+  "unit": "Humans/Ranger/Falconer",
+  "method": "Manual topknot, contact floors, arrow shaft and falcon wing rulers",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 889,
+    "reference_crown": [
+      550,
+      208
+    ],
+    "reference_sole_y": 1097,
+    "root": [
+      610,
+      1097
+    ],
+    "notes": "Topknot208 to sole1097 maps42 logical pixels. Bird and bow excluded from human height. Collapse feet/contact floors independently marked.",
+    "frames": {
+      "Death": [
+        [
+          610,
+          1085
+        ],
+        [
+          610,
+          1105
+        ],
+        [
+          610,
+          1085
+        ],
+        [
+          610,
+          1160
+        ],
+        [
+          610,
+          950
+        ],
+        [
+          610,
+          1150
+        ],
+        [
+          610,
+          890
+        ],
+        [
+          610,
+          895
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Arrow": {
+      "reference_source": "raw/FX/Arrow/Arrow_Move/000.png",
+      "reference_height_px": 32,
+      "root": [
+        627,
+        627
+      ],
+      "notes": "Manually marked32px shaft thickness maps1 logical pixel; fletching is intentionally taller. Arrow center(627,627)."
+    },
+    "Falcon": {
+      "reference_source": "raw/FX/Falcon/Falcon_Fly/000.png",
+      "reference_height_px": 600,
+      "root": [
+        627,
+        700
+      ],
+      "notes": "Raised wing crown y330 to tail930 spans600px, maps14 logical pixels. The flight root is the bird torso, not the changing wing extremity; shared scale for all wingbeats."
+    }
+  }
+}

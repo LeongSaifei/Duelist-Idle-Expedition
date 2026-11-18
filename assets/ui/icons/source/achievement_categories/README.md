@@ -1,0 +1,15 @@
+# 成就分类 · 原图
+
+分类与扩展约定见 [总指南](../../README.md)。本目录登记 5 个 ID；路径以 `source/catalog.json` 为准。
+
+原始 PNG 与提示词在本目录，标准化运行图片放到 `frames/achievement_categories/`。
+
+本目录为静态成就分类，不是通用 SVG 动画。提示词在 `source/achievement_categories/prompts.json`，标准化图片为 96×96，使用 `build_achievement_categories.py` 编译；徽章在独立的 `source/achievements/`。
+
+| ID | 名称 | 文件 |
+| --- | --- | --- |
+| `achievement_camp` | 扎下营盘 | [achievement_camp.png](achievement_camp.png) |
+| `achievement_training` | 磨砺自身 | [achievement_training.png](achievement_training.png) |
+| `achievement_all` | 全部功绩 | [achievement_all.png](achievement_all.png) |
+| `achievement_journey` | 远行千里 | [achievement_journey.png](achievement_journey.png) |
+| `achievement_secret` | 秘闻 | [achievement_secret.png](achievement_secret.png) |

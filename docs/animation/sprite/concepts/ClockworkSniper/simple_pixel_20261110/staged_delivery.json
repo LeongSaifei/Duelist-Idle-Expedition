@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Clockwork/ClockworkSniper",
+  "roles": [
+    "Monsters/Clockwork/ClockworkSniper",
+    "Monsters/Clockwork/ClockworkSniper/Bolt",
+    "Monsters/Clockwork/ClockworkSniper/Laser"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Clockwork/ClockworkSniper": 18,
+    "Monsters/Clockwork/ClockworkSniper/Bolt": 9,
+    "Monsters/Clockwork/ClockworkSniper/Laser": 5
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_clockworksniper_b3a463d9f99d/ClockworkSniper_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "b3a463d9f99d"
+}

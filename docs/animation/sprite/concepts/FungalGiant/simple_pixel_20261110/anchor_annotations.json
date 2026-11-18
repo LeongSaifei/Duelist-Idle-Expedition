@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Swamp/FungalGiant",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 800,
+    "reference_crown": [
+      625,
+      395
+    ],
+    "reference_sole_y": 1195,
+    "root": [
+      625,
+      1195
+    ],
+    "notes": "Canonical body ruler y395..1195 maps54 logical pixels. Root y1195; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Fungal giant death sources0,1,7,6,4,3,2,5 settle into the deepest bowed trunk rest. Contact roots use wooden feet/fists, with no pose-dependent body fitting.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1200
+        ],
+        [
+          625,
+          1180
+        ],
+        [
+          625,
+          1145
+        ],
+        [
+          625,
+          1165
+        ],
+        [
+          625,
+          1195
+        ],
+        [
+          625,
+          1160
+        ],
+        [
+          625,
+          1115
+        ],
+        [
+          625,
+          1175
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "SporeCloud": {
+      "reference_source": "raw/FX/SporeCloud/SporeCloud/003.png",
+      "reference_height_px": 650,
+      "root": [
+        625,
+        950
+      ],
+      "notes": "Hand-selected full cloud-body height y300..950 maps44 logical pixels. Root is the lower cloud contact at625,950; detached golden pollen is outside the ruler.",
+      "frames": {}
+    }
+  }
+}

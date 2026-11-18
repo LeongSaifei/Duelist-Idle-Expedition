@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "BogHag",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 817,
+    "target_height_px": 56
+  },
+  "calibration_notes": "Canonical body ruler y318..1135 maps56 logical pixels. Root y1135; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Death sources0,1,2,3,4,6,7,5 progress from supported kneel to prone rest. Ground roots exclude the staff and hair silhouette.",
+  "animations": {
+    "Attack": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1080
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1090
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1060
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            940
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1060
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1070
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 20,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Spore": {
+      "fps": 9.6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Spore/000.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Spore/001.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Spore/002.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Spore/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Spore/004.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Spore/005.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 24,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/002.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/004.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/005.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/006.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/007.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Swamp/BogHag/Bottle",
+      "manifest": "effects/Bottle.json"
+    }
+  ]
+}

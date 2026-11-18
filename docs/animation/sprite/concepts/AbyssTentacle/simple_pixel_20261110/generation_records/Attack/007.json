@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Void/AbyssTentacle",
+  "role_id": "Monsters/Void/AbyssTentacle",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/simple_pixel_20261110",
+  "action": "Attack",
+  "index": 7,
+  "runtime_action": "attack",
+  "kind": "main",
+  "pose": "The one tentacle gathers into a curl, bends forward toward RIGHT in a compact whipping gesture, follows through, curls back and recovers. Same rooted base, no target or damage. CURRENT KEY: near-neutral recovery.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AbyssTentacle, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: Exactly ONE thick upright purple tentacle with a curled tip and only a few large pale lavender suction pads. A solid rooted organic base, no floor hole, magic circle or cast shadow. No humanoid torso or legs. Logical body height 64px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The one tentacle gathers into a curl, bends forward toward RIGHT in a compact whipping gesture, follows through, curls back and recovers. Same rooted base, no target or damage. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cb4ba980-7d87-4c21-bb18-f23d5369b53b.png",
+  "source_sha256": "e10d892302122474501c0c0c99dad28d55f4c0403f58b27091ea0b118a7d126d",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack/007.png",
+  "generator": "built-in image_gen"
+}

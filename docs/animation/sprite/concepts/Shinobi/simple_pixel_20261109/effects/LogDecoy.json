@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShinobiLogDecoy",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/LogDecoy/Logdecoy/000.png",
+    "body_height_px": 560,
+    "target_height_px": 14
+  },
+  "calibration_notes": "Small upright wooden substitute, top y390 and base950; individually marked bases preserve cracking motion and original terminal hold.",
+  "animations": {
+    "LogDecoy": {
+      "fps": 5.714285714285714,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/000.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/001.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/002.png",
+          "anchor": [
+            627,
+            940
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/003.png",
+          "anchor": [
+            627,
+            940
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/004.png",
+          "anchor": [
+            627,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LogDecoy/Logdecoy/005.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 0.7142857142857143,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

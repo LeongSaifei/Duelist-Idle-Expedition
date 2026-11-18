@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "Chronomancer",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 870,
+    "target_height_px": 58
+  },
+  "calibration_notes": "Canonical anatomical crown at source y236 to planted sole y1106 = 870 px. Standard idle projected foot root x582,y1106. All sources retain a single scale; no alpha-box fitting. Run uses the same virtual ground root, retaining authored flight. Contact/recoil/kneel roots and side-lying pelvic floor roots are manually annotated per source pose; instruments are excluded from body ruler. Original resource density, canvas and root preserved.",
+  "animations": {
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            582,
+            1075
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            582,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            582,
+            1105
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            582,
+            1102
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            582,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            582,
+            1042
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            582,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            582,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            582,
+            1109
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            582,
+            1109
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            582,
+            1045
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            582,
+            1048
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            520,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            600,
+            890
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            580,
+            920
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Time_Rewind": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Time_Rewind/000.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Time_Rewind/001.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Time_Rewind/002.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Time_Rewind/003.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Time_Rewind/004.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Time_Rewind/005.png",
+          "anchor": [
+            582,
+            1106
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Warlock/Chronomancer/TimeField",
+      "manifest": "time_field.json"
+    }
+  ],
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

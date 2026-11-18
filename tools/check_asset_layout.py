@@ -13,6 +13,19 @@ RESOURCE_TYPES = {'SpriteFrames', 'AnimatedTexture', 'AtlasTexture', 'Animation'
 
 def validate(root: Path) -> list[str]:
     errors = []
+    # Retired character images and animations must never return to runtime.
+    for base in ['assets/sprites', 'assets/animations/characters']:
+        retired = root / base / 'Familiars'
+        if retired.exists():
+            errors.append(f'{retired.relative_to(root)}: retired familiars belong in archive/')
+    for name in ['catalog.json', 'gallery_catalog.json', 'asset_manifest.json']:
+        catalog_path = root / 'assets/animations/characters' / name
+        if catalog_path.is_file():
+            content = json.loads(catalog_path.read_text())
+            roles = content.get('roles', [])
+            ids = roles.keys() if isinstance(roles, dict) else (role['id'] for role in roles)
+            if any(id.startswith('Familiars/') for id in ids):
+                errors.append(f'{catalog_path.relative_to(root)}: retired familiar is still in runtime catalog')
     icons = root / 'assets/ui/icons'
     source = icons / 'source'
     frames = icons / 'frames'
@@ -24,7 +37,14 @@ def validate(root: Path) -> list[str]:
 
     def manifest(path: Path) -> dict:
         try:
-            result = json.loads(path.read_text(encoding='utf-8'))
+            def unique_pairs(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError(f'duplicate JSON key {key!r}')
+                    result[key] = value
+                return result
+            result = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_pairs)
             if not isinstance(result, dict):
                 raise ValueError('expected an object')
             return result
@@ -71,9 +91,51 @@ def validate(root: Path) -> list[str]:
 
     originals = manifest(source / 'manifest.json')
     animated = manifest(frames / 'manifest.json')
-    source_ids = {p.stem for p in source.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS} if source.is_dir() else set()
-    if source_ids != set(originals):
-        error(source / 'manifest.json', 'static image IDs must match the source image filenames')
+    catalog_path = source / 'catalog.json'
+    catalog = manifest(catalog_path)
+    if catalog.get('version') != 1:
+        error(catalog_path, 'unsupported or missing catalog version')
+    registered = catalog.get('icons', {})
+    categories = catalog.get('categories', {})
+    standalone = catalog.get('standalone_packs', {})
+    if not all(isinstance(value, dict) for value in [registered, categories, standalone]):
+        error(catalog_path, 'icons, categories and standalone_packs must be objects')
+        registered, categories, standalone = {}, {}, {}
+    if set(registered) != set(originals):
+        error(catalog_path, 'catalog IDs must match the static image manifest')
+    described_sources = set()
+    for key, entry in registered.items():
+        if not isinstance(entry, dict):
+            error(catalog_path, f'invalid catalog entry for {key!r}')
+            continue
+        category = entry.get('category')
+        if category not in categories:
+            error(catalog_path, f'unregistered category for {key!r}')
+        for field, base in [('source', source), ('frames', frames)]:
+            filename = entry.get(field, '')
+            path = Path(filename) if isinstance(filename, str) else Path()
+            if path.is_absolute() or '..' in path.parts or len(path.parts) != 2 or path.parts[0] != category:
+                error(catalog_path, f'{key!r}: {field} must be category/filename')
+                continue
+            if not (base / path).is_file() or path.suffix.lower() not in IMAGE_EXTENSIONS:
+                error(catalog_path, f'{key!r}: missing registered {field} image {filename!r}')
+            if field == 'source':
+                if filename in described_sources or path.stem != key:
+                    error(catalog_path, f'{key!r}: source must have a unique matching image ID')
+                described_sources.add(filename)
+        if not isinstance(animated.get(key), dict) or animated[key].get('atlas') != entry.get('frames'):
+            error(catalog_path, f'{key!r}: frame manifest and catalog paths must agree')
+    # Badge/application families maintain their own metadata and image formats.
+    # Their roots are explicit, so newly added unregistered directories cannot
+    # silently escape the recursive source-image inventory.
+    for folder in standalone:
+        if Path(folder).is_absolute() or len(Path(folder).parts) != 1 or folder in categories or not (source / folder / 'manifest.json').is_file():
+            error(catalog_path, f'invalid standalone pack {folder!r}')
+    actual_sources = {p.relative_to(source).as_posix() for p in source.rglob('*')
+                      if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+                      and p.relative_to(source).parts[0] not in standalone}
+    if actual_sources != described_sources:
+        error(catalog_path, 'source image files must match the categorized catalog; no loose or unregistered images')
     described_images = set()
     for key, entry in animated.items():
         if key not in originals:

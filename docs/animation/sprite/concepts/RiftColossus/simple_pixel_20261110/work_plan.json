@@ -1,0 +1,115 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Void/RiftColossus",
+  "number": 63,
+  "name_cn": "裂隙巨神",
+  "main": {
+    "unit": "Monsters/Void/RiftColossus",
+    "name": "RiftColossus",
+    "name_cn": "裂隙巨神",
+    "number": 63,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/animation_single_pose_20261025.json",
+    "target_height": 64,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 11.2,
+        "loop": false,
+        "old_seconds": 0.7142857142857143,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 14.0,
+        "loop": false,
+        "old_seconds": 0.2857142857142857,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "rift_open": {
+        "count": 6,
+        "fps": 5.0,
+        "loop": false,
+        "old_seconds": 1.2,
+        "folder": "Rift_Open",
+        "runtime_folder": "Rift_Open"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Void/RiftColossus",
+      "id": "Monsters/Void/RiftColossus/GroundRift",
+      "name": "RiftColossus",
+      "effect": "GroundRift",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/animation_single_pose_20261025_GroundRift.json",
+      "target_height": 28,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "description": "ONE low horizontal broken dark-violet crack shape with three purple crystal chunks, flat pixel forms, no floor or rock scenery.",
+      "actions": {
+        "rift_open": {
+          "count": 6,
+          "fps": 9.0,
+          "loop": false,
+          "old_seconds": 0.6666666666666666,
+          "folder": "Rift_Open",
+          "runtime_folder": "Rift_Open"
+        },
+        "rift_static": {
+          "count": 1,
+          "fps": 2.0,
+          "loop": true,
+          "old_seconds": 0.5,
+          "folder": "Rift_Static",
+          "runtime_folder": "Rift_Static"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

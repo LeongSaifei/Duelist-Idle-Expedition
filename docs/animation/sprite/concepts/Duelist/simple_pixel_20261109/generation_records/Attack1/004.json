@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Assassin/Duelist",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Duelist/simple_pixel_20261109",
+  "action": "Attack1",
+  "index": 4,
+  "runtime_action": "attack1",
+  "kind": "character",
+  "pose": "Use the ONE thin rapier: rear hand free for balance, coil into a precise fencing lunge toward the right, full straight-arm thrust, then withdraw to a clean guard. No slashing greatsword. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Duelist. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Duelist IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A lean Japanese wandering duelist, wide dark hat with ONE short crimson feather, plain navy long coat with muted plum lining, pale simple face, dark boots. ONE slender straight rapier with small guard in the right hand, left hand empty and relaxed behind the hip. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 5/8. CURRENT DISTINCT POSE: Use the ONE thin rapier: rear hand free for balance, coil into a precise fencing lunge toward the right, full straight-arm thrust, then withdraw to a clean guard. No slashing greatsword. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Duelist/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-afde8cca-4f0a-4421-9521-6031376391b5.png",
+  "source_sha256": "e99a9824e744178b2febd6fb1dbfad80844d82d6a95c63b4288fe6c0a23815c7",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack1/004.png",
+  "generator": "built-in image_gen"
+}

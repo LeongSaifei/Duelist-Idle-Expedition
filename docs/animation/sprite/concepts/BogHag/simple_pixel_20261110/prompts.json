@@ -1,0 +1,1258 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Swamp/BogHag",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6433b37f-092d-442c-b4a5-f7c8a21dd527.png",
+      "source_sha256": "f48e595ec53e1fdbeccc0207f6cdf84ed00e0c978ff2f9176235204dccf4968d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b0e605e8-c4da-4a64-9314-5e3c2119391d.png",
+      "source_sha256": "e02cc48e856e6d08c080c25e021a5a874db406892265cab60621f19e5eef12b7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a9d11045-2ed9-49ac-8548-795910806bef.png",
+      "source_sha256": "5f4973798b310bb3f5bfd122f46cb446bd0235c52e9a40c0c35e1cc3dffce659",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1c314c01-7d77-49b0-a3aa-30e9fa1a5c39.png",
+      "source_sha256": "7247a122ad871488f2d9014764a50bfa1b49e8bac137c5a914377a2fbede776a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e4927d3a-2961-44f5-9f84-d4f77394890b.png",
+      "source_sha256": "e96de44a05c08033cd97d682108a70846f92927cb2d97c22f034b5925004a58f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-66ef08f8-d622-4c8d-8824-4b021ef32c00.png",
+      "source_sha256": "911575694cd896b32d8795f858ba578cb84636d508feba73be81d0b299c331c2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a548c1c-45a4-41da-9fad-91036d4b12e0.png",
+      "source_sha256": "adc367fa2a339d5fb7339b2959fb66f27a060318363272963d782a31a05e7fcd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7a61e1fa-4f2f-401f-ab37-ded49f4f801d.png",
+      "source_sha256": "a999fc97084f703f9ada8067aafcb9d35d5cfe48788ed4acaec8d4bf4e240585",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-442c7664-c86b-4ee5-87c4-5862a4d33779.png",
+      "source_sha256": "ee54c10a5a6c156af36457b3eab580d478620058e266544da2eb35e94cb10605",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-16521392-411f-4cfa-8853-7c069bc535ef.png",
+      "source_sha256": "18aac05ae8aae35c75e846284f94bfc15b3404752abe0456048efb84a604b186",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-11aa9b6b-dc48-4f18-978f-0ade6a644306.png",
+      "source_sha256": "3a8e885aa7dcc4da19511a6358f81d473278b885d85723f03e50a9d556415297",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-be62ab40-eae5-4113-9a62-27f0f096eab3.png",
+      "source_sha256": "fe48fe42e8256bad731504f53a0059d1bfb38ef4c318df50408a36a4c5164687",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3e6b7668-049c-4f93-acb7-fc7f63b86e1f.png",
+      "source_sha256": "e8578cb7f09883c3166a595e602cd85d636ba2195f7a23c7b0e225b85306036d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-42f12d94-64a2-4cca-a55e-06b06c135b87.png",
+      "source_sha256": "51babb0723b2cdfc149698db357e14715dae18d36cce5f20c1a6e7de3ad74c7a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3fd02640-0b1d-4bf7-b3c3-ce09a5b5313a.png",
+      "source_sha256": "098f56294abf56690ea0ab8cc99a1abf86618a6c9b50c92577ce9548b518c531",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-368adacb-f91a-41e9-b337-937bf484ab60.png",
+      "source_sha256": "eeb99d3638f3c9993695ce24752244ee48191c1a2292bdc2a65df4e9b6f28784",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-34bffaac-56dd-4461-9b0a-94eff0f241f9.png",
+      "source_sha256": "9585b95781166f7812bd8832e9d514130c2ced778389805624b6908522b188de",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8fe7bbde-352e-4879-a283-3e0b8cbb8e5b.png",
+      "source_sha256": "3d519bd2171397e27480c82a1741fa7f27093fe60ad07e11fcd2a6ddd02aa599",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f14d219e-f4ce-4d06-ae2b-e2e8ee4f17fd.png",
+      "source_sha256": "aed2f1ccbc02f919c859f544f59fb031189e6236dde2e7e8993d595cd5a9ee4e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f6cde68d-d1fb-43ac-9c6e-60d05541c54f.png",
+      "source_sha256": "22db49ab41c045e0bf25dbbb4380c2546f0f44633c7d605237725f0fd853d6c1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, BogHag. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Design for a logical body height of 56px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/raw_single_pose_20261024/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/021.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c0f00485-23cf-4ee3-a031-865d3badd984.png",
+      "source_sha256": "7fb7cf953d8839166999d70ee84b6c297312a615d1099c765e5d9c85bf05071d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d9793161-8263-457e-9942-401c8cfec2bc.png",
+      "source_sha256": "706227d3f1bfc1e74c7a499a30102412c643f753b6c98793d33c2903075231d6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-52247431-7f30-4c92-a1e4-d3049f5196b2.png",
+      "source_sha256": "b81deada1d06c4d6291eba1fb44d664560d75debfe0f27a7f0bf301dbbbbcaa4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eb95de38-0ec1-4afc-aa8a-69a3ef3bb84a.png",
+      "source_sha256": "29b8d6009db027ba6a541d078e76d50a3e077c7483c09bcdfbdc383a3f178e33",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8812f77e-99e6-4746-93f1-4fc519b645b6.png",
+      "source_sha256": "38528dee56231f358a60ea8b444f13b023f4af54fe99bcd6401749d50da1cbd2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-53ab8552-2bb4-4974-9982-8916ac4db602.png",
+      "source_sha256": "b9ec436bf5acdc87c9b03c83da337895c7804ed1b2172b7473ac1f20b2762334",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35ea1239-e3bf-4509-aed2-5f5a187332f2.png",
+      "source_sha256": "55014901ad2a50202ebb8bef723cba291816ae41060d266e200f2eaf65e1fe7e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f4fbd33e-b682-41b7-8213-a3c308eb7451.png",
+      "source_sha256": "defa2ef3c9ec7161e5107da613de89305c9e9295de39f8643104050c7aaebc92",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 0,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f1907733-2ed8-4119-8522-aba262bb4adb.png",
+      "source_sha256": "7e9c85989c8775a29d6daceddeb73588ee392c0d6174d69f91c827e25ac4c709",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 1,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eda21e25-2b82-4828-98e1-2ff993534e72.png",
+      "source_sha256": "811845757744776b9f3f3e17c4e969b9cb5fcc33d3580b9d681a43d482fa42a7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 2,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0f9e6a50-7eef-4ad5-85e4-1696189af205.png",
+      "source_sha256": "af2254da959c197d9e351da237d2e466094a5302eee76b32383fc3f3be5c99c9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 3,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-18d35060-7ec1-452e-b139-5dc7d7bf89db.png",
+      "source_sha256": "8a5ff50e3f68da165a70a8ee29547c6df870a066f0422707fbedc8eebe187659",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 4,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c19db897-8a0a-4e74-9309-1cc41ab0f1b3.png",
+      "source_sha256": "c71ff89d4cf527d8510c14cbf9fb777ee93b39363519a2fcf4bd9551176f8e9c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Spore",
+      "index": 5,
+      "runtime_action": "spore",
+      "kind": "main",
+      "pose": "Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action spore. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Lift the small vial and crooked staff, lean into a small casting gesture, release gesture, lower equipment and recover. No large cloud. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ab3b1c63-bcb2-41b1-ad6d-fdf1ad1b2761.png",
+      "source_sha256": "3a60566fd2a5ea99c9c3ff0a665db5ed4b2e4d84326433eba29a23aa951c5728",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Spore/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 0,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-81d566f5-80a9-4b1c-89e0-71fb0f635441.png",
+      "source_sha256": "f29fe19524f39c2164ec663b60092617a162c58ec60cab5942bbdaf2b6ca97fa",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 1,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-374f824c-d1b1-47af-8c54-727312b3609c.png",
+      "source_sha256": "81c7ef8b889a49942696704b6111e7aa3c2b9d8e0cc44b213833f95a462a2b44",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 2,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0c1f43af-f8b0-44ea-a96b-a074d838ea52.png",
+      "source_sha256": "8b9335d07593d605b00ad4f66ce702342b3e3ba245a2100d0b276d4604da479e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 3,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eafb86ab-f90f-447c-b994-878e64de8726.png",
+      "source_sha256": "0e503e01047687dbce29482462b0d04b81cac9ec0d1b27431701e0cef7ef5754",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 4,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6f2d9d6f-9f94-43af-bada-a30c5b46e413.png",
+      "source_sha256": "ee05c9f11b02de259c3687c8d4e6e180bb63b67b90a7ed5f97b9ba3f2a275a36",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 5,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ea5b83e9-fa39-4306-a183-e1464c5845c3.png",
+      "source_sha256": "d723b40a68338888eb90aaabba9bede140b4b82264812a4a18c825a8ce0df5c7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 6,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d4b57809-dc27-483b-9239-d7bfcdb76e98.png",
+      "source_sha256": "d5403f77d551e83ac150fb09f976b296a5602173d60c4e5bf3b19ae4bb958a5b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 7,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BogHag, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stooped fully clothed elderly swamp witch with pale gray hair, long ragged olive-brown robe, one crooked wooden staff and a small green vial. Compact simplified face; no twig microdetail. Logical body height 56px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dca77de4-70c4-4802-bfd2-8f96870a712a.png",
+      "source_sha256": "cbb10f0dc51d864d65a69ca1a59d132136c9dcf510e4dfb1454a563ce71bf3c8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 0,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "pose": "One-shot phase 1/6: small anticipation/start Render only the compact impact/burst state, no intact creature or shooter.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_explode. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 1/6: small anticipation/start Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-461ad916-dfa5-415c-94a8-fd3b8dbf10c0.png",
+      "source_sha256": "26612f2fa7b86f9a708a7c265dca11a03b59b031afa93178eaca3d6c4af1173a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Explode/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 1,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "pose": "One-shot phase 2/6: initial opening Render only the compact impact/burst state, no intact creature or shooter.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_explode. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 2/6: initial opening Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Explode/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-acc4fe39-9bd9-4d2f-ba69-dfff55c4e34e.png",
+      "source_sha256": "4d9a54c2763e4bc894917848142c26cb320ca07eba1cade22a73cd905698e288",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Explode/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 2,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "pose": "One-shot phase 3/6: expanding event Render only the compact impact/burst state, no intact creature or shooter.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_explode. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 3/6: expanding event Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Explode/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3c8cde46-34dd-4cad-ba15-a59ea258d590.png",
+      "source_sha256": "04ac77d621df37940be427a449136b561cdebc2d701025510e3ed8c4158aaba6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Explode/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 3,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "pose": "One-shot phase 4/6: peak compact form Render only the compact impact/burst state, no intact creature or shooter.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_explode. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 4/6: peak compact form Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Explode/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b6f3f4ef-008e-4261-9119-0d68571ca33b.png",
+      "source_sha256": "473de197494dd57c312a8e5ebc76816b54aadf90318cf67e21bd7dde9e5199e3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Explode/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 4,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "pose": "One-shot phase 5/6: contracting fragments Render only the compact impact/burst state, no intact creature or shooter.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_explode. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 5/6: contracting fragments Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Explode/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-37d35ce5-f3ae-41e6-b160-e76fcc269ba2.png",
+      "source_sha256": "1925e880affb1e2c5ec72298389a4741bc30faeb3fb56d5d2205bb21f435c0cb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Explode/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "action": "FX/Bottle/Bottle_Explode",
+      "index": 5,
+      "runtime_action": "bottle_explode",
+      "kind": "effect",
+      "generator": "procedural-transparent-terminal",
+      "planned_empty": true,
+      "source": "raw/FX/Bottle/Bottle_Explode/005.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "53d6488dbd5d165c379166e2184728081b9965d13c06505b266f7250cd6e6fd7",
+      "pose": "Intentional invisible terminal retained from the original animation.",
+      "prompt": "No generated drawing: an explicit transparent terminal preserves disappearance and the original hold time.",
+      "original_terminal": "Monsters/Swamp/BogHag/Bottle/Bottle_Explode/002.png",
+      "old_visible_seconds": 0.5,
+      "old_terminal_blank_seconds": 0.125
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 0,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7e72d24a-33d7-467a-b265-e6e8b9956b94.png",
+      "source_sha256": "687124236f75170eeb4f03b7d6b5372f3163f6fb839dfe2b7e36555bc9aa287a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 1,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b8aed9fc-8c5d-434f-a280-972cc3963589.png",
+      "source_sha256": "db271d65ac0ebf54e304f72f7fd2adc7489522420426db450901d2973eeda0a7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 2,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0a1347d0-133d-44c2-bee9-5688eb1a300d.png",
+      "source_sha256": "3616a8cb2cf0eefb4927ea71061404af8e86003f305904e43feba8f53f1704ad",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 3,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7be0cc55-3e3f-435d-a570-f58ac1528041.png",
+      "source_sha256": "dfbc97c1d4887526548e798b61b1b7b40659b544a8519d56fc09d211ebdd5a61",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 4,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9e5b2e3d-85c0-4a81-8cc0-4922aca6ed6b.png",
+      "source_sha256": "3160c29f7edf50e236da52a4a10f56e981074e9c506d2034e44df303500713ab",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/BogHag",
+      "role_id": "Monsters/Swamp/BogHag/Bottle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110",
+      "action": "FX/Bottle/Bottle_Move",
+      "index": 5,
+      "runtime_action": "bottle_move",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Bottle, runtime action bottle_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE plain small olive-green vial with brown stopper for movement; a few olive liquid lobes for splash states. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 12 logical pixels high, within a 96x96 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/FX/Bottle/Bottle_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BogHag/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4488525c-e5bc-4539-b364-3c8ce4d24ec8.png",
+      "source_sha256": "9f8103d785051a811a3be2be29fcbaa1cce5a4a15e276c956e52fe94c0c11cc4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/Bottle/Bottle_Move/005.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Clockwork/FlameAutomaton",
+  "number": 119,
+  "name_cn": "炽炉傀儡",
+  "main": {
+    "unit": "Monsters/Clockwork/FlameAutomaton",
+    "name": "FlameAutomaton",
+    "name_cn": "炽炉傀儡",
+    "number": 119,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameAutomaton/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameAutomaton/animation.json",
+    "target_height": 54,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "spew": {
+        "count": 6,
+        "fps": 6.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Spew",
+        "runtime_folder": "Spew"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": true,
+        "old_seconds": 0.5714285714285714,
+        "folder": "Walk",
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Clockwork/FlameAutomaton",
+      "id": "Monsters/Clockwork/FlameAutomaton/LavaSpill",
+      "name": "FlameAutomaton",
+      "effect": "LavaSpill",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameAutomaton/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameAutomaton/effects/LavaSpill.json",
+      "target_height": 28,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "description": "ONE low irregular rust-red and amber lava patch with two broad lobes, no terrain, smoke, highlights or automaton.",
+      "actions": {
+        "lavaspill": {
+          "count": 6,
+          "fps": 24.0,
+          "loop": true,
+          "old_seconds": 0.25,
+          "folder": "LavaSpill",
+          "runtime_folder": "LavaSpill"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

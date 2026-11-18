@@ -1,0 +1,31 @@
+{
+  "unit": "Monsters/Inferno/Hellhound",
+  "roles": [
+    "Monsters/Inferno/Hellhound",
+    "Monsters/Inferno/Hellhound/DeathBlast",
+    "Monsters/Inferno/Hellhound/FlameBreath"
+  ],
+  "frame_count": 54,
+  "logical_body_height": 28,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_hellhound_a92ad94b033c/Hellhound_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 7044
+}

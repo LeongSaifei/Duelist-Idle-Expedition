@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "ArchonArcaneShield",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/ArcaneShield/Arcaneshield/003.png",
+    "body_height_px": 800,
+    "target_height_px": 72
+  },
+  "calibration_notes": "Crescent shield vertical span y270..1070 measured at peak; same foot-relative root for all loop states, no pose autofit.",
+  "animations": {
+    "ArcaneShield": {
+      "fps": 35.99999999999993,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/000.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/001.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/002.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/003.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/004.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArcaneShield/Arcaneshield/005.png",
+          "anchor": [
+            627,
+            1070
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

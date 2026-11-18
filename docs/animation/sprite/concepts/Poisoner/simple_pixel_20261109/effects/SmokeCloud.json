@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "PoisonerSmokeCloud",
+  "canvas": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    72
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/SmokeCloud/Smoke_Cloud/000.png",
+    "body_height_px": 480,
+    "target_height_px": 36
+  },
+  "calibration_notes": "Sparse cloud extent y392–872 maps36 logical pixels; emission root is below the lowest puff at(627,900), matching the existing ground-rooted effect. Same source scale for all states, no per-state fitting.",
+  "animations": {
+    "Smoke_Cloud": {
+      "fps": 7.5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/SmokeCloud/Smoke_Cloud/000.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SmokeCloud/Smoke_Cloud/001.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SmokeCloud/Smoke_Cloud/002.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SmokeCloud/Smoke_Cloud/003.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SmokeCloud/Smoke_Cloud/004.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../technical_frames/FX/SmokeCloud/Smoke_Cloud/005.png",
+          "anchor": [
+            627,
+            900
+          ],
+          "duration": 1.25,
+          "allow_empty": true
+        }
+      ]
+    }
+  },
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

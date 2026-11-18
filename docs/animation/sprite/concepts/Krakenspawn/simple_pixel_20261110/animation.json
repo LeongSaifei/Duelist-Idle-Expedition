@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "Krakenspawn",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "technical_repairs/Idle/000_identity_correction.png",
+    "body_height_px": 845,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Hand-selected bare mantle crown y295 to tentacle contact y1140 maps 42 logical pixels; original unrequested cap removed by a single targeted identity edit. Root [625,1140]. No alpha-box fitting. Bare-headed young kraken death sources1,0,3,6,4,5,2,7 lower the mantle onto folded tentacles. Keep42 logical pixels with the accepted bare-head reference; roots follow tentacle ground contacts.",
+  "animations": {
+    "Attack": {
+      "fps": 18.666666666666668,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Crawl": {
+      "fps": 20,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Crawl/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crawl/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1155
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "technical_repairs/Idle/000_identity_correction.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Ink": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Ink/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ink/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ink/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ink/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ink/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ink/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Abyssal/Krakenspawn/BlackInk",
+      "manifest": "effects/BlackInk.json"
+    }
+  ]
+}

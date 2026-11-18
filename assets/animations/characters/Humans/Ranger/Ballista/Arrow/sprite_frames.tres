@@ -7,7 +7,7 @@
 metadata/pixel_density = 2.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")}],
-"loop": true, "name": &"arrow_move", "speed": 1},
+"loop": true, "name": &"arrow_move", "speed": 1.0},
 {"frames": [{"duration": 1, "texture": ExtResource("tex_1")}],
-"loop": false, "name": &"arrow_static", "speed": 1}
+"loop": false, "name": &"arrow_static", "speed": 1.0}
 ]

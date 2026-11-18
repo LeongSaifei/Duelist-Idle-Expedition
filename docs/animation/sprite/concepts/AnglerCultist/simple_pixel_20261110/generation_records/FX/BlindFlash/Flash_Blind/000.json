@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "role_id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+  "action": "FX/BlindFlash/Flash_Blind",
+  "index": 0,
+  "runtime_action": "flash_blind",
+  "kind": "effect",
+  "pose": "One-shot phase 1/6: small anticipation/start",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BlindFlash, runtime action flash_blind. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 1/6: small anticipation/start Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8d540a55-73f6-455c-b9cb-c0c1b952ca9d.png",
+  "source_sha256": "157ed139cedbc89312a5b1fcb876f2f88eb3cc6547096ee920fc8fd91c03401f",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/BlindFlash/Flash_Blind/000.png",
+  "generator": "built-in image_gen"
+}

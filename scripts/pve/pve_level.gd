@@ -667,7 +667,7 @@ static func map_for(level: Dictionary) -> Dictionary:
 	output["width"] = _int_value(map_data.get("width", null), 0)
 	output["height"] = _int_value(map_data.get("height", null), 0)
 	output["deployment"] = deployment
-	return output
+	return preload("res://scripts/battle_art/board_art_library.gd").apply_to_map(output,String(level.get("id","")))
 
 
 # --------------------------------------------------------------------------

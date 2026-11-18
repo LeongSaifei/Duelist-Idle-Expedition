@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Undead/Banshee",
+  "role_id": "Monsters/Undead/Banshee",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110",
+  "action": "Death",
+  "index": 1,
+  "runtime_action": "death",
+  "kind": "main",
+  "pose": "A non-graphic spirit dismissal: the same hood/hair and robe curl downward, broad silhouette folds and thins into a few solid pixel wisps, ending as a compact resting wisp. No wounds, skull debris or duplicate spirit. CURRENT KEY: clear stagger and backward lean.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: Banshee, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A fully clothed adult pale ghost woman, long white hair, torn ivory kimono, two long sleeves, trailing cloth body tapering without walking legs. Minimal dark facial marks. Floating upright, three-quarter facing RIGHT. Logical body height 62px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic spirit dismissal: the same hood/hair and robe curl downward, broad silhouette folds and thins into a few solid pixel wisps, ending as a compact resting wisp. No wounds, skull debris or duplicate spirit. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-fdb774c8-733b-4ca6-9432-dd72df14de0b.png",
+  "source_sha256": "dea8d602cfb323bdbac81278afad169709bcd9e23c69a5043b34a3c84ef8fff4",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Death/001.png",
+  "generator": "built-in image_gen"
+}

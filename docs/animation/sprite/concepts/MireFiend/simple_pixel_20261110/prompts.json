@@ -1,0 +1,980 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Swamp/MireFiend",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5aa35650-5c47-470d-a582-2f75e33e41bb.png",
+      "source_sha256": "4b663b9198e26e7d23da6e9574963a1132c8b25d3768e30d7a755b48ae4b0472",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9ba26c0d-1751-4cb5-8d24-a9b9be25cd6c.png",
+      "source_sha256": "c1c16609544c7182533844c822e1d299fc932e50a3fa0d513a96af7edc0ef25b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-988886f9-6578-4a83-9192-3520228a39f7.png",
+      "source_sha256": "95bd911c4cdeae9370d11bf6c7249c39c55c975838d9d8a331c6e3f4f24f139b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-40470fa7-09b9-4219-8de8-4ad76fc0ded7.png",
+      "source_sha256": "1e03327216e5fcb09a143cfaa971073599df921d01833a6fdbc35f975d5d7677",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-70e5459d-c585-43d9-8481-995dd19591ec.png",
+      "source_sha256": "997257d52d3f3a2c94373651e3ca4a1e1240e24141f274ca5c3f10ccf3d5a9ca",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f3b430d7-345a-44ae-aa5f-7517fb5b3636.png",
+      "source_sha256": "9f59ec8815ab5679bb628f4a9470c0fdd7723de155689425d2eea5e6f6e20b90",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1febbfd0-f4f8-4ad7-b716-c31014104e05.png",
+      "source_sha256": "da9fa470552370bf6b2cc537b3471260419a7176046696d7f5c3c64016798b7e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-124766b4-24a7-4bbe-bc1e-5a50c93d9445.png",
+      "source_sha256": "7c9d662f86bd5d825376245b4930add2fc8663616932471dae60daf0c52db1a2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-85a2341f-7fb4-4557-9eb5-f7f5b6f49a92.png",
+      "source_sha256": "253127ec7cda4da423b25d05b2abef15c2f8e2ae91f6026e13304cb9f259ee1b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bc624d74-d3ab-4162-807a-973e8758499c.png",
+      "source_sha256": "7d85bf51cb3ae7a599eee3cf45cb58ba8833781fd3deffc37f924a9d63ac3db3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-86839aef-8526-41c9-a2d0-284e58a11690.png",
+      "source_sha256": "09a4b19ff4ae403b18f197000bd8eceb787d1d9e4c1bda946af12ed6f9e45561",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ad81e801-17d2-4257-b8db-f73ce4bc83f0.png",
+      "source_sha256": "c33eb80c4597c54c72b374716fa28a6159dcf79263a2fe6ffa7bc949dccf07da",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5b95bb02-f353-4b98-bcee-add47c28e8a4.png",
+      "source_sha256": "79fd597878e0ebf11fed17b84bb4d482abe56f74627cb5e2b5c5a55dcb4e022a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-225082d3-770c-4eef-9f67-cb53475583b5.png",
+      "source_sha256": "b641db0917741cf7e125d8938e04e6f180e876df2e9aa86e5141b4e2e708a097",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f24c9f23-7125-4759-ab45-76014f7946b3.png",
+      "source_sha256": "744b14ccc1cd02aa4c0640151420fd4b632845244cc7e2a984b03af42d1396d3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ce2d5771-ff99-48c3-9563-8c3c55128a45.png",
+      "source_sha256": "33141b4b9c56e5b5310f3b6bd8e68268700363bef588dddee66e061bdb0a9e5d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a79a2fed-1cb6-460b-9fa8-4674ef3bd5ac.png",
+      "source_sha256": "20637340643f4925e8b5e3a413dac0f9640ddad0484961f97e3d1ce5b217959b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4feed5b2-2de6-4b65-8d1f-ed22902dc376.png",
+      "source_sha256": "8d63426f749c4d26a000f8ca38315c53228b312a0da776a2002c7774ebd823c5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a88e89da-0766-4e59-a954-97620f5ea81b.png",
+      "source_sha256": "cd4e5fa13b004f018e5ec2576157f3fbda2c6f4465163940b7a2bf37033d486a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-daf0cc68-1cea-47f1-b72d-3cced3cde80a.png",
+      "source_sha256": "57d978de8c4500609d1b0d0a4b9ce116e74a75f658f99fe12035b64df9db21c1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, MireFiend. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Design for a logical body height of 50px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/021.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a83039d-4968-496a-97a8-78a8e7c61c68.png",
+      "source_sha256": "a4a3e876f98d11d3b7e1f3d6a8bcd19b7f9bf17d522684d7f097e9a4e4fc3923",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-640b01a7-829c-4f56-b607-99075edc6e71.png",
+      "source_sha256": "16f96852931a87b83d985f01837ab18d53ab3106efe4dd646c5c48d554e425bf",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eb7e709a-05c8-4be0-90eb-bb493200c61f.png",
+      "source_sha256": "72ab3876cdf60b8c548b67bcdcbda3b51cc1ac84e4861000ea3649786a0a28fc",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f61cfdd5-b585-4e75-8190-ee7d177d9c15.png",
+      "source_sha256": "1c5b45bc0cdbf6f69229202bfb9d95f7d428bf18e8ca6473d4cf85f2fe62b19a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a738f68-3ff8-4c61-a660-0f29934f5624.png",
+      "source_sha256": "b5f77977e58e9655cbfb8b90354f96be9bc021c344974c5a064d9f3d69a700d4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bd8cbe47-e311-4ae1-9ff6-7a1dc841b62e.png",
+      "source_sha256": "aed674de8b0e86a4c693548fb9cfc5f787a86f353c418fe8e986288ae21ef78f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e4fcc123-12b1-40ac-a5ac-4d2e28ad9552.png",
+      "source_sha256": "0c95c760f1ad41922476bf19cb85ead08bf36141621eec2f950b35eae8e9b023",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d9709a7a-8379-44fd-a2c9-0d478fbd348c.png",
+      "source_sha256": "81fbd1dfe525a928ed4e90252554052558988ae6f6b1552d9e1ab6ac74ecc523",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 0,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4750509c-d5fb-4aea-8b6d-e473e5905c9d.png",
+      "source_sha256": "bb5ae92d874d17e817f51cd4389e7695b01dcea8e701cc57ca8f181b2ebb5796",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 1,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-414f0eb6-2dda-454b-8b4d-af2e70d580f6.png",
+      "source_sha256": "d64d202d57137c205807060f5ef4c45845737aa351f33b35f8b8f0f319ce2e40",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 2,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6ab0b1c6-aa4d-4155-81f4-be7e9628229b.png",
+      "source_sha256": "756c696e830f50161141ecee8644452b96f42d55fb47f0cb9140078c0d5e3eeb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 3,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e54f8087-9210-4e87-80c8-be7a3d51144f.png",
+      "source_sha256": "eae3a4992e913f8adff112ec77b3ef822416b616650ddbb96b29e147a47a71e2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 4,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-141d6b2c-18f4-4c31-bc9c-b640c21e7ea9.png",
+      "source_sha256": "056a7c396c547afc735cb7d273242ebc8187b277ed29da026b8dc23eb25fb235",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 5,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9e980312-c037-41cb-ba82-b08bda92d46d.png",
+      "source_sha256": "e182e52732dbb7b7dd0027e97ae4949faac189c960d241452a4a72462689e981",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 6,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6b07d1d4-e45f-4195-9c82-53dec5edeef5.png",
+      "source_sha256": "9a363f636acb7edcbae78cbd4156d255a7409d661a02ccf70d7d88eeee384693",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "Walk",
+      "index": 7,
+      "runtime_action": "walk",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MireFiend, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat olive mud golem with two massive soft block arms, two rooted legs, one tiny amber eye mark and three coarse gray stone chunks on its shoulders. Broad mud lobes, no dripping microtexture, roots or grass decoration. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ac7034ae-d193-475a-b48d-e0a75b2a4366.png",
+      "source_sha256": "1434799594f5320d94c16496d1d023ed5816a4707f03c7453f268baf882c9328",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 0,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ba3a93fe-bdca-4a53-943a-df7f2600904b.png",
+      "source_sha256": "a939d20425df84fe2ebc1b72da8ca73d95260c9d9927feb81b43125d0f3d17b5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 1,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/FX/MudPuddle/MudPuddle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ff66b001-61e2-4513-ad06-6e0d916165e9.png",
+      "source_sha256": "06f69d5e71e7b76385ddd48101931d505d9a31afdbc3bed56c1153aed8608d72",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 2,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/FX/MudPuddle/MudPuddle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-45a3f4d6-2c73-4055-abbc-c3d71105feea.png",
+      "source_sha256": "bc6f97c0503a3a35d78203da3bc054f0960dd42c2a0be9c26e0eb4582086fd4f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 3,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/FX/MudPuddle/MudPuddle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0d228149-dcbd-457c-a057-0431e3e4b736.png",
+      "source_sha256": "8761747135d3b3e27486e7ebba9b919c5a1a2d7133d44e1be93ee50178e50b2a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 4,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/FX/MudPuddle/MudPuddle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cd8a53c1-bbfe-47ca-bb27-c6ac1eb637ed.png",
+      "source_sha256": "f489a4ecee05a6b41fa2c2fe4032de5448b3e2281a73dbb9a6931d12aab05727",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Swamp/MireFiend",
+      "role_id": "Monsters/Swamp/MireFiend/MudPuddle",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110",
+      "action": "FX/MudPuddle/MudPuddle",
+      "index": 5,
+      "runtime_action": "mudpuddle",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MudPuddle, runtime action mudpuddle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low irregular olive mud patch with two broad inner lobes and three squared droplets, no ground, contact shadow or creature. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/FX/MudPuddle/MudPuddle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MireFiend/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9c4c2a65-2b41-4fb2-9ad3-1533f0bee01f.png",
+      "source_sha256": "65e83bca7ccd26e5503aaedfb7f50cb5c979c9326efc664253bc7ed491dfeab4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/MudPuddle/MudPuddle/005.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

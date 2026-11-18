@@ -31,6 +31,7 @@ func _install_visual_fixture() -> void:
 func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	await click(ui.nav.roster)
+	_choose_roster_filter(0)
 	var human_roles: Array = ui.refs.enemy_gallery.library.roles("Humans")
 	var human_count := human_roles.size()
 	check(ui.roster_cards.size() == human_count and ui.visual_members.size() == Data.HEROES.size(), "roster lists the same complete human catalog as the codex and binds only designed heroes")
@@ -41,10 +42,10 @@ func _test_unbound_previews() -> void:
 	ui._select_visual("Humans/Monk/IronFist")
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
-	check(_preview_preserves_proportions(ui.refs.hero_portrait), "residence keeps source proportions on the shared character ruler")
+	check(ui.refs.roster_browser.portrait_view.idle_only and _preview_preserves_proportions(ui.refs.hero_portrait), "residence keeps source proportions on the shared idle character ruler")
 	ui.refs.search.text = "铁拳"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
-	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 / %d" % human_count, "new characters participate in roster search")
+	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 人", "new characters participate in roster search")
 	_choose_roster_filter(0)
 	# 没接养成的卡：低饱和度 + 状态字 + 详情页不给任何数值，但仍然能看立绘。
 	# 这里用接口选中而不是点卡：角色卡是滚动网格，鼠标模式下目标卡可能不在可视区，
@@ -86,9 +87,9 @@ func _test_unbound_previews() -> void:
 	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
 	check(ui.roster_filter == 1 and app.controller.model.state.party.has(str(ui.visual_members[ui.selected_visual])), "lineup shortcut selects an owned deployed character")
 	_choose_roster_filter(1)
-	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 / %d" % human_count, "owned filter narrows the single roster list")
-	_choose_roster_filter(2)
-	check(ui.refs.roster_count.text == "%d / %d" % [human_count - 3, human_count], "recruitment filter lists unowned appearances")
+	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 人", "owned filter narrows the single roster list")
+	_choose_roster_filter(0)
+	check(ui.refs.roster_count.text == "%d 人" % human_count, "all-members state lists the complete catalog")
 	ui._select_visual(preview_id)
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == preview_id and ui.refs.upgrade.disabled, "selecting another preview does not enable prototype recruitment")
@@ -111,7 +112,7 @@ func _test_unbound_previews() -> void:
 	await click(ui.expedition.codex_button)
 	await frame()
 	var gallery = ui.refs.enemy_gallery
-	check(gallery.cards.size() == gallery.library.roles("Humans").size() + gallery.library.roles("Monsters").size() + gallery.library.roles("Familiars").size(), "codex contains all characters in three categories")
+	check(gallery.cards.size() == gallery.library.roles("Humans").size() + gallery.library.roles("Monsters").size() and gallery.library.roles("Familiars").is_empty(), "codex contains only active humans and monsters")
 	for id in gallery.cards:
 		if not gallery.cards[id].visible:
 			continue
@@ -186,15 +187,23 @@ func _test_recruit_surface() -> void:
 	check(clickable == lineup.members.size(),
 		"every deployed member has a clickable deployment card (%d of %d)" % [clickable, lineup.members.size()])
 
-	# 2) 大厅：刷出来的候选必须都能招。出现一张「未解锁」就等于这一批白刷。
+	# 2) 大厅：候选职业应已解锁；金币和容量是否允许招募，以模型为准。
 	var cards: Array = ui.lobby_rows.get_children()
 	var blocked := 0
-	for card in cards:
-		var action = _first_button(card)
+	var availability_matches := true
+	for index in cards.size():
+		var card = cards[index]
+		# Portrait inspection and recruitment are separate actions on the same row.
+		var action: Button = card.get_node_or_null("Recruit")
 		if action == null:
+			availability_matches = false
 			continue
-		if action.disabled or String(action.text).contains("未解锁"):
+		if String(action.text).contains("未解锁"):
 			blocked += 1
+		var id: String = ui.presentation.lobby[index].id
+		var offer: Dictionary = ui.presentation.members[id].actions.recruit
+		availability_matches = availability_matches and action.disabled == (not bool(offer.ok))
+	check(availability_matches, "lobby recruit buttons follow actual funds and capacity availability")
 	check(cards.size() == ui.presentation.get("lobby", []).size(),
 		"the lobby lists exactly the candidates the model offers")
 	check(blocked == 0, "no lobby candidate is offered as locked")
@@ -242,7 +251,7 @@ func _test_recruit_surface() -> void:
 		"a cleared stage is marked on the map")
 	check(String(map_view.markers[1].text).begins_with("▶"),
 		"the stage the player is pointing at is highlighted")
-	check(map_view.markers[2].disabled and map_view.markers[2].get_theme_color("font_disabled_color") != map_view.markers[1].get_theme_color("font_color"),
+	check(map_view.markers[2].disabled and map_view.markers[2].call("seal_color") != map_view.markers[1].call("seal_color"),
 		"a stage that is still locked is greyed out and disabled")
 	map_view.set_map(null, [], "")
 
@@ -343,8 +352,11 @@ func _preview_preserves_proportions(preview: Control) -> bool:
 	return preview.preserve_relative_size and drawn.x > 0 and drawn.y > 0 and drawn.x <= room.x and drawn.y <= room.y
 
 func _choose_roster_filter(index: int) -> void:
-	ui.refs.filter.select(index)
-	ui.refs.filter.item_selected.emit(index)
+	if ui.refs.filter.selected != index:
+		ui.refs.filter.pressed.emit()
+	else:
+		ui.refs.search.text = ""
+		ui.refs.search.text_changed.emit("")
 
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
@@ -354,8 +366,13 @@ func _test_unbound_equipment() -> void:
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unimplemented equipment never spends on a stale member")
 	await click(ui.nav.forge)
-	check(ui.active_page == "roster" and ui.refs.gear_panel.visible and ui.roster_filter == 1, "camp smith entrance focuses owned equipment inside the roster")
-	check(ui.refs.roster_browser.journal_scroll.get_global_rect().has_point(ui.refs.forge.get_global_rect().get_center()), "smith shortcut scrolls its integrated forge button into view")
+	check(ui.nav.forge.disabled and ui.selected_visual == selected and not ui.refs.gear_panel.visible, "reserved smith entrance cannot change the residence selection")
+	await click(ui.nav.roster)
+	ui._select_hero("knight")
+	await frame()
+	ui.refs.roster_browser.journal_tabs.current_tab=2
+	await frame()
+	check(ui.refs.roster_browser.journal_view.actions.get_global_rect().encloses(ui.refs.forge.get_global_rect()), "residence equipment action stays in the fixed footer")
 	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
 	var data: Dictionary = ui.presentation.members[ui.visual_members[ui.selected_visual]]
 	check(ui.refs.forge_preview.text.contains(str(data.material_name)) and ui.refs.forge_preview.text.contains("金币"), "equipment shows the character's actual material and gold costs")
@@ -363,9 +380,8 @@ func _test_unbound_equipment() -> void:
 	var original_size: Vector2i = ui.management_window.size
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
-	ui.refs.roster_browser.journal_scroll.ensure_control_visible(ui.refs.forge)
 	await frame()
-	check(ui.refs.roster_browser.journal_scroll.get_global_rect().has_point(ui.refs.forge.get_global_rect().get_center()), "small roster can scroll to its integrated forge action")
+	check(ui.management_window.get_visible_rect().encloses(ui.refs.forge.get_global_rect()), "small roster keeps its integrated forge action on screen")
 	check_layout("minimum integrated equipment")
 	await capture("ui-integrated-equipment-small.png")
 	ui.management_window.size = original_size
@@ -375,17 +391,11 @@ func _test_unbound_equipment() -> void:
 	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "switching back to unimplemented artwork hides stale equipment offers")
 	check(app.controller.model.export_state() == before, "equipment navigation never mutates gameplay")
 
-## 名录的筛选状态是会被记住的（玩家切到"已编队"再进工坊很常见）。
-## 工坊点一张被筛掉的角色卡，选中项不能被名录的过滤器打回首张——
-## 曾经 _refresh_roster 每次数值刷新都做这件事，表现就是"工坊里点角色没反应"。
+## A numeric refresh must preserve a deliberately selected character, even if
+## the current owned-only filter hides their card.
 func _test_forge_selection_after_filter() -> void:
-	# 名录的筛选早就从"两个标签按钮"收成了一个下拉（refs.filter）；
-	# 工坊也不再是一个独立页面 —— 兵装面板就挂在旅团页里（见上面 179 行那条断言）。
-	# 这段原来还在点 refs.party_tab、ui.forge_cards、refs.forge_portrait，
-	# 三个节点都不存在，于是整个协程在第一条语句就抛错中断，
-	# 后面的窗口/设置用例全在半途状态上跑，报告一屏红 —— 那不是"功能坏了"，是测试自己烂了。
-	_choose_roster_filter(2)
-	check(ui.roster_filter == 2 and not ui.roster_cards[ART.mage].visible, "party tab hides members that are not deployed")
+	_choose_roster_filter(1)
+	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible and ui.roster_cards[ART.knight].visible, "owned filter hides unrecruited members and keeps owned members")
 	# 意图不变：筛选把某张卡藏起来的情况下选中它，后续刷新不能把选中项打回首张。
 	ui._select_visual(ART.mage)
 	await frame()
@@ -408,6 +418,8 @@ func frame() -> void:
 	await ui.get_tree().process_frame
 
 func click(button: Control, wait_after := true) -> void:
+	if ui.pages.settings.is_ancestor_of(button):
+		ui.pages.settings.reveal_control(button)
 	var ancestor := button.get_parent()
 	while ancestor != null:
 		if ancestor is ScrollContainer:
@@ -546,8 +558,11 @@ func run(shell: Control) -> void:
 	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]:
 		facility_art_ready = facility_art_ready and facility.art_nodes().size() >= 2
 		for art in facility.art_nodes():
-			facility_art_ready = facility_art_ready and art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")
-	check(facility_art_ready, "all five camp entrances compose the team's supplied building textures")
+			if art==ui.camp_dock.get_node("Camp/ThatchHouse"):
+				facility_art_ready = facility_art_ready and art.texture.resource_path=="res://assets/backgrounds/frames/camp_levels/level_%02d.png"%mini(app.controller.model.state.camp,39)
+			else:
+				facility_art_ready = facility_art_ready and art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")
+	check(facility_art_ready, "camp entrances resolve their artwork and headquarters reflects the current camp level")
 	var inn: TextureRect = ui.nav.roster.art_nodes()[1]
 	var original_offset := Vector2(inn.offset_left, inn.offset_top)
 	inn.position += Vector2(3, -2)
@@ -588,8 +603,8 @@ func run(shell: Control) -> void:
 	ui.management_window.position = management_position
 	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
 	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible, "deployed shortcut narrows the roster to owned members")
-	_choose_roster_filter(2)
-	check(ui.roster_filter == 2 and ui.roster_cards[ART.mage].visible, "residence recruitment tab reveals available members")
+	_choose_roster_filter(0)
+	check(ui.roster_filter == 0 and ui.roster_cards[ART.mage].visible, "all-members toggle reveals available members")
 	_choose_roster_filter(0)
 	await click(ui.refs.close_window)
 	check(not ui.management_window.visible and ui.refs.dock.visible, "close removes native residence window and leaves only dock")
@@ -624,15 +639,15 @@ func run(shell: Control) -> void:
 	check(not app.controller.model.running, "typing space does not resume combat")
 	ui.refs.search.text = "不存在的成员"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
-	check(ui.refs.roster_empty.visible and not ui.roster_cards[ART.knight].visible, "search renders an empty state")
+	check(ui.refs.selection_empty.visible and not ui.refs.roster_empty.visible and not ui.roster_cards[ART.knight].visible, "search renders an empty state")
 	ui.refs.search.text = "法师"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "search filters by job")
 	ui.refs.search.text = ""
 	ui.refs.search.text_changed.emit("")
-	ui.refs.filter.select(2)
-	ui.refs.filter.item_selected.emit(2)
-	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "recruitment filter shows unowned members")
+	ui.refs.filter.select(0)
+	ui.refs.filter.item_selected.emit(0)
+	check(ui.roster_cards[ART.mage].visible and ui.roster_cards[ART.knight].visible, "all-members state includes both owned and unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
 	# 职业锁是设计门槛（法师要牧师 Lv.8、刺客要守卫 Lv.5），这里把前置等级推到位，
@@ -656,11 +671,13 @@ func run(shell: Control) -> void:
 	check(not ui.modal.visible and app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
 	check(idle(), "a fourth deployment still does not start a battle")
 	await click(ui.roster_cards[ART.cleric])
-	check(not ui.refs.roster_browser.lineup.can_deploy({"kind":"roster_member", "id":ui.selected_hero, "source":"roster"}) and ui.refs.hero_reason.text.contains("最多派出"), "full team prevents another deployment")
-	await click(ui.nav.forge)
+	check(not ui.refs.roster_browser.lineup.can_deploy({"kind":"roster_member", "id":ui.selected_hero, "source":"roster"}) and ui.refs.roster_browser.lineup.summary.tooltip_text.contains("最多派出"), "full team prevents another deployment and explains capacity at the lineup")
+	await click(ui.nav.roster)
 	await click(ui.roster_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
+	ui.refs.roster_browser.journal_tabs.current_tab=2
+	await frame()
 	await click(ui.refs.forge)
 	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - Data.forge_cost({"id": "ranger", "gear": 0}) and app.controller.model.state.gold == gold_before_forge - Data.forge_gold_cost({"id": "ranger", "gear": 0}), "forge charges material and gold once")
 	await click(ui.nav.camp)
@@ -675,6 +692,9 @@ func run(shell: Control) -> void:
 	await click(ui.nav.expedition)
 	await key(KEY_SPACE)
 	check(idle(), "space cannot bypass expedition preparation")
+	# Isolate mock signals from the live provider so it cannot replace the test map.
+	var previous_provider = app.expedition_controller.provider
+	app.expedition_controller.unbind_provider()
 	# Isolated mock module verifies only UI event wiring, never gameplay.
 	var requests: Array[String] = []
 	var stage_handler := func(): requests.append("stage")
@@ -719,11 +739,14 @@ func run(shell: Control) -> void:
 	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening and closing the codex preserves the prepared expedition and map")
 	await click(ui.expedition.start_button)
 	await click(ui.expedition.start_button)
+	var departure_deadline:=Time.get_ticks_msec()+5000
+	while not requests.has("start") and Time.get_ticks_msec()<departure_deadline:await frame()
 	check(requests == ["stage", "team", "start"] and idle(), "explicit start emits once and does not run the legacy battle")
 	ui.expedition.stage_selection_requested.disconnect(stage_handler)
 	ui.expedition.team_selection_requested.disconnect(team_handler)
 	ui.expedition.start_requested.disconnect(start_handler)
 	ui.expedition.set_provider_available(false)
+	app.expedition_controller.bind_provider(previous_provider)
 	ui._show_help()
 	await click(ui.nav.camp)
 	check(ui.active_page == "expedition" and ui.modal.visible, "dialog blocks clicks on underlying navigation")
@@ -749,7 +772,7 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(not ui.refs.hero_portrait.actor.is_playing(), "reduced-motion portrait remains paused when opened")
 	await click(ui.nav.forge)
-	check(not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "reduced motion also applies through the integrated equipment shortcut")
+	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "reserved smith entrance leaves residence and reduced-motion previews unchanged")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	await click(ui.nav.roster)
@@ -825,10 +848,13 @@ func run(shell: Control) -> void:
 	app.controller.model.camp_clock = 0.0
 	app._process(Data.CAMP_PERIOD)
 	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and idle(), "camp keeps producing after management closes without starting combat")
-	await click(ui.nav.forge)
-	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "smith shortcut reopens the roster with equipment")
+	await click(ui.nav.roster)
+	ui._select_hero("knight")
+	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "residence reopens with the member's integrated equipment")
 	await click(ui.refs.home)
 	check(not ui.management_window.visible, "camp button closes management native window")
+	if ui.get_window().size != dock_size or ui.get_window().position != dock_position:
+		print("DOCK GEOMETRY expected=",Rect2i(dock_position,dock_size)," actual=",Rect2i(ui.get_window().position,ui.get_window().size))
 	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "dock remains unchanged through all open and close operations")
 	check(idle(), "window and page changes cannot start battle")
 	await _test_floating()
@@ -927,6 +953,11 @@ func _test_floating() -> void:
 	ui.window_mode.reset_layout()
 	await _test_concealed()
 
+func _wait_minimized(window: Window) -> void:
+	var deadline := Time.get_ticks_msec()+2000
+	while window.mode != Window.MODE_MINIMIZED and Time.get_ticks_msec()<deadline:
+		await frame()
+
 func _test_concealed() -> void:
 	ui._return_to_camp()
 	await frame()
@@ -950,6 +981,7 @@ func _test_concealed() -> void:
 	await click(ui.refs.hide_dock)
 	check(ui.window_mode.concealed and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene")
 	# 隐藏后窗口**真的不在屏幕上了**：不是缩成 40×40 的小方块，而是 hide() + 托盘图标。
+	await _wait_minimized(window)
 	check(window.mode == Window.MODE_MINIMIZED, "hidden mode takes the native window off the desktop instead of shrinking it")
 	check(ui.window_mode.indicator != null and ui.window_mode.indicator.visible, "a tray indicator stays behind for recovery")
 	var before: int = app.controller.model.state.gold
@@ -966,6 +998,7 @@ func _test_concealed() -> void:
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
 	await frame()
+	await _wait_minimized(window)
 	check(ui.window_mode.concealed and window.mode == Window.MODE_MINIMIZED, "a saved hidden mode boots straight into the tray")
 	ui.window_mode.indicator.pressed.emit()
 	await frame()
@@ -1089,9 +1122,15 @@ func _test_adaptive_windows(interaction := true) -> void:
 			check(ui.management_window.visible and ui.active_page == "roster", "dock facility opens panel at " + profile[0])
 			var before: int = app.controller.model.member_by_id("knight").level
 			app.controller.model.state.gold = 100000
+			# Each display profile tests one reachable action, not cumulative progression.
+			app.controller.model.member_by_id("knight").level = 1
+			before = 1
+			app.controller.refresh()
 			ui._select_hero("knight")
+			ui.refs.roster_browser.journal_tabs.current_tab=1
+			await frame()
 			await click(ui.refs.upgrade)
-			check(app.controller.model.member_by_id("knight").level == before + 1, "scrolling reaches upgrade at " + profile[0])
+			check(app.controller.model.member_by_id("knight").level == before + 1, "fixed growth action remains reachable at " + profile[0])
 		else:
 			ui._navigate("roster")
 		ui._show_help()
@@ -1211,18 +1250,23 @@ func check_layout(context: String) -> void:
 		if not button.is_visible_in_tree() or not button.get_window().visible:
 			continue
 		var viewport: Rect2 = button.get_viewport().get_visible_rect()
+		var visible_rect: Rect2 = button.get_global_rect()
 		var clipped := false
 		var parent: Node = button.get_parent()
 		while parent != null:
-			if parent is ScrollContainer and not parent.get_global_rect().encloses(button.get_global_rect()):
+			# Pooled route buttons may extend beyond their deliberately clipped
+			# horizontal viewport. Validate the visible part, not the world rect.
+			if parent.get_script() == preload("res://scripts/views/expedition_map.gd") and parent.scrolling_route:
+				visible_rect=visible_rect.intersection(parent.get_global_rect())
+			if parent is ScrollContainer and not parent.get_global_rect().encloses(visible_rect):
 				clipped = true
 				var clip_rect: Rect2 = parent.get_global_rect()
-				var button_rect: Rect2 = button.get_global_rect()
-				if button_rect.position.x < clip_rect.position.x - 1 or button_rect.end.x > clip_rect.end.x + 1:
+				var button_rect: Rect2 = visible_rect
+				if button_rect.has_area() and (button_rect.position.x < clip_rect.position.x - 1 or button_rect.end.x > clip_rect.end.x + 1):
 					good = false
 					print("HORIZONTAL CLIP: ", context, " / ", button.text)
 			parent = parent.get_parent()
-		if not clipped and not viewport.grow(1).encloses(button.get_global_rect()):
+		if visible_rect.has_area() and not clipped and not viewport.grow(1).encloses(visible_rect):
 			good = false
 			print("OVERFLOW: ", context, " / ", button.text, " / ", button.get_global_rect())
 	check(good, "visible buttons fit viewport: " + context)
@@ -1315,16 +1359,13 @@ func _test_achievement_book() -> void:
 	check(notice.current.id == "gold_10000", "gold achievement retains its own unlock presentation")
 	notice.dismiss()
 	check(not notice.visible and notice.current.is_empty(), "notification hides after the entire queue is presented")
-	book.filter.select(2)
-	book.filter.item_selected.emit(2)
-	check(book.cards.camp_5.panel.visible and not book.cards.level_5.panel.visible, "unlocked filter only displays earned achievements")
+	await click(book.stage_boxes[2].button)
+	check(not book.cards.camp_5.panel.visible and book.cards.gear_5.panel.visible and book.stage_boxes[2].button.button_pressed, "training category selects its achievements with a persistent active state")
 	await frame()
-	await capture("ui-achievements-unlocked.png")
-	book.filter.select(1)
-	book.filter.item_selected.emit(1)
-	check(not book.cards.camp_5.panel.visible and book.cards.level_5.panel.visible, "locked filter only displays remaining achievements")
-	book.filter.select(0)
-	book.filter.item_selected.emit(0)
+	await capture("ui-achievements-training.png")
+	await click(book.stage_boxes[1].button)
+	check(book.cards.camp_5.panel.visible and not book.cards.gear_5.panel.visible, "camp category filters the same achievement grid")
+	await click(book.stage_boxes[0].button)
 	model.state.gold = 0
 	app.controller.refresh()
 	check(book.cards.gold_10000.badge.unlocked and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")

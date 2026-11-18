@@ -1,11 +1,10 @@
-# 原始图标
+# 图标原图
 
-45 枚原始 SVG 图标，透明背景、24 × 24 逻辑像素，采用墨色轮廓、旧金高光、朱红重点与铁青金属色。`manifest.json` 保存图标 ID 与中文名称。
+按用途存放 SVG、生成 PNG、提示词和独立素材包。分类、清单结构与扩展步骤见 [图标目录与扩展指南](../README.md)。
 
-游戏中的静态状态引用本目录的 SVG；悬停动画的首尾也复用原图，保证复位时外观一致。源图可用矢量编辑器编辑，也可从 `tools/icons/generate_samurai_icons.py` 重建。
+- `catalog.json`：72 个登记 ID 的分类和路径，其中 62 枚通用 SVG。
+- `manifest.json`：相同 ID 的中文名称。
+- 通用 SVG：`resources/`、`combat/`、`camp/`、`controls/`、`system/`、`expedition/`。
+- 独立美术：`achievement_categories/`、`achievements/`、`application/`，远征地标 PNG 放在 `expedition/`。
 
-```sh
-python3 tools/icons/generate_samurai_icons.py
-```
-
-PNG 动画图片放在同级 `../frames/`，Godot 动画资源放在 `assets/animations/icons/`。
+通用 SVG 为透明 24×24 设计网格，以 2× 密度导入。对应的运行帧图集在 `../frames/` 下的同名分类；原图与动画首尾保持一致。

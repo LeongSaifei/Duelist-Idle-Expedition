@@ -1,0 +1,1068 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Humans/Alchemist/PlagueDoctor",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 1/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b07c99c0-4e46-4f0c-85c0-65cb6da9b51d.png",
+      "source_sha256": "523b3f0a64ef0480f25a92cb39f8b348d1029ca4eef04dfdfeaa6eb0e0d78125",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 2/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f1770e1d-4639-4c3c-93f7-b466279a9138.png",
+      "source_sha256": "0f666785a15c63274d3748ad7d00d21aef8c496601f46340a0db238ecb9dc8b1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 3/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0454a4c9-ee64-4f61-a6bd-47bc7994992a.png",
+      "source_sha256": "55cc240b5b69b158587b0f11167ccc770380d29eb9ab779495d3271807309d5d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 4/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-040e5f97-2ee2-4f8e-b2d1-162be1a3f379.png",
+      "source_sha256": "7f19f70adfd3ff1c465ad8a3e2c0d6ae11659125f7c9b09ea0bd85407af9df9e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 5/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35c629d0-be84-4ea7-84bd-56628670fd6c.png",
+      "source_sha256": "95e1cf464a97318601c4dc8771e595f362989a2cc70590fa0f0c3095890d930a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 6/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7018f99a-dd2a-435a-bb47-bb5440ba5b7a.png",
+      "source_sha256": "baa2afebdb8ddfc282fa377bd96b5b51366f66c102005e0af1a5e9100ba30162",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 7/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-707a3ce3-efa5-4ffe-822e-c2007e643fde.png",
+      "source_sha256": "987a6d6e7fca7a219ad9ebbdd59155527a8a645c41a11d7b3e61dc0bc4b5156c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 8/8. CURRENT DISTINCT POSE: A measured thrust of the ONE wooden cane toward the right while the other hand keeps the small teal medicine vial close; beaked mask and coat retain the same silhouette. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-564f3fb5-150d-42b2-a70b-81d9f3d73086.png",
+      "source_sha256": "6f9d0c06ec6b441fcfd4b49e2589509b405e97ddbe46cd912b7faa5f1886900e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 1/8. CURRENT DISTINCT POSE: Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5b67be2e-eb3f-4bf5-9ba9-969af6b3b71e.png",
+      "source_sha256": "039f4c44ce9db772166ce0a5349fef8cd11d5b26da54989f8c25774cf0aaedef",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 2/8. CURRENT DISTINCT POSE: Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3b1bef26-eb31-46ca-a5f4-93eda3f34987.png",
+      "source_sha256": "d4bb8ec555e65c06d01ca1f4f9eb638919e8cdc6bc00d1464f5874a70555e506",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 3/8. CURRENT DISTINCT POSE: One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-356d0291-3630-4a61-b568-47997bde18f8.png",
+      "source_sha256": "af29c3e22b29855d4866763f86efd4d2e5393689efeff39bd3fe5af6b52da9bb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 4/8. CURRENT DISTINCT POSE: Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d1deefc2-8ca3-498c-9219-7a787f0dacaa.png",
+      "source_sha256": "4e2a9eca760cb2f641bc3b7e939e0709061ba9f692feff173a52bf6a053929bc",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 5/8. CURRENT DISTINCT POSE: Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9e3b801f-9b60-4409-83dc-5dc3fd12a25d.png",
+      "source_sha256": "691fed58d570a4033dfbb4ce94f837f8578b0dbfce7fd41ef1775c7594b391ce",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 6/8. CURRENT DISTINCT POSE: Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a3719cb-932b-409d-87a7-9d97d6972b8d.png",
+      "source_sha256": "0addac137111f756a4f954f019785339964144c2edc45b2273f9e92ae201d9e2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 7/8. CURRENT DISTINCT POSE: Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c2b3d71b-89f5-45f1-a00d-40fb4c45c869.png",
+      "source_sha256": "73c3dde0227820a7d459ed3b0d677f6ac7b34eefc6ef34be1cf97f3dbc4d18fb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 8/8. CURRENT DISTINCT POSE: Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-394cf872-fc51-4c00-b7ac-40f83424c3c3.png",
+      "source_sha256": "e2249b4e64fdbc3f57555252583fb3f4b0fcd9f6f3d0ec688b607a30d99016fb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 0,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 1/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-28ed5790-58b5-415a-b70a-895b48ad99a7.png",
+      "source_sha256": "1c28009d087cf769a4fc731c60aa2739410777ea715173e356f3e2d4b3d06c77",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 1,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 2/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-261ae791-e410-4bf3-8485-2d3d4a24b992.png",
+      "source_sha256": "cb990ce462897d71abc415bf3fa78a719e5cb8f1a5a209a2d37057b6a637135e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 2,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 3/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-01ce4f33-719e-4e65-a2fe-cf647a66bb85.png",
+      "source_sha256": "6d7d3460c6ba57948bef717a351c33e57a09d1b5fc2ae5599fd94cf8d0414ce2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 3,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 4/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-05d28e88-f9dd-44d2-af4f-7146a4b044d2.png",
+      "source_sha256": "27693bbb48afe0d23ad96ce94bdb615f70cf2fd1da9721f1cdb9be5c048349e2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 4,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 5/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f302852d-012a-4203-96c5-13f9bc91084d.png",
+      "source_sha256": "778db71fdd9d1cb872d84f8f03ce46e5301aa3b1bcde2256c79b2a3daff5cb77",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Heal",
+      "index": 5,
+      "runtime_action": "heal",
+      "kind": "character",
+      "pose": "Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action heal, chronological key pose 6/6. CURRENT DISTINCT POSE: Lift the ONE teal medicine vial, reach the vial hand forward gently while the cane braces the other side, turn the wrist to administer medicine, then withdraw and restore the stance. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2b12d159-4bbe-42f8-b628-31726d61394b.png",
+      "source_sha256": "796ca18037b1e0722501079077725197bb92f5a24f366e52d9e9b23f3e66d94f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Heal/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 1/4. CURRENT DISTINCT POSE: Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d3df789a-f949-41f4-9eba-7a0c1611ae49.png",
+      "source_sha256": "f9d3006b724aebce9e81c0ea7503406a9ff64de8a4f92e06ebb6d6515e2a03eb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 2/4. CURRENT DISTINCT POSE: Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8ba194a0-81d5-48df-b9b7-b70f0fe2a078.png",
+      "source_sha256": "fe9ee7b10827fb655a54bf4609b4959e0b43a18c4486560b05d5a77364c82132",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 3/4. CURRENT DISTINCT POSE: Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1714ddcb-123b-4baa-904d-ac2519fae090.png",
+      "source_sha256": "19a96e6686071a5a20ab2a9763f2b110da415bae7f52462751059307ad0f2141",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 4/4. CURRENT DISTINCT POSE: Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c2f6af34-2f26-4228-8a1f-9722f598a95d.png",
+      "source_sha256": "813dd1530dcce858a27383b295832e323faa180b7108fe832f4e0d096b6942f7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 0,
+      "kind": "character",
+      "pose": "Neutral ready idle establishing body ruler, class costume and equipment.",
+      "prompt": "Use case: stylized-concept. Asset: ONE full-body SINGLE neutral idle pixel sprite of PlagueDoctor. Image 1 is the mandatory pixel STYLE and detail ceiling; image 2 is the approved simple Chronomancer STYLE family (do NOT copy its clothes or tools); image 3 is ONLY the old PlagueDoctor IDENTITY, never its detail density. REDESIGN as an actually simple sprite at 58 logical pixels crown-to-sole, about 12–18 flat design colors, 2–3 large contiguous flat color shapes per garment, consistent LARGE square pixel steps, minimally marked face. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Calm ready idle with both feet planted, three-quarter RIGHT-facing. Head, torso, hands, feet and weapon must be readable at the tiny logical height. Image must look like a nearest-neighbor enlargement of that tiny hand-drawn sprite, never a detailed illustration with a pixel filter. Preserve main silhouette and class equipment, simplify all texture/trim/engraving. Flat unlit colors, no lighting highlights, no soft shading, no gradients or antialiasing, no scattered pixel noise. Entire figure and weapons safely inside square canvas with generous margins, body roughly middle 65% image height and soles near 85% height. Transparent PNG with real alpha0 outside silhouette. NO floor, NO ground/contact/cast/drop shadow or ambient occlusion, no background, halo or fog. No text, grid, strip, multiple poses or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.local/artifacts/sprite-style-audit-20261109/frames/113.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cd2a2cce-8ce6-4612-8bed-0c9df5c3f2be.png",
+      "source_sha256": "14ad1f18d516d160f2b9a75cf072c2a7a15dbce13ffbe4918ceafc0969aff9b4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 2/8. CURRENT DISTINCT POSE: Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cce1948c-63ab-4d72-813b-dc621b9f37cc.png",
+      "source_sha256": "b766c4a62e62d7474a5803123b9c24d17fe44d5470aebf4c6515d189ca5472a2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 3/8. CURRENT DISTINCT POSE: Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-375d0065-f1ee-4957-a898-389f406acff4.png",
+      "source_sha256": "b27409b25e975abd0ee440cd95675aa11d2429299768c3bce9c7d458b6d53bd4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 4/8. CURRENT DISTINCT POSE: Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-449c8c29-dd9e-4233-8304-8b71864d825d.png",
+      "source_sha256": "36cfba5459fe9aacf51744573328acdc1a7b4fe647110ee69b907714f9e433c7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 5/8. CURRENT DISTINCT POSE: Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-427b4ab9-a6c4-4e9f-9518-72d94bba8cbc.png",
+      "source_sha256": "a502b270d5a069c6ffb41a4235eeef46dc7564ca693d72dc50f8a2a7098bc872",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4d4361ba-4a8e-4756-966f-2baa383efd0b.png",
+      "source_sha256": "bdc42cfd5fa25f4eb63c17b3c2233edbe55f7d58a5c00d84ffc79671933ed7cf",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 7/8. CURRENT DISTINCT POSE: Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a59d4ed7-d8f2-4a2f-bd6b-4ca0c58cf5b3.png",
+      "source_sha256": "5c488b0ef5f517b7531a84f7af253af9b4f5ab4e6223f7a1265199661da11e73",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 8/8. CURRENT DISTINCT POSE: Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4c14b39b-0aa9-4d63-8e7a-1b8341692d8e.png",
+      "source_sha256": "6cddbc07a518cb2d0fe8899ba920fbca2d877296a2ef07a378fb018d536e9b7e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 0,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 1/8. CURRENT DISTINCT POSE: Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ebb7c6dd-8623-4760-ae56-04eab3aaee95.png",
+      "source_sha256": "ea9af2994b3a4f6cd1f4d9b1aa8963df9fd7ca8d8d548bf30bc2bf36209f810f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 1,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 2/8. CURRENT DISTINCT POSE: Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-249976ea-4094-42b0-9b5d-5cd6b8af5019.png",
+      "source_sha256": "d1ec677f12f42522ee58e87dca84f4a0c7e924c61dadc41fde506857bd40f3b0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 2,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 3/8. CURRENT DISTINCT POSE: Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-48543892-c21b-49fd-ad61-cbf85d5d99c4.png",
+      "source_sha256": "ab2b00226804d5a6d757db71f97d0108345afcc08531a75b076ed301af34866c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 3,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 4/8. CURRENT DISTINCT POSE: Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0095aa6f-e231-4b0a-bfb4-15558051f8bb.png",
+      "source_sha256": "2a5fda5919a5ee4b7b3c3df1f77e875bf3e8876d0093063c58fbd922a3e295dd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 4,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 5/8. CURRENT DISTINCT POSE: Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2e2eb8ee-74ef-4def-83f6-797bae8fe775.png",
+      "source_sha256": "6e351720c51d69580e292aa03c68558cc7817ea34db39fc643bce0afb8525fd4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 5,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5bc5cbc0-0468-4205-9024-0fbf69cb09c1.png",
+      "source_sha256": "6df130b1d37cfe81a8b706e01dc19592623cd557ed049c9c3efe76fc8952a32c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 6,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 7/8. CURRENT DISTINCT POSE: Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5515617d-fe75-4645-89e6-6238ed6c9092.png",
+      "source_sha256": "766643c6de9ea4fc97e268097735942b2e090af8e08cd747f6c03432b9c9257a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "Walk",
+      "index": 7,
+      "runtime_action": "walk",
+      "kind": "character",
+      "pose": "Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME PlagueDoctor. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical PlagueDoctor IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A tall Japanese wandering plague doctor in a plain broad dark hat, ONE ivory beaked mask with dark eye mark, long dark navy coat with muted plum lining, simple brown sash and dark boots. ONE plain wooden cane in left hand and ONE small muted teal medicine vial in right hand. Design at 58 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action walk, chronological key pose 8/8. CURRENT DISTINCT POSE: Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ae9b0556-8e21-40e3-a23a-246ff06a3a67.png",
+      "source_sha256": "a7857c30df848713441ddc404dcf767f116235dff58f1a46fdbeface553d69ec",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Walk/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 0,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "pose": "First appearance: a compact readable core, sparse main color shapes.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 1/6. CURRENT DISTINCT STATE: First appearance: a compact readable core, sparse main color shapes.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c9ab30bc-d550-49ec-8d1c-5fd7d261f917.png",
+      "source_sha256": "2fe1229661bde5b2c4126d7a0fd8aa787e36ee85b9a5e2e4ce114b221ca30406",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SerumVFX/Serumvfx/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 1,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "pose": "Early expansion: the same main shape opens slightly, first square accents separate.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 2/6. CURRENT DISTINCT STATE: Early expansion: the same main shape opens slightly, first square accents separate.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0feee775-4002-4c09-b37a-18d80622eb26.png",
+      "source_sha256": "7d5231f589f3c60655615b48888d04c66b71c55edadd33f772df854898970299",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SerumVFX/Serumvfx/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 2,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "pose": "Rising action: main contours expand or rotate a little, no extra objects.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 3/6. CURRENT DISTINCT STATE: Rising action: main contours expand or rotate a little, no extra objects.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b8090d53-5838-4e34-95ea-de3a941cb917.png",
+      "source_sha256": "b04baee2f45d6063dbfd0b52b4dc6dd6b427001f5aa5f0db3633600b509a0681",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SerumVFX/Serumvfx/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 3,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "pose": "Peak state: the clean full intended effect silhouette, sparse and readable.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 4/6. CURRENT DISTINCT STATE: Peak state: the clean full intended effect silhouette, sparse and readable.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6264f8a2-1050-4e91-821f-a17c31900978.png",
+      "source_sha256": "4d26f7382107f1ba388b2336fba7c82972886a0f40d4f75bd428b213ca893e3d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SerumVFX/Serumvfx/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 4,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "pose": "Late state: main shape retracts or breaks into a few broad pieces.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 5/6. CURRENT DISTINCT STATE: Late state: main shape retracts or breaks into a few broad pieces.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-850ab479-bef4-4109-a7dc-dc52bda1f5c9.png",
+      "source_sha256": "cddfbc478fac7a8856c0ee661be21980b06f03464da4a58cbc545390cd2e40a1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SerumVFX/Serumvfx/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/PlagueDoctor",
+      "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "action": "FX/SerumVFX/Serumvfx",
+      "index": 5,
+      "runtime_action": "serumvfx",
+      "kind": "effect",
+      "generator": "procedural-transparent-terminal",
+      "planned_empty": true,
+      "source": "raw/FX/SerumVFX/Serumvfx/005.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_sha256": "53d6488dbd5d165c379166e2184728081b9965d13c06505b266f7250cd6e6fd7",
+      "pose": "Intentional invisible terminal retained from the original animation.",
+      "prompt": "No generated drawing: an explicit transparent terminal preserves disappearance and the original hold time.",
+      "original_terminal": "Humans/Alchemist/PlagueDoctor/SerumVFX/SerumVFX/002.png",
+      "old_visible_seconds": 0.4,
+      "old_terminal_blank_seconds": 0.1
+    }
+  ]
+}

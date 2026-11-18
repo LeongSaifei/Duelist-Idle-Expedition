@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "CannoneerShellExplosion",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/ShellExplosion/Shell_Explode/000.png",
+    "body_height_px": 441,
+    "target_height_px": 28
+  },
+  "calibration_notes": "First compact burst from y421 to862 maps28 logical pixels; centered blast at(615,650), retains existing centered impact pivot.",
+  "animations": {
+    "Shell_Explode": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/000.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/001.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/002.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/003.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/004.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ShellExplosion/Shell_Explode/005.png",
+          "anchor": [
+            615,
+            650
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

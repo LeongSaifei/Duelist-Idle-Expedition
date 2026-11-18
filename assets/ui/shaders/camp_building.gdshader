@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 #include "res://assets/ui/shaders/camp_lighting.gdshaderinc"
+uniform bool preserve_base_color = false;
 uniform float hover_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float press_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float motion_enabled = 1.0;
@@ -13,10 +14,13 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	float luminance = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 color = mix(vec3(luminance), tex.rgb, 0.83);
-	// Lift heavy black timber into sunlit brown without washing out roof detail.
-	color = mix(color, vec3(0.66, 0.62, 0.50), 0.18 * (1.0 - luminance));
-	color += vec3(0.035, 0.030, 0.020);
+	vec3 color = tex.rgb;
+	if (!preserve_base_color) {
+		color = mix(vec3(luminance), tex.rgb, 0.83);
+		// Existing static grade for the other town buildings.
+		color = mix(color, vec3(0.66, 0.62, 0.50), 0.18 * (1.0 - luminance));
+		color += vec3(0.035, 0.030, 0.020);
+	}
 	vec2 scene_uv = camp_coordinates(camp_position);
 	float facing = 1.0 - smoothstep(0.1, 0.85, UV.y);
 	color = camp_surface_light(color, scene_uv, TIME * motion_enabled, facing);

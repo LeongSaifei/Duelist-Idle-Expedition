@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "unit_name": "ClockworkSniperLaser",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Laser/Laser_Aim/000.png",
+    "body_height_px": 17,
+    "target_height_px": 1
+  },
+  "calibration_notes": "The designated beam cross-section at source x625 spans y616..632 inclusive:17px maps to1 logical pixel. Reticle and end marks are outside the ruler. Five accepted states at2.5fps preserve the original2-second telegraph; rejected source5 is omitted and never retried.",
+  "animations": {
+    "Laser_Aim": {
+      "fps": 2.5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Laser/Laser_Aim/000.png",
+          "anchor": [
+            625,
+            624
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Laser/Laser_Aim/001.png",
+          "anchor": [
+            625,
+            624
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Laser/Laser_Aim/002.png",
+          "anchor": [
+            625,
+            624
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Laser/Laser_Aim/003.png",
+          "anchor": [
+            625,
+            624
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Laser/Laser_Aim/004.png",
+          "anchor": [
+            625,
+            624
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

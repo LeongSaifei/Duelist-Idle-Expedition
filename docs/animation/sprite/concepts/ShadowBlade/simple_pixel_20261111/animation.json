@@ -1,0 +1,512 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShadowBlade",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 990,
+    "target_height_px": 38
+  },
+  "calibration_notes": "Manually measured canonical hood crown214 to soles1205 (~990px); root midpoint627 floor1200; weapons and scarf excluded. Each collapse reviewed separately.",
+  "animations": {
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 24.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/006.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/007.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack2/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/006.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/007.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Crouch": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Crouch/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crouch/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crouch/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Crouch/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Slide": {
+      "fps": 15.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Slide/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Slide/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Slide/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Slide/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Slide/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Slide/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 12.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            627,
+            1200
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Assassin/ShadowBlade/Afterimage",
+      "manifest": "effects/Afterimage.json"
+    }
+  ]
+}

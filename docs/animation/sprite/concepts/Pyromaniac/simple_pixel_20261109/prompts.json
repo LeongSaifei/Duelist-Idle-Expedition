@@ -1,0 +1,1162 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Humans/Alchemist/Pyromaniac",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 1/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Early anticipation: bend knees slightly and shift weight backward, prepare the class-specific attack described below.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-850991b0-af26-410a-b57e-a6a6eb646bd7.png",
+      "source_sha256": "e6154c5215b59f635de04cedd1bd1137ae50a54d14fb60b81d28a45384c457af",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 2/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c31ae13a-10ab-4191-80e4-b7e140932410.png",
+      "source_sha256": "5d8c945d602041cfaadeb35ac33b1b706680ca9409b73c9c196eb394f1b8c0eb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 3/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Peak windup: hips coil and working equipment reaches its largest preparation angle, front foot poised to advance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-04715f44-d40a-46fe-9702-3572e89142a7.png",
+      "source_sha256": "e9ceb440bfe668aa4f151431664605a4a67a94e7f028e50c399850b156ea4643",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 4/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-62c9ea7a-9aea-42ca-9b74-627f63128347.png",
+      "source_sha256": "042042d70df14c797493623a2bf041cc882cde6976d7ed0635f296cedea61edb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 5/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Attack event: full extension or clear firing recoil of the class-specific action, gaze directed at the right-hand target.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ad4d4261-fcd7-47ab-8506-eb493d5e9e01.png",
+      "source_sha256": "4584706edbcc821c7d2a4cd8df7b3cea45117b7c6e21897303d63b9696c3173a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 6/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Follow-through: weight over the front leg, shoulders continue the action, sleeves and equipment trail naturally.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ac282b26-5294-41e6-ba77-c449fee4a593.png",
+      "source_sha256": "31111ea80cae6bc5852ed65279b73184354354619d0ae7f70fca867e7492c3cb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 7/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-56455bbc-bb81-40cd-8f03-240199c251a0.png",
+      "source_sha256": "d8ee3282037f06ebde84cc6b837a204469eaa956c5f5695db95c9a1483e6d3b1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "character",
+      "pose": "Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack, chronological key pose 8/8. CURRENT DISTINCT POSE: Brace the double-barrel flame projector with both hands, aim and release a few short angular orange flame tongues toward the right; no large fog or realistic fire. CURRENT KEY POSE: Closing recovery: return almost to the canonical ready hold, cloth still settling and weight centered again.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c1e6ce37-c912-4d9d-b45a-7149b7041234.png",
+      "source_sha256": "54ff37d56b121e1a2f7306bd99e292e21b6f6134ad39cbd633070f5ec1900b27",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 1/8. CURRENT DISTINCT POSE: Staggering after a fatal hit: torso loses balance, knees bend, weapon lowers, full body proportions unchanged.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e8c1fe1a-ff07-4007-9475-520038fcb7af.png",
+      "source_sha256": "a8c1f34d45a780288e8815280ff4e17c6b9a56dd7d11b6f1cb2f0865e31f7b99",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 2/8. CURRENT DISTINCT POSE: Knees buckle: one knee approaches the floor, free hand begins to reach down, head bows.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9c75918c-9df5-4ad0-a21c-599ad3366ea2.png",
+      "source_sha256": "0ae42e0e915d69c7fdb7a00a2853f83e40f23bc13c339eed3502cd00de6587c5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 3/8. CURRENT DISTINCT POSE: One knee and supporting hand touch the invisible floor, torso tilted forward, equipment held very low.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-87fcde64-de95-406a-9503-ed5c7259aa5a.png",
+      "source_sha256": "d018400251ca57ca3698d1f4f4a89996f7539671358166415c4c4683bed89596",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 4/8. CURRENT DISTINCT POSE: Both knees collapse, torso pitches toward the right, rear arm stretches for balance, cloth folds into broad blocks.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-347f4d60-c12a-4aca-a1b3-92d147a7d6d7.png",
+      "source_sha256": "e6ff396d2ed251fea6d7e05b7c643d91ffba20fd6a022bd2ccdeb39c1a88f8d4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 5/8. CURRENT DISTINCT POSE: Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-01921d78-6239-4420-9a14-78367b20f4d0.png",
+      "source_sha256": "c7a4be4b519d08a115b3da1a1830cfdaaa81c5cb025980fdfa520abfe9e30059",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 6/8. CURRENT DISTINCT POSE: Torso and hip reach the floor, head lowered, one knee still bent; keep the same skeletal lengths as idle.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2ced8fce-5f57-459b-a72c-486be57fc644.png",
+      "source_sha256": "4c028cebc1462e1980078b768e93d04b29631620bb38f3411871baf5462dcd81",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 7/8. CURRENT DISTINCT POSE: Almost fully prone toward the right, legs extend as the body settles, weapon rests naturally beside the hands.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b8aa70fe-566a-437f-bcae-70381cdcbb74.png",
+      "source_sha256": "71d7c9cd8bb575a1e629deea6ee4c42a09a068597cca15b60ee07b873fa51b1f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "character",
+      "pose": "Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action death, chronological key pose 8/8. CURRENT DISTINCT POSE: Final motionless prone pose, head and torso low on the invisible floor, limbs settled; no gore or disappearing body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8943271a-aff0-4d15-9049-88f85eb584a0.png",
+      "source_sha256": "be446715d6d9bb3ad42234111cd83dfb02f263edbb9ff529d3cdb3ca1a3ce5f8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 0,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 1/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Initial preparation, arms and knees begin to move.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3049281b-4ebb-4de4-b912-ce54d2611cd9.png",
+      "source_sha256": "a4f8c5deadfe7e6099ec76a46e4462d04d82ad526a9d6569d451278700d5bd73",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 1,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 2/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Windup deepens, weight shifts and class tools are positioned.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c0c6be91-c36b-4238-984f-db050297a9e1.png",
+      "source_sha256": "a0fe78d60d4df9b567e674eaf1281d398cca89b7732e8fc22e32986242e34438",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 2,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 3/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Peak preparation just before the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-33bba21f-e68f-4bf9-9701-80188b19da35.png",
+      "source_sha256": "feec37c8640c9d1ac72f416dff6616990206baf271895f7f3d48b3f8598101e7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 3,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 4/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Clear main action event with full intentional limb extension.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-defec165-10b7-46d7-8734-0f73aff73e0c.png",
+      "source_sha256": "e8d20a8c1fba6d0a19f9f1b41305e9f571ca5829d64ee673794d19a904ebca23",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 4,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 5/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Follow-through and weight settling after the action event.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-647970a0-1206-4fc1-ab5f-7ae4b295eea0.png",
+      "source_sha256": "7e9a82004e436041e514fb4aae1918bc2895bcdc2d321dc585a7409104910407",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Fire_Wave",
+      "index": 5,
+      "runtime_action": "fire_wave",
+      "kind": "character",
+      "pose": "Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action fire_wave, chronological key pose 6/6. CURRENT DISTINCT POSE: Sweep the flame projector through a small low-to-high forward arc with both hands, emit a short flat orange flame tongue, brace recoil and return to idle. CURRENT KEY POSE: Recovery into the canonical ready posture, keeping the same equipment.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-06a0988f-f214-4ada-b9ca-ba3c8b86a6ba.png",
+      "source_sha256": "bdff2013d93a4d5009ac3536950923c6902ffd96b572f20d3741f3cb5604a6a4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Fire_Wave/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 1/4. CURRENT DISTINCT POSE: Impact starts: torso recoils backward, chin lifts slightly, elbows draw equipment inward, knees flex.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7412d445-b325-478e-81d7-7265cd1ffda0.png",
+      "source_sha256": "dbb4a77ce3730ee9aa346016f1787695986a18c9a47af2a448f7ba638de0f1f0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 2/4. CURRENT DISTINCT POSE: Maximum recoil: shoulders lean back, one heel pivots, cloth follows the hit; keep full original limb proportions.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c32ec09b-9ffa-4617-a8c0-8e85b615f5e2.png",
+      "source_sha256": "88559f7d17355345759811975417e90e2b6b4498112829155cfcfe3de09f80e5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 3/4. CURRENT DISTINCT POSE: Recovery begins: torso moves forward toward balance, hands reopen the guard and feet brace.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d1d79445-ed2f-4ed9-b8d9-c5d84c9cf98a.png",
+      "source_sha256": "31cf40a47ba01b60266b864a7831a0a13299a28283165825381423554a3d5d9c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "character",
+      "pose": "Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hit, chronological key pose 4/4. CURRENT DISTINCT POSE: Last recovery pose: upright ready stance nearly restored, one sleeve or weapon still settling, eyes toward right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2d8ff029-fe6e-4109-9c35-8cd89077ef29.png",
+      "source_sha256": "2e4a71d8914532b7b8bd25b313f7f691dc2e903af4dbd4bd413a413876ffd833",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 0,
+      "kind": "character",
+      "pose": "Neutral ready idle establishing body ruler, class costume and equipment.",
+      "prompt": "Use case: stylized-concept. Asset: ONE full-body SINGLE neutral idle pixel sprite of Pyromaniac. Image 1 is the mandatory pixel STYLE and detail ceiling; image 2 is the approved simple Chronomancer STYLE family (do NOT copy its clothes or tools); image 3 is ONLY the old Pyromaniac IDENTITY, never its detail density. REDESIGN as an actually simple sprite at 48 logical pixels crown-to-sole, about 12–18 flat design colors, 2–3 large contiguous flat color shapes per garment, consistent LARGE square pixel steps, minimally marked face. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Calm ready idle with both feet planted, three-quarter RIGHT-facing. Head, torso, hands, feet and weapon must be readable at the tiny logical height. Image must look like a nearest-neighbor enlargement of that tiny hand-drawn sprite, never a detailed illustration with a pixel filter. Preserve main silhouette and class equipment, simplify all texture/trim/engraving. Flat unlit colors, no lighting highlights, no soft shading, no gradients or antialiasing, no scattered pixel noise. Entire figure and weapons safely inside square canvas with generous margins, body roughly middle 65% image height and soles near 85% height. Transparent PNG with real alpha0 outside silhouette. NO floor, NO ground/contact/cast/drop shadow or ambient occlusion, no background, halo or fog. No text, grid, strip, multiple poses or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.local/artifacts/sprite-style-audit-20261109/frames/089.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3470c5e0-708b-42bb-8940-762dfaa1dc30.png",
+      "source_sha256": "86878e906bf29578ac171007a0012edb96a5053dd4a04fd138adbbc64945a8ff",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 2/8. CURRENT DISTINCT POSE: Breathing begins: chest lifts one logical pixel, shoulders gently open, wrists follow; boots remain planted.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9e99407d-bc5b-44c7-b217-ca6caf7ae416.png",
+      "source_sha256": "19e8cd466d90d267a0a445d9f426918d23a7c988121d0dab5781e8ba56e827e7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 3/8. CURRENT DISTINCT POSE: Breathing reaches its upper pose: elbows flex slightly, cloth hems lift one logical pixel without changing costume.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8d7c7d43-dce5-40b4-a01b-08e2c98e31b9.png",
+      "source_sha256": "f9d10d7e21174d8cfa1c1633b1eb0f46617420e0267a76e73691757ef48bf0f6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 4/8. CURRENT DISTINCT POSE: Exhale starts: shoulders settle, weapon hand turns slightly inward, visible cloth fold groups change subtly.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-430b4f48-5347-46d5-810f-d06ec5b34461.png",
+      "source_sha256": "f9a0d90fe3018f1af8b8dd40b052c36ce1c6c74f158fa5fb2efa5cb864f6dcf4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 5/8. CURRENT DISTINCT POSE: Relaxed low breathing pose: torso settles one logical pixel, wrists lower a little, feet still fixed.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6b0bcc41-3b67-4707-8a98-531053f6c3e5.png",
+      "source_sha256": "848c627896f1cacfb2240c22af1ed2a9c2306c776c263dbc5119342b195958a3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight eases toward the rear hip, front knee slightly soft, cloth hems swing gently back toward the body.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ed698eef-155c-4a10-a7d7-f6530cd68003.png",
+      "source_sha256": "a1b35647c9086778bee0a54d85188f0ba92b70f87dd37eb8527d3481692f0b5b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 7/8. CURRENT DISTINCT POSE: Weight returns to center, elbows and equipment approach the neutral hold, small head turn toward the right.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-91627247-0e05-4b7e-92d9-a659c3b2ac08.png",
+      "source_sha256": "79c9c313f2266e64e2eaffc8332168c008b802869a1c5b9a8a4c7cf729584ec2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "character",
+      "pose": "Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action idle, chronological key pose 8/8. CURRENT DISTINCT POSE: Loop closing pose just before neutral: shoulders relaxed, cloth and wrists follow the settling motion.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-88a22df5-b894-436c-bb93-b72e50f68bee.png",
+      "source_sha256": "ee423a1aec55352c67990261dc19ceb2f01e31ff66d0b81415e67b85a62a6482",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 1/8. CURRENT DISTINCT POSE: Right/front foot contacts ahead, left/back leg stretched behind, arms and carried equipment counterbalance.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-77507ebb-a7b5-4135-b75f-7216fff8e9e0.png",
+      "source_sha256": "38fbedf2e731bf09e8d32ac1dc464e35fff89e28e0963d5ba4a9d9bd30c6d774",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 2/8. CURRENT DISTINCT POSE: Weight loads onto the right/front foot, both knees bend slightly, rear heel leaves the invisible floor.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b265ee98-1d70-4a94-a5a5-9c634e854e5d.png",
+      "source_sha256": "91925d83525ff361823889eb84aafb8dbae728e1401983f812f4ebe4dd4ee985",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 3/8. CURRENT DISTINCT POSE: Left/back knee swings forward under the hips, supporting right foot pushes off, cloth trails backward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5b6c0406-2cb6-4161-bf14-6c815a5844a5.png",
+      "source_sha256": "57d881a1287a089c01e245366c991ea686fc19fd6100168f722e4a90786face4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 4/8. CURRENT DISTINCT POSE: Passing-flight pose: left knee reaches ahead, right leg extends behind, both feet briefly above the virtual root.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-619e94d0-7eaf-4b3d-9c79-7ef30664bf4b.png",
+      "source_sha256": "fc9d1be9dedbd0f5313d43aee7f0071479377e4c46436f9237913dde7f3290d3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 5/8. CURRENT DISTINCT POSE: Left foot contacts ahead, right leg stretched behind, opposite shoulder leads, equipment remains securely carried.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-24e1f50e-7fb7-4416-be5d-fe14152a51ac.png",
+      "source_sha256": "78aa08a687292c133d301de4302431bc5ec57f825106ff127263ed9774c6b255",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 6/8. CURRENT DISTINCT POSE: Weight loads onto left foot, right heel rises, knees compress for the next push, cloth moves forward.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c3c27625-4563-42ee-ba5c-6771b63c94fa.png",
+      "source_sha256": "688d9782d226a60d775b5bcaf8c065455b9e2af11790e93f842452fed0b58cf6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 7/8. CURRENT DISTINCT POSE: Right knee swings forward past the hips, left foot pushes off, hands counterbalance without swapping weapons.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-17e8ec2a-d094-4f93-adcb-efe809d91506.png",
+      "source_sha256": "c21ecf3f05dbc0a622372d1decb0446a08b918a84246c3e52acbd2d123b77f00",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "character",
+      "pose": "Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Pyromaniac. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Pyromaniac IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad adult Japanese fire trooper in a plain russet coat, navy trousers and dark boots, simple bronze back tank and ONE thick hose leading to a compact double-barrel bronze flame projector held in BOTH hands. No firing flame in idle. Design at 48 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action run, chronological key pose 8/8. CURRENT DISTINCT POSE: Opposite passing-flight pose: right knee forward, left leg behind, cloth returns toward frame one for a smooth loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a8c2619e-5534-4538-94d9-c715cfc6fff2.png",
+      "source_sha256": "fd83915068044f522b0d0ff35c715b748a47bcbc92a4a9eb60abb7b9d17ae7d8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 0,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 1/6: shape relaxed, initial grouped clusters. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 1/6. CURRENT DISTINCT STATE: Loop phase 1/6: shape relaxed, initial grouped clusters. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-64f28027-eb4f-4ad4-8ce7-2fe4d10d6674.png",
+      "source_sha256": "ef5cdcb9fb56135086a3f3331051f75e6198670ff251f630a0e6e1c2fe1896d1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 1,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 2/6: clusters gently opening. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 2/6. CURRENT DISTINCT STATE: Loop phase 2/6: clusters gently opening. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-fc1b7e91-dba6-4bfc-84fd-bee962c806b4.png",
+      "source_sha256": "6ffad9b2899d09c3a188a2dd629269ec861ba7e937388ee2fe260ca6a173303a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 2,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 3/6: broad contours at their outward position. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 3/6. CURRENT DISTINCT STATE: Loop phase 3/6: broad contours at their outward position. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9ef69577-7da8-4638-9da9-3283a90fbcac.png",
+      "source_sha256": "7df12aeef0b240e7fab825a24295ee2dcf1575b53c268146261552a97f3f670b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 3,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 4/6: subtle rotation and separation, shape still intact. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 4/6. CURRENT DISTINCT STATE: Loop phase 4/6: subtle rotation and separation, shape still intact. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-71e2208e-c29c-4eff-b3aa-501e860e5069.png",
+      "source_sha256": "85cdf7d376ba13a8e449f8afece2c2ea28baa99ac96da7e5b460b3645867bfd7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 4,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 5/6: clusters drawing back inward. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 5/6. CURRENT DISTINCT STATE: Loop phase 5/6: clusters drawing back inward. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-34f5744e-c0d1-45a1-8ede-6468927d7e1f.png",
+      "source_sha256": "1bbf9fcc74fa1851403c9ad7404e29ad17aec9a6268652ab3cc7235b48bd804a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/FlameWave",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/FlameWave/Fire_Wave",
+      "index": 5,
+      "runtime_action": "fire_wave",
+      "kind": "effect",
+      "pose": "Loop phase 6/6: contours return near the initial state. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FlameWave for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short horizontal wave of THREE broad angular muted orange and russet flame tongues flowing RIGHT, no smoke fog, light bloom or person. Design for a tiny final logical height about 50px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fire_wave, independent state 6/6. CURRENT DISTINCT STATE: Loop phase 6/6: contours return near the initial state. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-31e15947-339f-4a07-84de-fb3cdec01f7e.png",
+      "source_sha256": "48c1572e5c3c09f1dc10746484e0112382d1e407a737d17f4f14707da5e9aa86",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/FlameWave/Fire_Wave/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/GroundFire",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/GroundFire/Ground_Fire",
+      "index": 0,
+      "runtime_action": "ground_fire",
+      "kind": "effect",
+      "pose": "Loop phase 1/4: shape relaxed, initial grouped clusters. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: GroundFire for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small low horizontal strip of THREE separated angular orange/russet fire tongues, no floor, black smoke cloud or person. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action ground_fire, independent state 1/4. CURRENT DISTINCT STATE: Loop phase 1/4: shape relaxed, initial grouped clusters. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6a0d668d-e591-4775-922e-a9552d63de7b.png",
+      "source_sha256": "76e656685f556ab2f939d196bbf30e2a8dbae1038b121d824ecdc58fde3c97f1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GroundFire/Ground_Fire/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/GroundFire",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/GroundFire/Ground_Fire",
+      "index": 1,
+      "runtime_action": "ground_fire",
+      "kind": "effect",
+      "pose": "Loop phase 2/4: clusters gently opening. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: GroundFire for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small low horizontal strip of THREE separated angular orange/russet fire tongues, no floor, black smoke cloud or person. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action ground_fire, independent state 2/4. CURRENT DISTINCT STATE: Loop phase 2/4: clusters gently opening. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0e64a4fd-95c3-4c83-a315-da4a12183528.png",
+      "source_sha256": "a245137782ebc3d29e391f62813c7cd43e6be0ab1b2269be174d28efd252decb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GroundFire/Ground_Fire/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/GroundFire",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/GroundFire/Ground_Fire",
+      "index": 2,
+      "runtime_action": "ground_fire",
+      "kind": "effect",
+      "pose": "Loop phase 3/4: broad contours at their outward position. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: GroundFire for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small low horizontal strip of THREE separated angular orange/russet fire tongues, no floor, black smoke cloud or person. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action ground_fire, independent state 3/4. CURRENT DISTINCT STATE: Loop phase 3/4: broad contours at their outward position. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-477de798-39f8-42e6-8113-2f875817d47f.png",
+      "source_sha256": "fe5708f3f46c432a1eaa87acb1ca5914f7fa4c198c378b24899158eab63b6fb1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GroundFire/Ground_Fire/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Humans/Alchemist/Pyromaniac",
+      "role_id": "Humans/Alchemist/Pyromaniac/GroundFire",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109",
+      "action": "FX/GroundFire/Ground_Fire",
+      "index": 3,
+      "runtime_action": "ground_fire",
+      "kind": "effect",
+      "pose": "Loop phase 4/4: subtle rotation and separation, shape still intact. No complete disappearance in this loop.",
+      "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: GroundFire for Pyromaniac. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromaniac identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small low horizontal strip of THREE separated angular orange/russet fire tongues, no floor, black smoke cloud or person. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action ground_fire, independent state 4/4. CURRENT DISTINCT STATE: Loop phase 4/4: subtle rotation and separation, shape still intact. No complete disappearance in this loop.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromaniac/simple_pixel_20261109/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ed5075d7-4f77-4998-ba20-c9d6b5753f4a.png",
+      "source_sha256": "cdae867c410f52da333f513eeec2938c30103dabe90572d00ebf5bdfbb49768a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GroundFire/Ground_Fire/003.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

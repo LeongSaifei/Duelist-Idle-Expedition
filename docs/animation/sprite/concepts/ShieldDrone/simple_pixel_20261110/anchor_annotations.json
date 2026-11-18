@@ -1,0 +1,76 @@
+{
+  "unit": "Monsters/Clockwork/ShieldDrone",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 555,
+    "reference_crown": [
+      625,
+      360
+    ],
+    "reference_sole_y": 915,
+    "root": [
+      625,
+      1140
+    ],
+    "notes": "Canonical body ruler y360..915 maps26 logical pixels. Root y1140; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Small drone death sources0,1,3,6,5,2,7,4 descend from the virtual hover floor before grounding the tilted housing and folded shield arms. Preserve26px logical body height.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1140
+        ],
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1000
+        ],
+        [
+          625,
+          940
+        ],
+        [
+          625,
+          900
+        ],
+        [
+          625,
+          900
+        ],
+        [
+          625,
+          900
+        ],
+        [
+          625,
+          970
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "LaserShot": {
+      "reference_source": "raw/FX/LaserShot/LaserShot/000.png",
+      "reference_height_px": 120,
+      "root": [
+        700,
+        625
+      ],
+      "notes": "Hand-selected cyan projectile core y560..680 maps8 logical pixels, excluding its pale trailing line. Fixed central projectile root; inherited transparent ending preserved.",
+      "frames": {}
+    },
+    "MatrixShield": {
+      "reference_source": "raw/FX/MatrixShield/MatrixShield/000.png",
+      "reference_height_px": 440,
+      "root": [
+        625,
+        600
+      ],
+      "notes": "Hand-selected shield hexagon height y400..840 maps40 logical pixels. Detached gold corner arcs are outside the ruler; fixed shield center with no alpha-box fitting.",
+      "frames": {}
+    }
+  }
+}

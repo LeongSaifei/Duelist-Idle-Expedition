@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Abyssal/TideCaller",
+  "roles": [
+    "Monsters/Abyssal/TideCaller",
+    "Monsters/Abyssal/TideCaller/TidalWave"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Abyssal/TideCaller": 18,
+    "Monsters/Abyssal/TideCaller/TidalWave": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_tidecaller_5e0811a407f7/TideCaller_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "5e0811a407f7"
+}

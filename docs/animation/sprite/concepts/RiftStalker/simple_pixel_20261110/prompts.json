@@ -1,0 +1,975 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Void/RiftStalker",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 0,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f9d7f7fd-0ae9-4b5c-bf5f-c77293d7157f.png",
+      "source_sha256": "85516fe2c8cefffc79f22bdd06299cd269bcb324328e3a92673d67b4bfbd49b1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 1,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7476f842-2b3e-46ae-b5e4-061cf6715029.png",
+      "source_sha256": "183a09b57db01b29e5db47eda3e51ae06106bc6bfef147f8a9abd4677a793eba",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 2,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b83b3fe7-65c1-4f86-8adb-393353b2fc1e.png",
+      "source_sha256": "c402b0221cc5b904109dd3e759e627b89c5ea35227768eb49c80289073cb96f9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 3,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a53e415-8419-4e61-8bc6-4002a739a27b.png",
+      "source_sha256": "39545bf7dbaff6f051f40438c7db12c33ab53a525f7bdea58b58adfdd8b38b20",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 4,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5fb84f76-1bf7-4a84-a562-4fb2f2b2532a.png",
+      "source_sha256": "4bcbcf8c14f11e6c9ec1be36826a404152fc087c50b7e08452bb3da9277d59e1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 5,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e067b69a-6543-4384-88a7-4e7d167ad1e4.png",
+      "source_sha256": "27d375eac7b5a28a4692e2e523e915bd99bddd0fdd315aca4a79a48d5a62aec0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 6,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5c355a0d-1370-4dda-a951-b543bb694a75.png",
+      "source_sha256": "ec96dd2cb589a5d0054df276012a95f4c7f63b792f3470f6113a20c680d78785",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 7,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a309eeeb-317f-4fb4-8155-89f0f6824953.png",
+      "source_sha256": "1232c075b2062159a16278c4929cb32c0ab86781374c7a7f0a3e334b0d75984c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2379d871-bfd4-483b-89ca-176306e2a6b8.png",
+      "source_sha256": "3d032bb3b6b7e71e5e45389df016d5eab2fe6880431a15fd934bb0e36715dfc2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-367a8142-ee45-48d0-9012-1bdc87e70b9a.png",
+      "source_sha256": "7a1d640f42cbba4a0b78e4f843b2a323e4649f9707b25c7213d9c2ee09709a04",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-96eecdc5-17c6-4077-afd1-fde1a6dc4c08.png",
+      "source_sha256": "d20902e0a005ac80423dbc6dc5c44631dde202688ac157359937202a97c50109",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-15183a8a-969a-489e-aed8-bdf6f15b17a9.png",
+      "source_sha256": "f89b12fb757ab45f4fc20dd8b9f4d31b19858f5b6ea6ace431e272ae4013325f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-19aa2e74-bb6f-4fa3-90ba-1c37c61c7731.png",
+      "source_sha256": "6d4db4347eb79988f900730d32793ebdc99f8554746cbb15e8a0b668b5d0ccae",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f5cc6445-8610-41bb-9a43-ee097b8c090b.png",
+      "source_sha256": "2228fb626ccb3b0d5366b140cbe7cbde5dcd02b7c226d26ead082a345380ace8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7c5628f9-b88b-4a37-889a-86db4b470fb7.png",
+      "source_sha256": "c44735a2468c1da70f34d56ef196cac9fa87a78d79dceb401679fa91b7769462",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-19d222af-ab46-44fa-b063-7d6ed4139b36.png",
+      "source_sha256": "91dfaaf860c7df5ea7dff80588efa71758b6bf31b50993c73da98a12db3c9a21",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-06c5f8dd-c395-4e3e-ad67-2818acc2eafd.png",
+      "source_sha256": "7a6b4ee53040229f1bb7f05a8c281f563ea67bc1767111560d80737be18f417f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a7a095af-fd27-4563-9acd-1536ef991a44.png",
+      "source_sha256": "939c71b8a72c71a79ebb330330a424c14ff322fb85f8f6e9aa317620078711b6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9eaa5bab-4a2f-4ffe-8dc7-a8809e67cb73.png",
+      "source_sha256": "8dba8460a5cb836f8cf4b1f38450088d8b964000d9cab12953651c4c3cd4adca",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8f283848-9a5a-4586-868c-28da35a87682.png",
+      "source_sha256": "6ae02098f8fed3ff36ba20c05c99cd970afac0a1ccf44bbd4e0473e5c17d45da",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, RiftStalker. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Design for a logical body height of 42px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/raw_single_pose_20261024/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/026.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ac0f38a1-8418-4b9a-928d-8dc034daf515.png",
+      "source_sha256": "2fa613de527656670714fd834fc05593ea7c07f8e0414f3783d04feab5128283",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eb7e861c-d5e3-498a-832c-2dc71e5cd9b1.png",
+      "source_sha256": "c94e5f99d557865176d4ff2db14326d377e3763de7496c95717eb1acef38fc88",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-df9a21fc-1d38-4c91-875d-3912f8d2ad9d.png",
+      "source_sha256": "a37feb118997d1f554c0a322d7917b8fc162d41a3a20e5aab514d013f382c35f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35a07a91-5516-44b0-b12f-87fc79b3ee3d.png",
+      "source_sha256": "d81b2e55c569807bd31a4fcf294a4a093491ad05fab229c3278d2338443b8c47",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-46869f99-92d5-4c46-94fd-f4085500981f.png",
+      "source_sha256": "efc26e0980027b26393399ed2829f7a339af44ac46bb4a82025d8bc5234cdb84",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6b4c779e-7b0b-414e-98c5-caa524d4315f.png",
+      "source_sha256": "f4cd18eaee1a510bd5df06b2a2db5ebe91b2b5623def28c1102d9e29f0586fbe",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6ab2472e-115c-47c3-b163-3aba899d8b6b.png",
+      "source_sha256": "e52d7ccb3b78429cb44e74503b1ee9e8c408e59028353cd863f5b0e45327ec7c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f24234b4-cec9-4aff-be2e-e7e817b7d10b.png",
+      "source_sha256": "6f01da0fb9a7d7c366464d25aef062ec5f7135b14023d8af680a58b698fefd50",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 0,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b55ddd7c-3def-4d55-b75c-6af0ab3ba331.png",
+      "source_sha256": "8f9a609255c76262a31d860e73dd871f92f03a26ccfb2b62cdd82ccfe90bcf16",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 1,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ea83c1b2-fd9a-4b58-b5c6-3b8a23043d35.png",
+      "source_sha256": "f22f7282131214b94c4a9093c331affa44a879cfce54020111c4a0a38d54a44d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 2,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f4823d96-b557-4a08-a775-10b1c7667253.png",
+      "source_sha256": "a26893dd62d523e0d1258be709cf2e92cee1efd9b982bf57b337978bbea81ba1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 3,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bf44a578-6414-4773-a283-2dc54a210d28.png",
+      "source_sha256": "9ff24c27a8f4eacbac1c867703b3b4a4d1a380570d0f6e6ed414f8bd9a165059",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 4,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e72682a0-b350-4d52-85e7-9f75b89be466.png",
+      "source_sha256": "ef8596d100c0eb314067d0734231285df6bfd4dc96016a3dd03d35f7addd48ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Roll",
+      "index": 5,
+      "runtime_action": "roll",
+      "kind": "main",
+      "pose": "Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action roll. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Perform a compact evasive tumble: crouch, gather limbs, rotate the compact silhouette, land low, unfold, return to ready. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e55a10b4-b8c6-4a24-8aae-5814d5b10538.png",
+      "source_sha256": "8846406dfe6c82bd40b6b643f58661d5b63663173fa1662bea83685922862a6c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Roll/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-43f28d22-7118-4000-b1c8-4adba451cd4e.png",
+      "source_sha256": "06a456d528cdfc9d00bfc13c5f30867523d1bdbc2f84c01a8918a9745e7bf626",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3aaca1e6-25b8-459c-8f1b-50ba500f3494.png",
+      "source_sha256": "f14932fcb77b1c58021d24a2dac643b0d26e804a8cf8dfd43814d9e60760471b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b4bfcab0-d17e-40cf-9558-8ba770405f56.png",
+      "source_sha256": "a313738611f45fcac05845e7defa6a051a4651f264b02752addc675be4db63a7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-69fe89af-c70d-4a16-9509-29c723949175.png",
+      "source_sha256": "b9192ca417bf587b6b6f36dd4924aa001d343205172d4a8860d9d6cb1f9ad687",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b50e77c7-4aab-44a3-aaff-6c8a4284c794.png",
+      "source_sha256": "b4264dd3eac8d3cb1f1c601292cc1c0d99b5255599c69b880c8476ca8a6fbd77",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f823978a-2932-4cec-8065-0ac2dd0359d6.png",
+      "source_sha256": "84083139056efa0a40d5ea25901b388912a43e1754a8048f2f11b2f10eb81fd8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-45280af6-2325-4579-ad19-b8c4a06ef08f.png",
+      "source_sha256": "38f2734aa01c0850821dcdd341ccd10bd90d5b01f8d7355a5b7495b0b367637c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/RiftStalker",
+      "role_id": "Monsters/Void/RiftStalker",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0494f7d5-991a-4f1e-bff4-853a22b582e4.png",
+      "source_sha256": "2dc6d7d3f744d6da17e4f4e69c9ac3fac30ddd980ea82e2373b8ff2da9d2eee6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

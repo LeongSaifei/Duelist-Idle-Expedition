@@ -8,7 +8,7 @@
 
 ## 内容与交互
 
-- 人类、妖异、灵宠三卷，当前共 128 个本体角色：50 / 50 / 28；数量以正式图录为准。
+- 人类、魔物、灵宠三卷，当前共 128 个本体角色：50 / 50 / 28；数量以正式图录为准。
 - 搜索中文名、英文名或系谱；系谱筛选随当前卷切换。
 - 同类别卡片共用像素比例和脚底基线；附属特效收在角色动作菜单里。
 - 中间大图支持动作选择、重播、暂停和倍速；显示角色定位。
@@ -19,6 +19,8 @@
 - 图鉴与其他管理页面共享 `assets/ui/game_theme.tres`；页面切换不替换窗口主题。
 
 ## 数据与资源
+
+角色正式名、一级阵营和二级类别以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。居所、图鉴与玩法模板共用此表；存档的随机人名保留为昵称，不覆盖正式名。
 
 `data/character_almanac.json` 保存按完整 ID 区分的展示文案：`summary`、`role`、`skill_name`、`skill`、`advice`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。已有战斗系统可继续通过 `set_enemy_details` 提供真实属性。
 

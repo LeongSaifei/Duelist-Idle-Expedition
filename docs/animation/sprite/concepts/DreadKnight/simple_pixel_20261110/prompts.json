@@ -1,0 +1,1021 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Undead/DreadKnight",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 0,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-91d7fc92-fac2-4791-8e94-7da5f1c94109.png",
+      "source_sha256": "cfa5db74341b3ba619212dbd4b5ed6f8c503f54ae6cec8fa5695d233dc2b55e6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 1,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-27b36801-cf46-4691-ab12-face97e675d5.png",
+      "source_sha256": "837d94b0c53869a988d14f904381eecf5e42be15df5df740e681df517f896ba0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 2,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3ef8db5b-1df8-4fd1-9958-2c6fed300275.png",
+      "source_sha256": "fee6055c73688b5166a6235e066f9bef5d42df942198a2e450bfa007ad449d6a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 3,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9c494e81-cfef-461b-a51c-50353da4c472.png",
+      "source_sha256": "425354b9d1ab7fa6bff98f77d81c3e0f9c23e25a01919879e4c8b58ac5e18555",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 4,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-844c8286-ff00-4bf8-b3cf-8ee2aa39d34b.png",
+      "source_sha256": "561edf3b06e25b51e79e9f97b8f6da3bffe92682c769eaecdae826a019f58d20",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 5,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-465d8fe0-95fc-467a-9f59-c1875291feeb.png",
+      "source_sha256": "93e5bbb4f29a251bb832a0d0efb6f3339eca8e8cb4d6395e386ac897ebdd8c0e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 6,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-25cb3db3-c4d1-4682-98d0-753d09ca21cc.png",
+      "source_sha256": "cf00edd421b292beb52ecd1d1a851ca95e4bd27c876d855c81877aef66f61709",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack1",
+      "index": 7,
+      "runtime_action": "attack1",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack1. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3126cbd2-8b46-45ec-ac3d-5efc0cfe4a44.png",
+      "source_sha256": "aaba8a6b7be01e5488f6e06198177f7d9a7b5f4a4fa1a3f14a23310724f67cf5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack1/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 0,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7c71287d-453b-4987-8b4b-fd6214a622f5.png",
+      "source_sha256": "7591e4a2658a07b60ce052ae73bb92ed8c87e68345ff87993122a92fe23e96ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 1,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1f8c0a20-6af0-4ab8-bed2-ff86f6921027.png",
+      "source_sha256": "b7ea7250ba2f854d47f03e0a42d1218246fcbfff1a302a1e40697b7dd82c50ef",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 2,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-42a3c06d-68cf-4662-852d-d03281d59e6d.png",
+      "source_sha256": "fbab2a11813dde0dcb566f7497e2a3ffaa74341c6026b35d7b155c28ea23c3e1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 3,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c2feac87-3a56-40ff-9a71-6469f407fbff.png",
+      "source_sha256": "e70de3f13f5f7846f38c923a93454b288596c40737593f8c51e79efa1205064e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 4,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-d61f579c-0345-4721-901c-f94b325338ef.png",
+      "source_sha256": "4ab687d7a9024192ac8511a29fef83e7357495f9a3aa42f89a8d3da073270744",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 5,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1e8c4ea4-af5b-47ac-9938-2c9806a5f8c3.png",
+      "source_sha256": "b08ddaa4fd0b0a88baa68f4022d11a37510ffa3bf81dc59e4cf8007be160c22c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 6,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bf4a7afd-7f63-4886-bbe2-69f34ffa2639.png",
+      "source_sha256": "56f4168ad039d17d2d2b6fa5d0f489bd69e9943b875d475ceb2d366fad3dcb75",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Attack2",
+      "index": 7,
+      "runtime_action": "attack2",
+      "kind": "main",
+      "pose": "Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action attack2. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Draw back the existing weapon or heavy leading fist, brace legs, make a clear compact forward swing/reach toward RIGHT, follow through, retract and recover. No other figure, injury, blood or surrounding motion blur. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-82acc1d7-3be8-47e5-a06b-9757bafe9b37.png",
+      "source_sha256": "0a2d60c77bbe42c5329fc56ed32e1bae853d24b65b204dd1bae28a237da38c0c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack2/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c4ca08fa-0ae5-4a34-80b9-2b56aea54fb1.png",
+      "source_sha256": "f72979eba3094d7e693ad346c8409b4a8f69c74298e6707152f855962cd55f5d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ec04d7a2-ab8c-44af-9a69-079812caf620.png",
+      "source_sha256": "8320203747469687196c73ab9e1fd2364b0eb873d8e5638951b6a5cc58506a33",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b1ab87e1-5c43-43a4-9175-6fa38c09faa3.png",
+      "source_sha256": "0027eacdd13c7968d19d6382b4170d4f48a7929d7594b685caaee38c02e94e68",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5c25cfaa-fe90-4d79-95e0-b34c45f6ccb4.png",
+      "source_sha256": "5b2915603c2cbe682a44dbbc499ec4a56f37e4456f9f9a454877f79577dce8bb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-19ac2653-3ac8-4a18-ab96-e1398d11e37e.png",
+      "source_sha256": "0ccf94ca2382aa273d5b3560f273e006d68e2f274c63348a39ffbd12e0d5fc78",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-18acf4ae-0eb5-474d-9c1d-64f99108d49f.png",
+      "source_sha256": "f372e83838be1bb62d15d6195398b24b37e62ea7c63d40dece18efd92383fc88",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1343ba99-60f7-420a-8f5d-061dbcfd1998.png",
+      "source_sha256": "8f229fc0de66351130ba6e245e55e52c8f5eb2472ec67f18c0dedcb162a94fc6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e85a5434-432f-491e-a6db-2190cae606f6.png",
+      "source_sha256": "11b154c02c44f6c73ceb8c76043ce0467a61e44cc20f6b76083311652c67d119",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ed606d01-ee33-4847-ba8f-a43fa201719c.png",
+      "source_sha256": "0be33137f4197f50510a49498033af86245723fda430dbd148615e44ded1c1e1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-057c48ac-c507-4cca-bd50-70678802ef21.png",
+      "source_sha256": "780cdceacbb57a8c9de3137aec30f8844537cbc82131229b7ccdaf84913b2829",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0ee8c1aa-616d-4a3a-b0ce-ee11bded96b4.png",
+      "source_sha256": "09cef1dfc9124fa58b9fd346098d4120e6d6767bda33e16fe5f9172e614345aa",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0fbe12a2-0c01-48c7-b6af-761670e6d24c.png",
+      "source_sha256": "2eeb9e7049cd42cea60c7b2c042cc329f9f6e797dc6b441632223d15015fa2f2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, DreadKnight. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Design for a logical body height of 50px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/raw_single_pose_20261024/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/022.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-84d37159-b592-4def-b28c-966d3a78ce73.png",
+      "source_sha256": "bc463ed7b22ab745c40def2b58dc5d504493223ff5f3fc769ae11e537cd8799e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-289b4e83-5398-43b4-9a58-5290cf271b11.png",
+      "source_sha256": "9ffe821226d27a2c9b8e5f468e4a1880287055ea2bdb99739d18e330dfdabfa1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9fad4f59-4f35-480e-baa9-ad1939f2c04c.png",
+      "source_sha256": "82252a535280a1831eba7b172aa79d1e7e7ab16e3b2ada714713de051c4c1f32",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ccc1ee54-9923-4526-bd3f-101c393b428c.png",
+      "source_sha256": "f17e6cfd487b1892298177c7653aeecb392001614f1a54d883c05bbc20f318f7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dd8f0500-1c71-47cc-97eb-87e33d0ac514.png",
+      "source_sha256": "c50aafbf698f2b32a5602c8c1c095b3971889d4a18643700895b6a3bf305102f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8fae0970-fd70-453e-b864-60beaa55435b.png",
+      "source_sha256": "4d3ea4621d802df973b22e2f739266679bef9bd98f936f5658078adc4ac54e98",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1f25405c-1680-47ae-8971-4ba4a8ca22f5.png",
+      "source_sha256": "3444f005adad0f0917b1389eb7066f6d9d8805450a27498c57611d4093370fc9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2e3d0eee-9c42-48bd-a831-1629a0cfcc80.png",
+      "source_sha256": "d29ab3024e05202842c6a422f48583cff60a6a5ae872f425c6af832a37099264",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-144437fc-aba8-4058-8531-396993d46bb3.png",
+      "source_sha256": "dc4340dcaa7691b695f83c8b15c48ccf169a696f268f47a54161ff3f5ea4970b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-1a966a07-4341-43ed-babd-b8d909c52877.png",
+      "source_sha256": "4fcdcef8d10a3939e4d2449ad230821a4d479b7090327dbe438db58e0bd0b424",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2fa4b5e5-8e77-41f1-a118-2adf8cc54999.png",
+      "source_sha256": "3111f2a76a44f0f2b870bc1d723f7dab53eb4008899f89865d1d4a900e840f0d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ace399e7-51cf-4359-904c-dc1e184e1416.png",
+      "source_sha256": "bb0824e1b8d71eda436db8bf0f007500d465c0eade3bc214940a29af75cf2a6a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0f28b9e2-8ddf-4a7f-a292-841a6177956c.png",
+      "source_sha256": "291207049f97cd75efde5b3c71678d4b262356547c73fd8846340c907a3e7b99",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4b6e9200-96d8-43bc-9e8f-a4e366d9cc77.png",
+      "source_sha256": "00ef604e4ffe53f7a8ceb06264c5bb07c042becd055c94314a5f783f6e8be95a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f368ac20-b0c3-4520-bcca-4b18fca52933.png",
+      "source_sha256": "8accdedb362cd2c5caee3893e77fafd13e8657b6604802256ad684b9a4e1bf85",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Undead/DreadKnight",
+      "role_id": "Monsters/Undead/DreadKnight",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DreadKnight, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A stocky undead knight in near-black navy armor with a horned helmet, one cyan visor mark, a short ragged dark-red cape and a large dark sword. A few broad armor plates only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DreadKnight/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b82170ee-45da-4ba4-993d-67e13bbb9130.png",
+      "source_sha256": "7bd85cbdf9a36164656fd5937fe203503948bfe7d857183e90823e5213e794a0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

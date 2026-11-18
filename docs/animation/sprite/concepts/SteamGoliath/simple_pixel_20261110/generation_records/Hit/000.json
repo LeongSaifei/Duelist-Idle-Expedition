@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/SteamGoliath",
+  "role_id": "Monsters/Clockwork/SteamGoliath",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110",
+  "action": "Hit",
+  "index": 0,
+  "runtime_action": "hit",
+  "kind": "main",
+  "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: SteamGoliath, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A massive brass-and-charcoal samurai boiler automaton with two legs, two heavy arms, one short chimney and a broad square hammer. One flat amber furnace rectangle in its chest. Large plates, no engraved patterns or rivet texture. Logical body height 64px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a361d2e5-2265-404f-801b-f06d9016ccaf.png",
+  "source_sha256": "52bf4f0c9d2908b725a3060ca639d3131c4826a1adae653aac77f3a31b649d0d",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Hit/000.png",
+  "generator": "built-in image_gen"
+}

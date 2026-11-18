@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "levels": {
+    "r1_s1": {
+      "theme": "spring_shrine",
+      "seed": 20261109
+    },
+    "r1_s2": {
+      "theme": "summer_grove",
+      "seed": 20262086
+    },
+    "r1_s3": {
+      "theme": "river_sanctuary",
+      "seed": 20263063
+    },
+    "r1_s4": {
+      "theme": "reed_marsh",
+      "seed": 20264040
+    },
+    "r1_s5": {
+      "theme": "moonlit_shrine",
+      "seed": 20265017
+    },
+    "r2_s1": {
+      "theme": "frost_forest",
+      "seed": 20265994
+    },
+    "r2_s2": {
+      "theme": "basalt_rift",
+      "seed": 20266971
+    },
+    "r2_s3": {
+      "theme": "snow_pass",
+      "seed": 20267948
+    },
+    "r2_s4": {
+      "theme": "fungal_karst",
+      "seed": 20268925
+    },
+    "r2_s5": {
+      "theme": "crystal_depths",
+      "seed": 20269902
+    },
+    "r3_s1": {
+      "theme": "winter_shrine",
+      "seed": 20270879
+    },
+    "r3_s2": {
+      "theme": "river_sanctuary",
+      "seed": 20271856
+    },
+    "r3_s3": {
+      "theme": "autumn_court",
+      "seed": 20272833
+    },
+    "r3_s4": {
+      "theme": "moonlit_shrine",
+      "seed": 20273810
+    },
+    "r3_s5": {
+      "theme": "ashen_fortress",
+      "seed": 20274787
+    },
+    "lvl_01_patrol": {
+      "theme": "spring_shrine"
+    },
+    "lvl_02_breach": {
+      "theme": "autumn_court"
+    },
+    "lvl_03_siege": {
+      "theme": "winter_shrine"
+    }
+  }
+}

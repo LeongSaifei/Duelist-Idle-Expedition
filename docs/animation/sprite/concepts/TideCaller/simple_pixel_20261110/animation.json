@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "TideCaller",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 790,
+    "target_height_px": 60
+  },
+  "calibration_notes": "Canonical body ruler y360..1150 maps60 logical pixels. Root y1150; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Tide caller death sources0,2,7,3,1,6,4,5 lower the coral-crowned head onto folded robes and a resting staff. Roots follow robe contact, excluding the staff and branching crown from the60px body ruler.",
+  "animations": {
+    "Attack": {
+      "fps": 18.666666666666668,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1095
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1155
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1080
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Float": {
+      "fps": 14,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Float/000.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/001.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/002.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/004.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/005.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/006.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/007.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Wave": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Wave/000.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Wave/001.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Wave/002.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Wave/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Wave/004.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Wave/005.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Abyssal/TideCaller/TidalWave",
+      "manifest": "effects/TidalWave.json"
+    }
+  ]
+}

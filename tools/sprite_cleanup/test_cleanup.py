@@ -28,6 +28,27 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(np.array_equal(np.asarray(after)[:, :, 3], raw[:, :, 3]))
         self.assertEqual(after.size, (20, 15))
 
+    def test_opt_in_binary_alpha_removes_edge_dust_without_moving_pixels(self):
+        image = Image.new("RGBA", (7, 1))
+        alphas = [0, 1, 64, 127, 128, 200, 255]
+        for x, alpha in enumerate(alphas):
+            image.putpixel((x, 0), (*self.palette[0], alpha))
+        config = dict(self.config, alpha_mode="binary", alpha_threshold=128)
+        after, _ = cleanup.clean_frame(image, self.palette, config)
+        self.assertEqual(after.size, image.size)
+        self.assertEqual(list(after.getchannel("A").get_flattened_data()), [0, 0, 0, 0, 255, 255, 255])
+        self.assertEqual(after.getchannel("A").getbbox(), (4, 0, 7, 1))
+        self.assertEqual(after.getpixel((3, 0)), (0, 0, 0, 0))
+
+    def test_binary_alpha_palette_ignores_transparent_edge_colors(self):
+        image = Image.new("RGBA", (10, 1), (*self.palette[2], 12))
+        image.putpixel((9, 0), (*self.palette[0], 255))
+        labs = cleanup.oklab(self.palette)
+        strict = cleanup.palette_histogram(image, labs, alpha_threshold=128)
+        legacy = cleanup.palette_histogram(image, labs)
+        self.assertEqual(strict.tolist(), [1, 0, 0])
+        self.assertEqual(legacy.tolist(), [1, 0, 9])
+
     def test_outputs_use_only_selected_palette(self):
         raw = np.random.default_rng(1).integers(0, 256, (20, 20, 4), dtype=np.uint8)
         raw[:, :, 3] = 255

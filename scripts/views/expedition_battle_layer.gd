@@ -7,14 +7,16 @@ extends Control
 ## 关掉远征（`Data.EXPEDITION_ENABLED`）时这一层不会被创建。
 
 signal abort_requested
-## 结算面板上的三个选择：map / retry / next。由页面转给 provider。
+## 结算操作：map / team / retry / next。由控制器转给既有导航或 provider。
 signal settle_action(action: String)
 
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Battle = preload("res://scripts/views/expedition_battle.gd")
 
 var battle_view: Control
-var hud: VBoxContainer
+var hud: PanelContainer
+var stage_label: Label
+var battle_detail: Label
 var wave_label: Label
 var wave_bar: ProgressBar
 var abort_button: Button
@@ -22,11 +24,12 @@ var settle_scrim: ColorRect
 var settle_panel: PanelContainer
 var settle_title: Label
 var settle_detail: Label
-var settle_loot: Label
+var settle_loot: RichTextLabel
 var settle_note: Label
 var settle_hint: Label
 var settle_actions: HBoxContainer
 var settle_map_button: Button
+var settle_team_button: Button
 var settle_retry_button: Button
 var settle_next_button: Button
 
@@ -37,7 +40,7 @@ func _ready() -> void:
 	battle_view = Battle.new()
 	battle_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	battle_view.visible = false
-	battle_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	battle_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(battle_view)
 	_build_hud()
 	_build_settlement()
@@ -50,6 +53,7 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		battle_view.visible = false
 		battle_view.clear()
 		hud.visible = false
+		abort_button.visible=false
 		settle_scrim.visible = false
 		settle_panel.visible = false
 		return
@@ -62,37 +66,70 @@ func clear() -> void:
 	set_snapshot({})
 
 
-## 波次 HUD：贴在战场左上角，回答"现在打到第几波、这一关还剩多少"。
-## 进度是「已完成波 + 本波已用时间 / 单波时限」，所以条一直往前走，不会卡住。
-func _build_hud() -> void:
-	hud = VBoxContainer.new()
-	hud.z_index = 2
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.visible = false
-	add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	hud.offset_left = 12
-	hud.offset_top = 12
-	wave_label = _label("第 1/3 波", 13)
-	wave_label.add_theme_color_override("font_color", UI.INK)
-	hud.add_child(wave_label)
-	wave_bar = ProgressBar.new()
-	wave_bar.custom_minimum_size = Vector2(190, 10)
-	wave_bar.max_value = 100.0
-	wave_bar.value = 0.0
-	wave_bar.show_percentage = false
-	wave_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wave_bar.add_theme_stylebox_override("background", preload("res://assets/ui/samurai/progress_track.tres"))
-	wave_bar.add_theme_stylebox_override("fill", preload("res://assets/ui/samurai/progress_fill.tres"))
-	hud.add_child(wave_bar)
-	# 打一半想换关是常态：给一个明确的出口，别让人只能等它自己打完。
-	abort_button = _button("返回地图", func(): abort_requested.emit())
-	UI.button_icon(abort_button, "previous", 16)
-	abort_button.custom_minimum_size = Vector2(96, 26)
-	abort_button.tooltip_text = "中止本次远征（不发奖励），回到地图改选关卡"
-	abort_button.add_theme_font_size_override("font_size", 12)
-	hud.add_child(abort_button)
+## Compact, screen-space controls stay fixed while the entire arena moves below.
+func _hud_style() -> StyleBox:
+	var panel := UI.ornament("eee4cce8", "b6a17c", 9)
+	panel.content_margin_left = 12
+	panel.content_margin_right = 12
+	return panel
 
+func _build_hud() -> void:
+	hud=PanelContainer.new();hud.z_index=2;hud.mouse_filter=Control.MOUSE_FILTER_STOP
+	hud.add_theme_stylebox_override("panel",_hud_style())
+	add_child(hud)
+	hud.position=Vector2(12,12)
+	var column:=VBoxContainer.new();column.add_theme_constant_override("separation",4);hud.add_child(column)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 7)
+	column.add_child(heading)
+	var crest := TextureRect.new()
+	crest.texture = UI.icon("weapon")
+	crest.custom_minimum_size = Vector2(19, 19)
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(crest)
+	stage_label = _hud_label("浮岛演武", 16)
+	stage_label.add_theme_color_override("font_color", UI.INK)
+	heading.add_child(stage_label)
+	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);column.add_child(row)
+	wave_label=_hud_label("第 1/3 波",11);wave_label.add_theme_color_override("font_color",UI.MUTED);row.add_child(wave_label)
+	wave_bar=ProgressBar.new();wave_bar.custom_minimum_size=Vector2(84,3)
+	wave_bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	wave_bar.max_value=100.0;wave_bar.show_percentage=false;wave_bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var track:=StyleBoxFlat.new();track.bg_color=Color("cec4ac");track.set_corner_radius_all(1)
+	var fill:=StyleBoxFlat.new();fill.bg_color=Color("9e8661");fill.set_corner_radius_all(1)
+	wave_bar.add_theme_stylebox_override("background",track);wave_bar.add_theme_stylebox_override("fill",fill)
+	row.add_child(wave_bar)
+	battle_detail=_hud_label("",11);battle_detail.add_theme_color_override("font_color",UI.MUTED);row.add_child(battle_detail)
+	abort_button=_quiet_button("返回地图",func():abort_requested.emit())
+	UI.button_icon(abort_button,"retreat",13)
+	abort_button.tooltip_text="中止本次远征，返回地图"
+	abort_button.z_index=2;add_child(abort_button)
+	abort_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	abort_button.offset_left=-106;abort_button.offset_right=-12;abort_button.offset_top=12;abort_button.offset_bottom=42
+	hud.visible=false;abort_button.visible=false
+
+func _hud_label(text: String,font_size: int) -> Label:
+	var label:=_label(text,font_size)
+	label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	return label
+
+func _quiet_button(text: String,action: Callable) -> Button:
+	var button:=Button.new();button.text=text;button.custom_minimum_size=Vector2(28,26)
+	button.add_theme_font_size_override("font_size",12)
+	button.add_theme_color_override("font_color",Color("514b3b"))
+	button.add_theme_color_override("font_hover_color",Color("8f4232"))
+	var quiet:=StyleBoxFlat.new();quiet.bg_color=Color("f1e7d3ed");quiet.set_corner_radius_all(4)
+	quiet.content_margin_left=6;quiet.content_margin_right=6
+	button.add_theme_stylebox_override("normal",quiet)
+	button.add_theme_stylebox_override("disabled",quiet)
+	button.add_theme_stylebox_override("focus",UI.ornament("00000000","a34e39",0,"focus"))
+	var hover:=quiet.duplicate();hover.bg_color=Color("e0d4bb")
+	button.add_theme_stylebox_override("hover",hover);button.add_theme_stylebox_override("pressed",hover)
+	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	button.pressed.connect(action)
+	return button
 
 ## 结算面板：一场打完（胜负都算）盖在战场中央，停 REPEAT_DELAY 秒后自动收起。
 func _build_settlement() -> void:
@@ -128,11 +165,14 @@ func _build_settlement() -> void:
 	settle_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settle_detail.add_theme_color_override("font_color", UI.MUTED)
 	column.add_child(settle_detail)
-	settle_loot = _label("", 16)
-	settle_loot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	settle_loot.add_theme_color_override("font_color", UI.ORANGE)
+	settle_loot = preload("res://scripts/views/resource_text.gd").new()
+	settle_loot.role=&"section"
+	settle_loot.icon_extent=22
+	settle_loot.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	settle_loot.add_theme_color_override("default_color", UI.ORANGE)
 	column.add_child(settle_loot)
 	settle_note = _label("", 12)
+	settle_note.mouse_filter = Control.MOUSE_FILTER_PASS
 	settle_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(settle_note)
 	settle_hint = _label("", 11)
@@ -149,8 +189,12 @@ func _build_settlement() -> void:
 	UI.button_icon(settle_map_button, "map", 16)
 	settle_map_button.tooltip_text = "收起战报，回到地图重新选关。"
 	settle_actions.add_child(settle_map_button)
+	settle_team_button = _button("整备旅团", func(): settle_action.emit("team"))
+	UI.button_icon(settle_team_button, "party", 16)
+	settle_team_button.tooltip_text = "前往居所调整编队、提升等级或强化兵装，再回来重试。"
+	settle_actions.add_child(settle_team_button)
 	settle_retry_button = _button("重玩", func(): settle_action.emit("retry"))
-	UI.button_icon(settle_retry_button, "restore", 16)
+	UI.button_icon(settle_retry_button, "retry", 16)
 	settle_retry_button.tooltip_text = "再打一遍这一关。已通关的关卡就是刷关，奖励按重复挑战结算。"
 	settle_actions.add_child(settle_retry_button)
 	settle_next_button = _button("下一关", func(): settle_action.emit("next"))
@@ -163,22 +207,44 @@ func _update_hud(snapshot: Dictionary) -> void:
 	var waves := maxi(1, int(snapshot.get("waves", 1)))
 	var wave := clampi(int(snapshot.get("wave", 0)) + 1, 1, waves)
 	wave_label.text = "第 %d/%d 波" % [wave, waves]
+	stage_label.text=String(snapshot.get("map",{}).get("name","浮岛演武"))
+	var ally:=0;var enemy:=0
+	for unit in snapshot.get("units",[]):
+		if not unit is Dictionary or float(unit.get("hp",0.0))<=0.0:continue
+		if String(unit.get("team","red"))=="red":ally+=1
+		else:enemy+=1
+	var elapsed:=int(snapshot.get("elapsed",0.0))
+	battle_detail.text = "%02d:%02d" % [elapsed / 60, elapsed % 60]
+	battle_detail.tooltip_text = "我方 %d · 敌方 %d" % [ally, enemy]
+	battle_detail.mouse_filter = Control.MOUSE_FILTER_PASS
 	var progress := float(snapshot.get("progress", 0.0))
 	if bool(snapshot.get("finished", false)):
 		progress = 1.0
 	wave_bar.value = clampf(progress, 0.0, 1.0) * 100.0
 	# 打完就把 HUD 让给结算面板，两个信息不在同一屏抢位置。
 	var settlement: Dictionary = snapshot.get("settlement", {})
+	var opening_settlement := not settlement.is_empty() and not settle_panel.visible
 	hud.visible = settlement.is_empty()
+	abort_button.visible=settlement.is_empty()
+	battle_view.set_camera_enabled(settlement.is_empty())
 	settle_scrim.visible = not settlement.is_empty()
 	settle_panel.visible = not settlement.is_empty()
 	if not settlement.is_empty():
 		_show_settlement(settlement)
+		if opening_settlement:_focus_settlement.call_deferred()
+
+
+func _focus_settlement() -> void:
+	if not settle_panel.is_visible_in_tree() or not get_window().visible:return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus == null or is_ancestor_of(focus):
+		settle_map_button.grab_focus()
 
 
 func _show_settlement(data: Dictionary) -> void:
 	var won := bool(data.get("won", false))
 	var first := bool(data.get("first_clear", false))
+	var defeat_reason := str(data.get("defeat_reason", ""))
 	settle_title.text = "远征胜利" if won else "远征失利"
 	settle_title.add_theme_color_override("font_color", UI.GREEN if won else UI.ORANGE)
 	settle_detail.text = "%s · 打到第 %d/%d 波 · %d 秒" % [
@@ -186,19 +252,28 @@ func _show_settlement(data: Dictionary) -> void:
 		int(data.get("seconds", 0))]
 	settle_loot.visible = won
 	if won:
-		var loot := "+%d 金币   +%d 木材" % [int(data.get("gold", 0)), int(data.get("wood", 0))]
+		var loot := "金币 +%d   木材 +%d" % [int(data.get("gold", 0)), int(data.get("wood", 0))]
 		if int(data.get("metals", 0)) > 0:
-			loot += "   +%d 秘银" % int(data.get("metals", 0))
-		settle_loot.text = loot
+			loot += "   秘银 +%d" % int(data.get("metals", 0))
+		settle_loot.set_value(loot)
 		if first:
-			settle_note.text = "首次通关 · 额外秘银奖励"
+			if int(data.get("metals_overflow", 0)) > 0:
+				settle_note.text = "首次通关 · 秘银已达上限"
+			elif int(data.get("metals", 0)) > 0:
+				settle_note.text = "首次通关 · 额外秘银奖励"
+			else:
+				settle_note.text = "首次通关 · 奖励已入账"
 		else:
 			settle_note.text = "重复挑战 · 奖励按 %d%% 结算" % int(round(float(data.get("rate", 1.0)) * 100.0))
 	else:
-		settle_note.text = "队伍全灭或超出单波时限。"
+		settle_note.text = {"timeout":"单波战斗超时", "wipe":"队伍全灭"}.get(defeat_reason, "队伍全灭或超出单波时限。")
+	settle_note.tooltip_text = "秘银库存已满，本次 %d 枚额外秘银未能入账。" % int(data.metals_overflow) if int(data.get("metals_overflow", 0)) > 0 else settle_note.text
 	var delay := int(round(float(data.get("delay", 0.0))))
 	var auto := bool(data.get("auto", false))
 	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else "打完一场就停在这里，下一步由你选。"
+	if not won and not auto:
+		settle_hint.text = {"timeout":"提升输出或增加出战成员后再试。", "wipe":"提升生存能力或调整前排后再试。"}.get(defeat_reason, "先到居所调整成员，再回来挑战。")
+	settle_team_button.visible = not won
 	# 「下一关」只在赢了、而且下面那关真的打得开时出现；
 	# 打完区域最后一关时它必须消失，否则就是一个点了没反应的按钮。
 	var has_next := bool(data.get("has_next", false))

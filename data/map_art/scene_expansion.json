@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "scope": "appearance only; unchanged battle maps, unit animation, navigation and simulation",
+  "scenes": [
+    {
+      "id": "reed_marsh",
+      "name": "苇沼栈庭",
+      "background": "reed_mist",
+      "dressing": "marsh",
+      "floor_style": "wet_wood",
+      "season": "summer",
+      "weather": "rain",
+      "profile": "morning",
+      "fog": 0.38,
+      "wind": 0.32,
+      "scenery": "A very distant Japanese reed marsh and calm winding silver-grey water channels, a few low limestone ridges and willow silhouettes in the upper corners. Aged warm ivory paper, muted grey-olive reeds and pearl-grey mist. Water and land remain very faint, no close-up banks or buildings.",
+      "props": [
+        {
+          "id": "marsh_pavilion",
+          "label": "泽畔水榭",
+          "role": "architecture",
+          "subject": "A compact weathered Japanese timber waterside pavilion on short stout stilt feet, simple grey shingle roof, open front rail and a few tied reed bundles at its base. Entire structure, no surrounding water surface or terrain slab."
+        },
+        {
+          "id": "reed_willow",
+          "label": "苇岸古柳",
+          "role": "foliage",
+          "subject": "A single mature asymmetric low willow tree with several elegant grey-olive hanging foliage clusters, a small rooted foot and a compact group of sedges. Readable sculptural branching, sparse reeds only at the foot."
+        }
+      ]
+    },
+    {
+      "id": "fungal_karst",
+      "name": "幽菌石窟",
+      "background": "karst_ink",
+      "dressing": "karst",
+      "floor_style": "karst",
+      "season": "summer",
+      "weather": "spores",
+      "profile": "morning",
+      "fog": 0.34,
+      "wind": 0.18,
+      "scenery": "An ancient limestone grotto dissolving into pearl-grey mist. Very faint tall karst formations and stalactite silhouettes concentrated high and at outer corners, sparse grey-green fungal shelves only at extreme margins. Warm grey ivory paper, muted sage shadows, subtle cool depth. A central calm pale opening; no dark full-frame cave wall.",
+      "props": [
+        {
+          "id": "cave_watchhouse",
+          "label": "岩窟木舍",
+          "role": "architecture",
+          "subject": "One small abandoned Japanese miners' watch cabin built against a single eroded limestone outcrop, dark timber joints, low broken shingle roof, tiny sheltered oil lantern, two muted grey-green fungal shelves at its rocky foot. Compact coherent prop, no separate scene."
+        },
+        {
+          "id": "fungal_stone",
+          "label": "幽菌岩架",
+          "role": "foliage",
+          "subject": "One sculptural weathered limestone outcrop with three broad muted grey-green shelf fungi, thin pale roots and a small natural foot. Carefully modelled top surfaces and shaded rock faces, faint sage gill reflection, no neon glow."
+        }
+      ]
+    },
+    {
+      "id": "crystal_depths",
+      "name": "苍晶回廊",
+      "background": "quartz_haze",
+      "dressing": "crystal",
+      "floor_style": "slate",
+      "season": "summer",
+      "weather": "fireflies",
+      "profile": "night",
+      "fog": 0.24,
+      "wind": 0.12,
+      "scenery": "A distant subterranean quartz gorge translated into restrained Japanese ink wash on warm pearl-grey paper. Faint cool grey-blue faceted crystal silhouettes only high in the outer corners, layered slate ridges receding into pale mist, broad empty pale central field. No neon, no saturated purple or blue, no large central gems, no glowing stars.",
+      "props": [
+        {
+          "id": "quartz_gate",
+          "label": "苍晶石门",
+          "role": "architecture",
+          "subject": "One ancient Japanese stone shrine gateway of weathered slate with a clear open arch, a short broken lintel, restrained pale blue quartz seams and two small quartz tips at the foot. Strong elegant architectural silhouette, no characters or writing."
+        },
+        {
+          "id": "quartz_cluster",
+          "label": "苍晶石簇",
+          "role": "solid",
+          "subject": "One compact asymmetric cluster of three pale blue-grey quartz crystals emerging from a low dark slate boulder. Distinct facet planes, tiny inert chips at the grounded foot, restrained cold reflection, no neon glow or magical aura."
+        }
+      ]
+    },
+    {
+      "id": "frost_forest",
+      "name": "霜林哨庭",
+      "background": "frost_forest_ink",
+      "dressing": "frost",
+      "floor_style": "moss",
+      "season": "winter",
+      "weather": "snow",
+      "profile": "morning",
+      "fog": 0.28,
+      "wind": 0.35,
+      "scenery": "Distant Japanese conifer ridges at the onset of winter, thin frost and patchy old snow, a faint frozen creek far away, a few airy fir branches restricted to upper corners. Pale warm ivory paper, cool pearl-grey ink, subdued slate green. Central seventy percent very quiet and pale, no solid close-up forest.",
+      "props": [
+        {
+          "id": "frost_guardhouse",
+          "label": "霜林哨舍",
+          "role": "architecture",
+          "subject": "One compact old Japanese log guardhouse with a small steep shingle roof, thin patchy snow along roof edges, narrow shutter, grey timber and a few frosted roots at its feet. Slightly elevated pitched roof visible from above, all grounded feet included."
+        },
+        {
+          "id": "frost_cypress",
+          "label": "霜枝寒松",
+          "role": "foliage",
+          "subject": "One mature windswept Japanese cypress with sparse asymmetric grey-green foliage, thin powder snow on several branch pads, gnarled exposed trunk and a compact granite root foot. Full tree silhouette with airy gaps."
+        }
+      ]
+    },
+    {
+      "id": "snow_pass",
+      "name": "雪岭关台",
+      "background": "snow_pass_ink",
+      "dressing": "snow_pass",
+      "floor_style": "slate",
+      "season": "winter",
+      "weather": "snow",
+      "profile": "day",
+      "fog": 0.28,
+      "wind": 0.42,
+      "scenery": "A remote high Japanese mountain pass with a few snow ridges dissolving into warm ivory paper and pale blue-grey mist. Dark exposed rock ribs are very faint and concentrated in the upper half, wispy old snow clouds near corners, large calm central space. No bright blue sky or overexposed white snow.",
+      "props": [
+        {
+          "id": "snow_pass_gate",
+          "label": "雪关石门",
+          "role": "architecture",
+          "subject": "One heavy weathered Japanese mountain checkpoint gate of pale granite, dark timber lintel and modest slate roof, snow cornice on the roof and two small icicles, clear central opening. Compact architecture without a wide floor platform."
+        },
+        {
+          "id": "snow_cairn",
+          "label": "寒岭石龛",
+          "role": "solid",
+          "subject": "One irregular grouping of two weathered granite waystones and a small old stone lantern, thin snow caps, a few short icicles and exposed dark stone feet. No inscriptions, flags, symbols or surrounding terrain."
+        }
+      ]
+    },
+    {
+      "id": "basalt_rift",
+      "name": "玄岩营垒",
+      "background": "basalt_ink",
+      "dressing": "basalt",
+      "floor_style": "basalt",
+      "season": "autumn",
+      "weather": "ash",
+      "profile": "dusk",
+      "fog": 0.22,
+      "wind": 0.28,
+      "scenery": "A distant basalt rift valley rendered as elegant Japanese ink wash on aged ivory paper. Tall columnar cliffs only in the far upper corners, layered charcoal-grey mountain silhouettes fading toward a very quiet center. Restrained mineral ochre hints, ash-grey air, no lava river, eruption, flames, bright orange or red.",
+      "props": [
+        {
+          "id": "basalt_shrine",
+          "label": "玄岩石祠",
+          "role": "architecture",
+          "subject": "One austere small Japanese frontier shrine built from weathered basalt blocks and heavy dark timber, low grey slate roof, two narrow openings and a tiny sheltered oil lamp. Mineral ochre edges are restrained; no lava or flames."
+        },
+        {
+          "id": "basalt_columns",
+          "label": "玄岩石柱",
+          "role": "solid",
+          "subject": "One natural asymmetric cluster of three broken hexagonal basalt columns, chipped dark stone, ash-dusted top planes, a few ochre mineral seams and tiny dry grasses at the foot. Full sculptural form, no lava or glowing cracks."
+        }
+      ]
+    },
+    {
+      "id": "ashen_fortress",
+      "name": "灰烬古垒",
+      "background": "ashen_ink",
+      "dressing": "ashen",
+      "floor_style": "ruins",
+      "season": "autumn",
+      "weather": "ash",
+      "profile": "morning",
+      "fog": 0.31,
+      "wind": 0.24,
+      "scenery": "A very distant ruined Japanese frontier fortress merging with a barren mountain ridge, a few broken curtain walls and tiny bastion roofs only high in the outer corners, sparse bare tree silhouettes in pearl-grey mist. Aged ivory paper, soot-grey ink, soft low contrast and extensive empty center. No burning city, fire, banners or text.",
+      "props": [
+        {
+          "id": "ash_bastion",
+          "label": "古垒残楼",
+          "role": "architecture",
+          "subject": "One compact ruined Japanese fortress bastion with a thick weathered grey stone foot, short dark timber lookout and partly collapsed slate roof, eroded parapet and a small broken stair at its base. No flags, writing or scenic ground slab."
+        },
+        {
+          "id": "dead_cypress",
+          "label": "枯枝古柏",
+          "role": "foliage",
+          "subject": "One beautifully gnarled old Japanese cypress with sparse bare branching limbs and a few muted grey-green foliage remnants, soot-grey bark and exposed roots on a very small stone foot. Quiet asymmetrical silhouette, no spooky face."
+        }
+      ]
+    },
+    {
+      "id": "river_sanctuary",
+      "name": "溪谷残院",
+      "background": "river_sanctuary_ink",
+      "dressing": "river_ruins",
+      "floor_style": "ruins",
+      "season": "summer",
+      "weather": "none",
+      "profile": "morning",
+      "fog": 0.35,
+      "wind": 0.27,
+      "scenery": "A distant old Japanese sanctuary valley with a slender waterfall, faint broken stone bridge on a far ridge and sparse pine-covered cliffs. All architecture tiny and high in the composition, pale grey-green ink, warm ivory paper and soft silver mist. Central seventy percent and lower center kept pale and empty for a separately rendered arena.",
+      "props": [
+        {
+          "id": "river_pavilion",
+          "label": "溪畔残亭",
+          "role": "architecture",
+          "subject": "One compact old Japanese wooden riverside pavilion with an elegant worn slate roof, low stone feet, open railings and a broken rear panel, a few sparse moss patches. All pillars visible, no water surface or wide platform attached."
+        },
+        {
+          "id": "moss_arch",
+          "label": "苔痕残拱",
+          "role": "solid",
+          "subject": "One weathered ancient Japanese stone bridge fragment forming a broad low broken arch, moss on upper edges and two eroded stone supports, a few tiny fallen stones at its grounded feet. Entire object visible, no river or floor rectangle."
+        }
+      ]
+    }
+  ]
+}

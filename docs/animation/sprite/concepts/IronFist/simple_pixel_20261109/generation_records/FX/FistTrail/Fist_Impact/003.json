@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Monk/IronFist",
+  "role_id": "Humans/Monk/IronFist/FistTrail",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/IronFist/simple_pixel_20261109",
+  "action": "FX/FistTrail/Fist_Impact",
+  "index": 3,
+  "runtime_action": "fist_impact",
+  "kind": "effect",
+  "pose": "Peak state: the clean full intended effect silhouette, sparse and readable.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: FistTrail for IronFist. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW IronFist identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE short ivory and muted ochre impact crescent with THREE square sparks, no fist, arm, person, bright bloom or fog. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action fist_impact, independent state 4/4. CURRENT DISTINCT STATE: Peak state: the clean full intended effect silhouette, sparse and readable.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/IronFist/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e2817335-8c91-4063-89b2-7c04f44ab5bc.png",
+  "source_sha256": "e62b9256d221365eca7a754b23346b4f9bbf9175a4b31c37dd539efe3513dfac",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/FistTrail/Fist_Impact/003.png",
+  "generator": "built-in image_gen"
+}

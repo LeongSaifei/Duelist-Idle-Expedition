@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "role_id": "Humans/Assassin/ShadowBlade",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111",
+  "action": "Crouch",
+  "index": 0,
+  "runtime_action": "crouch",
+  "kind": "character",
+  "pose": "Start bending knees, lower both daggers beside hips.",
+  "prompt": "Use case: stylized-concept. Exactly ONE single animation KEY POSE of the SAME masked twin-dagger human ShadowBlade assassin. Image1 STYLE reference sets the simple flat low-resolution pixel detail ceiling. Image2 is the canonical IDENTITY: retain charcoal/navy hood, indigo sash and scarf, simple wraps, TWO short steel daggers, tiny pale violet eye slit. Design at 38 logical body pixels and about 12–18 flat design colors. Broad connected square pixel clusters; no fine straps, fabric texture, embroidery, shading gradients, highlights, glow or shadows. Match canonical full square source camera, standing hood top near214 and sole floor near1205 on1254px square; body height about990 source pixels. Root near(627,1200). Do not zoom compact crouching, running, leaning or prone poses to fill canvas; preserve skeletal limb/head lengths and source pixel size. Three-quarter RIGHT facing. Exactly one body; no extra weapons, limbs, companions, floor, ground/contact/cast shadows, text, panels or checkerboard. Entire silhouette inside transparent margins. Genuine alpha-zero PNG outside subject. Action crouch, chronological phase 1/4. CURRENT POSE: Start bending knees, lower both daggers beside hips.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-65ee65f0-851b-4c3b-a58f-a9c71d16ec9f.png",
+  "source_sha256": "5f354b3c586add2ec20ea9f89a0bd7bbbf6efdd07b6e8b0b05b9a6166e458e10",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Crouch/000.png",
+  "generator": "built-in image_gen"
+}

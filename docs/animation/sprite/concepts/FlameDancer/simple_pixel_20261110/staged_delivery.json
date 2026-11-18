@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Inferno/FlameDancer",
+  "roles": [
+    "Monsters/Inferno/FlameDancer",
+    "Monsters/Inferno/FlameDancer/FireWhip"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Inferno/FlameDancer": 18,
+    "Monsters/Inferno/FlameDancer/FireWhip": 5
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_flamedancer_bf464dafb237/FlameDancer_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "bf464dafb237"
+}

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 import shutil
-from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, WORK, uri
+from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, WORK, uri, active_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = WORK / 'samurai_dark_v1'
@@ -27,7 +27,8 @@ def main():
     parser.add_argument('--input', type=Path, default=ROOT / '.local/outputs/sprite_cleanup/v1')
     args = parser.parse_args()
     report = json.loads((args.input / 'report.json').read_text())
-    gallery = json.loads((SOURCE_ANIMATIONS / 'gallery_catalog.json').read_text())
+    report['roles'] = active_catalog({'roles': report['roles']})['roles']
+    gallery = active_catalog(json.loads((SOURCE_ANIMATIONS / 'gallery_catalog.json').read_text()))
     expected = {r['id'] for r in gallery['roles'] if 'parent_id' not in r}
     if {r['id'] for r in report['roles']} != expected:
         raise ValueError('Promotion requires a full cleanup report: run cleanup.py --all first')
@@ -68,7 +69,7 @@ def main():
         text = text.replace('res://assets/animations/characters/' + role + '/sprite_frames.tres', URI + '/animations/' + role + '/sprite_frames.tres')
         target.with_name('animated_sprite.tscn').write_text(text)
     for filename in ['catalog.json', 'gallery_catalog.json']:
-        catalog = json.loads((SOURCE_ANIMATIONS / filename).read_text())
+        catalog = active_catalog(json.loads((SOURCE_ANIMATIONS / filename).read_text()))
         for role in catalog['roles']:
             role['resource'] = URI + '/animations/' + role['id'] + '/sprite_frames.tres'
             role['scene'] = URI + '/animations/' + role['id'] + '/animated_sprite.tscn'

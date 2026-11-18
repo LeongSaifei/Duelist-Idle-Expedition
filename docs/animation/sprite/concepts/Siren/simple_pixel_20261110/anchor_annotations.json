@@ -1,0 +1,76 @@
+{
+  "unit": "Monsters/Abyssal/Siren",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 925,
+    "reference_crown": [
+      625,
+      255
+    ],
+    "reference_sole_y": 1180,
+    "root": [
+      625,
+      1180
+    ],
+    "notes": "Canonical body ruler y255..1180 maps60 logical pixels. Root y1180; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Mermaid death sources1,5,7,0,3,6,2,4 lower the bowed torso onto the coiled tail. Explicit tail-contact roots retain the original60px body ruler without fitting hair, sleeves or fins.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1205
+        ],
+        [
+          625,
+          1170
+        ],
+        [
+          625,
+          1150
+        ],
+        [
+          625,
+          1170
+        ],
+        [
+          625,
+          1185
+        ],
+        [
+          625,
+          1230
+        ],
+        [
+          625,
+          1175
+        ],
+        [
+          625,
+          1175
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "CharmSong": {
+      "reference_source": "raw/FX/CharmSong/Charm_Song/002.png",
+      "reference_height_px": 520,
+      "root": [
+        625,
+        650
+      ],
+      "notes": "Hand-selected complete song glyph and musical-note span y350..870 maps48 logical pixels at peak. Fixed central wave origin, no alpha-box fitting.",
+      "frames": {}
+    },
+    "WaterOrb": {
+      "reference_source": "raw/FX/WaterOrb/Water_Move/000.png",
+      "reference_height_px": 300,
+      "root": [
+        625,
+        625
+      ],
+      "notes": "Hand-selected compact water-orb body diameter y480..780 maps12 logical pixels. Splash fragments expand beyond the stable orb ruler; projectile/impact centers remain fixed.",
+      "frames": {}
+    }
+  }
+}

@@ -1,11 +1,13 @@
 # 游戏素材处理与发布
 
+当前运行类别仅为Humans、Monsters，由asset_paths.ACTIVE_CATEGORIES统一限制。Familiars已完整归档到`archive/retired_familiars_20261111/`；包含旧表在内的历史输入不得恢复灵宠。扫描、C导出、发布、名称生成和旧表同步均跳过停用类别；同步素材表时保留归档行及稳定编号。`verify_retired_familiars.py`核验1345个归档文件、8050个未改动正式文件和当前目录统计；`retire_familiars.py`只用于首次迁移，已完成后不能重复应用。
+
 游戏只使用两个正式目录：
 
 - `assets/sprites/`：全部当前 PNG。
 - `assets/animations/characters/`：全部当前 SpriteFrames、独立角色场景、图录和校验清单。
 
-当前角色、附属效果及动画数量以 `assets/animations/characters/gallery_catalog.json` 为准，PNG 与资源契约以同目录 `asset_manifest.json` 为准。早期 38 套多帧图集保持已有样式；后期独立帧资源使用 C 方案二倍精度，直接发布未加后期滤镜的原色版本。逻辑体型、锚点与动画时间信息保持不变。
+当前角色、附属效果及动画数量以 `assets/animations/characters/gallery_catalog.json` 为准，PNG 与资源契约以同目录 `asset_manifest.json` 为准。早期多帧图集保持已有样式；序号不代表制作流程，37号人类影刃是后补独立帧，已按用户要求单独重绘。后期独立帧资源使用 C 方案二倍精度，直接发布未加后期滤镜的原色版本。逻辑体型、锚点与动画时间信息保持不变。
 
 ## 按角色新增素材
 
@@ -20,6 +22,41 @@ python3 tools/sprite_cleanup/publish_single_unit.py \
 角色 manifest 可通过 `effects` 数组声明所属效果，例如 `{"id":"Humans/Samurai/NewUnit/Impact","manifest":"effects/Impact.json"}`。发布器对角色和这些效果调用现有锚定导出、C 方案函数（默认不调色），合并图录和哈希清单，不重建其他角色。中间结果放在 `.tools/sprite_cleanup/work/versions/<stamp>/<Unit>_hd/`，正式文件仍发布到上面的规范目录。
 
 该入口只接受尚无同 ID 暂存和正式贴图的新资源；已有资源需先保存可恢复历史，再按既有更新流程处理。它不生图、不猜锚点、不做条带切割或审美重试。发布后仍须补齐图鉴、登记素材表，并执行导入和下方的验证命令。
+
+### 单独重做已有角色
+
+将该角色及其附属效果的当前 PNG、`.import`、动画资源和清单保存在 `archive/character_revisions/<stamp>/` 下，保留相同的仓库相对路径。使用：
+
+```sh
+python3 tools/sprite_cleanup/revise_single_unit.py \
+  --unit Humans/Warlock/Chronomancer \
+  --manifest docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/animation.json \
+  --stamp chronomancer_simple_20261109 \
+  --backup archive/character_revisions/chronomancer_20261109 \
+  --style tools/sprite_cleanup/styles/simple_pixel_v1.json
+```
+
+发布器先核对备份与当前文件哈希，再导出并仅替换 manifest 声明的角色及效果；其他角色必须逐文件不变。已有制作暂存也会移入历史目录。此命令用于首次发布该修订，已发布后不能用原备份重复覆盖。再次修订需为当时的当前版本新建备份与 stamp。
+
+已有通过原生预览校验的C方案输出时，可传`--prepared-hd <Unit_hd目录>`。发布器核对母图、成品哈希、色板配置、画布与源锚点后直接复用该输出，同时更新制作输入，保留原SpriteFrames和场景UID。批次接入还核对预览中实际播放的帧序、时长和场景几何。
+
+本轮魔物图录记录`logical_body_height`、`logical_canvas`和`logical_pivot`。战斗层仅对魔物使用身体标尺，保留小型、巨型、悬浮单位的差异；人类保持统一可读战斗高度，并沿用巨兽已有显示系数；血条按实际可见轮廓上沿定位。没有这些标定信息的旧图集继续使用原显示规则。
+
+`simple_pixel_v1.json` 供新绘制的简约像素角色选用：角色全帧共用最多 18 色，边缘 Alpha 以 128 为阈值转为 0/255，消除透明毛边；不改变像素位置、锚点或动作时长。默认旧流程保持原有 Alpha，旧图集不经过此配置。2×资源密度不增加逻辑造型复杂度。
+
+素材表登记可先运行技能的 `register_sprite.py --inventory-json <检查输出.json>`，从正式资源读取帧数、FPS、循环和所属效果，再用工作表编辑工具更新 `docs/animation/sprite/sprite_list.xlsx` 中的对应记录及动画明细；该参数只输出数据，不改工作簿。
+
+### 批量重绘的源图、锚点与消失状态
+
+`record_pose_generation.py --record <JSON>` 保存内置生图工具返回的单姿势原图、实际提示词、参考文件和源图哈希。每个计划姿势只生成一次；原图不会因审美检查而循环重生。缺少真实透明背景等技术失败另存到 `failed_sources/`，不能覆盖已接受的母图。 必要的透明清理另存 `technical_repairs/`，记录指向通过检查的修复图，保留原图及原记录。额度失败时保留待补项，不改走其他生图接口。
+
+`build_revision_manifest.py --unit <ID> --plan-dir <计划目录> --anchors <手工标定.json>` 核对每张独立母图与生成记录后，生成角色及效果 manifest。标定文件明确记录身体标尺、地面根点与倒地姿势的接触面；不按 Alpha 包围盒自动对齐、缩放或拉伸。动作文件夹保留原有大小写，新增动作使用既有命名规则。
+
+原动画用于消失的透明末帧由 `retain_terminal_states.py --plan-dir <计划目录> --backup <原版备份>` 单独保留。它同时保持原来的可见时长、不可见停留时长和循环设定；已经画好的终态原图仍保存在原位及追溯目录，不冒充需要生成的姿势。所有新生图完成后才进入正式发布。
+
+简约角色的 manifest 与导出报告带有 `processing` 设置，记录18色色板预算、binary Alpha 与128阈值。混合风格的全局重建按角色读取这些设置，未声明的旧资源沿用原默认规则。几何检查采用显式 Alpha 阈值，忽略几乎透明的源噪点；实心越界仍报错，不自动缩放到画布。
+
+`.DS_Store` 不属于素材，备份核对与未改动资源检查均排除它。每次发布仍需校验正式 PNG、原动作总时长、循环、资源密度、根位置，并使用 Godot 的正式场景检查播放结果。
 
 ## 历史与制作目录
 

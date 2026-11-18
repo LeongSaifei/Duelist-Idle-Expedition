@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "PlagueDoctor",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 784,
+    "target_height_px": 58
+  },
+  "calibration_notes": "Manually marked head/crown y328 to boot/contact plane y1112; maps 58 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors individually marked on reviewed source poses.",
+  "animations": {
+    "Attack": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            620,
+            1117
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            620,
+            1117
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            620,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            620,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            620,
+            970
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            620,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            620,
+            872
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            620,
+            857
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Heal": {
+      "fps": 5.333333333333333,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Heal/000.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Heal/001.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Heal/002.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Heal/003.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Heal/004.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Heal/005.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 14.000000000000012,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/002.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/003.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/004.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/005.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/006.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/007.png",
+          "anchor": [
+            620,
+            1112
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+      "manifest": "effects/SerumVFX.json"
+    }
+  ]
+}

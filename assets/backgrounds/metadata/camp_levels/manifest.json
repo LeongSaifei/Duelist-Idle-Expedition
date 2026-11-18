@@ -1,0 +1,674 @@
+{
+	"canvas": [
+		512,
+		448
+	],
+	"compiler": "tools/backgrounds/build_camp_levels.gd",
+	"entries": [
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "d7f675690c322ebb1c70cdf7eae3f5b4fd1e47366b01ffb8ac7aff75591a3d97",
+			"level": 1,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_01.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_01.png",
+			"source_rect": [
+				0,
+				111,
+				1188,
+				1085
+			],
+			"source_sha256": "b41234096a9039798e4c24fee374ba84066b02d7375d6a9a1631f9f4d5b3f145"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "4416594739c19ffc3f9022c515e55aa6afb9adba03cb5c8ff1d0936d4e1c35b0",
+			"level": 2,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_02.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_02.png",
+			"source_rect": [
+				0,
+				0,
+				1658,
+				941
+			],
+			"source_sha256": "d16e09dcb25c548c3005b87afc2c1788404bffcee9ffb02b3ad0e4d4246cbc95"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "2cf9d7bf3cd7ff6523a87f10dce4b8db2696f25bc096f6e3569945bb04ea95a3",
+			"level": 3,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_03.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_03.png",
+			"source_rect": [
+				15,
+				0,
+				1644,
+				948
+			],
+			"source_sha256": "bd9d11f281f0df21189280a8e98e73947572bb4c02cbad7ac8f3c2a0143f55ed"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "5893256fb342c5801b8f7b7758b4356782cb570057b58fd16b97fea0f47fc3da",
+			"level": 4,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_04.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_04.png",
+			"source_rect": [
+				0,
+				11,
+				1642,
+				904
+			],
+			"source_sha256": "ae245bfc6364f1aefbc3f54095b594003c076a9abc290c54c04b96c0c96feac4"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "9e8227644ac4aa8c89a2e98b34922af20db0eaa565e8b422f2866fbf5b3c001c",
+			"level": 5,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_05.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_05.png",
+			"source_rect": [
+				0,
+				0,
+				1747,
+				877
+			],
+			"source_sha256": "4a9368a1379acac335aedf0147ab0299f8bc7454ac9c4bebd6a1b880a8ccc520"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "d78ac41f4bb4fb4a448b2439ab98428706cea00e2f1672c2594e5324d58fed34",
+			"level": 6,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_06.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_06.png",
+			"source_rect": [
+				0,
+				17,
+				1740,
+				838
+			],
+			"source_sha256": "189aa758df2e4828e07b2423828faf81b978cebc34974838ac2e7a3f7eab3beb"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "4ca8595b14e2b4488d08657e1754a542c752bd28796ec6e56bea0aa4abe34af9",
+			"level": 7,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_07.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_07.png",
+			"source_rect": [
+				0,
+				29,
+				1750,
+				844
+			],
+			"source_sha256": "9804cc45d305ae3579262ce793ef79aa4239fda69be872853b7b11543a093219"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "ab503f5d9ff599d1b3c1aeb5aaac020058b43891d484cc097ee0cdf5975e1c0f",
+			"level": 8,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_08.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_08.png",
+			"source_rect": [
+				0,
+				7,
+				1756,
+				849
+			],
+			"source_sha256": "3c2b2c0f3334daed1595678798f0020ea0eedf75b3afa2b02e7390cb246a3666"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "877455a04931daedd9d586001f288ac1f32961154b629ba1bd59c09dbf472d3a",
+			"level": 9,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_09.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_09.png",
+			"source_rect": [
+				0,
+				27,
+				1743,
+				828
+			],
+			"source_sha256": "5a84b194f4be17e2dfd1dc0c48b5e26deeaca73e15384dfcd5edd1e121c8bfed"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "de4156d8e4f0e02350b185ed8f813a5bbffac354b33f5b90b062419cc2a3ce55",
+			"level": 10,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_10.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_10.png",
+			"source_rect": [
+				0,
+				21,
+				1758,
+				846
+			],
+			"source_sha256": "6f8170cd5364fa5adc58a80a32890a3219b0eed795919dbf88a9a528c4944833"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "9d808270ab825200a272bafea55c38eb237203685d6c6fa009a68bb7f98e98b3",
+			"level": 11,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_11.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_11.png",
+			"source_rect": [
+				0,
+				1,
+				1773,
+				886
+			],
+			"source_sha256": "a7d46e3e8823b4ec49798826f5ff9a666910450165d373e50c88c0882688d3f6"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "ecb58a54edafe0afd2cde99f383a58dcf767569fe778516276dbc67d4df848c3",
+			"level": 12,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_12.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_12.png",
+			"source_rect": [
+				0,
+				2,
+				1520,
+				1022
+			],
+			"source_sha256": "5d08b6e0a07a82fe471e170a54b68d773582c603654073b53c4d43ebd1811db3"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "134fab12b9ebbb7e6555a4e08df432d2a2e3f0c9fdd997f39e4739ca6542c045",
+			"level": 13,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_13.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_13.png",
+			"source_rect": [
+				0,
+				21,
+				1488,
+				989
+			],
+			"source_sha256": "f00211ace76ee9b0540abad6f7459dfe93e135535ffe449d28835d9adf7c562e"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "16043e4c6f5ddf0821ec66e2a5e05158be65340db9210f8e28d04363ec517403",
+			"level": 14,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_14.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_14.png",
+			"source_rect": [
+				0,
+				7,
+				1535,
+				1003
+			],
+			"source_sha256": "2dc00bbdb24efc0587368d4ea7a62aa3a6e2f8a77506b69ecd005cf8e9488468"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "a64d835d5f4a5a83b34809e4538a9e07a20768305fd620a926095717d529f6d7",
+			"level": 15,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_15.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_15.png",
+			"source_rect": [
+				0,
+				13,
+				1705,
+				874
+			],
+			"source_sha256": "b007ca5c40dd5ec5728fc7a7491dfdd9adf1328a590cbe89c55814811f6dcf8f"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "02a9eef6214e0e1075403dbef0f71c7047221f0e4b081200cd7627ca03e1983c",
+			"level": 16,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_16.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_16.png",
+			"source_rect": [
+				0,
+				31,
+				1456,
+				993
+			],
+			"source_sha256": "43a4671f4722cefe91f7272272abaa6cf2e9c108b04a2568c02932fe3e0b5926"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "473b00d044d0a596eca87a0e19d7ad79cccccf541369795af6b7337aa30d1351",
+			"level": 17,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_17.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_17.png",
+			"source_rect": [
+				0,
+				0,
+				1774,
+				887
+			],
+			"source_sha256": "48da1dba7af026648b8f04f405e9a3e14f6b1c643165e3ccc87b8f5bd075bd3a"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "2c948634e7e3e1413add33199d9da57fdbccb5df5d3256e933df2b35800c9bc3",
+			"level": 18,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_18.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_18.png",
+			"source_rect": [
+				0,
+				0,
+				1533,
+				1012
+			],
+			"source_sha256": "5dbcc0d6f1d2aae6cd1ac0024e9fa9870eed513429060c9a1b5b834f613f8375"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "db1440bfb8f57a96ff994e4c090e4a5abfd5bcb5e11503ec9d5622d9e7e41fc2",
+			"level": 19,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_19.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_19.png",
+			"source_rect": [
+				0,
+				16,
+				1530,
+				1008
+			],
+			"source_sha256": "a3d71fcc2c31e960713ba75fb1e04dc680d0e6d7d6beb5437abbe72f21c03223"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "19a8338d6e45ac0a7065a5f2f2f3fc6f03acbff6755c8ab81747cff2262a6683",
+			"level": 20,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_20.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_20.png",
+			"source_rect": [
+				0,
+				1,
+				1518,
+				1007
+			],
+			"source_sha256": "4d50eb822fad253236c5fdf0f7c03d9daf468351c22a16fd5dd9137c26509b49"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "f5a36f5a7a43be935ef54d65fee1aaad6b66dd73ddb01ef91a9c779ea54b81cb",
+			"level": 21,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_21.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_21.png",
+			"source_rect": [
+				0,
+				24,
+				1520,
+				1000
+			],
+			"source_sha256": "58138791e049cd4c154c175d0ba1c7d0e307e0e429130753ba4a6c7a207a6f00"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "7ecb1cebbc9b36d76354895676c9c8e349ec25f8de31da2d5fba91fa24044f8e",
+			"level": 22,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_22.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_22.png",
+			"source_rect": [
+				0,
+				0,
+				1506,
+				1024
+			],
+			"source_sha256": "c7d46725eadc180d85f131da2d7721258f1daa1b77a494ac8156e7bdc88f3992"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "ec01d8f43a09c26c4097150444b1db17cddc85c455ee8f99563a12e56e2fa124",
+			"level": 23,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_23.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_23.png",
+			"source_rect": [
+				0,
+				19,
+				1488,
+				1005
+			],
+			"source_sha256": "8eda43706c2ec413b183f2a26807fa31e2e16b0c62bc8cd26d0b9572084d9c0c"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "3782992cafed6668df723e48f17c80c53c02c038f832659c41e5647ba2473274",
+			"level": 24,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_24.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_24.png",
+			"source_rect": [
+				0,
+				0,
+				1602,
+				965
+			],
+			"source_sha256": "ba743c7bdca92fb106adbdef1673c75b52200af33d0f588536fe4b6e09f6ab6b"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "03b2cc67de73499fefdd33a099b6bae42479a920f8e8f10b59faa9bb668303ec",
+			"level": 25,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_25.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_25.png",
+			"source_rect": [
+				0,
+				21,
+				1514,
+				1003
+			],
+			"source_sha256": "0dc1118f8ca45155a83ec46840d9b1f80de86ddd4f3ae0bfaa6161984441f53c"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "974536c0d75faa87bd1ca197f5bb297bcd26ddb4b4ac7c3d1de3e3e4941b502a",
+			"level": 26,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_26.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_26.png",
+			"source_rect": [
+				0,
+				7,
+				1533,
+				1017
+			],
+			"source_sha256": "7261379a4adcb59f24c70425b3426f72f876f70c2ac4791bc7196c2a3c0540d4"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "5c3e39ee9dc3dd693e53a8244745e0a71794e20e6dc6d78bfccd6a84d64c9783",
+			"level": 27,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_27.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_27.png",
+			"source_rect": [
+				0,
+				0,
+				1536,
+				1024
+			],
+			"source_sha256": "aec0c69c6b0382c97e53c36837258b0b5cc183b746ffa544c525f4236f2a23a9"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "e846291ac1de2d9d1af16fdba795d4e67d574520e21619bff4b11ff3b0498c39",
+			"level": 28,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_28.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_28.png",
+			"source_rect": [
+				16,
+				0,
+				1504,
+				1024
+			],
+			"source_sha256": "e0c76146e9018afc4be745a9376d0b11e6098a70c57dbdf5a2b6492c6f2c1ce7"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "0da4af117cf00ea0f734be96c8664605f7e7fea47e3bf2ccf82ec9c9a4d63ebb",
+			"level": 29,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_29.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_29.png",
+			"source_rect": [
+				0,
+				13,
+				1516,
+				1011
+			],
+			"source_sha256": "b2338acde98115c36f90bcca5f6bf928a86ab13773d98eb7d1cc9890f2fecd5d"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "9dda6f805503a283fe4b069ac15657c7a14a4d6069170ad098a6fce17df3912a",
+			"level": 30,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_30.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_30.png",
+			"source_rect": [
+				0,
+				7,
+				1533,
+				1017
+			],
+			"source_sha256": "923fce1e6a5b035d3b0a166879f6aada6a5a8492ab061ff2a043e76a17c7b40d"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "851ac5b61eaef67043e691d05858a5947b4d9aef1dc3596a34b6d62d5cbfe61b",
+			"level": 31,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_31.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_31.png",
+			"source_rect": [
+				0,
+				17,
+				1506,
+				994
+			],
+			"source_sha256": "26a78c55e3ded06058442635d0d523babc9f9231038e678d9d74909807c4cc20"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "fed7bd148e737c95ecc4af0acc8f94bd140f2c00f3102558024283568543e47f",
+			"level": 32,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_32.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_32.png",
+			"source_rect": [
+				0,
+				0,
+				1494,
+				1024
+			],
+			"source_sha256": "22338216411f20a05bcc5cc9787f0a4229b31498eddb5e928d7705c00afc12af"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "5dbd497bfec5f6f98923aabbc26a5f3130596be640fbc5c37434db220ce29da5",
+			"level": 33,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_33.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_33.png",
+			"source_rect": [
+				0,
+				0,
+				1460,
+				1070
+			],
+			"source_sha256": "3f699fac10575666be4e621490c0000b2ec44237bed92616e22bd730c0eada42"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "9d721beff4cf21562e773c5f61cff91c2ecc86c994279306162d441492d0d3b8",
+			"level": 34,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_34.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_34.png",
+			"source_rect": [
+				0,
+				10,
+				1514,
+				1014
+			],
+			"source_sha256": "5c80a3ab642db067bf997cb45a46a8b04ce9eaa151939326891a7d9936fd4e69"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "c991d2c33bf4a449c018d4c3b9d063c2b3ce1580a941f0feeb610f1be91fd99b",
+			"level": 35,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_35.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_35.png",
+			"source_rect": [
+				16,
+				21,
+				1281,
+				1166
+			],
+			"source_sha256": "c5451362f4ec8a2d9c114ab3af01bd1b868ab2cabd4c9684b2d664f7339e4626"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "bb910f3109e367efb6fccc511ba3628bf4a8fb650d70a4f454a04c7c09f3d569",
+			"level": 36,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_36.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_36.png",
+			"source_rect": [
+				0,
+				0,
+				1516,
+				1024
+			],
+			"source_sha256": "bc8bb33a586bfdc44d75a0479fb05dabc415a8d383f2b2e8867a7448826c56f9"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "d30db03de3872a4693af410c2d9482ec9116a9f53c24351cae2cf1408186f80d",
+			"level": 37,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_37.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_37.png",
+			"source_rect": [
+				0,
+				0,
+				1512,
+				1024
+			],
+			"source_sha256": "22a319a4dae6a1661f779591344976c582b1fd0a59a6b423c34e03ae5bdaa1ab"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "306e8b053cdefb6231f8cb0c5a65d3b59b72c4c7b648eceebc023b6b902db5ce",
+			"level": 38,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_38.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_38.png",
+			"source_rect": [
+				0,
+				17,
+				1508,
+				1007
+			],
+			"source_sha256": "eb0231c9ced60886dc27e4cf4d635696ce6276d4bdafa286079db7c834f91d5c"
+		},
+		{
+			"foot_anchor": [
+				256,
+				416
+			],
+			"frame_sha256": "1972e60084ee2da9c5cf94bf5945e1f2d617ec81edf92af69f1e5934147f7a85",
+			"level": 39,
+			"original": "res://assets/backgrounds/authoring/source/camp_levels/level_39.png",
+			"path": "res://assets/backgrounds/frames/camp_levels/level_39.png",
+			"source_rect": [
+				0,
+				13,
+				1518,
+				1011
+			],
+			"source_sha256": "d5ca481a4fe24e92d15e5619b29964202e79e87a419547cbfb9cf9768a617ae9"
+		}
+	],
+	"generator": "built-in image_gen",
+	"transparent_background": true
+}

@@ -1,0 +1,1261 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Void/CosmicWeaver",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-deb37dfa-77d7-422d-90d1-99ea8e24d1f3.png",
+      "source_sha256": "57f159b1bb8b975dfffcdb35df8e10ca2260967d03276a4a81d5ac2ade785f44",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c148cd87-a496-43ed-83bb-7a25ecdc1b46.png",
+      "source_sha256": "8910360eb4d6c7d0d9462aa20701a8d8471ed2b2c5345ae96d926e3d69504bc2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5f62d6e9-41c7-40b9-8156-50afbf54dc9a.png",
+      "source_sha256": "928c0d710e16ada5096cad75c0fe5d32aa07b670e9c8aeb781e067aebdc634c7",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cbef3167-065d-47cd-8f04-1aa2ec5ef74a.png",
+      "source_sha256": "2fa7ba620390b513afbd9437c6115edf337aaa1fa873e033d64f29ad665c6f1d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5b6f6144-c8a5-446b-896a-08966da4d99f.png",
+      "source_sha256": "036bea152e081f328d9e9c5cd5ba360edeb5ef82d1d6461e265546c48d9f940c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b147a36b-1eed-4e55-9224-d3d244c3f25c.png",
+      "source_sha256": "2929b8f9f91aca9501975d5ce5ada1e27b3471d1c01e0b17d6709e2ba4070925",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-859e4b8a-ef00-41a7-b095-0e9ae63f6a27.png",
+      "source_sha256": "ab042736be00663ac30c6d3037c44144d4ac7bd15d6e966565f0c41de0e47c3f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the leading appendages toward the compact body, extend the front appendages toward RIGHT, follow through, retract and settle. Preserve exact anatomy; no target or large effect cloud. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-39ff58f1-adf2-4ef7-8a6e-e68869e63e52.png",
+      "source_sha256": "61c9a0914c92d2b40f5143167b03ad4fdc8a13a0e62d0cfbb9006a87fa994e58",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b51930e4-a21e-4f6e-9ee8-aeb5d34a643b.png",
+      "source_sha256": "2ee381208f95f4f3c095aa15b40a4d899c50c40646f1e2c9ad3d9ecf74d1423d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ebc76f5c-60ce-48f3-be88-d6a941764569.png",
+      "source_sha256": "f63a73ebca4ed9e5e0cb805405dc67a59b6b967935b37e4a8d07f7402d32525a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-51e45229-5d57-48b9-945d-9274acb9bf5f.png",
+      "source_sha256": "f0233c15fb1fcb2e2acb07ba78d48687b6d60d4991b78b63eac7acf0dd2482fc",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-95452aa6-79b3-4bc6-ad59-94a789ab65ce.png",
+      "source_sha256": "29f7e84b75df24c79735f53a20719cec857c59bd305d1180f23f9eca2cd77852",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e0a2100e-d93d-4ba0-9d3a-824b08cf7777.png",
+      "source_sha256": "8225dfcaba63c9c584af31e2cf9af6b1eabb50638f44e0d971f97b064e3210a3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-281aec1e-a6af-4c2b-b222-78b56f12fdf5.png",
+      "source_sha256": "1b5ae33ed8722d5170e0d6d641aec6eaaacb40763a784ec0216b70829a8c9cd8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-cde9ea90-eac0-471a-b18c-cbe430a2269e.png",
+      "source_sha256": "06fc762251d949af2c7519ab061cc9f25f58afa4ac3df39bb22ae8b04dee1fe5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same floating creature lowers, folds broad cloth/legs/tail inward and settles into a low inactive silhouette. No wounds, severing, blood or extra figure. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f288426c-30d0-4573-9334-9e58350f31ef.png",
+      "source_sha256": "5e535eb2069887828b8d14c7f4bdbe8cce91401862054ffd764ebed7f7eb6b58",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 0,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2400cc56-a2d4-4657-bde2-d4c10610d6d6.png",
+      "source_sha256": "69ade5ab1899df1a835f3ee77e96543c32bfe3d2d1d937b2b8941d55c3195d75",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 1,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4bac1e3d-ec0f-4e1d-8226-86091c963fbc.png",
+      "source_sha256": "f3140dc57e5c5d5b38b2519ec5f8f359aa10784715d07711741fd4c76353b16c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 2,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6a1d546a-1f62-44d2-bed9-0b92b8c57b05.png",
+      "source_sha256": "08fad8083722361694d62080978406824fe6d1c699e9065a36d5f53f57c2b8d2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 3,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-df63320b-d934-4b5c-b499-1cb7c07dba2d.png",
+      "source_sha256": "38e1ecde6f2010cf45565a84e656dad7f673a9ca53725a371cd10de62947a281",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 4,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-04127d82-6988-4fb6-96ac-bab7b674cba2.png",
+      "source_sha256": "9f69650cec7455ca08493d6c5c539a35c2d9556cba96ad51d9b7c4659aac7435",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Gravity_Net",
+      "index": 5,
+      "runtime_action": "gravity_net",
+      "kind": "main",
+      "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-57eb0276-86f3-456e-ae6f-013e81272fec.png",
+      "source_sha256": "2b4e8da5af410a45e5e9504202f17ae8a82249594e1379fe3f44b1297349438e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Gravity_Net/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-84c8d446-d86b-404d-bc3c-893d203a581f.png",
+      "source_sha256": "d880747583c2ffd5989634596b782959a67c189cc9ce21a072daa921fb2c6294",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c2d8bc31-f069-4b24-8e5a-d7f92c43a422.png",
+      "source_sha256": "789c2a7c80c7194eed7e9a3187442ac5131f6b8b5b51e963a5ce135028c553cb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-60981c04-baf3-4913-a831-b9b1fe327d08.png",
+      "source_sha256": "d087dcf4a80b4a6936cf5274ebe555db529ba228280b9c21e9a784769c10f96b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c7b12bc5-1946-4d71-b490-aa5dc24f9d10.png",
+      "source_sha256": "9b8897ee879c6a00d4c9707da33a83a6550f4cffb80256f506b5656202157f0c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, CosmicWeaver. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Design for a logical body height of 60px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/raw_single_pose_20261025/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/026.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-48ded3f0-ef22-4dd6-99c0-f1e57dc67053.png",
+      "source_sha256": "908812f52e9e437aefbeda61113773162e634cb99aadc4594c7c15e4e3304d95",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0dd8a9ac-f364-4050-8f34-c0b3fda92e9b.png",
+      "source_sha256": "75b8ec738ef08b1e91bfa7ccd68d4c8d6b70864cca5c9e6bf42e1734363114ac",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ab4d260e-5cf1-43be-b595-f8e9f74db50d.png",
+      "source_sha256": "9b494abca31899c0fffc2c0bc024ce2ae69414d91a442563bad97af584fe134e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-6e3ae843-1b6c-4f14-a3e7-19acc6a55238.png",
+      "source_sha256": "bb28983902c34fce58c4e59bd090ff1e477e917f54dd9f60a9d9ff883ae2eb2e",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3ca03e00-f677-4f54-9a38-ca694ec86629.png",
+      "source_sha256": "f2c8ecafeefc97181412312ee9a48f1eebfe62778b2ddd4f0a07667f67fa3efd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a264b790-62ce-418e-93d6-a56d6c682f00.png",
+      "source_sha256": "128578389e7d281c77ee1185950cfc40a14b7f77b83b7937ab4108a38b4c422a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-43da9e8f-2aaa-4975-9f64-85acb4ff7926.png",
+      "source_sha256": "a11655192378a278de5ffbe217f665afa0adb0edfe41151495681f84001bb980",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-02d90faf-6772-4807-a993-3a5d888a45b8.png",
+      "source_sha256": "b97ef12b5bb897ebb7dd88e68319168356e4de9de0cc1f09c18694d2bd35db31",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 0,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-78d72322-2d32-4e7b-bf99-edd3f681dc20.png",
+      "source_sha256": "55a12c34e2006fedbfe6257fbb7c54a18c69fc2b6ba0d02eda817e33fe7f5737",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 1,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-81b28058-567b-4abe-8a64-078141d775ee.png",
+      "source_sha256": "0ff885c66f848b94b35f2ee89cd8821955240249a43efafcfdd303fec40544b3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 2,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8aa00acc-dd06-4fba-b43e-20eaa8873c2e.png",
+      "source_sha256": "70b04cdd5577ed82d5457a9661f7d0a25e5f3be57a7f70c37e189c6e96c38dd2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 3,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-25b4deec-407d-44b2-ab0e-c6ee9cd65623.png",
+      "source_sha256": "f92f4f545387dd07eb756761727e3402ddc63dca10bde98d4be41f3f888eadc9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 4,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3d72b673-065a-44ac-81e7-fcfd4feded03.png",
+      "source_sha256": "a71d7e846a315369baa5c00e99bf3c3329c9cd82ef856cf4e32e2c3c267c1958",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 5,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-88a5b0aa-eebb-4a46-9a66-aca1157ec61a.png",
+      "source_sha256": "f366e7d3fdb92c72159151999c9a3096c81bf9775f7fc7d8283a5d1ad03dbfb5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 6,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b6806eec-955f-4599-b870-1da520047a9a.png",
+      "source_sha256": "5b474eece3553c4c327e33f86b63b3479186a9bf6d9b929b856412239829fbc2",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "Float",
+      "index": 7,
+      "runtime_action": "float",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action float. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-47376b18-5467-4a18-806b-86cc65fe1c67.png",
+      "source_sha256": "ef8cafd8807f5ba8b5a173a6b2bfc02b2059bf415369f3fd1b8112d63b1d5f01",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Float/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 0,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9f36e73a-7626-46a9-a332-05b31aeeb93b.png",
+      "source_sha256": "fa59ccbca2625c23340d4cc5ef2756501a5f867247d044066b7674d7c0b49039",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 1,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/GravityNet/GravityNet_Open/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f9b4e4ab-7d12-462c-8ce9-1d0396ff5386.png",
+      "source_sha256": "7e3d4cfbd310b6c5b378679001e0ee54f3c028e195209020c7b72deebb7a17d0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 2,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/GravityNet/GravityNet_Open/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b491fe52-4266-4a8d-8ce0-5ed6313a7995.png",
+      "source_sha256": "bffb730e4db5acf05734a93b3c541171df93d20983102d412c9e32b181fdd60b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 3,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/GravityNet/GravityNet_Open/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-47783158-00c1-481e-87fa-dfea7e7d3fd7.png",
+      "source_sha256": "c63ccaaba1352ea893a2d433de8620889abf56cf57790f20f6056c9d1a4cba80",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 4,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/GravityNet/GravityNet_Open/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-197090a7-2174-48d6-87e7-05968948b61c.png",
+      "source_sha256": "cd01a66f430b49b557d9f381f0281bed43fca7aa6aae64d4788dcb78b783d700",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/GravityNet/GravityNet_Open",
+      "index": 5,
+      "runtime_action": "gravitynet_open",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GravityNet, runtime action gravitynet_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. A sparse cyan-violet diamond-shaped gravity web formed by a few thick pixel lines and four knot squares, no spider or environment. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 64 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/GravityNet/GravityNet_Open/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b936e99c-1259-4e02-8f2d-fa389aa9098c.png",
+      "source_sha256": "5ced15f0ee5cc8c39f1ac5f0120747a90bbd63a5d30007f2b4e3f91eaae54bbd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/GravityNet/GravityNet_Open/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 0,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9a5fa438-1690-4cb2-b40a-8e6f81650e71.png",
+      "source_sha256": "33c8443cbd6fa7030f0fe84fbd796958ad85661debc7fa1307c90e5b3bd66edf",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 1,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/StarSeed/StarSeed_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f4d27959-f33f-4a1e-a3c9-53ad624961d9.png",
+      "source_sha256": "956eebcaa3b0f9abbe72196772541cd8d44bb163b3275dfa6b9a10ac0b444b89",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 2,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/StarSeed/StarSeed_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b04591c3-f0ad-4bca-820a-f01e7f2a6341.png",
+      "source_sha256": "3dab6cf47e9cd46b27b84b23fa32ddf9bf360bf7f682603ecfd3a4cab00cea12",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 3,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/StarSeed/StarSeed_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5830de4d-c790-4ec8-8cb0-c037a7f0eb5c.png",
+      "source_sha256": "0b7cb08e7212530503a2ac1c9f4aec524bf1853152e716b80ec8265b95a35257",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 4,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/StarSeed/StarSeed_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-79ccac0a-dd22-4681-a630-319a6bc64f60.png",
+      "source_sha256": "a0df53d79ecebd62b997c9c4f3cb69237d38ad7231e896576649afc2e8774a93",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Void/CosmicWeaver",
+      "role_id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+      "action": "FX/StarSeed/StarSeed_Move",
+      "index": 5,
+      "runtime_action": "starseed_move",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: StarSeed, runtime action starseed_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny flat cyan-violet star seed, four short square rays and a dark center, no celestial scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/FX/StarSeed/StarSeed_Move/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-05e7efc7-9c8f-4bb0-bb99-697e115fe8bc.png",
+      "source_sha256": "38ed83fe8a65cfd1309bcce508abeb6d587b0c0bcac3b1098e6ce71947b71337",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/StarSeed/StarSeed_Move/005.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

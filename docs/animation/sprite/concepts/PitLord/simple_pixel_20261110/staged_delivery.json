@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Inferno/PitLord",
+  "roles": [
+    "Monsters/Inferno/PitLord",
+    "Monsters/Inferno/PitLord/Meteor",
+    "Monsters/Inferno/PitLord/MeteorImpact"
+  ],
+  "frames": 54,
+  "colors": {
+    "Monsters/Inferno/PitLord": 18,
+    "Monsters/Inferno/PitLord/Meteor": 18,
+    "Monsters/Inferno/PitLord/MeteorImpact": 9
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_pitlord_75a7a8550398/PitLord_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "75a7a8550398"
+}

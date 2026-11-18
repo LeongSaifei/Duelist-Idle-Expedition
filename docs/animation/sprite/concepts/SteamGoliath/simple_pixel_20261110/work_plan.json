@@ -1,0 +1,107 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Clockwork/SteamGoliath",
+  "number": 78,
+  "name_cn": "蒸汽巨像",
+  "main": {
+    "unit": "Monsters/Clockwork/SteamGoliath",
+    "name": "SteamGoliath",
+    "name_cn": "蒸汽巨像",
+    "number": 78,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/animation_single_pose_20261026.json",
+    "target_height": 64,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "steam_burst": {
+        "count": 6,
+        "fps": 6.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Steam_Burst",
+        "runtime_folder": "Steam_Burst"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Clockwork/SteamGoliath",
+      "id": "Monsters/Clockwork/SteamGoliath/SteamCloud",
+      "name": "SteamGoliath",
+      "effect": "SteamCloud",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/animation_single_pose_20261026_SteamCloud.json",
+      "target_height": 70,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "description": "THREE broad ivory and gray steam lobes and two small square puffs, flat opaque silhouettes, no boiler or soft mist.",
+      "actions": {
+        "steam_burst": {
+          "count": 6,
+          "fps": 10.5,
+          "loop": false,
+          "old_seconds": 0.5714285714285714,
+          "folder": "Steam_Burst",
+          "runtime_folder": "Steam_Burst"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

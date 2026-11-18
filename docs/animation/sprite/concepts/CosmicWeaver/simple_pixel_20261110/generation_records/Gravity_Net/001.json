@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Void/CosmicWeaver",
+  "role_id": "Monsters/Void/CosmicWeaver",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110",
+  "action": "Gravity_Net",
+  "index": 1,
+  "runtime_action": "gravity_net",
+  "kind": "main",
+  "pose": "Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: CosmicWeaver, action gravity_net. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An alien void spider with exactly EIGHT compact folded legs, a dark-purple pointed abdomen with one cyan star mark and a small mask-like head. Legs remain close enough to fit the frame; no humanoid extra limbs, webs or starfield. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather all eight legs slightly toward the spider abdomen, extend the front pair into a compact casting gesture, hold, retract and return to hover. No net or additional creature. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CosmicWeaver/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4bac1e3d-ec0f-4e1d-8226-86091c963fbc.png",
+  "source_sha256": "f3140dc57e5c5d5b38b2519ec5f8f359aa10784715d07711741fd4c76353b16c",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Gravity_Net/001.png",
+  "generator": "built-in image_gen"
+}

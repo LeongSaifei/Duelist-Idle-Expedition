@@ -43,6 +43,10 @@ git diff --check
 | --- | --- |
 | 旅团布局与真实拖放 | `Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke` |
 | 卡片悬浮与材质 | `Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test` |
+| 居所页签、固定操作区与小窗口 | `Godot --path . --script tests/ui/test_ui_polish.gd`（隔离模型；鼠标页签 + 键盘培养，可另加 `--headless` 检查几何） |
+| 设置导航、偏好与存档操作 | `Godot --path . --script tests/ui/test_settings_redesign.gd`（隔离模型；可加 `--headless`） |
+| 本阵固定营建、行囊与来访者 | `Godot --path . --script tests/ui/test_camp_management_ui.gd`（隔离模型；原生鼠标扩建/档案、键盘刷新/远征；可加 `--headless`） |
+| 离线收益开场、全资源与减少动态 | `Godot --path . --script tests/ui/test_offline_receipt.gd`（隔离模型；金额动画、重开、八资源、小屏、动画中继续与减少动态；可加 `--headless`） |
 | 全局主题 | `Godot --path . --script tools/ui/preview_samurai_theme.gd -- --smoke-test` |
 | 角色图录 | `Godot --headless --path . --script tests/sprites/test_gallery.gd` |
 | 背景资源 | [背景制作与验证](../../assets/backgrounds/authoring/README.md) |
@@ -51,3 +55,5 @@ git diff --check
 卡片预览截图写入 `.local/artifacts/roster-redesign/` 与 `.local/artifacts/floating-cards/`。部分主题工具会更新 `docs/UI/` 中已跟踪的预览图，运行后检查 diff 再决定是否保留。
 
 验证数量、失败项和性能数据随版本变化，历史数字见 [版本说明](../RELEASE_NOTES.md)。报告时记录执行环境、实际命令与失败内容，不把旧日志当成当前通过证明。
+
+本轮 UI 审核修正的实际可达性回归：`Godot --path . --script tests/ui/test_ui_refinement.gd`，也可加 `--headless`；不读写玩家存档。覆盖最小窗口扩建、实际缺口、单次命令、跨页面建筑一致性、选关摘要与地标几何、编队入口及功绩工具栏。

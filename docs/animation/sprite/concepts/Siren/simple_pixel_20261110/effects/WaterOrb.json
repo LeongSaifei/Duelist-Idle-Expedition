@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "unit_name": "SirenWaterOrb",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/WaterOrb/Water_Move/000.png",
+    "body_height_px": 300,
+    "target_height_px": 12
+  },
+  "calibration_notes": "Hand-selected compact water-orb body diameter y480..780 maps12 logical pixels. Splash fragments expand beyond the stable orb ruler; projectile/impact centers remain fixed.",
+  "animations": {
+    "Water_Impact": {
+      "fps": 14.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/000.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/001.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/002.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/003.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/004.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Impact/005.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Water_Move": {
+      "fps": 48.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/000.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/001.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/002.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/003.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/004.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WaterOrb/Water_Move/005.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

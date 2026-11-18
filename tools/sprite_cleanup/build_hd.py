@@ -13,7 +13,7 @@ import re
 
 import numpy as np
 from PIL import Image
-from asset_paths import SOURCE_ANIMATIONS, STAGED_ANIMATIONS, V1, WORK, uri
+from asset_paths import SOURCE_ANIMATIONS, STAGED_ANIMATIONS, V1, WORK, uri, is_active_role, active_catalog
 import cleanup
 
 ROOT = cleanup.ROOT
@@ -41,11 +41,11 @@ def master_path(value):
     raise ValueError(f'Missing master PNG: {value}. Restore the authoring masters; do not upscale the small game PNG.')
 
 
-def render_pose(image, frame, canvas, pivot):
+def render_pose(image, frame, canvas, pivot, alpha_threshold=1):
     scale = float(frame['scale']) * DENSITY
     scaled = image.convert('RGBA').resize(tuple(max(1, round(v * scale)) for v in image.size), Image.Resampling.BOX)
     origin = tuple(round(pivot[i] + frame['offset'][i] * DENSITY - frame['source_anchor'][i] * scale) for i in (0, 1))
-    bounds = scaled.getchannel('A').getbbox()
+    bounds = scaled.getchannel('A').point(lambda a: 255 if a >= alpha_threshold else 0).getbbox()
     if bounds:
         visible = (origin[0] + bounds[0], origin[1] + bounds[1], origin[0] + bounds[2], origin[1] + bounds[3])
         if min(visible[:2]) < 0 or visible[2] > canvas[0] or visible[3] > canvas[1]:
@@ -53,6 +53,21 @@ def render_pose(image, frame, canvas, pivot):
     result = Image.new('RGBA', canvas)
     if bounds:
         result.alpha_composite(scaled.crop(bounds), (origin[0] + bounds[0], origin[1] + bounds[1]))
+    return result
+
+
+def role_processing(defaults, report):
+    """Retain authored color/alpha constraints when rebuilding mixed styles."""
+    overrides = report.get('processing', {})
+    if not isinstance(overrides, dict) or set(overrides) - {'character_colors','alpha_mode','alpha_threshold'}:
+        raise ValueError('Unsupported per-role processing settings')
+    result = {**defaults, **overrides}
+    if type(result['character_colors']) is not int or not 1 <= result['character_colors'] <= len(result['palette']):
+        raise ValueError('Invalid per-role color budget')
+    if 'alpha_threshold' in result and (type(result['alpha_threshold']) is not int or not 1 <= result['alpha_threshold'] <= 255):
+        raise ValueError('Invalid per-role alpha threshold')
+    if 'alpha_mode' in overrides and overrides['alpha_mode'] != 'binary':
+        raise ValueError('Only an explicit binary-alpha override is supported')
     return result
 
 
@@ -65,6 +80,8 @@ def collect_sources():
             parts = id.split('/')
             if len(parts) < 3 or parts[0] not in ['Humans', 'Monsters', 'Familiars']:
                 raise ValueError('Expected Category/Subclass/Unit[/Effect]: ' + id)
+            if not is_active_role(id):
+                continue
             resources[id] = resource
     return resources
 
@@ -95,21 +112,25 @@ def run(rebuild=False):
               'preserved_sheet_resources': preserved, 'roles': [], 'frame_count': 0}
     subsets = {}
     for id, original, source_resource in plans:
+        effective = role_processing(config, original)
         canvas = tuple(v * DENSITY for v in original['canvas'])
         pivot = tuple(v * DENSITY for v in original['pivot'])
         poses, histogram = [], np.zeros(len(palette))
         for frame in original['frames']:
             source = frame['_master']
             with Image.open(source) as raw:
-                pose = render_pose(raw, frame, canvas, pivot)
+                pose = render_pose(raw, frame, canvas, pivot,
+                    effective.get('alpha_threshold',128) if effective.get('alpha_mode') == 'binary' else 1)
             poses.append((frame, pose))
-            histogram += cleanup.palette_histogram(pose, labs)
-        indices = cleanup.choose_palette(histogram, labs, config['character_colors'])
+            histogram += cleanup.palette_histogram(pose, labs, effective.get('alpha_threshold', 1))
+        indices = cleanup.choose_palette(histogram, labs, effective['character_colors'])
         subsets[id] = indices
         chosen = palette[indices]
-        entry = {'id': id, 'pixel_density': DENSITY, 'canvas': canvas, 'pivot': pivot, 'source_report': str(source_resource.with_name('export_report.json').relative_to(ROOT)), 'frames': []}
+        entry = {'id': id, 'pixel_density': DENSITY, 'canvas': canvas, 'pivot': pivot, 'source_report': str(source_resource.with_name('export_report.json').relative_to(ROOT)), 'processing': original.get('processing',{}), 'frames': []}
         for frame, pose in poses:
-            after, _ = cleanup.clean_frame(pose, chosen, config)
+            after, _ = cleanup.clean_frame(pose, chosen, effective)
+            if effective.get('alpha_mode') == 'binary' and frame.get('visible_bounds') is not None and after.getchannel('A').getbbox() is None:
+                raise ValueError(f"Visible pose disappeared after binary-alpha reduction: {id}/{frame['action']}/{frame['frame']}")
             relative = Path(frame['output'].split('/sprites/', 1)[1])
             target = DEST / 'sprites' / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +168,7 @@ def run(rebuild=False):
         report['frame_count'] += len(poses)
         print(f'{id}: {len(poses)} master poses -> {canvas[0]}x{canvas[1]}', flush=True)
     updated = {id for id, _, _ in plans}
-    catalog = json.loads((BASE / 'gallery_catalog.json').read_text())
+    catalog = active_catalog(json.loads((BASE / 'gallery_catalog.json').read_text()))
     by_id = {entry['id']: entry for entry in catalog['roles']}
     from publish_current import contract
     for id, original, resource in plans:

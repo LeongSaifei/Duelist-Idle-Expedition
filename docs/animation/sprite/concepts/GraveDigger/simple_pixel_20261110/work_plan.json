@@ -1,0 +1,135 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Undead/GraveDigger",
+  "number": 60,
+  "name_cn": "掘墓人",
+  "main": {
+    "unit": "Monsters/Undead/GraveDigger",
+    "name": "GraveDigger",
+    "name_cn": "掘墓人",
+    "number": 60,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/animation_single_pose_20261025.json",
+    "target_height": 44,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 11.2,
+        "loop": false,
+        "old_seconds": 0.7142857142857143,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 14.0,
+        "loop": false,
+        "old_seconds": 0.2857142857142857,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "tomb_place": {
+        "count": 6,
+        "fps": 6.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Tomb_Place",
+        "runtime_folder": "Tomb_Place"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Undead/GraveDigger",
+      "id": "Monsters/Undead/GraveDigger/Skeleton",
+      "name": "GraveDigger",
+      "effect": "Skeleton",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/animation_single_pose_20261025_Skeleton.json",
+      "target_height": 24,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "description": "Exactly ONE small summoned ivory skeleton with a short plain sword and a tiny charcoal waistcloth, simplified skull and bones. No summoner, companion, background or gore.",
+      "actions": {
+        "idle": {
+          "count": 6,
+          "fps": 6.0,
+          "loop": true,
+          "old_seconds": 1.0,
+          "folder": "Idle",
+          "runtime_folder": "Idle"
+        }
+      }
+    },
+    {
+      "unit": "Monsters/Undead/GraveDigger",
+      "id": "Monsters/Undead/GraveDigger/Tombstone",
+      "name": "GraveDigger",
+      "effect": "Tombstone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/animation_single_pose_20261025_Tombstone.json",
+      "target_height": 32,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "description": "Exactly ONE small plain dark-gray Japanese garden tombstone with a rounded cap and a square base. No lettering, graves, earth plane or people.",
+      "actions": {
+        "tomb_static": {
+          "count": 1,
+          "fps": 1.0,
+          "loop": true,
+          "old_seconds": 1.0,
+          "folder": "Tomb_Static",
+          "runtime_folder": "Tomb_Static"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

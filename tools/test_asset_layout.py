@@ -16,10 +16,13 @@ class AssetLayoutTests(unittest.TestCase):
         self.animations = self.root / 'assets/animations/icons'
         for folder in [self.source, self.frames, self.animations, self.root / 'scripts']:
             folder.mkdir(parents=True, exist_ok=True)
-        (self.source / 'weapon.svg').write_text('<svg/>')
+        (self.source / 'combat').mkdir()
+        (self.frames / 'combat').mkdir()
+        (self.source / 'combat/weapon.svg').write_text('<svg/>')
+        (self.source / 'catalog.json').write_text(json.dumps({'version': 1, 'categories': {'combat': '战斗'}, 'standalone_packs': {}, 'icons': {'weapon': {'category': 'combat', 'source': 'combat/weapon.svg', 'frames': 'combat/weapon.png'}}}))
         (self.source / 'manifest.json').write_text(json.dumps({'weapon': '太刀'}))
-        (self.frames / 'weapon.png').write_bytes(b'PNG fixture')
-        (self.frames / 'manifest.json').write_text(json.dumps({'weapon': {'atlas': 'weapon.png'}}))
+        (self.frames / 'combat/weapon.png').write_bytes(b'PNG fixture')
+        (self.frames / 'manifest.json').write_text(json.dumps({'weapon': {'atlas': 'combat/weapon.png'}}))
         (self.animations / 'icon_animations.tres').write_text('[gd_resource type="SpriteFrames" format=3]\n')
 
     def test_accepts_image_and_resource_separation(self):
@@ -51,11 +54,11 @@ class AssetLayoutTests(unittest.TestCase):
         self.assertTrue(any('active reference' in item for item in validate(self.root)))
 
     def test_rejects_stale_image_import_source(self):
-        (self.source / 'weapon.svg.import').write_text('source_file="res://old/weapon.svg"')
+        (self.source / 'combat/weapon.svg.import').write_text('source_file="res://old/weapon.svg"')
         self.assertTrue(any('source_file must follow' in item for item in validate(self.root)))
 
     def test_rejects_missing_animation_images(self):
-        (self.frames / 'weapon.png').unlink()
+        (self.frames / 'combat/weapon.png').unlink()
         self.assertTrue(any('must exist inside' in item for item in validate(self.root)))
 
     def test_rejects_missing_runtime_references(self):
@@ -67,6 +70,56 @@ class AssetLayoutTests(unittest.TestCase):
         (self.animations / 'theme.tres').write_text('[gd_resource type="Theme" format=3]\n')
         self.assertTrue(any('not an animation' in item for item in validate(self.root)))
 
+
+
+    def test_rejects_loose_source_images(self):
+        (self.source / 'extra.svg').write_text('<svg/>')
+        self.assertTrue(any('loose or unregistered' in item for item in validate(self.root)))
+
+    def test_rejects_unregistered_nested_source_images(self):
+        (self.source / 'combat/extra.svg').write_text('<svg/>')
+        self.assertTrue(any('loose or unregistered' in item for item in validate(self.root)))
+
+    def test_rejects_catalog_category_mismatch(self):
+        path = self.source / 'catalog.json'
+        catalog = json.loads(path.read_text())
+        catalog['icons']['weapon']['source'] = 'other/weapon.svg'
+        path.write_text(json.dumps(catalog))
+        self.assertTrue(any('category/filename' in item for item in validate(self.root)))
+
+    def test_rejects_catalog_path_traversal(self):
+        path = self.source / 'catalog.json'
+        catalog = json.loads(path.read_text())
+        catalog['icons']['weapon']['source'] = '../weapon.svg'
+        path.write_text(json.dumps(catalog))
+        self.assertTrue(any('category/filename' in item for item in validate(self.root)))
+
+    def test_rejects_catalog_and_frame_manifest_disagreement(self):
+        (self.frames / 'combat/other.png').write_bytes(b'PNG fixture')
+        (self.frames / 'manifest.json').write_text(json.dumps({'weapon': {'atlas': 'combat/other.png'}}))
+        self.assertTrue(any('paths must agree' in item for item in validate(self.root)))
+
+    def test_rejects_unregistered_icon_ids(self):
+        (self.source / 'manifest.json').write_text(json.dumps({'weapon': '太刀', 'new_icon': '新增'}))
+        self.assertTrue(any('catalog IDs must match' in item for item in validate(self.root)))
+
+    def test_accepts_explicit_standalone_pack(self):
+        pack = self.source / 'application'
+        pack.mkdir()
+        (pack / 'mark.svg').write_text('<svg/>')
+        (pack / 'manifest.json').write_text('{}')
+        path = self.source / 'catalog.json'
+        catalog = json.loads(path.read_text())
+        catalog['standalone_packs']['application'] = '应用标志'
+        path.write_text(json.dumps(catalog))
+        self.assertEqual(validate(self.root), [])
+
+    def test_rejects_duplicate_catalog_ids(self):
+        path = self.source / 'catalog.json'
+        text = path.read_text()
+        entry = json.dumps({'category': 'combat', 'source': 'combat/weapon.svg', 'frames': 'combat/weapon.png'})
+        path.write_text(text.replace('"icons": {', '"icons": {"weapon": ' + entry + ', ', 1))
+        self.assertTrue(any('duplicate JSON key' in item for item in validate(self.root)))
 
 if __name__ == '__main__':
     unittest.main()

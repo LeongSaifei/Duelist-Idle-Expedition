@@ -1,0 +1,66 @@
+{
+  "unit_name": "FlameAutomatonLavaSpill",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameAutomaton/effects/LavaSpill.json",
+  "reference_scale": 0.043076923076923075,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "LavaSpill",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameAutomaton/raw/LavaSpill/LavaSpill/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/FlameAutomaton/LavaSpill/LavaSpill/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        850
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043076923076923075,
+      "visible_bounds": [
+        54,
+        70,
+        106,
+        102
+      ]
+    },
+    {
+      "action": "LavaSpill",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FlameAutomaton/raw/LavaSpill/LavaSpill/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/FlameAutomaton/LavaSpill/LavaSpill/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        850,
+        900
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043076923076923075,
+      "visible_bounds": [
+        48,
+        70,
+        110,
+        102
+      ]
+    }
+  ]
+}

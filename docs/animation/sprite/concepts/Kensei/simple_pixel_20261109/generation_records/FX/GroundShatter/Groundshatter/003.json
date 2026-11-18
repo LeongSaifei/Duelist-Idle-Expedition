@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Samurai/Kensei",
+  "role_id": "Humans/Samurai/Kensei/GroundShatter",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Kensei/simple_pixel_20261109",
+  "action": "FX/GroundShatter/Groundshatter",
+  "index": 3,
+  "runtime_action": "groundshatter",
+  "kind": "effect",
+  "pose": "Peak state: the clean full intended effect silhouette, sparse and readable.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: GroundShatter for Kensei. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Kensei identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A compact low horizontal fan of three slate-blue stone chips and TWO short ivory dust crescents, no terrain block or entire floor. Design for a tiny final logical height about 42px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action groundshatter, independent state 4/6. CURRENT DISTINCT STATE: Peak state: the clean full intended effect silhouette, sparse and readable.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Kensei/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-19261708-7255-4fec-a0a4-48ac2033caf6.png",
+  "source_sha256": "0d97b0d1b07e1ef4ed8007ef469d4f821ed90d6fa05c5c857a1a62e01d57ef12",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/GroundShatter/Groundshatter/003.png",
+  "generator": "built-in image_gen"
+}

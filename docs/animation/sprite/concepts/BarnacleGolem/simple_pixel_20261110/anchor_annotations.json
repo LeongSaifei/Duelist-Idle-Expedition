@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Abyssal/BarnacleGolem",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 925,
+    "reference_crown": [
+      625,
+      210
+    ],
+    "reference_sole_y": 1135,
+    "root": [
+      625,
+      1135
+    ],
+    "notes": "Canonical body ruler y210..1135 maps52 logical pixels. Root y1135; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Barnacle golem death sources1,3,7,0,6,2,4,5 settle the heavy boulder torso onto folded legs and fists. Preserve52px body ruler; barnacle caps do not define body scale.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1075
+        ],
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1120
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1010
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "BarnacleArmor": {
+      "reference_source": "raw/FX/BarnacleArmor/BarnacleArmor/002.png",
+      "reference_height_px": 660,
+      "root": [
+        625,
+        740
+      ],
+      "notes": "Hand-selected complete three-stone armor group y400..1060 maps40 logical pixels. Fixed group center preserves its diagonal arrangement across poses without fitting individual stones.",
+      "frames": {}
+    }
+  }
+}

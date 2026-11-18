@@ -1,0 +1,139 @@
+{
+  "unit": "Humans/Warlock/Pyromancer",
+  "method": "Hand reviewed anatomical ruler, collapse contact floors, all attacks and owned effect states",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 931,
+    "reference_crown": [
+      620,
+      196
+    ],
+    "reference_sole_y": 1127,
+    "root": [
+      620,
+      1127
+    ],
+    "notes": "Manually marked head/crown y196 to boot/contact plane y1127; maps 61 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact floors individually hand marked after source review.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1130
+        ],
+        [
+          620,
+          1110
+        ],
+        [
+          620,
+          1070
+        ],
+        [
+          620,
+          1125
+        ],
+        [
+          620,
+          925
+        ],
+        [
+          620,
+          1140
+        ],
+        [
+          620,
+          875
+        ],
+        [
+          620,
+          880
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "BurningGround": {
+      "reference_source": "raw/FX/BurningGround/Burningground/003.png",
+      "reference_height_px": 350,
+      "root": [
+        627,
+        920
+      ],
+      "notes": "Peak low fire tongue003 spans y575–925, mapped20 logical pixels. Each phase has a hand-marked contact floor; sparks do not determine the root.",
+      "frames": {
+        "Burningground": [
+          [
+            627,
+            800
+          ],
+          [
+            627,
+            775
+          ],
+          [
+            627,
+            885
+          ],
+          [
+            627,
+            920
+          ],
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            920
+          ]
+        ]
+      }
+    },
+    "MeteorExplode": {
+      "reference_source": "raw/FX/MeteorExplode/Meteorexplode/003.png",
+      "reference_height_px": 720,
+      "root": [
+        627,
+        1030
+      ],
+      "notes": "Peak debris/fire impact003 spans y300–1020, mapped56 logical pixels. Contact/virtual emission floors manually marked; final transparent hold preserved.",
+      "frames": {
+        "Meteorexplode": [
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            1040
+          ],
+          [
+            627,
+            1000
+          ],
+          [
+            627,
+            1030
+          ],
+          [
+            627,
+            1030
+          ],
+          [
+            627,
+            1030
+          ]
+        ]
+      }
+    },
+    "MeteorMove": {
+      "reference_source": "raw/FX/MeteorMove/Meteormove/002.png",
+      "reference_height_px": 330,
+      "root": [
+        627,
+        627
+      ],
+      "notes": "Peak solid granite core002 spans y500–830, mapped34 logical pixels. Shared visual center(627,627) retains the existing centered projectile pivot; flame tails do not define the ruler. State005 uses the separately preserved transparent technical extraction; the raw checkerboard-contaminated original is retained."
+    }
+  }
+}

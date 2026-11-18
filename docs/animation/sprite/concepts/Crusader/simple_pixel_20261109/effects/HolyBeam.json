@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "CrusaderHolyBeam",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/HolyBeam/Holybeam/002.png",
+    "body_height_px": 960,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Peak light pillar002 from y155 to1115 maps64 logical pixels. The impact end of each visible pillar is hand marked; original invisible terminal/hold retained.",
+  "animations": {
+    "HolyBeam": {
+      "fps": 30.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/000.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/001.png",
+          "anchor": [
+            627,
+            1030
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/002.png",
+          "anchor": [
+            627,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/003.png",
+          "anchor": [
+            627,
+            1065
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/004.png",
+          "anchor": [
+            627,
+            1015
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/HolyBeam/Holybeam/005.png",
+          "anchor": [
+            627,
+            1115
+          ],
+          "duration": 2.5,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

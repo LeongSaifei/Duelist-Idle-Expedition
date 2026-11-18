@@ -1,0 +1,119 @@
+{
+  "unit": "Monsters/Swamp/BogHag",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 817,
+    "reference_crown": [
+      625,
+      318
+    ],
+    "reference_sole_y": 1135,
+    "root": [
+      625,
+      1135
+    ],
+    "notes": "Canonical body ruler y318..1135 maps56 logical pixels. Root y1135; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Death sources0,1,2,3,4,6,7,5 progress from supported kneel to prone rest. Ground roots exclude the staff and hair silhouette.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1060
+        ],
+        [
+          625,
+          1020
+        ],
+        [
+          625,
+          940
+        ],
+        [
+          625,
+          1060
+        ],
+        [
+          625,
+          1070
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Bottle": {
+      "reference_source": "raw/FX/Bottle/Bottle_Move/001.png",
+      "reference_height_px": 290,
+      "root": [
+        625,
+        700
+      ],
+      "notes": "Manually measured glass-belly diameter y450..740 maps12 logical pixels; exclude the neck, stopper and detached liquid fragments. Fixed projectile/impact centers, no alpha-box fitting.",
+      "frames": {
+        "Bottle_Move": [
+          [
+            625,
+            625
+          ],
+          [
+            685,
+            600
+          ],
+          [
+            675,
+            635
+          ],
+          [
+            675,
+            640
+          ],
+          [
+            670,
+            630
+          ],
+          [
+            675,
+            625
+          ]
+        ],
+        "Bottle_Explode": [
+          [
+            625,
+            700
+          ],
+          [
+            625,
+            700
+          ],
+          [
+            625,
+            700
+          ],
+          [
+            625,
+            700
+          ],
+          [
+            625,
+            700
+          ],
+          [
+            625,
+            700
+          ]
+        ]
+      }
+    }
+  }
+}

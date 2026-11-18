@@ -27,11 +27,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(path == ROOT + str(record.file) and image != null and not image.is_empty(), "simple achievement icon loads: " + id)
 		if image == null or image.is_empty():
 			continue
-		check.call(image.get_size() == Vector2i(32, 32), "all achievement icons share the same 32px canvas: " + id)
+		check.call(image.get_size() == Vector2i(96, 96), "all achievement icons share the same high-density 96px canvas: " + id)
 		var rect := image.get_used_rect()
-		check.call(maxi(rect.size.x, rect.size.y) == 24 and rect.position.x >= 4 and rect.position.y >= 4 and rect.end.x <= 28 and rect.end.y <= 28,
+		check.call(maxi(rect.size.x, rect.size.y) == 80 and rect.position.x >= 8 and rect.position.y >= 8 and rect.end.x <= 88 and rect.end.y <= 88,
 			"visible subject extent and transparent margins are consistent: " + id)
-		check.call((Vector2(rect.position) + Vector2(rect.size) / 2.0 - Vector2(16, 16)).length() <= 0.71, "visible subject is optically centered to the nearest pixel: " + id)
+		check.call((Vector2(rect.position) + Vector2(rect.size) / 2.0 - Vector2(48, 48)).length() <= 0.71, "visible subject is optically centered to the nearest pixel: " + id)
 		var colors := {}
 		var binary_alpha := true
 		for y in image.get_height():
@@ -46,7 +46,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(digest == record.sha256 and FileAccess.get_sha256(ROOT + str(record.original)) == record.original_sha256,
 			"compiled icon and untouched generated original match their inventory: " + id)
 		badge.configure(id, true)
-		check.call(not badge.secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the same exact two-times pixel scale: " + id)
+		check.call(not badge.secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the full display area without snapping down to a smaller icon: " + id)
 		distinct[digest] = true
 	check.call(distinct.size() == public_ids.size(), "every public achievement has a distinct simple image")
 	# 秘闻：没有美术文件，只能画封印；未解锁时也不能借用别人的图。

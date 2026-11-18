@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "unit_name": "Hellhound",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 690,
+    "target_height_px": 28
+  },
+  "calibration_notes": "Canonical body ruler y330..1020 maps28 logical pixels. Root y1020; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Two-headed quadruped death sources0,1,6,4,7,3,2,5 lower both heads and folded paws into a settled rest. Logical body height28 is unchanged; contacts exclude the curled tail.",
+  "animations": {
+    "Attack": {
+      "fps": 14.399999999999999,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1035
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1030
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            980
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1015
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            980
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            960
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            945
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Flame_Breath": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Flame_Breath/000.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flame_Breath/001.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flame_Breath/002.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flame_Breath/003.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flame_Breath/004.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flame_Breath/005.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            625,
+            1020
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Inferno/Hellhound/DeathBlast",
+      "manifest": "effects/DeathBlast.json"
+    },
+    {
+      "id": "Monsters/Inferno/Hellhound/FlameBreath",
+      "manifest": "effects/FlameBreath.json"
+    }
+  ]
+}

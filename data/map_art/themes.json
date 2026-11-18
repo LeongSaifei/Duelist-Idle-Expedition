@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "themes": {
+    "shrine": {
+      "name": "神社石庭",
+      "season": "autumn",
+      "background": "washi_fuji",
+      "dressing": "zen",
+      "floor_style": "temple",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.2
+      }
+    },
+    "overgrown": {
+      "name": "苔庭遗迹",
+      "season": "summer",
+      "background": "summer_peaks",
+      "dressing": "woodland",
+      "floor_style": "moss",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.4
+      }
+    },
+    "spring_shrine": {
+      "name": "春樱庭院",
+      "season": "spring",
+      "background": "spring_mist",
+      "dressing": "zen",
+      "floor_style": "temple",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.25
+      }
+    },
+    "summer_grove": {
+      "name": "夏山竹影",
+      "season": "summer",
+      "background": "summer_peaks",
+      "dressing": "woodland",
+      "floor_style": "moss",
+      "effects": {
+        "profile": "day",
+        "fog": 0.2
+      }
+    },
+    "autumn_court": {
+      "name": "秋枫演武",
+      "season": "autumn",
+      "background": "autumn_mountains",
+      "dressing": "fortress",
+      "floor_style": "cedar",
+      "effects": {
+        "profile": "dusk",
+        "fog": 0.2
+      }
+    },
+    "winter_shrine": {
+      "name": "冬雪禅院",
+      "season": "winter",
+      "background": "winter_mountains",
+      "dressing": "zen",
+      "floor_style": "slate",
+      "effects": {
+        "profile": "day",
+        "fog": 0.3
+      }
+    },
+    "moonlit_shrine": {
+      "name": "月下神社",
+      "season": "summer",
+      "background": "summer_peaks",
+      "dressing": "zen",
+      "floor_style": "slate",
+      "effects": {
+        "profile": "night",
+        "fog": 0.25
+      }
+    },
+    "mist_valley": {
+      "name": "雾谷静庭",
+      "season": "spring",
+      "background": "spring_mist",
+      "dressing": "minimal",
+      "floor_style": "temple",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.5
+      }
+    },
+    "reed_marsh": {
+      "name": "苇沼栈庭",
+      "season": "summer",
+      "background": "reed_mist",
+      "dressing": "marsh",
+      "floor_style": "wet_wood",
+      "weather": "rain",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "morning",
+        "fog": 0.38,
+        "wind": 0.32
+      }
+    },
+    "fungal_karst": {
+      "name": "幽菌石窟",
+      "season": "summer",
+      "background": "karst_ink",
+      "dressing": "karst",
+      "floor_style": "karst",
+      "weather": "spores",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "morning",
+        "fog": 0.34,
+        "wind": 0.18
+      }
+    },
+    "crystal_depths": {
+      "name": "苍晶回廊",
+      "season": "summer",
+      "background": "quartz_haze",
+      "dressing": "crystal",
+      "floor_style": "slate",
+      "weather": "fireflies",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "night",
+        "fog": 0.24,
+        "wind": 0.12
+      }
+    },
+    "frost_forest": {
+      "name": "霜林哨庭",
+      "season": "winter",
+      "background": "frost_forest_ink",
+      "dressing": "frost",
+      "floor_style": "moss",
+      "weather": "snow",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "morning",
+        "fog": 0.28,
+        "wind": 0.35
+      }
+    },
+    "snow_pass": {
+      "name": "雪岭关台",
+      "season": "winter",
+      "background": "snow_pass_ink",
+      "dressing": "snow_pass",
+      "floor_style": "slate",
+      "weather": "snow",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "day",
+        "fog": 0.28,
+        "wind": 0.42
+      }
+    },
+    "basalt_rift": {
+      "name": "玄岩营垒",
+      "season": "autumn",
+      "background": "basalt_ink",
+      "dressing": "basalt",
+      "floor_style": "basalt",
+      "weather": "ash",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "dusk",
+        "fog": 0.22,
+        "wind": 0.28
+      }
+    },
+    "ashen_fortress": {
+      "name": "灰烬古垒",
+      "season": "autumn",
+      "background": "ashen_ink",
+      "dressing": "ashen",
+      "floor_style": "ruins",
+      "weather": "ash",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "morning",
+        "fog": 0.31,
+        "wind": 0.24
+      }
+    },
+    "river_sanctuary": {
+      "name": "溪谷残院",
+      "season": "summer",
+      "background": "river_sanctuary_ink",
+      "dressing": "river_ruins",
+      "floor_style": "ruins",
+      "weather": "none",
+      "decor_density": 1.0,
+      "effects": {
+        "profile": "morning",
+        "fog": 0.35,
+        "wind": 0.27
+      }
+    }
+  },
+  "backgrounds": {
+    "washi_fuji": "富士和纸",
+    "spring_mist": "樱山薄雾",
+    "summer_peaks": "青山远岫",
+    "autumn_mountains": "秋岭古寺",
+    "winter_mountains": "雪岭寒松",
+    "reed_mist": "苇沼栈庭远景",
+    "karst_ink": "幽菌石窟远景",
+    "quartz_haze": "苍晶回廊远景",
+    "frost_forest_ink": "霜林哨庭远景",
+    "snow_pass_ink": "雪岭关台远景",
+    "basalt_ink": "玄岩营垒远景",
+    "ashen_ink": "灰烬古垒远景",
+    "river_sanctuary_ink": "溪谷残院远景"
+  },
+  "dressings": {
+    "shrine": "神社门庭",
+    "woodland": "山林竹庭",
+    "zen": "枯山水庭",
+    "fortress": "阵幕关卡",
+    "minimal": "疏景留白",
+    "marsh": "苇沼栈庭景组",
+    "karst": "幽菌石窟景组",
+    "crystal": "苍晶回廊景组",
+    "frost": "霜林哨庭景组",
+    "snow_pass": "雪岭关台景组",
+    "basalt": "玄岩营垒景组",
+    "ashen": "灰烬古垒景组",
+    "river_ruins": "溪谷残院景组"
+  },
+  "seasons": {
+    "spring": "春",
+    "summer": "夏",
+    "autumn": "秋",
+    "winter": "冬"
+  },
+  "floor_styles": {
+    "temple": "木与砂庭",
+    "slate": "青灰石庭",
+    "moss": "苔石山径",
+    "cedar": "杉木演武台",
+    "wet_wood": "苔痕旧栈",
+    "karst": "岩窟石地",
+    "basalt": "玄岩裂台",
+    "ruins": "残院旧石"
+  },
+  "weather": {
+    "auto": "随季节",
+    "none": "无飘落物",
+    "petals": "落樱",
+    "leaves": "枫叶",
+    "snow": "轻雪",
+    "fireflies": "萤火",
+    "rain": "细雨",
+    "spores": "浮游孢子",
+    "ash": "轻灰"
+  },
+  "perimeter_props": {
+    "marsh_pavilion": "泽畔水榭",
+    "reed_willow": "苇岸古柳",
+    "cave_watchhouse": "岩窟木舍",
+    "fungal_stone": "幽菌岩架",
+    "quartz_gate": "苍晶石门",
+    "quartz_cluster": "苍晶石簇",
+    "frost_guardhouse": "霜林哨舍",
+    "frost_cypress": "霜枝寒松",
+    "snow_pass_gate": "雪关石门",
+    "snow_cairn": "寒岭石龛",
+    "basalt_shrine": "玄岩石祠",
+    "basalt_columns": "玄岩石柱",
+    "ash_bastion": "古垒残楼",
+    "dead_cypress": "枯枝古柏",
+    "river_pavilion": "溪畔残亭",
+    "moss_arch": "苔痕残拱"
+  }
+}

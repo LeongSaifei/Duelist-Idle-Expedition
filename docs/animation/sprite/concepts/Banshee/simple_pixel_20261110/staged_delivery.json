@@ -1,0 +1,15 @@
+{
+  "unit": "Monsters/Undead/Banshee",
+  "roles": [
+    "Monsters/Undead/Banshee"
+  ],
+  "frames": 44,
+  "colors": {
+    "Monsters/Undead/Banshee": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_banshee_4a47b01520cf/Banshee_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "4a47b01520cf"
+}

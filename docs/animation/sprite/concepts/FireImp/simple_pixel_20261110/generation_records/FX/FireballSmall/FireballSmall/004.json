@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Inferno/FireImp",
+  "role_id": "Monsters/Inferno/FireImp/FireballSmall",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FireImp/simple_pixel_20261110",
+  "action": "FX/FireballSmall/FireballSmall",
+  "index": 4,
+  "runtime_action": "fireballsmall",
+  "kind": "effect",
+  "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: FireballSmall, runtime action fireballsmall. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE tiny muted-orange fireball with a short angular brick-red tail trailing LEFT, flat fills, no imp or halo. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 10 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FireImp/simple_pixel_20261110/raw/FX/FireballSmall/FireballSmall/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FireImp/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-efcf2f8d-405d-458f-9a37-a68cdda2e937.png",
+  "source_sha256": "f82f8e3ffa499acd8d9c0c5ef270aba81df3ebe9accc4e326ee55db2eeb26526",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/FireballSmall/FireballSmall/004.png",
+  "generator": "built-in image_gen"
+}

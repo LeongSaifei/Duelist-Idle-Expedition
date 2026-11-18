@@ -1,0 +1,1118 @@
+{
+  "generator": "built-in image_gen",
+  "unit": "Monsters/Clockwork/GearProwler",
+  "style_reference": "res://.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+  "canonical_reference": "raw/Idle/000.png",
+  "entries": [
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4882d8ea-2f9b-48fe-ac2e-8389636f2534.png",
+      "source_sha256": "82a0d10c982a854fff3e6107c9c6d1b815a60a7ef0140e74a7e0bc886d1cdec1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-52f4269a-2913-40fe-8504-a73e34a38b51.png",
+      "source_sha256": "70185496ecb7dcdade4225d3b858b032d2fc6260b525783af33505e5faa89d4b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0b64555e-c5a5-407d-ad1c-3f11425c65d0.png",
+      "source_sha256": "22ec5c2bd15827abdfd206325e216b5f93ae102784ecacff52277a1a8e248f83",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4bc7f79f-b00c-4595-9dd0-d4bbd2052a56.png",
+      "source_sha256": "36d551a1dcbadd61bf522fb8c405cc1e096d5e48f2603240faa78c79aa02ebf4",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dac08ec8-f1a2-4072-93f5-b198e9460e82.png",
+      "source_sha256": "622025c76aeb4136cdbfe65424e025aa2390bb600c2649fe423340973391bc38",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ccca7115-c0c8-4a4a-b813-b960b0db54fb.png",
+      "source_sha256": "494997dfee8757cd5bba189d119054e047513be77e3996f0fb8dd4d0b26105b0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-22611afd-94ad-4293-9bb2-79ef68ff9765.png",
+      "source_sha256": "16c1361cdf5d04be4cf4c495817d70343adca837dc64abd6e6c62b5a50cd3137",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather the four legs, draw the head(s) back, lean into a short forward reach with a small open-muzzle gesture, brace, recoil and return. All intended heads and legs remain, no target, bite injury or blood. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7fd7035f-b3de-4c3f-89f3-3cee2fda8d25.png",
+      "source_sha256": "237d7e55e9bf262357b6691c7833eea10df5793f210651e1c8b44a2c627fac62",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Attack/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bdf441ac-f720-46a9-8ba5-b4d70d7d4672.png",
+      "source_sha256": "686f81c50f62122261d2855995ea0d69bd7accaadeb86bb4a2988d8487dac798",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b2797f63-f4c7-449c-a1c3-808da6a458a4.png",
+      "source_sha256": "5db6cce5266dc496944f3c41d0a641e30546dd6c980b2afbb5ca0d991206b890",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-aa0f730f-32b3-4e66-afba-15f9edb2b70d.png",
+      "source_sha256": "c62941ed5b6a095ecc3a50afae82519b83a82a07ad98fc6111b55bdf6d19fbd6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bf0f4673-bf19-4dc7-bbb4-3e1013d46ce9.png",
+      "source_sha256": "fec6f33cb6ddd2a28260f8d527fe6e40a023044fcbadb965debae3ce5944bea6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-bb701e44-485d-4061-9fe2-da5a6af149b4.png",
+      "source_sha256": "591bf4921f76c41ab14478e8d246bfa0a0e7ff777b18a72a8f03c0be899ebcc5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ee0c7054-dd67-41cb-a16c-d53f0b88672b.png",
+      "source_sha256": "449fcc656af5c240bf5ad5be7b6f6b1276abe1e1cd2227159f37c0a38e5d2262",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-fd5c5f73-f020-4f16-9d9d-1eb8d6cf6f31.png",
+      "source_sha256": "edf4382838e31808e46ec26a952cfb43163bced08f844af845c94906e68b9b82",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. The same four-legged creature loses balance gently, lowers its forelegs, curls body low and settles on its side in a compact resting silhouette. No wounds, blood, missing heads or detached legs. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3d4fdc1d-af0a-403d-8efb-2def4bcad0f1.png",
+      "source_sha256": "a7ad018485897fcf30a454576c68ea98dc8a1e0f678e275198fef1914fdf94c9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Death/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f9a23072-443a-47c0-ba0d-4365f23d9e76.png",
+      "source_sha256": "84cea15288a4ffa7a2380ab5ca1561bd97601ef1e77c60cac2c18036718f5de8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-515d61b9-24d1-4bed-8243-d00e5c8f95e9.png",
+      "source_sha256": "95281efe91d6e64c462a453334bfe6c979c07154ffdde8871d8101d8e883dc1c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8a1b4196-fc3b-47af-8cd9-bf2164978cc3.png",
+      "source_sha256": "9becdbed3784aa018b34427341fc68a87b981673818bb1eb3c8432495c1d9091",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e10b5eec-c490-4894-a667-f4f09ca35cc1.png",
+      "source_sha256": "a145fe7aceb090f2f6cfab1e4c96ee2322c162a971b91fc4164ffc765b364a6b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Hit/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 0,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Canonical resting pose, first of8 idle states",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, GearProwler. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Design for a logical body height of 28px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/raw/Idle/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/026.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dd828166-192e-4722-826b-8c4b25bab208.png",
+      "source_sha256": "15af51c58af2c7826ad4cfefa331739d8c0ddc925e21cb27c6ea177a88109e07",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-51abc05c-11f8-455f-a37f-412e807bd606.png",
+      "source_sha256": "e849faa4253af65d904786a442974b2aa21018ef8d2230853882144dd59d5e6a",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9bd4c896-985d-48e4-b27f-5eda5f50099b.png",
+      "source_sha256": "0df38c935fe27cd5034d84e03128abedf27c8d54e797329bf7994fa390d27bd0",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-60006a7c-9f16-4d66-b1ad-6bd3b36e45af.png",
+      "source_sha256": "92e8c233e376e7256bd0830d0305b507204ae1ee2c1e9a25e529a5f3b69cdd70",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-202c32fc-867e-4cba-9155-faf9587a5ebb.png",
+      "source_sha256": "fdba2c5591d983d4046a00c023d9283e64624f747316169709b9953373ec33c1",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-60e85b56-5a28-41e5-8e37-635705e0c222.png",
+      "source_sha256": "73b5838d07b93c3ef318fc80d97bf423ca6608b38c809dbe1dc638c4fa039138",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b216d2b1-b1b3-4c3c-a03c-1ddf7c0328a7.png",
+      "source_sha256": "89e333e45fd1545149a0b5eee83fa1ac7d2992616474e209c731ce84941ceb16",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7a3efbde-8905-416e-ade2-d29874bc15c7.png",
+      "source_sha256": "9c548efcf78663376b49d1cb9a29616d216b85432a38b76b0139de80c16ce25d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Idle/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 0,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-af81443c-49bd-4a9b-9f51-98c589e717df.png",
+      "source_sha256": "7016214a7f1352c727a9246c62418771f333952f1ae225c3ee1d73489920de87",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 1,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-ba929aa0-f923-46d3-83ce-67952e85eb97.png",
+      "source_sha256": "7587424a6f6bc515cce8139d99be58e7216b246cf652a2067cb591b98958b73d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 2,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-54f52147-eb72-4991-8ed4-b4b3121dd3f6.png",
+      "source_sha256": "11ec5587ec8d14ac9cba07dfa44684d9f68d7fa9372a047a15baf1f6a81a6ecb",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 3,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-36b2530e-92da-4505-b28f-3b06147af289.png",
+      "source_sha256": "a6dfdb1d6fe43588a936aa171ee5dd6d86879b4cad5e7e8997bbd60d310b0c2c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 4,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-52757d7b-ff2b-44df-927d-812c963414c2.png",
+      "source_sha256": "99aab763d905fd2793bc4ae6020a9dc25fee956d9fb32e91acbd58110a674771",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Pounce",
+      "index": 5,
+      "runtime_action": "pounce",
+      "kind": "main",
+      "pose": "Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action pounce. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Crouch all four clockwork leopard legs, gather the hind legs, extend into a compact low airborne leap, tuck forelegs, land on the forelegs and recover. Exactly four legs, retain the same virtual ground baseline. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4c4bc6f6-671a-4e39-ba9f-d80badfa8e22.png",
+      "source_sha256": "5d29bb7acea7f8a296118077c03ae03d2d80358522d6d0c95c01b1aa3d5517b6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Pounce/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 0,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c1006cb4-dda7-4302-b783-fe4c9873e464.png",
+      "source_sha256": "c0045ab7dacbf8731850761290268c04492e97d2ad88104fcec2368e3ab93ec5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 1,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a6355103-2189-4182-a732-ff595bf9aea0.png",
+      "source_sha256": "234a3f28a1ae730f2f949103249887e6a32179ca1918c51ae18cc4f8b156108c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 2,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-22043f66-8966-44e3-b14a-21b15f65d007.png",
+      "source_sha256": "edd9a923ad098473384d912f5eaa2a7242b3bc39cf371eb5c2765863e8cb1da6",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 3,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-16fbf57e-62b6-49a7-bd2a-7662c1737cbe.png",
+      "source_sha256": "969abd89e46d8ffcec49edefd7c8bb3f5b379d1884d0105932e36df45d8e97d3",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 4,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2334c3dd-d0ad-43c2-bc9f-55f307c5d6ac.png",
+      "source_sha256": "463ff6c51b7bf6b5cc29f99b4ac7c0717d7de119eda74f1af79ddb7c2c968d89",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 5,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-7d6f9a20-d639-4269-a219-4e1934071d87.png",
+      "source_sha256": "1fe0a614289e2351271fc44c7cb1fbe17e05522df517701496a4388e7eeff1ee",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/005.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 6,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9f64c706-1b52-486c-9559-eb368963be39.png",
+      "source_sha256": "409f3fbfb4edd139874a87632a0c357fe063bffb1d2fb46fe6f59b3ca5a0b00c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/006.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "Run",
+      "index": 7,
+      "runtime_action": "run",
+      "kind": "main",
+      "pose": "An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: GearProwler, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small brass clockwork leopard on exactly FOUR legs, compact dark-metal face, one cyan eye, one large back wheel and segmented tail. Broad brass plates with only two large gear motifs; no microgears or sheen. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE FOUR-LEGGED gait, diagonal foot pairs alternate contact/lift/passing strides and body stays compact. All four legs retain identity; no translation across the canvas. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5934053b-1ee5-4375-9e70-a1e22caccd11.png",
+      "source_sha256": "d1c9b13139fe7ec1ec1040d49e0e4dba8929bf93c55807a2048d640912261dfe",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/Run/007.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 0,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-034701be-bdc6-47b8-95cd-8f51cf5a133e.png",
+      "source_sha256": "411586f5499370180a729f56baabe041c46c3ae364c87fa80f2be38074bcfeba",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/000.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 1,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/FX/SpringCharge/SpringCharge/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-80ef9dfa-486b-4777-a109-819b22f67c25.png",
+      "source_sha256": "3f3c7ea1dd06a4972067afeec6740b8f3c8568492a9c8326687fe1a4fb642674",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/001.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 2,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/FX/SpringCharge/SpringCharge/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f4cd70f2-dcce-48a7-a9a2-675a1bb0f8e3.png",
+      "source_sha256": "2ce48c71673d838ab73eb8eb5d16c738a5302c585630d2e9b97ddb5b58c64247",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/002.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 3,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/FX/SpringCharge/SpringCharge/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-fb6e1eaa-8d3f-4692-812a-d6d0a672c790.png",
+      "source_sha256": "0a4089311bcb918e795b7351fd9538fb22d1257a4dd941a10a60ab4cfac391dd",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/003.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 4,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/FX/SpringCharge/SpringCharge/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-42009aac-d504-4c3b-98d6-6bbebaf9dd6c.png",
+      "source_sha256": "bcba20ab8f7dfcbc8178a0920b29ba74c7567b68ee946abd004ea3b0739c9b4c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/004.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "unit": "Monsters/Clockwork/GearProwler",
+      "role_id": "Monsters/Clockwork/GearProwler/SpringCharge",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110",
+      "action": "FX/SpringCharge/SpringCharge",
+      "index": 5,
+      "runtime_action": "springcharge",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: SpringCharge, runtime action springcharge. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple brass spring coil made from three thick zigzag turns and two small cyan charge squares, no animal or machine. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 22 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/FX/SpringCharge/SpringCharge/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GearProwler/simple_pixel_20261110/raw/Idle/000.png"
+      ],
+      "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f039ef92-e708-431a-876e-b1320557155b.png",
+      "source_sha256": "be50bc8fa3f0f3494329ceecf61d7c40024c8405fd9cc5465446f5c96955d3b8",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source": "raw/FX/SpringCharge/SpringCharge/005.png",
+      "generator": "built-in image_gen"
+    }
+  ]
+}

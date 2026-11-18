@@ -129,3 +129,5 @@
 | 独立装备背包 | 装备实例 ID、归属、槽位、属性；穿戴、卸下、强化、出售操作及结果 |
 
 当前 PvP 创建／加入按钮禁用，装备只有原型强化等级。具体方法名、消息结构和网络协议尚未确定，不能仅解禁按钮当作已接入。
+
+远征准备页的地点条目可选携带 `region_name / region_index / waves / description / terrain_name / reward / enemy_visuals` 作为展示与素材预备信息。没有 `position` 的条目自动形成可横移长路线，`route_index` 可指定排列顺序，`landmark_kind` 指定复用地标，`route_focus` 指定首次浏览章节；旧的归一化位置地图仍受支持。视图只创建可见段按钮，关卡数量不限制为五个。原有选择、校验、启动信号不变；视图不会重算奖励和关卡门槛。资源准备与角色卡投影说明见 [远征整备](UI/expedition-preparation.md)。

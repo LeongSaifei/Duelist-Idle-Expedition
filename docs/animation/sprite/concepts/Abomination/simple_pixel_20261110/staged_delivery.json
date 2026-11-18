@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Undead/Abomination",
+  "roles": [
+    "Monsters/Undead/Abomination",
+    "Monsters/Undead/Abomination/Hook"
+  ],
+  "frames": 50,
+  "colors": {
+    "Monsters/Undead/Abomination": 18,
+    "Monsters/Undead/Abomination/Hook": 13
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_abomination_f8913eeabe9f/Abomination_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "f8913eeabe9f"
+}

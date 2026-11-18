@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/TideCaller",
+  "role_id": "Monsters/Abyssal/TideCaller",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TideCaller/simple_pixel_20261110",
+  "action": "Attack",
+  "index": 7,
+  "runtime_action": "attack",
+  "kind": "main",
+  "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: TideCaller, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A fully clothed sea oracle with a tall sparse coral crown, one plain red-coral staff, long navy-teal wave robe and a small pale face. Three broad wave folds, no jewelry microdetail or surrounding water. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TideCaller/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b721087d-70f4-48f3-88eb-4d16a7cedcce.png",
+  "source_sha256": "528de42fad6d3fd37b81493f6794eda45a1de4898d4876c2cf41842c3c82d416",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack/007.png",
+  "generator": "built-in image_gen"
+}

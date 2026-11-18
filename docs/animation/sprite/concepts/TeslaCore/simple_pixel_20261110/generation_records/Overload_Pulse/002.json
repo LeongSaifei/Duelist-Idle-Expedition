@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/TeslaCore",
+  "role_id": "Monsters/Clockwork/TeslaCore",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TeslaCore/simple_pixel_20261110",
+  "action": "Overload_Pulse",
+  "index": 2,
+  "runtime_action": "overload_pulse",
+  "kind": "main",
+  "pose": "Rotate the four compact coil prongs, open a small gap in the cage, present a wider core disk, contract the prongs and return. Flat cyan core colors, no glow or surrounding pulse. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: TeslaCore, action overload_pulse. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small floating brass sphere inside a simple three-band dark-metal cage, one cyan core disk and four short coil prongs. Broad flat circles and square steps; no glass sheen, fine winding wires or electric fog. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the four compact coil prongs, open a small gap in the cage, present a wider core disk, contract the prongs and return. Flat cyan core colors, no glow or surrounding pulse. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/TeslaCore/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b427383a-3df8-45d7-81cf-ee3b918708ec.png",
+  "source_sha256": "5eb32040ea47e667f9d9bc4ae991955a87c9412544c620df77547ab56807c5a9",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Overload_Pulse/002.png",
+  "generator": "built-in image_gen"
+}

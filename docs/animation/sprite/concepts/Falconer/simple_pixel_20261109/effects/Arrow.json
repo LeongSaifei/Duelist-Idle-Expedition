@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "unit_name": "FalconerArrow",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Arrow/Arrow_Move/000.png",
+    "body_height_px": 32,
+    "target_height_px": 1
+  },
+  "calibration_notes": "Manually marked32px shaft thickness maps1 logical pixel; fletching is intentionally taller. Arrow center(627,627).",
+  "animations": {
+    "Arrow_Move": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Arrow/Arrow_Move/000.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "schema_version": 1,
+  "unit_name": "DrunkenFist",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 951,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Manually marked head/crown y171 to boot/contact plane y1122; maps 50 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors marked by hand on reviewed individual poses.",
+  "animations": {
+    "Attack1": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/004.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/005.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/006.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/007.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack2/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/004.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/005.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/006.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/007.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1127
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1132
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1117
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1073
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            891
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            960
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Drink": {
+      "fps": 5.333333333333333,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Drink/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Drink/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Drink/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Drink/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Drink/004.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Drink/005.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 20.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            625,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Monk/DrunkenFist/WineSpray",
+      "manifest": "effects/WineSpray.json"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "unit_name": "MadChemistEnraged",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Enraged/Idle/000.png",
+    "body_height_px": 1000,
+    "target_height_px": 56
+  },
+  "calibration_notes": "Broadened same alchemist, hair crown190 to boot plane1190 maps56 logical pixels, preserving enlarged form and the ground root. Back tank does not set the ruler.",
+  "animations": {
+    "Idle": {
+      "fps": 11.999999999999995,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Enraged/Idle/000.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/001.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/002.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/003.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/004.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/005.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/006.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Enraged/Idle/007.png",
+          "anchor": [
+            627,
+            1190
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

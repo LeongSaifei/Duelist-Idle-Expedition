@@ -1,0 +1,31 @@
+{
+  "unit": "Monsters/Clockwork/ClockworkSniper",
+  "roles": [
+    "Monsters/Clockwork/ClockworkSniper",
+    "Monsters/Clockwork/ClockworkSniper/Bolt",
+    "Monsters/Clockwork/ClockworkSniper/Laser"
+  ],
+  "frame_count": 48,
+  "logical_body_height": 50,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_clockworksniper_b3a463d9f99d/ClockworkSniper_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 6799
+}

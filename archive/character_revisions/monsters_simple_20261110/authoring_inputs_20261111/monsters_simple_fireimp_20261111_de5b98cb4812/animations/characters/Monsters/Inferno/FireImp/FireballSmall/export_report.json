@@ -1,0 +1,66 @@
+{
+  "unit_name": "FireImpFireballSmall",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/effects/FireballSmall.json",
+  "reference_scale": 0.025,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 2,
+  "frames": [
+    {
+      "action": "FireballSmall",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/FireballSmall/FireballSmall/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/FireballSmall/FireballSmall/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1220,
+        430
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.025,
+      "visible_bounds": [
+        32,
+        44,
+        55,
+        55
+      ]
+    },
+    {
+      "action": "FireballSmall",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/FireballSmall/FireballSmall/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/FireballSmall/FireballSmall/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1100,
+        580
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.025,
+      "visible_bounds": [
+        27,
+        42,
+        55,
+        62
+      ]
+    }
+  ]
+}

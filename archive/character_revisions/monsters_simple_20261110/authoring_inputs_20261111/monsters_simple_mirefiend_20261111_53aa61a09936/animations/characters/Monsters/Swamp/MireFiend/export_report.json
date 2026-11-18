@@ -1,0 +1,416 @@
+{
+  "unit_name": "MireFiend",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/animation.json",
+  "reference_scale": 0.043478260869565216,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 16,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        49,
+        105,
+        103
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        47,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        49,
+        105,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        49,
+        105,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        56,
+        49,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        55,
+        53,
+        107,
+        100
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        49,
+        105,
+        103
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Walk/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        49,
+        106,
+        102
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Walk/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        47,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Walk/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        49,
+        106,
+        102
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Walk/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        47,
+        105,
+        102
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        49,
+        105,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        49,
+        105,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        57,
+        49,
+        105,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        600,
+        1260
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        58,
+        50,
+        106,
+        103
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MireFiend/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        780,
+        860
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.043478260869565216,
+      "visible_bounds": [
+        48,
+        74,
+        113,
+        103
+      ]
+    }
+  ]
+}

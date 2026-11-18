@@ -22,26 +22,31 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres" id="achievement_hall"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_residents.tscn" id="camp_residents"]
-[ext_resource type="Texture2D" uid="uid://cxb5i5326e6m5" path="res://assets/ui/icons/source/reward.svg" id="plaque_achievements"]
-[ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp.svg" id="plaque_camp"]
-[ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/forge.svg" id="plaque_forge"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/reward.svg" id="plaque_achievements"]
+[ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp/camp.svg" id="plaque_camp"]
+[ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/camp/forge.svg" id="plaque_forge"]
 [ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/ui/samurai/camp_plaque_normal.tres" id="plaque_normal"]
-[ext_resource type="Texture2D" uid="uid://dy65xnc8gtfwr" path="res://assets/ui/icons/source/pvp.svg" id="plaque_pvp"]
-[ext_resource type="Texture2D" uid="uid://dalxxl0wv5dr0" path="res://assets/ui/icons/source/member.svg" id="plaque_roster"]
+[ext_resource type="Texture2D" uid="uid://dy65xnc8gtfwr" path="res://assets/ui/icons/source/combat/pvp.svg" id="plaque_pvp"]
+[ext_resource type="Texture2D" uid="uid://dalxxl0wv5dr0" path="res://assets/ui/icons/source/camp/member.svg" id="plaque_roster"]
 [ext_resource type="Theme" uid="uid://be2e33xkxrds6" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" uid="uid://c7a7un3gaatfh" path="res://assets/ui/icons/source/home.svg" id="shared_7"]
-[ext_resource type="Texture2D" uid="uid://b741uuu8tkcvy" path="res://assets/ui/icons/source/weapon.svg" id="shared_8"]
-[ext_resource type="Texture2D" uid="uid://bfufp757syuwj" path="res://assets/ui/icons/source/coin.svg" id="shared_9"]
-[ext_resource type="Texture2D" uid="uid://comheiv84415x" path="res://assets/ui/icons/source/wood.svg" id="shared_10"]
-[ext_resource type="Texture2D" uid="uid://ci2p7imu1bco1" path="res://assets/ui/icons/source/compact.svg" id="shared_14"]
-[ext_resource type="Texture2D" uid="uid://fw004e7xrpvw" path="res://assets/ui/icons/source/save.svg" id="shared_15"]
-[ext_resource type="Texture2D" uid="uid://dyufxevtixb0s" path="res://assets/ui/icons/source/eye.svg" id="shared_16"]
-[ext_resource type="Texture2D" uid="uid://omluke78k8sk" path="res://assets/ui/icons/source/move.svg" id="shared_17"]
-[ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/settings.svg" id="shared_18"]
-[ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/exit.svg" id="shared_19"]
+[ext_resource type="Texture2D" uid="uid://c7a7un3gaatfh" path="res://assets/ui/icons/source/camp/home.svg" id="shared_7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expedition/start.svg" id="shared_8"]
+[ext_resource type="Texture2D" uid="uid://bfufp757syuwj" path="res://assets/ui/icons/source/resources/coin.svg" id="shared_9"]
+[ext_resource type="Texture2D" uid="uid://comheiv84415x" path="res://assets/ui/icons/source/resources/wood.svg" id="shared_10"]
+[ext_resource type="Texture2D" uid="uid://ci2p7imu1bco1" path="res://assets/ui/icons/source/system/compact.svg" id="shared_14"]
+[ext_resource type="Texture2D" uid="uid://fw004e7xrpvw" path="res://assets/ui/icons/source/system/save.svg" id="shared_15"]
+[ext_resource type="Texture2D" uid="uid://dyufxevtixb0s" path="res://assets/ui/icons/source/system/eye.svg" id="shared_16"]
+[ext_resource type="Texture2D" uid="uid://omluke78k8sk" path="res://assets/ui/icons/source/system/move.svg" id="shared_17"]
+[ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/system/settings.svg" id="shared_18"]
+[ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/system/exit.svg" id="shared_19"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_building.gdshader" id="decoration_shader"]
+[sub_resource type="ShaderMaterial" id="lantern_material"]
+resource_local_to_scene = true
+shader = ExtResource("decoration_shader")
+
 [sub_resource type="ShaderMaterial" id="chrome_material"]
 shader = ExtResource("chrome_shader")
 
@@ -285,6 +290,7 @@ offset_left = 37.0
 offset_top = 35.0
 offset_right = 22.2
 offset_bottom = -3.0
+tooltip_text = "居所 · 成员管理、编队与兵装强化"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
@@ -454,12 +460,14 @@ offset_left = 22.2
 offset_top = 35.0
 offset_right = 7.4
 offset_bottom = -3.0
-tooltip_text = "兵装强化 · 打开旅团整备"
-mouse_default_cursor_shape = 2
+tooltip_text = "兵装暂未开放"
+focus_mode = 0
+mouse_default_cursor_shape = 0
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
 script = ExtResource("24_0buih")
 metadata/dock_nav = "forge"
+disabled = true
 
 [node name="GrainStore" type="TextureRect" parent="Forge" unique_id=1016906766]
 texture_filter = 1
@@ -673,6 +681,7 @@ script = ExtResource("24_0buih")
 metadata/dock_nav = "camp"
 
 [node name="TeaHouse" type="TextureRect" parent="Camp" unique_id=353451829]
+visible = false
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 7
@@ -712,6 +721,7 @@ mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="ThatchHouse" type="TextureRect" parent="Camp" unique_id=280919887]
+metadata/preserve_base_color = true
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 7
@@ -748,44 +758,6 @@ offset_left = 8.0
 offset_top = 71.0
 offset_right = 94.0
 offset_bottom = 74.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.270588)
-
-[node name="TownLantern" type="TextureRect" parent="Camp" unique_id=422901920]
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 171.0
-offset_top = -48.0
-offset_right = 185.0
-offset_bottom = -18.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-texture = ExtResource("19_cnwr6")
-expand_mode = 1
-metadata/camp_artwork = true
-
-[node name="SoftShadow" type="ColorRect" parent="Camp/TownLantern" unique_id=1742017279]
-show_behind_parent = true
-layout_mode = 0
-offset_top = 30.0
-offset_right = 14.0
-offset_bottom = 31.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.188235)
-
-[node name="ContactShadow" type="ColorRect" parent="Camp/TownLantern" unique_id=400027903]
-show_behind_parent = true
-layout_mode = 0
-offset_left = 2.0
-offset_top = 29.0
-offset_right = 12.0
-offset_bottom = 32.0
 mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
@@ -861,7 +833,7 @@ offset_right = 78.0
 offset_bottom = 18.0
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
-text = "营火"
+text = "本阵"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
@@ -1229,6 +1201,45 @@ offset_right = -37.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="TownLantern" type="TextureRect" parent="ForegroundScenery" unique_id=422901920]
+material = SubResource("lantern_material")
+metadata/camp_shader_motion = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 171.0
+offset_top = -49.0
+offset_right = 185.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("19_cnwr6")
+expand_mode = 1
+
+[node name="SoftShadow" type="ColorRect" parent="ForegroundScenery/TownLantern" unique_id=1742017279]
+show_behind_parent = true
+layout_mode = 0
+offset_top = 30.0
+offset_right = 14.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="ForegroundScenery/TownLantern" unique_id=400027903]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 29.0
+offset_right = 12.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Grass01" parent="ForegroundScenery" index="0" unique_id=669925192]
 offset_left = 6.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Ranger/Cannoneer/ShellExplosion/sprite_frames.tres" id="frames"]
 
-[node name="Cannoneer" type="AnimatedSprite2D"]
+[node name="CannoneerShellExplosion" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

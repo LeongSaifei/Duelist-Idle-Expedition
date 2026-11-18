@@ -1,0 +1,17 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "roles": [
+    "Humans/Assassin/ShadowBlade",
+    "Humans/Assassin/ShadowBlade/Afterimage"
+  ],
+  "frames": 60,
+  "colors": {
+    "Humans/Assassin/ShadowBlade": 18,
+    "Humans/Assassin/ShadowBlade/Afterimage": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/shadow_art_shadowblade_f348f8f93293/ShadowBlade_hd",
+  "preview_project": ".local/artifacts/shadowblade-simple-20261111/review_project",
+  "fingerprint": "f348f8f93293"
+}

@@ -40,16 +40,11 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 		_stroke(canvas, _shape(rect.grow(-1.5), 2), accent_color)
 		return
 	if large:
-		# Soft layered paper edges: warm shadow, pale bevel, a single fine rule.
-		_fill(canvas, shape, Color("b7a58a"))
-		_stroke(canvas, shape, Color("aa987e"))
-		_fill(canvas, _shape(rect.grow(-1.5), 5), Color("f6edda"))
-		_fill(canvas, _shape(rect.grow(-4), 3), bg_color)
-		_stroke(canvas, _shape(rect.grow(-4.5), 3), Color("cfbea0"))
-		_line(canvas, rect.position + Vector2(8, 2), Vector2(rect.end.x - 8, rect.position.y + 2), Color("fff8e8"))
+		_fill(canvas,_shape(rect.grow(-.5),3),bg_color)
+		_stroke(canvas,_shape(rect.grow(-.5),3),Color(border_color,.52))
 		return
 	_fill(canvas, shape, bg_color)
-	_stroke(canvas, shape, border_color)
+	_stroke(canvas, shape, Color(border_color,border_color.a*(.50 if panel else .85)))
 	if kind == "plaque":
 		_line(canvas, rect.position + Vector2(3, 1.5), Vector2(rect.end.x - 3, rect.position.y + 1.5), bg_color.lightened(0.22))
 		_line(canvas, Vector2(rect.position.x + 3, rect.end.y - 1.5), rect.end - Vector2(3, 1.5), border_color.darkened(0.08))

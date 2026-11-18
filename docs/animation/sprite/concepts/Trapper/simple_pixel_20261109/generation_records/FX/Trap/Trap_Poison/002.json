@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Ranger/Trapper",
+  "role_id": "Humans/Ranger/Trapper/Trap",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Trapper/simple_pixel_20261109",
+  "action": "FX/Trap/Trap_Poison",
+  "index": 2,
+  "runtime_action": "trap_poison",
+  "kind": "effect",
+  "pose": "Loop phase 3/4: broad contours at their outward position. No complete disappearance in this loop.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: Trap for Trapper. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Trapper identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE small iron jaw hunting trap resting by itself, grouped dark iron teeth and a single central pressure plate. No person, hand or trapped animal. Design for a tiny final logical height about 12px and 96x96 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action trap_poison, independent state 3/4. CURRENT DISTINCT STATE: Loop phase 3/4: broad contours at their outward position. No complete disappearance in this loop.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Trapper/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-3c2f27b4-3795-485f-9ea3-571734220b9c.png",
+  "source_sha256": "1b335cecbef78cb0e02431b00295c4c36746cce398d8bd399ded53be1665c115",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Trap/Trap_Poison/002.png",
+  "generator": "built-in image_gen"
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "canvas_size": [
+    1536,
+    1024
+  ],
+  "intended_grid": [
+    8,
+    8
+  ],
+  "kind": "fixed_composition_art_reference",
+  "source": "assets/backgrounds/authoring/source/samurai_island/arena.png",
+  "file": "assets/backgrounds/frames/samurai_island/arena.png",
+  "sha256": "8c6c27024efe4ec13ed8122ab95383148bb3a39853a5045107e0c455496576f3",
+  "transparent": true,
+  "scene": "scenes/dev/previews/samurai_floating_island.tscn",
+  "limitations": [
+    "Illustrated grid seams are not verified logical cell boundaries.",
+    "Not a modular tileset or arbitrary-size map generator.",
+    "Gameplay projection, river collision and deployment are not connected to this reference."
+  ]
+}

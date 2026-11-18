@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "PyromaniacFlameWave",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    35,
+    81
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/FlameWave/Fire_Wave/002.png",
+    "body_height_px": 350,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Largest coherent flame phase002 spans y490–840, mapped50 logical pixels. Fixed emission root(320,800) near the left base, preserving the existing left-biased attack pivot(35,81); no per-state fitting.",
+  "animations": {
+    "Fire_Wave": {
+      "fps": 27.00000000000003,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/000.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/001.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/002.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/003.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/004.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FlameWave/Fire_Wave/005.png",
+          "anchor": [
+            320,
+            800
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/DeepseaHunter",
+  "number": 123,
+  "name_cn": "深渊猎手",
+  "main": {
+    "unit": "Monsters/Abyssal/DeepseaHunter",
+    "name": "DeepseaHunter",
+    "name_cn": "深渊猎手",
+    "number": 123,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DeepseaHunter/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DeepseaHunter/animation.json",
+    "target_height": 48,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack1": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack1",
+        "runtime_folder": "Attack1"
+      },
+      "attack2": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack2",
+        "runtime_folder": "Attack2"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "run": {
+        "count": 8,
+        "fps": 20.0,
+        "loop": true,
+        "old_seconds": 0.4,
+        "folder": "Run",
+        "runtime_folder": "Run"
+      },
+      "waterdash": {
+        "count": 6,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.375,
+        "folder": "WaterDash",
+        "runtime_folder": "WaterDash"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Abyssal/DeepseaHunter",
+      "id": "Monsters/Abyssal/DeepseaHunter/WaterDashVFX",
+      "name": "DeepseaHunter",
+      "effect": "WaterDashVFX",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DeepseaHunter/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DeepseaHunter/effects/WaterDashVFX.json",
+      "target_height": 18,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "Two narrow teal water streak arcs trailing LEFT and three ivory square splash fragments, no fish, warrior or water plane.",
+      "actions": {
+        "waterdashvfx": {
+          "count": 6,
+          "fps": 35.0,
+          "loop": false,
+          "old_seconds": 0.21428571428571427,
+          "folder": "WaterDashVFX",
+          "runtime_folder": "WaterDashVFX",
+          "terminal_blank": true,
+          "frame_durations": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2.5
+          ],
+          "old_visible_seconds": 0.14285714285714285,
+          "old_terminal_blank_seconds": 0.07142857142857142
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 53,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "PitLordMeteorImpact",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/MeteorImpact/Meteor_Impact/003.png",
+    "body_height_px": 550,
+    "target_height_px": 44
+  },
+  "calibration_notes": "Hand-selected peak impact span y380..930 maps44 logical pixels. Root is the lower impact contact; fire tongues and rock fragments stay within the fixed canvas.",
+  "animations": {
+    "Meteor_Impact": {
+      "fps": 10.5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/000.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/001.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/002.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/003.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/004.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/MeteorImpact/Meteor_Impact/005.png",
+          "anchor": [
+            625,
+            930
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

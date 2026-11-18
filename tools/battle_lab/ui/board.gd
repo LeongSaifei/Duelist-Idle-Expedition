@@ -7,11 +7,66 @@ extends Control
 
 signal cell_clicked(cell: Vector2i, button: int)
 signal unit_clicked(id: String)
+signal unit_dragged(id: String,cell: Vector2i)
+
+signal perimeter_clicked(side: String,index: int,button: int)
 
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
+const ArtLayout = preload("res://scripts/battle_art/board_art_layout.gd")
+const ArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
+const ArtConfig = preload("res://scripts/battle_art/board_art_config.gd")
+const Effects = preload("res://scripts/battle_art/board_art_effects.gd")
+var _effects: Node2D
+var art_mode := "play"
+var zoom := 1.0
+var pan := Vector2.ZERO
+var _art = ArtRenderer.new()
+var _clock := 0.0
+var _hover := Vector2i(-1,-1)
+var _deploy_opacity:=0.0
+var _drag_candidate:=""
+var _dragging_unit:=false
+var _drag_start:=Vector2.ZERO
+
+func _ready() -> void:
+	clip_contents=true
+	_effects=Effects.new();add_child(_effects);_effects.setup(self,_art)
+
+func set_motion_enabled(value: bool) -> void:
+	if is_instance_valid(_effects):_effects.motion_override=value
+
+func _process(delta: float) -> void:
+	var before := int(_clock*4.0)
+	_clock+=delta
+	var opacity:=move_toward(_deploy_opacity,1.0 if _preparing else 0.0,delta*5.0)
+	if opacity!=_deploy_opacity:_deploy_opacity=opacity;queue_redraw()
+	if before!=int(_clock*4.0) and not _map_data.is_empty():queue_redraw()
+
+func reset_camera() -> void:
+	zoom=1.0;pan=Vector2.ZERO;queue_redraw()
+	for child in get_children():
+		if child is CanvasItem:child.queue_redraw()
+
+func grid_geometry() -> Rect2:
+	_layout()
+	return Rect2(_origin,_map_px)
+
+func cell_at_local(at: Vector2) -> Vector2i:
+	if not Rect2(Vector2.ZERO,size).has_point(at):return Vector2i(-1,-1)
+	return ArtLayout.cell_at(grid_geometry(),Vector2i(int(_map_data.get("width",0)),int(_map_data.get("height",0))),at)
+
+func _hover_allowed() -> bool:
+	if ArtConfig.terrain(_map_data,_hover)=="#":return false
+	for unit in _visible_units():
+		if str(unit.get("id",""))!=_selected_id:continue
+		if not Config.is_deployment_allowed(_map_data,_hover,str(unit.get("team","red"))):return false
+		if ArtConfig.terrain(_map_data,_hover)=="F" and not unit.get("class_id","") in ["mage","archer"]:return false
+		for other in _visible_units():
+			if str(other.get("id",""))!=_selected_id and Vector2i(_position_of(other).floor())==_hover:return false
+	return true
 
 const MARGIN := 18.0
-const COL_BG := Color("0d141c")
+const COL_BG := Color("E8DFC8")
 const COL_GROUND := Color("1c2a34")
 const COL_GRID := Color("394853")
 const COL_WALL := Color("566575")
@@ -57,10 +112,12 @@ func set_view(
 	preparing: bool,
 	selected_id: String
 ) -> void:
+	if _map_data.is_empty():_deploy_opacity=1.0 if preparing else 0.0
 	_map_data = map_data
 	_snapshot = snapshot
 	_placements = placements
 	_preparing = preparing
+	if not preparing:_drag_candidate="";_dragging_unit=false
 	_selected_id = selected_id
 	queue_redraw()
 
@@ -84,15 +141,14 @@ func _layout() -> bool:
 	var height := int(_map_data.get("height", 0))
 	if width <= 0 or height <= 0:
 		return false
-	var available := size - Vector2(MARGIN, MARGIN) * 2.0
-	if available.x <= 1.0 or available.y <= 1.0:
-		return false
-	var cell_size := minf(available.x / float(width), available.y / float(height))
+	var settings:=ArtConfig.settings(_map_data)
+	var rect := ArtLayout.fitted(size,Vector2i(width,height),bool(settings.perimeter),zoom,pan,settings.edge_style=="floating")
+	var cell_size := rect.size.x/width
 	if not is_finite(cell_size) or cell_size <= 0.0:
 		return false
 	_cell = cell_size
 	_map_px = Vector2(float(width), float(height)) * cell_size
-	_origin = (size - _map_px) * 0.5
+	_origin = rect.position
 	return true
 
 
@@ -111,16 +167,20 @@ func _class_defs() -> Dictionary:
 # ---------------------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), COL_BG, true)
 	if not _layout():
+		draw_rect(Rect2(Vector2.ZERO, size), COL_BG, true)
+		if is_instance_valid(_effects):_effects.visible=false
 		return
 	var width := int(_map_data.get("width", 0))
 	var height := int(_map_data.get("height", 0))
-	var deploy_alpha := 0.22 if _preparing else 0.08
-	for y in range(height):
-		for x in range(width):
-			_draw_cell(x, y, deploy_alpha)
-	draw_rect(Rect2(_origin, _map_px), COL_GRID_EDGE, false, 2.0)
+	var use_effects: bool=is_instance_valid(_effects) and _effects.sync(_map_data,Rect2(_origin,_map_px),art_mode)
+	if use_effects:_art.draw_marks(self,_map_data,Rect2(_origin,_map_px),_preparing,art_mode,_deploy_opacity)
+	else:
+		draw_rect(Rect2(Vector2.ZERO,size),COL_BG,true)
+		_art.draw(self,_map_data,Rect2(_origin,_map_px),_preparing,art_mode,_effects.clock if is_instance_valid(_effects) else _clock,_deploy_opacity)
+	if _hover.x>=0 and _preparing and _dragging_unit:
+		var allowed := _hover_allowed()
+		ArtRenderer.placement_marks(self,_cell_rect(_hover.x,_hover.y).grow(-2),allowed)
 
 	var units := _visible_units()
 	var selected: Dictionary = {}
@@ -301,8 +361,34 @@ func _draw_projectiles() -> void:
 # ---------------------------------------------------------------------------
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_hover=cell_at_local(event.position)
+		if _preparing and not _drag_candidate.is_empty() and event.button_mask&MOUSE_BUTTON_MASK_LEFT and event.position.distance_to(_drag_start)>5.0:_dragging_unit=true
+		if event.button_mask&MOUSE_BUTTON_MASK_MIDDLE:
+			pan+=event.relative
+			for child in get_children():
+				if child is CanvasItem:child.queue_redraw()
+		queue_redraw()
+		return
 	var mouse := event as InputEventMouseButton
-	if mouse == null or not mouse.pressed:
+	if mouse == null:return
+	if mouse.button_index==MOUSE_BUTTON_LEFT and not mouse.pressed:
+		var drop:=cell_at_local(mouse.position)
+		if _dragging_unit and _preparing and drop.x>=0:
+			_hover=drop
+			if _hover_allowed():unit_dragged.emit(_drag_candidate,drop)
+		_drag_candidate="";_dragging_unit=false;queue_redraw();return
+	if not mouse.pressed:return
+	if mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		if not _layout():return
+		var before := (mouse.position-_origin)/_cell
+		zoom=clampf(zoom*(1.15 if mouse.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/1.15),.5,6.0)
+		_layout()
+		pan+=mouse.position-(_origin+before*_cell)
+		queue_redraw()
+		for child in get_children():
+			if child is CanvasItem:child.queue_redraw()
+		accept_event()
 		return
 	if mouse.button_index != MOUSE_BUTTON_LEFT and mouse.button_index != MOUSE_BUTTON_RIGHT:
 		return
@@ -311,11 +397,16 @@ func _gui_input(event: InputEvent) -> void:
 	var world := (mouse.position - _origin) / _cell
 	var hit_id := _nearest_unit_id(world)
 	if not hit_id.is_empty():
+		if _preparing and mouse.button_index==MOUSE_BUTTON_LEFT:_drag_candidate=hit_id;_drag_start=mouse.position
 		unit_clicked.emit(hit_id)
 	var cell := Vector2i(int(floor(world.x)), int(floor(world.y)))
 	var width := int(_map_data.get("width", 0))
 	var height := int(_map_data.get("height", 0))
 	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		if _preparing:
+			var side: String="north" if world.y<0 else "south" if world.y>=height else "west" if world.x<0 else "east"
+			var index: int=clampi(cell.x,0,width-1) if side in ["north","south"] else clampi(cell.y,0,height-1)
+			perimeter_clicked.emit(side,index,mouse.button_index)
 		return
 	cell_clicked.emit(cell, mouse.button_index)
 

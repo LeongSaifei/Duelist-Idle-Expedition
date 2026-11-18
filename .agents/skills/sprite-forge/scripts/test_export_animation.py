@@ -8,10 +8,28 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from export_animation import export
-from register_sprite import classify_sprites, sync_single_workbook
+from register_sprite import classify_sprites, sync_single_workbook, sync_animation_details
 
 
 class FixedFrameExportTest(unittest.TestCase):
+    def test_animation_sync_retains_archived_identities_and_paths(self):
+        from openpyxl import Workbook
+        from openpyxl.worksheet.table import Table
+        from openpyxl.worksheet.filters import AutoFilter
+        wb=Workbook();main=wb.active;main.title='sprite list'
+        main.append(['header']*21)
+        main.append([37,None,None,'影刃',None,'Humans/Assassin/ShadowBlade'])
+        main.append([96,None,None,'影刃',None,'Familiars/Feline/ShadowBlade'])
+        details=wb.create_sheet('动画明细');details.append(['header']*12)
+        historical=[96,'影刃','Familiars/Feline/ShadowBlade','角色本体','Familiars/Feline/ShadowBlade','idle',4,6,True,1,'archive/pet/sprite_frames.tres','archive/pet/animated_sprite.tscn']
+        details.append(historical);details.add_table(Table(displayName='SpriteAnimations',ref='A1:L2',autoFilter=AutoFilter(ref='A1:L2')))
+        active={'id':'Humans/Assassin/ShadowBlade','resource':'res://human.tres','scene':'res://human.tscn','animations':[{'name':'run','frame_count':8,'fps':8,'loop':True}]}
+        sync_animation_details(wb,[active])
+        self.assertIn(tuple(historical),list(details.values))
+        self.assertEqual(main.cell(3,1).value,96)
+        self.assertEqual(details.max_row,3)
+        self.assertEqual(details.tables['SpriteAnimations'].ref,'A1:L3')
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -82,6 +100,13 @@ class FixedFrameExportTest(unittest.TestCase):
         self.assertFalse(self.sprites.exists())
         self.assertFalse(self.anim.exists())
 
+    def test_authored_processing_survives_export_report(self):
+        settings = {'character_colors':18, 'alpha_mode':'binary', 'alpha_threshold':128}
+        self.config['processing'] = settings
+        self.run_export()
+        report = json.loads((self.anim/'export_report.json').read_text())
+        self.assertEqual(report['processing'],settings)
+
     def test_overflow_rejects_before_writing_any_frames(self):
         self.config['animations']['Crouch']['frames'][0]['offset'] = [500, 0]
         with self.assertRaisesRegex(ValueError, 'overflow'):
@@ -97,6 +122,22 @@ class FixedFrameExportTest(unittest.TestCase):
         Image.new('RGBA', (200, 200)).save(self.raw / 'bad.png')
         with self.assertRaisesRegex(ValueError, 'empty'):
             self.run_export()
+
+    def test_explicit_binary_visibility_does_not_fit_opaque_overflow(self):
+        image = Image.open(self.raw/'idle.png').convert('RGBA')
+        image.putpixel((1, 1), (80, 100, 160, 1))
+        image.save(self.raw/'idle.png')
+        self.config['canvas'] = [20, 60]
+        self.config['pivot'] = [10, 59]
+        self.config['animations'] = {'Idle': self.config['animations']['Idle']}
+        with self.assertRaisesRegex(ValueError, 'overflow'):
+            self.run_export(dry_run=True)
+        self.config['alpha_threshold'] = 128
+        self.run_export(dry_run=True)
+        image.putpixel((1, 1), (80, 100, 160, 255))
+        image.save(self.raw/'idle.png')
+        with self.assertRaisesRegex(ValueError, 'overflow'):
+            self.run_export(dry_run=True)
 
     def test_pet_canvas_and_custom_pivot(self):
         self.config['canvas'] = [90, 90]

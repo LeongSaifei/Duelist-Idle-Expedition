@@ -1,0 +1,117 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/Krakenspawn",
+  "number": 122,
+  "name_cn": "海妖幼体",
+  "main": {
+    "unit": "Monsters/Abyssal/Krakenspawn",
+    "name": "Krakenspawn",
+    "name_cn": "海妖幼体",
+    "number": 122,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/animation.json",
+    "target_height": 42,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "crawl": {
+        "count": 8,
+        "fps": 20.0,
+        "loop": true,
+        "old_seconds": 0.4,
+        "folder": "Crawl",
+        "runtime_folder": "Crawl"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "ink": {
+        "count": 6,
+        "fps": 6.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Ink",
+        "runtime_folder": "Ink"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Abyssal/Krakenspawn",
+      "id": "Monsters/Abyssal/Krakenspawn/BlackInk",
+      "name": "Krakenspawn",
+      "effect": "BlackInk",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/effects/BlackInk.json",
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        64
+      ],
+      "description": "THREE compact flat dark-plum ink splash lobes and five large violet droplets, no octopus, floor or water scene.",
+      "actions": {
+        "blackink": {
+          "count": 6,
+          "fps": 8.0,
+          "loop": false,
+          "old_seconds": 0.75,
+          "folder": "BlackInk",
+          "runtime_folder": "BlackInk",
+          "terminal_blank": true,
+          "frame_durations": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "old_visible_seconds": 0.625,
+          "old_terminal_blank_seconds": 0.125
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 45,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

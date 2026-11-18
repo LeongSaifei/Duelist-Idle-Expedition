@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Swamp/Hydra",
+  "role_id": "Monsters/Swamp/Hydra",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110",
+  "action": "Revive",
+  "index": 3,
+  "runtime_action": "revive",
+  "kind": "main",
+  "pose": "Start with all nine necks curled low behind the compact hydra body; progressively raise the nine heads, unfold all four legs and return to ready. No detached heads, injuries or new additional heads. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: Hydra, action revive. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A low green reptile hydra with exactly NINE short necks and nine small distinct heads in a compact fan, FOUR short legs and curled tail. Grouped olive blocks, simple ochre belly, few plum crest marks. No scales or individual tiny teeth. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Start with all nine necks curled low behind the compact hydra body; progressively raise the nine heads, unfold all four legs and return to ready. No detached heads, injuries or new additional heads. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e69ae3f8-047b-4ce1-b3bc-9652897c562f.png",
+  "source_sha256": "f09c5c59859349ec6372feee2ae8605271348d2d3590bb92b64906841dfc8784",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Revive/003.png",
+  "generator": "built-in image_gen"
+}

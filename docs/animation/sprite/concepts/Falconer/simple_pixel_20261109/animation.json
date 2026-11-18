@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "unit_name": "Falconer",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 889,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Topknot208 to sole1097 maps42 logical pixels. Bird and bow excluded from human height. Collapse feet/contact floors independently marked.",
+  "animations": {
+    "Attack": {
+      "fps": 9.600000000000003,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack_Bow": {
+      "fps": 14.000000000000012,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack_Bow/000.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/001.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/002.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/003.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/004.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/005.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/006.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack_Bow/007.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            610,
+            1085
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            610,
+            1105
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            610,
+            1085
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            610,
+            1160
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            610,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            610,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            610,
+            890
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            610,
+            895
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 13.999999999999988,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            610,
+            1097
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Ranger/Falconer/Arrow",
+      "manifest": "effects/Arrow.json"
+    },
+    {
+      "id": "Humans/Ranger/Falconer/Falcon",
+      "manifest": "effects/Falcon.json"
+    }
+  ],
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

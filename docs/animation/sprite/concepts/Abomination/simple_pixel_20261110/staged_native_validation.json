@@ -1,0 +1,8 @@
+{
+  "unit": "Monsters/Undead/Abomination",
+  "fingerprint": "f8913eeabe9f",
+  "runtime_published": false,
+  "native_checks": "passed",
+  "samples": 24,
+  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
+}

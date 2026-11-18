@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Clockwork/ShieldDrone",
+  "roles": [
+    "Monsters/Clockwork/ShieldDrone",
+    "Monsters/Clockwork/ShieldDrone/LaserShot",
+    "Monsters/Clockwork/ShieldDrone/MatrixShield"
+  ],
+  "frames": 54,
+  "colors": {
+    "Monsters/Clockwork/ShieldDrone": 18,
+    "Monsters/Clockwork/ShieldDrone/LaserShot": 14,
+    "Monsters/Clockwork/ShieldDrone/MatrixShield": 6
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_shielddrone_09904daf647d/ShieldDrone_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "09904daf647d"
+}

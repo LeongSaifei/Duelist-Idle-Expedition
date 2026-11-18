@@ -14,6 +14,7 @@
 | 背景图片 | `assets/backgrounds/` | 原图、参考图、制作源图、帧图片、图集、预览与图片元数据，各自分目录 |
 | 背景 Godot 动画 | `assets/animations/backgrounds/` | 静态纹理定义、动画纹理定义和可复用动画场景 |
 | UI 主题与样式 | `assets/ui/` 中相应样式目录 | Theme、StyleBox 等非动画资源；不能仅因后缀是 `.tres` 就搬进动画目录 |
+| 战斗背景 Shader | `assets/shaders/battle/` | `.gdshader`、共享 `.gdshaderinc` 与使用说明；不放入图片或动画资源目录 |
 | 字体 | `assets/fonts/` | 字体原文件、运行封装与角色配置，按各自子目录保存 |
 | 制作与生成工具 | `tools/backgrounds/`、`tools/icons/`、`tools/fonts/`、`tools/ui/`、`tools/sprite_cleanup/` | 绘制、编译、生成与预览脚本；通用启动和目录检查保留在 `tools/` 根目录 |
 | 历史素材 | `archive/` | 被替代的源图和历史版本，不作为当前运行依赖 |
@@ -28,25 +29,30 @@
 ```text
 assets/
 ├── ui/icons/
-│   ├── README.md
+│   ├── README.md                  分类索引和扩展步骤
 │   ├── source/
-│   │   ├── weapon.svg
-│   │   ├── weapon.svg.import
-│   │   └── manifest.json
+│   │   ├── catalog.json           ID、分类和原图 / 帧图路径
+│   │   ├── manifest.json          ID 与中文名称
+│   │   ├── resources/ combat/ camp/ controls/ system/ expedition/
+│   │   ├── achievement_categories/
+│   │   ├── achievements/          独立徽章包
+│   │   └── application/           独立应用图标包
 │   └── frames/
-│       ├── weapon.png
-│       ├── weapon.png.import
-│       └── manifest.json
+│       ├── manifest.json          图片与动画元数据
+│       └── 与 source 对齐的用途分类目录
 └── animations/icons/
     ├── README.md
     └── icon_animations.tres
 ```
 
-- `source/` 表示原始图标，`frames/` 表示动画图片；不能混放，也不在图标根目录堆放二者。
-- 当前只有一套图标，不再额外增加 `icons/samurai/` 等风格前缀目录。
-- Godot 动画定义引用图片，但不复制图片到 `assets/animations/icons/`。
-- `manifest.json` 跟随它描述的素材。图标原图清单在 `source/`，PNG 动作清单在 `frames/`；角色图录等已有元数据继续跟随其资源包。
-- 原图使用 SVG 时不必为整理目录而额外生成一份静态 PNG。图集内有多个帧时，用清单和 Godot 资源说明帧尺寸、布局、顺序、时长与循环方式。
+- `source/` 与 `frames/` 保留制作阶段分工，下面再按用途分类；原图 / 帧图使用同一分类和稳定 ID，不在根目录散放图片。每个用途目录应有 README。
+- 通用 SVG、成就分类和远征地标在 `source/catalog.json` 中登记 `category`、`source`、`frames`。后两项分别相对 `source/` 与 `frames/`，格式为 `分类/文件名`。生成器统一通过 `tools/icons/icon_paths.py` 读取路径。
+- `source/manifest.json` 记录相同 ID 的中文名称；`frames/manifest.json` 的 `atlas` 相对 `frames/`，`source` 相对 `source/`，包含分类前缀。补充清单放在其分类目录，但仍遵守同样的根目录相对路径规则。
+- 成就徽章 `source/achievements/` 与应用图标 `source/application/` 是索引中显式声明的独立包，继续维护各自的清单与规格，不加入通用 SVG 动画库。
+- 当前只有一套通用图标，不增加 `icons/samurai/` 等风格前缀。分类按含义选择，同一图标不因跨页面使用而复制多份。
+- Godot 动画定义引用分类目录内的图片，不把图片复制到 `assets/animations/icons/`。
+- `.import` 紧邻图片并保留 UID；路径变化要同步更新导入源路径、缓存目标和运行引用。帧顺序、循环、时长、像素密度、锚点与透明背景不因整理目录而改变。
+- 分类规则、注册示例、各类型生成器与维护命令见 [图标目录指南](../assets/ui/icons/README.md)。
 
 ## 3. 命名和原始文件
 

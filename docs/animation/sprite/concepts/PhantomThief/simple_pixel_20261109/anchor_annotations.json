@@ -1,0 +1,65 @@
+{
+  "unit": "Humans/Assassin/PhantomThief",
+  "method": "Hand marked broad hat and floor, independent collapse contact points",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 985,
+    "reference_crown": [
+      615,
+      132
+    ],
+    "reference_sole_y": 1117,
+    "root": [
+      615,
+      1117
+    ],
+    "notes": "Hat132 to boot plane1117 maps38 logical pixels. Cane and cape are excluded from the body ruler. Vanish keeps the original invisible terminal and hold.",
+    "frames": {
+      "Death": [
+        [
+          615,
+          1115
+        ],
+        [
+          615,
+          1110
+        ],
+        [
+          615,
+          1100
+        ],
+        [
+          615,
+          1080
+        ],
+        [
+          615,
+          980
+        ],
+        [
+          615,
+          995
+        ],
+        [
+          615,
+          890
+        ],
+        [
+          615,
+          900
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "VanishPuff": {
+      "reference_source": "raw/FX/VanishPuff/Vanish/000.png",
+      "reference_height_px": 620,
+      "root": [
+        627,
+        1000
+      ],
+      "notes": "First three sparse puffs y300–920 span620px maps38 logical pixels, ground root(627,1000), fixed across the disappearing states."
+    }
+  }
+}

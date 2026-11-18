@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_portrait.tscn" id="portrait"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_journal.tscn" id="journal"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/book.svg" id="samurai_book"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/book.svg" id="samurai_book"]
 
 [node name="CharacterBrowser" type="HBoxContainer"]
 layout_mode = 2

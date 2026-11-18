@@ -1,0 +1,59 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 990,
+    "root": [
+      627,
+      1200
+    ],
+    "notes": "Manually measured canonical hood crown214 to soles1205 (~990px); root midpoint627 floor1200; weapons and scarf excluded. Each collapse reviewed separately.",
+    "frames": {
+      "Death": [
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ],
+        [
+          627,
+          1200
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Afterimage": {
+      "reference_source": "raw/Idle/000.png",
+      "reference_height_px": 990,
+      "root": [
+        627,
+        1200
+      ],
+      "notes": "Same 38px anatomical ruler as canonical ninja; transparent blank keeps original1/6sec."
+    }
+  }
+}

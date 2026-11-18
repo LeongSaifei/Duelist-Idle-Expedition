@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "unit_name": "FalconerFalcon",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Falcon/Falcon_Fly/000.png",
+    "body_height_px": 600,
+    "target_height_px": 14
+  },
+  "calibration_notes": "Raised wing crown y330 to tail930 spans600px, maps14 logical pixels. The flight root is the bird torso, not the changing wing extremity; shared scale for all wingbeats.",
+  "animations": {
+    "Falcon_Attack": {
+      "fps": 13.500000000000014,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/000.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/001.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/002.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/003.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/004.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Attack/005.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Falcon_Fly": {
+      "fps": 32.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/000.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/001.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/002.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/003.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/004.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/005.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/006.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Falcon/Falcon_Fly/007.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

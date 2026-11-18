@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Undead/GraveDigger",
+  "roles": [
+    "Monsters/Undead/GraveDigger",
+    "Monsters/Undead/GraveDigger/Skeleton",
+    "Monsters/Undead/GraveDigger/Tombstone"
+  ],
+  "frames": 49,
+  "colors": {
+    "Monsters/Undead/GraveDigger": 18,
+    "Monsters/Undead/GraveDigger/Skeleton": 18,
+    "Monsters/Undead/GraveDigger/Tombstone": 11
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_gravedigger_9c22bfb97528/GraveDigger_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "9c22bfb97528"
+}

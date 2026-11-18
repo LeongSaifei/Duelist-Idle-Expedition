@@ -1,0 +1,107 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "number": 85,
+  "name_cn": "鮟鱇密使",
+  "main": {
+    "unit": "Monsters/Abyssal/AnglerCultist",
+    "name": "AnglerCultist",
+    "name_cn": "鮟鱇密使",
+    "number": 85,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/animation_single_pose_20261026.json",
+    "target_height": 42,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "flash_blind": {
+        "count": 6,
+        "fps": 8.4,
+        "loop": false,
+        "old_seconds": 0.7142857142857143,
+        "folder": "Flash_Blind",
+        "runtime_folder": "Flash_Blind"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Abyssal/AnglerCultist",
+      "id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "name": "AnglerCultist",
+      "effect": "BlindFlash",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/animation_single_pose_20261026_BlindFlash.json",
+      "target_height": 18,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "description": "ONE sparse flat amber cross-shaped flash with four broad rectangular rays and a few ivory squares, no lens or person.",
+      "actions": {
+        "flash_blind": {
+          "count": 6,
+          "fps": 18.0,
+          "loop": false,
+          "old_seconds": 0.3333333333333333,
+          "folder": "Flash_Blind",
+          "runtime_folder": "Flash_Blind"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

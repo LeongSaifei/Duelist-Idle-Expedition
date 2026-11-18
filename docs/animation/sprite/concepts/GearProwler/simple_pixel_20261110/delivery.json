@@ -1,0 +1,30 @@
+{
+  "unit": "Monsters/Clockwork/GearProwler",
+  "roles": [
+    "Monsters/Clockwork/GearProwler",
+    "Monsters/Clockwork/GearProwler/SpringCharge"
+  ],
+  "frame_count": 48,
+  "logical_body_height": 28,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_gearprowler_61cde1932874/GearProwler_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 7185
+}

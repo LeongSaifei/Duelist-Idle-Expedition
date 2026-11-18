@@ -1,0 +1,115 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/DrownedCaptain",
+  "number": 83,
+  "name_cn": "溺亡船长",
+  "main": {
+    "unit": "Monsters/Abyssal/DrownedCaptain",
+    "name": "DrownedCaptain",
+    "name_cn": "溺亡船长",
+    "number": 83,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/animation_single_pose_20261026.json",
+    "target_height": 50,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "ghost_anchor": {
+        "count": 6,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 0.8571428571428571,
+        "folder": "Ghost_Anchor",
+        "runtime_folder": "Ghost_Anchor"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Abyssal/DrownedCaptain",
+      "id": "Monsters/Abyssal/DrownedCaptain/GhostAnchor",
+      "name": "DrownedCaptain",
+      "effect": "GhostAnchor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/animation_single_pose_20261026_GhostAnchor.json",
+      "target_height": 24,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        81
+      ],
+      "description": "ONE compact muted-cyan spectral anchor with two large simple chain links, clear flat silhouette, no captain or arm.",
+      "actions": {
+        "ghost_anchor_impact": {
+          "count": 6,
+          "fps": 14.0,
+          "loop": false,
+          "old_seconds": 0.42857142857142855,
+          "folder": "Ghost_Anchor_Impact",
+          "runtime_folder": "Ghost_Anchor_Impact"
+        },
+        "ghost_anchor_move": {
+          "count": 6,
+          "fps": 48.0,
+          "loop": true,
+          "old_seconds": 0.125,
+          "folder": "Ghost_Anchor_Move",
+          "runtime_folder": "Ghost_Anchor_Move"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 51,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

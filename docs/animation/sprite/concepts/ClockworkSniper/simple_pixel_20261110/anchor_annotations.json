@@ -1,0 +1,76 @@
+{
+  "unit": "Monsters/Clockwork/ClockworkSniper",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 850,
+    "reference_crown": [
+      625,
+      270
+    ],
+    "reference_sole_y": 1120,
+    "root": [
+      625,
+      1120
+    ],
+    "notes": "Canonical body ruler y270..1120 maps50 logical pixels. Root y1120; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Sniper death sources1,2,7,3,5,4,6,0 finish in the deepest bowed rest. Ground contacts use knee/boot/cape, excluding the rifle barrel.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1095
+        ],
+        [
+          625,
+          1010
+        ],
+        [
+          625,
+          1010
+        ],
+        [
+          625,
+          970
+        ],
+        [
+          625,
+          1000
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          945
+        ],
+        [
+          625,
+          1020
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Bolt": {
+      "reference_source": "raw/FX/Bolt/Bolt_Move/000.png",
+      "reference_height_px": 25,
+      "root": [
+        625,
+        647
+      ],
+      "notes": "The designated shaft cross-section at source x625 spans y635..659 inclusive:25px maps to1 logical pixel. This measures the projectile shaft rather than fitting fletching or the full alpha silhouette.",
+      "frames": {}
+    },
+    "Laser": {
+      "reference_source": "raw/FX/Laser/Laser_Aim/000.png",
+      "reference_height_px": 17,
+      "root": [
+        625,
+        624
+      ],
+      "notes": "The designated beam cross-section at source x625 spans y616..632 inclusive:17px maps to1 logical pixel. Reticle and end marks are outside the ruler. Five accepted states at2.5fps preserve the original2-second telegraph; rejected source5 is omitted and never retried.",
+      "frames": {}
+    }
+  }
+}

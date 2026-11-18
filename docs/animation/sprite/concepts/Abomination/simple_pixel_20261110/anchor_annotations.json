@@ -1,0 +1,171 @@
+{
+  "unit": "Monsters/Undead/Abomination",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 975,
+    "reference_crown": [
+      625,
+      160
+    ],
+    "reference_sole_y": 1135,
+    "root": [
+      625,
+      1135
+    ],
+    "notes": "Canonical body ruler y160..1135 maps52 logical pixels. Root y1135; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1105
+        ],
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1135
+        ]
+      ],
+      "Attack1": [
+        [
+          625,
+          1065
+        ],
+        [
+          625,
+          1095
+        ],
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1035
+        ],
+        [
+          625,
+          1055
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1100
+        ]
+      ],
+      "Attack2": [
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1050
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1080
+        ],
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1080
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Hook": {
+      "reference_source": "raw/FX/Hook/Hook_Move/000.png",
+      "reference_height_px": 414,
+      "root": [
+        768,
+        550
+      ],
+      "notes": "Manual hook crescent ruler y330..744 on1536x1024 canonical source maps15 logical pixels. Fixed projectile center;1254-square sources use a hand-checked hook crescent scale ratio0.85, independent of chain extent and alpha bounds.",
+      "frames": {
+        "Hook_Move": [
+          [
+            768,
+            550
+          ],
+          [
+            625,
+            650
+          ],
+          [
+            625,
+            650
+          ],
+          [
+            625,
+            655
+          ],
+          [
+            768,
+            550
+          ],
+          [
+            768,
+            550
+          ]
+        ]
+      },
+      "source_pixel_ratios": {
+        "Hook_Move": [
+          1,
+          0.85,
+          0.85,
+          0.85,
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

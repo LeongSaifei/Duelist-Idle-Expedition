@@ -1,193 +1,243 @@
-"""Author 45 semantic, layered SVG hover animations from the original icons.
-No image models/dependencies. Godot rasterizes the intermediate SVG frames.
+"""Build the layered SVG field-kit gestures; Godot rasterizes 16 vector frames.
+Every animation starts/ends at the exact source SVG. No shared moving texture.
 """
 from pathlib import Path
-import json, math, hashlib, xml.etree.ElementTree as ET
-from generate_samurai_icons import icons, path, rect, line, INK, GOLD, LIGHT, RED, STEEL
+import json, math, hashlib
+from icon_paths import frame_file, frame_uri, relative
+from generate_samurai_icons import icons, LAYERS, svg, path, line, dot, GOLD, LIGHT, RED
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'assets/animations/icons'
 FRAMES_OUT=ROOT/'assets/ui/icons/frames'
 FRAMES=16
-# Per-icon gestures and timings are authored explicitly, never chosen at random.
+PIXELS=48
 GESTURES={
-'home':('推开本阵门扉，暖光透出',.85), 'weapon':('太刀斜挥，留下一道刀光',.65),
-'member':('兜甲点头，护颊轻动',.8), 'party':('两翼归队，前排挺身',.85),
-'recruit':('阵旗旗面随风起伏',.95), 'book':('书页绕书脊翻过',.95),
-'coin':('方孔金币翻转并闪光',.8), 'wood':('木束轻滚，木屑落下',.75),
-'iron':('铁锭落定压缩，迸出火星',.7), 'metal':('秘银晶体浮起并折射',.95),
-'armor':('肩甲微张，胸甲掠光',.8), 'accessory':('御守绕系绳摆动',1.0),
-'skill':('战技星芒旋开，灵光迸发',.7), 'forge':('锻锤敲击铁砧，火星飞散',.8),
-'camp':('内外火焰独立跃动，余烬升起',1.0), 'pvp':('双刀交错碰撞',.8),
-'settings':('三个调节钮依次滑动',.9), 'save':('朱印落下，在卷宗上盖章',.8),
-'move':('四向箭头沿拖动轨迹回正',.85), 'eye':('瞳孔扫视后眨眼',.95),
-'exit':('箭头穿过鸟居离开',.85), 'compact':('小窗口收入右下角',.8),
-'map':('地图轻展开，地标弹起',.9), 'start':('出发箭头冲过鸟居',.7),
-'upgrade':('修习箭头上扬，升起两级光阶',.75), 'expand':('屋顶抬升，扩建标记展开',.85),
-'reward':('礼盒掀盖，丝带扬起',.95), 'restore':('回溯箭头逆向回旋',.9),
-'reset':('沙漏翻转，细沙流落',1.05), 'help':('指南卷轴展开，问号显露',.95),
-'close':('叉形两段错开后收拢',.6), 'confirm':('勾号沿笔画重新落笔',.75),
-'play':('播放箭头蓄力后前冲',.65), 'pause':('双竖线分开后制动',.65),
-'previous':('前页箭头左探，留下页影',.7), 'next':('后页箭头右探，页影跟随',.75),
-'room':('门扉向两侧开启，灯火亮起',.95), 'join':('加入箭头穿入门内',.85),
-'monster':('鬼面眨眼，獠牙轻颤',.9), 'familiar':('狐耳摆动，灵狐眨眼',1.05),
-'search':('镜片沿小弧线搜索，目标闪现',.9), 'health':('心脏双拍，心电光点经过',.95),
-'defense':('盾牌偏转格挡，边缘迸光',.75), 'speed':('草履迈步，身后扬尘',.7),
-'lock':('锁梁轻晃后锁身回稳，保持闭锁',.75),
+'coin':('方孔铜钱沿竖轴翻转，金属刻面转光',.8),
+'wood':('前后木段轻滚，束绳随木料回落',.75),
+'iron':('上层铁锭轻落，下层承接震动',.7),
+'metal':('矿石上的秘银晶簇浮起，晶面折光',.95),
+'hide':('皮革折角舒展，绑带随之摆动',.9),
+'dust':('晶尘从袋口缓缓悬起再落下',1.05),
+'ash':('灰碗保持不动，两缕烟灰徐徐上升',1.1),
+'amber':('琥珀包裹的枝纹透光，亮面偏转',.95),
+'weapon':('刀刃划过短弧，刀镡与柄随腕回正',.65),
+'member':('旅者轻轻颔首，披肩随呼吸起伏',.8),
+'party':('两侧队员靠拢，领队向前一步',.85),
+'armor':('胸前甲片起伏，肩带收紧',.8),
+'accessory':('护符沿系绳摆动，流苏稍后归位',1.0),
+'skill':('符印展开，外环逆向回转',.7),
+'health':('红色心脏轻缓双拍，亮纹随之起伏',.95),
+'defense':('盾面偏转格挡，盾心反射亮光',.75),
+'speed':('计时表指针转过一圈归零',.7),
+'home':('本阵木门沿门轴打开，内室暖光透出',.85),
+'camp':('内外焰独立摇曳，余烬升离木柴',1),
+'forge':('锻锤抬起后敲向铁砧，短促火星散开',.8),
+'recruit':('招募文书展开，朱色录用印落定',.95),
+'book':('右页沿书脊翻过，书签轻晃',.95),
+'map':('地图折痕舒展，路线末端地标抬起',.9),
+'start':('出征旗迎风展开，足印沿前路迈进',.7),
+'upgrade':('升级箭头从底座上升再落稳',.75),
+'expand':('屋顶向上抬起，扩建印记放大',.85),
+'reward':('行囊口轻张，结绳与收获签摆动',.95),
+'save':('旅程卷宗不动，蜡封由高处压下',.8),
+'restore':('存档卷页展开，恢复箭头沿弧线回转',.9),
+'reset':('沙漏缓缓翻转一周，细沙随之下落',1.05),
+'help':('操作卷轴横向展开，问号浮现',.95),
+'settings':('旧金属齿轮围绕固定铜轴转动',.9),
+'move':('四向罗盘沿拖动轨迹短移回正',.85),
+'eye':('眼睑轻合一次，瞳孔回到中央',.95),
+'exit':('木门保持开启，箭头穿门向外移动',.85),
+'compact':('小窗沿对角线向角落收拢',.8),
+'pvp':('两柄练习剑向中心交击后分开',.8),
+'room':('客栈木牌绕挂钩轻轻摆动',.95),
+'join':('绿色加入箭头穿入木门内侧',.85),
+'close':('交叉两笔轻错位，随后严整合拢',.6),
+'confirm':('确认勾按笔势轻抬再落稳',.75),
+'play':('播放铜标蓄力并向右推进',.65),
+'pause':('双竖杆略分开，稳稳停住',.65),
+'previous':('纸质前项箭头向左探出后回位',.7),
+'next':('纸质后项箭头向右探出后回位',.75),
+'search':('镜面沿小弧搜索，镜内扫过亮线',.9),
+'lock':('闭锁锁梁轻试后归位，锁孔始终闭合',.75),
+'monster':('鬼面眼神眯起，獠牙轻动',.9),
+'familiar':('灵狐双耳微摆，眼睛轻眨',1.05),
+'refresh':('签筒保持稳固，竹签上下错落抽动',.95),
+ 'training':('木桩草靶受击偏转，横臂随之轻震',.8),
+'classes':('弓、杖与刀三类兵器依次舒展',.9),
+'history':('结算卷页轻翻，记录表针回转',.9),
+'retry':('检查点旗不动，重试环箭绕旗回转',.85),
+'replay':('播放符号固定，重播弧线绕其转动',.85),
+'back':('返回箭沿弯折方向向左轻移',.75),
+'retreat':('白旗轻卷，撤离箭向后退回',.9),
+'display':('木框屏幕保持静止，屏内远山轻移',.9),
+'pin':('铜图钉向下按入，再轻轻回弹',.7),
+'motion':('叶片随风偏转，细风线舒展回收',1),
+ 'tools':('木工直角尺固定，量规绕支点轻摆',.85),
 }
+GESTURES['folder']=('账单目录前封轻轻展开，内页可见',.85)
 assert GESTURES.keys()==icons.keys()
 
 def group(art,x=0,y=0,a=0,sx=1,sy=1,cx=12,cy=12,opacity=1):
  return f'<g transform="translate({cx+x:.4f} {cy+y:.4f}) rotate({a:.4f}) scale({sx:.4f} {sy:.4f}) translate({-cx} {-cy})" opacity="{max(0,min(1,opacity)):.4f}">{art}</g>'
-def dot(x,y,r=1,color=LIGHT,opacity=1):
- return f'<circle cx="{x:.3f}" cy="{y:.3f}" r="{r}" fill="{color}" opacity="{max(0,opacity):.3f}"/>'
-def glow(d,opacity,color=LIGHT,width=1):
- return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" opacity="{max(0,opacity):.3f}"/>'
-def sparks(x,y,t,strength):
- result=''
- for dx,dy,k in [(-1,-1,1),(1,-1,.85),(-1,.3,.6),(1,.5,.7)]:
-  result+=dot(x+dx*(2+5*t)*k,y+dy*(2+5*t),.65,GOLD,strength*(1-t*.5))
- return result
 
-def motion(key,raw,t):
- p=[ET.tostring(e,encoding='unicode') for e in ET.fromstring('<root>'+raw+'</root>')]
+def motion(key, raw, t):
  b=math.sin(math.pi*t)**2
  s=math.sin(math.tau*t)*math.sin(math.pi*t)
- if key=='home':
-  return ''.join(p[:2])+rect(10,14,4,7,LIGHT)+group(p[2],sx=1-.85*b,cx=10,cy=17)+dot(12.5,16,.7,GOLD,b)
- if key=='weapon':
-  return glow('M3 17 Q7 5 19 3',b*.7,GOLD,1.1)+group(raw,a=-23*s-8*b)+glow('M5 19 Q10 8 21 6',b*.45,LIGHT,.7)
- if key=='member':
-  return group(p[0]+p[2]+p[5],y=.7*b,sy=1-.04*b)+group(p[1],a=3*s,cy=8)+group(p[3],a=-5*b,cy=14)+group(p[4],a=5*b,cy=14)
- if key=='party':
-  return group(p[0],x=.9*b)+group(p[1],x=-.9*b)+group(''.join(p[2:]),y=-.9*b,sy=1+.03*b,cy=21)+glow('M10 19 H14',b,LIGHT,.8)
- if key=='recruit':
-  d=f'M6 3 C11 {3+1.2*s} 15 {3-1.2*s} 20 {3+.8*s} L18 {8+s} L20 {13+.7*s} C15 {13-1.2*s} 11 {13+1.2*s} 6 13 Z'
-  return p[0]+path(d,RED)+group(p[2],x=.4*s,y=.6*s)
- if key=='book':
-  flap=12+8*math.cos(math.tau*t)
-  return raw+path(f'M12 6 L{flap:.3f} {5+b:.3f} L{flap:.3f} {18+b:.3f} L12 20 Z',LIGHT)+glow(f'M12 8 L{(12+flap)/2:.3f} 8 M12 11 L{(12+flap)/2:.3f} 11',b,GOLD,.7)
+ q=math.sin(math.pi*t)**10
+ parts=dict(LAYERS[key])
+ extra=''
+ def move(name,**params): parts[name]=group(parts[name],**params)
+ def all_parts(**params):
+  for name in parts: move(name,**params)
  if key=='coin':
-  return group(raw,sx=.13+.87*abs(math.cos(math.tau*t)),a=3*s)+glow(f'M{5+14*t:.2f} 6 L{3+14*t:.2f} 16',b*.8,LIGHT,1.2)
- if key=='wood':
-  return group(raw,a=5*s,x=.5*b,y=.4*b)+dot(4+3*t,16+4*t,.7,GOLD,b)+dot(18-2*t,18+3*t,.6,RED,b)
- if key=='iron':
+  all_parts(sx=.22+.78*abs(math.cos(math.tau*t)),a=2*s)
+ elif key=='wood':
+  move('rear',a=-3*s,cx=12,cy=15);move('front',a=4*s,y=.4*b,cy=18);move('cord',a=3*s,y=.3*b,cy=18)
+ elif key=='iron':
   hit=math.exp(-((t-.62)/.1)**2)*b
-  return group(raw,y=-1.8*b+1.6*hit,sy=1-.12*hit,cy=19)+sparks(12,18,t,hit)
- if key=='metal':
-  return group(raw,a=8*s,y=-1.2*b)+glow(f'M{8+6*t:.2f} 5 L{4+6*t:.2f} 16',b,LIGHT,1)+dot(19,6,1,LIGHT,b)+dot(4,17,.7,GOLD,b)
- if key=='armor':
-  return group(p[0],sx=1+.035*b,cy=6)+group(''.join(p[1:]),sy=1+.04*b,cy=7)+glow(f'M9 {7+12*t:.2f} H15',b*.8,LIGHT,.9)
- if key=='accessory':
-  return p[2]+group(p[0]+p[1],a=10*s,cx=12,cy=4)+glow('M12 3 Q15 2 17 4',b*.5,GOLD,.7)
- if key=='skill':
-  return sparks(12,12,t,b*.8)+group(p[0],a=65*s,sx=1-.08*b,sy=1-.08*b)+group(p[1],a=-50*s)+dot(12,12,1.4,LIGHT,b)
- if key=='forge':
-  hit=math.sin(math.pi*max(0,min(1,(t-.25)/.5)))**4 if .25<t<.75 else 0
-  return p[0]+group(''.join(p[1:]),a=-25*s+12*b,cx=7,cy=12,y=hit*.5)+sparks(12,13,t,hit)
- if key=='camp':
-  outer=f'M{11+s:.3f} {2+.8*b:.3f} L{17+.4*s:.3f} 8 L16 11 L20 9 L21 16 L17 21 H7 L3 16 L6 8 L{9+.5*s:.3f} 12 Z'
-  inner=f'M{12-.7*s:.3f} {10-1.2*b:.3f} L16 17 L13 21 H10 L8 17 Z'
-  return path(outer,RED)+path(inner,GOLD)+p[2]+dot(7+s,13-8*t,.7,GOLD,b)+dot(16-s,12-10*t,.6,RED,b)
- if key=='pvp':
-  return group(''.join(p[:4]),a=13*b,cx=12,cy=12)+group(''.join(p[4:]),a=-13*b,cx=12,cy=12)+sparks(12,12,t,b)
- if key=='settings':
-  return ''.join(p[:2])+group(p[2],x=3*s)+group(p[3],x=-4*s)+group(p[4],x=3*math.sin(4*math.pi*t)*b)
- if key=='save':
-  return ''.join(p[:4])+group(''.join(p[4:]),y=-2.5*b,a=3*s,sx=1+.06*b,sy=1-.08*b,cx=14,cy=16)+glow('M10 11 H18 V19 H10 Z',b*.6,GOLD,.7)
- if key=='move':
-  return group(raw,x=.9*math.sin(math.tau*t)*b,y=.9*math.cos(math.tau*t)*b)+dot(12,2,.7,LIGHT,b)+dot(22,12,.7,LIGHT,b)+dot(12,22,.7,LIGHT,b)+dot(2,12,.7,LIGHT,b)
- if key=='eye':
-  blink=1-.84*math.sin(math.pi*t)**10
-  return group(p[0],sy=blink)+group(''.join(p[1:]),x=.9*s,sy=blink)
- if key=='exit':
-  return ''.join(p[:5])+group(p[5],x=2.1*b,opacity=1-.4*b)+group(p[5],x=-1.8*b,opacity=b*.2)
- if key=='compact':
-  return group(''.join(p[:2]),sx=1-.12*b,sy=1-.12*b,cx=2,cy=3)+group(''.join(p[2:]),x=-3*b,y=-2*b,sx=1-.18*b,sy=1-.18*b,cx=21,cy=20)
- if key=='map':
-  return group(''.join(p[:2]),sx=1-.08*b)+group(p[2],y=-2*b)+glow('M4 17 L8 15 L11 17 L17 15',b*.7,RED,.7)
- if key=='start':
-  return ''.join(p[:5])+glow('M7 19 H11 M6 16 H9',b*.6,GOLD,.8)+group(p[5],x=2.3*b,y=-.5*b)
- if key=='upgrade':
-  return p[2]+group(''.join(p[:2]),y=-2.1*b)+glow(f'M8 {18-3*b:.2f} L12 {14-3*b:.2f} L16 {18-3*b:.2f}',b*.6,LIGHT,.9)
- if key=='expand':
-  return group(p[0],y=-1.3*b)+group(p[1],sx=1+.05*b,cy=21)+group(p[2],sx=1+.08*b,sy=1+.06*b,cx=12,cy=17)
- if key=='reward':
-  return p[0]+p[2]+group(p[1]+p[3]+p[4],y=-1.7*b,a=-4*s,cy=6)+dot(11,9-3*b,.7,LIGHT,b)+dot(15,10-4*b,.6,GOLD,b)
- if key=='restore':
-  return glow('M6 7 Q14 0 20 10',b*.4,GOLD,.8)+group(raw,a=-360*t)
- if key=='reset':
-  return group(raw+dot(12,7+10*(t*2%1),.6,RED,b),a=360*t)
- if key=='help':
-  return group(p[0],sx=1+.08*b)+group(p[1],x=-b)+group(p[2],x=b)+group(''.join(p[3:]),opacity=1-.35*b)+glow('M8 19 H16',b*.5,GOLD,.7)
- if key=='close':
-  defs='<defs><clipPath id="upper"><rect x="0" y="0" width="24" height="12"/></clipPath><clipPath id="lower"><rect x="0" y="12" width="24" height="12"/></clipPath></defs>'
-  return defs+group('<g clip-path="url(#upper)">'+raw+'</g>',y=-b,a=-9*s)+group('<g clip-path="url(#lower)">'+raw+'</g>',y=b,a=9*s)
- if key=='confirm':
-  progress=.2+.8*t
-  return group(raw,opacity=1-.55*b)+f'<path d="M4 12 L10 18 L20 6" fill="none" stroke="{GOLD}" stroke-width="3" stroke-dasharray="{29*progress:.3f} 40" opacity="{b:.3f}"/>'+dot(10+10*t,18-12*t,.8,LIGHT,b)
- if key=='play':
-  return glow('M3 8 H7 M2 12 H6 M3 16 H7',b*.65,GOLD,.9)+group(raw,x=1.5*b,sx=1-.12*b,cx=7,cy=12)
- if key=='pause':
-  return group(p[0],x=-b,y=.4*s)+group(p[1],x=b,y=-.4*s)+glow('M10 19 H14',b*.8,GOLD,1)
- if key=='previous':
-  return group(raw,x=-1.5*b)+group(raw,x=2*b,opacity=b*.2)
- if key=='next':
-  return group(raw,x=1.5*b)+group(raw,x=-2*b,opacity=b*.22)+dot(3,12,.6,GOLD,b*.5)
- if key=='room':
-  doors=group(path('M8 14 H12 V21 H8 Z',RED),x=-2*b,opacity=b)+group(path('M12 14 H16 V21 H12 Z',RED),x=2*b,opacity=b)
-  return ''.join(p[:5])+doors+group(p[5],opacity=.8+.2*b)+dot(12,16,1,LIGHT,b*.7)
- if key=='join':
-  return ''.join(p[:5])+group(p[5],x=3.2*b)+dot(17,16,.8,LIGHT,b*.7)
- if key=='monster':
-  return group(p[0],a=1.3*s)+group(p[1],sy=1-.7*b**4,cx=7,cy=12)+group(p[2],sy=1-.55*b**6,cx=17,cy=12)+group(p[3],y=.6*math.sin(6*math.pi*t)*b)
- if key=='familiar':
-  head=path(f'M6 {3+1.5*s:.3f} L10 7 H14 L18 {3-1.5*s:.3f} L21 12 L18 18 L12 22 L6 18 L3 12 Z',LIGHT)
-  return head+p[1]+group(p[2],sy=1-.7*b**5,cx=16,cy=13)+p[3]+dot(20,18-t*4,.6,GOLD,b)
- if key=='search':
-  return group(raw,x=.8*math.sin(math.tau*t)*b,y=.8*math.cos(math.tau*t)*b)+glow('M6 8 Q8 5 11 7',b,LIGHT,.8)+glow('M7 10 H11 M9 8 V12',b*.6,RED,.6)
- if key=='health':
-  beat=.045*math.sin(4*math.pi*t)*b
-  return group(raw,sx=1+beat,sy=1+beat)+dot(5+15*t,11-(3 if .25<t<.4 else -3 if .4<t<.5 else 0),.7,LIGHT,b)
- if key=='defense':
-  return group(raw,a=7*s,cx=12,cy=16)+glow(f'M{19+b:.2f} 7 L{22-b:.2f} 10 M20 12 L23 11',b,LIGHT,.8)
- if key=='speed':
-  return group(p[0],y=-1.2*b,a=-7*b,cx=10,cy=16)+group(p[1],x=b)+group(p[2],x=-b)+dot(3,18,.7,GOLD,b)+dot(1.5,20,.5,RED,b)
- if key=='lock':
-  return group(p[0],a=6*s,cx=12,cy=10)+group(''.join(p[1:]),x=.65*math.sin(6*math.pi*t)*b)
- raise KeyError(key)
+  move('upper',y=-1.5*b+1.4*hit);move('lower',sy=1-.05*hit,cy=20)
+ elif key=='metal':
+  move('crystal',y=-1*b,a=4*s);move('veins',y=-b,opacity=1-.45*b)
+ elif key=='hide':
+  move('fold',sx=1+.07*b,sy=1-.04*b,cx=6,cy=6);move('tie',a=6*s,cx=12,cy=4)
+ elif key=='dust':
+  move('grains',y=-1.8*b,x=.4*s);move('mouth',sy=1+.07*b,cy=9)
+ elif key=='ash':move('smoke',y=-1.7*b,sx=1+.12*b,opacity=1-.3*b,cy=14)
+ elif key=='amber':
+  move('light',x=1.2*s,opacity=1-.6*b);move('inclusion',opacity=1-.35*b)
+ elif key=='weapon':all_parts(a=-12*s-3*b,sx=1-.06*b,sy=1-.06*b)
+ elif key=='member':
+  move('head',y=.65*b,a=2*s,cx=12,cy=13);move('mantle',sy=1+.025*b,cy=21)
+ elif key=='party':
+  move('left',x=.6*b);move('right',x=-.6*b);move('leader',y=-.7*b)
+ elif key=='armor':
+  move('plates',sy=1+.04*b,cy=7);move('straps',sy=1-.04*b,cy=6)
+ elif key=='accessory':
+  move('pouch',a=8*s,cx=12,cy=6);move('tassel',a=10*s,cx=12,cy=6);move('cord',sx=1+.03*b,cy=6)
+ elif key=='skill':
+  move('ring',a=-35*b);move('seal',a=9*s,sx=1+.04*b,sy=1+.04*b);move('core',sx=1+.6*b,sy=1+.6*b)
+ elif key=='health':
+  beat=.05*math.sin(4*math.pi*t)*b
+  all_parts(sx=1+beat,sy=1+beat)
+ elif key=='defense':
+  all_parts(a=6*s,cx=12,cy=17);move('boss',opacity=1-.2*b)
+ elif key=='speed':move('hand',a=360*t,cx=12,cy=13.2)
+ elif key=='home':
+  # Warm inner wall is drawn beneath the hinged door, never outside the house.
+  parts['door']=path('M13.4 13.1 H16.7 V20.7 H13.4 Z',LIGHT,'none',0)+group(parts['door'],sx=1-.78*b,cx=13.3,cy=17)
+ elif key=='camp':
+  move('outer',sx=1+.04*s,sy=1-.1*b,a=2*s,cy=19);move('inner',x=.5*s,sy=1+.12*b,cy=19)
+  extra=group(dot(9+.8*s,8-4*t,.45,GOLD)+dot(16-.5*s,11-4*t,.35,RED),opacity=b)
+ elif key=='forge':
+  angle=-24*s+8*b
+  move('handle',a=angle,cx=6,cy=14);move('hammer',a=angle,cx=6,cy=14)
+  hit=math.exp(-((t-.64)/.08)**2)
+  extra=group(line('M15 13 L17 11 M17 15 L20 14 M12 13 L11 11',GOLD,.65),opacity=hit)
+ elif key=='recruit':
+  move('paper',sx=1+.03*b,cy=4);move('seal',y=-1.4*b,sx=1+.06*b,sy=1+.06*b,cx=15.9,cy=16.6)
+ elif key=='book':
+  move('right',sx=1-1.6*b,cx=12,cy=12);move('ribbon',a=5*s,cx=16,cy=5)
+ elif key=='map':
+  move('sheet',sx=1+.025*b);move('pin',y=-1.1*b)
+ elif key=='start':
+  move('banner',sy=1+.12*s,cx=14.7,cy=4);move('steps',x=.7*b,y=-b)
+ elif key=='upgrade':move('arrow',y=-1.2*b)
+ elif key=='expand':
+  move('roof',y=-1.1*b);move('mark',sx=1+.08*b,sy=1+.08*b,cx=17.6,cy=17.8)
+ elif key=='reward':
+  move('neck',y=-.65*b,sx=1+.06*b,cy=9);move('tag',a=10*s,cx=12,cy=9);move('sack',sx=1+.025*b,cy=21)
+ elif key=='save':move('seal',y=-1.5*b,a=3*s,cx=16,cy=16)
+ elif key=='restore':
+  move('ledger',sx=1+.05*b,cx=19);move('arrow',a=-16*s,cx=8,cy=13)
+ elif key=='reset':all_parts(a=360*t,sx=1-.12*b,sy=1-.12*b)
+ elif key=='help':
+  move('page',sx=1+.05*b);move('question',opacity=1-.4*b)
+ elif key=='settings':move('cog',a=45*b)
+ elif key=='move':all_parts(x=.8*s,y=.6*math.sin(4*math.pi*t)*b)
+ elif key=='eye':
+  move('lid',sy=1-.77*q);move('iris',sx=1-.05*b,sy=1-.87*q,x=.8*s);move('brow',y=.4*b)
+ elif key=='exit':move('arrow',x=1.2*b)
+ elif key=='compact':move('small',x=-1.2*b,y=-1.3*b,sx=1-.12*b,sy=1-.12*b,cx=21,cy=21)
+ elif key=='pvp':
+  move('left',a=8*s);move('right',a=-8*s)
+ elif key=='room':move('sign',a=7*s,cx=12,cy=7)
+ elif key=='join':move('arrow',x=-1.6*b)
+ elif key=='close':
+  move('stroke_a',a=4*s,y=-.5*b);move('stroke_b',a=-4*s,y=.5*b)
+ elif key=='confirm':move('check',y=-.8*b,a=-3*s)
+ elif key=='play':move('glyph',x=1.1*b,sx=1-.08*b,cx=7)
+ elif key=='pause':
+  move('left',x=-.65*b);move('right',x=.65*b)
+ elif key=='previous':move('glyph',x=-1.1*b)
+ elif key=='next':move('glyph',x=1.1*b)
+ elif key=='search':
+  all_parts(x=.5*s,y=-.6*b)
+  extra=group(line('M7 11 L12 7',LIGHT,.9),opacity=b)
+ elif key=='lock':
+  move('shackle',a=4*s,cx=12,cy=10);move('body',x=.3*s);move('key',x=.3*s)
+ elif key=='monster':
+  move('eyes',sy=1-.65*q,cx=12,cy=12);move('fangs',y=.35*math.sin(4*math.pi*t)*b)
+ elif key=='familiar':
+  move('ears',sy=1-.1*b,cy=10);move('eyes',sy=1-.3*q,cx=12,cy=13)
+ elif key=='refresh':
+  move('slips',y=-1.3*b,a=4*s,cx=13,cy=11);move('arrow',a=-8*s,cx=7,cy=10)
+ elif key=='training':
+  move('target',a=7*s,cx=12,cy=13);move('arms',a=3*s,cx=12,cy=13)
+ elif key=='classes':
+  move('bow',a=-6*s,cx=12,cy=19);move('staff',y=-.6*b);move('blade',a=6*s,cx=12,cy=19)
+ elif key=='history':
+  move('page',sx=1-.08*b,cx=4);move('clock',a=-12*s,cx=17,cy=16.9)
+ elif key=='retry':move('arrow',a=-360*(t-math.sin(math.tau*t)/math.tau),sx=1-.18*b,sy=1-.18*b)
+ elif key=='replay':move('arrow',a=-360*(t-math.sin(math.tau*t)/math.tau),sx=1-.18*b,sy=1-.18*b)
+ elif key=='back':move('arrow',x=-.8*b)
+ elif key=='retreat':
+  move('banner',sy=1+.1*s,cx=9,cy=6);move('arrow',x=-.5*b)
+ elif key=='display':move('scene',x=.45*s,sy=1+.04*b,cy=15)
+ elif key=='pin':all_parts(y=.6*b,x=-.5*b)
+ elif key=='motion':
+  move('leaf',a=9*s,x=.5*b,y=-.4*b);move('air',sx=1+.03*b,opacity=1-.2*b)
+ elif key=='tools':move('tool',a=9*s,cx=11,cy=17)
+ elif key=='folder':move('front',sy=1-.15*b,cy=20.4)
+ else:raise KeyError(key)
+ return ''.join(f'<g id="{name}">{art}</g>' for name,art in parts.items())+extra
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
  FRAMES_OUT.mkdir(parents=True,exist_ok=True)
- jobs=[];manifest={}
+ jobs=[]
+ manifest_path=FRAMES_OUT/'manifest.json'
+ manifest=json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
  for key,(caption,raw) in icons.items():
   description,duration=GESTURES[key]
   frames=[]
   for index in range(FRAMES):
    art=raw if index in [0,FRAMES-1] else motion(key,raw,index/(FRAMES-1))
-   frames.append('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'+art+'</svg>')
-  jobs.append({'key':key,'frames':frames})
-  manifest[key]={'caption':caption,'gesture':description,'duration':duration,'frames':FRAMES,'frame_size':24,'atlas':key+'.png'}
+   frames.append(svg(art))
+  jobs.append({'key':key,'atlas':frame_uri(key),'frames':frames})
+  manifest[key]={'caption':caption,'gesture':description,'duration':duration,'frames':FRAMES,'frame_size':PIXELS,'logical_size':24,'atlas':relative(key,'frames')}
  (ROOT/'.local/artifacts').mkdir(parents=True,exist_ok=True)
  (ROOT/'.local/artifacts/icon-animation-build.json').write_text(json.dumps(jobs,ensure_ascii=False))
  (FRAMES_OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  # A single SpriteFrames bank keeps every atlas statically referenced for export.
- text='[gd_resource type="SpriteFrames" format=3]\n\n'
- for key in icons:text+=f'[ext_resource type="Texture2D" path="res://assets/ui/icons/frames/{key}.png" id="atlas_{key}"]\n'
+ bank=OUT/'icon_animations.tres'
+ previous=bank.read_text().splitlines()[0] if bank.exists() else '[gd_resource type="SpriteFrames" format=3]'
+ text=previous+'\n\n'
+ for key in icons:text+=f'[ext_resource type="Texture2D" path="{frame_uri(key)}" id="atlas_{key}"]\n'
  for key in icons:
   for i in range(FRAMES):
-   text+=f'\n[sub_resource type="AtlasTexture" id="{key}_{i}"]\natlas = ExtResource("atlas_{key}")\nregion = Rect2({i%4*24}, {i//4*24}, 24, 24)\nfilter_clip = true\n'
+   text+=f'\n[sub_resource type="AtlasTexture" id="{key}_{i}"]\natlas = ExtResource("atlas_{key}")\nregion = Rect2({i%4*PIXELS}, {i//4*PIXELS}, {PIXELS}, {PIXELS})\nfilter_clip = true\n'
  text+='\n[resource]\nanimations = [\n'
- for key,info in manifest.items():
+ for key in icons:
+  info=manifest[key]
   entries=', '.join('{"duration": 1.0, "texture": SubResource("'+key+'_'+str(i)+'")}' for i in range(FRAMES))
   text+='{"frames": ['+entries+f'], "loop": false, "name": &"{key}", "speed": {FRAMES/info["duration"]:.8f}'+'},\n'
  text+=']\n'
  (OUT/'icon_animations.tres').write_text(text)
  # Atlas colors must never bleed between neighboring animation frames.
  for key in icons:
-  source=f'res://assets/ui/icons/frames/{key}.png'
+  source=frame_uri(key)
   cached=f'res://.godot/imported/{key}.png-{hashlib.md5(source.encode()).hexdigest()}.ctex'
-  config=FRAMES_OUT/f'{key}.png.import'
+  frame_file(key).parent.mkdir(parents=True,exist_ok=True)
+  config=Path(str(frame_file(key))+'.import')
   if config.exists():
    config.write_text(config.read_text().replace('process/fix_alpha_border=true','process/fix_alpha_border=false'))
   else:

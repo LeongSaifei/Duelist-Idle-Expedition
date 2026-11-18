@@ -1,0 +1,65 @@
+{
+  "unit": "Humans/Alchemist/PlagueDoctor",
+  "method": "Hand marked canonical crown and boot plane on labeled source rulers; collapse and effect review pending",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 784,
+    "reference_crown": [
+      620,
+      328
+    ],
+    "reference_sole_y": 1112,
+    "root": [
+      620,
+      1112
+    ],
+    "notes": "Manually marked head/crown y328 to boot/contact plane y1112; maps 58 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors individually marked on reviewed source poses.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1117
+        ],
+        [
+          620,
+          1117
+        ],
+        [
+          620,
+          1097
+        ],
+        [
+          620,
+          1122
+        ],
+        [
+          620,
+          970
+        ],
+        [
+          620,
+          1122
+        ],
+        [
+          620,
+          872
+        ],
+        [
+          620,
+          857
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "SerumVFX": {
+      "reference_source": "raw/FX/SerumVFX/Serumvfx/003.png",
+      "reference_height_px": 560,
+      "root": [
+        627,
+        650
+      ],
+      "notes": "Hand measured radial serum ring span y400..960, maps36 logical pixels. Fixed medical pulse center; original empty hold preserved."
+    }
+  }
+}

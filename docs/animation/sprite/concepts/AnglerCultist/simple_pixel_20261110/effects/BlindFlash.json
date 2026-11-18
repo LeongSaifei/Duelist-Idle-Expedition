@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "AnglerCultistBlindFlash",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    81
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/BlindFlash/Flash_Blind/002.png",
+    "body_height_px": 880,
+    "target_height_px": 18
+  },
+  "calibration_notes": "Hand-selected full peak cross height y180..1060 maps18 logical pixels. The other stages retain their smaller silhouettes around the same central light origin; no glow filter is added.",
+  "animations": {
+    "Flash_Blind": {
+      "fps": 18.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/000.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/001.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/002.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/003.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/004.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlindFlash/Flash_Blind/005.png",
+          "anchor": [
+            625,
+            625
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

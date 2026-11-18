@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/SteamGoliath",
+  "role_id": "Monsters/Clockwork/SteamGoliath",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110",
+  "action": "Steam_Burst",
+  "index": 3,
+  "runtime_action": "steam_burst",
+  "kind": "main",
+  "pose": "Brace the two heavy legs, open the simple chest hatch, raise one mechanical shoulder, hold an open boiler posture, close the hatch and settle. At most two opaque ivory steam blocks. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: SteamGoliath, action steam_burst. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A massive brass-and-charcoal samurai boiler automaton with two legs, two heavy arms, one short chimney and a broad square hammer. One flat amber furnace rectangle in its chest. Large plates, no engraved patterns or rivet texture. Logical body height 64px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Brace the two heavy legs, open the simple chest hatch, raise one mechanical shoulder, hold an open boiler posture, close the hatch and settle. At most two opaque ivory steam blocks. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SteamGoliath/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5ea0139d-ff73-458f-80fc-d0e524c6e71f.png",
+  "source_sha256": "fec1f830da86e51320b56d60a6835e2c40cc7070319b34b6b7b8e989e39d6551",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Steam_Burst/003.png",
+  "generator": "built-in image_gen"
+}

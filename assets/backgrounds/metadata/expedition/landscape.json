@@ -1,0 +1,29 @@
+{
+  "source": "assets/backgrounds/authoring/source/expedition/sunlit_valley.png",
+  "texture": "assets/backgrounds/frames/expedition/mountain_valley.png",
+  "source_sha256": "a59736f7ea9922d114ae31384f53190947c62e739859828087defb4871eda5a7",
+  "projection": "sunlit pixel valley with cool overlapping mountain shadows and an open route clearing",
+  "native_size": [
+    640,
+    360
+  ],
+  "palette_colors": 56,
+  "sampling": "nearest",
+  "display": {
+    "source_color_mix": 1.0,
+    "painting_strength": 1.0,
+    "pan_frequency": 0.0016,
+    "crop_scale": 0.94
+  },
+  "motion": [
+    "distant haze",
+    "moving cloud shadows",
+    "sun shafts",
+    "river highlights",
+    "foreground mist"
+  ],
+  "shaders": [
+    "assets/ui/shaders/expedition_landscape.gdshader",
+    "assets/ui/shaders/expedition_mist.gdshader"
+  ]
+}

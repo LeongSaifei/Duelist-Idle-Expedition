@@ -1,0 +1,48 @@
+# 远征50关美术库
+
+本包提供10组地图场景、50张逐关独立地标，每5关对应一组地貌。前3组及15张地标保留，补充7组场景和35张地标；不新增关卡内容、敌人、奖励、战斗规则或存档字段。正式远征仍读取现有关卡库，完整美术可在独立预览中检查。
+
+| 美术编号 | 场景 | 地形与氛围 |
+| --- | --- | --- |
+| 1–5 | 风语林地 | 苔岩、疏林、溪瀑、灰绿雾谷 |
+| 6–10 | 琥珀荒原 | 页岩、碎石高地、深谷和风尘 |
+| 11–15 | 暮色遗迹 | 残桥、古石柱、侵蚀基座和冷雾 |
+| 16–20 | 苍苇泽地 | 苇沼、泥炭湿岩、根系和细雨 |
+| 21–25 | 幽菌岩窟 | 石灰岩、菌架、矿道木架和孢子 |
+| 26–30 | 苍晶深窟 | 板岩、低饱和度苍晶、地下水和细微反光 |
+| 31–35 | 霜枝寒林 | 霜枝、冻土、薄雪和冷杉根系 |
+| 36–40 | 寂雪群岭 | 风蚀雪岭、冻裂花岗岩和碎雪 |
+| 41–45 | 玄岩裂谷 | 玄武岩柱、干涸裂谷和微量灰烬 |
+| 46–50 | 灰烬古垒 | 旧堡残墙、石砌基座、枯根和灰尘 |
+
+全部沿用正面2D像素风、统一左上受光、低饱和度材料色和透明轮廓。地标均有独立原图与轮廓，不以换色替代新图。画面文字继续仅显示「第一关」至「第五十关」，无文字底板。
+
+## 分层与动态
+
+每组拥有独立透明远景、岩土剖面；新增7组还各有专用前景切片。前3组继续复用原营地的树、巨石和石塔动画。远景、地表、前景、云雾、溪流和粒子分别渲染，共用地图暂停时钟、法线光照和局部选中光。
+
+边界从美术编号的分组位置推导，两侧各180逻辑像素连续混合天空、远景、岩层和调色。风雪、细雨、孢子、晶石微光与灰烬随当地地貌变化；洞窟不绘制室外云层。地表按世界坐标逐列构建三角形，脚底与地面衔接，滚动不会搬动地形。
+
+## 文件与重建
+
+| 内容 | 文件 |
+| --- | --- |
+| 分组与材质制作说明 | [regions.art.json](../../assets/backgrounds/authoring/source/expedition/biomes/regions.art.json) |
+| 场景源图与完整提示词 | [biomes/](../../assets/backgrounds/authoring/source/expedition/biomes/README.md)、[expansion.prompts.json](../../assets/backgrounds/authoring/source/expedition/biomes/expansion.prompts.json) |
+| 35张新增地标完整提示词及源图路径 | [landmarks.expansion-prompts.json](../../assets/ui/icons/source/expedition/landmarks.expansion-prompts.json) |
+| 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/ui/icons/frames/expedition/expedition_landmarks.png)、[landmarks.json](../../assets/ui/icons/frames/expedition/landmarks.json) |
+| 场景运行清单 | [regions.json](../../assets/backgrounds/metadata/expedition/regions.json)、[biomes.json](../../assets/backgrounds/metadata/expedition/biomes.json) |
+| 独立可交互美术预览 | [expedition_art_gallery.tscn](../../scenes/dev/previews/expedition_art_gallery.tscn) |
+
+源图由内置`image_gen`逐件生成，保留原图颜色。编译器使用近邻采样和二值透明，地标192×192、脚底(96,176)，远景与岩土768×384，前景192×192。共享远景和岩土图集为768×3840，各有法线；渲染只采样当前位置相邻的两种地貌。
+
+```sh
+uv run --with pillow python tools/icons/build_expedition_landmarks.py
+uv run --with pillow python tools/backgrounds/build_expedition_layers.py
+uv run --with pillow python tools/check_expedition_art.py
+python3 tools/check_asset_layout.py
+Godot --headless --path . --editor --import --quit
+Godot --path . scenes/dev/previews/expedition_art_gallery.tscn
+```
+
+预览支持左右拖动、分组选择、逐关点击和暂停动态，不读取玩家存档，也没有开始战斗操作。录制全部场景与交界使用`tools/ui/record_expedition_art_catalog.gd`，检查输出保存在`.local/artifacts/expedition-50/`。

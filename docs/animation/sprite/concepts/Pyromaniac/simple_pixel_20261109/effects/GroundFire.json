@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "unit_name": "PyromaniacGroundFire",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/GroundFire/Ground_Fire/002.png",
+    "body_height_px": 350,
+    "target_height_px": 22
+  },
+  "calibration_notes": "Phase002 largest fire tongue spans y570–920, mapped22 logical pixels. Every phase has a separately hand-marked ground contact baseline.",
+  "animations": {
+    "Ground_Fire": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/GroundFire/Ground_Fire/000.png",
+          "anchor": [
+            627,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GroundFire/Ground_Fire/001.png",
+          "anchor": [
+            627,
+            940
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GroundFire/Ground_Fire/002.png",
+          "anchor": [
+            627,
+            920
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GroundFire/Ground_Fire/003.png",
+          "anchor": [
+            627,
+            815
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

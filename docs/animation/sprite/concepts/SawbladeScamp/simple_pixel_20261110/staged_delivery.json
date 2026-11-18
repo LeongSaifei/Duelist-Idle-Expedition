@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Clockwork/SawbladeScamp",
+  "roles": [
+    "Monsters/Clockwork/SawbladeScamp",
+    "Monsters/Clockwork/SawbladeScamp/GearExplosion"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Clockwork/SawbladeScamp": 18,
+    "Monsters/Clockwork/SawbladeScamp/GearExplosion": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_sawbladescamp_b5ad22c682af/SawbladeScamp_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "b5ad22c682af"
+}

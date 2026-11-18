@@ -1,0 +1,794 @@
+{
+  "generator": "built-in image_gen",
+  "entries": [
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/LaserShot/LaserShot",
+      "index": 0,
+      "runtime_action": "lasershot",
+      "kind": "effect",
+      "pose": "One-shot phase 1/6: small anticipation/start",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 1/6: small anticipation/start Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 0,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 1/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 0,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: ready with first small weight shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: ready with first small weight shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 1,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: clear draw-back.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: clear draw-back. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 2,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: maximum compact anticipation.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: maximum compact anticipation. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 3,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: first forward extension.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: first forward extension. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 4,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: full action extension toward RIGHT.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 5,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: compact follow-through.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: compact follow-through. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 6,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: clear recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: clear recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Attack",
+      "index": 7,
+      "runtime_action": "attack",
+      "kind": "main",
+      "pose": "Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: near-neutral recovery.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the existing prongs/disks, briefly open the central core, present one compact firing posture toward RIGHT, close and return. No detached projectile, target or huge effect. CURRENT KEY: near-neutral recovery. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 0,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: upright first sag.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: upright first sag. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 1,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: clear stagger and backward lean.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: clear stagger and backward lean. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 2,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: low knee/body compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: low knee/body compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 3,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: one-side lowering.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: one-side lowering. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 4,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: body near the ground.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: body near the ground. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 5,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: fully low folded posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 6,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: side-resting or compact folded silhouette.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: side-resting or compact folded silhouette. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Death",
+      "index": 7,
+      "runtime_action": "death",
+      "kind": "main",
+      "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: final still compact resting state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 0,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 1,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 2,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 3,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted compact stride.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted compact stride. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 4,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limb contact.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 5,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite weight compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: opposite weight compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 6,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: first limbs passing.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Fly",
+      "index": 7,
+      "runtime_action": "fly",
+      "kind": "main",
+      "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted stride leading back to the initial state.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: lifted stride leading back to the initial state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 0,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: first small recoil. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 1,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: peak backward compression. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 2,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: steadying turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Hit",
+      "index": 3,
+      "runtime_action": "hit",
+      "kind": "main",
+      "pose": "A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action hit. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A small non-graphic recoil: body compresses and turns back slightly, then steadies and returns. No injury, blood, detached anatomy or extra attacker. CURRENT KEY: return toward neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 1,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small inhale / upward shift.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small inhale / upward shift. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 2,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: slightly raised shoulders / broad shapes.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 3,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: upper breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 4,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: returning through neutral.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: returning through neutral. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 5,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small exhale / lower posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: small exhale / lower posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 6,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: low breathing turn.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: low breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Idle",
+      "index": 7,
+      "runtime_action": "idle",
+      "kind": "main",
+      "pose": "Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: settling near the initial posture.",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gently hover in place, alternate a small upward/downward body bob, let broad cloth/legs/prongs shift subtly, return to neutral. Keep the same virtual ground root. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 0,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 1 of 6, at progress 0.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 1,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 2 of 6, at progress 0.20 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 2,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 3 of 6, at progress 0.40 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 3,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 4 of 6, at progress 0.60 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 4,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 5 of 6, at progress 0.80 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "Shield",
+      "index": 5,
+      "runtime_action": "shield",
+      "kind": "main",
+      "pose": "Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image..",
+      "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action shield. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Rotate the TWO drone disks to slightly different square-step angles, spread them apart a little, hold, contract toward the core and return. No full shield field or duplicate drone. CURRENT KEY: Distinct sequential key pose 6 of 6, at progress 1.00 through the described action. Change the actual limbs/shapes, do not duplicate a resting image.. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/LaserShot/LaserShot",
+      "index": 1,
+      "runtime_action": "lasershot",
+      "kind": "effect",
+      "pose": "One-shot phase 2/6: initial opening",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 2/6: initial opening Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/LaserShot/LaserShot/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/LaserShot/LaserShot",
+      "index": 2,
+      "runtime_action": "lasershot",
+      "kind": "effect",
+      "pose": "One-shot phase 3/6: expanding event",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 3/6: expanding event Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/LaserShot/LaserShot/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/LaserShot/LaserShot",
+      "index": 3,
+      "runtime_action": "lasershot",
+      "kind": "effect",
+      "pose": "One-shot phase 4/6: peak compact form",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 4/6: peak compact form Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/LaserShot/LaserShot/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/LaserShot",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/LaserShot/LaserShot",
+      "index": 4,
+      "runtime_action": "lasershot",
+      "kind": "effect",
+      "pose": "One-shot phase 5/6: contracting fragments",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: LaserShot, runtime action lasershot. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE small thin cyan pixel bolt pointing RIGHT with a short pale tail, no drone or shooter. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 8 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 5/6: contracting fragments Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/LaserShot/LaserShot/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 1,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/MatrixShield/MatrixShield/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 2,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 3/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/MatrixShield/MatrixShield/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 3,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 4/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/MatrixShield/MatrixShield/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 4,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/MatrixShield/MatrixShield/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    },
+    {
+      "unit": "Monsters/Clockwork/ShieldDrone",
+      "role_id": "Monsters/Clockwork/ShieldDrone/MatrixShield",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+      "action": "FX/MatrixShield/MatrixShield",
+      "index": 5,
+      "runtime_action": "matrixshield",
+      "kind": "effect",
+      "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+      "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: MatrixShield, runtime action matrixshield. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE simple muted-cyan hexagonal ring with two sparse brass arc fragments, no drone, gears within a body or caster. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+      "references": [
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/FX/MatrixShield/MatrixShield/000.png",
+        "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+      ]
+    }
+  ]
+}

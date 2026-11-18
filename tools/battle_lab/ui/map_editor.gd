@@ -101,6 +101,10 @@ class GapOverlay:
 			return
 		var map_px := Vector2(float(dims.x), float(dims.y)) * cell_size
 		var origin := (size - map_px) * 0.5
+		if get_parent().has_method("grid_geometry"):
+			var geometry: Rect2=get_parent().grid_geometry()
+			origin=geometry.position
+			cell_size=geometry.size.x/dims.x
 		for raw in gaps:
 			if typeof(raw) != TYPE_DICTIONARY:
 				continue
@@ -635,6 +639,8 @@ func _local_pointer(event: InputEvent) -> Vector2:
 func _cell_at_local(local: Vector2) -> Vector2i:
 	if _board == null:
 		return Vector2i(-1, -1)
+	if _board.has_method("cell_at_local"):
+		return _board.cell_at_local(local)
 	var map_data: Dictionary = data.get("map", {})
 	var width := int(map_data.get("width", 0))
 	var height := int(map_data.get("height", 0))

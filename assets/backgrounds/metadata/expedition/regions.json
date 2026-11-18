@@ -1,0 +1,276 @@
+{
+  "scope": "art only; gameplay catalogue is independent",
+  "stages_per_region": 5,
+  "regions": [
+    {
+      "id": "forest",
+      "index": 0,
+      "name": "风语林地",
+      "prefix": "",
+      "stage_range": [
+        1,
+        5
+      ],
+      "palette": [
+        "7d8e81",
+        "92947b",
+        "454d49"
+      ],
+      "sky": [
+        "8fa6a8",
+        "c4ccba"
+      ],
+      "sat": 0.58,
+      "tint": [
+        0.97,
+        1,
+        0.96
+      ],
+      "scenery": "mid/maple_tree",
+      "climate": "leaves"
+    },
+    {
+      "id": "highland",
+      "index": 1,
+      "name": "琥珀荒原",
+      "prefix": "highland_",
+      "stage_range": [
+        6,
+        10
+      ],
+      "palette": [
+        "858e91",
+        "93918a",
+        "444c52"
+      ],
+      "sky": [
+        "94a3b0",
+        "c4c7c2"
+      ],
+      "sat": 0.36,
+      "tint": [
+        0.93,
+        0.97,
+        1.02
+      ],
+      "scenery": "mid/boulder",
+      "climate": "dust"
+    },
+    {
+      "id": "ruins",
+      "index": 2,
+      "name": "暮色遗迹",
+      "prefix": "ruins_",
+      "stage_range": [
+        11,
+        15
+      ],
+      "palette": [
+        "718780",
+        "7a8478",
+        "374341"
+      ],
+      "sky": [
+        "8099a1",
+        "b0bfb8"
+      ],
+      "sat": 0.3,
+      "tint": [
+        0.91,
+        0.98,
+        0.99
+      ],
+      "scenery": "mid/stone_pagoda",
+      "climate": "mist"
+    },
+    {
+      "id": "marsh",
+      "index": 3,
+      "name": "苍苇泽地",
+      "prefix": "marsh_",
+      "stage_range": [
+        16,
+        20
+      ],
+      "palette": [
+        "718177",
+        "8b8f79",
+        "374942"
+      ],
+      "sky": [
+        "7e9590",
+        "b9c3ae"
+      ],
+      "sat": 0.43,
+      "tint": [
+        0.94,
+        1,
+        0.93
+      ],
+      "scenery": "",
+      "climate": "rain"
+    },
+    {
+      "id": "fungal_cavern",
+      "index": 4,
+      "name": "幽菌岩窟",
+      "prefix": "fungal_",
+      "stage_range": [
+        21,
+        25
+      ],
+      "palette": [
+        "727d76",
+        "898b79",
+        "303d3d"
+      ],
+      "sky": [
+        "556d70",
+        "83948b"
+      ],
+      "sat": 0.38,
+      "tint": [
+        0.94,
+        0.98,
+        1
+      ],
+      "scenery": "",
+      "climate": "spores"
+    },
+    {
+      "id": "crystal_cavern",
+      "index": 5,
+      "name": "苍晶深窟",
+      "prefix": "crystal_",
+      "stage_range": [
+        26,
+        30
+      ],
+      "palette": [
+        "737f8d",
+        "8d9598",
+        "35424f"
+      ],
+      "sky": [
+        "546b82",
+        "929fac"
+      ],
+      "sat": 0.39,
+      "tint": [
+        0.93,
+        0.98,
+        1.04
+      ],
+      "scenery": "",
+      "climate": "glints"
+    },
+    {
+      "id": "frostwood",
+      "index": 6,
+      "name": "霜枝寒林",
+      "prefix": "frostwood_",
+      "stage_range": [
+        31,
+        35
+      ],
+      "palette": [
+        "7c8c89",
+        "a0aaa0",
+        "465354"
+      ],
+      "sky": [
+        "92a9ac",
+        "c6d0c6"
+      ],
+      "sat": 0.34,
+      "tint": [
+        0.94,
+        1,
+        1.02
+      ],
+      "scenery": "",
+      "climate": "snow"
+    },
+    {
+      "id": "snow_peaks",
+      "index": 7,
+      "name": "寂雪群岭",
+      "prefix": "snow_",
+      "stage_range": [
+        36,
+        40
+      ],
+      "palette": [
+        "909da4",
+        "bec7c7",
+        "53616b"
+      ],
+      "sky": [
+        "9baebd",
+        "d4d8d4"
+      ],
+      "sat": 0.26,
+      "tint": [
+        0.95,
+        0.99,
+        1.04
+      ],
+      "scenery": "",
+      "climate": "snow"
+    },
+    {
+      "id": "basalt",
+      "index": 8,
+      "name": "玄岩裂谷",
+      "prefix": "basalt_",
+      "stage_range": [
+        41,
+        45
+      ],
+      "palette": [
+        "777b76",
+        "8b8b7d",
+        "3b4140"
+      ],
+      "sky": [
+        "8b9290",
+        "b4b6a9"
+      ],
+      "sat": 0.3,
+      "tint": [
+        1,
+        0.98,
+        0.92
+      ],
+      "scenery": "",
+      "climate": "ash"
+    },
+    {
+      "id": "ashen_fort",
+      "index": 9,
+      "name": "灰烬古垒",
+      "prefix": "ashen_",
+      "stage_range": [
+        46,
+        50
+      ],
+      "palette": [
+        "787d77",
+        "959285",
+        "3d4543"
+      ],
+      "sky": [
+        "89918c",
+        "b9b9aa"
+      ],
+      "sat": 0.3,
+      "tint": [
+        1,
+        0.98,
+        0.94
+      ],
+      "scenery": "",
+      "climate": "ash"
+    }
+  ]
+}

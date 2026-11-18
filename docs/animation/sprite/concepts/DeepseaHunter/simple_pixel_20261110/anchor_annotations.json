@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Abyssal/DeepseaHunter",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 740,
+    "reference_crown": [
+      625,
+      355
+    ],
+    "reference_sole_y": 1095,
+    "root": [
+      625,
+      1095
+    ],
+    "notes": "Canonical body ruler y355..1095 maps48 logical pixels. Root y1095; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Deep-sea hunter death sources0,1,3,2,7,6,4,5 lower the armored fish head into a face-down rest. Ground roots follow knee/hand contact; the two short tridents are outside the48px body ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1140
+        ],
+        [
+          625,
+          1160
+        ],
+        [
+          625,
+          1105
+        ],
+        [
+          625,
+          1120
+        ],
+        [
+          625,
+          1040
+        ],
+        [
+          625,
+          1050
+        ],
+        [
+          625,
+          1050
+        ],
+        [
+          625,
+          1025
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "WaterDashVFX": {
+      "reference_source": "raw/FX/WaterDashVFX/WaterDashVFX/002.png",
+      "reference_height_px": 220,
+      "root": [
+        625,
+        670
+      ],
+      "notes": "Hand-selected water arc height y500..720 maps18 logical pixels. The fixed trail center preserves the horizontal dash orientation; detached cream streaks are excluded from the ruler. Original transparent end retained.",
+      "frames": {}
+    }
+  }
+}

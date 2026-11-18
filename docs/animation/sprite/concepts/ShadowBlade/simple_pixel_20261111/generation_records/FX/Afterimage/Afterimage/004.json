@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "role_id": "Humans/Assassin/ShadowBlade/Afterimage",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111",
+  "action": "FX/Afterimage/Afterimage",
+  "index": 4,
+  "runtime_action": "afterimage",
+  "kind": "effect",
+  "pose": "Final fading echo: a few sparse dark indigo angular silhouette remnants of hood, shoulder and short blades, no cloud or soft aura.",
+  "prompt": "Use case: stylized-concept. Exactly ONE single animation KEY POSE of the SAME masked twin-dagger human ShadowBlade assassin. Image1 STYLE reference sets the simple flat low-resolution pixel detail ceiling. Image2 is the canonical IDENTITY: retain charcoal/navy hood, indigo sash and scarf, simple wraps, TWO short steel daggers, tiny pale violet eye slit. Design at 38 logical body pixels and about 12–18 flat design colors. Broad connected square pixel clusters; no fine straps, fabric texture, embroidery, shading gradients, highlights, glow or shadows. Match canonical full square source camera, standing hood top near214 and sole floor near1205 on1254px square; body height about990 source pixels. Root near(627,1200). Do not zoom compact crouching, running, leaning or prone poses to fill canvas; preserve skeletal limb/head lengths and source pixel size. Three-quarter RIGHT facing. Exactly one body; no extra weapons, limbs, companions, floor, ground/contact/cast shadows, text, panels or checkerboard. Entire silhouette inside transparent margins. Genuine alpha-zero PNG outside subject. Draw ONLY ONE detached pixel AFTERIMAGE effect of this same ninja, not a live second character. Same canonical body ruler and root. Use only opaque flat muted indigo/violet pixel silhouettes and real transparent gaps, binary opaque pixels, no semitransparent haze. CURRENT DISTINCT EFFECT STATE: Final fading echo: a few sparse dark indigo angular silhouette remnants of hood, shoulder and short blades, no cloud or soft aura.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dacf6568-edaa-4d32-bf01-04d2465ce45f.png",
+  "source_sha256": "0d3c7827c29670e83bb895d3e837289c0827dd7164eccac77bd90a759f882f26",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Afterimage/Afterimage/004.png",
+  "generator": "built-in image_gen"
+}

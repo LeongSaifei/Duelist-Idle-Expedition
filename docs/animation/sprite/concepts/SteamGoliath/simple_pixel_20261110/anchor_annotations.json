@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Clockwork/SteamGoliath",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 865,
+    "reference_crown": [
+      625,
+      310
+    ],
+    "reference_sole_y": 1175,
+    "root": [
+      625,
+      1175
+    ],
+    "notes": "Canonical body ruler y310..1175 maps64 logical pixels. Root y1175; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Steam giant death sources0,1,3,7,5,4,6,2 lower the helmet into the final boiler slump. Roots follow armored foot/fist contact; chimney and hammer are excluded from the body ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1165
+        ],
+        [
+          625,
+          1115
+        ],
+        [
+          625,
+          1130
+        ],
+        [
+          625,
+          1160
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1175
+        ],
+        [
+          625,
+          1090
+        ],
+        [
+          625,
+          1115
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "SteamCloud": {
+      "reference_source": "raw/FX/SteamCloud/Steam_Burst/002.png",
+      "reference_height_px": 720,
+      "root": [
+        625,
+        625
+      ],
+      "notes": "Hand-selected complete burst body y275..995 maps70 logical pixels. Fixed central cloud origin, excluding isolated small steam specks.",
+      "frames": {}
+    }
+  }
+}

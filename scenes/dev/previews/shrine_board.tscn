@@ -1,0 +1,50 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/scene_layers/terrain.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/scene_layers/shoreline.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/scene_layers/bridges.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/scene_layers/accents.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/scene_layers/waterfall.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/shrine_board/environment/frame.png" id="6"]
+[ext_resource type="SpriteFrames" path="res://assets/animations/backgrounds/textures/shrine_board/scene_water_frames.tres" id="7"]
+
+[node name="ShrineBoard" type="Node2D"]
+texture_filter = 1
+metadata/canvas_size = Vector2i(1408, 1152)
+metadata/tile_size = Vector2i(64, 64)
+metadata/board_origin = Vector2i(192, 288)
+metadata/safe_deployment_rect = Rect2i(1, 1, 14, 7)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1408, 0, 1408, 1152, 0, 1152)
+color = Color(0.058824, 0.098039, 0.117647, 1)
+
+[node name="Terrain" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Water" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("7")
+animation = &"flow"
+autoplay = "flow"
+centered = false
+
+[node name="Shoreline" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+centered = false
+
+[node name="Bridges" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+centered = false
+
+[node name="Accents" type="Sprite2D" parent="."]
+texture = ExtResource("4")
+centered = false
+
+[node name="Environment" type="Sprite2D" parent="."]
+texture = ExtResource("6")
+centered = false
+
+[node name="Waterfall" type="Sprite2D" parent="."]
+texture = ExtResource("5")
+centered = false

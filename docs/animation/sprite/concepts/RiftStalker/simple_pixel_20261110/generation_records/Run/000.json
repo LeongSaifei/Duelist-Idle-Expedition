@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Void/RiftStalker",
+  "role_id": "Monsters/Void/RiftStalker",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110",
+  "action": "Run",
+  "index": 0,
+  "runtime_action": "run",
+  "kind": "main",
+  "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: RiftStalker, action run. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A crouched violet-black insectoid biped, two legs and exactly two crescent crystal forearm blades, compact horned head. Three broad purple crystal clusters; no gem facets or textures. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftStalker/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-43f28d22-7118-4000-b1c8-4adba451cd4e.png",
+  "source_sha256": "06a456d528cdfc9d00bfc13c5f30867523d1bdbc2f84c01a8918a9745e7bf626",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Run/000.png",
+  "generator": "built-in image_gen"
+}

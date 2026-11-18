@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "unit_name": "CosmicWeaver",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 880,
+    "target_height_px": 60
+  },
+  "calibration_notes": "Canonical body ruler y260..1140 maps60 logical pixels. Root y1170; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Eight-leg death sources0,1,7,3,5,4,2,6 fold the appendages around a settled abdomen; explicit contacts keep the original central logical pivot81,81.",
+  "animations": {
+    "Attack": {
+      "fps": 11.2,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1075
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1085
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1070
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1135
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Gravity_Net": {
+      "fps": 5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Gravity_Net/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Gravity_Net/001.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Gravity_Net/002.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Gravity_Net/003.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Gravity_Net/004.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Gravity_Net/005.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Float": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Float/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/001.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/002.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/003.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/004.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/005.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/006.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/007.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Void/CosmicWeaver/GravityNet",
+      "manifest": "effects/GravityNet.json"
+    },
+    {
+      "id": "Monsters/Void/CosmicWeaver/StarSeed",
+      "manifest": "effects/StarSeed.json"
+    }
+  ]
+}

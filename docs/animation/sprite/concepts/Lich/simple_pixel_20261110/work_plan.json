@@ -1,0 +1,107 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Undead/Lich",
+  "number": 58,
+  "name_cn": "天灾巫妖",
+  "main": {
+    "unit": "Monsters/Undead/Lich",
+    "name": "Lich",
+    "name_cn": "天灾巫妖",
+    "number": 58,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Lich/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Lich/animation_single_pose_20261025.json",
+    "target_height": 62,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 11.2,
+        "loop": false,
+        "old_seconds": 0.7142857142857143,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "frost_cast": {
+        "count": 6,
+        "fps": 3.4285714285714284,
+        "loop": false,
+        "old_seconds": 1.75,
+        "folder": "Frost_Cast",
+        "runtime_folder": "Frost_Cast"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 14.0,
+        "loop": false,
+        "old_seconds": 0.2857142857142857,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "float": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Float",
+        "new_action": true,
+        "runtime_folder": "Float"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Undead/Lich",
+      "id": "Monsters/Undead/Lich/FrostStorm",
+      "name": "Lich",
+      "effect": "FrostStorm",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Lich/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Lich/animation_single_pose_20261025_FrostStorm.json",
+      "target_height": 64,
+      "canvas": [
+        162,
+        162
+      ],
+      "pivot": [
+        81,
+        101
+      ],
+      "description": "THREE sparse broad pale-blue ice wind arcs with a few large ivory snow squares, no weather background or full-screen fog.",
+      "actions": {
+        "froststorm": {
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "old_seconds": 0.6,
+          "folder": "FrostStorm",
+          "runtime_folder": "FrostStorm"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

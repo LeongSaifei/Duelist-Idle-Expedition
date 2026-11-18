@@ -25,8 +25,9 @@ func _render() -> void:
 	UI.Typography.apply(heading, &"display")
 	heading.position = Vector2(28, 18)
 	surface.add_child(heading)
-	for index in Data.ACHIEVEMENTS.size():
-		var entry: Dictionary = Data.ACHIEVEMENTS[index]
+	var entries:=Data.ACHIEVEMENTS.filter(func(entry):return not bool(entry.get("hidden",false)))
+	for index in entries.size():
+		var entry: Dictionary = entries[index]
 		var card := Panel.new()
 		card.position = Vector2(24 + (index % 5) * 232, 68 + (index / 5) * 260)
 		card.size = Vector2(220, 246)
@@ -48,7 +49,7 @@ func _render() -> void:
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
-	DirAccess.make_dir_recursive_absolute("res://artifacts")
-	var error := root.get_texture().get_image().save_png("res://artifacts/achievement-icons-simple.png")
+	DirAccess.make_dir_recursive_absolute("res://.local/artifacts")
+	var error := root.get_texture().get_image().save_png("res://.local/artifacts/achievement-icons-simple.png")
 	print("ACHIEVEMENT_SHEET_CAPTURE error=", error)
 	quit(error)

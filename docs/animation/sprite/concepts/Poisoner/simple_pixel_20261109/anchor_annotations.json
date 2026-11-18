@@ -1,0 +1,74 @@
+{
+  "unit": "Humans/Assassin/Poisoner",
+  "method": "Manual hood crown, contact floor and effect-center rulers; no alpha-box scaling",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 950,
+    "reference_crown": [
+      620,
+      196
+    ],
+    "reference_sole_y": 1146,
+    "root": [
+      620,
+      1146
+    ],
+    "notes": "Hood crown y196 to boot plane y1146 maps38 logical pixels. Daggers and blowpipe do not define body height. Death collapse roots are independently hand annotated.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1145
+        ],
+        [
+          620,
+          1145
+        ],
+        [
+          620,
+          1145
+        ],
+        [
+          620,
+          1110
+        ],
+        [
+          620,
+          1055
+        ],
+        [
+          620,
+          1040
+        ],
+        [
+          620,
+          1005
+        ],
+        [
+          620,
+          900
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Dart": {
+      "reference_source": "raw/FX/Dart/Dart_Move/000.png",
+      "reference_height_px": 64,
+      "root": [
+        887,
+        444
+      ],
+      "notes": "Landscape master1774x887. Manually annotated64px shaft segment maps2 logical pixels, keeping a visible fine dart at final density; center of shaft is(887,444). Corrected the initial square-canvas root assumption; no source-pose scaling by alpha bounds."
+    },
+    "SmokeCloud": {
+      "reference_source": "raw/FX/SmokeCloud/Smoke_Cloud/000.png",
+      "reference_height_px": 480,
+      "root": [
+        627,
+        900
+      ],
+      "notes": "Sparse cloud extent y392–872 maps36 logical pixels; emission root is below the lowest puff at(627,900), matching the existing ground-rooted effect. Same source scale for all states, no per-state fitting."
+    }
+  }
+}

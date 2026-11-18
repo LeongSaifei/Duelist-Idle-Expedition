@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "unit_name": "AstralDevourerFireball",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    48
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Fireball/Fireball_Move/000.png",
+    "body_height_px": 330,
+    "target_height_px": 16
+  },
+  "calibration_notes": "Hand-selected stable orb diameter y470..800 maps16 logical pixels; tail and detached sparks are excluded from the ruler. Impact fragments may expand beyond the orb. Fixed orb/emission centers, no alpha-box fitting.",
+  "animations": {
+    "Fireball_Explode": {
+      "fps": 25.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/000.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/001.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/002.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/003.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/004.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Explode/005.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 2.5,
+          "allow_empty": true
+        }
+      ]
+    },
+    "Fireball_Move": {
+      "fps": 24.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/000.png",
+          "anchor": [
+            700,
+            640
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/001.png",
+          "anchor": [
+            715,
+            640
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/002.png",
+          "anchor": [
+            700,
+            640
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/003.png",
+          "anchor": [
+            720,
+            640
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/004.png",
+          "anchor": [
+            700,
+            640
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Fireball/Fireball_Move/005.png",
+          "anchor": [
+            700,
+            640
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

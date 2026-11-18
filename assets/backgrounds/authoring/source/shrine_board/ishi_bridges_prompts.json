@@ -1,0 +1,13 @@
+{
+  "generator": "built-in image_gen",
+  "entries": [
+    {
+      "orientation": "horizontal",
+      "prompt": "Use case: stylized-concept. Create one original Japanese Ishi-bashi flat stone slab bridge game sprite for a refined 2.5D Japanese tactical arena. Orientation: bridge runs LEFT to RIGHT, landscape 3:2 canvas. Orthographic slightly angled top-down view with visible SOUTH-facing thickness; do not draw an isometric diamond. A small dignified flat footbridge made of TWO broad dressed gray-beige granite slabs side by side, subtle worn chiseled edges and a few restrained moss tufts at the low compact abutments. Broad clean slab faces occupy 80% of the structure, understated tiny grain. Clear modest thickness, cool dark side fascia and a soft narrow contact shadow underneath, daylight from upper left. Muted warm stone-gray, ivory highlights, blue-gray shadow, tiny moss olive accent; not white, not black, not orange. Restrained high-fidelity pixel/cel game art consistent with an aged cedar and Zen sand arena. NO rails, NO posts, NO lanterns, NO large boulder piles, NO jagged black teeth, NO river or water, NO scenery, NO text, NO UI. One isolated complete bridge with about 12% genuinely transparent margins on all sides. Transparent background, transparent outside the soft contact shadow. Readable as a clean small game asset at 128px; no noise or ornament clutter."
+    },
+    {
+      "orientation": "vertical",
+      "prompt": "Use case: stylized-concept. Create one original Japanese Ishi-bashi flat stone slab bridge game sprite for a refined 2.5D Japanese tactical arena. Orientation: bridge runs from BOTTOM toward TOP, portrait 2:3 canvas. Orthographic slightly angled top-down view with visible SOUTH-facing thickness; do not draw an isometric diamond. A small dignified flat footbridge made of TWO broad dressed gray-beige granite slabs side by side, subtle worn chiseled edges and a few restrained moss tufts at the low compact abutments. Broad clean slab faces occupy 80% of the structure, understated tiny grain. Clear modest thickness, cool dark side fascia and a soft narrow contact shadow underneath, daylight from upper left. Muted warm stone-gray, ivory highlights, blue-gray shadow, tiny moss olive accent; not white, not black, not orange. Restrained high-fidelity pixel/cel game art consistent with an aged cedar and Zen sand arena. NO rails, NO posts, NO lanterns, NO large boulder piles, NO jagged black teeth, NO river or water, NO scenery, NO text, NO UI. One isolated complete bridge with about 12% genuinely transparent margins on all sides. Transparent background, transparent outside the soft contact shadow. Readable as a clean small game asset at 128px; no noise or ornament clutter."
+    }
+  ]
+}

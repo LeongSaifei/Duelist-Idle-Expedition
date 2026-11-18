@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Inferno/BrimstoneDemon",
+  "role_id": "Monsters/Inferno/BrimstoneDemon",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BrimstoneDemon/simple_pixel_20261110",
+  "action": "Death",
+  "index": 7,
+  "runtime_action": "death",
+  "kind": "main",
+  "pose": "A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: BrimstoneDemon, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A tall fully armored charcoal-and-dark-red demon knight with two curled ram horns and one large ember-edged two-handed sword. Short ragged dark-red cape, broad armor panels and tiny face marks, no exposed torso or intricate trim. Logical body height 60px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic collapse: stagger, bend knees, kneel, lower torso onto one side and settle into a compact resting silhouette. Keep equipment nearby and preserve anatomy; no injury, gore or detached parts. CURRENT KEY: final still compact resting state. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BrimstoneDemon/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-297fa1c3-28db-4688-a8b0-0e98cec718ab.png",
+  "source_sha256": "433a7118c620b41b7f9a0785724ddd991b1ee9279e4df246e15c6f99c568645d",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Death/007.png",
+  "generator": "built-in image_gen"
+}

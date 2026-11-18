@@ -102,11 +102,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	card.set_pressed_no_signal(true)
 	card._sync_state()
 	await tree.create_timer(0.22).timeout
-	check.call(card.elevation > 0.99 and card.surface.position.y < 0 and card.get_global_rect() == hit_rect and card.scale == Vector2.ONE, "floating card: visual lift preserves the original hit and drag rectangle")
+	check.call(card.elevation > 0.59 and card.surface.position.y < 0 and card.get_global_rect() == hit_rect and card.scale == Vector2.ONE, "floating card: visual lift preserves the original hit and drag rectangle")
 	var empty_chrome := true
 	for state in ["normal","hover","pressed","hover_pressed","focus"]:
 		empty_chrome = empty_chrome and card.get_theme_stylebox(state) is StyleBoxEmpty
-	check.call(empty_chrome and card.paper.material is ShaderMaterial and card.shadow.material is ShaderMaterial, "floating card: shaders replace the selected border and red side stripe")
+	check.call(empty_chrome and card.paper.material is ShaderMaterial and card.shadow.material is ShaderMaterial, "floating card: shaders preserve the independent paper surface")
 	check.call(neighbor.elevation == 0.0 and neighbor.stock_material != card.stock_material, "floating card: selected lighting does not leak into neighboring cards")
 	var own_motion := Motion.new()
 	card_host.add_child(own_motion)
@@ -116,7 +116,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	card.pointer = Vector2(0.7,0.3)
 	card.set_motion_enabled(false)
 	check.call(card.surface.rotation == 0.0 and card.pointer == Vector2.ZERO and not card.is_processing() and card.art_material.get_shader_parameter("motion_enabled") == 0.0, "floating card: reduced motion immediately stops pointer tilt and shader motion")
-	check.call(card.elevation == 1.0 and card.surface.mouse_filter == Control.MOUSE_FILTER_IGNORE and card.shadow.mouse_filter == Control.MOUSE_FILTER_IGNORE, "floating card: static depth remains readable and every decorative layer passes input through")
+	check.call(is_equal_approx(card.elevation,0.6) and card.selection_mark.visible and card.surface.mouse_filter == Control.MOUSE_FILTER_IGNORE and card.shadow.mouse_filter == Control.MOUSE_FILTER_IGNORE, "floating card: quiet depth and a stable selection marker pass input through")
 	card.disabled = true
 	card._sync_state()
 	check.call(card.elevation == 0.0 and card._get_drag_data(Vector2.ZERO) == null and not card.is_processing(), "floating card: a disabled card cannot retain lift, tilt or start a drag")

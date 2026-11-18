@@ -31,7 +31,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 				var texture := frames.get_frame_texture(name, index)
 				var size: Array = action.frames[index].size
 				animation_data = animation_data and texture.get_size() == Vector2(size[0], size[1])
-				animation_data = animation_data and frames.get_frame_duration(name, index) == action.frames[index].duration
+				# SpriteFrames durations are float32; JSON keeps the rational hold as float64.
+				animation_data = animation_data and is_equal_approx(frames.get_frame_duration(name, index), float(action.frames[index].duration))
 				if texture is AtlasTexture:
 					texture = texture.atlas
 				all_textures = all_textures and texture != null and texture.resource_path.begins_with(SPRITES)

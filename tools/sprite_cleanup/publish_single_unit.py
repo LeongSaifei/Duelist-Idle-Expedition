@@ -16,7 +16,7 @@ import shutil
 import build_hd
 import grade_hd
 import publish_current
-from asset_paths import ROOT, uri
+from asset_paths import ROOT, uri, is_active_role
 
 
 def dump(path, value):
@@ -24,6 +24,8 @@ def dump(path, value):
 
 
 def publish(unit, manifest, stamp, apply_tone=False):
+    if not is_active_role(unit):
+        raise ValueError('Retired category cannot be published: ' + unit)
     manifest = manifest.resolve()
     config = json.loads(manifest.read_text())
     if not re.fullmatch(r'(Humans|Monsters|Familiars)/[A-Za-z]+/[A-Z][A-Za-z]*', unit):

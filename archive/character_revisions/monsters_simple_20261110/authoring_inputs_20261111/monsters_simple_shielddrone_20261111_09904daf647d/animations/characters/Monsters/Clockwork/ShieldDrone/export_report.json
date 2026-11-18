@@ -1,0 +1,516 @@
+{
+  "unit_name": "ShieldDrone",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/animation.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        76,
+        60
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Idle/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        27,
+        75,
+        61
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        25,
+        75,
+        58
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Fly/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Fly/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        23,
+        76,
+        62
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Fly/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Fly/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        25,
+        25,
+        74,
+        59
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Fly/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Fly/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        23,
+        76,
+        62
+      ]
+    },
+    {
+      "action": "Fly",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Fly/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Fly/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        25,
+        25,
+        74,
+        59
+      ]
+    },
+    {
+      "action": "Shield",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Shield/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Shield",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Shield/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Shield/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        25,
+        76,
+        60
+      ]
+    },
+    {
+      "action": "Shield",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Shield/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Shield/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        25,
+        75,
+        59
+      ]
+    },
+    {
+      "action": "Shield",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Shield/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        26,
+        75,
+        62
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        24,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        23,
+        26,
+        75,
+        62
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        1050
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        29,
+        32,
+        74,
+        61
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/Death/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        700,
+        960
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        25,
+        38,
+        73,
+        69
+      ]
+    }
+  ]
+}

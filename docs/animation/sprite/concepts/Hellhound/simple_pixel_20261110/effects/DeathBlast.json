@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "HellhoundDeathBlast",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/DeathBlast/Death_Blast/002.png",
+    "body_height_px": 720,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Hand-selected peak flame-burst span y300..1020 maps42 logical pixels. Fixed central burst origin; isolated stone fragments are not used to fit a pose.",
+  "animations": {
+    "Death_Blast": {
+      "fps": 14.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/000.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/001.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/002.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/003.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/004.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/DeathBlast/Death_Blast/005.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

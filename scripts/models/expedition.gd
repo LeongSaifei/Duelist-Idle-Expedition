@@ -243,8 +243,15 @@ static func stage_id_at(index: int) -> String:
 
 
 static func stage_name_at(index: int) -> String:
-	var stage := stage_of(index)
-	return String(Data.STAGE_NAMES[clampi(stage - 1, 0, Data.STAGE_NAMES.size() - 1)])
+	var number := index + 1
+	if number < 1:return "远征"
+	var digits := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+	var numeral := str(number)
+	if number < 10:
+		numeral = digits[number]
+	elif number < 100:
+		numeral = (digits[number / 10] if number >= 20 else "") + "十" + (digits[number % 10] if number % 10 > 0 else "")
+	return "第%s关" % numeral
 
 
 static func is_duel(index: int) -> bool:
@@ -295,7 +302,8 @@ static func wave_count(stage_index: int) -> int:
 
 ## 某一关用的地图（内核格式：deployment + 可选 terrain）。
 static func map_of(stage_index: int) -> Dictionary:
-	return MAPS.get(String(template_of(stage_index).get("map", "camp_road")), MAPS["camp_road"])
+	var source: Dictionary = MAPS.get(String(template_of(stage_index).get("map", "camp_road")), MAPS["camp_road"])
+	return preload("res://scripts/battle_art/board_art_library.gd").apply_to_map(source,stage_id_at(stage_index))
 
 
 ## 这一关的单波时限（**真实秒**）。默认 WAVE_SECONDS，模板可以覆盖。
@@ -475,7 +483,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
 		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
 		# 不再靠惩罚玩家的血量来制造推进感。
-		_visuals["p%d" % i] = Data.visual_of(hero_id)
+		_visuals["p%d" % i] = Data.visual_of(Data.archetype_of_member(member)) if not member.is_empty() else Data.visual_of(hero_id)
 		placements.append(unit)
 	var order := 0
 	var factors := _level_factor()
@@ -524,6 +532,7 @@ func _drain() -> void:
 				"target_id": String(event.get("target_id", "")),
 				"source_id": String(event.get("source_id", "")),
 				"kind": String(event.get("kind", "melee")),
+				"aoe_radius": float(event.get("aoe_radius", 0.0)),
 				"life": HIT_LIFE})
 
 

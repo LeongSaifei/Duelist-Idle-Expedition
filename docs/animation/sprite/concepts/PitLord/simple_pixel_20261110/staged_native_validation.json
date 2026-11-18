@@ -1,0 +1,8 @@
+{
+  "unit": "Monsters/Inferno/PitLord",
+  "fingerprint": "75a7a8550398",
+  "runtime_published": false,
+  "native_checks": "passed",
+  "samples": 24,
+  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
+}

@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Alchemist/PlagueDoctor",
+  "role_id": "Humans/Alchemist/PlagueDoctor/SerumVFX",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109",
+  "action": "FX/SerumVFX/Serumvfx",
+  "index": 2,
+  "runtime_action": "serumvfx",
+  "kind": "effect",
+  "pose": "Rising action: main contours expand or rotate a little, no extra objects.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: SerumVFX for PlagueDoctor. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW PlagueDoctor identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small sparse swirl of THREE muted teal and ivory diamond-shaped medicine sparks and two short arcs, no syringe, hand or person. Design for a tiny final logical height about 36px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action serumvfx, independent state 3/6. CURRENT DISTINCT STATE: Rising action: main contours expand or rotate a little, no extra objects.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PlagueDoctor/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b8090d53-5838-4e34-95ea-de3a941cb917.png",
+  "source_sha256": "b04baee2f45d6063dbfd0b52b4dc6dd6b427001f5aa5f0db3633600b509a0681",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/SerumVFX/Serumvfx/002.png",
+  "generator": "built-in image_gen"
+}

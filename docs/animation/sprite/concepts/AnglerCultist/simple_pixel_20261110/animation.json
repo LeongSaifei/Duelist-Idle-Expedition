@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "AnglerCultist",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 845,
+    "target_height_px": 42
+  },
+  "calibration_notes": "Canonical body ruler y330..1175 maps42 logical pixels. Root y1175; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Angler cultist death sources0,1,6,3,2,5,4,7 lower the bowed fish head toward a settled robe. Roots follow foot/robe contact; lure stalk and staff are excluded from body measurements.",
+  "animations": {
+    "Attack": {
+      "fps": 12.8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1165
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1085
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1005
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1050
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1100
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Flash_Blind": {
+      "fps": 8.4,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Flash_Blind/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flash_Blind/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flash_Blind/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flash_Blind/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flash_Blind/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Flash_Blind/005.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/005.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/006.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/007.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Abyssal/AnglerCultist/BlindFlash",
+      "manifest": "effects/BlindFlash.json"
+    }
+  ]
+}

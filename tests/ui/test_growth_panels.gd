@@ -33,12 +33,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(game.pages.camp.is_ancestor_of(strip),
 			"growth: the material strip lives inside the camp page")
 
-	# 页面表要承认工坊已经并进旅团的兵装栏，否则 _navigate("forge") 会找不到页面。
+	# 装备只在居所的成员档案中管理，兵装建筑暂时没有独立页面。
 	# 成就则在主分支合进来之后变成了独立的第六页（功绩阁），所以这里对总数只要求
 	# "没有 forge、但有 achievements"，不再钉死 5 这个数字——页面增减是主分支的常态。
 	check.call(not game.pages.has("forge") and game.pages.has("achievements"),
 		"growth: the forge page is gone and equipment lives in the roster")
 	var model = preload("res://scripts/models/game_model.gd").new()
+	game.render(model.snapshot())
+	game._navigate("roster")
+	game._select_hero("knight")
+	check.call(game.refs.window_title.text == "居所" and game.refs.gear_panel.visible,
+		"residence owns member management and the selected member's equipment")
+	check.call(game.nav.forge.disabled and game.nav.forge.focus_mode == Control.FOCUS_NONE and game.nav.forge.visible,
+		"reserved smith building remains visible but cannot be clicked or focused")
+	var selected: String=game.selected_hero
+	var filter_index: int=game.roster_filter
+	game._navigate("camp")
+	game._navigate("forge")
+	check.call(game.active_page == "camp" and game.selected_hero == selected and game.roster_filter == filter_index,
+		"old equipment navigation cannot reopen residence or change its selection")
+	game._return_to_camp()
+	game.nav.forge.pressed.emit()
+	check.call(not game.management_window.visible,
+		"reserved smith entrance has no navigation callback even if its signal is emitted")
 	model.state.camp = 8
 	model.state.gold = 0
 	model.state.wood = 0
@@ -52,15 +69,22 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var first_cost := costs.get_child(0)
 	page.present(model.snapshot())
 	check.call(costs.get_child_count() == 3 and costs.get_child(0) == first_cost and first_cost.tooltip_text.contains("现有 0"), "camp overview: unchanged costs keep stable controls and disclose exact shortages")
-	check.call(not game.refs.history.visible, "camp overview: the long activity journal starts folded")
+	check.call(not game.refs.has("history") and not page.has_node("Scroll/Content/JournalToggle"), "camp overview: retired journal is absent from saved and runtime UI")
 	game.show_message("营地设计验证")
-	page.get_node("Scroll/Content/JournalToggle").pressed.emit()
-	check.call(game.refs.history.visible and game.refs.history.text.contains("营地设计验证"), "camp overview: folding the journal never discards recorded events")
+	check.call(game.events.back()=="营地设计验证", "camp overview: deleting the journal preserves ordinary notification delivery")
 	model.state.camp = 12
 	game.render(model.snapshot())
 	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "本境已筑成", "camp overview: the region ceiling replaces costs with the actual progression gate")
 	page.set_motion_enabled(false)
-	check.call(page.get_node("Scroll/Content/Top/Overview/Body/Art/House").texture.pause, "camp overview: reduced motion freezes the illustration's private animation")
+	var art = page.art
+	check.call(not art.is_processing() and art.elapsed==0 and art.get_node("House").material.get_shader_parameter("elapsed")==0.0, "camp overview: reduced motion freezes building light, smoke and wind")
+	var paths := {}
+	for level in range(1,40):
+		art.set_level(level)
+		var texture: Texture2D = art.get_node("House").texture
+		if texture != null: paths[texture.resource_path]=true
+	check.call(paths.size()==39, "camp overview: every reachable camp level has its own original building artwork")
+	check.call(art.get_node("House").texture.get_size()==Vector2(512,448), "camp overview: all building upgrades use a fixed canvas and grounded baseline")
 
 	game.queue_free()
 	await tree.process_frame

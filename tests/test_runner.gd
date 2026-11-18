@@ -20,8 +20,10 @@ const TypographyTests = preload("res://tests/ui/test_typography.gd")
 const PreviewTests = preload("res://tests/ui/test_character_previews.gd")
 const ResidentTests = preload("res://tests/ui/test_camp_residents.gd")
 const BattleView = preload("res://scripts/views/expedition_battle.gd")
+const ResourceVisualTests = preload("res://tests/ui/test_resource_visuals.gd")
 const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
+const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
 var failures := 0
 var checks := 0
@@ -79,7 +81,9 @@ func _run() -> void:
 	await SceneTests.new().run(self, check)
 	await LobbyTests.new().run(self, check)
 	await GrowthPanels.new().run(self, check)
+	await ResourceVisualTests.new().run(self,check)
 	await RosterDragTests.new().run(self, check)
+	await AchievementLayoutTests.new().run(self, check)
 	await ResidentTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	AchievementArtTests.new().run(self, check)
@@ -205,6 +209,32 @@ func _test_economy() -> void:
 	model.state.unlocked = 1
 	check(not model.camp_at_cap() and model.upgrade_camp() and model.state.camp == Data.camp_cap(0) + 1,
 		"camp ceiling: clearing a region lifts the ceiling by one step")
+
+	var final_camp_model := Model.new()
+	final_camp_model.state.unlocked = Data.REGIONS.size() - 1
+	final_camp_model.state.camp = Data.camp_cap(final_camp_model.state.unlocked)
+	final_camp_model.member_by_id("knight").level = Data.level_cap(final_camp_model.state.camp)
+	check(final_camp_model.snapshot().camp_at_maximum and not final_camp_model.availability("camp").ok,
+		"camp ceiling: the final authored region exposes completed construction without allowing another upgrade")
+	check(String(final_camp_model.availability("camp").reason).contains("全部扩建") and not final_camp_model._camp_upgrade_note().contains("通关"),
+		"camp ceiling: final construction guidance never promises an unavailable next region")
+	check(String(final_camp_model.availability("upgrade", "knight").reason).contains("全部扩建"),
+		"camp ceiling: final training guidance names the real content limit instead of asking for impossible construction")
+	final_camp_model.state.camp -= 1
+	check(not final_camp_model.snapshot().camp_at_maximum,
+		"camp ceiling: entering the last region alone does not mark unfinished construction as completed")
+
+	var frontier_model := Model.new()
+	frontier_model.state.unlocked = 1
+	frontier_model.state.region = 0
+	frontier_model.state.camp = Data.camp_cap(1)
+	frontier_model.state.progress = {"0":Data.PROGRESS_FULL, "1":1}
+	var frontier_snapshot := frontier_model.snapshot()
+	check(int(frontier_snapshot.camp_frontier.index) == 1 and int(frontier_snapshot.camp_frontier.progress) == 1 and int(frontier_snapshot.progress) == Data.PROGRESS_FULL,
+		"camp frontier: construction reports the furthest region while legacy selected-region progress stays independent")
+	check(String(frontier_model.availability("camp").reason).contains(str(Data.REGIONS[1].name)) and frontier_model._camp_upgrade_note().contains(str(Data.REGIONS[1].name)),
+		"camp frontier: expansion instructions name the region whose duel actually raises the cap")
+
 
 func _test_combat() -> void:
 	var model := Model.new(true)
@@ -837,6 +867,20 @@ func _test_achievements() -> void:
 	capped._check_achievements()
 	check(int(capped.state.metals) == Data.METAL_CAP,
 		"achievement: a metal reward cannot push past the star-platform cap")
+	var capped_receipt: Dictionary = capped.achievement_receipts.all_level_10
+	check(capped_receipt.reward_text.is_empty() and int(capped_receipt.metals_overflow) == 1 and str(capped_receipt.note).contains("未入账"),
+		"achievement: a capped reward receipt reports no credited mithril and explains the overflow")
+	var capped_snapshot_row: Dictionary = {}
+	for row in capped.achievement_snapshot().rows:
+		if row.id == "all_level_10":capped_snapshot_row = row
+	check(capped_snapshot_row.reward_text.contains("秘银") and capped_snapshot_row.reward_receipt == capped_receipt,
+		"achievement: the catalogue keeps its authored bounty while the unlock carries its actual receipt")
+	var capped_state: Dictionary = capped.export_state()
+	capped._check_achievements()
+	check(capped.export_state() == capped_state and capped.achievement_receipts.all_level_10 == capped_receipt and not capped_state.has("achievement_receipts"),
+		"achievement: repeated checks preserve the receipt without repayment or save-schema changes")
+	capped.restore_state(capped_state)
+	check(capped.achievement_receipts.is_empty(), "achievement: restoring a save clears previous-session reward receipts")
 
 	# ── 秘闻（隐藏成就）────────────────────────────────────────────────────
 	# 一条判定一个"反常识"的玩法状态。这里逐条构造最小可判定状态：
@@ -1825,6 +1869,43 @@ func _test_expedition_payout() -> void:
 	var duel_repeat: Dictionary = Data.stage_payout(0, Data.DUEL_STAGE, false)
 	check(int(duel_first.metals) == Data.DUEL_METALS and int(duel_repeat.metals) == 0,
 		"provider: the duel pays its metal bounty once, never on repeats")
+
+	# The settlement and toast must report credited mithril, including the cap.
+	for stored in [Data.METAL_CAP - 1, Data.METAL_CAP]:
+		var capped_model := Model.new()
+		capped_model.state.metals = stored
+		var capped_provider := Provider.new(capped_model)
+		capped_provider.stage_index = Expedition.stage_index(0, Data.DUEL_STAGE)
+		var reports: Array = []
+		capped_provider.battle_changed.connect(func(value): reports.append(value))
+		capped_provider._settle({"result":"victory", "elapsed":20.0, "wave":2, "waves":3})
+		var credited: Dictionary = reports[-1].settlement
+		var expected := mini(Data.DUEL_METALS, Data.METAL_CAP - stored)
+		check(int(capped_model.state.metals) == stored + expected and int(credited.metals) == expected,
+			"provider: settlement mithril matches the actual balance gain at stock %d" % stored)
+		check(int(credited.metals_overflow) == Data.DUEL_METALS - expected,
+			"provider: settlement discloses the mithril rejected by the cap")
+		check((not capped_model.recent_loot.contains("+1 秘银")) if expected == 0 else capped_model.recent_loot.contains("+1 秘银"),
+			"provider: resource toast never advertises uncredited mithril")
+
+	var route_model := Model.new()
+	route_model.state.unlocked = 1
+	route_model.state.region = 0
+	for cleared_stage in range(1, Data.DUEL_STAGE + 1):
+		route_model.state.cleared.append(Data.stage_id(0, cleared_stage))
+	route_model.state.cleared.append(Data.stage_id(1, 1))
+	var route_provider := Provider.new(route_model)
+	var route_before := route_model.export_state()
+	var route: Dictionary = route_provider.map_presentation()
+	var default_focus: Array = route.locations.filter(func(entry): return bool(entry.get("route_focus", false)))
+	check(default_focus.size() == 1 and str(default_focus[0].id) == Expedition.stage_id_at(Expedition.stage_index(1, 2)) and int(route.region) == 1,
+		"route: a new map view centers the next playable destination after an older saved chapter is complete")
+	check(str(route.selected_id).is_empty() and not route_provider.run.active() and route_model.export_state() == route_before,
+		"route: default camera guidance neither selects a stage nor changes progress or starts combat")
+	route_provider.request_stage(Expedition.stage_id_at(0))
+	var replay: Dictionary = route_provider.map_presentation()
+	check(int(replay.region) == 0 and str(replay.selected_id) == Expedition.stage_id_at(0),
+		"route: explicitly selected replay stages keep their original chapter")
 
 
 func _test_expedition_abort() -> void:

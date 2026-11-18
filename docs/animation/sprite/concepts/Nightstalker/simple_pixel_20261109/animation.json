@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "unit_name": "Nightstalker",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 818,
+    "target_height_px": 38
+  },
+  "calibration_notes": "Manually marked head/crown y318 to boot/contact plane y1136; maps 38 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. Collapse contact planes hand marked on all eight independently drawn poses; preserve intended airborne starts.",
+  "animations": {
+    "Attack1": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack1/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack1/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack2": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack2/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack2/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            620,
+            1160
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            620,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            620,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            620,
+            1050
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            620,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            620,
+            990
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            620,
+            860
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "RunFast": {
+      "fps": 24.000000000000025,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Runfast/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/006.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Runfast/007.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "ShadowStep": {
+      "fps": 18.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Shadowstep/000.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Shadowstep/001.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Shadowstep/002.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Shadowstep/003.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Shadowstep/004.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Shadowstep/005.png",
+          "anchor": [
+            620,
+            1136
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": []
+}

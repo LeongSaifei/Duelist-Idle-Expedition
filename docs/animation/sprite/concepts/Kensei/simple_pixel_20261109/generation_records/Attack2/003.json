@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Samurai/Kensei",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Kensei/simple_pixel_20261109",
+  "action": "Attack2",
+  "index": 3,
+  "runtime_action": "attack2",
+  "kind": "character",
+  "pose": "Use the ONE oversized nodachi in a committed heavy two-handed cut, hips and feet visibly bearing the weight; broad clean blade, no extra armor detail. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Kensei. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Kensei IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A broad heavily armored Japanese samurai with one simple pointed dark helmet, three large grouped blue-gray shoulder armor shapes, muted russet sash, navy hakama and dark boots. ONE oversized plain curved nodachi held low and diagonally to the right in both hands, no fine armor lacing. Design at 52 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack2, chronological key pose 4/8. CURRENT DISTINCT POSE: Use the ONE oversized nodachi in a committed heavy two-handed cut, hips and feet visibly bearing the weight; broad clean blade, no extra armor detail. This is the SECOND technique: a distinct rising or backhand direction, not the first technique repeated. CURRENT KEY POSE: Release begins: step forward and rotate hips toward the target, working arm accelerates; no extra weapon appears.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Kensei/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-efd741c9-b012-468c-94ba-e901e584091a.png",
+  "source_sha256": "5d54d32286a56b572dd7faed28b9ebebf9183a383ea7e27c9fbf17709df44899",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack2/003.png",
+  "generator": "built-in image_gen"
+}

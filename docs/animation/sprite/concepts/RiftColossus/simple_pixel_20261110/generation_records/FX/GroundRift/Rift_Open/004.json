@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Void/RiftColossus",
+  "role_id": "Monsters/Void/RiftColossus/GroundRift",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/simple_pixel_20261110",
+  "action": "FX/GroundRift/Rift_Open",
+  "index": 4,
+  "runtime_action": "rift_open",
+  "kind": "effect",
+  "pose": "One-shot phase 5/6: contracting fragments",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GroundRift, runtime action rift_open. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE low horizontal broken dark-violet crack shape with three purple crystal chunks, flat pixel forms, no floor or rock scenery. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 28 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 5/6: contracting fragments Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/simple_pixel_20261110/raw/FX/GroundRift/Rift_Open/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/RiftColossus/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-17030b6e-3349-43da-af31-a1ee2295346b.png",
+  "source_sha256": "e885605e6d5032574c3238ae3550f48f442f40a06b1b1dbb15544adc2ab3b411",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/GroundRift/Rift_Open/004.png",
+  "generator": "built-in image_gen"
+}

@@ -16,6 +16,29 @@ V2 = version_dir('samurai_hd_v2')
 V3 = version_dir('samurai_tone_v3')
 RUNTIME_SPRITES = ROOT / 'assets/sprites'
 RUNTIME_ANIMATIONS = ROOT / 'assets/animations/characters'
+ACTIVE_CATEGORIES = ('Humans', 'Monsters')
+
+
+def is_active_role(role_id):
+    """Retired workbook identities remain historical, never runtime inputs."""
+    return str(role_id).split('/', 1)[0] in ACTIVE_CATEGORIES
+
+
+def active_catalog(catalog):
+    """Filter historical catalogs without modifying the source snapshots."""
+    result = dict(catalog)
+    result['roles'] = [role for role in catalog['roles'] if is_active_role(role['id'])]
+    roles = result['roles']
+    for key, value in {
+        'character_count': sum('parent_id' not in role for role in roles),
+        'effect_count': sum('parent_id' in role for role in roles),
+        'role_count': len(roles),
+        'animation_count': sum(len(role.get('animations', [])) for role in roles),
+        'frame_count': sum(action['frame_count'] for role in roles for action in role.get('animations', [])),
+    }.items():
+        if key in result:
+            result[key] = value
+    return result
 
 
 def uri(path):

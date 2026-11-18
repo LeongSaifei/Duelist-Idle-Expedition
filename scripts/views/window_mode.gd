@@ -13,12 +13,14 @@ var concealed := false
 ## 真隐藏时用的托盘图标；null 表示还没建 / 这个平台建不出来。
 var indicator: StatusIndicator
 var _tray_hidden := false
+var _concealed_borderless := false
 var dock_anchored := true
 var dock_positions := {}
 var ui_scale := 0.0 # 0 is the full-width camp; other values uniformly reduce it.
 var dock: Window
 var management: Window
 var dialog: Window
+var dialog_canvas := Layout.DIALOG_SIZE
 var management_screen := 0
 var management_layout := "panel"
 var management_layouts := {}
@@ -54,6 +56,8 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	management.transparent_bg = true
 	management.unresizable = false
 	dialog.gui_embed_subwindows = true
+	dialog.transparent = true
+	dialog.transparent_bg = true
 	dialog.unresizable = true
 	dialog.always_on_top = true
 	management_screen = _screen(dock)
@@ -116,7 +120,11 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	_update_window(management, manager_plan.map if management_layout == "map" else manager_plan.management, manager_plan.management_bounds, manager_plan.scale, reset, management_screen)
 	var dialog_screen := management_screen if management.visible else dock_screen
 	var dialog_plan := _plan(dialog_screen, false)
-	_update_window(dialog, dialog_plan.dialog, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
+	var dialog_rect: Rect2i = dialog_plan.dialog
+	var compact_size := Vector2i(dialog_canvas * dialog_plan.scale).min(dialog_rect.size)
+	dialog_rect.position += (dialog_rect.size - compact_size) / 2
+	dialog_rect.size = compact_size
+	_update_window(dialog, dialog_rect, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
 
 func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: float, reset: bool, screen: int, canvas_size := Vector2i.ZERO) -> void:
 	var signature := [bounds, scale, screen, desired.size, canvas_size]
@@ -244,6 +252,9 @@ func set_concealed(enabled: bool) -> void:
 ## 加上托盘图标就有了两条回来的路。
 ## 托盘建不出来的环境（headless、个别 Linux 桌面）**不最小化**，
 ## 继续用 refresh() 里那个 40×40 的常驻条——宁可小，也不能出现"叫不回来"。
+func is_hidden_to_tray() -> bool:
+	return concealed and _tray_hidden
+
 func _apply_conceal(enabled: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -251,19 +262,37 @@ func _apply_conceal(enabled: bool) -> void:
 		if not DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR) or _ensure_indicator() == null:
 			return
 		indicator.visible = true
+		if OS.get_name() == "macOS" and not _tray_hidden:
+			# macOS ignores minimization of a borderless window. Restore its native
+			# frame while minimized, then put the camp frame back when revealing it.
+			_concealed_borderless = dock.borderless
+			dock.borderless = false
 		_tray_hidden = true
-		dock.mode = Window.MODE_MINIMIZED
+		if OS.get_name() == "macOS":
+			_finish_minimize.call_deferred()
+		else:
+			dock.mode = Window.MODE_MINIMIZED
 	else:
 		if _tray_hidden:
 			_tray_hidden = false
 			# 先回普通模式再刷新几何：最小化状态下的 size 是(0,0)，
 			# 直接 refresh 会把营地的尺寸算成 0。
 			dock.mode = Window.MODE_WINDOWED
+			if OS.get_name() == "macOS":
+				dock.borderless = _concealed_borderless
 			signatures.erase(dock)
 			refresh(false, -1, _screen(dock))
 			dock.grab_focus()
 		if indicator != null:
 			indicator.visible = _persistent_indicator()
+
+
+func _finish_minimize() -> void:
+	# Cocoa applies style changes asynchronously. Minimize after the native frame
+	# update, without letting a rapid tray restore minimize the window again.
+	await dock.get_tree().process_frame
+	if is_instance_valid(dock) and concealed and _tray_hidden:
+		dock.mode = Window.MODE_MINIMIZED
 
 
 ## macOS 常驻菜单栏；其他平台仅在营地隐藏时显示托盘。
@@ -354,7 +383,8 @@ func open_management(_dock: Window, _management: Window) -> void:
 	management.show()
 	management.call_deferred("grab_focus")
 
-func open_dialog(_dock: Window, _management: Window, _dialog: Window) -> void:
+func open_dialog(_dock: Window, _management: Window, _dialog: Window, logical_size := Layout.DIALOG_SIZE) -> void:
+	dialog_canvas = logical_size
 	refresh()
 	var usable := _usable(management_screen if management.visible else _screen(dock))
 	var origin := management.position + (management.size - dialog.size) / 2 if management.visible else usable.position + (usable.size - dialog.size) / 2

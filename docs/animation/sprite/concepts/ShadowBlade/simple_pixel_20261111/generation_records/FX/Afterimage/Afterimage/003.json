@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "role_id": "Humans/Assassin/ShadowBlade/Afterimage",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111",
+  "action": "FX/Afterimage/Afterimage",
+  "index": 3,
+  "runtime_action": "afterimage",
+  "kind": "effect",
+  "pose": "Echo retracts forward arm while silhouette loses large left-side blocks; keep clear hood and two blades, no extra figure.",
+  "prompt": "Use case: stylized-concept. Exactly ONE single animation KEY POSE of the SAME masked twin-dagger human ShadowBlade assassin. Image1 STYLE reference sets the simple flat low-resolution pixel detail ceiling. Image2 is the canonical IDENTITY: retain charcoal/navy hood, indigo sash and scarf, simple wraps, TWO short steel daggers, tiny pale violet eye slit. Design at 38 logical body pixels and about 12–18 flat design colors. Broad connected square pixel clusters; no fine straps, fabric texture, embroidery, shading gradients, highlights, glow or shadows. Match canonical full square source camera, standing hood top near214 and sole floor near1205 on1254px square; body height about990 source pixels. Root near(627,1200). Do not zoom compact crouching, running, leaning or prone poses to fill canvas; preserve skeletal limb/head lengths and source pixel size. Three-quarter RIGHT facing. Exactly one body; no extra weapons, limbs, companions, floor, ground/contact/cast shadows, text, panels or checkerboard. Entire silhouette inside transparent margins. Genuine alpha-zero PNG outside subject. Draw ONLY ONE detached pixel AFTERIMAGE effect of this same ninja, not a live second character. Same canonical body ruler and root. Use only opaque flat muted indigo/violet pixel silhouettes and real transparent gaps, binary opaque pixels, no semitransparent haze. CURRENT DISTINCT EFFECT STATE: Echo retracts forward arm while silhouette loses large left-side blocks; keep clear hood and two blades, no extra figure.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-59d29644-9b93-495a-abe7-7b346d40cc11.png",
+  "source_sha256": "91e16efc2d1e9732421d4dc92ee33186ed555a3c71cde808a9ee9c9f7a0c17f8",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Afterimage/Afterimage/003.png",
+  "generator": "built-in image_gen"
+}

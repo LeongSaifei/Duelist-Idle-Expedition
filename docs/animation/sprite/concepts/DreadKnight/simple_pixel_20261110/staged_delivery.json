@@ -1,0 +1,15 @@
+{
+  "unit": "Monsters/Undead/DreadKnight",
+  "roles": [
+    "Monsters/Undead/DreadKnight"
+  ],
+  "frames": 44,
+  "colors": {
+    "Monsters/Undead/DreadKnight": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_dreadknight_d130c8d0d603/DreadKnight_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "d130c8d0d603"
+}

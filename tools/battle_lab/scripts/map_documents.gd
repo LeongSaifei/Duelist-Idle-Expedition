@@ -1,12 +1,16 @@
 extends RefCounted
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const Legality = preload("res://tools/battle_lab/scripts/map_legality.gd")
+const Art = preload("res://scripts/battle_art/board_art_config.gd")
 
 static func load_file(path: String) -> Dictionary:
     var loaded: Dictionary = Config.load_file(path)
     if not loaded.errors.is_empty(): return loaded
+    loaded.data.map = preload("res://scripts/battle_art/board_art_library.gd").apply_to_map(loaded.data.map,str(loaded.data.map.get("id","")))
     var errors: Array[String] = Legality.validate_map(loaded.data.map)
+    errors.append_array(Art.validate(loaded.data.map))
     if not errors.is_empty(): return {"errors":errors,"data":{}}
+    if loaded.data.map.has("visual"): loaded.data.map.visual=Art.normalized(loaded.data.map)
     return loaded
 
 static func validate_document(data: Dictionary) -> Array[String]:
@@ -14,6 +18,7 @@ static func validate_document(data: Dictionary) -> Array[String]:
     var errors: Array[String] = []
     for message in normalized.errors: errors.append(String(message))
     if errors.is_empty(): errors.append_array(Legality.validate_map(normalized.data.map))
+    if errors.is_empty(): errors.append_array(Art.validate(normalized.data.map))
     return errors
 
 static func save_file(path: String, data: Dictionary) -> Array[String]:

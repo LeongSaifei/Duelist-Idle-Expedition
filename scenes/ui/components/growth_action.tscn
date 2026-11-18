@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
+
 [node name="GrowthAction" type="VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -12,12 +14,14 @@ layout_mode = 2
 theme_type_variation = "CaptionLabel"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="Preview" type="Label" parent="."]
+[node name="Preview" type="RichTextLabel" parent="."]
+script = ExtResource("resource_text")
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 
-[node name="Reason" type="Label" parent="."]
+[node name="Reason" type="RichTextLabel" parent="."]
+script = ExtResource("resource_text")
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3

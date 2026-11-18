@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Swamp/Basilisk",
+  "role_id": "Monsters/Swamp/Basilisk",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Basilisk/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 3,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: upper breathing turn.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: Basilisk, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A squat moss-green stone lizard on exactly FOUR short sturdy legs, compact blunt snout, three broad rocky back plates, thick tail curled close behind its hind legs. Face RIGHT. Scales indicated as grouped blocks, no individual scale drawing. Logical body height 46px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: upper breathing turn. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Basilisk/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-8c56928f-fbff-4960-9f14-63e12dfc6686.png",
+  "source_sha256": "24bd4b1e2e07c10bf26d5ace951abeb7f37e4444053f3c6d03a4602b46267847",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Idle/003.png",
+  "generator": "built-in image_gen"
+}

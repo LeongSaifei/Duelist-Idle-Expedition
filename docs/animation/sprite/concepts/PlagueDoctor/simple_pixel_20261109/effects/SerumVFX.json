@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "PlagueDoctorSerumVFX",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/SerumVFX/Serumvfx/003.png",
+    "body_height_px": 560,
+    "target_height_px": 36
+  },
+  "calibration_notes": "Hand measured radial serum ring span y400..960, maps36 logical pixels. Fixed medical pulse center; original empty hold preserved.",
+  "animations": {
+    "SerumVFX": {
+      "fps": 12.5,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/000.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/001.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/002.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/003.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/004.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SerumVFX/Serumvfx/005.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1.25,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

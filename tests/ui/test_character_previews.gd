@@ -119,16 +119,16 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(giant_height > reference * 1.15 and giant_height < reference * 1.45,
 		"a giant's art stays within a head of a humanoid (%.2fx)" % (giant_height / maxf(1.0, reference)))
 	battle.queue_free()
-	# 血条要"一眼看清"：填充色必须够亮够饱和，槽底必须够暗。
+	# 暖纸战场使用柔和玉绿 / 灰蓝；可读性来自明暗反差，而不是荧光饱和度。
 	var bar := preload("res://scripts/views/expedition_battle.gd").new()
 	tree.root.add_child(bar)
 	var fills := {"ally": bar.BAR_ALLY, "enemy": bar.BAR_ENEMY,
 		"mid": bar.BAR_MID, "low": bar.BAR_LOW}
 	for key in fills.keys():
 		var color: Color = fills[key]
-		check.call(color.s >= 0.7 and color.v >= 0.85,
-			"battle health bar keeps the %s fill bright and saturated (s %.2f / v %.2f)" % [key, color.s, color.v])
-	check.call(bar.BAR_BACK.v <= 0.15, "battle health bar keeps a near-black trough so the bright fill reads")
+		check.call(color.v - bar.BAR_BACK.v >= 0.30 and color.s <= 0.65,
+			"battle health bar keeps the %s fill readable without neon saturation" % key)
+	check.call(bar.BAR_BACK.v <= 0.20, "battle health bar keeps a dark ink trough")
 	check.call(bar.bar_fill("red", 1.0) == bar.BAR_ALLY and bar.bar_fill("blue", 1.0) == bar.BAR_ENEMY,
 		"battle colours each side's bar by team at full health")
 	check.call(bar.bar_fill("red", 0.2) == bar.BAR_LOW and bar.bar_fill("blue", 0.4) == bar.BAR_MID,

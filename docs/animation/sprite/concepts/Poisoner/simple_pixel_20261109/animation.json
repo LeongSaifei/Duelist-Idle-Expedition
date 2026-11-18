@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "unit_name": "Poisoner",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 950,
+    "target_height_px": 38
+  },
+  "calibration_notes": "Hood crown y196 to boot plane y1146 maps38 logical pixels. Daggers and blowpipe do not define body height. Death collapse roots are independently hand annotated.",
+  "animations": {
+    "Attack": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 11.999999999999995,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            620,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            620,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            620,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            620,
+            1110
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            620,
+            1055
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            620,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            620,
+            1005
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            620,
+            900
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Roll": {
+      "fps": 15.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Roll/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Roll/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Roll/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Roll/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Roll/004.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Roll/005.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Smoke": {
+      "fps": 9.6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Smoke/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Smoke/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Smoke/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Smoke/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Smoke/004.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Smoke/005.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            620,
+            1146
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Assassin/Poisoner/Dart",
+      "manifest": "effects/Dart.json"
+    },
+    {
+      "id": "Humans/Assassin/Poisoner/SmokeCloud",
+      "manifest": "effects/SmokeCloud.json"
+    }
+  ],
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

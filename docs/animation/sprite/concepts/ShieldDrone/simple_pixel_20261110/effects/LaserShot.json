@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "ShieldDroneLaserShot",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/LaserShot/LaserShot/000.png",
+    "body_height_px": 120,
+    "target_height_px": 8
+  },
+  "calibration_notes": "Hand-selected cyan projectile core y560..680 maps8 logical pixels, excluding its pale trailing line. Fixed central projectile root; inherited transparent ending preserved.",
+  "animations": {
+    "LaserShot": {
+      "fps": 40.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/000.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/001.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/002.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/003.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/004.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LaserShot/LaserShot/005.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 2.5,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

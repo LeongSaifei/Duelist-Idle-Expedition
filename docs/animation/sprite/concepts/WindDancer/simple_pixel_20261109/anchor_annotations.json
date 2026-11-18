@@ -1,0 +1,65 @@
+{
+  "unit": "Humans/Monk/WindDancer",
+  "method": "Hand reviewed canonical ruler, collapse contact floors, special poses and owned effects",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 990,
+    "reference_crown": [
+      640,
+      132
+    ],
+    "reference_sole_y": 1122,
+    "root": [
+      640,
+      1122
+    ],
+    "notes": "Manually marked head/crown y132 to boot/contact plane y1122; maps 40 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. All collapse contact points independently hand marked after source review.",
+    "frames": {
+      "Death": [
+        [
+          640,
+          1125
+        ],
+        [
+          640,
+          1145
+        ],
+        [
+          640,
+          1100
+        ],
+        [
+          640,
+          1125
+        ],
+        [
+          640,
+          950
+        ],
+        [
+          640,
+          1015
+        ],
+        [
+          640,
+          930
+        ],
+        [
+          640,
+          970
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "WindGust": {
+      "reference_source": "raw/FX/WindGust/Wind_Gust/000.png",
+      "reference_height_px": 450,
+      "root": [
+        627,
+        700
+      ],
+      "notes": "Three sparse wind crescents from y480 to930 span450px, mapped30 logical pixels. Wind emission center(627,700); shared scale and center."
+    }
+  }
+}

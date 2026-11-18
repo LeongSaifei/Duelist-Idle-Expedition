@@ -1,0 +1,59 @@
+extends RefCounted
+## A clipped apron and edge modules, entirely outside the logical battle rectangle.
+const Art=preload("res://scripts/battle_art/board_art_config.gd")
+
+static func build(map_data: Dictionary) -> Dictionary:
+	var result:={"outline":PackedVector2Array(),"apron":[],"faces":[],"roots":[],"fragments":[],"ropes":[]}
+	var settings:=Art.settings(map_data)
+	if not settings.perimeter or settings.edge_style!="floating":return result
+	var w:=float(map_data.width);var h:=float(map_data.height);var seed:=int(settings.seed)
+	var corners:=[Vector2(-1.1,-1.05),Vector2(w+.65,-1.18),Vector2(w+1.3,-.3),Vector2(w+1.06,h+1.31),Vector2(w+.55,h+1.72),Vector2(-.72,h+1.86),Vector2(-1.33,h+1.10),Vector2(-1.08,-.4)]
+	var outline:=PackedVector2Array()
+	var sides: Array[int]=[]
+	for side in range(8):
+		var a: Vector2=corners[side];var b: Vector2=corners[(side+1)%8]
+		var count:=maxi(1,ceili(a.distance_to(b)))
+		for step in range(count):
+			var t:=float(step)/count
+			var point:=a.lerp(b,t)
+			# Shared endpoints prevent cracks; variation stays outside all gameplay cells.
+			var bump:=sin(t*PI)*(.10+float(_noise(step,side,seed)%100)/550.0)
+			var outward:=Vector2(b.y-a.y,a.x-b.x).normalized()
+			point+=outward*bump
+			outline.append(point);sides.append(side)
+	result.outline=outline
+	for y in range(-2,int(h)+3):
+		for x in range(-2,int(w)+2):
+			if x>=0 and x<w and y>=0 and y<h:continue
+			var at:=Vector2(x,y)
+			var square:=PackedVector2Array([at,at+Vector2.RIGHT,at+Vector2.ONE,at+Vector2.DOWN])
+			for clipped in Geometry2D.intersect_polygons(outline,square):
+				result.apron.append({"id":"ground/moss_%02d"%(_noise(x,y,seed)%4),"points":clipped,"cell":at})
+	for i in range(outline.size()):
+		var a: Vector2=outline[i];var b: Vector2=outline[(i+1)%outline.size()]
+		var side:=sides[i]
+		var da:=depth(a,w,h);var db:=depth(b,w,h)
+		var shift_a:=Vector2((w*.5-a.x)*.20,da)
+		var shift_b:=Vector2((w*.5-b.x)*.20,db)
+		var id:="island/front_%02d"%(_noise(i,side,seed)%6)
+		var tint:=Color(.83,.85,.87)
+		if side in [0,1,2,6,7]:result.ropes.append({"a":a,"b":b})
+		if side==0:
+			id="island/lip_%02d"%(i%2);tint=Color(.82,.86,.87)
+		elif side==1:id="island/corner_ne";tint=Color(.73,.79,.86)
+		elif side==2:id="island/side_east";tint=Color(.73,.79,.86)
+		elif side==6:id="island/side_west";tint=Color(.81,.85,.90)
+		elif side==7:id="island/corner_nw";tint=Color(.81,.85,.90)
+		elif side==3:id="island/corner_se"
+		elif side==5:id="island/corner_sw"
+		result.faces.append({"id":id,"points":PackedVector2Array([a,b,b+shift_b,a+shift_a]),"tint":tint,"side":side})
+
+	return result
+
+static func depth(point: Vector2,w: float,h: float) -> float:
+	var progress:=clampf((point.y+.9)/(h+2.7),0.0,1.0)
+	var amount:=lerpf(.18,2.4,pow(progress,1.15))
+	return amount+.04*sin((point.x+.65)*TAU/maxf(2.0,w+1.3))*progress
+
+static func _noise(x: int,y: int,seed: int) -> int:
+	return absi((x*73856093 ^ y*19349663 ^ seed*83492791)&0x7fffffff)

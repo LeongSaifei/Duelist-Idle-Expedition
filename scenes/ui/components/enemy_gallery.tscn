@@ -3,13 +3,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
 [ext_resource type="Script" path="res://scripts/views/enemy_gallery.gd" id="script"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/member.svg" id="samurai_member"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/member.svg" id="samurai_member"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/monster.svg" id="samurai_monster"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/monster.svg" id="samurai_monster"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/familiar.svg" id="samurai_familiar"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/skill.svg" id="samurai_skill"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/skill.svg" id="samurai_skill"]
 
 [node name="EnemyGallery" instance=ExtResource("browser")]
 script = ExtResource("script")
@@ -34,25 +32,13 @@ expand_icon = true
 
 [node name="Monsters" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
-text = "妖异"
+text = "魔物"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
 toggle_mode = true
 theme_type_variation = "TabButton"
 metadata/gallery_ref = "monster_tab"
 icon = ExtResource("samurai_monster")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
-
-[node name="Familiars" type="Button" parent="Index/Content/Header/Categories"]
-layout_mode = 2
-text = "灵宠"
-mouse_default_cursor_shape = 2
-size_flags_horizontal = 3
-toggle_mode = true
-theme_type_variation = "TabButton"
-metadata/gallery_ref = "familiar_tab"
-icon = ExtResource("samurai_familiar")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 

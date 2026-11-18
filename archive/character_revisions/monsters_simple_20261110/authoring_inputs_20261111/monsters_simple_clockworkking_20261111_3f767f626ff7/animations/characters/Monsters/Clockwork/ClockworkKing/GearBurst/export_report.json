@@ -1,0 +1,86 @@
+{
+  "unit_name": "ClockworkKingGearBurst",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkKing/effects/GearBurst.json",
+  "reference_scale": 0.05625,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "GearBurst",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkKing/raw/GearBurst/GearBurst/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ClockworkKing/GearBurst/GearBurst/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        720,
+        650
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05625,
+      "visible_bounds": [
+        10,
+        14,
+        81,
+        76
+      ]
+    },
+    {
+      "action": "GearBurst",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkKing/raw/GearBurst/GearBurst/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ClockworkKing/GearBurst/GearBurst/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        710,
+        620
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05625,
+      "visible_bounds": [
+        11,
+        19,
+        86,
+        77
+      ]
+    },
+    {
+      "action": "GearBurst",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ClockworkKing/raw/GearBurst/empty.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ClockworkKing/GearBurst/GearBurst/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        8,
+        8
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05625,
+      "visible_bounds": null
+    }
+  ]
+}

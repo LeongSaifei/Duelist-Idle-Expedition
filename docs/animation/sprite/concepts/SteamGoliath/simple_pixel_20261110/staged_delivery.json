@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Clockwork/SteamGoliath",
+  "roles": [
+    "Monsters/Clockwork/SteamGoliath",
+    "Monsters/Clockwork/SteamGoliath/SteamCloud"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Clockwork/SteamGoliath": 18,
+    "Monsters/Clockwork/SteamGoliath/SteamCloud": 12
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_steamgoliath_aaedc34a8c63/SteamGoliath_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "aaedc34a8c63"
+}

@@ -1,0 +1,516 @@
+{
+  "unit_name": "GearProwler",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/animation.json",
+  "reference_scale": 0.04,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        21,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Idle/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        29,
+        77,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        19,
+        28,
+        76,
+        65
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        28,
+        77,
+        65
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        29,
+        77,
+        63
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Run/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        28,
+        77,
+        65
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Run/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        29,
+        77,
+        63
+      ]
+    },
+    {
+      "action": "Pounce",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Pounce/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Pounce",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Pounce/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Pounce/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        18,
+        28,
+        78,
+        62
+      ]
+    },
+    {
+      "action": "Pounce",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Pounce/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Pounce/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        850,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        18,
+        21,
+        76,
+        60
+      ]
+    },
+    {
+      "action": "Pounce",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Pounce/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        27,
+        76,
+        64
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        22,
+        27,
+        75,
+        64
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        940
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        24,
+        27,
+        76,
+        64
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        930
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        35,
+        76,
+        64
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/GearProwler/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/GearProwler/Death/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        800,
+        820
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "visible_bounds": [
+        20,
+        38,
+        77,
+        71
+      ]
+    }
+  ]
+}

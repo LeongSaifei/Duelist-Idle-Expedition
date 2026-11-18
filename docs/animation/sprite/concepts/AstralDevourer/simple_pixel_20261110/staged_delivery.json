@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Void/AstralDevourer",
+  "roles": [
+    "Monsters/Void/AstralDevourer",
+    "Monsters/Void/AstralDevourer/Fireball"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Void/AstralDevourer": 18,
+    "Monsters/Void/AstralDevourer/Fireball": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_astraldevourer_2d1f95d16b05/AstralDevourer_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "2d1f95d16b05"
+}

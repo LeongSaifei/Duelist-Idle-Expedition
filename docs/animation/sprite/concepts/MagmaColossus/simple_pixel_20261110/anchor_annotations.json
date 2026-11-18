@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Inferno/MagmaColossus",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 790,
+    "reference_crown": [
+      625,
+      310
+    ],
+    "reference_sole_y": 1100,
+    "root": [
+      625,
+      1100
+    ],
+    "notes": "Canonical body ruler y310..1100 maps64 logical pixels. Root y1100; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Magma colossus death sources1,3,0,6,7,2,5,4 lower the chiseled torso onto folded stone limbs. Preserve64px body ruler and stable fist/foot contacts without scaling the molten seams.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1035
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1075
+        ],
+        [
+          625,
+          1030
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1065
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "LavaEruption": {
+      "reference_source": "raw/FX/LavaEruption/LavaEruption/002.png",
+      "reference_height_px": 900,
+      "root": [
+        625,
+        1050
+      ],
+      "notes": "Hand-selected eruption from flame crest y150 to basal rocks y1050 maps64 logical pixels. Fixed rock-ground root retains changing flame height and the inherited invisible ending.",
+      "frames": {}
+    }
+  }
+}

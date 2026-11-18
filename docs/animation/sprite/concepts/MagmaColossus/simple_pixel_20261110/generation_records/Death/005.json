@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Inferno/MagmaColossus",
+  "role_id": "Monsters/Inferno/MagmaColossus",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MagmaColossus/simple_pixel_20261110",
+  "action": "Death",
+  "index": 5,
+  "runtime_action": "death",
+  "kind": "main",
+  "pose": "A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: fully low folded posture.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: MagmaColossus, action death. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A massive headless charcoal obsidian golem with two huge block fists and two short sturdy legs, a few broad flat burnt-orange lava seams. Six or seven large rock facets total, no dense fissures, glossy lava or glow. Logical body height 64px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A non-graphic mechanical/stone shutdown: brace, sag, bend/lower the body, fold major limbs inward and settle as a compact inactive heap. Large parts remain recognizable, no explosion cloud or duplicate machine. CURRENT KEY: fully low folded posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/MagmaColossus/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-5c85ea36-c265-486f-a197-7b5eda1ddf17.png",
+  "source_sha256": "9dfd49b695fc56299ad9b1709ff00c937a9c0c4044bd7fad305d1d297b733e6a",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Death/005.png",
+  "generator": "built-in image_gen"
+}

@@ -1,5 +1,7 @@
 # 素材归档
 
+[`retired_familiars_20261111/`](retired_familiars_20261111/README.md)保存已从游戏及图鉴移除的全部灵宠动画：28位灵宠、14套特效、228组动画，以及运行帧、制作输入、导入身份、旧图录和素材表快照。当前素材表保留原编号并标记归档。
+
 `references/godot_autobattler_reference-main/` 保存完整的外部参考工程及其许可证。它有自己的 `project.godot`，需要单独导入，不能作为主游戏的素材目录扫描。
 
 `docs/` 保留历史评审、素材制作记录和旧文档索引；当前使用入口在根目录 README，成员对接仍在 `docs/INTERFACES.md`。
@@ -18,6 +20,8 @@
 归档根目录包含 `.gdignore`，且已排除在导出配置之外；游戏不引用此目录。历史 JSON/TSCN 内的旧 URI 原样保留作追溯，不应直接拖入游戏。当前 PNG 统一在 `assets/sprites/`，当前动画统一在 `assets/animations/characters/`。
 
 后续重建的中间文件写入 `.tools/sprite_cleanup/work/versions/`，不会改写这些历史快照。
+
+`character_revisions/shadowblade_simple_20261111/` 保存37号人类影刃及残影被替换前的48个正式文件、清单、素材表和制作输入。[新版制作记录](../docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/README.md)对应60张简约像素PNG；96号同名灵猫没有改动。
 
 `.DS_Store` 是 macOS 的文件夹显示配置，不属于素材，也不保证内容固定。归档清单和版本管理必须排除它；验证器会拒绝包含此文件的清单。不要通过更新素材哈希来修复系统元数据造成的校验失败。
 

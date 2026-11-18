@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "unit_name": "BanneretBattleFlag",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/BattleFlag/Battleflag/000.png",
+    "body_height_px": 1010,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Rigid pole from y140 to1150 maps64 logical pixels. Each base and pole-tip-to-base length is hand marked (1010,950,1015,955,955,950px) so the planted pole stays fixed while cloth flutters; no alpha-box fitting.",
+  "animations": {
+    "BattleFlag": {
+      "fps": 35.99999999999993,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/000.png",
+          "anchor": [
+            588,
+            1150
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 1
+        },
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/001.png",
+          "anchor": [
+            544,
+            1115
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.9405940594059405
+        },
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/002.png",
+          "anchor": [
+            588,
+            1160
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 1.004950495049505
+        },
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/003.png",
+          "anchor": [
+            681,
+            1125
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.9455445544554455
+        },
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/004.png",
+          "anchor": [
+            583,
+            1125
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.9455445544554455
+        },
+        {
+          "source": "../raw/FX/BattleFlag/Battleflag/005.png",
+          "anchor": [
+            588,
+            1135
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.9405940594059405
+        }
+      ]
+    }
+  }
+}

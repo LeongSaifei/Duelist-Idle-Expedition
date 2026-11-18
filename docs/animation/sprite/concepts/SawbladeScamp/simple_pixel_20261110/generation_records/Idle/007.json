@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/SawbladeScamp",
+  "role_id": "Monsters/Clockwork/SawbladeScamp",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 7,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: SawbladeScamp, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A tiny squat brass clockwork imp with two short legs, two round saw-disc hands, a red lens and one large wind-up key on its back. Each saw has only a few large visible teeth. No intricate gears. Logical body height 28px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. A restrained breathing and weight-shift cycle: shoulders and equipment move slightly, head tilt changes subtly, planted feet stay on the shared ground plane, then settle back to neutral. CURRENT KEY: settling near the initial posture. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-2b3a0172-e3b1-49d6-b867-cb0a145cd3bc.png",
+  "source_sha256": "ee60b1a3ec76fc9c6630ef656ec6c6452e0562603a8dcf377cebb24f722a241f",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Idle/007.png",
+  "generator": "built-in image_gen"
+}

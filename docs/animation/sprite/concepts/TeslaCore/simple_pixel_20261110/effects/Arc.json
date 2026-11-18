@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "TeslaCoreArc",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Arc/Arc_Attack/000.png",
+    "body_height_px": 90,
+    "target_height_px": 2
+  },
+  "calibration_notes": "Designated main-bolt cross-section at source x625 spans y657..746 inclusive:90px maps to2 logical pixels. This is a stroke ruler rather than a full branch silhouette fit.",
+  "animations": {
+    "Arc_Attack": {
+      "fps": 24.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/000.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/001.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/002.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/003.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/004.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Arc/Arc_Attack/005.png",
+          "anchor": [
+            625,
+            702
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

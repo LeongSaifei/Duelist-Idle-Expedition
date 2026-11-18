@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "unit_name": "ToxicologistPoisonBottleMove",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/002.png",
+    "body_height_px": 450,
+    "target_height_px": 16
+  },
+  "calibration_notes": "Peak round vial and stopper measured y375..825, fixed spinning center(627,650). One ruler for all independently drawn loop poses.",
+  "animations": {
+    "PoisonBottleMove": {
+      "fps": 29.999999999999943,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/000.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/001.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/002.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/004.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/PoisonBottleMove/Poisonbottlemove/005.png",
+          "anchor": [
+            627,
+            650
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

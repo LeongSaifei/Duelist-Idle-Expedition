@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Swamp/FungalGiant",
+  "roles": [
+    "Monsters/Swamp/FungalGiant",
+    "Monsters/Swamp/FungalGiant/SporeCloud"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Swamp/FungalGiant": 18,
+    "Monsters/Swamp/FungalGiant/SporeCloud": 5
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_fungalgiant_790c42e88d79/FungalGiant_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "790c42e88d79"
+}

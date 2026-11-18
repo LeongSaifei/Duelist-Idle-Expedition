@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Inferno/PitLord",
+  "role_id": "Monsters/Inferno/PitLord/Meteor",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110",
+  "action": "FX/Meteor/Meteor_Move",
+  "index": 4,
+  "runtime_action": "meteor_move",
+  "kind": "effect",
+  "pose": "Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Meteor, runtime action meteor_move. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE compact charcoal granite meteor with a SHORT angular burnt-orange tail trailing LEFT, no sky, scenery or soft flame halo. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 18 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 5/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Projectile points/travels RIGHT with its tail on LEFT; no translation across the source canvas. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110/raw/FX/Meteor/Meteor_Move/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/PitLord/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-dabd6267-2fa5-49d5-9c2c-2cbd7d0ecb30.png",
+  "source_sha256": "bea2934474788af227238827824dabc48e5b47a64d0bfa61e32adf491dbd60c1",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Meteor/Meteor_Move/004.png",
+  "generator": "built-in image_gen"
+}

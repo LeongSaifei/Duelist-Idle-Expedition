@@ -1,5 +1,5 @@
 extends Control
-## Simple samurai sprites share a 32px grid and integer-only display scaling.
+## High-density samurai artwork fills its display slot; source art stays untouched.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const DESIGNS := {
 	"first_party": ["party", 1, "91aaa5"], "full_roster": ["party", 3, "c5aa76"],
@@ -36,11 +36,12 @@ var motion_enabled := true
 var phase := 0.0
 var burst := 0.0
 var watched_window: Window
+var display_size := 64.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	custom_minimum_size = Vector2(64, 64)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	custom_minimum_size = Vector2.ONE * display_size
 	visibility_changed.connect(_sync_playback)
 	_attach_window()
 
@@ -103,9 +104,10 @@ func _draw() -> void:
 	var destination := artwork_rect()
 	destination.position.y -= lift
 	draw_texture_rect(artwork, destination, false,
-		Color.WHITE if unlocked else Color(0.58, 0.58, 0.58, 0.82))
+		Color.WHITE if unlocked else Color(0.78, 0.78, 0.75, 0.94))
 	if not unlocked:
-		draw_texture_rect(UI.icon("lock"), Rect2(center + Vector2(16, 14), Vector2(12, 12)), false)
+		var lock_size := Vector2.ONE * minf(12.0,size.x*0.25)
+		draw_texture_rect(UI.icon("lock"), Rect2((center + size*Vector2(0.20,0.17)).floor(), lock_size.floor()), false)
 	if burst > 0:
 		for index in 6:
 			var direction := Vector2.from_angle(TAU * index / 6)
@@ -133,6 +135,5 @@ func _draw_secret(center: Vector2, radius: float) -> void:
 
 
 func artwork_rect() -> Rect2:
-	var factor := maxi(1, floori(minf(size.x, size.y) / 32.0))
-	var extent := Vector2.ONE * (32 * factor)
-	return Rect2(((size - extent) / 2.0).floor(), extent)
+	var extent:=Vector2.ONE*floorf(minf(size.x,size.y))
+	return Rect2(((size-extent)/2.0).floor(),extent)

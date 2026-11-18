@@ -1,0 +1,43 @@
+[gd_resource type="SpriteFrames" load_steps=17 format=3]
+
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/000.png" id="tex_0"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/001.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Idle/002.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/000.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/001.png" id="tex_4"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/002.png" id="tex_5"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Attack/003.png" id="tex_6"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/000.png" id="tex_7"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/001.png" id="tex_8"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/002.png" id="tex_9"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Walk/003.png" id="tex_10"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Hit/000.png" id="tex_11"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Hit/001.png" id="tex_12"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/000.png" id="tex_13"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/001.png" id="tex_14"]
+[ext_resource type="Texture2D" path="res://.tools/sprite_cleanup/work/source/sprites/Monsters/Swamp/MireFiend/Death/002.png" id="tex_15"]
+
+[resource]
+animations = [
+{"frames": [{"duration": 2, "texture": ExtResource("tex_0")},
+{"duration": 2, "texture": ExtResource("tex_1")},
+{"duration": 2, "texture": ExtResource("tex_2")}],
+"loop": true, "name": &"idle", "speed": 6},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_3")},
+{"duration": 2, "texture": ExtResource("tex_4")},
+{"duration": 1, "texture": ExtResource("tex_5")},
+{"duration": 2, "texture": ExtResource("tex_6")}],
+"loop": false, "name": &"attack", "speed": 14},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_7")},
+{"duration": 1, "texture": ExtResource("tex_8")},
+{"duration": 1, "texture": ExtResource("tex_9")},
+{"duration": 1, "texture": ExtResource("tex_10")}],
+"loop": true, "name": &"walk", "speed": 7},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_11")},
+{"duration": 2, "texture": ExtResource("tex_12")}],
+"loop": false, "name": &"hit", "speed": 12},
+{"frames": [{"duration": 1, "texture": ExtResource("tex_13")},
+{"duration": 2, "texture": ExtResource("tex_14")},
+{"duration": 5, "texture": ExtResource("tex_15")}],
+"loop": false, "name": &"death", "speed": 7}
+]

@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Void/RiftColossus",
+  "roles": [
+    "Monsters/Void/RiftColossus",
+    "Monsters/Void/RiftColossus/GroundRift"
+  ],
+  "frames": 49,
+  "colors": {
+    "Monsters/Void/RiftColossus": 18,
+    "Monsters/Void/RiftColossus/GroundRift": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_riftcolossus_91127650b896/RiftColossus_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "91127650b896"
+}

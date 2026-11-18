@@ -866,6 +866,7 @@ func _build_ui() -> void:
 	body.add_child(board)
 	board.connect("cell_clicked", _on_cell_clicked)
 	board.connect("unit_clicked", _on_unit_clicked)
+	board.connect("unit_dragged",func(id: String,cell: Vector2i):move_unit(id,cell))
 
 	var side_scroll := ScrollContainer.new()
 	side_scroll.custom_minimum_size = Vector2(340, 0)
@@ -1278,7 +1279,7 @@ func open_map_editor() -> Array[String]:
 		_show_errors(size_errors)
 		return size_errors
 	_sync_seed_from_ui()
-	var editor_script = load("res://tools/battle_lab/ui/map_editor.gd")
+	var editor_script = load("res://tools/battle_lab/ui/map_art_editor.gd")
 	if editor_script == null: return ["地图编辑器无法加载"]
 	_map_editor = editor_script.new()
 	_map_editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

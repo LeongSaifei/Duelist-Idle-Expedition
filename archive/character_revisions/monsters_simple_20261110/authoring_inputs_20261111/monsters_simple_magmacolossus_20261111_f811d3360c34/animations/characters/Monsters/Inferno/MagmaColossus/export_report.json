@@ -1,0 +1,516 @@
+{
+  "unit_name": "MagmaColossus",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/animation.json",
+  "reference_scale": 0.05714285714285714,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Idle/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Attack/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Attack/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        32,
+        115,
+        103
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Attack/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        670,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06349206349206349,
+      "visible_bounds": [
+        40,
+        30,
+        122,
+        102
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Attack/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Walk/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Walk/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        36,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Walk/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Walk/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        34,
+        115,
+        100
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Walk/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Walk/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        36,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Walk",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Walk/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Walk/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        34,
+        115,
+        100
+      ]
+    },
+    {
+      "action": "Eruption",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Eruption/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Eruption",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Eruption/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Eruption/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.07142857142857142,
+      "visible_bounds": [
+        44,
+        18,
+        128,
+        102
+      ]
+    },
+    {
+      "action": "Eruption",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Eruption/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Eruption/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        46,
+        40,
+        115,
+        101
+      ]
+    },
+    {
+      "action": "Eruption",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Eruption/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        49,
+        38,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        48,
+        35,
+        114,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        610,
+        1250
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05714285714285714,
+      "visible_bounds": [
+        49,
+        38,
+        116,
+        100
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.06349206349206349,
+      "visible_bounds": [
+        53,
+        34,
+        119,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/MagmaColossus/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/MagmaColossus/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        920
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.047619047619047616,
+      "visible_bounds": [
+        43,
+        63,
+        115,
+        105
+      ]
+    }
+  ]
+}

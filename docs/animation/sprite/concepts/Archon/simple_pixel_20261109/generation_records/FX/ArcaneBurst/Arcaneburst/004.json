@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Warlock/Archon",
+  "role_id": "Humans/Warlock/Archon/ArcaneBurst",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Archon/simple_pixel_20261109",
+  "action": "FX/ArcaneBurst/Arcaneburst",
+  "index": 4,
+  "runtime_action": "arcaneburst",
+  "kind": "effect",
+  "pose": "Late state: main shape retracts or breaks into a few broad pieces.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: ArcaneBurst for Archon. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Archon identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. A small segmented muted violet arcane pulse ring opening outward, broad square steps and at most four ivory squares, no runes or tiny filigree. Design for a tiny final logical height about 56px and 162x162 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action arcaneburst, independent state 5/6. CURRENT DISTINCT STATE: Late state: main shape retracts or breaks into a few broad pieces.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Archon/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-abf17f66-7eb4-4ae9-9dd5-28f84d535ae5.png",
+  "source_sha256": "ba8830a24a48959b84cc2368e376405e5f0076a5b4de2ce267cb001f6eb5bb30",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/ArcaneBurst/Arcaneburst/004.png",
+  "generator": "built-in image_gen"
+}

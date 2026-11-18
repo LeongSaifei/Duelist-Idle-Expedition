@@ -18,6 +18,8 @@ var material_carry := 0
 var combat_clock := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
+## Session-only receipts let unlock notices report credited rewards without changing save data.
+var achievement_receipts: Dictionary = {}
 
 ## ── 经济测试（测试阶段专用）───────────────────────────────────────────────
 ## 打开后做两件事：
@@ -213,8 +215,10 @@ func economy_summary() -> String:
 ## 不把这句话写出来，玩家看到"升级了但每小时产出没变、净额还是负的"只会以为坏了。
 func _camp_upgrade_note() -> String:
 	var level := int(state.camp)
+	if camp_at_maximum():
+		return "营火 Lv.%d 已完成当前全部扩建，继续提供营地产出。" % level
 	if camp_at_cap():
-		return "营火 Lv.%d 已到当前区域允许的上限（通关下一区域可继续扩建）。" % level
+		return "营火 Lv.%d 已到「%s」的扩建上限，通关该区域决斗后继续。" % [level, camp_frontier().name]
 	var gold_cost := Data.camp_upgrade_gold(level)
 	var wood_cost := Data.camp_upgrade_wood(level)
 	var hourly := camp_hourly()
@@ -388,6 +392,18 @@ func camp_cap() -> int:
 
 func camp_at_cap() -> bool:
 	return int(state.camp) >= camp_cap()
+
+
+## The last authored region has no subsequent duel that can raise this ceiling.
+func camp_at_maximum() -> bool:
+	return camp_at_cap() and int(state.unlocked) >= Data.REGIONS.size() - 1
+
+
+## Camp construction follows the furthest unlocked region, including during replays.
+func camp_frontier() -> Dictionary:
+	var index := clampi(int(state.unlocked), 0, Data.REGIONS.size() - 1)
+	return {"index": index, "name": str(Data.REGIONS[index].name),
+		"progress": region_progress(index), "can_raise_cap": index < Data.REGIONS.size() - 1}
 
 
 ## 区域进度：可刷胜场，满 PROGRESS_FULL 才解锁该区域的决斗。
@@ -614,27 +630,38 @@ func expedition_cleared(stage_id: String) -> bool:
 ## 关卡线（远征）与营地挂机是两条产出线，奖励结构不同：
 ## 营地挂机稳定全额，远征首通有大奖、重复刷打折、决斗关首通还给秘银。
 ##
+## 返回实际入账的数量与秘银溢出量，供战报和状态提示统一使用。
+##
 ## `mutual` = 这一关是"同归于尽"打下来的（双方全灭，但对面确实清空了）。
 ## 它和普通胜利同价发奖 —— 结果一样，过程更惨，没道理少给；
 ## 但要在存档里留一个数，否则"以同归于尽通关"这件事过后就再也读不出来了。
 func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1,
-		mutual := false) -> void:
+		mutual := false) -> Dictionary:
 	_record_clear(region, stage)
+	# Expedition duels open the next chapter exactly as the existing _win path.
+	if stage == Data.DUEL_STAGE and region < Data.REGIONS.size() - 1:
+		state.unlocked = maxi(int(state.unlocked), region + 1)
 	state.gold = int(state.gold) + maxi(0, gold)
 	state.wood = int(state.wood) + maxi(0, wood)
 	_ledger("in", "expedition", maxi(0, gold), maxi(0, wood), "远征 %d-%d" % [region + 1, stage])
+	var metals_before := int(state.metals)
 	if metals > 0:
 		# 秘银受星台上限约束，溢出的部分不发（和星台自然产出同一套规则）。
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
+	var received_metals := maxi(0, int(state.metals) - metals_before)
+	var overflow := maxi(0, metals) - received_metals
 	if mutual:
 		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
-	var parts: Array[String] = ["+%d 金币" % gold, "+%d 木材" % wood]
-	if metals > 0:
-		parts.append("+%d 秘银" % metals)
+	var parts: Array[String] = ["+%d 金币" % maxi(0, gold), "+%d 木材" % maxi(0, wood)]
+	if received_metals > 0:
+		parts.append("+%d 秘银" % received_metals)
+	if overflow > 0:
+		parts.append("秘银已满（%d 枚未入账）" % overflow)
 	recent_loot = ("惨胜！  " if mutual else "远征胜利！  ") + "  ".join(parts)
 	message.emit(recent_loot)
 	_check_achievements()
 	changed.emit()
+	return {"gold": maxi(0, gold), "wood": maxi(0, wood), "metals": received_metals, "metals_overflow": overflow}
 
 
 func upgrade(id: String) -> bool:
@@ -1017,7 +1044,9 @@ func availability(action: String, id := "") -> Dictionary:
 					cost = Data.level_cost(member)
 					if level >= limit:
 						# 两种墙要分开说：营火硬墙可以靠扩建解开，绝对上限解不开。
-						if camp_cap < Data.MAX_LEVEL:
+						if camp_at_maximum() and camp_cap < Data.MAX_LEVEL:
+							reason = "当前营地已完成全部扩建，修习上限为 Lv.%d" % camp_cap
+						elif camp_cap < Data.MAX_LEVEL:
 							reason = "营火 Lv.%d 只能练到 Lv.%d，扩建营火后继续" % [int(state.camp), camp_cap]
 						else:
 							reason = "已达到最高等级 Lv.%d" % limit
@@ -1121,8 +1150,10 @@ func availability(action: String, id := "") -> Dictionary:
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
 			var need_iron := Data.camp_upgrade_iron(int(state.camp))
-			if camp_at_cap():
-				reason = "营火已到当前区域进度的上限 Lv.%d，通关这一区域后再扩建" % camp_cap()
+			if camp_at_maximum():
+				reason = "当前营地已完成全部扩建（Lv.%d）" % int(state.camp)
+			elif camp_at_cap():
+				reason = "营火已到「%s」的扩建上限 Lv.%d，通关该区域决斗后再扩建" % [camp_frontier().name, camp_cap()]
 			elif int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
 				var missing: Array[String] = []
 				if int(state.gold) < cost:
@@ -1162,7 +1193,6 @@ func execute(action: String, id := "") -> Dictionary:
 
 
 ## 全量重算成就（成就数量在两位数，成本可忽略）。
-## 只写 state.achievements，不动任何数值，所以不需要重新平衡。
 ## 新解锁的每一条都在这里**发放一次奖励**（金币 / 木材 / 秘银），并记进经济测试账本。
 ## 发奖只认 `newly_unlocked` 的返回值，而返回值的口径是"不在已解锁列表里"，
 ## 所以重复调用不会重复发。
@@ -1180,13 +1210,19 @@ func _check_achievements() -> void:
 		var gold := int(reward.get("gold", 0))
 		var wood := int(reward.get("wood", 0))
 		var metals := int(reward.get("metals", 0))
+		var credited_metals := mini(metals, maxi(0, int(Data.METAL_CAP) - int(state.metals)))
 		state.gold = int(state.gold) + gold
 		state.wood = int(state.wood) + wood
 		# 秘银和其它入口同一套规则：受星台上限约束，溢出的部分不发。
 		if metals > 0:
 			state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
+		var receipt := {"reward_text": Achievements.reward_label({"gold": gold, "wood": wood, "metals": credited_metals}),
+			"metals_overflow": metals - credited_metals,
+			"note": "秘银已满 · %d 枚未入账" % (metals - credited_metals) if metals > credited_metals else ""}
+		achievement_receipts[id] = receipt
 		_ledger("in", "achievement", gold, wood, "成就 %s" % Achievements.name_of(id))
-		var tail := Achievements.reward_text(id)
+		var tail: String = receipt.reward_text
+		if not str(receipt.note).is_empty():tail += (" · " if not tail.is_empty() else "") + str(receipt.note)
 		message.emit("成就达成：%s  ·  奖励 %s" % [Achievements.name_of(id), tail]
 			if not tail.is_empty() else "成就达成：%s" % Achievements.name_of(id))
 	state.achievements = unlocked
@@ -1203,6 +1239,9 @@ func achievement_snapshot() -> Dictionary:
 	var secret_unlocked := 0
 	var secret_total := 0
 	for row in rows:
+		row["reward_settled"] = state.get("achievements", []).has(str(row.id))
+		if bool(row.done) and achievement_receipts.has(str(row.id)):
+			row["reward_receipt"] = achievement_receipts[str(row.id)].duplicate(true)
 		if bool(row.hidden):
 			secret_total += 1
 			if bool(row.done):
@@ -1302,6 +1341,7 @@ func initial_state() -> Dictionary:
 	return Data.starting_state(Data.new_run_seed())
 
 func restore_state(value: Dictionary) -> void:
+	achievement_receipts.clear()
 	state = value.duplicate(true)
 	speed = 1
 	camp_clock = 0.0
@@ -1424,7 +1464,8 @@ func snapshot() -> Dictionary:
 	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
 		# 队伍费用与营火天花板：界面拿这两个数显示"还能不能加人/扩建"。
 		"party_cost": party_cost(), "party_budget": party_budget(),
-		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(),
+		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(), "camp_at_maximum": camp_at_maximum(),
+		"camp_frontier": camp_frontier(),
 		"progress": region_progress(), "progress_full": Data.PROGRESS_FULL,
 		"followers": followers(), "duel_followers": Data.DUEL_FOLLOWERS,
 		"duel_ready": duel_ready(), "talent_free": talent_free_ready(),
@@ -1460,7 +1501,7 @@ func snapshot() -> Dictionary:
 			"next_gold_per_tick": Data.camp_gold(camp + 1),
 			"next_wood_per_tick": Data.camp_wood(camp + 1),
 			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
-			# 营火没有满级：只有"下一级贵多少"，没有 at_limit。
+			# 区域上限决定当前能否继续扩建；以下保留下一档的价格资料。
 			"upgrade_rate": Data.CAMP_UPGRADE_RATE,
 			"next_level_cap": Data.level_cap(camp + 1),
 			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp),

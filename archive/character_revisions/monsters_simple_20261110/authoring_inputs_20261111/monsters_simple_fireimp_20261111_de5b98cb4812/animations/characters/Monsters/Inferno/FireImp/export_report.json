@@ -1,0 +1,516 @@
+{
+  "unit_name": "FireImp",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/animation.json",
+  "reference_scale": 0.029473684210526315,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "frame_count": 20,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Idle/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Idle/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        34,
+        34,
+        66,
+        64
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Idle/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Attack/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Attack/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Attack/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0346749226006192,
+      "visible_bounds": [
+        30,
+        26,
+        72,
+        64
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Attack/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Attack/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        680,
+        1170
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0327485380116959,
+      "visible_bounds": [
+        29,
+        32,
+        72,
+        62
+      ]
+    },
+    {
+      "action": "Attack",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Attack/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Run/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03102493074792244,
+      "visible_bounds": [
+        34,
+        33,
+        70,
+        62
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Run/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03102493074792244,
+      "visible_bounds": [
+        32,
+        32,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Run/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03102493074792244,
+      "visible_bounds": [
+        34,
+        33,
+        70,
+        62
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Run/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03102493074792244,
+      "visible_bounds": [
+        32,
+        32,
+        71,
+        63
+      ]
+    },
+    {
+      "action": "Hop",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hop/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Hop",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Hop/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hop/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        34,
+        24,
+        66,
+        60
+      ]
+    },
+    {
+      "action": "Hop",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Hop/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hop/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1580
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        34,
+        18,
+        67,
+        54
+      ]
+    },
+    {
+      "action": "Hop",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hop/003.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hit/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        34,
+        69,
+        63
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Hit/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        620,
+        1200
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        31,
+        67,
+        66
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Death/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.029473684210526315,
+      "visible_bounds": [
+        35,
+        34,
+        69,
+        63
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Death/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        650,
+        1150
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.0327485380116959,
+      "visible_bounds": [
+        33,
+        39,
+        71,
+        64
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/FireImp/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Inferno/FireImp/Death/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        780,
+        850
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.03684210526315789,
+      "visible_bounds": [
+        27,
+        48,
+        77,
+        70
+      ]
+    }
+  ]
+}

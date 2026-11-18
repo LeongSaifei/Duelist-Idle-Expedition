@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Monk/WindDancer",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/WindDancer/simple_pixel_20261109",
+  "action": "Step_Dash",
+  "index": 2,
+  "runtime_action": "step_dash",
+  "kind": "character",
+  "pose": "Barefoot wind step: bend the supporting knee, lift the leading knee, glide into an extended low forward step, counterrotate empty hands and land softly. CURRENT KEY POSE: Peak preparation just before the action event.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME WindDancer. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical WindDancer IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A slim barefoot adult martial artist with tied black topknot, loose plain ivory open martial shirt, charcoal short hakama, muted teal sash and wrist wraps. No weapon, no jewelry; clean silhouette of two empty hands and two bare feet. Design at 40 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action step_dash, chronological key pose 3/6. CURRENT DISTINCT POSE: Barefoot wind step: bend the supporting knee, lift the leading knee, glide into an extended low forward step, counterrotate empty hands and land softly. CURRENT KEY POSE: Peak preparation just before the action event.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/WindDancer/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f673b648-ab3d-413e-9f99-8a253a84ecd0.png",
+  "source_sha256": "b4d3af780458d935898ee9b83f51ab84ef592cfab4f385af8be07dfba50be4f1",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Step_Dash/002.png",
+  "generator": "built-in image_gen"
+}

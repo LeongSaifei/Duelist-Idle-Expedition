@@ -1,0 +1,33 @@
+{
+  "unit": "Monsters/Abyssal/Krakenspawn",
+  "role_id": "Monsters/Abyssal/Krakenspawn",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 0,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "Canonical resting pose, first of8 idle states",
+  "prompt": "Use case: precise-object-edit. Correct one identity error in Image1, the NEW simple pixel octopus game sprite: remove ONLY the extra green-and-cream cap sitting on top of its purple mantle. The original identity in Image2 has a bare rounded purple octopus head, with NO hat, crown or head accessory. Restore a modest rounded PURPLE mantle crown immediately above the current purple head; the space occupied by the removed tall cap becomes genuine alpha-zero transparency. Keep Image1's exact eight tentacles, visible cyan eye, purple/lavender flat clusters, pixel-step size, RIGHT-facing three-quarter pose, body position, body scale and 1254x1254 canvas. No other redesign or detail increase; do not copy Image2's finer rendering or additional eye. Flat unlit opaque color blocks, actual transparent RGBA PNG, no background, painted checkerboard, floor/contact/cast/drop shadow, halo, glow, new props, texture, gradients or text. This is a single targeted identity correction; everything below the top of the purple head remains as in Image1.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-52b0b1ee-59b9-4d9e-9f3c-300681a05be6.png",
+  "source_sha256": "b3f0c093878f3af7bab20b6b0098ff454ebf4b975416ea95c65fc018d73d0229",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "technical_repairs/Idle/000_identity_correction.png",
+  "generator": "built-in image_gen edit",
+  "mode": "identity_correction",
+  "original_source": "raw/Idle/000.png",
+  "original_source_sha256": "6f511271abc245759234e8c2b13734448923beb93784fdd2efb80ed2febed694",
+  "original_prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, Krakenspawn. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A compact plum octopus creature with a large rounded mantle, exactly EIGHT thick short tentacles and one visible cyan eye mark facing RIGHT. Few broad lavender underside blocks, no tiny suckers or glossy skin. Design for a logical body height of 42px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+  "original_references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Krakenspawn/raw/Idle/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/019.png"
+  ],
+  "repair_reason": "Restore the original bare purple octopus mantle; remove unrequested hat without altering the remaining design.",
+  "original_record": "technical_repairs/Idle/000_before_6f511271abc2.json"
+}

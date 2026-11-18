@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "unit_name": "MadChemistBottle",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    64
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Bottle/Bottle_Move/000.png",
+    "body_height_px": 300,
+    "target_height_px": 8
+  },
+  "calibration_notes": "Plain flask globe diameter300px maps8 logical pixels; flight root at globe center(625,720), impact roots at splash/contact centers(627,950). Shared physical scale.",
+  "animations": {
+    "Bottle_Impact": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Bottle/Bottle_Impact/000.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Bottle/Bottle_Impact/001.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Bottle/Bottle_Impact/002.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/Bottle/Bottle_Impact/003.png",
+          "anchor": [
+            627,
+            950
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Bottle_Move": {
+      "fps": 5.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Bottle/Bottle_Move/000.png",
+          "anchor": [
+            625,
+            720
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

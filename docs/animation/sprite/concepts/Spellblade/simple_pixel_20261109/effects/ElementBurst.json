@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "unit_name": "SpellbladeElementBurst",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/ElementBurst/Elementburst/000.png",
+    "body_height_px": 496,
+    "target_height_px": 44
+  },
+  "calibration_notes": "Two opposing crescents span y426–922, mapped44 logical pixels. Center pivot at(627,680), no ground attachment or per-state fitting.",
+  "animations": {
+    "ElementBurst": {
+      "fps": 10.666666666666666,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/ElementBurst/Elementburst/000.png",
+          "anchor": [
+            627,
+            680
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ElementBurst/Elementburst/001.png",
+          "anchor": [
+            627,
+            680
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ElementBurst/Elementburst/002.png",
+          "anchor": [
+            627,
+            680
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ElementBurst/Elementburst/003.png",
+          "anchor": [
+            627,
+            680
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

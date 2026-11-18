@@ -9,10 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/help.svg" id="samurai_help"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/previous.svg" id="back"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/back.svg" id="back"]
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3
@@ -65,37 +63,16 @@ mouse_filter = 0
 mouse_default_cursor_shape = 6
 metadata/game_ref = "window_title"
 
-[node name="WindowLevel" type="Label" parent="Management/Layout/Header"]
-theme_type_variation = "CaptionLabel"
-layout_mode = 2
-text = "营地 Lv.1"
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-metadata/game_ref = "window_level"
-
-[node name="Help" type="Button" parent="Management/Layout/Header"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-mouse_default_cursor_shape = 2
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(32, 32)
-metadata/game_action = {"method": "_show_help"}
-icon = ExtResource("samurai_help")
-theme_override_constants/icon_max_width = 20
-
-tooltip_text = "操作说明"
-icon_alignment = 1
-expand_icon = true
-
 [node name="CloseWindow" type="Button" parent="Management/Layout/Header"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(32, 32)
-tooltip_text = "返回营地 · Esc"
+size_flags_vertical = 4
+tooltip_text = "关闭窗口 · Esc"
 metadata/game_ref = "close_window"
 icon = ExtResource("samurai_close")
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
 
 icon_alignment = 1
 expand_icon = true

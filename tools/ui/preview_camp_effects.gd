@@ -31,6 +31,7 @@ func _capture() -> void:
 	var dock := Dock.instantiate()
 	window.add_child(dock)
 	dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dock.present_resources({"gold":568,"wood":3700,"hide":1200,"ash":115,"amber":1200,"metal_cap":3})
 	window.show()
 	Engine.max_fps = 30
 	for index in 6:

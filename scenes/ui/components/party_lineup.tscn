@@ -7,11 +7,24 @@ layout_mode = 2
 script = ExtResource("script")
 theme_override_constants/separation = 4
 
-[node name="Summary" type="Label" parent="."]
+[node name="Header" type="HBoxContainer" parent="."]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Summary" type="Label" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = "CaptionLabel"
 text = "出阵 0 / 3"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+
+[node name="Hint" type="Label" parent="Header"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = "CaptionLabel"
+text = ""
+visible = false
+tooltip_text = "从左侧名录拖入上阵栏，拖回名录即可撤下。至少保留 1 名出战成员。"
 
 [node name="Slots" type="GridContainer" parent="."]
 layout_mode = 2

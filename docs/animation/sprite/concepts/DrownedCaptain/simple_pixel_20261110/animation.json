@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "DrownedCaptain",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 900,
+    "target_height_px": 50
+  },
+  "calibration_notes": "Canonical body ruler y240..1140 maps50 logical pixels. Root y1140; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Sea captain death sources0,1,7,4,3,5,2,6 settle the mossy coat into a low hip rest. Roots follow boots/coat contact, excluding sabre and carried anchor.",
+  "animations": {
+    "Attack": {
+      "fps": 12.8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1155
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1110
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1160
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1060
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Ghost_Anchor": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Ghost_Anchor/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ghost_Anchor/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ghost_Anchor/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ghost_Anchor/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ghost_Anchor/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Ghost_Anchor/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Walk": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Walk/000.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/001.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/002.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/003.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/004.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/005.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/006.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Walk/007.png",
+          "anchor": [
+            625,
+            1140
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Abyssal/DrownedCaptain/GhostAnchor",
+      "manifest": "effects/GhostAnchor.json"
+    }
+  ]
+}

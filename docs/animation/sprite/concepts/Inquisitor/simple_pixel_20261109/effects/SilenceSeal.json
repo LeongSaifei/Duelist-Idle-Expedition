@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "unit_name": "InquisitorSilenceSeal",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/SilenceSeal/Silenceseal/000.png",
+    "body_height_px": 382,
+    "target_height_px": 28
+  },
+  "calibration_notes": "Octagonal seal crown462 to lower edge844 maps28 logical pixels; center(627,652), preserves centered spell attachment.",
+  "animations": {
+    "SilenceSeal": {
+      "fps": 8.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/SilenceSeal/Silenceseal/000.png",
+          "anchor": [
+            627,
+            652
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SilenceSeal/Silenceseal/001.png",
+          "anchor": [
+            627,
+            652
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SilenceSeal/Silenceseal/002.png",
+          "anchor": [
+            627,
+            652
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SilenceSeal/Silenceseal/003.png",
+          "anchor": [
+            627,
+            652
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

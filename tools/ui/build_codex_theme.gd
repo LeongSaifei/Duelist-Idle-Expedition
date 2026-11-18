@@ -56,10 +56,7 @@ func _initialize() -> void:
 	theme.set_stylebox("panel", "PanelContainer", box("f3eddc", "b9ac91", 10))
 	theme.set_stylebox("panel", "TooltipPanel", box("f4e8ce", "9c805e", 8))
 	theme.set_color("font_color", "TooltipLabel", ink)
-	for state in ["scroll", "scroll_focus"]:
-		theme.set_stylebox(state, "VScrollBar", box("dbceb1", "dbceb1", 1))
-	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		theme.set_stylebox(state, "VScrollBar", box("aa9271", "aa9271", 3))
+	preload("res://scripts/views/ui_theme.gd").configure_scrollbars(theme)
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		theme.get_stylebox(state, "PrimaryButton").kind = "primary"
 	# Quiet commands stay visually secondary; focus and pressed states remain explicit.

@@ -14,22 +14,16 @@ const CURVE_KIND := Growth.KIND_EXPONENTIAL
 ## 编队列表为空、突破/专精/觉醒按钮全部进不去。所以加角色时**必须同时给 visual_id**，
 ## tests/test_runner.gd::_test_art_binding() 会守住这条约定。
 ##
-## 职业名必须**跟着立绘走**，不是反过来。美术目录里没有神职系人形素材
-## （只有 `Familiars/*/Priest` 那两只猫狗），所以"牧师"这个概念在美术侧没有落脚点：
-## 原来的 `cleric` 顶着 `Knight/Paladin`（圣骑：板甲举剑）却自称牧师，玩家第一眼就会问
-## "穿铠甲拿剑的是牧师？"。现在承认立绘 = 圣骑士，职业名、技能名、材料说明全部对齐；
-## 立绘是统帅的 `warden` 同理，改成"统领"。
-## 改这里只动显示文案：存档存的是槽位号与 archetype（cleric / warden），旧档不受影响。
-##
-## ⚠️ `HEROES` 是**职业模板**，不是"这局有哪六个角色"。旅团里具体是谁、叫什么、
-## 干哪一行，由存档里的 `slots` 决定（见 roll_slots）。改这里 = 改职业本身。
+## 正式名与类别由 sprite_list.xlsx 生成，居所、图鉴和战斗使用同一套名称。
+## 存档槽位及 archetype 不变；随机人名仅作为昵称保存。
+const Names = preload("res://scripts/models/character_names.gd")
 const HEROES = [
-	{"id": "knight", "name": "莱恩", "job": "守卫", "role": "前排 · 坚守", "visual_id": "Humans/Knight/Bulwark", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "前排近战，护甲折算成生命，替队伍吃下第一波冲击。", "material": "iron"},
-	{"id": "ranger", "name": "希尔", "job": "游侠", "role": "后排 · 速射", "visual_id": "Humans/Ranger/Marksman", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "远程射手，箭矢射程 3.8 格，是全场出手最快的一档。", "material": "wood"},
-	{"id": "cleric", "name": "露米", "job": "圣骑士", "role": "后排 · 圣光", "visual_id": "Humans/Knight/Paladin", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "ebcd87", "skill": "圣光冲击", "detail": "远程圣光弹，命中处溅射 0.8 格；攻击成长最高的一档。", "material": "ash"},
-	{"id": "mage", "name": "薇拉", "job": "法师", "role": "后排 · 群攻", "visual_id": "Humans/Warlock/Sorcerer", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "b49ed8", "skill": "流星火花", "detail": "远程火球，命中处溅射 0.8 格，清小怪最快。", "material": "dust"},
-	{"id": "rogue", "name": "夜雀", "job": "刺客", "role": "前排 · 爆发", "visual_id": "Humans/Assassin/Assassin", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "前排近战，伤害最高、身板最脆，靠抢先手换血。", "material": "hide"},
-	{"id": "warden", "name": "奥恩", "job": "统领", "role": "前排 · 厚甲", "visual_id": "Humans/Knight/Commander", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "战旗坚守", "detail": "前排厚甲，护甲与生命成长最高，站在最前面拖住敌人。", "material": "amber"}
+	{"id": "knight", "name": Names.NAMES["Humans/Knight/Bulwark"], "job": Names.GROUPS["Knight"], "role": "前排 · 坚守", "visual_id": "Humans/Knight/Bulwark", "hp": 210, "atk": 15, "def": 7, "interval": 1.5, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "84b5cf", "skill": "盾击", "detail": "前排近战，护甲折算成生命，替队伍吃下第一波冲击。", "material": "iron"},
+	{"id": "ranger", "name": Names.NAMES["Humans/Ranger/Marksman"], "job": Names.GROUPS["Ranger"], "role": "后排 · 速射", "visual_id": "Humans/Ranger/Marksman", "hp": 122, "atk": 22, "def": 2, "interval": 1.05, "range": 3.5, "hp_step": 1.075, "atk_step": 1.095, "color": "9bc383", "skill": "连射", "detail": "远程射手，箭矢射程 3.8 格，是全场出手最快的一档。", "material": "wood"},
+	{"id": "cleric", "name": Names.NAMES["Humans/Knight/Paladin"], "job": Names.GROUPS["Knight"], "role": "后排 · 圣光", "visual_id": "Humans/Knight/Paladin", "hp": 140, "atk": 12, "def": 3, "interval": 1.6, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "ebcd87", "skill": "圣光冲击", "detail": "远程圣光弹，命中处溅射 0.8 格；攻击成长最高的一档。", "material": "ash"},
+	{"id": "mage", "name": Names.NAMES["Humans/Warlock/Sorcerer"], "job": Names.GROUPS["Warlock"], "role": "后排 · 群攻", "visual_id": "Humans/Warlock/Sorcerer", "hp": 105, "atk": 30, "def": 1, "interval": 1.9, "range": 2.5, "hp_step": 1.06, "atk_step": 1.11, "color": "b49ed8", "skill": "流星火花", "detail": "远程火球，命中处溅射 0.8 格，清小怪最快。", "material": "dust"},
+	{"id": "rogue", "name": Names.NAMES["Humans/Assassin/Assassin"], "job": Names.GROUPS["Assassin"], "role": "前排 · 爆发", "visual_id": "Humans/Assassin/Assassin", "hp": 135, "atk": 25, "def": 3, "interval": 1.2, "range": 0.15, "hp_step": 1.07, "atk_step": 1.10, "color": "d69bad", "skill": "影袭", "detail": "前排近战，伤害最高、身板最脆，靠抢先手换血。", "material": "hide"},
+	{"id": "warden", "name": Names.NAMES["Humans/Knight/Commander"], "job": Names.GROUPS["Knight"], "role": "前排 · 厚甲", "visual_id": "Humans/Knight/Commander", "hp": 280, "atk": 12, "def": 11, "interval": 1.8, "range": 0.15, "hp_step": 1.10, "atk_step": 1.07, "color": "c7a67c", "skill": "战旗坚守", "detail": "前排厚甲，护甲与生命成长最高，站在最前面拖住敌人。", "material": "amber"}
 ]
 
 
@@ -53,7 +47,7 @@ const SLOTS := ["knight", "ranger", "cleric", "mage", "rogue", "warden"]
 ## 已经入队的人（refresh_lobby 会把现有名字当 taken 传进来）。
 ## 30 个名字时这段逻辑是漏的：先招了"莱恩"，再刷大厅掷出"莱恩"，旅团里就两个莱恩。
 const HIRE_NAMES := [
-	# 六个模板默认名（旧存档 / identity_slots 用得到，池子里也必须留着）
+	# 历史默认人名，保留在昵称池中以兼容旧档
 	"莱恩", "希尔", "露米", "薇拉", "夜雀", "奥恩",
 	# 早期那批
 	"陶恩", "米拉", "塞琳", "柯尔", "诺娅", "格里姆", "伊莎", "洛肯", "瑟拉", "阿尔文",
@@ -101,7 +95,7 @@ static func slot_name(slots: Dictionary, slot_id: String) -> String:
 
 
 ## 把「槽位」和「职业模板」拼成界面/战斗要的那一条：
-## 职业、数值、立绘、专精全来自模板，只有 id 和 name 被槽位覆盖。
+## 正式名、类别、数值、立绘、专精来自模板；槽位提供 id 与昵称 nickname。
 static func slot_hero(slots: Dictionary, slot_id: String) -> Dictionary:
 	var template: Dictionary = hero(archetype_of_slot(slots, slot_id)).duplicate(true)
 	if template.is_empty():
@@ -109,7 +103,7 @@ static func slot_hero(slots: Dictionary, slot_id: String) -> Dictionary:
 	template["id"] = slot_id
 	template["slot"] = slot_id
 	template["archetype"] = archetype_of_slot(slots, slot_id)
-	template["name"] = slot_name(slots, slot_id)
+	template["nickname"] = slot_name(slots, slot_id)
 	return template
 
 
@@ -255,12 +249,12 @@ static func identity_slots() -> Dictionary:
 ## - 其余五种是职业专属料，**只有招到对应职业的成员才会开始产出**。
 ##   所以"解锁一个职业"不只是多一个人，还打通了一条材料线——这是职业锁真正的收益。
 const MATERIALS = [
-	{"id": "wood", "name": "木材", "note": "营地通用工料 · 营火扩建与游侠装备"},
-	{"id": "iron", "name": "铁锭", "note": "守卫的甲料 · 莱恩的装备强化"},
-	{"id": "hide", "name": "兽皮", "note": "刺客的轻甲料 · 夜雀的装备强化"},
-	{"id": "dust", "name": "晶尘", "note": "法师的法术料 · 薇拉的装备强化"},
-	{"id": "ash", "name": "圣灰", "note": "圣骑士的祝祷料 · 露米的装备强化"},
-	{"id": "amber", "name": "琥珀脂", "note": "统领的甲胄料 · 奥恩的装备强化"}
+	{"id": "wood", "name": "木材", "note": "营地通用工料 · 营火扩建与神射手装备"},
+	{"id": "iron", "name": "铁锭", "note": "铁卫的甲料 · 装备强化"},
+	{"id": "hide", "name": "兽皮", "note": "刺客的轻甲料 · 装备强化"},
+	{"id": "dust", "name": "晶尘", "note": "法师的法术料 · 装备强化"},
+	{"id": "ash", "name": "圣灰", "note": "圣骑的祝祷料 · 装备强化"},
+	{"id": "amber", "name": "琥珀脂", "note": "统帅的甲胄料 · 装备强化"}
 ]
 
 ## 职业解锁：起始就是开局这三人（和 starting_state 的 roster / party 一致），

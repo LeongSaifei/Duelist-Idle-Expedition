@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "ClockworkKing",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 810,
+    "target_height_px": 64
+  },
+  "calibration_notes": "Canonical body ruler y330..1140 maps64 logical pixels. Root y1220; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Seated king death sources0,1,7,3,2,4,5,6 fold the head and arms over the lap. The throne remains part of the64px body and retains a fixed virtual hover floor at1220.",
+  "animations": {
+    "Attack": {
+      "fps": 18.666666666666668,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hover": {
+      "fps": 14,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Hover/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/004.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/005.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/006.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/007.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Overload": {
+      "fps": 5.333333333333333,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Overload/000.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Overload/001.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Overload/002.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Overload/003.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Overload/004.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Overload/005.png",
+          "anchor": [
+            625,
+            1220
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Clockwork/ClockworkKing/GearBurst",
+      "manifest": "effects/GearBurst.json"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ var preview: Control
 var title: Label
 var subtitle: Label
 var role_badge: Label
-var filter: OptionButton
+var filter
 var action_picker: OptionButton
 var replay: Button
 var scroll: ScrollContainer
@@ -43,6 +43,7 @@ var paused: bool:
 		if portrait_view != null:
 			portrait_view.paused = value
 var current_selection := ""
+var _presented_selection := ""
 
 func _ready() -> void:
 	cards = index_view.cards
@@ -72,20 +73,26 @@ func _ready() -> void:
 	index_view.character_selected.connect(func(id): character_selected.emit(id))
 	portrait_view.page_requested.connect(_request_neighbor)
 	resized.connect(adapt_layout)
-	$EmptySelection/Message/Reset.pressed.connect(func(): reset_requested.emit())
+	$EmptySelection/Message/Reset.pressed.connect(func():
+		reset_requested.emit()
+		search.grab_focus.call_deferred())
 	call_deferred("adapt_layout")
 
 func add_character(source: RefCounted, id: String, visible_now := false) -> Button:
 	return index_view.add_character(source, id, visible_now)
 
 func show_character(source: RefCounted, id: String, include_effects := false, force := false) -> void:
-	var changed := current_selection != id
+	# Pagination may already point at a new selection before its dossier is presented.
+	var changed := _presented_selection != id
+	_presented_selection = id
 	current_selection = id
 	index_view.mark_selected(id)
 	portrait_view.set_character(source, id, include_effects, force)
 	update_page_number(id)
 	if changed:
 		character_presented.emit()
+		if cards.has(id) and cards[id].visible:
+			scroll.ensure_control_visible.call_deferred(cards[id])
 
 func set_has_results(value: bool) -> void:
 	details.visible = value

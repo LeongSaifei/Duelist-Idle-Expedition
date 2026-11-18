@@ -1,0 +1,98 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/BarnacleGolem",
+  "number": 124,
+  "name_cn": "藤壶魔像",
+  "main": {
+    "unit": "Monsters/Abyssal/BarnacleGolem",
+    "name": "BarnacleGolem",
+    "name_cn": "藤壶魔像",
+    "number": 124,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/animation.json",
+    "target_height": 52,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": true,
+        "old_seconds": 0.5714285714285714,
+        "folder": "Walk",
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Abyssal/BarnacleGolem",
+      "id": "Monsters/Abyssal/BarnacleGolem/BarnacleArmor",
+      "name": "BarnacleGolem",
+      "effect": "BarnacleArmor",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/effects/BarnacleArmor.json",
+      "target_height": 40,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "THREE small broad ivory barnacle shell blocks with simple dark central holes, arranged on a short curved arc; no golem or body.",
+      "actions": {
+        "barnaclearmor": {
+          "count": 6,
+          "fps": 18.0,
+          "loop": true,
+          "old_seconds": 0.3333333333333333,
+          "folder": "BarnacleArmor",
+          "runtime_folder": "BarnacleArmor"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 40,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

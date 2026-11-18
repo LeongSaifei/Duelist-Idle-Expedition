@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "ClockworkKingGearBurst",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/GearBurst/GearBurst/002.png",
+    "body_height_px": 800,
+    "target_height_px": 54
+  },
+  "calibration_notes": "Hand-selected expanded gear ring y200..1000 maps54 logical pixels. All phases share the ring center; the final inherited transparent ending is preserved.",
+  "animations": {
+    "GearBurst": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/000.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/001.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/002.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/003.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/004.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GearBurst/GearBurst/005.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1.6666666666666665,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

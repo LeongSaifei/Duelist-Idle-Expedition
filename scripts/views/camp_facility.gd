@@ -40,9 +40,12 @@ var plaque_icon: Texture2D:
 			icon_node.texture = value
 
 func _ready() -> void:
+	var icon_node: TextureRect=Bindings.collect(self,"facility_ref").get("icon")
+	if icon_node!=null:icon_node.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	for art in art_nodes():
 		var surface := ShaderMaterial.new()
 		surface.shader = BUILDING_SHADER
+		surface.set_shader_parameter("preserve_base_color",art.get_meta("preserve_base_color",false))
 		art.material = surface
 		building_materials.append(surface)
 	if tooltip_text.is_empty():
@@ -76,11 +79,14 @@ func art_nodes() -> Array[TextureRect]:
 			result.append(node)
 	return result
 
-## Read-only geometry for smoke tests; never changes editor-authored transforms.
+## Visible architecture bounds; transparent sprite margins are not entrance content.
 func piece_rects() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	for node in art_nodes():
-		result.append(get_global_transform().affine_inverse() * node.get_global_transform() * Rect2(Vector2.ZERO, node.size))
+		if not node.visible:
+			continue
+		var bounds: Rect2 = node.get_meta("camp_visible_rect",Rect2(Vector2.ZERO, node.size))
+		result.append(get_global_transform().affine_inverse() * node.get_global_transform() * bounds)
 	return result
 
 func set_motion_enabled(enabled: bool) -> void:

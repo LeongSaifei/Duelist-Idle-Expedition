@@ -1,9 +1,20 @@
 import unittest
 from PIL import Image
-from build_hd import render_pose
+from build_hd import render_pose, role_processing
 
 
 class HDExportTests(unittest.TestCase):
+    def test_role_style_survives_a_mixed_style_rebuild(self):
+        defaults = {'palette': ['000000']*24, 'character_colors':24}
+        self.assertEqual(role_processing(defaults, {}), defaults)
+        authored = role_processing(defaults, {'processing': {
+            'character_colors':18, 'alpha_mode':'binary', 'alpha_threshold':128}})
+        self.assertEqual(authored['character_colors'],18)
+        self.assertEqual(authored['alpha_threshold'],128)
+        self.assertEqual(defaults['character_colors'],24)
+        for overrides in [{'palette': []}, {'character_colors':25}, {'alpha_threshold':0}]:
+            with self.assertRaises(ValueError):
+                role_processing(defaults, {'processing':overrides})
     def frame(self, **kwargs):
         return dict(scale=0.25, source_anchor=[0, 0], offset=[0, 0], **kwargs)
 
@@ -35,6 +46,19 @@ class HDExportTests(unittest.TestCase):
         result = render_pose(Image.new('RGBA', (8, 8)), self.frame(), (12, 16), (0, 0))
         self.assertEqual(result.size, (12, 16))
         self.assertIsNone(result.getchannel('A').getbbox())
+
+    def test_binary_profile_ignores_only_subthreshold_overflow(self):
+        image = Image.new('RGBA', (16, 16))
+        image.putpixel((8, 8), (100, 80, 60, 255))
+        image.putpixel((0, 0), (100, 80, 60, 1))
+        frame = dict(scale=0.5, source_anchor=[8, 8], offset=[0, 0])
+        with self.assertRaises(ValueError):
+            render_pose(image, frame, (8, 8), (2, 2))
+        result = render_pose(image, frame, (8, 8), (2, 2), 128)
+        self.assertEqual(result.getchannel('A').getbbox(), (2, 2, 3, 3))
+        image.putpixel((0, 0), (100, 80, 60, 255))
+        with self.assertRaises(ValueError):
+            render_pose(image, frame, (8, 8), (2, 2), 128)
 
     def test_render_is_deterministic(self):
         image = Image.new('RGBA', (8, 8), (80, 110, 60, 128))

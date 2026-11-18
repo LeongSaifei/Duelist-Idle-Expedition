@@ -28,12 +28,14 @@ func bind_provider(value: Module) -> void:
 	provider.battle_changed.connect(page.set_battle)
 	_availability_changed(provider.is_available())
 
-## 结算面板的三个按钮。页面只发一个字符串，动作怎么落地由这一层决定，
+## 结算面板的操作。页面只发一个字符串，动作怎么落地由这一层决定，
 ## 免得页面知道 provider 有哪几个方法。
 func _on_settle_action(action: String) -> void:
 	if provider == null:
 		return
 	match action:
+		"team":
+			page.team_selection_requested.emit()
 		"retry":
 			provider.settle_retry()
 		"next":
@@ -56,6 +58,9 @@ func _availability_changed(available: bool) -> void:
 
 func reset_session() -> void:
 	if provider != null:
+		# The catalogue can stay identical across saves while the playable frontier moves.
+		# Discard the old browsing camera before the provider publishes the new session.
+		page.set_map(null, [], "")
 		provider.reset_session()
 		var map_data: Dictionary = provider.map_presentation()
 		page.set_map(map_data.get("texture"), map_data.get("locations", []), str(map_data.get("selected_id", "")))

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "FungalGiantSporeCloud",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/SporeCloud/SporeCloud/003.png",
+    "body_height_px": 650,
+    "target_height_px": 44
+  },
+  "calibration_notes": "Hand-selected full cloud-body height y300..950 maps44 logical pixels. Root is the lower cloud contact at625,950; detached golden pollen is outside the ruler.",
+  "animations": {
+    "SporeCloud": {
+      "fps": 6.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/000.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/001.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/002.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/003.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/004.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/SporeCloud/SporeCloud/005.png",
+          "anchor": [
+            625,
+            950
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

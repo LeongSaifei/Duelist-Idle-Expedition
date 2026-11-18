@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "unit_name": "AbominationHook",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    96,
+    64
+  ],
+  "pivot": [
+    48,
+    32
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Hook/Hook_Move/000.png",
+    "body_height_px": 414,
+    "target_height_px": 15
+  },
+  "calibration_notes": "Manual hook crescent ruler y330..744 on1536x1024 canonical source maps15 logical pixels. Fixed projectile center;1254-square sources use a hand-checked hook crescent scale ratio0.85, independent of chain extent and alpha bounds.",
+  "animations": {
+    "Hook_Move": {
+      "fps": 6.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Hook/Hook_Move/000.png",
+          "anchor": [
+            768,
+            550
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 1
+        },
+        {
+          "source": "../raw/FX/Hook/Hook_Move/001.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.85
+        },
+        {
+          "source": "../raw/FX/Hook/Hook_Move/002.png",
+          "anchor": [
+            625,
+            650
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.85
+        },
+        {
+          "source": "../raw/FX/Hook/Hook_Move/003.png",
+          "anchor": [
+            625,
+            655
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 0.85
+        },
+        {
+          "source": "../raw/FX/Hook/Hook_Move/004.png",
+          "anchor": [
+            768,
+            550
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 1
+        },
+        {
+          "source": "../raw/FX/Hook/Hook_Move/005.png",
+          "anchor": [
+            768,
+            550
+          ],
+          "duration": 1,
+          "source_pixel_ratio": 1
+        }
+      ]
+    }
+  }
+}

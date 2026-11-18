@@ -7,33 +7,56 @@ const Dock = preload("res://scenes/camp/camp_dock.tscn")
 func run(tree: SceneTree, check: Callable) -> void:
 	var bank := Player.BANK
 	var descriptions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/frames/manifest.json"))
-	check.call(bank.get_animation_names().size() == UI.ICONS.size() and descriptions.size() == UI.ICONS.size(), "every canonical samurai icon has an authored animation and semantic description")
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/catalog.json")).icons
+	var svg_keys := catalog.keys().filter(func(key):return str(catalog[key].source).ends_with(".svg"))
+	var animated_keys:=descriptions.keys().filter(func(key):return not str(descriptions[key].get("kind","")).begins_with("static_"))
+	check.call(bank.get_animation_names().size() == svg_keys.size() and animated_keys.size() == svg_keys.size() and svg_keys.all(func(key):return bank.has_animation(key) and animated_keys.has(key)) and UI.ICONS.keys().all(func(key):return svg_keys.has(key)), "every registered SVG has an animation and semantic description; active UI symbols belong to the catalog")
 	var gestures := {}
-	for key in UI.ICONS:
+	for key in svg_keys:
 		var count := bank.get_frame_count(key)
 		var first: AtlasTexture = bank.get_frame_texture(key, 0)
 		var image := first.atlas.get_image()
 		var neutral := image.get_region(Rect2i(first.region))
 		var original := Image.new()
-		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/%s.svg" % key))
+		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/" + str(catalog[key].source)),2.0)
 		original.convert(Image.FORMAT_RGBA8)
 		var last: AtlasTexture = bank.get_frame_texture(key, count - 1)
 		var variants := {}
 		var valid_regions := true
+		var clear_edges := true
 		for index in count:
 			var frame: AtlasTexture = bank.get_frame_texture(key, index)
-			valid_regions = valid_regions and frame.region.size == Vector2(24, 24) and Rect2(Vector2.ZERO, image.get_size()).encloses(frame.region)
+			valid_regions = valid_regions and frame.region.size == Vector2(48, 48) and Rect2(Vector2.ZERO, image.get_size()).encloses(frame.region)
 			variants[hash(image.get_region(Rect2i(frame.region)).get_data())] = true
+			# A valid atlas rectangle can still contain a clipped drawing. Inspect
+			# its perimeter, where moving blades and rotating arrows used to hit.
+			var origin := Vector2i(frame.region.position)
+			for edge in 48:
+				for point in [Vector2i(edge,0),Vector2i(edge,47),Vector2i(0,edge),Vector2i(47,edge)]:
+					clear_edges = clear_edges and image.get_pixelv(origin + point).a <= 0.08
 		check.call(count == 16 and not bank.get_animation_loop(key) and valid_regions and variants.size() >= 4, "icon has a real bounded one-shot sequence with changing pixels: " + key)
+		check.call(clear_edges, "icon artwork stays inside its transparent frame throughout the gesture: " + key)
 		check.call(neutral.get_data() == original.get_data() and image.get_region(Rect2i(last.region)).get_data() == original.get_data(), "icon starts and ends on its exact original transparent artwork: " + key)
 		gestures[descriptions[key].gesture] = true
-	check.call(gestures.size() == UI.ICONS.size(), "all 45 icons document distinct semantic gestures")
+	check.call(gestures.size() == svg_keys.size(), "all registered icons document distinct semantic gestures")
+	var camp_page := preload("res://scenes/ui/pages/camp_page.tscn").instantiate()
+	check.call(Player.symbol_for(camp_page.get_node("Capacity/Training/Body/Icon").texture) == "training" and Player.symbol_for(camp_page.get_node("Capacity/Jobs/Body/Icon").texture) == "classes", "capacity indicators distinguish training and professions from attack and the encyclopedia")
+	check.call(Player.symbol_for(camp_page.get_node("Scroll/Content/Lower/Store/Body/Header/ShowOfflineButton").icon) == "history", "the offline record action uses a ledger rather than the loot glyph")
+	camp_page.free()
+	var portrait := preload("res://scenes/ui/components/character_portrait.tscn").instantiate()
+	check.call(Player.symbol_for(portrait.get_node("Content/ActionRow/Replay").icon) == "replay", "animation replay does not borrow the saved-game restore symbol")
+	portrait.free()
+	var settings := preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
+	var page := "Main/Body/Pages/Display/Content/"
+	check.call(Player.symbol_for(settings.get_node(page + "Pinned/Icon").texture) == "pin" and Player.symbol_for(settings.get_node(page + "Motion/Icon").texture) == "motion", "window pinning and reduced motion have distinct symbols from dragging and playback pause")
+	check.call(Player.symbol_for(settings.get_node("Main/Body/Pages/Developer/Content/TestActions/EconomyLog").icon) == "folder", "opening a log directory uses a folder rather than a multiplayer-room sign")
+	settings.free()
 	for key in UI.ICONS:
 		var concrete := Player.make_frames(key)
 		var valid := true
 		for frame in concrete:
 			var pixels := frame.get_image()
-			valid = valid and not frame is AnimatedTexture and not frame is AtlasTexture and pixels.detect_alpha() and pixels.get_used_rect().has_area() and pixels.get_size() == Vector2i(24, 24)
+			valid = valid and not frame is AnimatedTexture and not frame is AtlasTexture and pixels.detect_alpha() and pixels.get_used_rect().has_area() and pixels.get_size() == Vector2i(48, 48)
 		check.call(valid, "icon frames have concrete transparent pixels before playback: " + key)
 	var previous_fps := Engine.max_fps
 	var host := Control.new()
@@ -70,7 +93,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var pa = a.get_meta("ui_icon_player")
 	var pb = b.get_meta("ui_icon_player")
 	check.call(pa != pb and pa.frames[0] == pb.frames[0] and not a.icon is AnimatedTexture, "each button owns its playback clock while sharing the compiled frame textures")
-	check.call(pa.texture.get_size() == Vector2(24, 24) and pa.frames[0].get_image().get_size() == Vector2i(24, 24) and pa.frames[0] == UI.icon("save"), "displayed textures contain individual frames, never the complete atlas sheet")
+	check.call(pa.texture.get_size() == Vector2(48, 48) and pa.frames[0].get_image().get_size() == Vector2i(48, 48) and pa.frames[0] == UI.icon("save"), "displayed textures contain individual frames, never the complete atlas sheet")
 	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and not facility.plaque_icon is AnimatedTexture and facility.get_node("Plaque/Icon").texture == facility.plaque_icon, "resource icons, search fields and transparent building plaques receive their own animations")
 	check.call(facility.get_meta("ui_icon_player").symbol == "book", "facility animation uses the editor-authored plaque texture instead of a hardcoded symbol")
 	var plaque: Panel = facility.get_node("Plaque")

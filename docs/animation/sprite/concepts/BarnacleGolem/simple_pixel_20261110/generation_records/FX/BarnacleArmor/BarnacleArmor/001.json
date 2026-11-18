@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Abyssal/BarnacleGolem",
+  "role_id": "Monsters/Abyssal/BarnacleGolem/BarnacleArmor",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110",
+  "action": "FX/BarnacleArmor/BarnacleArmor",
+  "index": 1,
+  "runtime_action": "barnaclearmor",
+  "kind": "effect",
+  "pose": "Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: BarnacleArmor, runtime action barnaclearmor. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. THREE small broad ivory barnacle shell blocks with simple dark central holes, arranged on a short curved arc; no golem or body. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 40 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 2/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110/raw/FX/BarnacleArmor/BarnacleArmor/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-9cb58177-f012-404c-9bba-6e27392529da.png",
+  "source_sha256": "1d9db1ea1fc5d8a6e73d06f44da44fd5bd7a7acab5d10b36da53de7dbc17f83a",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/BarnacleArmor/BarnacleArmor/001.png",
+  "generator": "built-in image_gen"
+}

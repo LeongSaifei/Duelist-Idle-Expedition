@@ -1,0 +1,524 @@
+{
+  "version": 3,
+  "art_type": "individually generated gouache illustration",
+  "generator": "built-in ImageGen",
+  "generated_date": "2026-10-31",
+  "prompt_template": "Paint one original finished collectible illustration of {character}, the exact character at row {row}, column {column} of the supplied labeled pixel-art identity sheet. Preserve silhouette, gender, costume, weapon, colors and distinctive accessories. Refined hand-painted gouache, fine paper grain, mature proportions, readable waist-up portrait, parchment atmospheric background, ivory light and teal shadows. No text, numbers, borders, UI, collage or copied commercial art.",
+  "covers": {
+    "Humans/Alchemist/Bapper": {
+      "image": "res://assets/ui/cards/humans/alchemist_bapper.png",
+      "source": "res://assets/animations/characters/Humans/Alchemist/Bapper/sprite_frames.tres",
+      "title": "投弹工匠",
+      "group": "Alchemist",
+      "generated_source": "exec-12b81208-a050-47cf-8f05-aac2be107015.png",
+      "reference_row": 1,
+      "reference_column": 1,
+      "sha256": "80b29e071bfcac470d8a3abe0e9ab27ddf270d2c20ed69a11907b843af70b7dd"
+    },
+    "Humans/Alchemist/MadChemist": {
+      "image": "res://assets/ui/cards/humans/alchemist_madchemist.png",
+      "source": "res://assets/animations/characters/Humans/Alchemist/MadChemist/sprite_frames.tres",
+      "title": "疯狂炼金",
+      "group": "Alchemist",
+      "generated_source": "exec-3df1a892-c86d-4534-a1b0-21c86b96bd36.png",
+      "reference_row": 1,
+      "reference_column": 2,
+      "sha256": "2cf602304a9ef555ab84f65014f435e04233d7c6dd3c04ba9cf00cbc18b6815f"
+    },
+    "Humans/Alchemist/PlagueDoctor": {
+      "image": "res://assets/ui/cards/humans/alchemist_plaguedoctor.png",
+      "source": "res://assets/animations/characters/Humans/Alchemist/PlagueDoctor/sprite_frames.tres",
+      "title": "鸟嘴医者",
+      "group": "Alchemist",
+      "generated_source": "exec-3deb4cac-820c-4dfe-baaf-c0889d6578ca.png",
+      "reference_row": 1,
+      "reference_column": 3,
+      "sha256": "a176c0f1a17da3c8a02b5855ee0d042ff78b9d5b54ef2ae565bea6b044ea749e"
+    },
+    "Humans/Alchemist/Pyromaniac": {
+      "image": "res://assets/ui/cards/humans/alchemist_pyromaniac.png",
+      "source": "res://assets/animations/characters/Humans/Alchemist/Pyromaniac/sprite_frames.tres",
+      "title": "纵火师",
+      "group": "Alchemist",
+      "generated_source": "exec-242bbf39-2c5f-4de3-90b8-17e5a9ccda93.png",
+      "reference_row": 1,
+      "reference_column": 4,
+      "sha256": "8bf9f278811f42c233959e32c0d054aabcb9363b5ba9fc34d05ee20a33fb2bc1"
+    },
+    "Humans/Alchemist/Toxicologist": {
+      "image": "res://assets/ui/cards/humans/alchemist_toxicologist.png",
+      "source": "res://assets/animations/characters/Humans/Alchemist/Toxicologist/sprite_frames.tres",
+      "title": "萃毒师",
+      "group": "Alchemist",
+      "generated_source": "exec-8e47778e-cf97-410d-83b9-be4d4c1f0dd3.png",
+      "reference_row": 1,
+      "reference_column": 5,
+      "sha256": "72e372515df796b46f879785b17f03cf4d24ff724f60679b66d63b2373bc3cba"
+    },
+    "Humans/Assassin/Assassin": {
+      "image": "res://assets/ui/cards/humans/assassin_assassin.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Assassin/sprite_frames.tres",
+      "title": "刺客",
+      "group": "Assassin",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/rogue.png",
+      "sha256": "f2a05df4a97f7bf8245afa2536b57cd657508983c54f85c89bd678fca7017931",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/rogue.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/rogue.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A lean young assassin with visible unmasked face, short bright muted crimson-red swept hair/headwrap, dark navy fitted tunic and trousers, blue-gray boots and bracers, and a long pale curved blade held low. Remove the full demon mask, black ponytail and long decorative ribbons; match the simple red head silhouette and navy outfit. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Assassin/Duelist": {
+      "image": "res://assets/ui/cards/humans/assassin_duelist.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Duelist/sprite_frames.tres",
+      "title": "决斗家",
+      "group": "Assassin",
+      "generated_source": "exec-874958c3-0cdd-49e6-b2de-238b44c42af5.png",
+      "reference_row": 1,
+      "reference_column": 7,
+      "sha256": "44ef64e16b91688f7eaf9cc5bdfc0d8fe65c0b972cabc132d206cf45a7e0ec9c"
+    },
+    "Humans/Assassin/Nightstalker": {
+      "image": "res://assets/ui/cards/humans/assassin_nightstalker.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Nightstalker/sprite_frames.tres",
+      "title": "夜行猎手",
+      "group": "Assassin",
+      "generated_source": "exec-eb13c41c-cc40-4087-99ef-726f070b3ee7.png",
+      "reference_row": 1,
+      "reference_column": 8,
+      "sha256": "f134e48f0519290e1b87ad41a1c19f5b210f7e9fe060743b8b311a36d0945aa9"
+    },
+    "Humans/Assassin/PhantomThief": {
+      "image": "res://assets/ui/cards/humans/assassin_phantomthief.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/PhantomThief/sprite_frames.tres",
+      "title": "幻影怪盗",
+      "group": "Assassin",
+      "generated_source": "exec-38188313-fd72-458a-8534-3ce8b0bf02a5.png",
+      "reference_row": 1,
+      "reference_column": 9,
+      "sha256": "f1cedaf634676cf6555effb199ca01cd74abb7442d41b18d1c6a645289081055"
+    },
+    "Humans/Assassin/Poisoner": {
+      "image": "res://assets/ui/cards/humans/assassin_poisoner.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Poisoner/sprite_frames.tres",
+      "title": "剧毒使",
+      "group": "Assassin",
+      "generated_source": "exec-1ef37ebf-8187-4144-b590-c70a6f168e59.png",
+      "reference_row": 1,
+      "reference_column": 10,
+      "sha256": "eecc40dcc96898ac4f54e7b9483a774386e96848313de226e9e49ef8ef586c02"
+    },
+    "Humans/Assassin/Rogue": {
+      "image": "res://assets/ui/cards/humans/assassin_rogue.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Rogue/sprite_frames.tres",
+      "title": "游荡者",
+      "group": "Assassin",
+      "generated_source": "exec-66f0dd63-a629-4c8c-af71-b3e63ae7acf8.png",
+      "reference_row": 2,
+      "reference_column": 1,
+      "sha256": "91008b093280b38be71706f392f4453487c5f15547d2ef632e556584ea4c4961"
+    },
+    "Humans/Assassin/ShadowBlade": {
+      "image": "res://assets/ui/cards/humans/assassin_shadowblade.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/ShadowBlade/sprite_frames.tres",
+      "title": "影刃",
+      "group": "Assassin",
+      "generated_source": "exec-d6d74581-de7b-4844-bb64-cad6a91e7606.png",
+      "reference_row": 2,
+      "reference_column": 2,
+      "sha256": "8fded01047915e05e0271686f58f2f1c2b56eb18369f0ca61ff8bab901377e6e",
+      "correction": "Pointed charcoal-purple hood, concealed face with golden eyes, violet-black leather, bronze trim and curved dagger; remove red headband, ribbons and sash."
+    },
+    "Humans/Assassin/Shinobi": {
+      "image": "res://assets/ui/cards/humans/assassin_shinobi.png",
+      "source": "res://assets/animations/characters/Humans/Assassin/Shinobi/sprite_frames.tres",
+      "title": "影忍",
+      "group": "Assassin",
+      "generated_source": "exec-737f033e-0c70-470f-8700-d840f8c41b1d.png",
+      "reference_row": 2,
+      "reference_column": 3,
+      "sha256": "522db5e6a5a7781118ec34087596b00323ea35280e36d4552619efd73783270c"
+    },
+    "Humans/Knight/Banneret": {
+      "image": "res://assets/ui/cards/humans/knight_banneret.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Banneret/sprite_frames.tres",
+      "title": "执旗官",
+      "group": "Knight",
+      "generated_source": "exec-815c4bfe-1702-4488-9967-5458d1e6b568.png",
+      "reference_row": 2,
+      "reference_column": 4,
+      "sha256": "47baebd958e222e22a71ed27936fa7ccbd0c78bbd34b2a00b0121bc7e8a78591"
+    },
+    "Humans/Knight/Bulwark": {
+      "image": "res://assets/ui/cards/humans/knight_bulwark.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Bulwark/sprite_frames.tres",
+      "title": "铁卫",
+      "group": "Knight",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/knight.png",
+      "sha256": "525e8ee50b964dd1bb913e5e116e1c3ec1c26ba9aba1464f20f7034edb3e4adc",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/knight.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/knight.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A short dark-haired guard with an exposed face, rounded dull silver shoulder armor, blue-gray/dark navy tunic and trousers, pale steel boots and gauntlets, and a long straight pale steel sword held low. Keep the face readable, lower face uncovered as in the sprite. Replace the excessive black scarf with a simple blue-gray collar. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Knight/Cavalry": {
+      "image": "res://assets/ui/cards/humans/knight_cavalry.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Cavalry/sprite_frames.tres",
+      "title": "重骑",
+      "group": "Knight",
+      "generated_source": "exec-a7852261-7166-43bb-b896-0df698fd7572.png",
+      "reference_row": 2,
+      "reference_column": 6,
+      "sha256": "1860b8c3873b9e196089821ad43e11c6f73a46963e0a06a20bb3181801ae82eb"
+    },
+    "Humans/Knight/Commander": {
+      "image": "res://assets/ui/cards/humans/knight_commander.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Commander/sprite_frames.tres",
+      "title": "统帅",
+      "group": "Knight",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/warden.png",
+      "sha256": "749b87ca0aa51c138df5c986089a615d4c72e8a637ee45c964c8edf4dee1f51f",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/warden.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/warden.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A sturdy brown-haired bearded commander wearing a plain small ochre crown/headband, muted brick-red shoulder cape with a thin pale trim, blue-gray plate tunic and greaves, and a straight long steel sword. Keep the existing man recognizable, simplify gold fittings, match the sprite's compact red cape and blue-gray armor. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Knight/Crusader": {
+      "image": "res://assets/ui/cards/humans/knight_crusader.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Crusader/sprite_frames.tres",
+      "title": "十字军",
+      "group": "Knight",
+      "generated_source": "exec-1b1e915d-71d5-4147-a6e7-9171ff25a64d.png",
+      "reference_row": 2,
+      "reference_column": 8,
+      "sha256": "23821b503d1172d46f345a4997619db50607507242c3130ff7bfd3c571823821"
+    },
+    "Humans/Knight/Guardian": {
+      "image": "res://assets/ui/cards/humans/knight_guardian.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Guardian/sprite_frames.tres",
+      "title": "禁卫",
+      "group": "Knight",
+      "generated_source": "exec-a426ed40-031a-47a6-8aa1-7d6207b01435.png",
+      "reference_row": 2,
+      "reference_column": 9,
+      "sha256": "80ec9a944708670914332d2fc062b45f84846aee44400ff0f1bb837f01927b89"
+    },
+    "Humans/Knight/Inquisitor": {
+      "image": "res://assets/ui/cards/humans/knight_inquisitor.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Inquisitor/sprite_frames.tres",
+      "title": "审判官",
+      "group": "Knight",
+      "generated_source": "exec-6e666d1d-9936-4179-9b65-8d88c4c6f478.png",
+      "reference_row": 2,
+      "reference_column": 10,
+      "sha256": "53a57606e1105167d73d1c8f8eca1694aa2f67b3666af352df33d9fcaeac036e"
+    },
+    "Humans/Knight/Paladin": {
+      "image": "res://assets/ui/cards/humans/knight_paladin.png",
+      "source": "res://assets/animations/characters/Humans/Knight/Paladin/sprite_frames.tres",
+      "title": "圣骑",
+      "group": "Knight",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/cleric.png",
+      "sha256": "573718805d7dd4bcad1f0ba49061084cefbfc4ad7c8e6517158755a7d787888a",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/cleric.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/cleric.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: An armored paladin with a silver closed angular helmet and white plume/hair, silver-blue shoulder plates, a forest-green under-tunic/cloak, muted burgundy neck fabric, and a long pale steel sword. Match the pixel sprite's helmet and green/silver palette; simplify excessive fur and ornaments. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Monk/DrunkenFist": {
+      "image": "res://assets/ui/cards/humans/monk_drunkenfist.png",
+      "source": "res://assets/animations/characters/Humans/Monk/DrunkenFist/sprite_frames.tres",
+      "title": "醉拳宗师",
+      "group": "Monk",
+      "generated_source": "exec-6f708d8d-4d51-4cf3-8fbd-428e24744ebf.png",
+      "reference_row": 3,
+      "reference_column": 2,
+      "sha256": "44740e236528a9412f7a91fc44d962726b33a36da078d11bc69f1c41abc1f316"
+    },
+    "Humans/Monk/IronFist": {
+      "image": "res://assets/ui/cards/humans/monk_ironfist.png",
+      "source": "res://assets/animations/characters/Humans/Monk/IronFist/sprite_frames.tres",
+      "title": "铁拳",
+      "group": "Monk",
+      "generated_source": "exec-ae82e354-8d55-4021-892c-71df763db2e2.png",
+      "reference_row": 3,
+      "reference_column": 3,
+      "sha256": "5a503a4fda3e6acc5f811075e9f0510fa36746ad7cdbab6c5f67979d3e34cca0"
+    },
+    "Humans/Monk/TigerClaw": {
+      "image": "res://assets/ui/cards/humans/monk_tigerclaw.png",
+      "source": "res://assets/animations/characters/Humans/Monk/TigerClaw/sprite_frames.tres",
+      "title": "虎拳煞",
+      "group": "Monk",
+      "generated_source": "exec-f3506d04-391d-416a-aa5f-f921da8b8fc9.png",
+      "reference_row": 3,
+      "reference_column": 4,
+      "sha256": "041bb52ddb280d6afc74c361e70bb8268e091388ec8d5d6a4d5f165accf91061"
+    },
+    "Humans/Monk/WindDancer": {
+      "image": "res://assets/ui/cards/humans/monk_winddancer.png",
+      "source": "res://assets/animations/characters/Humans/Monk/WindDancer/sprite_frames.tres",
+      "title": "风舞者",
+      "group": "Monk",
+      "generated_source": "exec-8601c7a5-2f90-445a-9cf3-839b572b4fa1.png",
+      "reference_row": 3,
+      "reference_column": 5,
+      "sha256": "14d038931d1abed8eafa0377da3d2d473f06fbb3aef70bd8165ae24fa40c6b2e"
+    },
+    "Humans/Monk/ZenMaster": {
+      "image": "res://assets/ui/cards/humans/monk_zenmaster.png",
+      "source": "res://assets/animations/characters/Humans/Monk/ZenMaster/sprite_frames.tres",
+      "title": "禅心尊者",
+      "group": "Monk",
+      "generated_source": "exec-6f0934aa-71f9-4b32-8427-30f169f0bf82.png",
+      "reference_row": 3,
+      "reference_column": 6,
+      "sha256": "6d78359fc85a0e0adf4f091324f1a755f5d9776c12b5fa3d7f44857d0e53cc15"
+    },
+    "Humans/Ranger/Ballista": {
+      "image": "res://assets/ui/cards/humans/ranger_ballista.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Ballista/sprite_frames.tres",
+      "title": "重弩士",
+      "group": "Ranger",
+      "generated_source": "exec-10b63c1e-45b3-417b-9c38-2b3df368eac7.png",
+      "reference_row": 3,
+      "reference_column": 7,
+      "sha256": "959b92d7e389171278c467141bb50da3d51262b58c13195abca05f20e774f266"
+    },
+    "Humans/Ranger/Cannoneer": {
+      "image": "res://assets/ui/cards/humans/ranger_cannoneer.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Cannoneer/sprite_frames.tres",
+      "title": "炮手",
+      "group": "Ranger",
+      "generated_source": "exec-b99bb870-ba82-4cba-aff7-b2651bf63503.png",
+      "reference_row": 3,
+      "reference_column": 8,
+      "sha256": "b6d76cb50cad22ccc9aec2e02452c5098ce1da2911f2a51edda30d48a0c8bd24"
+    },
+    "Humans/Ranger/Falconer": {
+      "image": "res://assets/ui/cards/humans/ranger_falconer.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Falconer/sprite_frames.tres",
+      "title": "驯鹰师",
+      "group": "Ranger",
+      "generated_source": "exec-dc49be9c-0d78-4c77-a68f-7cb3707b5034.png",
+      "reference_row": 3,
+      "reference_column": 9,
+      "sha256": "d8061ba486cc3884b8e6e10fa22479c00d24e6794d4708373a13963c83334543"
+    },
+    "Humans/Ranger/Marksman": {
+      "image": "res://assets/ui/cards/humans/ranger_marksman.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Marksman/sprite_frames.tres",
+      "title": "神射手",
+      "group": "Ranger",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/ranger.png",
+      "sha256": "e6b5a831ea8744002c22db89496ccdc2622516cf0d3ba77725bd7addd8f67385",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/ranger.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/ranger.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: A young pale blond long-haired elf archer with pointed ears and visible unmasked face, a forest-green hooded cloak/tunic, a small muted brick-red fabric accent, brown leather bracers, and a large simple wooden longbow. Remove the fox mask and replace white hair with the sprite's pale straw blond hair; preserve the green archer identity. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Ranger/Sharpshooter": {
+      "image": "res://assets/ui/cards/humans/ranger_sharpshooter.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Sharpshooter/sprite_frames.tres",
+      "title": "狙击手",
+      "group": "Ranger",
+      "generated_source": "exec-7ee91f14-f13c-4400-b51b-825b0da3c9b5.png",
+      "reference_row": 4,
+      "reference_column": 1,
+      "sha256": "0e90208ce4c7485b52155a35b3c1400ed315a3af739650f2f16f8605ce385fb4"
+    },
+    "Humans/Ranger/Skirmisher": {
+      "image": "res://assets/ui/cards/humans/ranger_skirmisher.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Skirmisher/sprite_frames.tres",
+      "title": "标枪使",
+      "group": "Ranger",
+      "generated_source": "exec-39fbaaea-cf1f-43e8-823f-bb78b00270f0.png",
+      "reference_row": 4,
+      "reference_column": 2,
+      "sha256": "06a6774952cf3d31f2136cb405e124c351626009396a121e95adc3e5d1d41889"
+    },
+    "Humans/Ranger/Trapper": {
+      "image": "res://assets/ui/cards/humans/ranger_trapper.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Trapper/sprite_frames.tres",
+      "title": "荒原陷捕",
+      "group": "Ranger",
+      "generated_source": "exec-75c4e374-4105-42f6-bbc0-cdf22c5df75b.png",
+      "reference_row": 4,
+      "reference_column": 3,
+      "sha256": "2f0c7a5e09ab1e7dba79e356ed38cdb896318fdb27dfb5a464192c803fb85f6b"
+    },
+    "Humans/Ranger/Windrunner": {
+      "image": "res://assets/ui/cards/humans/ranger_windrunner.png",
+      "source": "res://assets/animations/characters/Humans/Ranger/Windrunner/sprite_frames.tres",
+      "title": "风行者",
+      "group": "Ranger",
+      "generated_source": "exec-53529e15-2081-43b1-bc69-96413cf33d55.png",
+      "reference_row": 4,
+      "reference_column": 4,
+      "sha256": "f1fa62faf7c916eb5854251301719e20eb73d35d89a25dc4c68d1c35219b80c1"
+    },
+    "Humans/Samurai/Berserker": {
+      "image": "res://assets/ui/cards/humans/samurai_berserker.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Berserker/sprite_frames.tres",
+      "title": "狂战",
+      "group": "Samurai",
+      "generated_source": "exec-d8234dd0-fdfd-4632-ad10-165b2718314d.png",
+      "reference_row": 4,
+      "reference_column": 5,
+      "sha256": "b774c9e5b48016aafd885e1231f45fa197743a3e0878b1d89c3ba7c5a0e5a77e"
+    },
+    "Humans/Samurai/Blademaster": {
+      "image": "res://assets/ui/cards/humans/samurai_blademaster.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Blademaster/sprite_frames.tres",
+      "title": "剑客",
+      "group": "Samurai",
+      "generated_source": "exec-ac9c68dd-451a-41bb-9f64-f9817c0c4075.png",
+      "reference_row": 4,
+      "reference_column": 6,
+      "sha256": "7f675dceef82d0c1a14fd68d83d822617d2f6bff8c548cdf3ddd3b9319d5e30e"
+    },
+    "Humans/Samurai/Executioner": {
+      "image": "res://assets/ui/cards/humans/samurai_executioner.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Executioner/sprite_frames.tres",
+      "title": "判官",
+      "group": "Samurai",
+      "generated_source": "exec-40a76c22-8316-498c-bb34-e605407ae005.png",
+      "reference_row": 4,
+      "reference_column": 7,
+      "sha256": "1ce8db4e42f9b3f187ce0daf0159905fcb4075d6e82eb49a1f7b5a4fc8f8e042"
+    },
+    "Humans/Samurai/Kensei": {
+      "image": "res://assets/ui/cards/humans/samurai_kensei.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Kensei/sprite_frames.tres",
+      "title": "破军",
+      "group": "Samurai",
+      "generated_source": "exec-6f41e929-7f1b-4db3-bef9-cd93951d5574.png",
+      "reference_row": 4,
+      "reference_column": 8,
+      "sha256": "944b7fce90e4704b337eac1dec06a1e3ec88c7e58c378ae0e34b6c3d69c9e6ea"
+    },
+    "Humans/Samurai/Ronin": {
+      "image": "res://assets/ui/cards/humans/samurai_ronin.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Ronin/sprite_frames.tres",
+      "title": "浪人",
+      "group": "Samurai",
+      "generated_source": "exec-02f56842-0acd-4d3c-9f9e-0eac810da3ed.png",
+      "reference_row": 4,
+      "reference_column": 9,
+      "sha256": "ef9809fd111cedff2aa4f1a5b6b88dc481f4a441324a3fa090687882c6188128"
+    },
+    "Humans/Samurai/Spellblade": {
+      "image": "res://assets/ui/cards/humans/samurai_spellblade.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Spellblade/sprite_frames.tres",
+      "title": "魔刃武士",
+      "group": "Samurai",
+      "generated_source": "exec-a47d6492-e1a2-49e3-938a-9a9b5f876057.png",
+      "reference_row": 4,
+      "reference_column": 10,
+      "sha256": "a0efad3ea8654ffc477e0f65d921b141fb7a3c6997aa80b6109a76b415daa4e9"
+    },
+    "Humans/Samurai/SwordSaint": {
+      "image": "res://assets/ui/cards/humans/samurai_swordsaint.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/SwordSaint/sprite_frames.tres",
+      "title": "剑圣",
+      "group": "Samurai",
+      "generated_source": "exec-8e1da8ed-00ff-42c4-8f3f-77fd7269ffce.png",
+      "reference_row": 5,
+      "reference_column": 1,
+      "sha256": "49911a0a3d5581a401f8d2c58a11209e0b2a44d4c56c71c6f71969a84bcefd50"
+    },
+    "Humans/Samurai/Warlord": {
+      "image": "res://assets/ui/cards/humans/samurai_warlord.png",
+      "source": "res://assets/animations/characters/Humans/Samurai/Warlord/sprite_frames.tres",
+      "title": "战将",
+      "group": "Samurai",
+      "generated_source": "exec-606aa3fd-e6f8-40f8-be77-61d4c2f01cf5.png",
+      "reference_row": 5,
+      "reference_column": 2,
+      "sha256": "f1a4cdadfed04c10108e2fd71a3d81aab460f476a0a5c2ac2471a4671d259919"
+    },
+    "Humans/Warlock/Archon": {
+      "image": "res://assets/ui/cards/humans/warlock_archon.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Archon/sprite_frames.tres",
+      "title": "执政官",
+      "group": "Warlock",
+      "generated_source": "exec-52d74bd1-a42a-427a-aabd-d7dcee7d17bf.png",
+      "reference_row": 5,
+      "reference_column": 3,
+      "sha256": "18bd543555f5cffcb9986c2e53a31775cf003b4c3df7f3fff38d9903f13c4f96"
+    },
+    "Humans/Warlock/Chronomancer": {
+      "image": "res://assets/ui/cards/humans/warlock_chronomancer.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Chronomancer/sprite_frames.tres",
+      "title": "时序法师",
+      "group": "Warlock",
+      "generated_source": "exec-290e8350-a500-40d5-8cc4-bbdfed324146.png",
+      "reference_row": 5,
+      "reference_column": 4,
+      "sha256": "e6932648f531166f7af2df93e2ea45aea9545ffe9adb462e978606a499e8d134"
+    },
+    "Humans/Warlock/Electromancer": {
+      "image": "res://assets/ui/cards/humans/warlock_electromancer.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Electromancer/sprite_frames.tres",
+      "title": "雷鸣术士",
+      "group": "Warlock",
+      "generated_source": "exec-576ea737-0557-403f-93e0-ddf2d044b1c5.png",
+      "reference_row": 5,
+      "reference_column": 5,
+      "sha256": "fea360bdfecb02cffa0f816449ebcc4eb290170ff39cc09501aa729491462ca7"
+    },
+    "Humans/Warlock/Evoker": {
+      "image": "res://assets/ui/cards/humans/warlock_evoker.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Evoker/sprite_frames.tres",
+      "title": "爆破法师",
+      "group": "Warlock",
+      "generated_source": "exec-32a4a1a2-3735-4e5e-9347-03ef8e411785.png",
+      "reference_row": 5,
+      "reference_column": 6,
+      "sha256": "1d67e8917679a7a697f6b4c9bdbdb1e61ad22a1c02019e07ab4b26b51b9d8b23"
+    },
+    "Humans/Warlock/Necromancer": {
+      "image": "res://assets/ui/cards/humans/warlock_necromancer.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Necromancer/sprite_frames.tres",
+      "title": "死灵法师",
+      "group": "Warlock",
+      "generated_source": "exec-702e7560-0904-4ff8-bf90-a074f356bcda.png",
+      "reference_row": 5,
+      "reference_column": 7,
+      "sha256": "e800180863ba5c683885f0123e0a5b29eeaa1a0d5794943a7a189a69bf862018"
+    },
+    "Humans/Warlock/Pyromancer": {
+      "image": "res://assets/ui/cards/humans/warlock_pyromancer.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Pyromancer/sprite_frames.tres",
+      "title": "火炎术士",
+      "group": "Warlock",
+      "generated_source": "exec-2e907dd0-473c-4013-8c74-8532cbf8e2e8.png",
+      "reference_row": 5,
+      "reference_column": 8,
+      "sha256": "d6a82782b54a00f758a02e71328e28d8fc428afb5b7d0880b1c364f5809d04b1"
+    },
+    "Humans/Warlock/Sorcerer": {
+      "image": "res://assets/ui/cards/humans/warlock_sorcerer.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Sorcerer/sprite_frames.tres",
+      "title": "法师",
+      "group": "Warlock",
+      "generated_source": "res://assets/ui/cards/authoring/source/gameplay_identity/mage.png",
+      "sha256": "53f57194050ea62be3cb60a447fa664b8eb11062f947c73eb8c31b0e9520efda",
+      "source_original": "res://assets/ui/cards/authoring/source/gameplay_identity/mage.png",
+      "reference_sprite": "res://assets/ui/cards/reference/gameplay_identity/mage.png",
+      "identity_prompt": "Use case: identity-preserve. Image 1 is the edit target, an existing finished collectible character card illustration. Image 2 is the authoritative battle-sprite identity reference. Edit ONLY the character's identity, clothing, weapon silhouette and palette to faithfully match image 2: An elderly bearded human wizard with an exposed pale face under a deep blue hood, a short white beard, blue outer hooded coat edged in pale ochre, plum-purple tunic and trousers, dark belt, and a crooked wooden staff with a tiny mint-green light. Remove the fox mask and pointed wide hat; match the blue hood silhouette and older face in the sprite. Retain image 1's refined hand-painted gouache on warm washi paper, muted ivory/ink/blue-green palette, waist-up portrait composition, quiet Japanese mountain/shrine background, soft upper-left daylight and mature proportions. Render a richly illustrated human, not enlarged pixel blocks; translate the exact sprite identity into this established card style. Preserve the original portrait aspect ratio 3:4, subject fills the frame, full bleed background, no border, no words or numbers, no new accessories not present in the sprite. Restrained dark fantasy Japanese game art, elegant readable silhouette at small card size.",
+      "identity_refinement_date": "2026-11-08"
+    },
+    "Humans/Warlock/Warlock": {
+      "image": "res://assets/ui/cards/humans/warlock_warlock.png",
+      "source": "res://assets/animations/characters/Humans/Warlock/Warlock/sprite_frames.tres",
+      "title": "术士",
+      "group": "Warlock",
+      "generated_source": "exec-ce68045a-99b2-4a55-bfa2-6a2b19876a17.png",
+      "reference_row": 5,
+      "reference_column": 10,
+      "sha256": "ffb682cc6d47397713d0fce51af028b2edb38c23662ad99abae90c9e37e21973"
+    }
+  },
+  "prompt_file": "res://assets/ui/cards/humans/prompts.json",
+  "identity_refinement_prompt_file": "res://assets/ui/cards/authoring/source/gameplay_identity/prompts.json"
+}

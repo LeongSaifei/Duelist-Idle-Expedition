@@ -1,0 +1,30 @@
+{
+  "unit": "Monsters/Void/RiftColossus",
+  "roles": [
+    "Monsters/Void/RiftColossus",
+    "Monsters/Void/RiftColossus/GroundRift"
+  ],
+  "frame_count": 49,
+  "logical_body_height": 64,
+  "logical_canvas": [
+    162,
+    162
+  ],
+  "logical_pivot": [
+    81,
+    101
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    324,
+    324
+  ],
+  "resource_pivot": [
+    162,
+    202
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_riftcolossus_91127650b896/RiftColossus_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 6661
+}

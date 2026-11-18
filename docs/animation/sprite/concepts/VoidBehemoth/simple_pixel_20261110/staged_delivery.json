@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Void/VoidBehemoth",
+  "roles": [
+    "Monsters/Void/VoidBehemoth",
+    "Monsters/Void/VoidBehemoth/BlackholeVFX"
+  ],
+  "frames": 48,
+  "colors": {
+    "Monsters/Void/VoidBehemoth": 15,
+    "Monsters/Void/VoidBehemoth/BlackholeVFX": 8
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_voidbehemoth_8d0e38fea93b/VoidBehemoth_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "8d0e38fea93b"
+}

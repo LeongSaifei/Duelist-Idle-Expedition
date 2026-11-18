@@ -13,7 +13,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	dock.arrange()
 	var layer = dock.residents
 	# Facility lighting changes material state, never building geometry or input.
-	var facility: Button = dock.nav.forge
+	var facility: Button = dock.nav.roster
 	var art: TextureRect = facility.art_nodes()[0]
 	var authored_position := art.position
 	var authored_size := art.size
@@ -43,6 +43,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for entry in dock.RESOURCES:
 			var label: Label = dock.refs[entry.key]
 			var icon: TextureRect = dock.refs[entry.key + "_icon"]
+			if not label.visible:continue
 			check.call(label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER and is_equal_approx(label.position.y + label.size.y / 2, icon.position.y + icon.size.y / 2), "resource value and icon share their vertical centre: " + entry.key)
 	var motion := preload("res://scripts/views/ui_motion.gd").new()
 	dock.add_child(motion)

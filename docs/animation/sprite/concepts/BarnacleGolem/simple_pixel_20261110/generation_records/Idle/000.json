@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Abyssal/BarnacleGolem",
+  "role_id": "Monsters/Abyssal/BarnacleGolem",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 0,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "Canonical resting pose, first of8 idle states",
+  "prompt": "Use case: stylized-concept. Asset type: ONE isolated idle pose for a non-graphic fantasy game monster, BarnacleGolem. Image1 and Image3 are mandatory SIMPLE LOW-RESOLUTION PIXEL STYLE references and the strict detail ceiling. Image2 is the existing monster IDENTITY reference only: retain its anatomy, recognizable equipment and main colors, but radically simplify its many textures and tiny details to match the approved style references. Do not copy another creature identity. Subject: A bulky dark-wood shipwreck golem with two heavy block arms and two short legs, three pale barnacle clusters across shoulders and chest, and a single small teal eye. Planks in big shapes, no dozens of small barnacles or woodgrain. Design for a logical body height of 52px. The source must look like a nearest-neighbor enlargement of that tiny sprite: BIG consistent square steps and a few flat connected clusters, around12-18 opaque design colors, simplified face and anatomy, only2-3 flat colors per material. Body is fully inside a square transparent canvas with generous empty margins on all four sides. Three-quarter side battle view facing RIGHT, neutral resting pose, equipment close to body, full subject visible. Flat unlit opaque fills alpha255, actual alpha0 everywhere outside and in open gaps. No floor, ground/contact/cast/drop shadow, ambient occlusion, halo, glow, gradient, highlights, fine lines, texture, ornate trim, antialiasing, checkerboard, scenery, text, grid, sheet, duplicate figure, multiple states, victims, blood or wounds. Not a detailed illustration with a pixel filter. The 2x final resource density must NOT add detail. Exactly ONE canonical idle pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/BarnacleGolem/raw/Idle/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/references/approved_monsters_20261110/019.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-c6205cf7-4f1a-4539-93ae-a442e64641f6.png",
+  "source_sha256": "a0f87e39064edb49d222b22e506f75cc165d75e17182b7867ceaeaa8bd6ee80f",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Idle/000.png",
+  "generator": "built-in image_gen"
+}

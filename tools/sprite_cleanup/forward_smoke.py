@@ -77,6 +77,8 @@ concept=root/'docs/animation/sprite/concepts/PublishedProbe'
 shutil.copytree(root/'docs/animation/sprite/concepts/SkillProbe',concept)
 manifest=json.loads((concept/'animation.json').read_text())
 manifest['unit_name']='PublishedProbe'
+manifest['processing']={'character_colors':18,'alpha_mode':'binary','alpha_threshold':128}
+manifest['alpha_threshold']=128
 manifest['effects']=[{'id':'Humans/Assassin/PublishedProbe/TestSpark','manifest':'../TestSpark/animation.json'}]
 (concept/'animation.json').write_text(json.dumps(manifest))
 before={str(p.relative_to(root/'assets')):hashlib.sha256(p.read_bytes()).hexdigest()
@@ -88,6 +90,45 @@ delivery=json.loads((concept/'delivery.json').read_text());assert delivery['colo
 hd_png=root/'.tools/sprite_cleanup/work/versions/no_filter_probe/PublishedProbe_hd/sprites/Humans/Assassin/PublishedProbe/Idle/000.png'
 assert hd_png.read_bytes()==(root/'assets/sprites/Humans/Assassin/PublishedProbe/Idle/000.png').read_bytes()
 assert not (root/'.tools/sprite_cleanup/work/versions/no_filter_probe/PublishedProbe_tone').exists()
+# Revisions must refuse missing history before touching runtime, and replace only
+# the requested existing character and explicitly owned effect after backup.
+backup=root/'archive/character_revisions/probe'
+before={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in (root/'assets').rglob('*') if p.is_file()}
+args=[py,'tools/sprite_cleanup/revise_single_unit.py','--unit','Humans/Assassin/PublishedProbe',
+      '--manifest',str(concept/'animation.json'),'--stamp','revision_probe','--backup',str(backup)]
+rejected=subprocess.run(args,cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+assert rejected.returncode != 0 and 'Missing or mismatched history backup' in rejected.stdout
+for relative,expected in before.items():assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==expected
+for relative in before:
+ target=backup/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/relative,target)
+manifest['animations']['Idle']['frames']=[{'source':'0.png','anchor':[16,24],'duration':1},
+                                        {'source':'1.png','anchor':[16,24],'duration':1}]
+(concept/'animation.json').write_text(json.dumps(manifest))
+# Finder metadata is not an art resource and must not require a history backup.
+(root/'assets/sprites/Humans/Assassin/PublishedProbe/.DS_Store').write_bytes(b'finder metadata')
+call(args)
+prefixes=['assets/sprites/Humans/Assassin/PublishedProbe/',
+          'assets/animations/characters/Humans/Assassin/PublishedProbe/']
+for relative,expected in before.items():
+ if any(relative.startswith(p) for p in prefixes) or Path(relative).name in ['asset_manifest.json','gallery_catalog.json']:continue
+ assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==expected
+call([py,'tools/sprite_cleanup/verify_current.py'])
+revised=json.loads((root/'assets/animations/characters/gallery_catalog.json').read_text())
+role=next(r for r in revised['roles'] if r['id']=='Humans/Assassin/PublishedProbe')
+assert next(a for a in role['animations'] if a['name']=='idle')['frame_count']==2
+assert (root/'.tools/sprite_cleanup/work/history/revision_probe/sprites/Humans/Assassin/PublishedProbe/Idle/000.png').exists()
+# A later whole-project rebuild must keep the revised role's authored style,
+# while legacy/default roles and every already-published PNG remain unchanged.
+before_rebuild={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (root/'assets/sprites').rglob('*.png')}
+call([py,'tools/sprite_cleanup/build_hd.py','--rebuild'])
+mixed=json.loads((root/'.tools/sprite_cleanup/work/versions/samurai_hd_v2/report.json').read_text())
+probe=next(r for r in mixed['roles'] if r['id']=='Humans/Assassin/PublishedProbe')
+assert probe['processing']['character_colors']==18 and probe['processing']['alpha_threshold']==128
+call([py,'tools/sprite_cleanup/publish_current.py'])
+for relative,expected in before_rebuild.items():
+ assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==expected
 (root/'project.godot').write_text('config_version=5\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
 script=root/'scripts/views/character_library.gd';script.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/'scripts/views/character_library.gd',script)
 (root/'probe.gd').write_text('''extends SceneTree

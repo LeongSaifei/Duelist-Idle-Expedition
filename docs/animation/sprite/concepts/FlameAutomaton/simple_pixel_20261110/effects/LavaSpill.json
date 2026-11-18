@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "FlameAutomatonLavaSpill",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/LavaSpill/LavaSpill/000.png",
+    "body_height_px": 400,
+    "target_height_px": 28
+  },
+  "calibration_notes": "Hand-selected complete molten pool y420..820 maps28 logical pixels. A fixed ground pool center preserves the shallow footprint across all six poses.",
+  "animations": {
+    "LavaSpill": {
+      "fps": 24.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/000.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/001.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/002.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/003.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/004.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/LavaSpill/LavaSpill/005.png",
+          "anchor": [
+            625,
+            760
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

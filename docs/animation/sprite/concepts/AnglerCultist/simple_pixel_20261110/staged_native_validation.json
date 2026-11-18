@@ -1,0 +1,8 @@
+{
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "fingerprint": "ab52ceaad726",
+  "runtime_published": false,
+  "native_checks": "passed",
+  "samples": 24,
+  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
+}

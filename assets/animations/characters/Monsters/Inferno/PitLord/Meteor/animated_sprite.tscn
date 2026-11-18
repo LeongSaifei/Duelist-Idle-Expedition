@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Monsters/Inferno/PitLord/Meteor/sprite_frames.tres" id="frames"]
 
-[node name="PitLord" type="AnimatedSprite2D"]
+[node name="PitLordMeteor" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

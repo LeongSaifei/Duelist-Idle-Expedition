@@ -9,6 +9,7 @@ var offers := {}
 var motion_enabled := true
 var card_height := 104.0
 func _ready() -> void:
+	summary.mouse_filter = Control.MOUSE_FILTER_PASS
 	resized.connect(_resize_slots)
 	slots.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 func set_card_height(value: float) -> void:
@@ -38,7 +39,7 @@ func _can_drop_data(_position: Vector2, data: Variant) -> bool:
 	return can_deploy(data)
 func _drop_data(_position: Vector2, data: Variant) -> void:
 	request_deploy(data)
-@onready var summary: Label = $Summary
+@onready var summary: Label = $Header/Summary
 @onready var slots: GridContainer = $Slots
 var members: Array = []
 

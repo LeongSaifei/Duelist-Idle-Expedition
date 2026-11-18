@@ -4,15 +4,15 @@
 
 ## 尺寸与风格约定
 
-- 正式运行 PNG：统一 **32×32**，透明背景。
-- 主体最长边：统一 **24 像素**，其余留白居中，四周至少 4 像素。
+- 正式运行 PNG：统一 **96×96**，透明背景。
+- 主体最长边：统一 **80 像素**，其余留白居中，四周至少 8 像素。
 - 所有图标使用同一套 11 色色板；透明度仅为 0 或 1，保持清晰像素边缘。
-- 成就册统一使用 64×64 显示区，精确 2 倍最近邻显示；主体最长边在屏幕上均为 48 像素。
+- 成就卡使用 48×48 逻辑显示区，通知使用 64×64；按显示区完整取景并使用线性过滤，适配高 DPI。取消旧版 40px 槽位只显示 32px 图片的向下取整。
 - 动效采用轻微 1 像素浮动与短暂解锁光芒，取消常驻环绕星芒。
 
 ## 文件
 
-- `*.png`：经过规范化的正式 32px 图标，名称对应成就 ID。
+- `*.png`：经过规范化的正式 96px 图标，名称对应成就 ID。
 - `originals/*.png`：内置 `image_gen` 独立生成的原图，保留原始文件与透明通道。
 - `prompts.json`：当前 15 张图的完整生成提示词。
 - `manifest.json`：运行尺寸、主体范围、色板及运行图 / 原图 SHA-256。
@@ -29,7 +29,7 @@ Godot --headless --path . --editor --import --quit
 Godot --path . --script tools/icons/preview_achievement_icons.gd
 ```
 
-编译工具先以最近邻缩放和统一色板处理原图，再根据实际不透明主体统一尺寸、居中到 32px 画布，更新清单。原图不会被修改。预览输出到 `artifacts/achievement-icons-simple.png`，不会读写玩家存档。
+编译工具先以最近邻缩放和统一色板处理原图，再根据实际不透明主体统一尺寸、居中到 96px 画布，更新清单。原图不会被修改。预览输出到 `.local/artifacts/achievement-icons-simple.png`，不会读写玩家存档。
 
 仅检查单枚武士兜的编译效果：
 
@@ -38,3 +38,5 @@ Godot --headless --path . --script tools/icons/build_achievement_icons.gd -- --s
 ```
 
 这套图片不加入通用 24px SVG 图标清单或 `icon_animations.tres`；没有额外的动画帧图集。
+
+编译器会清理量化后与主体断开的 1–3px 输出碎点，再归一化主体。原始生成 PNG 不变；清理前的运行图和清单保存在 `archive/ui/achievements/pre_refinement_20261108/`。

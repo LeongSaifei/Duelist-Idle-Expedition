@@ -8,10 +8,10 @@ signal settings_requested
 signal quit_requested
 var drag_handle: Button
 var heading: Label
-var detail: Label
+var detail: RichTextLabel
 var progress: ProgressBar
 var progress_label: Label
-var resources: Label
+var resources: RichTextLabel
 var expand_button: Button
 var expedition_button: Button
 var settings_button: Button
@@ -23,6 +23,7 @@ func _ready() -> void:
 	var nodes := Bindings.collect(self, "floating_ref")
 	for key in nodes:
 		set(key, nodes[key])
+	heading.mouse_filter = Control.MOUSE_FILTER_PASS
 	drag_handle.gui_input.connect(func(event):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			drag_requested.emit())
@@ -32,9 +33,11 @@ func _ready() -> void:
 	expedition_button.pressed.connect(func(): expedition_requested.emit())
 	_render()
 
-func set_camp_status(description: String, resource_text: String, fraction: float, caption: String) -> void:
+func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, resource_hint: String = "") -> void:
 	camp = {"title": "营地休整", "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
-	resources.text = resource_text
+	resources.set_value(resource_text)
+	if not resource_hint.is_empty():
+		resources.tooltip_text = resource_hint
 	_render()
 
 func set_activity(title: String, description: String, fraction := -1.0) -> void:
@@ -52,8 +55,7 @@ func _render() -> void:
 	var status := camp if activity.is_empty() else activity
 	heading.text = str(status.get("title", "营地休整"))
 	heading.tooltip_text = heading.text
-	detail.text = str(status.get("detail", ""))
-	detail.tooltip_text = detail.text
+	detail.set_value(str(status.get("detail", "")))
 	var fraction := float(status.get("progress", -1.0))
 	progress.visible = fraction >= 0.0
 	progress.value = fraction * 100.0

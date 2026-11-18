@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/AnglerCultist",
+  "role_id": "Monsters/Abyssal/AnglerCultist",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110",
+  "action": "Attack",
+  "index": 4,
+  "runtime_action": "attack",
+  "kind": "main",
+  "pose": "Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AnglerCultist, action attack. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A hunched anglerfish cultist in a ragged dark-indigo robe, one coral staff, blunt fish face and one curved lure ending in a flat amber disk. Two short feet. No glowing halo or fine coral texture. Logical body height 42px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Gather hands/staff near the torso, raise or draw back the leading arm, extend a clear compact casting/claw gesture toward RIGHT, follow through, lower and recover. No target, wound or large detached effect. CURRENT KEY: full action extension toward RIGHT. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AnglerCultist/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-0c4faf5c-7b4a-4911-8d4c-f419bf2ee64b.png",
+  "source_sha256": "e867807345a79a98f1ad159e0ad2d148cb478fdabaa15c4ddb04fab339e244bd",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack/004.png",
+  "generator": "built-in image_gen"
+}

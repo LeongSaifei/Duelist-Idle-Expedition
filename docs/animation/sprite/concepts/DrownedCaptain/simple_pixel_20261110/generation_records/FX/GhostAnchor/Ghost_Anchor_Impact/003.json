@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Abyssal/DrownedCaptain",
+  "role_id": "Monsters/Abyssal/DrownedCaptain/GhostAnchor",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110",
+  "action": "FX/GhostAnchor/Ghost_Anchor_Impact",
+  "index": 3,
+  "runtime_action": "ghost_anchor_impact",
+  "kind": "effect",
+  "pose": "One-shot phase 4/6: peak compact form Render only the compact impact/burst state, no intact creature or shooter.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GhostAnchor, runtime action ghost_anchor_impact. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. ONE compact muted-cyan spectral anchor with two large simple chain links, clear flat silhouette, no captain or arm. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 24 logical pixels high, within a 162x162 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 4/6: peak compact form Render only the compact impact/burst state, no intact creature or shooter. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110/raw/FX/GhostAnchor/Ghost_Anchor_Impact/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-975c76ae-5889-4475-9b78-8875c2b1ff21.png",
+  "source_sha256": "894fdcfc8236fa2b939f6d34b83441e7aaf8d91176c98bb21413c83811ca3f41",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/GhostAnchor/Ghost_Anchor_Impact/003.png",
+  "generator": "built-in image_gen"
+}

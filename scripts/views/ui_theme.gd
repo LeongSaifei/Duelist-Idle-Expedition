@@ -36,52 +36,71 @@ static func pixel_box(background: String, border := "78685e", padding := 8) -> S
 	return style
 
 const ICONS := {
-	"home": preload("res://assets/ui/icons/source/home.svg"),
-	"weapon": preload("res://assets/ui/icons/source/weapon.svg"),
-	"member": preload("res://assets/ui/icons/source/member.svg"),
-	"party": preload("res://assets/ui/icons/source/party.svg"),
-	"recruit": preload("res://assets/ui/icons/source/recruit.svg"),
-	"book": preload("res://assets/ui/icons/source/book.svg"),
-	"coin": preload("res://assets/ui/icons/source/coin.svg"),
-	"wood": preload("res://assets/ui/icons/source/wood.svg"),
-	"iron": preload("res://assets/ui/icons/source/iron.svg"),
-	"metal": preload("res://assets/ui/icons/source/metal.svg"),
-	"armor": preload("res://assets/ui/icons/source/armor.svg"),
-	"accessory": preload("res://assets/ui/icons/source/accessory.svg"),
-	"skill": preload("res://assets/ui/icons/source/skill.svg"),
-	"forge": preload("res://assets/ui/icons/source/forge.svg"),
-	"camp": preload("res://assets/ui/icons/source/camp.svg"),
-	"pvp": preload("res://assets/ui/icons/source/pvp.svg"),
-	"settings": preload("res://assets/ui/icons/source/settings.svg"),
-	"save": preload("res://assets/ui/icons/source/save.svg"),
-	"move": preload("res://assets/ui/icons/source/move.svg"),
-	"eye": preload("res://assets/ui/icons/source/eye.svg"),
-	"exit": preload("res://assets/ui/icons/source/exit.svg"),
-	"compact": preload("res://assets/ui/icons/source/compact.svg"),
-	"map": preload("res://assets/ui/icons/source/map.svg"),
-	"start": preload("res://assets/ui/icons/source/start.svg"),
-	"upgrade": preload("res://assets/ui/icons/source/upgrade.svg"),
-	"expand": preload("res://assets/ui/icons/source/expand.svg"),
-	"reward": preload("res://assets/ui/icons/source/reward.svg"),
-	"restore": preload("res://assets/ui/icons/source/restore.svg"),
-	"reset": preload("res://assets/ui/icons/source/reset.svg"),
-	"help": preload("res://assets/ui/icons/source/help.svg"),
-	"close": preload("res://assets/ui/icons/source/close.svg"),
-	"confirm": preload("res://assets/ui/icons/source/confirm.svg"),
-	"play": preload("res://assets/ui/icons/source/play.svg"),
-	"pause": preload("res://assets/ui/icons/source/pause.svg"),
-	"previous": preload("res://assets/ui/icons/source/previous.svg"),
-	"next": preload("res://assets/ui/icons/source/next.svg"),
-	"room": preload("res://assets/ui/icons/source/room.svg"),
-	"join": preload("res://assets/ui/icons/source/join.svg"),
-	"monster": preload("res://assets/ui/icons/source/monster.svg"),
-	"familiar": preload("res://assets/ui/icons/source/familiar.svg"),
-	"search": preload("res://assets/ui/icons/source/search.svg"),
-	"health": preload("res://assets/ui/icons/source/health.svg"),
-	"defense": preload("res://assets/ui/icons/source/defense.svg"),
-	"speed": preload("res://assets/ui/icons/source/speed.svg"),
-	"lock": preload("res://assets/ui/icons/source/lock.svg"),
+	"home": preload("res://assets/ui/icons/source/camp/home.svg"),
+	"weapon": preload("res://assets/ui/icons/source/combat/weapon.svg"),
+	"member": preload("res://assets/ui/icons/source/camp/member.svg"),
+	"party": preload("res://assets/ui/icons/source/camp/party.svg"),
+	"recruit": preload("res://assets/ui/icons/source/camp/recruit.svg"),
+	"book": preload("res://assets/ui/icons/source/controls/book.svg"),
+	"coin": preload("res://assets/ui/icons/source/resources/coin.svg"),
+	"wood": preload("res://assets/ui/icons/source/resources/wood.svg"),
+	"iron": preload("res://assets/ui/icons/source/resources/iron.svg"),
+	"metal": preload("res://assets/ui/icons/source/resources/metal.svg"),
+	"hide": preload("res://assets/ui/icons/source/resources/hide.svg"),
+	"dust": preload("res://assets/ui/icons/source/resources/dust.svg"),
+	"ash": preload("res://assets/ui/icons/source/resources/ash.svg"),
+	"amber": preload("res://assets/ui/icons/source/resources/amber.svg"),
+	"armor": preload("res://assets/ui/icons/source/combat/armor.svg"),
+	"accessory": preload("res://assets/ui/icons/source/combat/accessory.svg"),
+	"skill": preload("res://assets/ui/icons/source/combat/skill.svg"),
+	"forge": preload("res://assets/ui/icons/source/camp/forge.svg"),
+	"camp": preload("res://assets/ui/icons/source/camp/camp.svg"),
+	"pvp": preload("res://assets/ui/icons/source/combat/pvp.svg"),
+	"settings": preload("res://assets/ui/icons/source/system/settings.svg"),
+	"save": preload("res://assets/ui/icons/source/system/save.svg"),
+	"move": preload("res://assets/ui/icons/source/system/move.svg"),
+	"eye": preload("res://assets/ui/icons/source/system/eye.svg"),
+	"exit": preload("res://assets/ui/icons/source/system/exit.svg"),
+	"compact": preload("res://assets/ui/icons/source/system/compact.svg"),
+	"map": preload("res://assets/ui/icons/source/expedition/map.svg"),
+	"start": preload("res://assets/ui/icons/source/expedition/start.svg"),
+	"upgrade": preload("res://assets/ui/icons/source/camp/upgrade.svg"),
+	"expand": preload("res://assets/ui/icons/source/camp/expand.svg"),
+	"reward": preload("res://assets/ui/icons/source/resources/reward.svg"),
+	"restore": preload("res://assets/ui/icons/source/system/restore.svg"),
+	"reset": preload("res://assets/ui/icons/source/system/reset.svg"),
+	"help": preload("res://assets/ui/icons/source/system/help.svg"),
+	"close": preload("res://assets/ui/icons/source/controls/close.svg"),
+	"confirm": preload("res://assets/ui/icons/source/controls/confirm.svg"),
+	"play": preload("res://assets/ui/icons/source/controls/play.svg"),
+	"pause": preload("res://assets/ui/icons/source/controls/pause.svg"),
+	"previous": preload("res://assets/ui/icons/source/controls/previous.svg"),
+	"next": preload("res://assets/ui/icons/source/controls/next.svg"),
+	"room": preload("res://assets/ui/icons/source/controls/room.svg"),
+	"join": preload("res://assets/ui/icons/source/controls/join.svg"),
+	"monster": preload("res://assets/ui/icons/source/combat/monster.svg"),
+	"search": preload("res://assets/ui/icons/source/controls/search.svg"),
+	"health": preload("res://assets/ui/icons/source/combat/health.svg"),
+	"defense": preload("res://assets/ui/icons/source/combat/defense.svg"),
+	"speed": preload("res://assets/ui/icons/source/combat/speed.svg"),
+	"lock": preload("res://assets/ui/icons/source/system/lock.svg"),
+	"refresh": preload("res://assets/ui/icons/source/camp/refresh.svg"),
+	"training": preload("res://assets/ui/icons/source/camp/training.svg"),
+	"classes": preload("res://assets/ui/icons/source/camp/classes.svg"),
+	"history": preload("res://assets/ui/icons/source/system/history.svg"),
+	"retry": preload("res://assets/ui/icons/source/expedition/retry.svg"),
+	"replay": preload("res://assets/ui/icons/source/controls/replay.svg"),
+	"back": preload("res://assets/ui/icons/source/controls/back.svg"),
+	"retreat": preload("res://assets/ui/icons/source/expedition/retreat.svg"),
+	"display": preload("res://assets/ui/icons/source/system/display.svg"),
+	"pin": preload("res://assets/ui/icons/source/system/pin.svg"),
+	"motion": preload("res://assets/ui/icons/source/system/motion.svg"),
+	"tools": preload("res://assets/ui/icons/source/system/tools.svg"),
+	"folder": preload("res://assets/ui/icons/source/system/folder.svg"),
 }
+
+static func resource_symbol(key: String) -> String:
+	return {"gold":"coin","metals":"metal"}.get(key,key)
 
 static func icon(symbol: String) -> Texture2D:
 	if not ICONS.has(symbol):
@@ -93,6 +112,7 @@ static func button_icon(button: Button, symbol: String, width := 20) -> void:
 		button.get_meta("ui_icon_player").set_symbol(symbol)
 	else:
 		button.icon = icon(symbol)
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", width)
 	button.add_theme_constant_override("h_separation", 6)
@@ -118,6 +138,16 @@ static func ornament(background: String, border := "b6a17c", padding := 12, kind
 	style.border_color = Color(border)
 	style.set_content_margin_all(padding)
 	return style
+
+## Ten logical pixels keep overflow discoverable and the thumb usable at any DPI.
+## Use flat fills: the ornamental panel renderer skips tracks narrower than 4px.
+static func configure_scrollbars(theme: Theme) -> void:
+	for type in ["VScrollBar", "HScrollBar"]:
+		for state in ["scroll", "scroll_focus"]:
+			theme.set_stylebox(state, type, box("ddd2b9", "c4b393", 3, 5))
+		for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+			var color := "947957" if state == "grabber" else "71583d"
+			theme.set_stylebox(state, type, box(color, color, 3, 5))
 
 static func create() -> Theme:
 	return preload("res://assets/ui/game_theme.tres").duplicate()

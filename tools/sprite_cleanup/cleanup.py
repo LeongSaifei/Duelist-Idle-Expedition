@@ -11,7 +11,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, resolve_source
+from asset_paths import SOURCE_SPRITES, SOURCE_ANIMATIONS, resolve_source, is_active_role
 
 ROOT = Path(__file__).resolve().parents[2]
 STYLE = Path(__file__).with_name("style.json")
@@ -38,9 +38,9 @@ def nearest(colors, palette_lab):
     return np.concatenate(result) if result else np.array([], dtype=int)
 
 
-def palette_histogram(image, palette_lab):
+def palette_histogram(image, palette_lab, alpha_threshold=1):
     rgba = np.asarray(image.convert("RGBA"))
-    rgb = rgba[:, :, :3][rgba[:, :, 3] > 0]
+    rgb = rgba[:, :, :3][rgba[:, :, 3] >= alpha_threshold]
     if not len(rgb):
         return np.zeros(len(palette_lab), dtype=np.int64)
     colors, counts = np.unique(rgb, axis=0, return_counts=True)
@@ -69,6 +69,12 @@ def choose_palette(histogram, labs, maximum):
 def clean_frame(image, palette, config):
     rgba = np.array(image.convert("RGBA"))
     original = rgba.copy()
+    # Opt-in for newly drawn flat pixel sprites. Legacy exports retain their
+    # exact alpha; this raster rule is never applied to existing sheets.
+    if config.get("alpha_mode") == "binary":
+        threshold = int(config.get("alpha_threshold", 128))
+        rgba[:, :, 3] = np.where(rgba[:, :, 3] >= threshold, 255, 0)
+        rgba[:, :, :3][rgba[:, :, 3] == 0] = 0
     mask = rgba[:, :, 3] > 0
     if not mask.any():
         return Image.fromarray(rgba), 0
@@ -101,7 +107,7 @@ def clean_frame(image, palette, config):
                    & (lightness[ids, winner] <= config["lightness_distance"]))
         ids[replace] = winner[replace]
     rgba[:, :, :3][mask] = palette[ids[mask]]
-    # Transparent RGB is also retained. Alpha is never rounded or thresholded.
+    # Default exports retain transparent RGB and alpha exactly as before.
     changed = int(np.count_nonzero(np.any(rgba[:, :, :3] != original[:, :, :3], axis=2) & mask))
     return Image.fromarray(rgba), changed
 
@@ -133,7 +139,7 @@ def discover(characters, categories, all_characters):
         role = resource.parent.relative_to(base).as_posix()
         parts = role.split("/")
         # Effects are processed with their owner, not treated as separate characters.
-        if len(parts) != 3:
+        if len(parts) != 3 or not is_active_role(role):
             continue
         if categories and parts[0] not in categories:
             continue

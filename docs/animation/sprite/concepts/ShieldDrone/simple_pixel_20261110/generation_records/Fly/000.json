@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/ShieldDrone",
+  "role_id": "Monsters/Clockwork/ShieldDrone",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110",
+  "action": "Fly",
+  "index": 0,
+  "runtime_action": "fly",
+  "kind": "main",
+  "pose": "An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: ShieldDrone, action fly. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A small hovering brass drone with exactly TWO outer gear disks, one central dark-metal core and three cyan flat lens marks. Compact horizontal body, no human, no fine gear teeth or floating shield effects in the idle pose. Logical body height 26px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE hovering travel cycle, lean slightly toward RIGHT, alternate an elevated body and lower glide, cloth/legs/prongs flex without walking feet. Retain the virtual ground plane, no translation. CURRENT KEY: leading limb contact. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShieldDrone/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-650e3886-d962-4986-a10c-a9cd6377a8ad.png",
+  "source_sha256": "0ee345d1a1d44cf1485d9acf0d5530ff03b89599258ff105f8647d0b5d7ca096",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Fly/000.png",
+  "generator": "built-in image_gen"
+}

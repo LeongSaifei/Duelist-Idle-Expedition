@@ -1,0 +1,8 @@
+{
+  "unit": "Monsters/Void/RiftStalker",
+  "fingerprint": "209a83690b3b",
+  "runtime_published": false,
+  "native_checks": "passed",
+  "samples": 24,
+  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
+}

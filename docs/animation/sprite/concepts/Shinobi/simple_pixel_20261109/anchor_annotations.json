@@ -1,0 +1,103 @@
+{
+  "unit": "Humans/Assassin/Shinobi",
+  "method": "Hand marked canonical crown and boot plane on labeled source rulers; collapse and effect review pending",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 887,
+    "reference_crown": [
+      620,
+      240
+    ],
+    "reference_sole_y": 1127,
+    "root": [
+      620,
+      1127
+    ],
+    "notes": "Manually marked head/crown y240 to boot/contact plane y1127; maps 38 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. Collapse contact planes hand marked on all eight independently drawn poses; preserve intended airborne starts.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1127
+        ],
+        [
+          620,
+          1130
+        ],
+        [
+          620,
+          1110
+        ],
+        [
+          620,
+          1130
+        ],
+        [
+          620,
+          1070
+        ],
+        [
+          620,
+          995
+        ],
+        [
+          620,
+          915
+        ],
+        [
+          620,
+          1010
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "LogDecoy": {
+      "reference_source": "raw/FX/LogDecoy/Logdecoy/000.png",
+      "reference_height_px": 560,
+      "root": [
+        627,
+        950
+      ],
+      "notes": "Small upright wooden substitute, top y390 and base950; individually marked bases preserve cracking motion and original terminal hold.",
+      "frames": {
+        "Logdecoy": [
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            900
+          ],
+          [
+            627,
+            940
+          ],
+          [
+            627,
+            940
+          ],
+          [
+            627,
+            1000
+          ],
+          [
+            627,
+            950
+          ]
+        ]
+      }
+    },
+    "Shuriken": {
+      "reference_source": "raw/FX/Shuriken/Shuriken/000.png",
+      "reference_height_px": 700,
+      "root": [
+        627,
+        627
+      ],
+      "notes": "Five accepted independently drawn orientations, centered on spindle; original loop duration preserved. Omitted rejected source002 is not retried or synthesized.",
+      "frames": {}
+    }
+  }
+}

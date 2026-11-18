@@ -1,9 +1,10 @@
 [gd_resource type="FontVariation" format=3 uid="uid://cc6lar2bmedyu"]
 
-[ext_resource type="FontFile" uid="uid://d3x7crryjawem" path="res://assets/fonts/runtime/fz_pixel_24.res" id="chinese"]
-[ext_resource type="FontFile" path="res://assets/fonts/runtime/ronin_ui_24.res" id="latin"]
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/noto_sans_sc.res" id="latin"]
 
 [resource]
-resource_name = "UI Display / Ronin UI + 方正像素24"
-fallbacks = Array[Font]([ExtResource("chinese")])
+resource_name = "UI Display / Noto Sans SC"
 base_font = ExtResource("latin")
+variation_opentype = {
+2003265652: 550.0
+}

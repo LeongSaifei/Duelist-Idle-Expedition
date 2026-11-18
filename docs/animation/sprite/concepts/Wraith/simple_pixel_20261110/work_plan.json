@@ -1,0 +1,117 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Undead/Wraith",
+  "number": 115,
+  "name_cn": "幽魂恶鬼",
+  "main": {
+    "unit": "Monsters/Undead/Wraith",
+    "name": "Wraith",
+    "name_cn": "幽魂恶鬼",
+    "number": 115,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Wraith/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Wraith/animation.json",
+    "target_height": 61,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "float": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": true,
+        "old_seconds": 0.5714285714285714,
+        "folder": "Float",
+        "runtime_folder": "Float"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "phase": {
+        "count": 6,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.375,
+        "folder": "Phase",
+        "runtime_folder": "Phase"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Undead/Wraith",
+      "id": "Monsters/Undead/Wraith/PhaseTrail",
+      "name": "Wraith",
+      "effect": "PhaseTrail",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Wraith/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Wraith/effects/PhaseTrail.json",
+      "target_height": 18,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "Two separated charcoal-purple spirit-cloak wisps and three muted-teal pixel fragments, no complete ghost, hood or figure.",
+      "actions": {
+        "phasetrail": {
+          "count": 6,
+          "fps": 23.333333333333336,
+          "loop": false,
+          "old_seconds": 0.2857142857142857,
+          "folder": "PhaseTrail",
+          "runtime_folder": "PhaseTrail",
+          "terminal_blank": true,
+          "frame_durations": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1.6666666666666667
+          ],
+          "old_visible_seconds": 0.21428571428571427,
+          "old_terminal_blank_seconds": 0.07142857142857142
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 45,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

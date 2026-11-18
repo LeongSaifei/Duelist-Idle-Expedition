@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Knight/Inquisitor/SilenceSeal/sprite_frames.tres" id="frames"]
 
-[node name="Inquisitor" type="AnimatedSprite2D"]
+[node name="InquisitorSilenceSeal" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

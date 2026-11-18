@@ -19,7 +19,6 @@ var notes_heading: Control
 var notes_separator: Control
 var human_tab: Button
 var monster_tab: Button
-var familiar_tab: Button
 var category := "Monsters"
 var _last_selection: Dictionary = {}
 
@@ -35,7 +34,8 @@ func _ready() -> void:
 	signature_play.pressed.connect(_demonstrate_signature)
 	filter.item_selected.connect(_filter)
 	search.text_changed.connect(func(_text): _filter(filter.selected))
-	for entry in [["Humans", human_tab], ["Monsters", monster_tab], ["Familiars", familiar_tab]]:
+	for entry in [["Humans", human_tab], ["Monsters", monster_tab]]:
+		entry[1].text = Library.CATEGORIES[entry[0]]
 		entry[1].pressed.connect(set_category.bind(entry[0]))
 	for group in Library.CATEGORIES:
 		for role in library.roles(group):
@@ -48,7 +48,7 @@ func set_category(value: String) -> void:
 	if not selected.is_empty():
 		_last_selection[category] = selected
 	category = value
-	for entry in [["Humans", human_tab], ["Monsters", monster_tab], ["Familiars", familiar_tab]]:
+	for entry in [["Humans", human_tab], ["Monsters", monster_tab]]:
 		entry[1].set_pressed_no_signal(entry[0] == category)
 	search.text = ""
 	filter.clear()
@@ -85,7 +85,8 @@ func _filter(index: int) -> void:
 	empty.visible = first.is_empty()
 	set_has_results(not first.is_empty())
 	info_panel.visible = not first.is_empty()
-	if not cards.has(selected) or not cards[selected].visible:
+	# Empty results hide the dossier, but must not discard the entry being read.
+	if not first.is_empty() and (not cards.has(selected) or not cards[selected].visible):
 		selected = first
 	if not first.is_empty():
 		select(selected)
@@ -95,14 +96,19 @@ func _filter(index: int) -> void:
 func select(id: String) -> void:
 	if not cards.has(id) or not cards[id].visible:
 		return
+	var changed := current_selection != id
 	selected = id
 	_last_selection[category] = id
 	title.text = library.title(id)
 	subtitle.text = library.group_title(id) + " · " + str(library.entries[id].name)
-	show_character(library, id, true, true)
-	_refresh_details()
+	show_character(library, id, true)
+	# A matching search must preserve the chosen action and reading position.
+	# Empty results pause the preview, so restore the user's playback preference.
+	portrait_view.sync_motion()
+	if changed:
+		_refresh_details()
+		journal_scroll.scroll_vertical = 0
 	_update_page_number()
-	journal_scroll.scroll_vertical = 0
 
 ## Optional authored gameplay descriptions; no stats are invented from artwork.
 func set_enemy_details(values: Dictionary) -> void:
@@ -121,8 +127,7 @@ func _refresh_details() -> void:
 	role_badge.text = str(profile.get("role", ""))
 	var signature_index := _signature_index()
 	signature_play.disabled = signature_index < 0
-	var gesture := str(action_picker.get_item_metadata(signature_index)) if signature_index >= 0 else ""
-	signature_play.text = "演示招式 →" if gesture not in ["meow", "meow_vfx", "bark"] else "查看动作 →"
+	signature_play.text = "演示招式 →"
 	if signature_index < 0:
 		signature_play.text = "暂无招式演示"
 

@@ -1,0 +1,32 @@
+{
+  "unit": "Humans/Warlock/Pyromancer",
+  "role_id": "Humans/Warlock/Pyromancer/MeteorMove",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromancer/simple_pixel_20261109",
+  "action": "FX/MeteorMove/Meteormove",
+  "index": 5,
+  "runtime_action": "meteormove",
+  "kind": "effect",
+  "pose": "Loop phase 6/6: contours return near the initial state. No complete disappearance in this loop.",
+  "prompt": "Technical background extraction of this existing fictional-game pixel meteor sprite. Keep ONLY the exact dark granite rock and its solid angular orange flame-tail pixels, at the same position, scale and pose on the same 1254x1254 canvas. Remove the ENTIRE fake white/gray checkerboard backdrop and all soft surrounding glow/halo into real alpha-zero transparency. Preserve the existing solid rock and flame colors and chunky stepped shapes; no redesign, new details, shading, new motion, resizing, recentering, shadows or replacement background. This is a standalone inanimate visual-effect asset, with no people or action scene. Output an actual transparent RGBA PNG.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromancer/simple_pixel_20261109/raw/FX/MeteorMove/Meteormove/005.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-a2744ef5-4421-4a27-954b-0a54149c1b70.png",
+  "source_sha256": "3d7215c7632aba0ad8ca218408edc872bcc9cbd9613b53d753dca58afd33eef2",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "technical_repairs/FX/MeteorMove/Meteormove/005_background_extraction.png",
+  "generator": "built-in image_gen edit",
+  "mode": "background_extraction",
+  "original_source": "raw/FX/MeteorMove/Meteormove/005.png",
+  "original_source_sha256": "baadf360266e4317c00638f2c734393091f605074e16a5877de4a3fcc9856560",
+  "original_prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: MeteorMove for Pyromancer. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Pyromancer identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE simple small dark granite meteor with a short angular muted amber-orange tail trailing LEFT, moving RIGHT; no celestial background or smoke cloud. Design for a tiny final logical height about 34px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action meteormove, independent state 6/6. CURRENT DISTINCT STATE: Loop phase 6/6: contours return near the initial state. No complete disappearance in this loop.",
+  "original_references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Pyromancer/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "repair_reason": "Remove the baked checkerboard and soft glow from the accepted meteor drawing; preserve its raw original and record the actual transparent technical extraction.",
+  "original_record": "technical_repairs/FX/MeteorMove/Meteormove/005_before_baadf360266e.json"
+}

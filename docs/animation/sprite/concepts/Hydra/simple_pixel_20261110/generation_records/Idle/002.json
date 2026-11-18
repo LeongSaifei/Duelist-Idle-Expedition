@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Swamp/Hydra",
+  "role_id": "Monsters/Swamp/Hydra",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 2,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: slightly raised shoulders / broad shapes.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: Hydra, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: A low green reptile hydra with exactly NINE short necks and nine small distinct heads in a compact fan, FOUR short legs and curled tail. Grouped olive blocks, simple ochre belly, few plum crest marks. No scales or individual tiny teeth. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Keep all four feet planted in the same small footprint, subtly shift the shoulders and head, tail tip moves slightly; return to neutral. Do not walk. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hydra/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-e63b6822-43c3-4d03-9b60-acce716ce59e.png",
+  "source_sha256": "9a6d50e0d77352fb8072506968396249d944ba1bf7ef80d65e1459579d40e8b7",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Idle/002.png",
+  "generator": "built-in image_gen"
+}

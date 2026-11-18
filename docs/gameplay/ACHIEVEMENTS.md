@@ -72,9 +72,9 @@
 
 营地通过「功绩阁」建筑打开成就册，复用背景素材中的金阁与绘马架，悬停显示已解锁数量，整备窗口标题栏不再保留重复的成就入口；快捷键 `6` 打开独立成就册，`Esc` 返回营地。设置页不再承载成就列表。五组建筑通过缩小横向间距排布，原有四组建筑保持原绘制尺寸；透明背景和牌匾图标动画保持一致。建筑和花草已拆为 `.tscn` 中的独立节点，可在 2D 编辑器拖动；详见 [场景编辑说明](../UI/scene-editing.md)。
 
-成就册提供全部、未解锁、已解锁三种筛选，总进度和逐项进度。当前使用 15 枚简约日本武士像素图标：军旗、木刀、武士兜、破锁环、卷轴、战扇、太刀、锻锤、火焰、纸灯笼、营门、金币与齐列刀锋。每枚只有一个主题符号，取消复杂的勋章边框和背景场景。
+成就册使用统一的紧凑网格，按窗口宽度排列 1–5 列；标准桌面宽度下为四列，一屏可完整显示约 16 张卡片。阶段使用五枚专属像素图标：功绩家纹、营建殿门、交叉练剑、远行山径和封缄密函，分别代表全部、扎下营盘、磨砺自身、远行千里和秘闻。分类名与分类进度保留在悬浮说明中；已删除右侧分类文字、重复短条和全部/已解锁/未解锁下拉框。选中分类使用朱红底、金色下沿及原生按下状态；键盘聚焦有独立轮廓。公开成就总进度集中在左侧，以进度条和紧凑的「0/15」数字表示，条件、奖励和逐项进度在卡片中展示，较长条件可悬浮查看全文。当前使用 15 枚简约日本武士像素图标：军旗、木刀、武士兜、破锁环、卷轴、战扇、太刀、锻锤、火焰、纸灯笼、营门、金币与齐列刀锋。每枚只有一个主题符号，取消复杂的勋章边框和背景场景。
 
-`assets/ui/icons/source/achievements/originals/` 保留内置 `image_gen` 生成的独立原图；正式运行图为同目录上一层的 32×32 PNG。`tools/icons/build_achievement_icons.gd` 将主体最长边统一为 24 像素、居中留白至少 4 像素，并统一为 11 色与清晰像素边缘。成就册统一使用 64×64 区域，以精确 2 倍最近邻显示，避免因原图留白不同导致图标看起来忽大忽小。完整提示词在 `prompts.json`，尺寸、主体范围和原图 / 运行图哈希在 `manifest.json`。
+`assets/ui/icons/source/achievements/originals/` 保留内置 `image_gen` 原图；正式运行图为上一层的 96×96 PNG。编译器将主体最长边统一为 80 像素、居中留白至少 8 像素，继续使用同一 11 色色板与清晰透明边缘。通知使用 64×64 区域，紧凑成就卡使用 48×48 区域，均完整利用显示槽位并采用线性过滤；原有向下取整到 32px 的显示规则已删除。未解锁图案保持可辨识并配合锁标记，不再压成难认的灰色块。奖励通过公共资源组件显示「图标 × 数量」，悬浮说明保留资源全称。提示词和原图 / 运行图哈希仍在原位置。
 
 未解锁图标压暗并显示锁，已解锁图标只有轻微 1 像素浮动，解锁时短暂散发光芒；取消常驻环绕星芒。窗口隐藏、卡片筛掉和「减少动态效果」会暂停动画。旧复杂勋章保存在 `archive/achievement_art/ornate/`。
 
@@ -92,6 +92,20 @@ Godot --path . --script tools/icons/preview_achievement_icons.gd
 
 已写入存档的成就永久保留，金币花掉也不会重新变为未解锁；重复检查不会重复发放资源奖励。
 
+## 卡片悬浮与材质
+
+`achievement_page.gd` 负责统一网格、专属分类、公开总进度和实时数据。`achievement_card.gd` 提供独立的纸面与软阴影，复用 `floating_card_stock.gdshader` 和 `floating_card_shadow.gdshader`。悬浮/键盘聚焦只抬升视觉纸面，输入矩形不变；指针影响光照和背板的轻微透视，文字与徽记不缩放、不扭曲。
+
+减少动态效果会停止抬升过渡、指针跟随、Shader 时间变化和徽章动画，保留静态明暗。隐藏窗口不运行卡片反馈。未发现秘闻的名称、条件、奖励和进度在卡片及悬浮说明中继续遮蔽，顶部仍只统计公开成就，秘闻标签只显示已发现数量。
+
+原生预览使用隔离存档：
+
+```sh
+Godot --path . --script tools/ui/preview_achievement_page.gd -- --smoke-test
+```
+
+截图位于 `.local/artifacts/achievements-redesign/`，包含桌面、悬浮与小窗口。`tests/ui/test_achievement_layout.gd` 检查同屏密度、分类筛选、头部精简、选中对比、专属图标、秘闻遮蔽、固定命中范围、减少动态效果与窄窗口换列，已纳入主测试入口。
+
 ## 验证
 
 ```sh
@@ -104,3 +118,18 @@ Godot --path . -- --smoke-test --keyboard-smoke --achievements-only
 ```
 
 成就专项检查包括全部徽章覆盖、常驻入口、筛选、队列顺序、防重复、永久解锁、减少动态效果、窗口隐藏暂停及会话切换。截图输出到 `artifacts/ui-achievements.png` 与 `artifacts/ui-achievement-unlock.png`。
+
+## 专属分类图标与当前头部
+
+2026-11-09 新分类图标使用内置 image_gen 分别生成，原图在 `assets/ui/icons/source/achievement_{all,camp,training,journey,secret}.png`，完整提示词与参考路径在同目录 `achievement_categories.prompts.json`。编译结果在 `assets/ui/icons/frames/` 对应同名 PNG，清单为 `achievement_categories.json`。每张为 96×96 RGBA，按同一 48px 设计网格归一化，以 26px 图标显示在 40px 分类按钮中。没有改变原有 15 枚成就徽记，也没有给分类图标新增动画。
+
+```sh
+# 需要 Pillow，仅裁去透明留白、最近邻归一化与打包元数据
+python3 tools/icons/build_achievement_categories.py
+python3 tools/check_asset_layout.py
+Godot --headless --path . --editor --import --quit
+```
+
+左右分组在标准和 760×300 逻辑窗口中保持一行。左侧数字与进度条始终读取公开成就的实际 unlocked/total，切换秘闻不泄露隐藏总数。右侧五枚图标保留分类切换和键盘操作，成就卡片布局、解锁条件与奖励不变。原生实机截图在 `.local/artifacts/achievement-header-20261109/`（`overview.png`、`training.png`、`secrets.png`、`minimum.png`、`progress.png`）。
+
+本轮验收：1280 项全量检查、42 项原生鼠标成就交互、14 项紧凑布局检查通过；素材目录检查与 Godot 导入通过。完整原生冒烟 538 项仍有与修改前相同的 11 项失败，无新增，详情在上述截图目录的 `verification.json` 和 `native-smoke.log`。

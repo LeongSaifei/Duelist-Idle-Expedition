@@ -16,6 +16,7 @@ const Game = preload("res://scenes/ui/game_view.tscn")
 
 
 func run(tree: SceneTree, check: Callable) -> void:
+	_canonical_names(check)
 	_roll_is_deterministic(check)
 	_roll_shape(check)
 	_name_pool(check)
@@ -27,6 +28,26 @@ func run(tree: SceneTree, check: Callable) -> void:
 	_save_round_trip(check)
 	_migrates_v4(check)
 	await _panel_is_mounted(tree, check)
+
+
+func _canonical_names(check: Callable) -> void:
+	var names = preload("res://scripts/models/character_names.gd")
+	var library = preload("res://scripts/views/character_library.gd").new(true)
+	var complete := true
+	var count := 0
+	for category in library.CATEGORIES:
+		for entry in library.roles(category):
+			count += 1
+			complete = complete and names.NAMES.has(entry.id) and library.title(entry.id) == names.NAMES[entry.id] and library.group_title(entry.id) == names.GROUPS[str(entry.id).get_slice("/",1)]
+	check.call(complete and count == names.NAMES.size(), "names: the complete runtime catalog uses canonical names and subcategories")
+	for hero in Data.HEROES:
+		check.call(hero.name == library.title(hero.visual_id) and hero.job == library.group_title(hero.visual_id), "names: gameplay and gallery agree for " + hero.id)
+	var slots := {"knight":{"archetype":"warden","name":"尼尔"}}
+	var before := slots.duplicate(true)
+	var member := Data.slot_hero(slots,"knight")
+	check.call(member.name == "统帅" and member.job == "骑士" and member.nickname == "尼尔" and slots == before, "names: old save nicknames survive without overriding formal names or changing the save")
+	check.call(library.CATEGORIES.Monsters == "魔物" and library.GROUPS.Clockwork == "机巧" and not library.CATEGORIES.has("Familiars"), "names: active faction and subcategory labels use workbook terminology")
+	check.call(library.title("Humans/Alchemist/MadChemist") == "狂人药剂" and not names.NAMES.has("Familiars/Feline/Titan"), "names: humans retain canonical names and archived familiars are excluded")
 
 
 ## 名字库：池子要够大，且刷新大厅时**不许和已入队的人重名**。
@@ -119,7 +140,7 @@ func _opening_is_playable(check: Callable) -> void:
 	check.call(ok, "slots: slot one is always a front-line job and slot two always deals damage")
 
 
-## slot_hero 是"槽位 + 职业模板"的合体：id/name 来自槽位，其余来自模板。
+## slot_hero 合并槽位与模板：槽位提供 id 和昵称，模板提供正式名、类别及数值。
 func _slot_hero_merges(check: Callable) -> void:
 	var batch := Data.roll_slots(2024)
 	var slot_id := String(Data.SLOTS[3])
@@ -127,7 +148,7 @@ func _slot_hero_merges(check: Callable) -> void:
 	var template := Data.hero(String(batch[slot_id].archetype))
 	check.call(String(row.id) == slot_id and String(row.slot) == slot_id,
 		"slots: a slot hero keeps its slot id")
-	check.call(String(row.name) == String(batch[slot_id].name), "slots: a slot hero carries this run's name")
+	check.call(String(row.nickname) == String(batch[slot_id].name) and String(row.name) == String(template.name), "slots: a slot hero preserves the saved nickname and uses the canonical formal name")
 	check.call(String(row.job) == String(template.job) and int(row.hp) == int(template.hp),
 		"slots: a slot hero takes job and stats from the job template")
 
@@ -283,5 +304,19 @@ func _panel_is_mounted(tree: SceneTree, check: Callable) -> void:
 		check.call(game.pages.camp.is_ancestor_of(rows), "lobby: the newcomer panel lives on the camp page")
 		check.call(game.lobby_header != null and not bool(game.lobby_header.text.is_empty()),
 			"lobby: the refresh button carries a price label")
+	model.state.camp = 8
+	model.state.gold = 0
+	game.render(model.snapshot())
+	var first_card: Control = game.lobby_rows.get_child(0)
+	var first_action: Button = first_card.get_child(-1)
+	var first_id: String = game.presentation.lobby[0].id
+	var unavailable: Dictionary = game.presentation.members[first_id].actions.recruit
+	check.call(first_action.disabled and first_action.tooltip_text == str(unavailable.reason), "lobby: an unaffordable recruit is disabled with the model's actual reason")
+	model.state.gold = 100000
+	game.render(model.snapshot())
+	check.call(game.lobby_rows.get_child(0) == first_card and not first_action.disabled, "lobby: new funds enable recruitment without rebuilding or shifting the candidate card")
+	model.state.gold = 0
+	game.render(model.snapshot())
+	check.call(first_action.disabled and first_action.tooltip_text.contains("金币"), "lobby: spending funds disables an unchanged candidate and refreshes the shortage hint")
 	game.queue_free()
 	await tree.process_frame

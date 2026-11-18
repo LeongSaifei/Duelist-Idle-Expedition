@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Swamp/MireFiend",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 740,
+    "reference_crown": [
+      625,
+      370
+    ],
+    "reference_sole_y": 1110,
+    "root": [
+      625,
+      1110
+    ],
+    "notes": "Canonical body ruler y370..1110 maps50 logical pixels. Root y1110; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Mud creature death sources0,1,3,6,5,4,7,2 settle the shoulders and fists into a low mud mass. Stable body ruler retains50 logical pixels; explicit ground roots avoid fitting the shoulder stones.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1105
+        ],
+        [
+          625,
+          1155
+        ],
+        [
+          625,
+          1050
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1105
+        ],
+        [
+          625,
+          1110
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "MudPuddle": {
+      "reference_source": "raw/FX/MudPuddle/MudPuddle/003.png",
+      "reference_height_px": 400,
+      "root": [
+        625,
+        775
+      ],
+      "notes": "Hand-selected low mud-pool body y500..900 maps28 logical pixels; floating gray clods are excluded. Ground-pool center remains625,775, with no alpha-box fitting.",
+      "frames": {}
+    }
+  }
+}

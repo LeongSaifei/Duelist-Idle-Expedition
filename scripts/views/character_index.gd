@@ -24,6 +24,7 @@ const Card = preload("res://scripts/views/character_card.gd")
 @onready var grid: GridContainer = $Content/Scroll/Cards/Grid
 @onready var empty: Label = $Content/Scroll/Cards/Empty
 var cards: Dictionary = {}
+var compact_list := false
 var normal_card_height := 94.0
 var motion_enabled := true
 
@@ -43,6 +44,7 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 		return cards[id]
 	var card := Card.new()
 	card.custom_minimum_size = Vector2(78, normal_card_height)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Thumbnails use the same category ruler as portraits and camp residents.
 	card.preview.preserve_relative_size = true
 	card.apply_codex_skin()
@@ -83,10 +85,12 @@ func set_motion_enabled(enabled: bool) -> void:
 		card.set_motion_enabled(enabled)
 
 func adapt(narrow: bool) -> void:
-	grid.columns = 2 if narrow else 3
-	custom_minimum_size.x = 180 if narrow else 264
+	grid.columns = 1 if compact_list else 2 if narrow else 3
+	grid.add_theme_constant_override("v_separation",4 if compact_list else 12)
+	custom_minimum_size.x = 156 if compact_list else 180 if narrow else 264
 
 func _resize_cards() -> void:
 	var height := clampf(scroll.size.y, 84.0, normal_card_height)
 	for card in cards.values():
-		card.custom_minimum_size.y = height
+		card.set_compact_layout(compact_list)
+		card.custom_minimum_size.y = 44 if compact_list else height

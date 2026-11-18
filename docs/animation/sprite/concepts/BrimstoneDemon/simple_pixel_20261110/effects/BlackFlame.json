@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "BrimstoneDemonBlackFlame",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/BlackFlame/BlackFlame/000.png",
+    "body_height_px": 700,
+    "target_height_px": 26
+  },
+  "calibration_notes": "Hand-selected main dark flame group y300..1000 maps26 logical pixels. Sparse orange sparks are outside the ruler. Fixed lower flame origin without alpha-box fitting.",
+  "animations": {
+    "BlackFlame": {
+      "fps": 36.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/000.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/001.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/002.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/003.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/004.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/BlackFlame/BlackFlame/005.png",
+          "anchor": [
+            625,
+            1000
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

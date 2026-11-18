@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Abyssal/Siren",
+  "roles": [
+    "Monsters/Abyssal/Siren",
+    "Monsters/Abyssal/Siren/CharmSong",
+    "Monsters/Abyssal/Siren/WaterOrb"
+  ],
+  "frames": 60,
+  "colors": {
+    "Monsters/Abyssal/Siren": 18,
+    "Monsters/Abyssal/Siren/CharmSong": 13,
+    "Monsters/Abyssal/Siren/WaterOrb": 14
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_siren_5b722f27cd11/Siren_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "5b722f27cd11"
+}

@@ -6,12 +6,15 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| [远征整备与行军绘卷](../UI/expedition-preparation.md) | 准备地图、关卡简报、出战角色卡与资源加载流程 |
 | [当前战斗接入](integration.md) | 正式远征、v28 实验室和旧 PvE 的调用链与边界 |
 | [旧实验与 PvE 接口](BATTLE_CORE_API.md) | v4/v5/v6 与旧 PvE 的详细格式及历史接口 |
 | [后台预计算与缓冲](BATTLE_CORE_BUFFERING.md) | 有界队列、播放接口、生产者生命周期与错误处理 |
 | [索敌逻辑对比](TARGETING_COMPARISON.md) | 不同调用链的索敌行为与适用边界 |
 | [墙体接缝修复](WALL_UNION_FIX.md) | 地图边缘、障碍并集与相关回归 |
 | [地图编辑与战斗实验室](../../tools/battle_lab/README.md) | 启动、布阵、地图 JSON 和测试 |
+| [角色与战斗表现](COMBAT_PRESENTATION.md) | 人物/小型敌人体型、脚底锚点、细血条、命中反馈及实战预览 |
+| [地图美术编辑器](MAP_ART_EDITOR.md) | 可变尺寸、自然河岸、部署提示、外围拼装及正式战斗共用渲染 |
 
 统一检查：`python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>`。结果写入 `.local/artifacts/battle-integration/`；通用检查步骤见 [检查与验收](../development/testing.md)。
 

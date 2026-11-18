@@ -1,0 +1,117 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Inferno/FlameDancer",
+  "number": 128,
+  "name_cn": "烈焰魅魔",
+  "main": {
+    "unit": "Monsters/Inferno/FlameDancer",
+    "name": "FlameDancer",
+    "name_cn": "烈焰魅魔",
+    "number": 128,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameDancer/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameDancer/animation.json",
+    "target_height": 58,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 18.666666666666668,
+        "loop": false,
+        "old_seconds": 0.42857142857142855,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 1.1428571428571428,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 14.0,
+        "loop": true,
+        "old_seconds": 0.5714285714285714,
+        "folder": "Walk",
+        "runtime_folder": "Walk"
+      },
+      "whippull": {
+        "count": 6,
+        "fps": 7.5,
+        "loop": false,
+        "old_seconds": 0.8,
+        "folder": "WhipPull",
+        "runtime_folder": "WhipPull"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Inferno/FlameDancer",
+      "id": "Monsters/Inferno/FlameDancer/FireWhip",
+      "name": "FlameDancer",
+      "effect": "FireWhip",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameDancer/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/FlameDancer/effects/FireWhip.json",
+      "target_height": 34,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "ONE thin curled S-shaped ember whip arc in brick-red and amber pixel blocks, with two square sparks; no hand, person or wings.",
+      "actions": {
+        "firewhip": {
+          "count": 6,
+          "fps": 23.333333333333336,
+          "loop": false,
+          "old_seconds": 0.2857142857142857,
+          "folder": "FireWhip",
+          "runtime_folder": "FireWhip",
+          "terminal_blank": true,
+          "frame_durations": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1.6666666666666667
+          ],
+          "old_visible_seconds": 0.21428571428571427,
+          "old_terminal_blank_seconds": 0.07142857142857142
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 45,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

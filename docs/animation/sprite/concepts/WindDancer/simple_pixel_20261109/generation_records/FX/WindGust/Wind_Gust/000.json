@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Monk/WindDancer",
+  "role_id": "Humans/Monk/WindDancer/WindGust",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/WindDancer/simple_pixel_20261109",
+  "action": "FX/WindGust/Wind_Gust",
+  "index": 0,
+  "runtime_action": "wind_gust",
+  "kind": "effect",
+  "pose": "First appearance: a compact readable core, sparse main color shapes.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: WindGust for WindDancer. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW WindDancer identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. THREE sparse angular ivory and muted teal wind crescents flowing RIGHT, with large clear empty areas, no person or continuous fog. Design for a tiny final logical height about 30px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action wind_gust, independent state 1/4. CURRENT DISTINCT STATE: First appearance: a compact readable core, sparse main color shapes.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/WindDancer/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-eed240bf-c2fd-4a01-8d31-828dbb1c0017.png",
+  "source_sha256": "d5713ba24b02373c5ae1c95771828ea2edbfced330dd7904dbc3b769bf1e9378",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/WindGust/Wind_Gust/000.png",
+  "generator": "built-in image_gen"
+}

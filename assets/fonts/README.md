@@ -1,16 +1,16 @@
 # 项目字体
 
-数字、英文与常用西文符号使用原创 [Ronin UI](ronin/README.md)，提供与中文角色匹配的六个光学字号。每个 `profiles/*.tres` 优先使用 Ronin UI，中文回退到原来的方正像素资源；原始中文 TTF 保持不变。
+游戏 UI 统一使用 Noto Sans SC，中文、数字、英文共用同一字族。正文、按钮、辅助信息使用真实 450 字重；标题和属性数值使用真实 550 字重。六个语义字号仍为 12 / 14 / 15 / 16 / 18 / 24，不改变控件的语义角色。
 
-中文使用方正像素系列 `FZXIANGSU12 / 14 / 15 / 16 / 18 / 24.TTF`。六个字体的内部字重均为 Regular / 400；数字代表不同的像素字号版本，不能当成六种字重。
+- `noto/NotoSansSC-VF.ttf`：官方可变字体原始文件；`LICENSE.txt` 为 SIL OFL 授权，`source.json` 固定来源版本、文件路径与 SHA256。
+- `runtime/noto_sans_sc.res`：封装完整字体字节，首次启动或导出不依赖导入缓存和本机已安装字体。
+- `profiles/*.tres`：六个角色的字号外观和字重入口，保留原有 Godot UID。
+- 当前六个 profile 仅引用 Noto，不设置旧像素字体回退。旧方正运行封装、`ronin/` 及其封装作为历史资源保留，不属于当前 UI 字体依赖；方正源 TTF 已移除。
 
-- Caption 12：辅助信息、卡片名称、提示。
-- Body 14：全局默认、正文、输入框。
-- Action 15：按钮与导航。
-- Section 16：小标题与详情属性数值。
-- Heading 18：分区标题。
-- Display 24：主标题与角色名。
+重建当前游戏字体：
 
-原始 TTF 的导入设置保存在对应 `.TTF.import`；`runtime/` 封装原始 TTF 字节及渲染设置，供全新项目在导入缓存建立前加载全局主题；`profiles/` 提供各角色的 FontVariation 资源。场景通过 `assets/ui/game_theme.tres` 的语义变体使用，脚本通过 `scripts/views/typography.gd` 使用。
+```sh
+Godot --headless --path . --script tools/fonts/build_readable_ui.gd
+```
 
-完整排版、字重说明、行距、渲染设置和代码示例见 [字体规范](../../docs/UI/typography.md)。
+此生成器同步更新六个 profile，保留身份。旧 `tools/ui/build_runtime_fonts.gd` 仍只负责历史 Ronin / 方正资源；它不会切换当前 profile。字体规范与接入见 [字体规范](../../docs/UI/typography.md)。美术编辑器仍使用独立的系统默认字体。

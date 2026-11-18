@@ -1,0 +1,108 @@
+extends SceneTree
+const Game=preload("res://scenes/ui/game_view.tscn")
+const Model=preload("res://scripts/models/game_model.gd")
+const Provider=preload("res://scripts/models/expedition_provider.gd")
+const Controller=preload("res://scripts/controllers/expedition_controller.gd")
+const Expedition=preload("res://scripts/models/expedition.gd")
+var checks:=0
+var failures:=0
+func check(value: bool,message: String) -> void:
+	checks+=1
+	if value:print("PASS: "+message)
+	else:failures+=1;push_error("FAIL: "+message)
+func _initialize() -> void:run.call_deferred()
+func frame(n: int=3) -> void:
+	for i in n:await process_frame
+func click(window: Window,control: Control) -> void:
+	if control is BaseButton and control.disabled:return
+	if DisplayServer.get_name()=="headless":
+		control.grab_focus()
+		for down in [true,false]:
+			var key:=InputEventKey.new();key.window_id=window.get_window_id();key.keycode=KEY_SPACE;key.pressed=down
+			window.push_input(key)
+	else:
+		window.grab_focus();await create_timer(.08).timeout
+		var at:=control.get_global_rect().get_center()
+		window.warp_mouse(at);await create_timer(.08).timeout
+		var motion:=InputEventMouseMotion.new();motion.position=at;motion.window_id=window.get_window_id();window.push_input(motion,true)
+		for down in [true,false]:
+			var button:=InputEventMouseButton.new();button.position=at;button.window_id=window.get_window_id();button.button_index=MOUSE_BUTTON_LEFT;button.pressed=down
+			window.push_input(button,true)
+	await frame()
+func run() -> void:
+	var previous_mouse:=DisplayServer.mouse_get_position() if DisplayServer.get_name()!="headless" else Vector2i.ZERO
+	var game:=Game.instantiate();root.add_child(game)
+	var model:=Model.new();model.state.camp=12;model.state.party=["knight","ranger","cleric"]
+	for member in model.state.roster:member.level=10
+	game.render(model.snapshot())
+	var provider:=Provider.new(model);var controller:=Controller.new(game.expedition,game.floating_status)
+	controller.bind_provider(provider);game._navigate("expedition")
+	var page=game.expedition;var window: Window=game.management_window
+	window.size=Vector2i(1600,1000);await frame(6)
+	var before:=model.export_state()
+	check(page.party_cards.size()==3,"preparation shows exactly the real three-person party as cards")
+	var identities:=true
+	for i in page.party_entries.size():
+		var entry: Dictionary=page.party_entries[i];var card=page.party_cards[i]
+		identities=identities and card.member_id==model.state.party[i] and card.cover.texture!=null and card.caption.text==entry.name and card.status.text=="Lv.10"
+	check(identities,"cards use the actual member identities, portrait art and levels")
+	check(page.map_view.locations.size()==Expedition.total_stages() and page.map_view.scrolling_route and page.region_title.text==str(Expedition.Data.REGIONS[model.state.region].name),"route presents the complete catalogue as a pannable scroll")
+	var selected: Array=[];page.stage_location_requested.connect(func(id):selected.append(id))
+	await click(window,page.map_view.markers[1])
+	check(selected.is_empty() and provider.stage_index<0,"locked destinations cannot emit a selection or start combat")
+	await click(window,page.map_view.markers[0])
+	check(provider.stage_index==0 and not provider.run.active() and not page.start_button.disabled,"selecting an open route only prepares the destination")
+	check(page.stage_name.text==Expedition.stage_name_at(0) and page.stage_description.text.contains(str(Expedition.map_of(0).name)),"destination details show the actual stage and battlefield")
+	var reward: Dictionary=Expedition.reward_for(0,true)
+	check(page.reward_label.text.contains(str(int(reward.gold))) and page.reward_label.text.contains(str(int(reward.wood))),"displayed first-clear rewards use the existing reward table")
+	window.size = Vector2i(1920, 1080)
+	await frame(6)
+	check(page.preparation_row.visible and page.map_panel.size.x >= page.dashboard.size.x - 4, "wide preparation gives the map the full content width above the existing party controls")
+	window.size = window.min_size
+	await frame(6)
+	check(page.reward_label.is_visible_in_tree() and window.get_visible_rect().encloses(page.reward_label.get_global_rect()), "compact preparation keeps actual rewards beside the reachable departure action")
+	window.size = Vector2i(1920, 1080)
+	await frame(6)
+	check(page.reward_label.get_parent() == page.stage_panel.get_node("StageDetails") and page.reward_label.text.contains(str(int(reward.gold))), "expanding returns the same live reward control to the stage details")
+	page.set_motion_enabled(false)
+	var clock: float=page.map_view._clock;page.map_view._process(.3)
+	check(page.map_view._clock==clock and page.party_cards[0].art_material.get_shader_parameter("motion_enabled")==0.0,"reduced motion freezes map mist and card motion together")
+	page.set_motion_enabled(true)
+	var starts: Array=[];page.start_requested.connect(func():starts.append(true))
+	page.start_button.pressed.emit();page.start_button.pressed.emit()
+	check(page.loading_overlay.visible and not provider.run.active() and starts.is_empty(),"departure waits for resource readiness instead of starting behind a loading screen")
+	page.loading_cancel.pressed.emit();await create_timer(.25).timeout
+	check(starts.is_empty() and not page._departing and not page.loading_overlay.visible and not page.start_button.disabled,"cancelling loading restores preparation and never emits start")
+	check(model.export_state()==before,"selection and cancelled loading cannot change saved gameplay state")
+	page.start_button.pressed.emit();game._navigate("roster");await create_timer(.25).timeout
+	check(starts.is_empty() and not page._departing,"leaving preparation cancels any pending departure")
+	game._navigate("expedition");provider.request_stage(Expedition.stage_id_at(0));await frame()
+	page.start_button.pressed.emit();page.start_button.pressed.emit()
+	var guard:=0
+	while not provider.run.active() and guard<600:
+		await process_frame;guard+=1
+	check(starts.size()==1 and provider.run.active() and page.battle_running,"restarting after cancellation loads resources and dispatches exactly one real battle")
+	var rendered: Array=provider.run.snapshot().units.filter(func(unit):return str(unit.team)=="red")
+	var matching: bool=rendered.size()==page.party_entries.size()
+	for i in rendered.size():matching=matching and str(rendered[i].visual)==str(page.party_entries[i].visual)
+	check(matching,"loaded actors keep the exact identities shown on the departure cards")
+	check(not page.dashboard.visible and page.battle_layer.size.y>=page.arena_host.size.y-1,"combat replaces the entire dashboard, not just the map column")
+	provider.abort_run();await frame()
+	check(page.dashboard.visible and not page.battle_layer.visible and page.party_cards.size()==3,"returning from combat restores the selected route and party cards")
+	var card_id: String=page.party_cards[0].member_id
+	page.party_cards[0].pressed.emit()
+	check(game.active_page=="roster" and game.selected_hero==card_id,"clicking a party card opens that member's existing roster details")
+	game._navigate("expedition");window.size=window.min_size;await frame(6)
+	var start_rect: Rect2=page.start_button.get_global_rect()
+	check(window.get_visible_rect().encloses(start_rect),"minimum-size preparation keeps the departure action in reach")
+	check(page.dashboard.horizontal_scroll_mode==ScrollContainer.SCROLL_MODE_DISABLED,"compact preparation avoids horizontal scrolling")
+	var remapped:=Model.new()
+	remapped.state.slots.knight={"archetype":"mage","name":"同行法师"}
+	for member in remapped.state.roster:
+		if member.id=="knight":member.archetype="mage"
+	var probe:=Expedition.new();probe.begin(0,["knight","ranger","cleric"],remapped.state.roster,7)
+	var actor: Dictionary=probe.snapshot().units.filter(func(unit):return str(unit.id)=="p0")[0]
+	check(str(actor.visual)==str(remapped.hero_of("knight").visual_id),"randomized slot roles preserve the same portrait identity upon departure")
+	controller.unbind_provider();game.free();await process_frame
+	if DisplayServer.get_name()!="headless":DisplayServer.warp_mouse(previous_mouse)
+	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

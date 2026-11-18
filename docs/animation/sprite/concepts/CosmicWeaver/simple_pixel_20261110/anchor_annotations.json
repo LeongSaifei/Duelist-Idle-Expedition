@@ -1,0 +1,103 @@
+{
+  "unit": "Monsters/Void/CosmicWeaver",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 880,
+    "reference_crown": [
+      625,
+      260
+    ],
+    "reference_sole_y": 1140,
+    "root": [
+      625,
+      1170
+    ],
+    "notes": "Canonical body ruler y260..1140 maps60 logical pixels. Root y1170; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Eight-leg death sources0,1,7,3,5,4,2,6 fold the appendages around a settled abdomen; explicit contacts keep the original central logical pivot81,81.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1075
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1085
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1130
+        ],
+        [
+          625,
+          1100
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "GravityNet": {
+      "reference_source": "raw/FX/GravityNet/GravityNet_Open/001.png",
+      "reference_height_px": 840,
+      "root": [
+        625,
+        625
+      ],
+      "notes": "Manually selected full diamond vertices y200..1040 map64 logical pixels at peak opening; the fixed web center is625,625. No alpha-box fitting.",
+      "frames": {}
+    },
+    "StarSeed": {
+      "reference_source": "raw/FX/StarSeed/StarSeed_Move/000.png",
+      "reference_height_px": 300,
+      "root": [
+        700,
+        625
+      ],
+      "notes": "Hand-selected star core diameter y440..740 maps8 logical pixels; horizontal tail is excluded. Explicit projectile centers preserve the small core scale.",
+      "frames": {
+        "StarSeed_Move": [
+          [
+            700,
+            625
+          ],
+          [
+            690,
+            625
+          ],
+          [
+            695,
+            610
+          ],
+          [
+            700,
+            620
+          ],
+          [
+            680,
+            610
+          ],
+          [
+            690,
+            620
+          ]
+        ]
+      }
+    }
+  }
+}

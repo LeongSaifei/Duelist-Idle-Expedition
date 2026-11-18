@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Clockwork/ClockworkKing",
+  "role_id": "Monsters/Clockwork/ClockworkKing/GearBurst",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ClockworkKing/simple_pixel_20261110",
+  "action": "FX/GearBurst/GearBurst",
+  "index": 0,
+  "runtime_action": "gearburst",
+  "kind": "effect",
+  "pose": "One-shot phase 1/6: small anticipation/start",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: GearBurst, runtime action gearburst. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is only the NEW parent monster color reference; do NOT depict that parent. Five compact flat brass gear fragments with three dark-metal squares around a common center, no king or throne. Absolutely NO monster, person, hands, weapon owner, caster or animal. Render ONLY the named detached object/effect. Design at about 54 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: One-shot phase 1/6: small anticipation/start Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ClockworkKing/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-16bfd874-fa57-46f6-ad9f-d8d32e3f298d.png",
+  "source_sha256": "f3a87acc3e543eee7bba0ea03ab3229c36047ced260eb61bed7485f788104439",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/GearBurst/GearBurst/000.png",
+  "generator": "built-in image_gen"
+}

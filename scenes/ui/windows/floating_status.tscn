@@ -1,14 +1,16 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
+
 [ext_resource type="Script" path="res://scripts/views/floating_status.gd" id="1_vtilk"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/move.svg" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/settings.svg" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="shared_12"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/move.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/settings.svg" id="shared_11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/exit.svg" id="shared_12"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/home.svg" id="samurai_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/home.svg" id="samurai_home"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/weapon.svg" id="samurai_weapon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/expedition/start.svg" id="samurai_weapon"]
 
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/floating.tres" id="samurai_floating"]
 
@@ -90,7 +92,8 @@ text = "营地休整"
 text_overrun_behavior = 3
 metadata/floating_ref = "heading"
 
-[node name="Detail" type="Label" parent="VBoxContainer" unique_id=2143554608]
+[node name="Detail" type="RichTextLabel" parent="VBoxContainer" unique_id=2143554608]
+script = ExtResource("resource_text")
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 size_flags_vertical = 3
@@ -98,7 +101,6 @@ tooltip_text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 text = "编队 3/4 · 每轮产出 3 金币 / 1 木材"
 autowrap_mode = 3
-text_overrun_behavior = 3
 max_lines_visible = 2
 metadata/floating_ref = "detail"
 
@@ -122,7 +124,8 @@ text = "下次产出 0.0 秒"
 text_overrun_behavior = 3
 metadata/floating_ref = "progress_label"
 
-[node name="Resources" type="Label" parent="VBoxContainer/HBoxContainer2" unique_id=1598994768]
+[node name="Resources" type="RichTextLabel" parent="VBoxContainer/HBoxContainer2" unique_id=1598994768]
+script = ExtResource("resource_text")
 theme_type_variation = "CaptionLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)

@@ -76,6 +76,9 @@ def export(manifest_path, sprite_dir, animation_dir, project, dry_run=False):
     if source_height > reference_image.height or target_height > canvas[1]:
         raise ValueError('Reference or target body height exceeds its canvas')
     scale = target_height / source_height
+    alpha_threshold = config.get('alpha_threshold', 1)
+    if not isinstance(alpha_threshold, int) or not 1 <= alpha_threshold <= 255:
+        raise ValueError('alpha_threshold must be an integer from 1 to 255')
     animations = config['animations']
     if not isinstance(animations, dict) or not animations:
         raise ValueError('At least one animation is required')
@@ -116,7 +119,10 @@ def export(manifest_path, sprite_dir, animation_dir, project, dry_run=False):
             effective_scale = scale / calibration
             size = tuple(max(1, round(v * effective_scale)) for v in image.size)
             scaled = image.resize(size, NEAREST)
-            bounds = scaled.getchannel('A').getbbox()
+            # An explicit binary-alpha profile defines visibility before geometry
+            # checks, so almost-transparent source specks cannot cause false
+            # overflow. The original master is never modified or auto-fitted.
+            bounds = scaled.getchannel('A').point(lambda a: 255 if a >= alpha_threshold else 0).getbbox()
             if bounds is None and not frame.get('allow_empty', False):
                 raise ValueError(f'{action}/{index}: empty after sampling')
             left = round(pivot[0] + offset[0] - anchor[0] * effective_scale)
@@ -154,6 +160,8 @@ def export(manifest_path, sprite_dir, animation_dir, project, dry_run=False):
         scene += 'autoplay = "idle"\n'
     summary = {'unit_name': name, 'manifest_path': str(manifest_path), 'reference_scale': scale, 'canvas': canvas, 'pivot': pivot,
                'frame_count': len(prepared), 'frames': report}
+    if 'processing' in config:
+        summary['processing'] = config['processing']
     if not dry_run:
         for path, image in prepared:
             path.parent.mkdir(parents=True, exist_ok=True)

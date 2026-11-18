@@ -1,0 +1,55 @@
+{
+  "unit": "Humans/Assassin/Duelist",
+  "method": "Manual crown, floor and collapse rulers; no alpha bounds fitting",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 887,
+    "reference_crown": [
+      600,
+      215
+    ],
+    "reference_sole_y": 1102,
+    "root": [
+      615,
+      1102
+    ],
+    "notes": "Broad hat crown y215 to boot plane y1102 maps48 logical pixels. Feather and rapier excluded from anatomical ruler. Independently annotated collapse contact floors.",
+    "frames": {
+      "Death": [
+        [
+          615,
+          1100
+        ],
+        [
+          615,
+          1100
+        ],
+        [
+          615,
+          1075
+        ],
+        [
+          615,
+          1055
+        ],
+        [
+          615,
+          960
+        ],
+        [
+          615,
+          1090
+        ],
+        [
+          615,
+          835
+        ],
+        [
+          615,
+          955
+        ]
+      ]
+    }
+  },
+  "effects": {}
+}

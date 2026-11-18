@@ -1,66 +1,216 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
+[ext_resource type="Script" path="res://scripts/views/settings_page.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/settings.svg" id="settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/restore.svg" id="restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/compact.svg" id="compact"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/save.svg" id="save"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/exit.svg" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/book.svg" id="book"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/forge.svg" id="forge"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/restore.svg" id="samurai_restore"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/display.svg" id="display"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/pin.svg" id="pin"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/motion.svg" id="motion"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/reset.svg" id="reset"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/tools.svg" id="tools"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/folder.svg" id="folder"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/compact.svg" id="samurai_compact"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/save.svg" id="samurai_save"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/recruit.svg" id="samurai_recruit"]
-
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/exit.svg" id="samurai_exit"]
-
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="samurai_paper_12"]
-
-[node name="SettingsPage" type="VBoxContainer" unique_id=1207242942]
-layout_mode = 2
+[node name="SettingsPage" type="BoxContainer" unique_id=1207242942]
+script = ExtResource("script")
+theme = ExtResource("theme")
 size_flags_horizontal = 3
-theme = ExtResource("shared_6")
 metadata/game_page = "settings"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1615019370]
+[node name="Navigation" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Body" type="BoxContainer" parent="Navigation"]
+layout_mode = 2
+vertical = true
+theme_override_constants/separation = 12
+
+[node name="Brand" type="Label" parent="Navigation/Body"]
+layout_mode = 2
+text = "旅途设置"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Categories" type="BoxContainer" parent="Navigation/Body"]
+layout_mode = 2
+vertical = true
+theme_override_constants/separation = 4
+
+[node name="Display" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+text = "显示与体验"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("settings")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+
+[node name="Progress" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+text = "旅团档案"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("save")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+
+[node name="Controls" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+text = "操作指南"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("book")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+
+[node name="Developer" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+text = "开发工具"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("forge")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+
+[node name="Spacer" type="Control" parent="Navigation/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="AdvancedToggle" type="Button" parent="Navigation/Body"]
+layout_mode = 2
+theme_type_variation = "CaptionQuietButton"
+text = "高级选项"
+toggle_mode = true
+tooltip_text = "展开经济调试与开发工具"
+
+[node name="Version" type="Label" parent="Navigation/Body"]
+layout_mode = 2
+text = ""
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="Main" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Body" type="VBoxContainer" parent="Main"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Main/Body"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Header"]
+layout_mode = 2
+texture = ExtResource("settings")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(24,24)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Main/Body/Header/Copy"]
+layout_mode = 2
+text = "显示与体验"
+theme_type_variation = "HeadingLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Header/Copy"]
+layout_mode = 2
+text = "调整桌面上的营地，让旅途更舒适。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="HeaderRule" type="HSeparator" parent="Main/Body"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Pages" type="VBoxContainer" parent="Main/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Display" type="ScrollContainer" parent="Main/Body/Pages"]
+layout_mode = 2
+visible = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=154697809]
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Display"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Scale" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,68)
 theme_override_constants/separation = 12
 
-[node name="PanelContainer" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=90203263]
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Scale"]
+layout_mode = 2
+texture = ExtResource("display")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(20,20)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Display/Content/Scale"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+size_flags_vertical = 4
+theme_override_constants/separation = 4
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer" unique_id=1008359254]
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Scale/Copy"]
 layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=986220827]
-theme_type_variation = "HeadingLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "窗口与显示"
-
-[node name="HBoxContainer" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=168557867]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=101035894]
+text = "营地尺寸"
 theme_type_variation = "BodyLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "营地大小"
+autowrap_mode = 3
+mouse_filter = 2
 
-[node name="UiScale" type="OptionButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1905621689]
+[node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Scale/Copy"]
 layout_mode = 2
+text = "按屏幕宽度等比调整营地，不改变界面字号。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="UiScale" type="OptionButton" parent="Main/Body/Pages/Display/Content/Scale" unique_id=1905621689]
+layout_mode = 2
+custom_minimum_size = Vector2(148,34)
+size_flags_vertical = 4
 selected = 0
 item_count = 4
-popup/item_0/text = "100%（铺满屏幕）"
+metadata/game_ref = "ui_scale"
+popup/item_0/text = "100% · 全宽"
 popup/item_0/id = 0
 popup/item_1/text = "85%"
 popup/item_1/id = 1
@@ -68,130 +218,654 @@ popup/item_2/text = "70%"
 popup/item_2/id = 2
 popup/item_3/text = "50%"
 popup/item_3/id = 3
-metadata/game_ref = "ui_scale"
 
-[node name="WindowActions" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer"]
+[node name="ScaleRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="ResetWindows" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/WindowActions" unique_id=1585183396]
-custom_minimum_size = Vector2(0, 32)
+[node name="Pinned" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "恢复窗口布局"
-metadata/game_ref = "reset_windows"
-icon = ExtResource("samurai_restore")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
+custom_minimum_size = Vector2(0,68)
+theme_override_constants/separation = 12
 
-[node name="Pinned" type="CheckButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=120977085]
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Pinned"]
+layout_mode = 2
+texture = ExtResource("pin")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(20,20)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Display/Content/Pinned"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Pinned/Copy"]
 layout_mode = 2
 text = "管理窗口置顶"
-tooltip_text = "营地和悬浮窗始终置顶；此开关只影响管理窗口。"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Pinned/Copy"]
+layout_mode = 2
+text = "营地和悬浮窗始终置顶，此项只调整管理窗口。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/Pinned" unique_id=120977085]
+layout_mode = 2
+custom_minimum_size = Vector2(48,32)
+size_flags_vertical = 4
+tooltip_text = "让管理窗口保持在其他窗口之上。"
 metadata/game_ref = "pinned"
 
-[node name="Motion" type="CheckButton" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1030318134]
+[node name="PinnedRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Motion" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,68)
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Motion"]
+layout_mode = 2
+texture = ExtResource("motion")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(20,20)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Display/Content/Motion"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Motion/Copy"]
 layout_mode = 2
 text = "减少动态效果"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Motion/Copy"]
+layout_mode = 2
+text = "减少场景与界面动画，保留静态光影与层次。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/Motion" unique_id=1030318134]
+layout_mode = 2
+custom_minimum_size = Vector2(48,32)
+size_flags_vertical = 4
+tooltip_text = "减少飘叶、场景光影及界面交互动效。"
 metadata/game_ref = "motion"
 
-[node name="SetCompactButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer/VBoxContainer/WindowActions" unique_id=839963408]
-custom_minimum_size = Vector2(0, 32)
+[node name="MotionRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="Actions" type="HFlowContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="ResetWindows" type="Button" parent="Main/Body/Pages/Display/Content/Actions" unique_id=1585183396]
+layout_mode = 2
+text = "恢复窗口布局"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
 mouse_default_cursor_shape = 2
-text = "收为小悬浮窗"
-metadata/game_action = {
-"arguments": [true],
-"method": "_set_compact"
-}
-icon = ExtResource("samurai_compact")
-theme_override_constants/icon_max_width = 20
+icon = ExtResource("restore")
 expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "reset_windows"
 
-[node name="PanelContainer2" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=827096428]
+[node name="SetCompactButton" type="Button" parent="Main/Body/Pages/Display/Content/Actions" unique_id=839963408]
+layout_mode = 2
+text = "收为小悬浮窗"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("compact")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_action = {"method": "_set_compact", "arguments": [true]}
+
+[node name="Progress" type="ScrollContainer" parent="Main/Body/Pages"]
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Progress"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+theme_override_constants/separation = 10
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2" unique_id=335884045]
+[node name="SaveHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1376209348]
-theme_type_variation = "HeadingLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "旅团进度"
-
-[node name="SettingsSave" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=988406710]
-theme_type_variation = "BodyLabel"
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "每 10 秒及正常退出时自动保存。
-开始新旅团前会备份当前进度。"
+text = "当前进度"
+theme_type_variation = "SectionLabel"
 autowrap_mode = 3
+mouse_filter = 2
+
+[node name="SettingsSave" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "每 10 秒及正常退出时自动保存。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 metadata/game_ref = "settings_save"
 
-[node name="HBoxContainer" type="HFlowContainer" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=127491578]
+[node name="SaveActions" type="HFlowContainer" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
-[node name="EmitSaveButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=2003283188]
-custom_minimum_size = Vector2(0, 32)
+[node name="EmitSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveActions" unique_id=2003283188]
 layout_mode = 2
-mouse_default_cursor_shape = 2
 text = "立即保存"
-metadata/game_action = {
-"method": "_emit_save"
-}
-icon = ExtResource("samurai_save")
-theme_override_constants/icon_max_width = 20
-expand_icon = true
-
 theme_type_variation = "PrimaryButton"
-
-[node name="ConfirmNewGameButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1658776050]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
+custom_minimum_size = Vector2(0,34)
 mouse_default_cursor_shape = 2
-text = "开始新旅团…"
-metadata/game_action = {
-"method": "_confirm_new_game"
-}
-icon = ExtResource("samurai_recruit")
-theme_override_constants/icon_max_width = 20
+icon = ExtResource("save")
 expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_action = {"method": "_emit_save"}
 
-[node name="RequestQuitButton" type="Button" parent="ScrollContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1984698682]
-custom_minimum_size = Vector2(0, 32)
+[node name="RequestQuitButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveActions" unique_id=1984698682]
 layout_mode = 2
+text = "保存并退出"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
 mouse_default_cursor_shape = 2
-text = "保存并退出游戏"
-metadata/game_action = {
-"method": "_request_quit"
-}
-icon = ExtResource("samurai_exit")
-theme_override_constants/icon_max_width = 20
+icon = ExtResource("exit")
 expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_action = {"method": "_request_quit"}
 
-[node name="PanelContainer3" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=300882212]
+[node name="SaveRule" type="HSeparator" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_12")
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/VBoxContainer/PanelContainer3" unique_id=1815883730]
+[node name="BackupHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
-
-[node name="Label" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=1134542563]
-theme_type_variation = "HeadingLabel"
-layout_mode = 2
-theme_override_colors/font_color = Color(0.57647059, 0.30588235, 0.23529412, 1)
-text = "快捷操作"
-
-[node name="Label2" type="Label" parent="ScrollContainer/VBoxContainer/PanelContainer3/VBoxContainer" unique_id=871400629]
-theme_type_variation = "BodyLabel"
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
-text = "1—5：远征 / 旅团 / 营地 / 竞技场 / 设置
-Esc：关闭确认弹窗 / 从图鉴返回地图 / 关闭管理窗口
-右侧四向箭头：移动窗口；小窗图标：切换悬浮窗；电源图标：保存并退出。"
+text = "备份与恢复"
+theme_type_variation = "SectionLabel"
 autowrap_mode = 3
+mouse_filter = 2
+
+[node name="RestoreHint" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "还没有重置备份。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+metadata/game_ref = "restore_hint"
+
+[node name="RestoreProgress" type="Button" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "恢复上次旅团…"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("restore")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "restore_progress"
+metadata/game_action = {"method": "_confirm_restore"}
+
+[node name="BackupRule" type="HSeparator" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NewHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "重新启程"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="NewNote" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "从开局组建新旅团。当前角色与远征进度将重置，确认前可取消；旧进度会自动备份。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="ConfirmNewGameButton" type="Button" parent="Main/Body/Pages/Progress/Content" unique_id=1658776050]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "开始新旅团…"
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("reset")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "reset_progress"
+metadata/game_action = {"method": "_confirm_new_game"}
+
+[node name="Controls" type="ScrollContainer" parent="Main/Body/Pages"]
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="界面导航Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+text = "界面导航"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="界面导航" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/0"]
+layout_mode = 2
+text = "1"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/0"]
+layout_mode = 2
+text = "远征地图"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/1"]
+layout_mode = 2
+text = "2"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/1"]
+layout_mode = 2
+text = "居所与旅团"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/2"]
+layout_mode = 2
+text = "3"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/2"]
+layout_mode = 2
+text = "营地管理"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="3" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/3"]
+layout_mode = 2
+text = "4"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/3"]
+layout_mode = 2
+text = "竞技场"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="4" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/4"]
+layout_mode = 2
+text = "5"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/4"]
+layout_mode = 2
+text = "设置"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="5" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/5"]
+layout_mode = 2
+text = "6"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/5"]
+layout_mode = 2
+text = "功绩阁"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="界面导航Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="战斗镜头Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+text = "战斗镜头"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="战斗镜头" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/0"]
+layout_mode = 2
+text = "滚轮"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/0"]
+layout_mode = 2
+text = "围绕光标缩放战场"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/1"]
+layout_mode = 2
+text = "鼠标中键"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/1"]
+layout_mode = 2
+text = "按住并拖动战场"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/2"]
+layout_mode = 2
+text = "F"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/2"]
+layout_mode = 2
+text = "重新聚焦交战区域"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="战斗镜头Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="通用操作Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+text = "通用操作"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="通用操作" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/0"]
+layout_mode = 2
+text = "Esc"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/0"]
+layout_mode = 2
+text = "关闭弹窗、返回上一层或收起管理窗口"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/1"]
+layout_mode = 2
+text = "四向箭头"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/1"]
+layout_mode = 2
+text = "拖动桌面窗口"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/2"]
+layout_mode = 2
+text = "悬浮窗图标"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+custom_minimum_size = Vector2(84,0)
+theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/2"]
+layout_mode = 2
+text = "在完整营地与小悬浮窗之间切换"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="通用操作Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Developer" type="ScrollContainer" parent="Main/Body/Pages"]
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Developer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TestHeading" type="Label" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+text = "经济测试"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="TestNote" type="Label" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+text = "开启后补足测试资源并记录收支。测试期间暂停写入进度存档；关闭后恢复资源，已完成的购买与升级保留。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="TestActions" type="HFlowContainer" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="EconomyToggle" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
+layout_mode = 2
+text = "经济测试：关闭"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("tools")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "economy_toggle"
+metadata/game_action = {"method": "_toggle_economy_test"}
+
+[node name="EconomyLog" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
+layout_mode = 2
+text = "打开账单目录"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("folder")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "economy_log"
+metadata/game_action = {"method": "_open_economy_log"}
+
+[node name="EconomyRepair" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
+layout_mode = 2
+text = "清理测试补给"
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0,34)
+mouse_default_cursor_shape = 2
+icon = ExtResource("tools")
+expand_icon = true
+theme_override_constants/icon_max_width = 20
+metadata/game_ref = "economy_repair"
+metadata/game_action = {"method": "_repair_economy"}
+
+[node name="RepairNote" type="Label" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+text = "仅在检测到残留测试补给时可清理。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="TestRule" type="HSeparator" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SummaryHeading" type="Label" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+text = "收支记录"
+theme_type_variation = "SectionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="EconomySummary" type="Label" parent="Main/Body/Pages/Developer/Content"]
+layout_mode = 2
+text = "经济测试未开启。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+metadata/game_ref = "economy_summary"

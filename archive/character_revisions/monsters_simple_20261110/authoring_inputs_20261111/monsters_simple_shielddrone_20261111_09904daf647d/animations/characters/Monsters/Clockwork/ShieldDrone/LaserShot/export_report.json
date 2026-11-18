@@ -1,0 +1,86 @@
+{
+  "unit_name": "ShieldDroneLaserShot",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/effects/LaserShot.json",
+  "reference_scale": 0.02666666666666667,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "LaserShot",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/LaserShot/LaserShot/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/LaserShot/LaserShot/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1000,
+        410
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02666666666666667,
+      "visible_bounds": [
+        34,
+        45,
+        62,
+        55
+      ]
+    },
+    {
+      "action": "LaserShot",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/LaserShot/LaserShot/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/LaserShot/LaserShot/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        1000,
+        400
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02666666666666667,
+      "visible_bounds": [
+        26,
+        42,
+        74,
+        60
+      ]
+    },
+    {
+      "action": "LaserShot",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/ShieldDrone/raw/LaserShot/empty.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Clockwork/ShieldDrone/LaserShot/LaserShot/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        8,
+        8
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.02666666666666667,
+      "visible_bounds": null
+    }
+  ]
+}

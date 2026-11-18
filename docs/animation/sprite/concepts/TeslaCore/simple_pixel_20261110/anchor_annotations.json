@@ -1,0 +1,76 @@
+{
+  "unit": "Monsters/Clockwork/TeslaCore",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 700,
+    "reference_crown": [
+      625,
+      340
+    ],
+    "reference_sole_y": 1040,
+    "root": [
+      625,
+      1220
+    ],
+    "notes": "Canonical body ruler y340..1040 maps26 logical pixels. Root y1220; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Core death sources1,7,4,3,2,6,0,5 progress from the original virtual hover floor to grounded collapsed housing. Body ruler excludes antenna prongs; small logical height26 is retained.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1220
+        ],
+        [
+          625,
+          1145
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1055
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1045
+        ],
+        [
+          625,
+          1110
+        ],
+        [
+          625,
+          1075
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "Arc": {
+      "reference_source": "raw/FX/Arc/Arc_Attack/000.png",
+      "reference_height_px": 90,
+      "root": [
+        625,
+        702
+      ],
+      "notes": "Designated main-bolt cross-section at source x625 spans y657..746 inclusive:90px maps to2 logical pixels. This is a stroke ruler rather than a full branch silhouette fit.",
+      "frames": {}
+    },
+    "Pulse": {
+      "reference_source": "raw/FX/Pulse/Overload_Pulse/002.png",
+      "reference_height_px": 900,
+      "root": [
+        625,
+        625
+      ],
+      "notes": "Hand-selected fully expanded ring outer diameter y175..1075 maps32 logical pixels. Earlier smaller rings remain smaller, using the same fixed pulse center.",
+      "frames": {}
+    }
+  }
+}

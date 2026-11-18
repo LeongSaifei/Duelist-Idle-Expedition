@@ -1,0 +1,24 @@
+{
+  "reason": "Source snapshots before matching the camp architecture and preserving authored colours",
+  "files": {
+    "landmarks.palette.json": "2d46e94c6987c16dc3068a1d206462696a126f4a9abb0722d94e7f85b2f1317c",
+    "expedition_landmark_sheet.png": "423780364647c99ca2e22fa524671282e5711eea1fb68fb4782738d46d0433e5",
+    "expedition_pass.png": "e1058f4ed03ce6f1ea3e17858d2f9b9cb1bec870c36b0d3d19532d6332715f80",
+    "expedition_highland_camp.png": "7fb573f8b4a553975847dfed883319d6cdf14538a58d3088d5fdff245a2576d7",
+    "expedition_ruins_pass.png": "5bbb0aa9d4dcd16b35cf5e7fd9c61a099e56c878f254801b1acb6b7d540348a9",
+    "landmarks.prompts.json": "33fb95ce1df115ff688b48f0c3bff60774644e59e8761ddf2b4c56c88601d179",
+    "expedition_highland_duel.png": "fd470a877bfe1cc60356eff54f90b732126bdfb10900291e960d74ddae3595cb",
+    "expedition_ruins_camp.png": "2ab19d2a463be302d0f8998dabb989321200d4c0b93224c22780234a8aaf11c4",
+    "expedition_highland_outpost.png": "d9ba37c366f59bc817e6609504e2f73d8b233642efdcc15d5dbd158806c7637f",
+    "expedition_duel.png": "1c3c9c9f15167d942b0b91cac9ac2f0c4c0a25e9072afebc1965acb6cefac976",
+    "expedition_ruins_outpost.png": "c7f7a5cb9cbe346c58435d2e9661e1d578413b6fbc01011e5222e29b9398de37",
+    "expedition_outpost.png": "ca501bace5f770e266ca23ae381e1d43347488063c089cafc2121bf658cc13c7",
+    "expedition_ruins_duel.png": "034ffdec1512255272a0653990e20e0698bef3e3e7ecefb4715f29f5f921ec18",
+    "expedition_highland_pass.png": "9919c7de2ac6d7dd4a646d91785c03d8499d981b5791330801ef2afd8fc8fedf",
+    "expedition_camp.png": "f15c2c83606d4cdb00beeefc30d2ff0fc8fad65c61d0732810b053e04155ea6d",
+    "expedition_ruins_supply.png": "c98035309bc65c99595bf3e8d1736727f5ef2901bed7f1c5386e016a722da92a",
+    "expedition_highland_supply.png": "77c5e04b22473a408ce0fd305dbb9549346c5166e68d8dbd597a65a7a85e62d0",
+    "expedition_supply.png": "cc579984836418ab48922b1d1adf8ea2acd2bfe62930cd31bbfbfc9fea37a1b7",
+    "landmarks.json": "ec087e0693a95797bd1baf3ce8cb7c41f95802226700b689ab672b2722086d75"
+  }
+}

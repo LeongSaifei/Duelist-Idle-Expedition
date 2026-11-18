@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Ranger/Windrunner/Arrow/sprite_frames.tres" id="frames"]
 
-[node name="Windrunner" type="AnimatedSprite2D"]
+[node name="WindrunnerArrow" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

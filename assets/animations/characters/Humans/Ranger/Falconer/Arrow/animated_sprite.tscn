@@ -2,7 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Ranger/Falconer/Arrow/sprite_frames.tres" id="frames"]
 
-[node name="Falconer" type="AnimatedSprite2D"]
+[node name="FalconerArrow" type="AnimatedSprite2D"]
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 centered = false

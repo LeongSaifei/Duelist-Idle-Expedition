@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "role_id": "Humans/Assassin/ShadowBlade",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111",
+  "action": "Attack2",
+  "index": 1,
+  "runtime_action": "attack2",
+  "kind": "character",
+  "pose": "Opposite dagger makes a rising backhand cut while first blade guards low; distinct from forward thrust. Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+  "prompt": "Use case: stylized-concept. Exactly ONE single animation KEY POSE of the SAME masked twin-dagger human ShadowBlade assassin. Image1 STYLE reference sets the simple flat low-resolution pixel detail ceiling. Image2 is the canonical IDENTITY: retain charcoal/navy hood, indigo sash and scarf, simple wraps, TWO short steel daggers, tiny pale violet eye slit. Design at 38 logical body pixels and about 12–18 flat design colors. Broad connected square pixel clusters; no fine straps, fabric texture, embroidery, shading gradients, highlights, glow or shadows. Match canonical full square source camera, standing hood top near214 and sole floor near1205 on1254px square; body height about990 source pixels. Root near(627,1200). Do not zoom compact crouching, running, leaning or prone poses to fill canvas; preserve skeletal limb/head lengths and source pixel size. Three-quarter RIGHT facing. Exactly one body; no extra weapons, limbs, companions, floor, ground/contact/cast shadows, text, panels or checkerboard. Entire silhouette inside transparent margins. Genuine alpha-zero PNG outside subject. Action attack2, chronological phase 2/8. CURRENT POSE: Opposite dagger makes a rising backhand cut while first blade guards low; distinct from forward thrust. Load the strike: draw the working arm or tool backward, rotate shoulders away from the target, strong readable silhouette.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f24d425f-f33c-42cd-be8c-e6dd35a18835.png",
+  "source_sha256": "c61a4608960f2a1b1a90b891eeaf2f519497e57c971b9ef0e24ecfdabe0435ed",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack2/001.png",
+  "generator": "built-in image_gen"
+}

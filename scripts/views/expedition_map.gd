@@ -1,131 +1,388 @@
 extends Control
-## Map projection only: normalized locations and availability come from the PvE module.
-const UI = preload("res://scripts/views/ui_theme.gd")
-# Reuse still frames from the world's art pack. Static scenery honors reduced
-# motion automatically and never changes the provider's map or stage positions.
-const MOUNTAIN = preload("res://assets/backgrounds/frames/far/fuji/000.png")
-const SHRINE = preload("res://assets/backgrounds/frames/far/shrine_island/000.png")
-const CASTLE = preload("res://assets/backgrounds/frames/far/hill_castle/000.png")
+## A pannable, virtualized route. Providers own all stages, gates and rewards.
+const Scenery = preload("res://scripts/views/expedition_scenery.gd")
+const Marker=preload("res://scripts/views/expedition_route_marker.gd")
+const SKY=preload("res://assets/backgrounds/frames/expedition/mountain_valley.png")
+const LANDSCAPE=preload("res://assets/ui/shaders/expedition_landscape.gdshader")
+const MIST=preload("res://assets/ui/shaders/expedition_mist.gdshader")
+const LightRig=preload("res://scripts/views/expedition_light_rig.gd")
+const World=preload("res://scripts/views/expedition_world.gd")
+const Aprons=preload("res://scripts/views/expedition_ground_aprons.gd")
+const Leaves=preload("res://scripts/views/expedition_leaves.gd")
+const Biomes=preload("res://scripts/views/expedition_biomes.gd")
+const STEP:=196.0
+const MARGIN:=86.0
+const DRAG_THRESHOLD:=7.0
+const FOLDS:=[.64,.52,.36,.47,.60,.38,.20,.30,.51,.43,.31,.50,.64,.49,.36]
 signal location_requested(id: String)
+signal chapter_changed(chapter: String)
 var background: Texture2D
-var locations: Array = []
-var selected_id := ""
-var available := false
-var markers: Array[Button] = []
-@onready var empty: Label = $EmptyState
-var map_rect := Rect2()
+var locations: Array=[]
+var selected_id:=""
+var available:=false
+## Only the visible segment has controls; locations contains the entire catalogue.
+var markers: Array[Button]=[]
+var map_rect:=Rect2()
+var motion_enabled:=true
+var scrolling_route:=false
+var scroll_offset:=0.0
+var world_width:=0.0
+var _clock:=0.0
+var _backdrop: TextureRect
+var _landscape:=ShaderMaterial.new()
+var chapter_name := ""
+var _foreground: ColorRect
+var _mist:=ShaderMaterial.new()
+var _ground_scenery: Node2D
+var _air_scenery: Node2D
+var light_rig:=LightRig.new()
+var biomes:=Biomes.new()
+var world: Node2D
+var ground_aprons: Node2D
+var foundation_fringe: Node2D
+var leaves: Node2D
+var _spares: Array[Button]=[]
+var _indices: Dictionary={}
+var _route_ids: Array[String]=[]
+var _pointer_down:=false
+var _dragged:=false
+var _pointer_button:=MOUSE_BUTTON_NONE
+var _pointer_origin:=Vector2.ZERO
+var _origin_scroll:=0.0
+var _focus_id:=""
+var _center_focus:=false
+@onready var empty: Label=$EmptyState
 
 func _ready() -> void:
-	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	resized.connect(_arrange)
+	clip_contents=true
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	mouse_filter=Control.MOUSE_FILTER_PASS
+	focus_mode=Control.FOCUS_ALL
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
+	_backdrop=TextureRect.new();_backdrop.name="Landscape";_backdrop.texture=SKY
+	_backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.stretch_mode=TextureRect.STRETCH_SCALE;_backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_landscape.shader=LANDSCAPE;_backdrop.material=_landscape;_backdrop.show_behind_parent=true
+	add_child(_backdrop)
+	light_rig.register(_landscape)
+	world=World.new();world.view=self;world.name="LivingValley";world.show_behind_parent=true;add_child(world)
+	ground_aprons=Aprons.new();ground_aprons.view=self;ground_aprons.name="GroundAprons";add_child(ground_aprons)
+	foundation_fringe=Aprons.new();foundation_fringe.view=self;foundation_fringe.front=true;foundation_fringe.name="FoundationFringe";foundation_fringe.z_index=2;add_child(foundation_fringe)
+	_ground_scenery = Scenery.new()
+	_ground_scenery.name = "TrailScenery"
+	_ground_scenery.view = self
+	_ground_scenery.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_ground_scenery)
+	_foreground=ColorRect.new();_foreground.name="ForegroundMist";_foreground.z_index=2
+	_foreground.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_mist.shader=MIST;_foreground.material=_mist;add_child(_foreground)
+	_air_scenery = Scenery.new()
+	_air_scenery.name = "NearSceneryAndAir"
+	_air_scenery.view = self
+	_air_scenery.foreground = true
+	_air_scenery.z_index = 3
+	_air_scenery.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_air_scenery)
+	leaves=Leaves.new();leaves.view=self;leaves.name="WindborneLeaves";leaves.z_index=5;add_child(leaves)
+	empty.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	resized.connect(_arrange);visibility_changed.connect(_visibility_changed)
+	get_window().focus_exited.connect(_finish_gesture)
 	_rebuild()
 
-func set_map(texture: Texture2D, entries: Array, selection: String) -> void:
-	background = texture
-	locations = entries.duplicate(true)
-	selected_id = selection
+func set_motion_enabled(value: bool) -> void:
+	motion_enabled=value
+	for marker in markers:marker.set_motion_enabled(value)
+	for marker in _spares:marker.set_motion_enabled(value)
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or not motion_enabled:return
+	set_environment_time(_clock+minf(delta,.1))
+
+func set_environment_time(value: float) -> void:
+	_clock=value
+	_landscape.set_shader_parameter("clock_seconds",_clock)
+	_mist.set_shader_parameter("clock_seconds",_clock)
+	for marker in markers:marker.set_environment_time(_clock)
+	_ground_scenery.queue_redraw()
+	_air_scenery.queue_redraw()
+	leaves.queue_redraw();ground_aprons.queue_redraw();foundation_fringe.queue_redraw()
+	light_rig.update(_clock,scroll_offset,markers,global_position)
+	world.update_animation(_clock)
+	queue_redraw()
+
+func set_map(texture: Texture2D,entries: Array,selection: String) -> void:
+	var previous:=selected_id
+	background=texture;locations=[];_indices.clear()
+	for entry in entries:
+		if not entry is Dictionary:continue
+		var id:=str(entry.get("id",""))
+		if id.is_empty() or _indices.has(id):continue
+		_indices[id]=locations.size();locations.append(entry.duplicate(true))
+	selected_id=selection
+	var indexed:=locations.any(func(entry):return entry.has("route_index"))
+	scrolling_route=indexed or locations.any(func(entry):return not entry.get("position") is Vector2)
+	if indexed:
+		locations.sort_custom(func(a,b):return int(a.get("route_index",0))<int(b.get("route_index",0)))
+		_indices.clear()
+		for i in locations.size():_indices[str(locations[i].id)]=i
+	var ids: Array[String]=[]
+	for entry in locations:ids.append(str(entry.id))
+	biomes.configure(locations,MARGIN,STEP)
+	light_rig.configure_biomes(biomes)
+	var initial:=_route_ids.is_empty()
+	var changed:=ids!=_route_ids
+	_route_ids=ids
+	_center_focus=changed or previous.is_empty()
+	if changed and not _indices.has(selected_id) and (initial or not previous.is_empty()):
+		_focus_id=""
+		for entry in locations:
+			if entry.get("route_focus",false):_focus_id=str(entry.id);break
+		if _focus_id.is_empty() and not locations.is_empty():_focus_id=str(locations[0].id)
+	elif not selection.is_empty() and previous!=selection:
+		_focus_id=selection
 	if is_node_ready():
 		_rebuild()
 
 func set_available(value: bool) -> void:
-	available = value
-	if is_node_ready():
-		_rebuild()
-
+	if available==value:return
+	available=value
+	if is_node_ready():_sync_visible()
 func _rebuild() -> void:
-	for marker in markers:
-		remove_child(marker)
-		marker.queue_free()
-	markers.clear()
-	for entry in locations:
-		if not entry is Dictionary or str(entry.get("id", "")).is_empty() or not entry.get("position") is Vector2:
-			continue
-		var stage_label := str(entry.get("label", entry.id))
-		var cleared := bool(entry.get("cleared", false))
-		var current := str(entry.id) == selected_id
-		var locked := not available or not bool(entry.get("available", false))
-		var marker := Button.new()
-		# 三种状态一眼要能分开：当前关（▶ 高亮）、已通关（✓ 绿）、没解锁（灰掉）。
-		# 以前只按 disabled 换了个小锁图标，通关的和没通关的长得一模一样，
-		# 玩家分不清"这关我打过没有"，也看不出现在指到的是哪一关。
-		marker.text = ("▶ " if current else "") + ("✓ " if cleared else "") + stage_label
-		marker.tooltip_text = str(entry.get("reason", stage_label))
-		marker.toggle_mode = true
-		marker.set_pressed_no_signal(current)
-		marker.disabled = locked
-		if locked:
-			marker.add_theme_stylebox_override("disabled", UI.ornament("d8d9ca", "aaae9b", 6, "button"))
-			marker.add_theme_color_override("font_disabled_color", Color("686e60"))
-		if current:
-			marker.add_theme_color_override("font_color", UI.ORANGE)
-			# 当前关给一圈描边：只靠一个 ▶ 前缀在两三处钉子之间不够醒目。
-			marker.add_theme_stylebox_override("normal", UI.pixel_box("f9e9c9", "c98a3c", 6))
-			marker.add_theme_stylebox_override("hover", UI.pixel_box("f9e9c9", "c98a3c", 6))
-			marker.add_theme_stylebox_override("pressed", UI.pixel_box("f9e9c9", "c98a3c", 6))
-		elif cleared:
-			marker.add_theme_color_override("font_color", UI.GREEN)
-		UI.button_icon(marker, "lock" if locked else "map", 16)
-		marker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		marker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		marker.set_meta("map_position", entry.position)
-		marker.set_meta("location_id", str(entry.id))
-		marker.pressed.connect(_select.bind(str(entry.id)))
-		add_child(marker)
-		markers.append(marker)
-	empty.visible = markers.is_empty() and background == null
+	_backdrop.texture=background if background!=null else SKY
+	_backdrop.material=_landscape if background==null else null
+	_foreground.visible=background==null and not locations.is_empty()
+	empty.visible=locations.is_empty() and background==null
 	_arrange()
 
-func _select(id: String) -> void:
-	# Selection is confirmed by the provider; clicking a marker never starts combat.
-	for marker in markers:
-		marker.set_pressed_no_signal(marker.get_meta("location_id") == selected_id)
-	location_requested.emit(id)
-
 func _arrange() -> void:
-	map_rect = Rect2(Vector2(12, 12), (size - Vector2(24, 24)).max(Vector2.ONE))
-	if background != null:
-		var factor := minf(map_rect.size.x / background.get_width(), map_rect.size.y / background.get_height())
-		var extent := background.get_size() * factor
-		map_rect = Rect2((size - extent) / 2, extent)
+	if _backdrop==null:return
+	_backdrop.position=Vector2.ZERO;_backdrop.size=size
+	_foreground.size=size;_landscape.set_shader_parameter("extent",size)
+	map_rect=Rect2(Vector2.ZERO,size.max(Vector2.ONE))
+	if background!=null:
+		var factor:=minf(size.x/background.get_width(),size.y/background.get_height())
+		var extent:=background.get_size()*factor;map_rect=Rect2((size-extent)*.5,extent)
+		_backdrop.position=map_rect.position;_backdrop.size=map_rect.size
+	world_width=maxf(size.x,MARGIN*2+maxi(0,locations.size()-1)*STEP+120) if scrolling_route else size.x
+	scroll_offset=clampf(scroll_offset,0,max_scroll())
+	_landscape.set_shader_parameter("camera_x",scroll_offset)
+	_mist.set_shader_parameter("camera_x",scroll_offset)
+	_sync_visible()
+	if size.x>120 and not _focus_id.is_empty():
+		var target:=_focus_id;_focus_id=""
+		ensure_location_visible(target,_center_focus)
+
+func max_scroll() -> float:
+	return maxf(0,world_width-size.x)
+func set_scroll_offset(value: float) -> void:
+	var next:=clampf(value,0,max_scroll())
+	if is_equal_approx(next,scroll_offset):return
+	scroll_offset=next;_landscape.set_shader_parameter("camera_x",scroll_offset)
+	_mist.set_shader_parameter("camera_x",scroll_offset)
+	_sync_visible()
+func marker_size() -> Vector2:
+	var width:=(66.0 if size.y<210 else 128.0) if scrolling_route else clampf(minf(size.x*.205,size.y*.43),76,128)
+	return Vector2(width,width*224.0/256.0+34)
+func route_point(index: int) -> Vector2:
+	if not scrolling_route:
+		var point: Vector2=locations[index].get("position",Vector2(.5,.5))
+		return map_rect.position+point.clamp(Vector2.ZERO,Vector2.ONE)*map_rect.size
+	var foot_y := Marker.NATIVE_FOOT.y * Marker.artwork_scale(marker_size().x)
+	var margin:=minf(12,maxf(0,(size.y-marker_size().y)*.5))
+	var top:=foot_y+margin
+	var bottom:=maxf(top,size.y-(marker_size().y-foot_y)-margin)
+	return Vector2(MARGIN+index*STEP,lerpf(top,bottom,lerpf(.25,.80,FOLDS[index%FOLDS.size()])))
+func screen_point(index: int) -> Vector2:
+	return route_point(index)-Vector2(scroll_offset,0)
+
+func visible_indices(padding:=1) -> Vector2i:
+	if locations.is_empty():return Vector2i(0,-1)
+	if not scrolling_route:return Vector2i(0,locations.size()-1)
+	var first:=floori((scroll_offset-MARGIN)/STEP)-padding
+	var last:=ceili((scroll_offset+size.x-MARGIN)/STEP)+padding
+	return Vector2i(clampi(first,0,locations.size()-1),clampi(last,0,locations.size()-1))
+func marker_for(id: String) -> Button:
 	for marker in markers:
-		var point: Vector2 = marker.get_meta("map_position")
-		marker.size = Vector2(minf(120, maxf(48, size.x - 16)), 34)
-		var origin := map_rect.position + point.clamp(Vector2.ZERO, Vector2.ONE) * map_rect.size - marker.size / 2
-		marker.position = origin.clamp(Vector2(4, 4), (size - marker.size - Vector2(4, 4)).max(Vector2(4, 4))).round()
+		if str(marker.get_meta("location_id",""))==id:return marker
+	return null
+func ensure_location_visible(id: String,center:=false) -> void:
+	if not scrolling_route or not _indices.has(id):return
+	var index:=int(_indices[id]);var x:=route_point(index).x
+	var width:=marker_size().x
+	if center:set_scroll_offset(x-size.x*.5)
+	elif x-width*.5<scroll_offset+12:set_scroll_offset(x-width*.5-12)
+	elif x+width*.5>scroll_offset+size.x-12:set_scroll_offset(x+width*.5-size.x+12)
+
+func _sync_visible() -> void:
+	if _backdrop==null:return
+	var focus_index := int(_indices.get(selected_id, -1))
+	_landscape.set_shader_parameter("focus_active", 1.0 if focus_index >= 0 else 0.0)
+	if focus_index >= 0:
+		_landscape.set_shader_parameter("focus_point", screen_point(focus_index) / size.max(Vector2.ONE))
+	if scrolling_route and not locations.is_empty():
+		var center := clampf((scroll_offset + size.x * .5 - MARGIN) / STEP, 0, locations.size() - 1)
+		var left: Color = locations[floori(center)].get("region_color", Color("829682"))
+		var right: Color = locations[ceili(center)].get("region_color", left)
+		_landscape.set_shader_parameter("region_tint", left.lerp(right, smoothstep(0, 1, fmod(center, 1.0))))
+		var chapter := str(locations[roundi(center)].get("region_name", ""))
+		if chapter != chapter_name:
+			chapter_name = chapter
+			chapter_changed.emit(chapter_name)
+	var range_indices:=visible_indices()
+	var wanted: Array[int]=[]
+	for i in range(range_indices.x,range_indices.y+1):wanted.append(i)
+	# Retain a pressed control through a data refresh, even at a viewport edge.
+	for marker in markers:
+		var id:=str(marker.get_meta("location_id",""))
+		if marker.interaction_held and _indices.has(id) and not wanted.has(int(_indices[id])):wanted.append(int(_indices[id]))
+	wanted.sort()
+	var wanted_ids: Dictionary={}
+	for i in wanted:wanted_ids[str(locations[i].id)]=true
+	var existing: Dictionary={}
+	for marker in markers:
+		var id:=str(marker.get_meta("location_id",""))
+		if wanted_ids.has(id):existing[id]=marker
+		else:
+			# Cancel native press state before a pooled button receives a new ID.
+			marker.disabled=true;marker.interaction_held=false;marker.hide();_spares.append(marker)
+	var ordered: Array[Button]=[]
+	for i in wanted:
+		var entry: Dictionary=locations[i];var id:=str(entry.id)
+		var marker: Button=existing.get(id)
+		if marker==null:
+			if not _spares.is_empty():marker=_spares.pop_back()
+			else:
+				marker=Marker.new();marker.z_index=1
+				marker.set_meta("ui_allow_caption_trim",true)
+				marker.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+				marker.pressed.connect(_select_marker.bind(marker))
+				marker.focus_entered.connect(_focus_marker.bind(marker))
+				add_child(marker)
+		marker.set_meta("location_id",id);marker.set_meta("route_index",i)
+		marker.entry=entry;marker.selected=id==selected_id;marker.ordinal=i+1
+		marker.text=("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id))
+		marker.disabled=not available or not bool(entry.get("available",false))
+		marker.tooltip_text=str(entry.get("reason", "尚未解锁")) if marker.disabled else ""
+		if not marker.interaction_held:marker.set_pressed_no_signal(marker.selected)
+		marker.world_x = route_point(i).x
+		marker.world_y = route_point(i).y
+		light_rig.register(marker.ink_material);light_rig.register(marker.shadow_material)
+		marker.size=marker_size()
+		marker.set_motion_enabled(motion_enabled)
+		marker.set_environment_time(_clock)
+		marker.refresh_art()
+		var at: Vector2=screen_point(i)-marker.foot()
+		if not scrolling_route:at=at.clamp(Vector2(4,4),(size-marker.size-Vector2(4,4)).max(Vector2(4,4)))
+		marker.position=at.round();marker.show();ordered.append(marker)
+	markers.assign(ordered)
+	# Pool size tracks viewport capacity, never the total number of stages.
+	while _spares.size()>4:_spares.pop_back().queue_free()
+	for i in markers.size():
+		markers[i].focus_neighbor_left=markers[i-1].get_path() if i>0 else NodePath("")
+		markers[i].focus_neighbor_right=markers[i+1].get_path() if i+1<markers.size() else NodePath("")
 	queue_redraw()
+	_ground_scenery.queue_redraw()
+	_air_scenery.queue_redraw()
+	leaves.queue_redraw();ground_aprons.queue_redraw();foundation_fringe.queue_redraw()
+	light_rig.update(_clock,scroll_offset,markers,global_position)
+	world.arrange()
+
+func _select_marker(marker: Button) -> void:
+	if _dragged:return
+	location_requested.emit(str(marker.get_meta("location_id","")))
+func _focus_marker(marker: Button) -> void:
+	if not _pointer_down:ensure_location_visible(str(marker.get_meta("location_id","")))
+func _visibility_changed() -> void:
+	if not is_visible_in_tree():_finish_gesture()
+
+func _pointer_over_map(at: Vector2) -> bool:
+	if not get_global_rect().has_point(at):return false
+	var hovered:=get_viewport().gui_get_hovered_control()
+	return hovered==self or (hovered!=null and is_ancestor_of(hovered))
+func _input(event: InputEvent) -> void:
+	if not scrolling_route or not is_visible_in_tree():return
+	if event is InputEventMouseButton:
+		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE]:
+			if event.pressed:
+				if not _pointer_over_map(event.position):return
+				_pointer_down=true;_dragged=false;_pointer_button=event.button_index
+				_pointer_origin=event.position;_origin_scroll=scroll_offset
+			elif _pointer_down and event.button_index==_pointer_button:
+				_pointer_down=false
+				# Leave mouse-up to the original button; suppress only its click.
+				# Clearing after GUI dispatch prevents a drag from choosing a stage.
+				_finish_gesture.call_deferred()
+		elif event.pressed and _pointer_over_map(event.position):
+			var direction:=0
+			if event.button_index==MOUSE_BUTTON_WHEEL_LEFT:direction=-1
+			elif event.button_index==MOUSE_BUTTON_WHEEL_RIGHT:direction=1
+			elif event.shift_pressed and event.button_index==MOUSE_BUTTON_WHEEL_UP:direction=-1
+			elif event.shift_pressed and event.button_index==MOUSE_BUTTON_WHEEL_DOWN:direction=1
+			if direction!=0:
+				set_scroll_offset(scroll_offset+direction*STEP*.6*event.factor)
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _pointer_down:
+		var distance: Vector2=event.position-_pointer_origin
+		if absf(distance.x)>DRAG_THRESHOLD:_dragged=true
+		if _dragged:
+			set_scroll_offset(_origin_scroll-distance.x)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventPanGesture and _pointer_over_map(event.position):
+		if absf(event.delta.x)>absf(event.delta.y):
+			set_scroll_offset(scroll_offset+event.delta.x*38.0)
+			get_viewport().set_input_as_handled()
+
+func _finish_gesture() -> void:
+	_pointer_down=false;_dragged=false;_pointer_button=MOUSE_BUTTON_NONE
+	for marker in markers:
+		marker.interaction_held=false
+		marker.set_pressed_no_signal(marker.selected)
+	_sync_visible()
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not scrolling_route or not is_visible_in_tree() or not event is InputEventKey or not event.pressed:return
+	var focus:=get_viewport().gui_get_focus_owner()
+	if focus!=self and (focus==null or not is_ancestor_of(focus)):return
+	if event.keycode in [KEY_HOME,KEY_END]:
+		var index:=0 if event.keycode==KEY_HOME else locations.size()-1
+		if index<0:return
+		ensure_location_visible(str(locations[index].id),true)
+		var marker:=marker_for(str(locations[index].id))
+		if marker!=null:marker.grab_focus()
+		get_viewport().set_input_as_handled()
+
+func route_points(index: int) -> PackedVector2Array:
+	var a:=screen_point(index-1)+Vector2(0,3)
+	var b:=screen_point(index)+Vector2(0,3)
+	var dx:=b.x-a.x
+	var first:=a+Vector2(dx*.46,0)
+	var second:=b-Vector2(dx*.46,0)
+	var points:=PackedVector2Array()
+	for i in range(25):
+		var t:=float(i)/24.0;var s:=1.0-t
+		points.append(a*s*s*s+first*3*s*s*t+second*3*s*t*t+b*t*t*t)
+	return points
 
 func _draw() -> void:
-	UI.ornament("e3e4d5", "b3b49e", 8).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
-	if background != null:
-		draw_texture_rect(background, map_rect, false)
-		return
-	# A faded landscape gives the untextured provider map a sense of place.
-	# Keep the route readable and leave the original normalized hit areas intact.
-	_draw_landmark(MOUNTAIN, Vector2(0.54, 0.06), 0.73, Color(0.58, 0.66, 0.60, 0.26))
-	_draw_landmark(CASTLE, Vector2(0.80, 0.28), 0.29, Color(0.58, 0.62, 0.53, 0.27))
-	_draw_landmark(SHRINE, Vector2(0.15, 0.70), 0.30, Color(0.69, 0.63, 0.48, 0.28))
-	# Cartographic route follows the provider's ordered locations, never inventing
-	# additional stages. Dashes distinguish it from a clickable control.
-	for index in range(1, markers.size()):
-		var a := markers[index - 1].position + markers[index - 1].size / 2
-		var b := markers[index].position + markers[index].size / 2
-		var distance := a.distance_to(b)
-		if distance < 1:
-			continue
-		var direction := (b - a) / distance
-		for step in range(0, int(distance), 12):
-			var from := a + direction * step
-			var to := a + direction * minf(step + 5, distance)
-			draw_line(from, to, Color(0.40, 0.44, 0.35, 0.46), 1.0)
-	# A restrained inset rule frames the scenery without competing with nodes.
-	draw_style_box(UI.ornament("00000000", "c6c7b2", 0), Rect2(Vector2(7, 7), (size - Vector2(14, 14)).max(Vector2.ONE)))
-
-func _draw_landmark(texture: Texture2D, origin: Vector2, width_fraction: float, tint: Color) -> void:
-	var width := minf(size.x * width_fraction, size.y * 1.45)
-	var extent := Vector2(width, width * texture.get_height() / texture.get_width())
-	var center := Vector2(size.x * origin.x, size.y * origin.y)
-	var position := center - Vector2(extent.x / 2, 0)
-	position.y = maxf(10, minf(position.y, size.y - extent.y - 12))
-	draw_texture_rect(texture, Rect2(position, extent), false, tint)
+	if locations.is_empty():return
+	var interval:=visible_indices(2)
+	for index in range(maxi(1,interval.x),interval.y+1):
+		var points:=route_points(index)
+		var destination: Dictionary = locations[index]
+		var cleared := bool(destination.get("cleared", false))
+		var active := str(destination.id) == selected_id
+		var underside := PackedVector2Array()
+		for point in points:underside.append(point + Vector2(0, 1.5))
+		draw_polyline(underside, Color(.18,.22,.21,.12), 4.0, false)
+		draw_polyline(points, Color("b3ac9666"), 2.5, false)
+		if active or cleared:
+			var pigment := Color("e9d4a499") if active else Color("d7c6a366")
+			draw_polyline(points, pigment, .9, true)
+		if active:
+			for particle in range(3):
+				var progress := fmod(_clock * .16 + float(particle) / 3.0, 1.0) * (points.size() - 1)
+				var start := mini(int(progress), points.size() - 2)
+				var at := points[start].lerp(points[start + 1], fmod(progress, 1.0)).round()
+				draw_rect(Rect2(at - Vector2(1, 1), Vector2(2, 2)), Color(1.0, .86, .52, .82))
+		if not active and not cleared:
+			for step in range(0, points.size() - 2, 3):
+				draw_polyline(points.slice(step, step + 3), Color("e2d1a777"), .9, true)

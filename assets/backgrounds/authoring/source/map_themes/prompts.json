@@ -1,0 +1,82 @@
+{
+  "generator": "built-in image_gen",
+  "date": "2026-11-09",
+  "entries": [
+    {
+      "id": "spring_mist",
+      "kind": "background",
+      "prompt": "Create one landscape 3:2 background painting for an existing Japanese floating-island tactics game. The reference image defines the exact restrained washi paper / ink-wash art direction and composition. This is distant scenery ONLY, NOT the island, NOT a board, NOT a screenshot or UI. Keep the central 70% and lower center very quiet and low contrast for a separately rendered arena. Distant silhouettes and atmospheric layers concentrated high in the image and outer corners, subtle Japanese paper fibers, elegantly simplified brushwork and soft daytime lighting. Desaturated, sophisticated colors; avoid saturated fantasy colors, dark outlines, photo realism, neon, text, characters, borders or decorative clutter. Full opaque background edge to edge. Season-specific setting: misty distant mountain ridge and very faint cherry blossom branches in the extreme upper corners, pearl ivory paper, dusty blossom pink and pale warm gray blue. Sparse and calm, no huge close-up flowers.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/environment/washi_sky.png"
+      ]
+    },
+    {
+      "id": "summer_peaks",
+      "kind": "background",
+      "prompt": "Create one landscape 3:2 background painting for an existing Japanese floating-island tactics game. The reference image defines the exact restrained washi paper / ink-wash art direction and composition. This is distant scenery ONLY, NOT the island, NOT a board, NOT a screenshot or UI. Keep the central 70% and lower center very quiet and low contrast for a separately rendered arena. Distant silhouettes and atmospheric layers concentrated high in the image and outer corners, subtle Japanese paper fibers, elegantly simplified brushwork and soft daytime lighting. Desaturated, sophisticated colors; avoid saturated fantasy colors, dark outlines, photo realism, neon, text, characters, borders or decorative clutter. Full opaque background edge to edge. Season-specific setting: layered verdant Japanese mountain peaks and pine silhouettes at outer edges, pale sage-gray green ink, ivory paper and clear soft summer daylight. No bright emerald forests.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/environment/washi_sky.png"
+      ]
+    },
+    {
+      "id": "autumn_mountains",
+      "kind": "background",
+      "prompt": "Create one landscape 3:2 background painting for an existing Japanese floating-island tactics game. The reference image defines the exact restrained washi paper / ink-wash art direction and composition. This is distant scenery ONLY, NOT the island, NOT a board, NOT a screenshot or UI. Keep the central 70% and lower center very quiet and low contrast for a separately rendered arena. Distant silhouettes and atmospheric layers concentrated high in the image and outer corners, subtle Japanese paper fibers, elegantly simplified brushwork and soft daytime lighting. Desaturated, sophisticated colors; avoid saturated fantasy colors, dark outlines, photo realism, neon, text, characters, borders or decorative clutter. Full opaque background edge to edge. Season-specific setting: distant temple roof and mountains dissolving in mist, a few sparse maple branches far in the upper corners, weathered ochre and restrained rusty red leaves, warm ivory paper. No fiery saturated forest.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/environment/washi_sky.png"
+      ]
+    },
+    {
+      "id": "winter_mountains",
+      "kind": "background",
+      "prompt": "Create one landscape 3:2 background painting for an existing Japanese floating-island tactics game. The reference image defines the exact restrained washi paper / ink-wash art direction and composition. This is distant scenery ONLY, NOT the island, NOT a board, NOT a screenshot or UI. Keep the central 70% and lower center very quiet and low contrast for a separately rendered arena. Distant silhouettes and atmospheric layers concentrated high in the image and outer corners, subtle Japanese paper fibers, elegantly simplified brushwork and soft daytime lighting. Desaturated, sophisticated colors; avoid saturated fantasy colors, dark outlines, photo realism, neon, text, characters, borders or decorative clutter. Full opaque background edge to edge. Season-specific setting: distant snowy Japanese mountain ridges, very faint snow-covered pine branches in upper corners, cool pearl-gray ink on warm ivory paper, pale blue-gray shadows. No bright white glare or solid dark forests.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/environment/washi_sky.png"
+      ]
+    },
+    {
+      "id": "sakura",
+      "kind": "prop",
+      "prompt": "Generate ONE isolated reusable Japanese game environment prop with a truly TRANSPARENT background. Reference is the existing prop style and camera: refined high-fidelity pixel/cel-shaded painted 2.5D game art, orthographic view angled down about 35-45 degrees, visible top surfaces and shaded side planes. Match the reference's scale logic and clean silhouette, use a restrained low-saturation warm-paper/ink/olive palette with gentle upper-left daylight, simplified elegant masses, subtle pixel clusters. Entire object visible with padding and grounded root/foot included, no sky, no opaque scenery, no floor rectangle, no text, no frames, no multi-object sheet, no huge cast shadow. Object: a single mature compact Japanese cherry blossom tree, asymmetric dark weathered branching trunk on a small mossy root foot, delicate dusty pale-pink canopy in several clean rounded clusters, restrained elegant silhouette. Full tree, not a close-up branch.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/perimeter/maple.png"
+      ]
+    },
+    {
+      "id": "bamboo",
+      "kind": "prop",
+      "prompt": "Generate ONE isolated reusable Japanese game environment prop with a truly TRANSPARENT background. Reference is the existing prop style and camera: refined high-fidelity pixel/cel-shaded painted 2.5D game art, orthographic view angled down about 35-45 degrees, visible top surfaces and shaded side planes. Match the reference's scale logic and clean silhouette, use a restrained low-saturation warm-paper/ink/olive palette with gentle upper-left daylight, simplified elegant masses, subtle pixel clusters. Entire object visible with padding and grounded root/foot included, no sky, no opaque scenery, no floor rectangle, no text, no frames, no multi-object sheet, no huge cast shadow. Object: one compact clump of five slender bamboo stems with sparse layered muted sage-green leaf sprays, rooted in a small mossy foot; natural asymmetry, sculptural elegant negative spaces, no large dirt island.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/perimeter/maple.png"
+      ]
+    },
+    {
+      "id": "snow_pine",
+      "kind": "prop",
+      "prompt": "Generate ONE isolated reusable Japanese game environment prop with a truly TRANSPARENT background. Reference is the existing prop style and camera: refined high-fidelity pixel/cel-shaded painted 2.5D game art, orthographic view angled down about 35-45 degrees, visible top surfaces and shaded side planes. Match the reference's scale logic and clean silhouette, use a restrained low-saturation warm-paper/ink/olive palette with gentle upper-left daylight, simplified elegant masses, subtle pixel clusters. Entire object visible with padding and grounded root/foot included, no sky, no opaque scenery, no floor rectangle, no text, no frames, no multi-object sheet, no huge cast shadow. Object: one old twisted Japanese pine with layered dark muted-green foliage pads carrying soft pearl-gray snow caps, clean sculptural trunk and visible roots on a tiny rock foot. Avoid icicles and jagged spikes. Full tree.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/perimeter/maple.png"
+      ]
+    },
+    {
+      "id": "stone_basin",
+      "kind": "prop",
+      "prompt": "Generate ONE isolated reusable Japanese game environment prop with a truly TRANSPARENT background. Reference is the existing prop style and camera: refined high-fidelity pixel/cel-shaded painted 2.5D game art, orthographic view angled down about 35-45 degrees, visible top surfaces and shaded side planes. Match the reference's scale logic and clean silhouette, use a restrained low-saturation warm-paper/ink/olive palette with gentle upper-left daylight, simplified elegant masses, subtle pixel clusters. Entire object visible with padding and grounded root/foot included, no sky, no opaque scenery, no floor rectangle, no text, no frames, no multi-object sheet, no huge cast shadow. Object: a traditional Japanese tsukubai stone water basin garden group, one low round chiseled blue-gray stone bowl holding still water, a slim bamboo spout behind it and two smooth flat river stones with a small moss patch. Compact intentional cluster, not a big landscape.",
+      "references": [
+        "res://assets/backgrounds/frames/shrine_board/perimeter/maple.png"
+      ]
+    },
+    {
+      "id": "temple_slate",
+      "kind": "material",
+      "prompt": "Generate a square seamless surface texture for a refined Japanese temple battle-board game. One consistent field of dark blue-gray Japanese slate flagstone, subtly chiseled broad smooth stone planes, fine understated natural stone grain, clean elegant readable center, a few nearly invisible seams and gentle edge bevel depth, no heavy cracks, no mud, no brown wood grain, no noisy photorealistic texture, no bright white lines, no objects, no text. Texture art only: straight-on orthographic material swatch, no perspective-skewed board, no cast shadow, no frame. Muted ink slate colors #566164 to #747C7A with slightly warmer stone highlights. High-fidelity small pixel/cel-shaded Japanese game background material, restrained handcrafted painterly stone. Very low contrast microtexture; 90% clear quiet surface. Uniform scale and illumination throughout, no vignette; should tile naturally.",
+      "references": []
+    },
+    {
+      "id": "moss_slate",
+      "kind": "material",
+      "prompt": "Generate a square seamless surface texture for a refined Japanese mountain-shrine tactics game. One consistent field of smooth weathered blue-gray slate garden stones with thin velvet moss growing organically in shallow seams and patches near the stone edges, 75% clean stone and only 25% subdued moss. Broad quiet stone shapes with fine gentle stone grain. Restrained sage and olive moss, slate #65706A, no bright green, no brown wood grain, no heavy cracks or mud, no high-contrast grit, no huge black borders, no objects, no words or frames. Straight-on orthographic material swatch, no perspective-skewed board and no cast shadow. High-fidelity small pixel/cel-shaded Japanese game background material with delicate painterly texture. Uniform scale and illumination edge to edge with no vignette; tile naturally.",
+      "references": []
+    }
+  ]
+}

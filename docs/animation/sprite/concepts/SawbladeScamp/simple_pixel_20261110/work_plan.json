@@ -1,0 +1,107 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Clockwork/SawbladeScamp",
+  "number": 81,
+  "name_cn": "锯刃发条",
+  "main": {
+    "unit": "Monsters/Clockwork/SawbladeScamp",
+    "name": "SawbladeScamp",
+    "name_cn": "锯刃发条",
+    "number": 81,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/animation_single_pose_20261026.json",
+    "target_height": 28,
+    "canvas": [
+      100,
+      100
+    ],
+    "pivot": [
+      50,
+      64
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "charge": {
+        "count": 6,
+        "fps": 14.399999999999999,
+        "loop": false,
+        "old_seconds": 0.4166666666666667,
+        "folder": "Charge",
+        "runtime_folder": "Charge"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "run": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Run",
+        "new_action": true,
+        "runtime_folder": "Run"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Clockwork/SawbladeScamp",
+      "id": "Monsters/Clockwork/SawbladeScamp/GearExplosion",
+      "name": "SawbladeScamp",
+      "effect": "GearExplosion",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/SawbladeScamp/animation_single_pose_20261026_GearExplosion.json",
+      "target_height": 18,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "Five broad brass and charcoal gear fragments expanding from a common center, no robot, fire fog or environment.",
+      "actions": {
+        "death_explosion": {
+          "count": 6,
+          "fps": 16.0,
+          "loop": false,
+          "old_seconds": 0.375,
+          "folder": "Death_Explosion",
+          "runtime_folder": "Death_Explosion"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 46,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

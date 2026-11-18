@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Monk/IronFist",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/IronFist/simple_pixel_20261109",
+  "action": "Attack1",
+  "index": 6,
+  "runtime_action": "attack1",
+  "kind": "character",
+  "pose": "A bare-handed iron-gauntlet martial strike: coil the torso, deliver a decisive straight punch toward the right, rotate hips through it and recover into two-fist guard. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME IronFist. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical IronFist IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. A sturdy bald adult martial monk, plain muted ochre single-shoulder monk robe, navy trousers, brown sash, broad gray iron wrist gauntlets on BOTH arms, dark foot wraps. Empty hands closed as simple fists, no weapon. Design at 50 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action attack1, chronological key pose 7/8. CURRENT DISTINCT POSE: A bare-handed iron-gauntlet martial strike: coil the torso, deliver a decisive straight punch toward the right, rotate hips through it and recover into two-fist guard. CURRENT KEY POSE: Recovery: pull the working hand or weapon back, straighten the supporting knee and reestablish the guard.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/IronFist/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-706d71d2-1a1d-420c-8259-33c93d24259d.png",
+  "source_sha256": "110226b8986384d7a418f3f6b0b335bf271e56352029ab386bf054da9067f976",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Attack1/006.png",
+  "generator": "built-in image_gen"
+}

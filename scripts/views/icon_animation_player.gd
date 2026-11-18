@@ -33,7 +33,7 @@ static func make_frames(key: String) -> Array[Texture2D]:
 		return []
 	if not frame_cache.has(key):
 		# AnimatedTexture proxies do not preserve AtlasTexture UV regions.
-		# Extract each 24px frame once, then share those tiny textures globally.
+		# Extract each high-density frame once, then share those tiny textures globally.
 		var first: AtlasTexture = BANK.get_frame_texture(key, 0)
 		var sheet := first.atlas.get_image()
 		var frames: Array[Texture2D] = []

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "unit_name": "SharpshooterArrowImpact",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/ArrowImpact/Arrowimpact/002.png",
+    "body_height_px": 750,
+    "target_height_px": 22
+  },
+  "calibration_notes": "Small impact centered on the projectile hit point; one shared expansion ruler and original empty terminal.",
+  "animations": {
+    "ArrowImpact": {
+      "fps": 30.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/000.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/001.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/002.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/003.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/004.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/ArrowImpact/Arrowimpact/005.png",
+          "anchor": [
+            627,
+            627
+          ],
+          "duration": 2.5,
+          "allow_empty": true
+        }
+      ]
+    }
+  }
+}

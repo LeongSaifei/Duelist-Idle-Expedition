@@ -56,7 +56,7 @@ const REQUIRED_TOP_KEYS := ["format", "map", "classes", "placements", "options"]
 ## field is still rejected, so a misspelled battle field cannot be ignored silently.
 const OPTIONAL_TOP_KEYS := ["fixture_id", "notes"]
 const TOP_KEYS := ["format", "map", "classes", "placements", "options", "fixture_id", "notes"]
-const MAP_KEYS := ["id", "name", "width", "height", "deployment", "terrain"]
+const MAP_KEYS := ["id", "name", "width", "height", "deployment", "terrain", "visual"]
 const PLACEMENT_KEYS := ["id", "team", "class_id", "position", "body_size", "hurt_shape", "hurt_radius"]
 const OPTION_KEYS := ["max_units", "timeout", "retarget_interval", "random_seed", "target_epsilon"]
 
@@ -337,6 +337,10 @@ static func _normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 			if terrain_out.size() == height:
 				map_out["terrain"] = terrain_out
 				_validate_wall_deployment(map_out, errors)
+	# Optional presentation metadata is round-tripped, never read by simulation.
+	if source.has("visual"):
+		if source.visual is Dictionary: map_out["visual"] = source.visual.duplicate(true)
+		else: errors.append("map.visual 必须是对象")
 	return map_out
 
 

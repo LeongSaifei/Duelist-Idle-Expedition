@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "unit_name": "Archon",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 847,
+    "target_height_px": 61
+  },
+  "calibration_notes": "Manually marked head/crown y294 to boot/contact plane y1141; maps 61 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. Collapse contact planes hand marked on all eight independently drawn poses; preserve intended airborne starts.",
+  "animations": {
+    "Attack": {
+      "fps": 18.66666666666665,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 7.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            630,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            630,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            630,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            630,
+            1140
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            630,
+            1040
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            630,
+            1110
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            630,
+            895
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            630,
+            875
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hover": {
+      "fps": 14.000000000000012,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Hover/000.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/001.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/002.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/003.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/004.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/005.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/006.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hover/007.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            630,
+            1141
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Warlock/Archon/ArcaneBurst",
+      "manifest": "effects/ArcaneBurst.json"
+    },
+    {
+      "id": "Humans/Warlock/Archon/ArcaneShield",
+      "manifest": "effects/ArcaneShield.json"
+    }
+  ]
+}

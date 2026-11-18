@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Abyssal/TideCaller",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 790,
+    "reference_crown": [
+      625,
+      360
+    ],
+    "reference_sole_y": 1150,
+    "root": [
+      625,
+      1150
+    ],
+    "notes": "Canonical body ruler y360..1150 maps60 logical pixels. Root y1150; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Tide caller death sources0,2,7,3,1,6,4,5 lower the coral-crowned head onto folded robes and a resting staff. Roots follow robe contact, excluding the staff and branching crown from the60px body ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1125
+        ],
+        [
+          625,
+          1120
+        ],
+        [
+          625,
+          1095
+        ],
+        [
+          625,
+          1125
+        ],
+        [
+          625,
+          1155
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1070
+        ],
+        [
+          625,
+          1080
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "TidalWave": {
+      "reference_source": "raw/FX/TidalWave/TidalWave/002.png",
+      "reference_height_px": 600,
+      "root": [
+        625,
+        930
+      ],
+      "notes": "Hand-selected crest-to-waterline height y320..920 maps62 logical pixels. Fixed lower waterline root keeps the wave grounded across changing crest height; original invisible ending is retained.",
+      "frames": {}
+    }
+  }
+}

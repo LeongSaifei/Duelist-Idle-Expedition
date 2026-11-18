@@ -1,0 +1,94 @@
+{
+  "unit": "Humans/Alchemist/Pyromaniac",
+  "method": "Hand reviewed canonical ruler, collapse contact floors, special poses and owned effects",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 975,
+    "reference_crown": [
+      620,
+      137
+    ],
+    "reference_sole_y": 1112,
+    "root": [
+      620,
+      1112
+    ],
+    "notes": "Manually marked head/crown y137 to boot/contact plane y1112; maps 48 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. All collapse contact points independently hand marked after source review.",
+    "frames": {
+      "Death": [
+        [
+          620,
+          1115
+        ],
+        [
+          620,
+          1125
+        ],
+        [
+          620,
+          1130
+        ],
+        [
+          620,
+          1110
+        ],
+        [
+          620,
+          995
+        ],
+        [
+          620,
+          985
+        ],
+        [
+          620,
+          865
+        ],
+        [
+          620,
+          885
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "FlameWave": {
+      "reference_source": "raw/FX/FlameWave/Fire_Wave/002.png",
+      "reference_height_px": 350,
+      "root": [
+        320,
+        800
+      ],
+      "notes": "Largest coherent flame phase002 spans y490–840, mapped50 logical pixels. Fixed emission root(320,800) near the left base, preserving the existing left-biased attack pivot(35,81); no per-state fitting."
+    },
+    "GroundFire": {
+      "reference_source": "raw/FX/GroundFire/Ground_Fire/002.png",
+      "reference_height_px": 350,
+      "root": [
+        627,
+        920
+      ],
+      "notes": "Phase002 largest fire tongue spans y570–920, mapped22 logical pixels. Every phase has a separately hand-marked ground contact baseline.",
+      "frames": {
+        "Ground_Fire": [
+          [
+            627,
+            1040
+          ],
+          [
+            627,
+            940
+          ],
+          [
+            627,
+            920
+          ],
+          [
+            627,
+            815
+          ]
+        ]
+      }
+    }
+  }
+}

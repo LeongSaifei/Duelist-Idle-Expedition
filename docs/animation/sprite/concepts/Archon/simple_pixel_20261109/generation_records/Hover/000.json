@@ -1,0 +1,22 @@
+{
+  "unit": "Humans/Warlock/Archon",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Archon/simple_pixel_20261109",
+  "action": "Hover",
+  "index": 0,
+  "runtime_action": "hover",
+  "kind": "character",
+  "pose": "Floating movement phase 1/8: body gently leans toward the right, arms counterbalance; robe hem drifts in the wind. Neutral ready stance, stable planted feet, equipment held as in canonical image.",
+  "prompt": "Use case: stylized-concept. Exactly ONE full-body SINGLE animation KEY POSE of the SAME Archon. Image1 is the mandatory simple low-resolution pixel STYLE and detail ceiling. Image2 is the NEW canonical Archon IDENTITY: keep its face, hair, hat, costume, tools, colors, body proportions and source pixel scale EXACTLY CONSISTENT. An austere adult arcane mage, long simple ivory outer robe over navy and muted plum inner cloth, ONE minimal three-point ivory crown, dark boots, ONE plain violet orb hovering above the right palm and a simple dark staff in left hand. No trim, jewels or large halo. Design at 61 logical pixels standard idle crown-to-sole, about 12–18 flat colors, BIG square pixel steps and broad contiguous flat shapes; the 2x resource density must NOT add detail. Three-quarter RIGHT-facing camera throughout. Same full square source canvas and camera distance as canonical. Keep anatomical head/torso/limb lengths and the exact equipment design, even when crouching, lunging, floating or lying down. DO NOT zoom or enlarge a compact pose to fill the canvas. Keep the invisible ground baseline and body root consistent with canonical for grounded poses; airborne displacement must be intentional. Entire body and tools inside transparent margins. No extra limbs, tools, companions or duplicate figures. Flat unlit colors; NO lighting shadows, highlights, textures, embroidery, fine lines, dithering, gradients, glow fog or antialiasing. The source must look like a nearest-neighbor enlargement of a tiny pixel sprite, not a detailed illustration with a pixel filter. Genuine PNG alpha0 outside the silhouette. NO floor, ground/contact/cast/drop shadow, ambient occlusion, background, text, grid or sprite sheet. Action hover, chronological key pose 1/8. CURRENT DISTINCT POSE: Floating movement phase 1/8: body gently leans toward the right, arms counterbalance; robe hem drifts in the wind. Neutral ready stance, stable planted feet, equipment held as in canonical image.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Archon/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-35c715ba-0173-49c3-a99d-b88dbac50069.png",
+  "source_sha256": "242503e14b40fd0c47663b84bcc8a0d80e547cf4e5ce7301bfc5c3a906d48cda",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Hover/000.png",
+  "generator": "built-in image_gen"
+}

@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Assassin/ShadowBlade",
+  "role_id": "Humans/Assassin/ShadowBlade",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111",
+  "action": "Death",
+  "index": 4,
+  "runtime_action": "death",
+  "kind": "character",
+  "pose": "Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+  "prompt": "Use case: stylized-concept. Exactly ONE single animation KEY POSE of the SAME masked twin-dagger human ShadowBlade assassin. Image1 STYLE reference sets the simple flat low-resolution pixel detail ceiling. Image2 is the canonical IDENTITY: retain charcoal/navy hood, indigo sash and scarf, simple wraps, TWO short steel daggers, tiny pale violet eye slit. Design at 38 logical body pixels and about 12–18 flat design colors. Broad connected square pixel clusters; no fine straps, fabric texture, embroidery, shading gradients, highlights, glow or shadows. Match canonical full square source camera, standing hood top near214 and sole floor near1205 on1254px square; body height about990 source pixels. Root near(627,1200). Do not zoom compact crouching, running, leaning or prone poses to fill canvas; preserve skeletal limb/head lengths and source pixel size. Three-quarter RIGHT facing. Exactly one body; no extra weapons, limbs, companions, floor, ground/contact/cast shadows, text, panels or checkerboard. Entire silhouette inside transparent margins. Genuine alpha-zero PNG outside subject. Action death, chronological phase 5/8. CURRENT POSE: Body falls sideways toward the right, one elbow takes weight, legs fold behind; do not enlarge this compact pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/ShadowBlade/simple_pixel_20261111/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-b22f0708-ddc9-4971-9d64-69540ffd703d.png",
+  "source_sha256": "1f16ada563b558a1b955624e38226606eb01d1c997a3f37c0e3b783d3599765c",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Death/004.png",
+  "generator": "built-in image_gen"
+}

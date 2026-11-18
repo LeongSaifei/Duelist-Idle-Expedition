@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "WindDancer",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 990,
+    "target_height_px": 40
+  },
+  "calibration_notes": "Manually marked head/crown y132 to boot/contact plane y1122; maps 40 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. All collapse contact points independently hand marked after source review.",
+  "animations": {
+    "Attack": {
+      "fps": 12.8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            640,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            640,
+            1145
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            640,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            640,
+            1125
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            640,
+            950
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            640,
+            1015
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            640,
+            930
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            640,
+            970
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Step_Dash": {
+      "fps": 16.499999999999986,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Step_Dash/000.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Step_Dash/001.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Step_Dash/002.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Step_Dash/003.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Step_Dash/004.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Step_Dash/005.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            640,
+            1122
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Monk/WindDancer/WindGust",
+      "manifest": "effects/WindGust.json"
+    }
+  ],
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

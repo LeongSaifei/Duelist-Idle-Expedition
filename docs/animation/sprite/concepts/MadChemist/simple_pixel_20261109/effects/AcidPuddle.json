@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "MadChemistAcidPuddle",
+  "alpha_threshold": 128,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/AcidPuddle/Acid_Puddle/000.png",
+    "body_height_px": 130,
+    "target_height_px": 16
+  },
+  "calibration_notes": "Manual first puddle ground ellipse depth130px maps16 logical pixels. Center of ground ellipse(627,760) is the contact root; bubbles do not set its ground plane.",
+  "animations": {
+    "Acid_Puddle": {
+      "fps": 12.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/000.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/001.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/002.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/003.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/004.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/AcidPuddle/Acid_Puddle/005.png",
+          "anchor": [
+            627,
+            760
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

@@ -1,13 +1,33 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/offline_receipt.tscn" id="offline_receipt"]
+
 [ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="1_d0y11"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/close.svg" id="samurai_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="samurai_close"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/confirm.svg" id="samurai_confirm"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/confirm.svg" id="samurai_confirm"]
 
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_18.tres" id="samurai_paper_18"]
+[sub_resource type="StyleBoxFlat" id="dialog_paper"]
+bg_color = Color(0.933333, 0.894118, 0.8, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.56, 0.43, 0.5)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+shadow_color = Color(0.22, 0.18, 0.12, 0.13)
+shadow_size = 6
+shadow_offset = Vector2(0, 1)
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 24.0
+content_margin_bottom = 24.0
 
 [node name="ConfirmationDialog" type="Control" unique_id=2018712687]
 visible = false
@@ -18,28 +38,23 @@ anchor_bottom = 1.0
 theme = ExtResource("shared_6")
 script = ExtResource("1_d0y11")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1538421314]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.83137255, 0.75294118, 0.61176471, 1)
-
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=462627388]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=1035367278]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("samurai_paper_18")
+theme_override_styles/panel = SubResource("dialog_paper")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer" unique_id=1859856711]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="ModalTitle" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=875505038]
 theme_type_variation = "DisplayLabel"
@@ -59,13 +74,18 @@ metadata/game_ref = "modal_scroll"
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ModalBody" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll/VBoxContainer" unique_id=1849185985]
+[node name="ModalBody" type="RichTextLabel" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll/VBoxContainer" unique_id=1849185985]
 theme_type_variation = "BodyLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.47450980, 0.39215686, 0.30980392, 1)
 autowrap_mode = 3
+script = ExtResource("resource_text")
+role = &"body"
 metadata/game_ref = "modal_body"
+
+[node name="OfflineReceipt" parent="MarginContainer/PanelContainer/VBoxContainer/ModalScroll/VBoxContainer" instance=ExtResource("offline_receipt")]
+layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1633696268]
 layout_mode = 2

@@ -1,198 +1,261 @@
 extends VBoxContainer
-## 成就册：按**阶段**分节展示，每节一个标题 + 一组卡片。
-##
-## 分节不是装饰：阶段内的成就按顺序刚好构成一条引导链（见 game_data.ACHIEVEMENT_STAGES），
-## 玩家照着一节一节往下做，就不需要另外读说明书。每节标题右边给出这一段的完成度。
+## One dense, responsive collection. Stages are filters rather than empty rows.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Badge = preload("res://scripts/views/achievement_badge.gd")
+const Card = preload("res://scripts/views/achievement_card.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const CATEGORY_ICONS := {
+ 0:preload("res://assets/ui/icons/frames/achievement_categories/achievement_all.png"),
+ 1:preload("res://assets/ui/icons/frames/achievement_categories/achievement_camp.png"),
+ 2:preload("res://assets/ui/icons/frames/achievement_categories/achievement_training.png"),
+ 3:preload("res://assets/ui/icons/frames/achievement_categories/achievement_journey.png"),
+ 4:preload("res://assets/ui/icons/frames/achievement_categories/achievement_secret.png")}
 var summary: Label
 var overall: ProgressBar
-var filter: OptionButton
-var sections: VBoxContainer
+var scroll: ScrollContainer
+var sections: GridContainer
+var empty: Label
+var tabs: HFlowContainer
 var cards := {}
-## 阶段 id → {"box": VBoxContainer, "grid": GridContainer, "count": Label, "ids": Array}
 var stage_boxes := {}
 var latest := {}
 var motion_enabled := true
+var selected_stage := 0
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 10)
+	add_theme_constant_override("separation",8)
 	var header := HBoxContainer.new()
+	header.name="AchievementHeader"
+	header.add_theme_constant_override("separation",12)
 	add_child(header)
-	summary = Label.new()
-	UI.Typography.apply(summary, &"section")
-	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(summary)
-	filter = OptionButton.new()
-	for caption in ["全部成就", "未解锁", "已解锁"]:
-		filter.add_item(caption)
-	filter.item_selected.connect(func(_index): _apply_filter())
-	header.add_child(filter)
+	var progress:=HBoxContainer.new()
+	progress.name="PublicProgress";progress.add_theme_constant_override("separation",10)
+	progress.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	header.add_child(progress)
 	overall = ProgressBar.new()
-	overall.custom_minimum_size.y = 10
+	overall.custom_minimum_size = Vector2(132,8)
+	overall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overall.show_percentage = false
-	add_child(overall)
-	var hint := Label.new()
-	hint.text = "每一步成长，都值得铭记。解锁即发放奖励，成就本身不附加战力。"
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.Typography.apply(hint, &"caption")
-	hint.add_theme_color_override("font_color", UI.MUTED)
-	add_child(hint)
-	var scroll := ScrollContainer.new()
+	overall.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var track:=StyleBoxFlat.new();track.bg_color=Color("d8cdb7");track.set_corner_radius_all(2)
+	var fill:=StyleBoxFlat.new();fill.bg_color=Color("9c553e");fill.set_corner_radius_all(2)
+	overall.add_theme_stylebox_override("background",track);overall.add_theme_stylebox_override("fill",fill)
+	progress.add_child(overall)
+	summary = Label.new()
+	summary.mouse_filter = Control.MOUSE_FILTER_PASS
+	UI.Typography.apply(summary,&"body")
+	summary.tooltip_text = "公开成就完成度；秘闻单独记录。奖励在解锁时结算，秘银受库存上限约束。"
+	progress.add_child(summary)
+	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	tabs = HFlowContainer.new();tabs.name="CategoryTabs"
+	tabs.add_theme_constant_override("h_separation",8)
+	tabs.add_theme_constant_override("v_separation",4)
+	tabs.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	header.add_child(tabs)
+	_add_stage(0,"全部","")
+	for stage in Data.ACHIEVEMENT_STAGES:
+		_add_stage(int(stage.id),str(stage.name),str(stage.note))
+	tabs.custom_minimum_size.x = 8*maxi(0,tabs.get_child_count()-1)
+	for button in tabs.get_children():tabs.custom_minimum_size.x+=button.get_combined_minimum_size().x
+	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Allow the viewport to shrink below the previous grid minimum, then reflow.
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.follow_focus = true
 	add_child(scroll)
-	sections = VBoxContainer.new()
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left","top","right","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,8)
+	scroll.add_child(margin)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(content)
+	sections = GridContainer.new()
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sections.add_theme_constant_override("separation", 14)
-	scroll.add_child(sections)
+	sections.add_theme_constant_override("h_separation",12)
+	sections.add_theme_constant_override("v_separation",12)
+	content.add_child(sections)
+	empty = Label.new()
+	empty.text = "暂无符合条件的成就"
+	empty.hide()
+	content.add_child(empty)
+	scroll.resized.connect(_apply_columns)
 	resized.connect(_apply_columns)
+
+func _category_style(active: bool,hover: bool=false) -> StyleBoxFlat:
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color("96503d") if active else Color("e4d8c0") if hover else Color("f0e7d5")
+	style.border_color=Color("d6b46e") if active else Color("c0ad86")
+	style.set_border_width_all(1);style.border_width_bottom=3 if active else 1
+	style.set_corner_radius_all(3)
+	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:style.set_content_margin(side,5)
+	return style
+
+func _add_stage(id: int, caption: String, note: String) -> void:
+	var button := Button.new()
+	button.theme_type_variation = "UtilityButton"
+	button.toggle_mode = true
+	button.name="Category%d"%id
+	button.clip_text=true
+	button.custom_minimum_size = Vector2(40,40)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.icon=CATEGORY_ICONS[id];button.expand_icon=true
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	button.add_theme_constant_override("icon_max_width",26)
+	for state in ["normal","hover","pressed","hover_pressed"]:
+		button.add_theme_stylebox_override(state,_category_style(state in ["pressed","hover_pressed"],state in ["hover","hover_pressed"]))
+	var focus:=StyleBoxFlat.new();focus.bg_color=Color.TRANSPARENT
+	focus.border_color=Color("b28b4d");focus.set_border_width_all(2);focus.set_corner_radius_all(3)
+	button.add_theme_stylebox_override("focus",focus)
+	var title := caption.get_slice("·",1).strip_edges() if caption.contains("·") else caption
+	button.tooltip_text = "全部成就" if id==0 else title+"\n"+note
+	button.set_pressed_no_signal(id==0)
+	button.pressed.connect(func(): select_stage(id))
+	tabs.add_child(button)
+	stage_boxes[id] = {"button":button,"caption":title,"note":note,"ids":[],"secret":id==4}
+
+func select_stage(id: int) -> void:
+	selected_stage = id
+	for stage in stage_boxes:
+		stage_boxes[stage].button.set_pressed_no_signal(stage==id)
+	_apply_filter(true)
+
+## A notification names one earned card; reveal it through its real category.
+func reveal_achievement(id: String) -> void:
+	if not cards.has(id):
+		return
+	var card: Dictionary = cards[id]
+	select_stage(int(card.stage))
+	var panel: Control = card.panel
+	# Filtering changes the grid's layout before it can be scrolled accurately.
+	scroll.ensure_control_visible.call_deferred(panel)
+	panel.grab_focus.call_deferred()
 
 func render(data: Dictionary) -> void:
 	if data == latest:
 		return
+	var initial:=latest.is_empty()
 	latest = data.duplicate(true)
-	summary.text = "旅途成就   %d / %d" % [int(data.get("unlocked", 0)), int(data.get("total", 0))]
-	overall.max_value = maxi(1, int(data.get("total", 0)))
-	overall.value = int(data.get("unlocked", 0))
-	for row in data.get("rows", []):
+	summary.text = "%d/%d" % [int(data.get("unlocked",0)),int(data.get("total",0))]
+	overall.max_value = maxi(1,int(data.get("total",0)))
+	overall.value = int(data.get("unlocked",0))
+	for row in data.get("rows",[]):
 		var id := str(row.id)
 		if not cards.has(id):
 			_build_card(row)
 		var card: Dictionary = cards[id]
 		var was_done: bool = card.badge.unlocked
-		var masked := bool(row.get("hidden", false)) and not bool(row.done)
-		# 卡片是**建一次、改多次**的：名字和描述必须每次回写，
-		# 否则一条秘闻在锁定状态下建出来的卡，解锁之后会永远停在「？？？」上。
-		card.title.text = String(row.name)
-		card.description.text = String(row.desc)
-		card.badge.configure(id, bool(row.done), bool(row.get("hidden", false)))
-		if bool(row.done) and not was_done:
+		var masked := bool(row.get("hidden",false)) and not bool(row.done)
+		card.title.text = str(row.name)
+		card.description.text = str(row.desc)
+		card.badge.configure(id,bool(row.done),bool(row.get("hidden",false)))
+		if bool(row.done) and not was_done and not initial:
 			card.badge.celebrate()
-		card.status.text = "尚未发现" if masked else ("已解锁" if row.done else "未解锁 · %d / %d" % [int(row.progress), int(row.goal)])
-		card.status.add_theme_color_override("font_color", UI.GREEN if row.done else UI.MUTED)
-		# 秘闻没解锁时不摆奖励和进度条：奖励文案等于把答案写在题面上。
+		card.status.text = "尚未发现" if masked else "已解锁" if row.done else "%d / %d" % [int(row.progress),int(row.goal)]
+		var status_font: Font = card.status.get_theme_font("font")
+		card.status.custom_minimum_size.x = maxf(48,ceilf(status_font.get_string_size(card.status.text,HORIZONTAL_ALIGNMENT_LEFT,-1,card.status.get_theme_font_size("font_size")).x)+2)
+		card.status.add_theme_color_override("font_color",UI.GREEN if row.done else UI.MUTED)
 		card.reward.visible = not masked
 		card.bar.visible = not masked
-		card.reward.text = ("奖励 · " + String(row.get("reward_text", ""))) if not String(row.get("reward_text", "")).is_empty() else "奖励 · 无"
+		card.reward.set_value(str(row.get("reward_text","")))
 		card.bar.max_value = row.goal
 		card.bar.value = row.goal if row.done else row.progress
-		card.panel.add_theme_stylebox_override("panel", UI.ornament("eee4cc" if row.done else "e0d5be", "b39055" if row.done else "b6a17c", 10))
+		card.fill.bg_color = Color("9eac95" if row.done else "b69b6c")
+		card.panel.set_earned(bool(row.done))
+		card.panel.tooltip_text = str(row.name)+"\n"+str(row.desc)+("\n奖励 · "+card.reward.source_text if not masked and not card.reward.source_text.is_empty() else "")+"\n"+card.status.text
 	_update_stage_counts()
 	_apply_filter()
+	_apply_columns()
 
-## 每节标题右侧的完成度：这一阶段解锁了几条。
-## 秘闻那一节只写「已发现 N」——把总数亮出来等于提前告诉玩家"还有 8 个彩蛋"，
-## 少一点已知、多一点发现感，才对得起"隐藏"两个字。
 func _update_stage_counts() -> void:
-	for stage in stage_boxes.keys():
+	for stage in stage_boxes:
+		if stage==0:
+			continue
 		var box: Dictionary = stage_boxes[stage]
 		var done := 0
 		for id in box.ids:
-			if cards.has(id) and cards[id].badge.unlocked:
+			if cards[id].badge.unlocked:
 				done += 1
-		box.count.text = ("已发现 %d" % done) if bool(box.get("secret", false)) else "%d / %d" % [done, box.ids.size()]
+		box.button.tooltip_text = box.caption+(" · 已发现 %d" % done if box.secret else " · 已达成 %d/%d" % [done,box.ids.size()])+"\n"+box.note
 
-func _stage_box(stage: int) -> Dictionary:
-	if stage_boxes.has(stage):
-		return stage_boxes[stage]
-	var info := Data.achievement_stage(stage)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 8)
-	sections.add_child(box)
-	var line := HBoxContainer.new()
-	box.add_child(line)
-	var title := Label.new()
-	title.text = String(info.name)
-	UI.Typography.apply(title, &"section")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(title)
-	var count := Label.new()
-	UI.Typography.apply(count, &"caption")
-	count.add_theme_color_override("font_color", UI.MUTED)
-	line.add_child(count)
-	var note := Label.new()
-	note.text = String(info.get("note", ""))
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.Typography.apply(note, &"caption")
-	note.add_theme_color_override("font_color", UI.MUTED)
-	box.add_child(note)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	box.add_child(grid)
-	stage_boxes[stage] = {"box": box, "grid": grid, "count": count, "ids": [], "secret": false}
-	_apply_columns()
-	return stage_boxes[stage]
+func _label(text: String, role: StringName) -> Label:
+	var label := Label.new()
+	label.text = text
+	UI.Typography.apply(label,role)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
 
 func _build_card(row: Dictionary) -> void:
-	var stage := int(row.get("stage", 1))
-	var box := _stage_box(stage)
-	# 这一节里只要出现一条隐藏成就，整节的完成度就改成「已发现 N」。
-	if bool(row.get("hidden", false)):
-		box["secret"] = true
-	box.ids.append(str(row.id))
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.grid.add_child(panel)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 10)
-	panel.add_child(line)
+	var stage := int(row.get("stage",1))
+	stage_boxes[stage].ids.append(str(row.id))
+	if bool(row.get("hidden",false)):
+		stage_boxes[stage].secret = true
+	var panel := Card.new()
+	sections.add_child(panel)
+	panel.set_motion_enabled(motion_enabled)
 	var badge := Badge.new()
+	badge.display_size = 48.0
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.set_motion_enabled(motion_enabled)
-	line.add_child(badge)
+	panel.body.add_child(badge)
 	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(column)
-	var title := Label.new()
-	title.text = row.name
-	UI.Typography.apply(title, &"heading")
+	column.add_theme_constant_override("separation",3)
+	panel.body.add_child(column)
+	var title := _label(str(row.name),&"section")
 	column.add_child(title)
-	var description := Label.new()
-	description.text = row.desc
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.Typography.apply(description, &"caption")
+	var description := _label(str(row.desc),&"caption")
+	description.add_theme_color_override("font_color",UI.MUTED)
 	column.add_child(description)
-	var reward := Label.new()
-	var reward_text := String(row.get("reward_text", ""))
-	# 奖励写在进度条上面：玩家在"还没拿到"的时候就看得到解锁后会得到什么。
-	reward.text = ("奖励 · " + reward_text) if not reward_text.is_empty() else "奖励 · 无"
-	reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UI.Typography.apply(reward, &"caption")
-	reward.add_theme_color_override("font_color", UI.GREEN if not reward_text.is_empty() else UI.MUTED)
-	column.add_child(reward)
-	var status := Label.new()
-	UI.Typography.apply(status, &"caption")
-	column.add_child(status)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spacer)
+	var footer := HBoxContainer.new()
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(footer)
+	var reward := preload("res://scripts/views/resource_text.gd").new()
+	reward.custom_minimum_size.x=30
+	reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reward.add_theme_color_override("default_color",UI.GREEN)
+	footer.add_child(reward)
+	var status := _label("",&"caption")
+	status.custom_minimum_size.x = 55
+	footer.add_child(status)
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size.y = 6
+	bar.custom_minimum_size.y = 3
 	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("d8d4c8")
+	var fill := StyleBoxFlat.new()
+	bar.add_theme_stylebox_override("background",track)
+	bar.add_theme_stylebox_override("fill",fill)
 	column.add_child(bar)
-	cards[str(row.id)] = {"panel": panel, "badge": badge, "status": status, "bar": bar,
-		"reward": reward, "title": title, "description": description}
+	cards[str(row.id)] = {"panel":panel,"badge":badge,"status":status,"bar":bar,"reward":reward,"title":title,"description":description,"fill":fill,"stage":stage}
 
-func _apply_filter() -> void:
+func _apply_filter(reset_scroll := false) -> void:
+	var found := false
 	for card in cards.values():
-		card.panel.visible = filter.selected == 0 or (filter.selected == 2) == card.badge.unlocked
-	# 整段都被筛掉时把这一节（含标题）一起收起来，避免留下一排空标题。
-	for stage in stage_boxes.keys():
-		var box: Dictionary = stage_boxes[stage]
-		var visible_cards := 0
-		for id in box.ids:
-			if cards.has(id) and cards[id].panel.visible:
-				visible_cards += 1
-		box.box.visible = visible_cards > 0
+		card.panel.visible = selected_stage==0 or card.stage==selected_stage
+		found = found or card.panel.visible
+	empty.visible = not found
+	if reset_scroll:
+		scroll.scroll_vertical = 0
 
 func _apply_columns() -> void:
-	var columns := 1 if size.x < 620 else 2
-	for stage in stage_boxes.keys():
-		stage_boxes[stage].grid.columns = columns
+	if sections != null:
+		var available := scroll.size.x-scroll.get_v_scroll_bar().get_combined_minimum_size().x-16
+		sections.columns = clampi(floori((available+12)/232.0),1,5)
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	for card in cards.values():
 		card.badge.set_motion_enabled(enabled)
+		card.panel.set_motion_enabled(enabled)

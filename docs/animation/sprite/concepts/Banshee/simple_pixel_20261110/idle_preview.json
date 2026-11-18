@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "unit_name": "Banshee",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Idle/000.png",
+    "body_height_px": 1040,
+    "target_height_px": 62
+  },
+  "calibration_notes": "Canonical body ruler y135..1175 maps62 logical pixels. Root y1175; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. PREVIEW ONLY: complete animation set is pending generation quota.",
+  "animations": {
+    "Idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Idle/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Attack1": {
+      "fps": 12.8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/000.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/001.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/003.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/005.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/006.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Banshee/simple_pixel_20261110/raw/Attack1/007.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

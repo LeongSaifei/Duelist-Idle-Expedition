@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "unit_name": "BallistaArrow",
+  "canvas": [
+    96,
+    48
+  ],
+  "pivot": [
+    48,
+    24
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/Arrow/Arrow_Move/000.png",
+    "body_height_px": 94,
+    "target_height_px": 4
+  },
+  "calibration_notes": "Manually observed fletching thickness y580–674 maps to a 4px heavy bolt profile; fixed shaft center root. Both images have the same horizontal shaft span; no per-frame size fitting.",
+  "animations": {
+    "Arrow_Move": {
+      "fps": 1.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/Arrow/Arrow_Move/000.png",
+          "anchor": [
+            627,
+            630
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Arrow_Static": {
+      "fps": 1.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/Arrow/Arrow_Static/000.png",
+          "anchor": [
+            627,
+            654
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

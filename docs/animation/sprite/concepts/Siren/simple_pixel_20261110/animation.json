@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "unit_name": "Siren",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 925,
+    "target_height_px": 60
+  },
+  "calibration_notes": "Canonical body ruler y255..1180 maps60 logical pixels. Root y1180; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Mermaid death sources1,5,7,0,3,6,2,4 lower the bowed torso onto the coiled tail. Explicit tail-contact roots retain the original60px body ruler without fitting hair, sleeves or fins.",
+  "animations": {
+    "Attack": {
+      "fps": 12.8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Charm_Song": {
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Charm_Song/000.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Charm_Song/001.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Charm_Song/002.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Charm_Song/003.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Charm_Song/004.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Charm_Song/005.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            625,
+            1205
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            625,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            625,
+            1170
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            625,
+            1185
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            625,
+            1230
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            625,
+            1175
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 16,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Float": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Float/000.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/001.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/002.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/003.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/004.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/005.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/006.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Float/007.png",
+          "anchor": [
+            625,
+            1180
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Monsters/Abyssal/Siren/CharmSong",
+      "manifest": "effects/CharmSong.json"
+    },
+    {
+      "id": "Monsters/Abyssal/Siren/WaterOrb",
+      "manifest": "effects/WaterOrb.json"
+    }
+  ]
+}

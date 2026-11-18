@@ -1,0 +1,66 @@
+{
+  "unit": "Humans/Monk/DrunkenFist",
+  "method": "Hand marked canonical crown and boot plane on labeled source rulers; collapse and effect review pending",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 951,
+    "reference_crown": [
+      625,
+      171
+    ],
+    "reference_sole_y": 1122,
+    "root": [
+      625,
+      1122
+    ],
+    "notes": "Manually marked head/crown y171 to boot/contact plane y1122; maps 50 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors marked by hand on reviewed individual poses.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1127
+        ],
+        [
+          625,
+          1132
+        ],
+        [
+          625,
+          1117
+        ],
+        [
+          625,
+          1141
+        ],
+        [
+          625,
+          950
+        ],
+        [
+          625,
+          1073
+        ],
+        [
+          625,
+          891
+        ],
+        [
+          625,
+          960
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "WineSpray": {
+      "reference_source": "raw/FX/WineSpray/Winespray/003.png",
+      "reference_height_px": 310,
+      "root": [
+        330,
+        650
+      ],
+      "notes": "Hand measured spray vertical span about310px, emission root at left(330,650) matches existing quarter-width projectile pivot. No bbox scaling; separate final empty hold preserved.",
+      "frames": {}
+    }
+  }
+}

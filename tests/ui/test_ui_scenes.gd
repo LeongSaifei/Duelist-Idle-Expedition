@@ -100,7 +100,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 
 	var preparation := Preparation.instantiate()
 	tree.root.add_child(preparation)
-	check.call(preparation.map_view.get_child_count() == 1, "map empty state is scene-authored and is not duplicated at ready")
+	check.call(preparation.map_view.get_children().filter(func(child): return child is Label and child.name == "EmptyState").size() == 1 and preparation.map_view.empty == preparation.map_view.get_node("EmptyState"), "map empty state is scene-authored and is not duplicated at ready")
 	preparation.free()
 
 	# The editor's embedded game window can have arbitrary dimensions.

@@ -2,6 +2,8 @@ extends PanelContainer
 ## A layered miniature stage; the full character animation stays on its own plane.
 const SHRINE := preload("res://assets/backgrounds/frames/far/shrine_island/000.png")
 const HILLS := preload("res://assets/backgrounds/frames/far/pine_peak/000.png")
+const CEDAR := preload("res://assets/backgrounds/frames/shrine_board/ground/cedar_00.png")
+@export var residence_mode := false
 @export var ground_ratio := 0.80
 var stage_light := ColorRect.new()
 var light_material := ShaderMaterial.new()
@@ -36,6 +38,13 @@ func _draw() -> void:
 	var shrine_width := size.x * 0.72
 	draw_texture_rect(SHRINE,Rect2(Vector2(size.x*0.14,horizon-shrine_width*0.49),Vector2(shrine_width,shrine_width*0.49)),false,Color(0.60,0.63,0.55,0.16))
 	var foot := Vector2(size.x*0.5,size.y*ground_ratio)
+	if residence_mode:
+		# Reuse the published cedar material for a quiet, grounded veranda.
+		var floor_top := size.y*0.65
+		draw_texture_rect(CEDAR,Rect2(0,floor_top,size.x,size.y-floor_top),true,Color(1.0,0.91,0.77,0.76))
+		draw_rect(Rect2(0,floor_top,size.x,2),Color("8b7357"))
+		_ellipse(foot+Vector2(0,2),Vector2(size.x*0.13,minf(7,size.y*0.025)),Color(0.15,0.12,0.09,0.28))
+		return
 	var radius := Vector2(size.x*0.30,minf(size.y*0.07,size.x*0.10))
 	_ellipse(foot+Vector2(0,12),radius*Vector2(1.08,1.05),Color(0.20,0.25,0.22,0.11))
 	_ellipse(foot+Vector2(0,7),radius,Color("998e76"))

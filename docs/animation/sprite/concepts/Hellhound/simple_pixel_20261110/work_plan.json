@@ -1,0 +1,135 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Inferno/Hellhound",
+  "number": 90,
+  "name_cn": "地狱恶犬",
+  "main": {
+    "unit": "Monsters/Inferno/Hellhound",
+    "name": "Hellhound",
+    "name_cn": "地狱恶犬",
+    "number": 90,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/animation_single_pose_20261026.json",
+    "target_height": 28,
+    "canvas": [
+      100,
+      100
+    ],
+    "pivot": [
+      50,
+      64
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 14.399999999999999,
+        "loop": false,
+        "old_seconds": 0.5555555555555556,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "flame_breath": {
+        "count": 6,
+        "fps": 7.0,
+        "loop": false,
+        "old_seconds": 0.8571428571428571,
+        "folder": "Flame_Breath",
+        "runtime_folder": "Flame_Breath"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "run": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Run",
+        "new_action": true,
+        "runtime_folder": "Run"
+      }
+    }
+  },
+  "effects": [
+    {
+      "unit": "Monsters/Inferno/Hellhound",
+      "id": "Monsters/Inferno/Hellhound/DeathBlast",
+      "name": "Hellhound",
+      "effect": "DeathBlast",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/animation_single_pose_20261026_DeathBlast.json",
+      "target_height": 42,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        50,
+        50
+      ],
+      "description": "A compact angular brick-red and amber burst of THREE broad fire lobes and four charcoal chunks, no creature, blood, victim or smoke veil.",
+      "actions": {
+        "death_blast": {
+          "count": 6,
+          "fps": 14.0,
+          "loop": false,
+          "old_seconds": 0.42857142857142855,
+          "folder": "Death_Blast",
+          "runtime_folder": "Death_Blast"
+        }
+      }
+    },
+    {
+      "unit": "Monsters/Inferno/Hellhound",
+      "id": "Monsters/Inferno/Hellhound/FlameBreath",
+      "name": "Hellhound",
+      "effect": "FlameBreath",
+      "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/simple_pixel_20261110",
+      "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Hellhound/animation_single_pose_20261026_FlameBreath.json",
+      "target_height": 14,
+      "canvas": [
+        100,
+        100
+      ],
+      "pivot": [
+        30,
+        50
+      ],
+      "description": "A short horizontal cone of three broad brick-red and muted-amber fire tongues from LEFT to RIGHT, no hound, face or smoke.",
+      "actions": {
+        "flame_breath": {
+          "count": 6,
+          "fps": 18.0,
+          "loop": true,
+          "old_seconds": 0.3333333333333333,
+          "folder": "Flame_Breath",
+          "runtime_folder": "Flame_Breath"
+        }
+      }
+    }
+  ],
+  "pending_pose_count": 51,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}

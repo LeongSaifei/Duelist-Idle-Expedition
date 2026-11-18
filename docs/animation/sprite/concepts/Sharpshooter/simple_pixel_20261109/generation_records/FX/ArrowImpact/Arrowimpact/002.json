@@ -1,0 +1,23 @@
+{
+  "unit": "Humans/Ranger/Sharpshooter",
+  "role_id": "Humans/Ranger/Sharpshooter/ArrowImpact",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Sharpshooter/simple_pixel_20261109",
+  "action": "FX/ArrowImpact/Arrowimpact",
+  "index": 2,
+  "runtime_action": "arrowimpact",
+  "kind": "effect",
+  "pose": "Rising action: main contours expand or rotate a little, no extra objects.",
+  "prompt": "Use case: stylized-concept. Exactly ONE SINGLE isolated pixel effect state: ArrowImpact for Sharpshooter. Image1 is the mandatory low-resolution simple pixel STYLE and detail ceiling. Image2 is the NEW Sharpshooter identity/color reference only; do NOT depict its human, hands, weapons or costume; derive only the appropriate class colors and, for Falcon or BattleFlag, their small attached accessory identity. ONE small muted ivory and ochre angular arrow-hit star with three square wood splinters, no body, target, blood, fog or glow. Design for a tiny final logical height about 22px and 100x100 logical canvas. Source must look like a nearest-neighbor enlargement of a tiny sprite: BIG consistent square steps, only a few flat connected color clusters, 4–12 effect colors (human at most18), no extra detail because of the 2x resource density. Same object scale and fixed center/ground root throughout states. Long projectiles remain long and THIN in the horizontal direction, no body-sized arrowheads. Keep all visible pieces well inside a square transparent canvas with generous margins. Flat unlit colors; no realistic textures, gradients, fine outlines, many similar hues, lighting highlights, bloom, glow fog or antialiasing. True PNG alpha0 outside the shapes and in open gaps. NO floor, ground/contact/cast/drop shadow, ambient occlusion, environment, text, numbers, grid, strip, multiple states or extra figures. Runtime action arrowimpact, independent state 3/6. CURRENT DISTINCT STATE: Rising action: main contours expand or rotate a little, no extra objects.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/Sharpshooter/simple_pixel_20261109/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-10e69ab9-abaf-4a05-9460-63b9cf277fef.png",
+  "source_sha256": "72a94d91026029e1e0bb318d5d1ca48edbcfb5992b4eb055f80c12034139342e",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/ArrowImpact/Arrowimpact/002.png",
+  "generator": "built-in image_gen"
+}

@@ -16,6 +16,7 @@ jobs:
       - name: Check asset directory layout
         run: |
           python3 tools/check_asset_layout.py
+          python3 tools/sprite_cleanup/sync_character_names.py --check
           python3 -m unittest discover -s tools -p 'test_asset_layout.py'
       - name: Download pinned Godot engine
         run: |

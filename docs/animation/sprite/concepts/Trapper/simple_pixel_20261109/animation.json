@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "unit_name": "Trapper",
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "raw/Idle/000.png",
+    "body_height_px": 915,
+    "target_height_px": 40
+  },
+  "calibration_notes": "Hair crown y205 to boot plane y1120 maps40 logical pixels; tools and satchel are excluded. Each kneeling/collapse frame has a manually observed floor root. Running airborne phases retain the same virtual ground.",
+  "animations": {
+    "Attack": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Attack/000.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/001.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/002.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/003.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/004.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/005.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/006.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Attack/007.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Death": {
+      "fps": 11.999999999999995,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Death/000.png",
+          "anchor": [
+            650,
+            1118
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/001.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/002.png",
+          "anchor": [
+            650,
+            1118
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/003.png",
+          "anchor": [
+            650,
+            1100
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/004.png",
+          "anchor": [
+            650,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/005.png",
+          "anchor": [
+            650,
+            980
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/006.png",
+          "anchor": [
+            650,
+            1050
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Death/007.png",
+          "anchor": [
+            650,
+            900
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Hit": {
+      "fps": 20.0,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Hit/000.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/001.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/002.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Hit/003.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Idle": {
+      "fps": 8.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Idle/000.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/001.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/002.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/003.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/004.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/005.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/006.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Idle/007.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Trap_Place": {
+      "fps": 7.200000000000003,
+      "loop": false,
+      "frames": [
+        {
+          "source": "raw/Trap_Place/000.png",
+          "anchor": [
+            650,
+            1130
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Trap_Place/001.png",
+          "anchor": [
+            650,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Trap_Place/002.png",
+          "anchor": [
+            650,
+            1150
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Trap_Place/003.png",
+          "anchor": [
+            650,
+            1165
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Trap_Place/004.png",
+          "anchor": [
+            650,
+            1115
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Trap_Place/005.png",
+          "anchor": [
+            650,
+            1115
+          ],
+          "duration": 1
+        }
+      ]
+    },
+    "Run": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "source": "raw/Run/000.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/001.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/002.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/003.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/004.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/005.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/006.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        },
+        {
+          "source": "raw/Run/007.png",
+          "anchor": [
+            650,
+            1120
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "id": "Humans/Ranger/Trapper/Trap",
+      "manifest": "effects/Trap.json"
+    }
+  ],
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

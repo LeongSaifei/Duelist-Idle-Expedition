@@ -1,0 +1,103 @@
+{
+  "unit": "Humans/Alchemist/MadChemist",
+  "method": "Hand reviewed canonical ruler, collapse contact floors, special poses and owned effects",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 951,
+    "reference_crown": [
+      650,
+      230
+    ],
+    "reference_sole_y": 1181,
+    "root": [
+      650,
+      1181
+    ],
+    "notes": "Manually marked head/crown y230 to boot/contact plane y1181; maps 42 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. All collapse contact points independently hand marked after source review.",
+    "frames": {
+      "Death": [
+        [
+          650,
+          1180
+        ],
+        [
+          650,
+          1160
+        ],
+        [
+          650,
+          1180
+        ],
+        [
+          650,
+          1150
+        ],
+        [
+          650,
+          1110
+        ],
+        [
+          650,
+          1160
+        ],
+        [
+          650,
+          950
+        ],
+        [
+          650,
+          905
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "AcidPuddle": {
+      "reference_source": "raw/FX/AcidPuddle/Acid_Puddle/000.png",
+      "reference_height_px": 130,
+      "root": [
+        627,
+        760
+      ],
+      "notes": "Manual first puddle ground ellipse depth130px maps16 logical pixels. Center of ground ellipse(627,760) is the contact root; bubbles do not set its ground plane."
+    },
+    "Bottle": {
+      "reference_source": "raw/FX/Bottle/Bottle_Move/000.png",
+      "reference_height_px": 300,
+      "root": [
+        625,
+        720
+      ],
+      "notes": "Plain flask globe diameter300px maps8 logical pixels; flight root at globe center(625,720), impact roots at splash/contact centers(627,950). Shared physical scale.",
+      "frames": {
+        "Bottle_Impact": [
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            950
+          ],
+          [
+            627,
+            950
+          ]
+        ]
+      }
+    },
+    "Enraged": {
+      "reference_source": "raw/FX/Enraged/Idle/000.png",
+      "reference_height_px": 1000,
+      "root": [
+        627,
+        1190
+      ],
+      "notes": "Broadened same alchemist, hair crown190 to boot plane1190 maps56 logical pixels, preserving enlarged form and the ground root. Back tank does not set the ruler."
+    }
+  }
+}

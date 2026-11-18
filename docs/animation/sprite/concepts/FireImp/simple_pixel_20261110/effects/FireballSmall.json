@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "FireImpFireballSmall",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/FireballSmall/FireballSmall/000.png",
+    "body_height_px": 150,
+    "target_height_px": 10
+  },
+  "calibration_notes": "Hand-selected round orange core y550..700 maps10 logical pixels. The dark red horizontal tail is outside the ruler. Fixed projectile-center root.",
+  "animations": {
+    "FireballSmall": {
+      "fps": 36.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/000.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/001.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/002.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/003.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/004.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/FireballSmall/FireballSmall/005.png",
+          "anchor": [
+            700,
+            625
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

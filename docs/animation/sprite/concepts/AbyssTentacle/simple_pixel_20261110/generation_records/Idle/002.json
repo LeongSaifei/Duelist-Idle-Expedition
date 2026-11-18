@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Void/AbyssTentacle",
+  "role_id": "Monsters/Void/AbyssTentacle",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/simple_pixel_20261110",
+  "action": "Idle",
+  "index": 2,
+  "runtime_action": "idle",
+  "kind": "main",
+  "pose": "Small restrained flex of the broad segments/tentacles in place, alternate compact curls and settle back, same base and body size. CURRENT KEY: slightly raised shoulders / broad shapes.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: AbyssTentacle, action idle. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: Exactly ONE thick upright purple tentacle with a curled tip and only a few large pale lavender suction pads. A solid rooted organic base, no floor hole, magic circle or cast shadow. No humanoid torso or legs. Logical body height 64px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. Small restrained flex of the broad segments/tentacles in place, alternate compact curls and settle back, same base and body size. CURRENT KEY: slightly raised shoulders / broad shapes. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/AbyssTentacle/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-aebe5642-13f1-4562-9821-b9fb39e8c295.png",
+  "source_sha256": "3e242c0f93eda53d3bd9c7b384aa2449b78fb90b56131561b038eb95ec2d4557",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Idle/002.png",
+  "generator": "built-in image_gen"
+}

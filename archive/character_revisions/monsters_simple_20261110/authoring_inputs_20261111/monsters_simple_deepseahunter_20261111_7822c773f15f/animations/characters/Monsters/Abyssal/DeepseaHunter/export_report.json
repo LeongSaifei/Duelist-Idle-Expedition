@@ -1,0 +1,616 @@
+{
+  "unit_name": "DeepseaHunter",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/animation.json",
+  "reference_scale": 0.045283018867924525,
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "frame_count": 24,
+  "frames": [
+    {
+      "action": "Idle",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Idle/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Idle/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        55,
+        45,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Idle",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Idle/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack1/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Attack1/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack1/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        53,
+        45,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Attack1/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack1/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        700,
+        1120
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        50,
+        53,
+        111,
+        100
+      ]
+    },
+    {
+      "action": "Attack1",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack1/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack2/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Attack2/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack2/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        45,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Attack2/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack2/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        54,
+        108,
+        100
+      ]
+    },
+    {
+      "action": "Attack2",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Attack2/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Run/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        45,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Run/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        48,
+        107,
+        99
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Run/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Run/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        45,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Run",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Run/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Run/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        48,
+        107,
+        99
+      ]
+    },
+    {
+      "action": "WaterDash",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDash/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "WaterDash",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/WaterDash/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDash/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.056603773584905655,
+      "visible_bounds": [
+        38,
+        46,
+        121,
+        100
+      ]
+    },
+    {
+      "action": "WaterDash",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/WaterDash/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDash/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        1000
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.056603773584905655,
+      "visible_bounds": [
+        36,
+        46,
+        122,
+        100
+      ]
+    },
+    {
+      "action": "WaterDash",
+      "frame": 3,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDash/003.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Hit/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Hit",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Idle/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Hit/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        56,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Hit/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Death/000.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        620,
+        1280
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.045283018867924525,
+      "visible_bounds": [
+        54,
+        44,
+        107,
+        101
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Death/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Death/001.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        650,
+        1100
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05327413984461709,
+      "visible_bounds": [
+        51,
+        58,
+        115,
+        105
+      ]
+    },
+    {
+      "action": "Death",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/Death/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/Death/002.png",
+      "canvas": [
+        162,
+        162
+      ],
+      "source_anchor": [
+        800,
+        800
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.05031446540880503,
+      "visible_bounds": [
+        42,
+        70,
+        117,
+        111
+      ]
+    }
+  ]
+}

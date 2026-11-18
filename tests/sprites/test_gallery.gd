@@ -51,6 +51,9 @@ func _run() -> void:
 			var drawn := Rect2(actor.position + (actor.offset + area.position) * actor.scale, area.size * actor.scale)
 			check(Rect2(Vector2.ZERO, gallery.preview.size).grow(1).encloses(drawn), "preview fits " + str(role.id))
 	check(total == gallery.cards.size(), "all characters included, effects excluded from cards")
+	check(Library.CATEGORIES.keys() == ["Humans", "Monsters"], "retired familiar category is absent")
+	check(gallery.library.roles("Familiars").is_empty() and gallery.library.frames("Familiars/Wilderness/WarBear") == null, "retired familiars cannot load frames or enter the codex")
+	check(not gallery.has_node("Index/Content/Header/Categories/Familiars"), "familiar tab is removed from the scene")
 	gallery.set_category("Humans")
 	await process_frame
 	var paladin = gallery.cards["Humans/Knight/Paladin"].preview
@@ -78,8 +81,8 @@ func _run() -> void:
 	gallery.search.text = "no-such-character"
 	gallery._filter(0)
 	check(gallery.empty.visible and not gallery.details.visible and not gallery.info_panel.visible and not gallery.preview.actor.is_playing(), "empty search hides stale information and pauses preview")
-	gallery.set_category("Familiars")
-	gallery.select("Familiars/Wilderness/WarBear")
+	gallery.set_category("Monsters")
+	gallery.select("Monsters/Undead/DreadKnight")
 	gallery.speed.select(2)
 	gallery.speed.item_selected.emit(2)
 	check(gallery.preview.actor.speed_scale == 2.0, "speed selector changes animation playback")
@@ -98,7 +101,7 @@ func _run() -> void:
 	gallery.show()
 	gallery.set_category("Humans")
 	gallery.select("Humans/Ranger/Ballista")
-	gallery.set_category("Familiars")
+	gallery.set_category("Monsters")
 	gallery.set_category("Humans")
 	check(gallery.selected == "Humans/Ranger/Ballista", "category restores selection")
 	gallery.set_category("Monsters")

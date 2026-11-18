@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "unit_name": "WindDancerWindGust",
+  "alpha_threshold": 128,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/WindGust/Wind_Gust/000.png",
+    "body_height_px": 450,
+    "target_height_px": 30
+  },
+  "calibration_notes": "Three sparse wind crescents from y480 to930 span450px, mapped30 logical pixels. Wind emission center(627,700); shared scale and center.",
+  "animations": {
+    "Wind_Gust": {
+      "fps": 18.000000000000018,
+      "loop": false,
+      "frames": [
+        {
+          "source": "../raw/FX/WindGust/Wind_Gust/000.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WindGust/Wind_Gust/001.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WindGust/Wind_Gust/002.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/WindGust/Wind_Gust/003.png",
+          "anchor": [
+            627,
+            700
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  },
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "unit_name": "DeepseaHunterWaterDashVFX",
+  "manifest_path": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/effects/WaterDashVFX.json",
+  "reference_scale": 0.036,
+  "canvas": [
+    100,
+    100
+  ],
+  "pivot": [
+    50,
+    50
+  ],
+  "frame_count": 3,
+  "frames": [
+    {
+      "action": "WaterDashVFX",
+      "frame": 0,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/WaterDashVFX/WaterDashVFX/000.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDashVFX/WaterDashVFX/000.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        820,
+        550
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036,
+      "visible_bounds": [
+        23,
+        38,
+        73,
+        66
+      ]
+    },
+    {
+      "action": "WaterDashVFX",
+      "frame": 1,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/WaterDashVFX/WaterDashVFX/001.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDashVFX/WaterDashVFX/001.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        980,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036,
+      "visible_bounds": [
+        16,
+        37,
+        83,
+        59
+      ]
+    },
+    {
+      "action": "WaterDashVFX",
+      "frame": 2,
+      "source": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/ANIMATION/sprite/concepts/DeepseaHunter/raw/WaterDashVFX/empty.png",
+      "output": "res://.tools/sprite_cleanup/work/source/sprites/Monsters/Abyssal/DeepseaHunter/WaterDashVFX/WaterDashVFX/002.png",
+      "canvas": [
+        100,
+        100
+      ],
+      "source_anchor": [
+        8,
+        8
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.036,
+      "visible_bounds": null
+    }
+  ]
+}

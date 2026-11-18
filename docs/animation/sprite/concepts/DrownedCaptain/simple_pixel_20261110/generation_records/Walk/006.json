@@ -1,0 +1,23 @@
+{
+  "unit": "Monsters/Abyssal/DrownedCaptain",
+  "role_id": "Monsters/Abyssal/DrownedCaptain",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110",
+  "action": "Walk",
+  "index": 6,
+  "runtime_action": "walk",
+  "kind": "main",
+  "pose": "An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing.",
+  "prompt": "Use case: stylized-concept. ONE isolated simple pixel monster pose: DrownedCaptain, action walk. Image1 is the mandatory low-resolution STYLE/detail ceiling. Image2 is this monster NEW canonical identity: keep precisely the same anatomy, colors, head shape, equipment, compact pixel scale and three-quarter RIGHT-facing camera. Identity: An undead navy captain with a battered dark naval hat, teal face, broad dark-blue coat, rusty saber and a simple compact cyan spectral anchor beside the off hand. Closed coat, few broad folds and large chain links only. Logical body height 50px. No increased detail from the large source or 2x export. BIG consistent square steps, broad flat connected color clusters, around12-18 opaque colors, no material microtexture, individual scales, ornate lines or detailed face. Keep the same source body scale and shared virtual floor plane across poses; do not center or enlarge crouching/fallen poses. Entire pose including weapon/tail fits well inside a square transparent canvas with generous margins. An IN-PLACE two-legged travel cycle: alternate leading foot contact, compression, passing leg, lifted stride, opposite contact and recovery. Equipment follows torso; no translation across canvas. CURRENT KEY: first limbs passing. Flat unlit fills alpha255, actual alpha0 outside subject and in gaps. No lighting shadows, highlights, glow, halo, fog, gradients, antialiasing, checkerboard, ground/contact/cast/drop shadow, ambient occlusion, scenery, floor, text, numbers, grid, sheet, multiple poses, other figures, victims, blood or injuries. Exactly ONE independent pose.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/DrownedCaptain/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-4e2960ef-067d-4abe-9b6c-86b75c66d235.png",
+  "source_sha256": "2f74e19176abc7d7455514a3c58d18e4bb7a5e19a5ffc3be356cf57cb5c9758a",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/Walk/006.png",
+  "generator": "built-in image_gen"
+}

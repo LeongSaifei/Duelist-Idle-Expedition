@@ -71,7 +71,11 @@ func _preview() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute("res://.local/artifacts/roster-redesign")
 	ui.management_window.get_texture().get_image().save_png("res://.local/artifacts/roster-redesign/roster.png")
+	var initial_window_size: Vector2i = ui.management_window.size
 	if OS.get_cmdline_user_args().has("--drag-smoke"):
+		if OS.get_cmdline_user_args().has("--compact-drag-smoke"):
+			ui.management_window.size = ui.management_window.min_size
+			await _settle()
 		var cleric = ui.roster_cards["Humans/Knight/Paladin"]
 		var lineup = ui.refs.roster_browser.lineup
 		var dragged := await _drag(ui.management_window,cleric,lineup.slots.get_child(2))
@@ -88,7 +92,9 @@ func _preview() -> void:
 			quit(2)
 			return
 		print("NATIVE_ROSTER_DRAG_PASSED immediate deploy/recall; no modal; battle remains idle")
-	# Right-click access preserves animation tools without permanent button rows.
+	ui.management_window.size = initial_window_size
+	await _settle()
+	# The residence keeps idle playback without an action menu.
 	var browser = ui.refs.roster_browser
 	var stage: Control = browser.portrait_view.stage
 	_motion(ui.management_window,stage.get_global_rect().get_center())
@@ -99,18 +105,12 @@ func _preview() -> void:
 	context.pressed = true
 	ui.management_window.push_input(context,true)
 	await _settle()
-	if not browser.animation_menu.visible:
-		push_error("Native animation context menu did not open")
+	if browser.has_node("AnimationMenu") or not browser.portrait_view.idle_only or browser.portrait_view.preview.actor.animation != browser.portrait_view.library.default_action(browser.portrait_view.character_id):
+		push_error("Residence right click must keep the idle portrait without an action menu")
 		DisplayServer.warp_mouse(previous_mouse)
 		quit(6)
 		return
-	browser.animation_menu.id_pressed.emit(10000)
-	browser.animation_menu.hide()
-	if not browser.portrait_view.paused:
-		quit(7)
-		return
-	browser.animation_menu.id_pressed.emit(10000)
-	print("NATIVE_ANIMATION_CONTEXT_PASSED")
+	print("NATIVE_RESIDENCE_IDLE_PASSED")
 	ui.management_window.size = ui.management_window.min_size
 	await _settle()
 	ui.management_window.get_texture().get_image().save_png("res://.local/artifacts/roster-redesign/roster-small.png")

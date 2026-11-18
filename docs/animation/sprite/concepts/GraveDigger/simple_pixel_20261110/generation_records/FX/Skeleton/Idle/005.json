@@ -1,0 +1,24 @@
+{
+  "unit": "Monsters/Undead/GraveDigger",
+  "role_id": "Monsters/Undead/GraveDigger/Skeleton",
+  "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110",
+  "action": "FX/Skeleton/Idle",
+  "index": 5,
+  "runtime_action": "idle",
+  "kind": "effect",
+  "pose": "Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear.",
+  "prompt": "Use case: stylized-concept. ONE isolated pixel game effect state: Skeleton, runtime action idle. Image1 is the mandatory low-resolution SIMPLE pixel STYLE/detail ceiling. Image2 is the exact NEW effect identity reference; maintain its simple object shape and palette. Image3 is only the parent color reference; do not depict the parent. Exactly ONE small summoned ivory skeleton with a short plain sword and a tiny charcoal waistcloth, simplified skull and bones. No summoner, companion, background or gore. Only this small summoned skeleton figure, no summoner or companions. Design at about 24 logical pixels high, within a 100x100 logical canvas. Source looks like a nearest-neighbor enlargement of a tiny sprite, BIG consistent square steps,4-12 flat opaque colors, few broad connected clusters, no extra detail from 2x resource density. Same scale and fixed center or emission root throughout. CURRENT DISTINCT STATE: Loop phase 6/6, change the compact contour/angle progressively and return near initial at last phase; never disappear. Full effect safely inside a square transparent canvas with generous margins. Opaque colored pixels alpha255; real alpha0 outside and in gaps. No soft lighting, shadows, highlights, glow haze, fog, gradients, antialiasing, text, grid, checkerboard, floor plane, ground/contact/cast/drop shadow, ambient occlusion, environment, multiple states or extra figures.",
+  "references": [
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/.agents/skills/sprite-forge/references/simple_pixel_reference.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110/raw/FX/Skeleton/Idle/000.png",
+    "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/GraveDigger/simple_pixel_20261110/raw/Idle/000.png"
+  ],
+  "generated_path": "/Users/wangyanlin/.codex/generated_images/01a19689-3ca6-78e0-a8b8-23993724de16/exec-f5dc9f31-c31b-4a87-9e12-ced8f152aa86.png",
+  "source_sha256": "1523a14feb6163b5384c1e615b128f15dfa3252c317c49d4d82266151ad0d355",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source": "raw/FX/Skeleton/Idle/005.png",
+  "generator": "built-in image_gen"
+}

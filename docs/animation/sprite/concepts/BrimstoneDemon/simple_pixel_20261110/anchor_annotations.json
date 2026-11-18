@@ -1,0 +1,66 @@
+{
+  "unit": "Monsters/Inferno/BrimstoneDemon",
+  "method": "Hand-selected anatomical crown/body endpoint and ground/hover root; collapse and effect roots reviewed separately before publication.",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 755,
+    "reference_crown": [
+      625,
+      420
+    ],
+    "reference_sole_y": 1175,
+    "root": [
+      625,
+      1175
+    ],
+    "notes": "Canonical body ruler y420..1175 maps60 logical pixels. Root y1175; hovering objects retain a virtual floor distinct from their visible underside. No alpha-box fitting. Exclude weapon, horn, back-crystal, chimney and detached effect extents. Armored demon death sources0,1,4,6,2,3,5,7 finish in the deepest bowed kneeling rest. Root measurements follow knees and boots, excluding sword tips, horns and cape from the60px body ruler.",
+    "frames": {
+      "Death": [
+        [
+          625,
+          1160
+        ],
+        [
+          625,
+          1050
+        ],
+        [
+          625,
+          990
+        ],
+        [
+          625,
+          1030
+        ],
+        [
+          625,
+          1100
+        ],
+        [
+          625,
+          1135
+        ],
+        [
+          625,
+          1075
+        ],
+        [
+          625,
+          1120
+        ]
+      ]
+    }
+  },
+  "effects": {
+    "BlackFlame": {
+      "reference_source": "raw/FX/BlackFlame/BlackFlame/000.png",
+      "reference_height_px": 700,
+      "root": [
+        625,
+        1000
+      ],
+      "notes": "Hand-selected main dark flame group y300..1000 maps26 logical pixels. Sparse orange sparks are outside the ruler. Fixed lower flame origin without alpha-box fitting.",
+      "frames": {}
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "unit": "Monsters/Inferno/BrimstoneDemon",
+  "roles": [
+    "Monsters/Inferno/BrimstoneDemon",
+    "Monsters/Inferno/BrimstoneDemon/BlackFlame"
+  ],
+  "frames": 50,
+  "colors": {
+    "Monsters/Inferno/BrimstoneDemon": 18,
+    "Monsters/Inferno/BrimstoneDemon/BlackFlame": 9
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_brimstonedemon_9c772e8df9c9/BrimstoneDemon_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "9c772e8df9c9"
+}

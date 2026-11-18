@@ -1,0 +1,15 @@
+{
+  "unit": "Monsters/Abyssal/CrabBrute",
+  "roles": [
+    "Monsters/Abyssal/CrabBrute"
+  ],
+  "frames": 42,
+  "colors": {
+    "Monsters/Abyssal/CrabBrute": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_crabbrute_eeb1d9904e1d/CrabBrute_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "eeb1d9904e1d"
+}

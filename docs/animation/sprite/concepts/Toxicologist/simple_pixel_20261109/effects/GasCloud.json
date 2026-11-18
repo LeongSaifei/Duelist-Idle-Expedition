@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "unit_name": "ToxicologistGasCloud",
+  "alpha_threshold": 128,
+  "processing": {
+    "character_colors": 18,
+    "alpha_mode": "binary",
+    "alpha_threshold": 128
+  },
+  "canvas": [
+    162,
+    162
+  ],
+  "pivot": [
+    81,
+    101
+  ],
+  "scale_reference": {
+    "source": "../raw/FX/GasCloud/Gascloud/003.png",
+    "body_height_px": 710,
+    "target_height_px": 32
+  },
+  "calibration_notes": "Manually marked peak cloud y250..960, source floor1010. Fixed root and ruler retain drifting individual cloud lobes.",
+  "animations": {
+    "GasCloud": {
+      "fps": 12.0,
+      "loop": true,
+      "frames": [
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/000.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/001.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/002.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/003.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/004.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        },
+        {
+          "source": "../raw/FX/GasCloud/Gascloud/005.png",
+          "anchor": [
+            627,
+            1010
+          ],
+          "duration": 1
+        }
+      ]
+    }
+  }
+}

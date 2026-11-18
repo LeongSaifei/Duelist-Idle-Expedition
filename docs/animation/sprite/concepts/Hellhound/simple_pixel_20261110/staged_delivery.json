@@ -1,0 +1,19 @@
+{
+  "unit": "Monsters/Inferno/Hellhound",
+  "roles": [
+    "Monsters/Inferno/Hellhound",
+    "Monsters/Inferno/Hellhound/DeathBlast",
+    "Monsters/Inferno/Hellhound/FlameBreath"
+  ],
+  "frames": 54,
+  "colors": {
+    "Monsters/Inferno/Hellhound": 18,
+    "Monsters/Inferno/Hellhound/DeathBlast": 13,
+    "Monsters/Inferno/Hellhound/FlameBreath": 18
+  },
+  "pixel_density": 2,
+  "runtime_published": false,
+  "hd_directory": ".tools/sprite_cleanup/work/versions/monsters_art_hellhound_a92ad94b033c/Hellhound_hd",
+  "preview_project": ".local/artifacts/monsters-simple-20261110/review_project",
+  "fingerprint": "a92ad94b033c"
+}

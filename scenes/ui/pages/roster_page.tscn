@@ -4,20 +4,22 @@
 [ext_resource type="Script" path="res://scripts/views/roster_page.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/party_lineup.tscn" id="party"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
+[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/roster_filter_button.gd" id="roster_filter"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/health.svg" id="stat_health"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/health.svg" id="stat_health"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/weapon.svg" id="stat_weapon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/weapon.svg" id="stat_weapon"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/defense.svg" id="stat_defense"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/defense.svg" id="stat_defense"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/speed.svg" id="stat_speed"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/speed.svg" id="stat_speed"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/recruit.svg" id="samurai_recruit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/recruit.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/forge.svg" id="samurai_forge"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/forge.svg" id="samurai_forge"]
 
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")
@@ -29,13 +31,9 @@ metadata/game_ref = "roster_browser"
 [node name="PartyLineup" parent="Index/Content/Header" instance=ExtResource("party")]
 layout_mode = 2
 
-[node name="Filter" type="OptionButton" parent="Index/Content/Filters"]
+[node name="Filter" type="Button" parent="Index/Content/Filters"]
 layout_mode = 2
-item_count = 3
-selected = 0
-popup/item_0/text = "全部武者"
-popup/item_1/text = "已加入旅团"
-popup/item_2/text = "待招募"
+script = ExtResource("roster_filter")
 metadata/game_ref = "filter"
 
 [node name="Seal" type="Label" parent="Details/Journal/Body/Scroll/Content"]
@@ -155,8 +153,10 @@ theme_type_variation = "CaptionLabel"
 text = "固有战技"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 
-[node name="Skill" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+[node name="Skill" type="RichTextLabel" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
+script = ExtResource("resource_text")
+role = &"body"
 theme_type_variation = "BodyLabel"
 text = ""
 autowrap_mode = 3
@@ -200,6 +200,7 @@ metadata/game_ref = "forge_reason"
 
 [node name="Action" parent="Details/Journal/Body/Scroll/Content/Equipment"]
 text = "强化兵装"
+theme_type_variation = "PrimaryButton"
 metadata/game_ref = "forge"
 icon = ExtResource("samurai_forge")
 theme_override_constants/icon_max_width = 20

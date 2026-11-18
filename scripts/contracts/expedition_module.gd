@@ -17,7 +17,10 @@ func preparation() -> Dictionary:
 func request_stage_selection() -> void:
 	pass
 
-## Locations: {id, label, position: Vector2 in 0..1, available, reason}.
+## Locations: {id, label, available, reason} automatically form a horizontal
+## route; optional route_index sorts it, landmark_kind chooses art and
+## route_focus sets the initial chapter. Legacy position: Vector2 in 0..1 maps
+## work unless route_index explicitly opts into the expandable layout.
 func map_presentation() -> Dictionary:
 	return {"texture": null, "locations": [], "selected_id": ""}
 

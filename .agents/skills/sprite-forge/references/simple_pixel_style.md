@@ -32,3 +32,7 @@ Simple low-resolution 2D pixel-art game sprite, matching the attached STYLE refe
 ```
 
 颜色数、像素格和母图尺寸都是提示目标，不作模型精确服从的保证。本地色板、缩放和滤镜只处理输出，不证明风格一致。按用户既有约定不另做审美检查、自动重生或八帧试画；发现明显偏离时保留原图、如实标注，不自行进入改图循环。
+
+## 已交付的动画样本
+
+时灵法师重绘样本见 [制作说明与 Godot 动图](../../../../docs/animation/sprite/concepts/Chronomancer/simple_pixel_20261109/README.md)：58px 逻辑身体、2×资源、18色本体共用色板，42 张角色姿势与 6 张独立领域效果。后续参考其色块复杂度、固定标尺与动作关键姿势，不复制其身份，也不机械照搬每个动作帧数。重做已有角色使用 `revise_single_unit.py` 与 `styles/simple_pixel_v1.json`，先保存并核对当前版本备份；旧图集不经过该配置。

@@ -70,8 +70,10 @@ func _bind_icon(control: Control) -> void:
 	elif control is LineEdit:
 		property = "right_icon"
 		symbol = IconPlayer.symbol_for(control.right_icon)
+		control.icon_expand_mode=LineEdit.EXPAND_MODE_FIT_TO_TEXT
 	if symbol.is_empty():
 		return
+	control.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var player := IconPlayer.new()
 	player.configure(control, property, symbol)
 	player.set_enabled(enabled and not (control is BaseButton and control.disabled))

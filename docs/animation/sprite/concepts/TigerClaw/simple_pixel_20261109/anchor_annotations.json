@@ -1,0 +1,55 @@
+{
+  "unit": "Humans/Monk/TigerClaw",
+  "method": "Hand marked canonical crown and boot plane on labeled source rulers; collapse and effect review pending",
+  "main": {
+    "reference_source": "raw/Idle/000.png",
+    "reference_height_px": 1043,
+    "reference_crown": [
+      635,
+      108
+    ],
+    "reference_sole_y": 1151,
+    "root": [
+      635,
+      1151
+    ],
+    "notes": "Manually marked head/crown y108 to boot/contact plane y1151; maps 50 logical pixels. Weapons, wisps and separate effects excluded. No alpha-box fitting. Collapse contact points must be reviewed before compilation. All eight collapse contact floors marked by hand on reviewed individual poses.",
+    "frames": {
+      "Death": [
+        [
+          635,
+          1156
+        ],
+        [
+          635,
+          1166
+        ],
+        [
+          635,
+          1151
+        ],
+        [
+          635,
+          1068
+        ],
+        [
+          635,
+          1019
+        ],
+        [
+          635,
+          1048
+        ],
+        [
+          635,
+          891
+        ],
+        [
+          635,
+          901
+        ]
+      ]
+    }
+  },
+  "effects": {}
+}

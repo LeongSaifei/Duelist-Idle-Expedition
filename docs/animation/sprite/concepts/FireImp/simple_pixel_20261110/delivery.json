@@ -1,0 +1,31 @@
+{
+  "unit": "Monsters/Inferno/FireImp",
+  "roles": [
+    "Monsters/Inferno/FireImp",
+    "Monsters/Inferno/FireImp/FireballImpact",
+    "Monsters/Inferno/FireImp/FireballSmall"
+  ],
+  "frame_count": 54,
+  "logical_body_height": 28,
+  "logical_canvas": [
+    100,
+    100
+  ],
+  "logical_pivot": [
+    50,
+    64
+  ],
+  "pixel_density": 2,
+  "resource_canvas": [
+    200,
+    200
+  ],
+  "resource_pivot": [
+    100,
+    128
+  ],
+  "color_processing": "none",
+  "processing_report": ".tools/sprite_cleanup/work/versions/monsters_art_fireimp_de5b98cb4812/FireImp_hd/report.json",
+  "history": "archive/character_revisions/monsters_simple_20261110",
+  "preserved_unrelated_files": 7386
+}

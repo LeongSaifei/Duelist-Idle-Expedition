@@ -1,0 +1,78 @@
+{
+  "status": "in_progress_usage_limit",
+  "unit": "Monsters/Abyssal/CrabBrute",
+  "number": 82,
+  "name_cn": "巨螯潮蟹",
+  "main": {
+    "unit": "Monsters/Abyssal/CrabBrute",
+    "name": "CrabBrute",
+    "name_cn": "巨螯潮蟹",
+    "number": 82,
+    "concept": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CrabBrute/simple_pixel_20261110",
+    "old_manifest": "/Users/wangyanlin/Desktop/Learning/2026Fall/软件工程/Duelist-Idle-Expedition/docs/animation/sprite/concepts/CrabBrute/animation_single_pose_20261026.json",
+    "target_height": 52,
+    "canvas": [
+      162,
+      162
+    ],
+    "pivot": [
+      81,
+      101
+    ],
+    "actions": {
+      "attack": {
+        "count": 8,
+        "fps": 12.8,
+        "loop": false,
+        "old_seconds": 0.625,
+        "folder": "Attack",
+        "runtime_folder": "Attack"
+      },
+      "death": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": false,
+        "old_seconds": 1.0,
+        "folder": "Death",
+        "runtime_folder": "Death"
+      },
+      "hit": {
+        "count": 4,
+        "fps": 16.0,
+        "loop": false,
+        "old_seconds": 0.25,
+        "folder": "Hit",
+        "runtime_folder": "Hit"
+      },
+      "idle": {
+        "count": 8,
+        "fps": 8.0,
+        "loop": true,
+        "old_seconds": 1.0,
+        "folder": "Idle",
+        "runtime_folder": "Idle"
+      },
+      "shell_guard": {
+        "count": 6,
+        "fps": 5.142857142857142,
+        "loop": false,
+        "old_seconds": 1.1666666666666667,
+        "folder": "Shell_Guard",
+        "runtime_folder": "Shell_Guard"
+      },
+      "walk": {
+        "count": 8,
+        "fps": 8,
+        "loop": true,
+        "old_seconds": null,
+        "folder": "Walk",
+        "new_action": true,
+        "runtime_folder": "Walk"
+      }
+    }
+  },
+  "effects": [],
+  "pending_pose_count": 41,
+  "formal_assets_replaced": false,
+  "reset_singapore": "2026-11-10T18:04:00+08:00"
+}
