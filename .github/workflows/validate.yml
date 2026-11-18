@@ -52,6 +52,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
+      - name: Enable long paths for Windows checkout
+        run: git config --system core.longpaths true
       - uses: actions/checkout@v4
       - name: Verify first launch and asset cache recovery
         shell: powershell
