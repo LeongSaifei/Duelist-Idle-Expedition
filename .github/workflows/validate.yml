@@ -8,6 +8,23 @@ permissions:
   contents: read
 
 jobs:
+  build-artifacts:
+    name: Check for packaged builds and local caches
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked files, including forced additions
+        run: |
+          found=$(git ls-files -- .local .tools .godot build artifacts outputs \
+            ':(top,exclude).local/.gdignore' \
+            ':(icase,glob)**/ExpeditionGuild*.exe' ':(icase,glob)**/ExpeditionGuild*.msi' \
+            ':(icase,glob)**/ExpeditionGuild*.zip' ':(icase,glob)**/ExpeditionGuild*.dmg' \
+            ':(icase,glob)**/ExpeditionGuild*.pck')
+          if [ -n "$found" ]; then
+            printf 'Remove these local or packaged build files from the commit:\n%s\n' "$found"
+            exit 1
+          fi
+
   gameplay:
     runs-on: ubuntu-latest
     timeout-minutes: 20
