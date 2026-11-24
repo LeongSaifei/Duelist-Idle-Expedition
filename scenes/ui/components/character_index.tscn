@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/character_index.gd" id="script"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/index.tres" id="paper"]
 
@@ -44,6 +45,7 @@ clear_button_enabled = true
 layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Content"]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0

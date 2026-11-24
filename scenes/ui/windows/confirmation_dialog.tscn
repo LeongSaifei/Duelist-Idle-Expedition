@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/offline_receipt.tscn" id="offline_receipt"]
 
@@ -64,6 +65,7 @@ autowrap_mode = 3
 metadata/game_ref = "modal_title"
 
 [node name="ModalScroll" type="ScrollContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=82905641]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

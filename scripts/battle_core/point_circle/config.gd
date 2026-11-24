@@ -56,7 +56,8 @@ const REQUIRED_TOP_KEYS := ["format", "map", "classes", "placements", "options"]
 ## field is still rejected, so a misspelled battle field cannot be ignored silently.
 const OPTIONAL_TOP_KEYS := ["fixture_id", "notes"]
 const TOP_KEYS := ["format", "map", "classes", "placements", "options", "fixture_id", "notes"]
-const MAP_KEYS := ["id", "name", "width", "height", "deployment", "terrain", "visual"]
+const MapCrossings = preload("res://scripts/contracts/map_crossings.gd")
+const MAP_KEYS := ["id", "name", "width", "height", "deployment", "terrain", "crossings", "visual"]
 const PLACEMENT_KEYS := ["id", "team", "class_id", "position", "body_size", "hurt_shape", "hurt_radius"]
 const OPTION_KEYS := ["max_units", "timeout", "retarget_interval", "random_seed", "target_epsilon"]
 
@@ -219,7 +220,7 @@ static func normalize(data: Variant) -> Dictionary:
 
 	var map_norm: Dictionary = {}
 	if root.has("map"):
-		map_norm = _normalize_map(root["map"], errors)
+		map_norm = normalize_map(root["map"], errors)
 	var classes_norm: Dictionary = {}
 	if root.has("classes"):
 		classes_norm = _normalize_classes(root["classes"], errors)
@@ -254,7 +255,7 @@ static func normalize(data: Variant) -> Dictionary:
 
 ## Strict map validation and normalization. Unknown keys are rejected on purpose:
 ## silently ignoring a misspelled terrain field would change a battle's meaning.
-static func _normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
+static func normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
 		errors.append("map 必须是对象")
 		return {}
@@ -338,6 +339,11 @@ static func _normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 				map_out["terrain"] = terrain_out
 				_validate_wall_deployment(map_out, errors)
 	# Optional presentation metadata is round-tripped, never read by simulation.
+	if source.has("crossings"):
+		map_out.crossings=source.crossings
+		if errors.is_empty():
+			MapCrossings.decode(map_out,errors)
+			if errors.is_empty():map_out.crossings=source.crossings.duplicate(true)
 	if source.has("visual"):
 		if source.visual is Dictionary: map_out["visual"] = source.visual.duplicate(true)
 		else: errors.append("map.visual 必须是对象")

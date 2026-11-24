@@ -1,5 +1,14 @@
 extends Node2D
 ## GPU foliage motes and real lantern lights; visual-only, with shared pause control.
+const Scatter=preload("res://scripts/battle_art/board_art_scatter.gd")
+var _board:=Rect2()
+var _dims:=Vector2i.ZERO
+var _banks: Array=[]
+var _motes: Array=[]
+var _weather_seed:=0
+var _wind:=0.0
+var _tint:=Color.WHITE
+var _frame:=-1
 var leaves: GPUParticles2D
 var lights: Array[PointLight2D]=[]
 var _lamp_texture: GradientTexture2D
@@ -10,10 +19,18 @@ var _night := false
 func configure_weather(settings: Dictionary) -> void:
 	_night = settings.effects.profile=="night"
 	var kind: String = settings.weather
-	if kind=="auto":kind={"spring":"petals","summer":"fireflies" if _night else "none","autumn":"leaves","winter":"snow"}[settings.season]
+	if kind=="night_fireflies":kind="fireflies" if _night else "none"
 	weather_kind=kind
+	_weather_seed=int(settings.seed)
+	_wind=float(settings.effects.wind)
+	_build_motes()
+	queue_redraw()
 	if not is_instance_valid(leaves):return
-	leaves.emitting=kind!="none"
+	leaves.visible=not Scatter.AIR.has(kind) and kind!="none"
+	if not leaves.visible:
+		leaves.emitting=false
+		return
+	leaves.emitting=true
 	leaves.amount=18 if kind=="snow" else 12 if kind=="rain" else 6 if kind in ["petals","spores"] else 4
 	leaves.texture=_weather_texture(kind)
 	var mat: ParticleProcessMaterial=leaves.process_material
@@ -38,6 +55,7 @@ func configure_weather(settings: Dictionary) -> void:
 
 func _ready() -> void:
 	name="ArenaLife"
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	leaves=GPUParticles2D.new();leaves.name="FallingMomiji"
 	leaves.amount=4;leaves.lifetime=12.0;leaves.preprocess=12.0
 	leaves.use_fixed_seed=true;leaves.seed=20261105
@@ -61,6 +79,12 @@ func _ready() -> void:
 	_lamp_texture.fill_from=Vector2(.5,.5);_lamp_texture.fill_to=Vector2(1,.5)
 
 func sync(commands: Dictionary,rect: Rect2,dims: Vector2i) -> void:
+	var new_banks: Array=commands.get("spray_banks",[])
+	if _dims!=dims or not is_same(new_banks,_banks):
+		_dims=dims
+		_banks=new_banks
+		_build_motes()
+	_board=rect
 	var cell:=rect.size.x/maxi(1,dims.x)
 	var count:=mini(32,commands.lights.size())
 	while lights.size()>count:
@@ -71,12 +95,14 @@ func sync(commands: Dictionary,rect: Rect2,dims: Vector2i) -> void:
 		lamp.range_item_cull_mask=2;lamp.blend_mode=Light2D.BLEND_MODE_ADD
 		add_child(lamp);lights.append(lamp)
 	for i in range(count):
+		lights[i].color=commands.get("color",Color("ffa400"))
 		lights[i].position=rect.position+commands.lights[i]*cell
 		lights[i].texture_scale=cell*3.0/128.0
 		lights[i].height=cell*.9
 	var signature:=str(rect)+str(dims)
 	if signature!=_view_signature:
 		_view_signature=signature
+		queue_redraw()
 		leaves.position=rect.position+Vector2(rect.size.x*.2,-cell*.4)
 		leaves.scale=Vector2.ONE*cell
 		leaves.visibility_rect=Rect2(-Vector2(dims)*.5,Vector2(dims)*2.0)
@@ -85,9 +111,57 @@ func sync(commands: Dictionary,rect: Rect2,dims: Vector2i) -> void:
 
 func update_time(clock: float,moving: bool) -> void:
 	if not is_instance_valid(leaves):return
+	var frame:=floori(clock*18.0)
+	if frame!=_frame and not _motes.is_empty():queue_redraw()
+	_frame=frame
 	leaves.speed_scale=1.0 if moving else 0.0
 	for i in range(lights.size()):
 		lights[i].energy=(.24 if _night else .13)*(.94+.035*sin(clock*5.7+i*2.4)+.025*sin(clock*11.3+i))
+
+func set_ambient(color: Color) -> void:
+	_tint=color
+	queue_redraw()
+
+func _build_motes() -> void:
+	_motes.clear()
+	if not Scatter.AIR.has(weather_kind) or _dims.x<=0:return
+	if weather_kind=="sea_spray" and _banks.is_empty():return
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=_weather_seed ^ weather_kind.hash()
+	var count:=clampi(roundi(_dims.x*_dims.y*.22),3,52)
+	if weather_kind=="sea_spray":count=mini(count,_banks.size()*2)
+	for i in count:
+		var home:=Vector2(rng.randf()*_dims.x,rng.randf()*_dims.y)
+		if weather_kind=="sea_spray":home=_banks[rng.randi_range(0,_banks.size()-1)]
+		_motes.append({"home":home,"phase":rng.randf(),"rate":rng.randf_range(.82,1.24),"size":rng.randf_range(.78,1.22)})
+
+func _draw() -> void:
+	if _motes.is_empty() or not _board.has_area():return
+	var stamp:=Scatter.texture(weather_kind)
+	var cell:=_board.size.x/_dims.x
+	var seconds:=maxi(_frame,0)/18.0
+	for mote in _motes:
+		var speed: float=mote.rate
+		var t:=fposmod(seconds*speed*(.60 if weather_kind=="sea_spray" else .18)+float(mote.phase),1.0)
+		var wave:=sin(TAU*(t+float(mote.phase)))
+		var at: Vector2=mote.home
+		var squash:=1.0
+		match weather_kind:
+			"sea_spray":at+=Vector2((t-.28)*(.18+.18*_wind),-.04-.52*sin(PI*t)+.06*t)
+			"wind_sand":at+=Vector2((t-.5)*(1.9+3.3*_wind),wave*.055)
+			"cinders":at+=Vector2(wave*.15+t*.50*_wind,(.5-t)*1.95)
+			"chaff":at+=Vector2((t-.5)*(1.3+1.9*_wind),t*.64+wave*.15)
+			"paper_slips":
+				at+=Vector2((t-.5)*(1.0+1.8*_wind)+wave*.22,t*1.15+.12*sin(TAU*t*2.0))
+				squash=.25+.75*absf(wave)
+			"catkins":at+=Vector2((t-.5)*(.9+1.7*_wind),wave*.24+.35*t)
+		var alpha:=smoothstep(0,.16,t)*(1.0-smoothstep(.68,1.0,t))
+		var tint:=_tint
+		if weather_kind=="paper_slips" and wave<0.0:tint=tint.darkened(.23)
+		tint.a=alpha*(.86 if weather_kind=="cinders" else .76)
+		var size:=stamp.get_size()*cell/37.0*float(mote.size)*Vector2(squash,1)
+		var center:=_board.position+(at*48.0).round()*cell/48.0
+		draw_texture_rect(stamp,Rect2(center-size*.5,size),false,tint)
 
 func _weather_texture(kind: String) -> ImageTexture:
 	if kind=="leaves" or kind=="none":return _leaf_texture()

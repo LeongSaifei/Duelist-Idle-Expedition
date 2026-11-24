@@ -14,7 +14,8 @@
 | [墙体接缝修复](WALL_UNION_FIX.md) | 地图边缘、障碍并集与相关回归 |
 | [地图编辑与战斗实验室](../../tools/battle_lab/README.md) | 启动、布阵、地图 JSON 和测试 |
 | [角色与战斗表现](COMBAT_PRESENTATION.md) | 人物/小型敌人体型、脚底锚点、细血条、命中反馈及实战预览 |
-| [地图美术编辑器](MAP_ART_EDITOR.md) | 可变尺寸、自然河岸、部署提示、外围拼装及正式战斗共用渲染 |
+| [远征布局与美术手册](MAP_THEMES.md) | 30 套方案、13 张正式布局与带实机图的扩展指南 |
+| [地图美术编辑器](MAP_ART_EDITOR.md) | 为正式关卡预览、保存美术方案与光照 |
 
 统一检查：`python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>`。结果写入 `.local/artifacts/battle-integration/`；通用检查步骤见 [检查与验收](../development/testing.md)。
 

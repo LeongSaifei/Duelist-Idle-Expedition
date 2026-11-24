@@ -6,25 +6,34 @@ const MANIFEST := "res://assets/backgrounds/metadata/shrine_board/manifest.json"
 var _assets: Dictionary = {}
 var _textures: Dictionary = {}
 var _signature := ""
+var _cached_field_groups: Array=[]
 var _plan: Dictionary = {}
 var build_count := 0
 
 func _init() -> void:
-	if FileAccess.file_exists(MANIFEST):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-		if parsed is Dictionary: _assets=parsed.get("assets",{})
-	var themes := "res://assets/backgrounds/metadata/map_themes/manifest.json"
-	if FileAccess.file_exists(themes):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(themes))
-		if parsed is Dictionary: _assets.merge(parsed.get("assets",{}),true)
-	var expansion:="res://assets/backgrounds/metadata/map_themes/expansion.json"
-	if FileAccess.file_exists(expansion):
-		var parsed=JSON.parse_string(FileAccess.get_file_as_string(expansion))
-		if parsed is Dictionary:_assets.merge(parsed.get("assets",{}),true)
+	for manifest in [MANIFEST, "res://assets/backgrounds/metadata/map_themes/manifest.json",
+		"res://assets/backgrounds/metadata/map_themes/expansion.json",
+		"res://assets/backgrounds/metadata/map_themes/marsh_ferry.json",
+		"res://assets/backgrounds/metadata/map_themes/fieldwork.json"]:
+		if FileAccess.file_exists(manifest):
+			var catalog=JSON.parse_string(FileAccess.get_file_as_string(manifest))
+			if catalog is Dictionary:_assets.merge(catalog.get("assets",{}),true)
 
 func background_id(map_data: Dictionary) -> String:
-	var choice: String = Art.settings(map_data).background
-	return "environment/washi_sky" if choice=="washi_fuji" else "environment/"+choice
+	var art:=Art.settings(map_data)
+	if Art.is_marsh_island(art) and art.background=="reed_mist":return "ferry/backwater"
+	var field:=Art.field_theme(art)
+	if not field.is_empty() and art.background==Art.Library.recipe(field).background:return "field/"+field+"/vista"
+	return "environment/washi_sky" if art.background=="washi_fuji" else "environment/"+str(art.background)
+
+func _scene_asset(id: String) -> String:
+	if id=="banks/flat_pebble" and not _plan.get("field_theme","").is_empty():return "ferry/pebble"
+	if _plan.get("ferry",{}).is_empty():return id
+	if id=="banks/flat_pebble":return "ferry/pebble"
+	if id.begins_with("ground/"):
+		var ferry_id:=id.replace("ground/","ferry/")
+		if _assets.has(ferry_id):return ferry_id
+	return id
 
 func plan(map_data: Dictionary) -> Dictionary:
 	var geometry:=map_data.duplicate(true)
@@ -33,6 +42,7 @@ func plan(map_data: Dictionary) -> Dictionary:
 	if signature!=_signature or _plan.is_empty():
 		_signature=signature
 		_plan=Layout.build(map_data)
+		_cached_field_groups.clear()
 		build_count+=1
 	return _plan
 
@@ -43,6 +53,7 @@ func _texture(id: String) -> Texture2D:
 	return _textures[path] as Texture2D
 
 func image(canvas: CanvasItem,id: String,rect: Rect2,tint: Color=Color.WHITE) -> void:
+	id=_scene_asset(id)
 	var texture:=_texture(id)
 	if texture==null:return
 	var r: Array=_assets[id].region
@@ -72,6 +83,10 @@ func draw(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,preparing: bool=fa
 		_deployment(canvas,map_data,rect,1.0)
 		_grid(canvas,rect,width,height,.4)
 		return
+	if not commands.field_theme.is_empty() and canvas is Control:
+		var extent: Vector2=canvas.size
+		var cover:=Vector2(1.5,1.0)*maxf(extent.y,extent.x/1.5)
+		image(canvas,background_id(map_data),Rect2((extent-cover)*.5,cover))
 	draw_pass(canvas,map_data,rect,"mass",clock)
 	draw_pass(canvas,map_data,rect,"ground",clock)
 	draw_pass(canvas,map_data,rect,"water",clock)
@@ -84,18 +99,35 @@ func draw_pass(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,pass_name: St
 	if width<=0 or height<=0 or not rect.has_area():return
 	var cell:=rect.size.x/width;var origin:=rect.position
 	var art:=Art.settings(map_data);var commands:=plan(map_data)
+	var field: String=commands.field_theme
 	if pass_name=="mass":
-		if art.perimeter and art.edge_style=="floating":_island_faces(canvas,commands.island,rect,cell)
+		if art.perimeter and art.edge_style=="floating":
+			if not commands.edge_sections.is_empty():
+				_draw_section(canvas,commands,rect,cell,false,blend_shader)
+				_draw_falls(canvas,commands.falls,rect,cell,blend_shader)
+			else:
+				_island_faces(canvas,commands.island,rect,cell)
 		return
 	if pass_name=="water":
+		for mouth in commands.mouths:
+			_polygon_image(canvas,"ferry/water_%02d"%(int(clock*4.0)%4),mouth.points,mouth.uvs,origin,cell,Color.WHITE,mouth.get("lip_colors",PackedColorArray()) if canvas.material is ShaderMaterial else PackedColorArray())
 		for wet in commands.visual_wet:
 			var points:=PackedVector2Array();var uvs:=PackedVector2Array()
 			for i in 5:uvs.append(Vector2(0,float(i)/4.0))
 			for i in range(4,-1,-1):uvs.append(Vector2(1,float(i)/4.0))
-			for uv in uvs:points.append(_river_point(Vector2(wet)+uv))
-			_polygon_image(canvas,"river/river_255_%d"%(int(clock*4.0)%4),points,uvs,origin,cell,Color.WHITE)
+			for uv in uvs:points.append(Layout.river_point(Vector2(wet)+uv))
+			var phase:=int(clock*4.0)%4
+			var water_id:="river/river_255_%d"%phase if commands.ferry.is_empty() else "ferry/water_%02d"%phase
+			if not field.is_empty():water_id="ferry/water_%02d"%phase
+			_polygon_image(canvas,water_id,points,uvs,origin,cell,Color.WHITE)
 		return
 	if pass_name=="foliage":
+		if not commands.ferry.is_empty():
+			for fringe in commands.ferry.rim_reeds:
+				Layout.Ferry.reeds(canvas,origin+fringe.at*cell,cell*1.32,fringe.seed,encode_wind)
+				Layout.Ferry.reeds(canvas,origin+(fringe.at+Vector2(.12,.34))*cell,cell*.83,fringe.seed+31,encode_wind)
+			for bed in commands.ferry.reeds:
+				Layout.Ferry.reeds(canvas,origin+bed.at*cell,cell,bed.seed,encode_wind)
 		for prop in commands.props:
 			if _is_foliage(prop.id):
 				if encode_wind:_wind_anchored(canvas,prop.id,origin+prop.at*cell,cell,prop.scale)
@@ -103,31 +135,57 @@ func draw_pass(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,pass_name: St
 		if art.perimeter:_perimeter(canvas,map_data,rect,true,encode_wind)
 		return
 	if pass_name=="solid":
+		if not commands.edge_sections.is_empty():_draw_section(canvas,commands,rect,cell,true,false)
+		if not commands.ground_scatter.is_empty():
+			for mark in commands.ground_scatter:
+				var stamp: Texture2D=Layout.Scatter.texture(art.ground_cover,mark.vertical)
+				var size:=stamp.get_size()*cell/40.0*float(mark.scale)
+				var target:=Rect2(origin+mark.at*cell-size*.5,size)
+				if mark.mirror:target.size.x=-size.x
+				canvas.draw_texture_rect(stamp,target,false)
 		if art.perimeter and art.edge_style=="floating":
 			_fortifications(canvas,commands.island,origin,cell)
-		_river_banks(canvas,commands,origin,cell)
+			if not commands.ferry.is_empty():
+				for bank in commands.ferry.banks:
+					anchored(canvas,"ferry/rush_shelf" if bank.sedges else "ferry/stone_shelf",origin+bank.foot*cell,cell,Color.WHITE,64.0/48.0)
+				if not commands.ferry.berth.is_empty():
+					Layout.Ferry.landing(canvas,commands.ferry.berth,origin,cell)
+		for detail in commands.margin_details:
+			anchored(canvas,"field/%s/margin_%d"%[field,detail.variant],origin+detail.at*cell,cell,Color.WHITE,detail.scale)
+		for detail in commands.shore_details:
+			anchored(canvas,"field/"+field+"/verge",origin+detail.at*cell,cell,Color.WHITE,detail.scale*64.0/48.0)
+		for fixed_cell in commands.stations:
+			Layout.Ferry.station(canvas,origin+(Vector2(fixed_cell)+Vector2(.5,.5))*cell,cell)
+		var open_shore:=Rect2i(0,0,width,height) if not commands.mouths.is_empty() or (Art.is_marsh_island(art) and art.floor_style=="wet_wood" and art.effects.enabled) else Rect2i()
+		if field.is_empty():
+			_river_banks(canvas,commands,origin,cell,open_shore)
+		else:
+			_draw_field_banks(canvas,commands,origin,cell)
 		if art.edge_style!="floating":
 			for edge in commands.rim:anchored(canvas,edge.id,origin+edge.at*cell,cell,Color(.75,.80,.77,1))
-		if art.season!="winter" and art.weather!="ash":
-			for accent in commands.accents:_maple_leaf(canvas,origin+accent.at*cell,cell,accent.at.x+accent.at.y,art.season)
-		for bridge in commands.bridges:
-			var extent:=Vector2((bridge.span+1)*cell,2*cell) if bridge.horizontal else Vector2(2*cell,(bridge.span+1)*cell)
-			_bridge(canvas,bridge.id,Rect2(origin+bridge.at*cell-extent*.5,extent),bool(bridge.horizontal),cell)
-		for crossing in commands.auto_crossings:_flat_crossing(canvas,crossing,origin,cell)
-		for stone in commands.stepping_stones:
-			var at: Vector2=origin+stone.at*cell
-			image(canvas,"banks/flat_pebble",Rect2(at-Vector2(.15,.09)*cell,Vector2(.30,.18)*cell),Color(.85,.84,.78))
-		for feature in commands.zen_features:_zen_stones(canvas,origin+feature.at*cell,cell)
+		if field.is_empty() and commands.ferry.is_empty() and art.ground_cover in ["petals","leaves"] and art.weather!="ash":
+			for accent in commands.accents:_maple_leaf(canvas,origin+accent.at*cell,cell,accent.at.x+accent.at.y,art.ground_cover)
+		if not field.is_empty():
+			var prefix := "field/" + field + "/"
+			for piece in commands.crossing_art:
+				var target := Rect2(origin + (Vector2(piece.at)-Vector2(.5,.5))*cell, Vector2.ONE*cell)
+				image(canvas, prefix + str(piece.id), target)
+		else:
+			_draw_legacy_crossings(canvas, map_data, commands, art, origin, cell)
+		if field.is_empty():
+			for feature in commands.zen_features:_zen_stones(canvas,origin+feature.at*cell,cell)
 		for prop in commands.props:
 			if not _is_foliage(prop.id):anchored(canvas,prop.id,origin+prop.at*cell,cell,Color.WHITE,prop.scale)
-		if art.perimeter:_perimeter(canvas,map_data,rect,false)
+		if art.perimeter:_perimeter(canvas,map_data,rect,false,false,clock)
 		for fixture in commands.fixtures:anchored(canvas,fixture.id,origin+fixture.at*cell,cell,Color.WHITE,fixture.scale)
 		return
 	if art.perimeter and art.edge_style=="floating":
 		for piece in commands.island.apron:
 			var uvs:=PackedVector2Array()
 			for point in piece.points:uvs.append(point-piece.cell)
-			_polygon_image(canvas,piece.id,piece.points,uvs,origin,cell,Color(.66,.71,.64))
+			var surface: String=piece.id if field.is_empty() else _field_tile(field,Vector2i(piece.cell),art.seed)
+			var tint:=Color(.66,.71,.64) if field.is_empty() else Color.WHITE
+			_polygon_image(canvas,surface,piece.points,uvs,origin,cell,tint)
 	elif art.perimeter:
 		canvas.draw_rect(rect.grow(cell*.48),Color("E8DFC8"))
 		for y in range(-1,height+1):
@@ -135,14 +193,48 @@ func draw_pass(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,pass_name: St
 				if x>=0 and y>=0 and x<width and y<height:continue
 				image(canvas,"ground/moss_%02d"%(Layout.noise(x,y,int(art.seed))%4),Rect2(origin+Vector2(x,y)*cell,Vector2.ONE*cell),Color(.47,.54,.48,1))
 	for tile in commands.floor:
-		image(canvas,tile.id,Rect2(origin+Vector2(tile.cell)*cell,Vector2.ONE*cell),Color("B9AE96") if tile.id.begins_with("ground/karesansui_") else Color.WHITE)
+		var tile_id:String=tile.id
+		var paint: Dictionary=art.cells.get(Art.key(tile.cell),{})
+		if commands.field_floor and not paint.has("material") and not paint.has("variant"):
+			tile_id=_field_tile(field,tile.cell,art.seed)
+		if not blend_shader and not commands.ferry.is_empty() and tile_id.begins_with("ground/cedar_") and commands.ferry.trails.has(tile.cell):
+			tile_id=tile_id.replace("cedar","earth")
+		image(canvas,tile_id,Rect2(origin+Vector2(tile.cell)*cell,Vector2.ONE*cell),Color("B9AE96") if tile_id.begins_with("ground/karesansui_") else Color.WHITE)
 		if Layout.noise(tile.cell.x,tile.cell.y,int(art.seed))%53==7 and not commands.wet.has(tile.cell):
 			var at: Vector2=origin+(Vector2(tile.cell)+Vector2(.4,.55))*cell
 			canvas.draw_line(at,at+Vector2(.22,-.12)*cell,Color(.55,.58,.51,.24),maxf(1,cell*.01))
 
-	_sand_rakes(canvas,map_data,commands,origin,cell)
-	_blend_ground(canvas,commands,origin,cell,blend_shader)
+	if field.is_empty():
+		if commands.ferry.is_empty():_sand_rakes(canvas,map_data,commands,origin,cell)
+		_blend_ground(canvas,commands,origin,cell,blend_shader)
 	_contact_shadows(canvas,map_data,commands,origin,cell)
+
+func _draw_legacy_crossings(canvas: CanvasItem, map_data: Dictionary, commands: Dictionary, art: Dictionary, origin: Vector2, cell: float) -> void:
+	for bridge in commands.bridges:
+		var stone: bool=bridge.style=="stone" or (bridge.style=="" and commands.ferry.is_empty())
+		if not commands.ferry.is_empty():
+			Layout.Ferry.footbridge(canvas,origin+bridge.at*cell,cell,bridge.horizontal,bridge.span,stone)
+		else:
+			var extent:=Vector2((bridge.span+1)*cell,2*cell) if bridge.horizontal else Vector2(2*cell,(bridge.span+1)*cell)
+			var id: String="bridges/"+("" if stone else "wood_")+("horizontal" if bridge.horizontal else "vertical")
+			_bridge(canvas,id,Rect2(origin+bridge.at*cell-extent*.5,extent),bridge.horizontal,cell)
+	for road in commands.causeways:
+		if not commands.ferry.is_empty():
+			Layout.Ferry.causeway(canvas, map_data, commands, road, origin, cell, art.cells)
+			continue
+		var axis:=Vector2.RIGHT if commands.causeways[road] else Vector2.DOWN
+		var across:=Vector2(-axis.y,axis.x)
+		for i in 5:
+			var point:=Vector2(road)+Vector2(.5,.5)+axis*(i-2)*.29+across*(.105 if i%2 else -.082)
+			var extent:=Vector2(.32,.19)*cell*(.85+.08*(i%3))
+			image(canvas,"banks/flat_pebble",Rect2(origin+point*cell-extent*.5,extent),Color("c2b79c"))
+	for stone in commands.stepping_stones:
+		var at: Vector2=origin+stone.at*cell
+		image(canvas,"banks/flat_pebble",Rect2(at-Vector2(.15,.09)*cell,Vector2(.30,.18)*cell),Color(.85,.84,.78))
+
+func _field_tile(theme: String, cell: Vector2i, seed_value: int) -> String:
+	var index:=posmod(cell.x+seed_value,4)+4*posmod(cell.y+(seed_value>>3),4)
+	return "field/%s/soil_%d"%[theme,index]
 
 func _sand_rakes(canvas: CanvasItem,map_data: Dictionary,commands: Dictionary,origin: Vector2,cell: float) -> void:
 	for wet in commands.visual_wet:
@@ -177,37 +269,16 @@ func _zen_stones(canvas: CanvasItem,at: Vector2,cell: float) -> void:
 		for point in outline:top.append(center+(point-center)*.82-Vector2(0,.03)*cell)
 		canvas.draw_colored_polygon(top,Color("43484C"))
 
-func _maple_leaf(canvas: CanvasItem,at: Vector2,cell: float,angle: float,season: String="autumn") -> void:
-	if season=="spring":
+func _maple_leaf(canvas: CanvasItem,at: Vector2,cell: float,angle: float,cover: String) -> void:
+	if cover=="petals":
 		for offset in [Vector2(-.02,0),Vector2(.02,-.02),Vector2(0,.02)]:
 			canvas.draw_circle(at+offset*cell,cell*.022,Color("C49C9A"))
 		return
-	if season=="summer":return
 	var points:=PackedVector2Array()
 	for p in [Vector2(-.12,.55),Vector2(-.5,.2),Vector2(-.36,-.02),Vector2(-.7,-.35),Vector2(-.22,-.25),Vector2(0,-.8),Vector2(.2,-.25),Vector2(.68,-.42),Vector2(.43,.03),Vector2(.5,.28),Vector2(.12,.55)]:
 		points.append(at+p.rotated(sin(angle)*.5)*cell*.11)
 	canvas.draw_colored_polygon(points,Color("8F1D21"))
 	canvas.draw_line(at+Vector2(0,.035)*cell,at+Vector2(.018,.09)*cell,Color("5A4535"),1.0,true)
-
-func _flat_crossing(canvas: CanvasItem,crossing: Dictionary,origin: Vector2,cell: float) -> void:
-	var center: Vector2=origin+(Vector2(crossing.cell)+Vector2(.5,.5))*cell
-	var along:=Vector2.RIGHT if crossing.horizontal else Vector2.DOWN
-	var across:=Vector2.DOWN if crossing.horizontal else Vector2.RIGHT
-	var asset: String="bridges/ishi_horizontal" if crossing.horizontal else "bridges/ishi_vertical"
-	if _assets.has(asset):
-		var extent:=Vector2(1.65,.98)*cell if crossing.horizontal else Vector2(.98,1.65)*cell
-		image(canvas,asset,Rect2(center-extent*.5,extent))
-		return
-	# Low stone slabs, with an open water channel visible on both sides.
-	for i in range(3):
-		var at: Vector2=center+across*(float(i)-1.0)*cell*.18
-		var half: Vector2=(along*.68+across*.075)*cell
-		var points:=PackedVector2Array([at-half,at+along*.68*cell-across*.075*cell,at+half,at-along*.68*cell+across*.075*cell])
-		var shadow:=PackedVector2Array()
-		for point in points:shadow.append(point+Vector2(.03,.055)*cell)
-		canvas.draw_colored_polygon(shadow,Color(.12,.10,.10,.28))
-		canvas.draw_colored_polygon(points,Color("A99C83"))
-		canvas.draw_line(points[0],points[1],Color("D8CEB9"),maxf(1,cell*.018),true)
 
 func _blend_ground(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell: float,blend_shader: bool=false) -> void:
 	for seam in commands.transitions:
@@ -236,7 +307,8 @@ func _blend_ground(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell:
 			var at: Vector2=center+(tangent*(i*.17-.09+float(n%9)/100.0)+normal*shift)*cell
 			image(canvas,"banks/flat_pebble",Rect2(at-Vector2(.075,.043)*cell,Vector2(.15,.086)*cell),Color(.84,.81,.74,.55))
 
-func _polygon_image(canvas: CanvasItem,id: String,points: PackedVector2Array,uvs: PackedVector2Array,origin: Vector2,cell: float,tint: Color) -> void:
+func _polygon_image(canvas: CanvasItem,id: String,points: PackedVector2Array,uvs: PackedVector2Array,origin: Vector2,cell: float,tint: Color,vertex_colors: PackedColorArray=PackedColorArray()) -> void:
+	id=_scene_asset(id)
 	var texture:=_texture(id)
 	if texture==null:return
 	var entry: Dictionary=_assets[id]
@@ -260,10 +332,55 @@ func _polygon_image(canvas: CanvasItem,id: String,points: PackedVector2Array,uvs
 			var indices: Array=[triangles[offset],triangles[offset+1],triangles[offset+2]]
 			var triangle:=PackedVector2Array([vertices[indices[0]],vertices[indices[1]],vertices[indices[2]]])
 			if absf((triangle[1]-triangle[0]).cross(triangle[2]-triangle[0]))<.001:continue
-			canvas.draw_primitive(triangle,PackedColorArray([material_tint,material_tint,material_tint]),PackedVector2Array([coordinates[indices[0]],coordinates[indices[1]],coordinates[indices[2]]]),texture)
+			var colors:=PackedColorArray([material_tint,material_tint,material_tint])
+			if not vertex_colors.is_empty():
+				for j in 3:colors[j]=vertex_colors[indices[j]]
+			canvas.draw_primitive(triangle,colors,PackedVector2Array([coordinates[indices[0]],coordinates[indices[1]],coordinates[indices[2]]]),texture)
+
+## In the section atlas the first fifth folds onto the top of the island.
+## Its last row and the first wall row meet at identical perimeter coordinates.
+func _draw_section(canvas: CanvasItem, commands: Dictionary, rect: Rect2, cell: float, cap: bool, shader_depth: bool) -> void:
+	var texture := _texture(commands.edge_texture)
+	if texture == null:return
+	var half_y := .5 / texture.get_height()
+	var top := half_y if cap else .2 + half_y
+	var base := .2 - half_y if cap else 1.0-half_y
+	var project := Transform2D(0,Vector2.ONE*cell,0,rect.position)
+	for piece in commands.edge_sections:
+		var points: PackedVector2Array = piece.cap if cap else piece.wall
+		if points.is_empty():continue
+		var u := Vector2(piece.u0,piece.u1)
+		var uv := PackedVector2Array([Vector2(u.x,top),Vector2(u.y,top),Vector2(u.y,base),Vector2(u.x,base)])
+		var tint: Color = Color.WHITE if cap else piece.tint
+		var foot := tint
+		if not cap:foot.a = 0.0 if shader_depth else .28
+		var colors := PackedColorArray([tint,tint,foot,foot])
+		var vertices := project * points
+		# Projected side faces can approach zero area at the bevel. Submit
+		# triangles directly so a concave projection cannot drop the entire wall.
+		for end in [2,3]:
+			var prev: int = end-1
+			if absf((vertices[prev]-vertices[0]).cross(vertices[end]-vertices[0])) < .001:continue
+			canvas.draw_primitive(PackedVector2Array([vertices[0],vertices[prev],vertices[end]]),
+				PackedColorArray([colors[0],colors[prev],colors[end]]),PackedVector2Array([uv[0],uv[prev],uv[end]]),texture)
+
+## The mass shader reads waterfall UVs as continuous lip distance and vertical drop.
+func _draw_falls(canvas: CanvasItem, falls: Array, rect: Rect2, cell: float, shader: bool) -> void:
+	var project := Transform2D(0,Vector2.ONE*cell,0,rect.position)
+	var head := Color(1,0,0,1) if shader else Color(.50,.63,.62,.84)
+	var tail := head if shader else Color(.62,.70,.67,.14)
+	for strip in falls:
+		var points: PackedVector2Array = project * strip.points
+		var u: Vector2 = strip.u
+		var shoulder: PackedVector2Array = project * strip.shoulder
+		canvas.draw_primitive(PackedVector2Array([points[0],points[1],shoulder[1],shoulder[0]]),
+			PackedColorArray([head,head,head,head]),
+			PackedVector2Array([Vector2(u.x,0),Vector2(u.y,0),Vector2(u.y,.3),Vector2(u.x,.3)]),null)
+		canvas.draw_primitive(PackedVector2Array([shoulder[0],shoulder[1],points[2],points[3]]),
+			PackedColorArray([head,head,tail,tail]),
+			PackedVector2Array([Vector2(u.x,.3),Vector2(u.y,.3),Vector2(u.y,1),Vector2(u.x,1)]),null)
 
 func _island_faces(canvas: CanvasItem,island: Dictionary,rect: Rect2,cell: float) -> void:
-	# Broad adjoining facets share vertices; no granular cliff textures or hanging tips.
 	for i in range(island.faces.size()):
 		var face: Dictionary=island.faces[i]
 		var points:=PackedVector2Array()
@@ -310,25 +427,33 @@ func _contact_shadows(canvas: CanvasItem,map_data: Dictionary,commands: Dictiona
 		_shadow(canvas,origin+prop.at*cell,Vector2(.32,.12)*cell*float(prop.scale))
 	if Art.settings(map_data).perimeter:
 		for item in perimeter_items(map_data):
+			if str(item.id).begins_with("ferry/") or str(item.id).begins_with("field/"):continue # Projected from the same geometry as the gear.
 			var foot: Vector2=item.rect.position+Vector2(item.rect.size.x*.5,item.rect.size.y*.94)
 			_shadow(canvas,origin+foot*cell,Vector2(item.rect.size.x*.38,.12)*cell)
 
-static func _stream_shift(y: float) -> float:
-	return .12*sin(y*.82)+.035*sin(y*2.0)
+func _draw_field_banks(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell: float) -> void:
+	if commands.shore_bands.is_empty() and commands.road_banks.is_empty():return
+	var id: String="field/"+commands.field_theme+"/bank"
+	var texture:=_texture(id)
+	if texture==null:return
+	var region: Array=_assets[id].region
+	var atlas_size:=texture.get_size()
+	var uv_transform:=Transform2D(0,Vector2(region[2]-1,region[3]-1)/atlas_size,0,Vector2(region[0]+.5,region[1]+.5)/atlas_size)
+	var projection:=Transform2D(0,Vector2.ONE*cell,0,origin)
+	for band in commands.shore_bands + commands.road_banks:
+		canvas.draw_polygon(projection*band.points,PackedColorArray([Color.WHITE]),uv_transform*band.uvs,texture)
 
-static func _river_point(at: Vector2) -> Vector2:
-	return at+Vector2(_stream_shift(at.y)+.055*sin(at.y*1.1)*cos(at.x*PI),0)
-
-func _river_banks(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell: float) -> void:
+func _river_banks(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell: float,open_shore: Rect2i) -> void:
 	for wet in commands.visual_wet:
 		for offset in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 			if commands.visual_wet.has(wet+offset):continue
+			if open_shore.has_area() and not open_shore.has_point(wet+offset):continue
 			var edge:=Vector2(wet)+Vector2(.5,.5)+Vector2(offset)*.5
 			var tangent:=Vector2(-offset.y,offset.x)
 			var boundary:=PackedVector2Array()
 			var shade:=PackedVector2Array()
 			for i in 9:
-				var point:=origin+_river_point(edge+tangent*(float(i)/8.0-.5))*cell
+				var point:=origin+Layout.river_point(edge+tangent*(float(i)/8.0-.5))*cell
 				boundary.append(point)
 				shade.append(point-Vector2(offset)*cell*.035+Vector2(0,.025)*cell)
 			canvas.draw_polyline(shade,Color(.08,.20,.22,.26),maxf(1.0,cell*.09),true)
@@ -337,7 +462,7 @@ func _river_banks(canvas: CanvasItem,commands: Dictionary,origin: Vector2,cell: 
 			if n%3==0:continue
 			for i in range(1+n%2):
 				var along: float=float(n%71)/100.0-.35+i*.19
-				var at:=origin+_river_point(edge+tangent*along)*cell
+				var at:=origin+Layout.river_point(edge+tangent*along)*cell
 				var extent:=Vector2(.19+float(n%11)/100.0,.12+float(n%5)/100.0)*cell
 				canvas.draw_set_transform(at,sin(float(n+i))*.36)
 				image(canvas,"banks/flat_pebble",Rect2(-extent*.5,extent),Color(.94,.96,.89))
@@ -347,9 +472,11 @@ func draw_marks(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,preparing: b
 	var width:=int(map_data.get("width",0));var height:=int(map_data.get("height",0))
 	if width<=0 or height<=0:return
 	var cell:=rect.size.x/width;var origin:=rect.position
+	var art:=Art.settings(map_data)
+	var mark_fixed:=mode=="logic" or (Art.field_theme(art).is_empty() and not Art.is_marsh_island(art))
 	for y in height:
 		for x in width:
-			if Art.terrain(map_data,Vector2i(x,y))=="F":
+			if mark_fixed and Art.terrain(map_data,Vector2i(x,y))=="F":
 				var tile:=Rect2(origin+Vector2(x,y)*cell,Vector2.ONE*cell).grow(-cell*.13)
 				canvas.draw_rect(tile,Color(.87,.72,.34,.6),false,maxf(1.0,cell*.025))
 	# Deployment colors belong to explicit debug views; never frame factions in play.
@@ -397,7 +524,13 @@ func perimeter_items(map_data: Dictionary) -> Array:
 	var seed:=int(settings.seed)
 	# Compose a few named groups; manual segment overrides always take precedence.
 	var groups:=[]
-	if width>=5 and height>=4:
+	var field:=Art.field_theme(settings)
+	if not field.is_empty():
+		var commands:=plan(map_data)
+		if _cached_field_groups.is_empty():
+			_cached_field_groups=_field_groups(map_data,settings,field,commands.visual_wet)
+		groups=_cached_field_groups
+	elif width>=5 and height>=4:
 		groups=[
 			["north",int(width*.5),"shrine_precinct",Vector2(6.95,-3.75),Vector2(1.7,3.6)],
 			["north",0,"jinmaku_camp",Vector2(-1.18,-2.7),Vector2(3.4,2.55)],
@@ -445,20 +578,40 @@ func perimeter_items(map_data: Dictionary) -> Array:
 		var natural: String=scene.props[1].id if not scene.is_empty() else "pine"
 		groups=[["north",0,natural,Vector2(-.8,-1.5),Vector2(1.0,1.25)]]
 
+	if Art.is_marsh_island(settings):
+		groups=[]
+		var porch:Vector2=plan(map_data).ferry.porch
+		if porch.x>=0:
+			groups.append(_ferry_group("net_rack",porch))
+			var best:=INF
+			var trap_foot:=Vector2.ZERO
+			var wet:Dictionary=plan(map_data).visual_wet
+			for x in width:
+				var cell:=Vector2i(x,0)
+				if absf(x+.5-porch.x)<2.6 or not Layout.Ferry.usable(map_data,cell,wet):continue
+				if settings.rim_overrides.has("north:%d"%x):continue
+				var distance:=float(width*width+height*height)
+				for channel:Vector2i in wet:distance=minf(distance,cell.distance_squared_to(channel))
+				if distance<best:
+					best=distance
+					trap_foot=Vector2(x+.5,-.38)
+			if best<INF:groups.append(_ferry_group("wicker_traps",trap_foot))
 	var limit:=ceili(groups.size()*float(settings.decor_density))
 	for group_index in range(limit):
 		var group: Array=groups[group_index]
 		var key: String=group[0]+":"+str(group[1])
 		if settings.rim_overrides.has(key):continue
 		var prop: String=group[2]
-		if prop=="maple":prop={"spring":"sakura","summer":"bamboo","autumn":"maple","winter":"snow_pine"}[settings.season]
-		elif prop=="pine" and settings.season=="winter":prop="snow_pine"
+		if prop=="maple":prop=settings.rim_tree
+		elif prop=="pine" and settings.rim_tree=="snow_pine":prop="snow_pine"
 		var area:=Rect2(group[3],group[4])
 		if prop in ["sakura","bamboo","snow_pine"]:
 			var foot:=area.position+Vector2(area.size.x*.5,area.size.y)
 			area.size=Vector2(area.size.x,area.size.x*1.25)
 			area.position=foot-Vector2(area.size.x*.5,area.size.y)
-		result.append({"id":"props/war_banner" if prop=="flag" else "perimeter/"+prop,"rect":area})
+		var id:="props/war_banner" if prop=="flag" else "perimeter/"+prop
+		if prop.begins_with("ferry/") or prop.begins_with("field/"):id=prop
+		result.append({"id":id,"rect":area})
 	for side in range(4):
 		var length:=width if side<2 else height
 		for offset in range(length):
@@ -474,13 +627,66 @@ func perimeter_items(map_data: Dictionary) -> Array:
 			result.append({"id":"perimeter/"+override,"rect":Rect2(base,size)})
 	return result
 
-func _perimeter(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,foliage: bool,encode_wind: bool=false) -> void:
+# Search real edge cells for support. Larger objects need dry neighbours too.
+func _field_groups(map_data: Dictionary, settings: Dictionary, theme: String, wet: Dictionary) -> Array:
+	var groups: Array=[]
+	var width:=int(map_data.width)
+	var height:=int(map_data.height)
+	var used: Array[Vector2]=[]
+	var mirrored:=Layout.noise(2,4,settings.seed)%2==1
+	for spec in [["north","landmark",.24,1.45],["north","detail",.80,1.02],["south","verge",.21,1.12],["south","detail",.77,.92],["north","verge",.54,.93]]:
+		var back: bool=spec[0]=="north"
+		var row:=0 if back else height-1
+		var target: float=width*(1.0-spec[2] if mirrored else spec[2])
+		var best:=-1
+		var score:=INF
+		for x in width:
+			var support:=Vector2i(x,row)
+			if not Layout.Ferry.usable(map_data,support,wet) or settings.rim_overrides.has("%s:%d"%[spec[0],x]):continue
+			if spec[1]=="landmark" and (width<3 or not Layout.Ferry.usable(map_data,support+Vector2i.LEFT,wet) or not Layout.Ferry.usable(map_data,support+Vector2i.RIGHT,wet)):continue
+			var at:=Vector2(x+.5,-.43 if back else height+.88)
+			var clear:=true
+			for previous in used:
+				if at.distance_to(previous)<(1.80 if spec[1]=="verge" else 2.6):clear=false
+			var distance:=absf(x+.5-target)
+			if back and spec[1]=="landmark" and theme in ["summer_grove","river_sanctuary"]:
+				var to_bank:=INF
+				for channel: Vector2i in wet:to_bank=minf(to_bank,support.distance_squared_to(channel))
+				if theme=="summer_grove" and to_bank>4.0:continue
+				if is_finite(to_bank):distance+=to_bank*3.0
+			if clear and distance<score:
+				score=distance
+				best=x
+		if best<0:continue
+		var foot:=Vector2(best+.5,-.43 if back else height+.88)
+		var id:="field/%s/%s"%[theme,spec[1]]
+		var entry: Dictionary=_assets[id]
+		var factor: float=spec[3]/48.0
+		var anchor:=Vector2(entry.anchor[0],entry.anchor[1])*factor
+		var extent:=Vector2(entry.size[0],entry.size[1])*factor
+		groups.append([spec[0],best,id,foot-anchor,extent])
+		used.append(foot)
+	return groups
+
+func _ferry_group(name_id: String, foot: Vector2) -> Array:
+	var id:="ferry/"+name_id
+	var entry:Dictionary=_assets[id]
+	var anchor:=Vector2(entry.anchor[0],entry.anchor[1])/48.0
+	var extent:=Vector2(entry.size[0],entry.size[1])/48.0
+	return ["north",floori(foot.x),id,foot-anchor,extent]
+
+func _perimeter(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,foliage: bool,encode_wind: bool=false,clock: float=0.0) -> void:
 	var cell:=rect.size.x/int(map_data.width)
 	for item in perimeter_items(map_data):
 		if _is_foliage(item.id)!=foliage:continue
 		var target:=Rect2(rect.position+item.rect.position*cell,item.rect.size*cell)
 		if foliage and encode_wind:wind_image(canvas,item.id,target)
-		else:image(canvas,item.id,target)
+		else:
+			var id: String=item.id
+			if id.ends_with("/landmark"):
+				var motion:=id.trim_suffix("landmark")+"motion_%d"%posmod(floori(clock*5.0),8)
+				if _assets.has(motion):id=motion
+			image(canvas,id,target)
 
 static func _is_foliage(id: String) -> bool:
 	return id in ["perimeter/pine","perimeter/maple","perimeter/sakura","perimeter/bamboo","perimeter/snow_pine","perimeter/shrub","props/reeds","props/shrub","props/war_banner","perimeter/reed_willow","perimeter/fungal_stone","perimeter/frost_cypress","perimeter/dead_cypress"]

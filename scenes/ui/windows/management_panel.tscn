@@ -4,13 +4,12 @@
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="input"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/expedition_page.tscn" id="expedition"]
-[ext_resource type="PackedScene" path="res://scenes/ui/pages/roster_page.tscn" id="roster"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/residence_page.tscn" id="roster"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/camp_page.tscn" id="camp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="samurai_close"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/back.svg" id="back"]
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3
@@ -41,19 +40,6 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="CodexBack" type="Button" parent="Management/Layout/Header" unique_id=512498731]
-visible = false
-layout_mode = 2
-custom_minimum_size = Vector2(32, 32)
-mouse_default_cursor_shape = 2
-theme_type_variation = "QuietButton"
-tooltip_text = "返回地图 · Esc"
-metadata/game_ref = "codex_back"
-icon = ExtResource("back")
-icon_alignment = 1
-theme_override_constants/icon_max_width = 20
-expand_icon = true
-
 [node name="WindowTitle" type="Label" parent="Management/Layout/Header"]
 theme_type_variation = "DisplayLabel"
 layout_mode = 2
@@ -62,6 +48,20 @@ size_flags_horizontal = 3
 mouse_filter = 0
 mouse_default_cursor_shape = 6
 metadata/game_ref = "window_title"
+
+[node name="Toast" type="Label" parent="Management/Layout/Header"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CaptionLabel"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+mouse_filter = 1
+metadata/game_ref = "toast"
+
+[node name="MessageTimer" type="Timer" parent="Management/Layout/Header/Toast"]
+wait_time = 4.0
+one_shot = true
 
 [node name="CloseWindow" type="Button" parent="Management/Layout/Header"]
 layout_mode = 2
@@ -112,3 +112,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.02, 0.025, 0.03, 0.78)
 metadata/game_ref = "management_blocker"
+
+[connection signal="timeout" from="Management/Layout/Header/Toast/MessageTimer" to="Management/Layout/Header/Toast" method="hide"]

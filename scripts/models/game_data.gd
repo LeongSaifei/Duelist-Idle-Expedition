@@ -333,10 +333,10 @@ static func material_lines(roster: Array, camp: int) -> Dictionary:
 static func unlock_state(_archetype: String, _roster: Array, _camp: int) -> Dictionary:
 	return {"ok": true, "text": "", "hint": ""}
 
-## 奖励按区域**指数**抬（40 / 400 / 4,000，每区 ×10），关卡内按序号线性抬 25%：
+## 前三个区域金币基数为 8 / 80 / 800，后七区在表内逐区标定，关卡内每关加 25%。
 ## 原来三个区域是 24 / 48 / 82，区域之间只差 3 倍，而营火成本是指数的 ——
 ## 结果就是"越往后打越穷"，第三区域刷一场的钱还不够补第一级营火的零头。
-## 现在每进一个区域，单场收益跟着抬一个数量级，和营火的分段指数对上。
+## 后七区的金币基数从 1,600 增至 18,000，木材基数沿用金币的一半。
 ##
 ## 关卡掉落整体**除以 5**（40/20 → 8/4 等）：和"所有价格 ×5"（PRICE_SCALE）
 ## 是同一次调整的两面，两条产出线必须同比缩水，否则"推图"和"挂机"的性价比会立刻失衡 ——
@@ -345,7 +345,14 @@ static func unlock_state(_archetype: String, _roster: Array, _camp: int) -> Dict
 const REGIONS = [
 	{"name": "风语林地", "subtitle": "WHISPERING WOODS", "enemy": "苔原史莱姆", "boss": "古树守望者", "hp": 72, "atk": 10, "gold": 8, "wood": 4, "color": "76ad87"},
 	{"name": "琥珀荒原", "subtitle": "AMBER HIGHLANDS", "enemy": "荒原掠夺者", "boss": "琥珀石像", "hp": 175, "atk": 19, "gold": 80, "wood": 40, "color": "c8a46d"},
-	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 800, "wood": 400, "color": "a49ccc"}
+	{"name": "暮色遗迹", "subtitle": "TWILIGHT RUINS", "enemy": "遗迹幽影", "boss": "星陨看守者", "hp": 335, "atk": 30, "gold": 800, "wood": 400, "color": "a49ccc"},
+	{"name": "苍苇泽地", "subtitle": "REED MARSH", "enemy": "沼泽伏兵", "boss": "苇泽九首蛇", "hp": 420, "atk": 34, "gold": 1600, "wood": 800, "color": "718177"},
+	{"name": "幽菌岩窟", "subtitle": "FUNGAL CAVERNS", "enemy": "菌窟守卫", "boss": "孢冠巫母", "hp": 585, "atk": 39, "gold": 2400, "wood": 1200, "color": "727d76"},
+	{"name": "苍晶深窟", "subtitle": "CRYSTAL DEPTHS", "enemy": "晶脉潜影", "boss": "裂晶吞星者", "hp": 800, "atk": 45, "gold": 3600, "wood": 1800, "color": "737f8d"},
+	{"name": "霜枝寒林", "subtitle": "FROSTWOOD", "enemy": "霜林斥候", "boss": "霜枝亡魂", "hp": 1200, "atk": 51, "gold": 5400, "wood": 2700, "color": "7c8c89"},
+	{"name": "寂雪群岭", "subtitle": "SNOW PEAKS", "enemy": "雪岭巡卫", "boss": "雪关重骑", "hp": 1550, "atk": 57, "gold": 8100, "wood": 4050, "color": "909da4"},
+	{"name": "玄岩裂谷", "subtitle": "BASALT RIFT", "enemy": "玄岩火灵", "boss": "熔岩巨像", "hp": 1900, "atk": 64, "gold": 12000, "wood": 6000, "color": "777b76"},
+	{"name": "灰烬古垒", "subtitle": "ASHEN FORT", "enemy": "灰垒残军", "boss": "余烬领主", "hp": 2500, "atk": 72, "gold": 18000, "wood": 9000, "color": "787d77"}
 ]
 
 ## 专精：Lv.10 突破后二选一，不可逆（洗点消耗 1 秘银）。
@@ -401,10 +408,7 @@ static func achievement_stage(stage: int) -> Dictionary:
 	return {"id": stage, "name": "第 %d 段" % stage, "note": ""}
 
 
-## 成就表：达成即发放**基础资源**奖励（金币 / 木材 / 秘银）。
-##
-## 2026-10-28 改动：以前成就"只记录、不给东西"，玩家看到弹窗却什么都没拿到，
-## 正反馈是空的。现在每条成就都带 reward，并在解锁的那一帧真正入账。
+## 成就表：解锁后到功绩阁领取金币、木材或秘银。
 ##
 ## 奖励口径（刻意保守，不许推翻养成曲线）：
 ## - 只发基础资源，不发战力、不发成员、不发等级 —— 拿到奖励仍然要自己去点升级，
@@ -469,7 +473,7 @@ const ACHIEVEMENTS = [
 		"test": "awakened", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 1200}},
 	{"id": "mutual", "name": "同归于尽", "desc": "最后一刀换掉了最后一个敌人，自己也躺下了",
 		"test": "mutual_wipe", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 600}},
-	{"id": "all_clear", "name": "走遍三境", "desc": "三个区域 15 关全部首通",
+	{"id": "all_clear", "name": "走遍三境", "desc": "首通前三个区域的全部 15 关",
 		"test": "all_clear", "goal": 1, "stage": 4, "hidden": true, "reward": {"metals": 1}},
 ]
 
@@ -484,7 +488,7 @@ const MAX_GEAR := 10
 ## 营火有两层约束，缺一不可：
 ## - 天花板 camp_cap()：每通关一个区域抬一档。关卡进度是营火的前置，躺着刷钱推不满。
 ## - 软墙：价格按 1.7 的指数走，天花板之内停在哪一级仍由玩家自己决定。
-## 首版三个区域（通关 0/1/2 个）对应天花板 12 / 21 / 30。
+## 前三个区域对应天花板 12 / 21 / 30，后七区每开一区增加 1 级，最高为 37。
 const CAMP_CAP_BASE := 12
 const CAMP_CAP_STEP := 9
 
@@ -604,10 +608,10 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		roster.append({"id": slot_id, "archetype": archetype_of_slot(slots, slot_id),
 			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
 			"talent": _talent_values(talents[slot_id])})
-	return {"version": 5, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+	return {"version": 6, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		"party": SLOTS.slice(0, 2), "auto_advance": true,
-		"achievements": [], "metal_clock": 0.0, "cleared": [],
+		"achievements": [], "pending_achievement_rewards": [], "metal_clock": 0.0, "cleared": [],
 		# 本局的随机身份：slots 决定"这个槽位是哪个职业、叫什么"，
 		# seed 是重掷大厅的依据。重置进度 = 换一个 seed = 换一批人 = 天赋跟着重来。
 		"slots": slots, "seed": seed_value, "lobby_rolled": 0,
@@ -796,7 +800,8 @@ static func camp_upgrade_iron(camp_level: int) -> int:
 ## 营火天花板：通关几个区域就能扩到第几级。
 ## 关卡进度是营火的前置，所以"躺着刷钱把营火推满"这条路被堵住了。
 static func camp_cap(cleared_regions: int) -> int:
-	return CAMP_CAP_BASE + CAMP_CAP_STEP * maxi(0, cleared_regions)
+	var chapters := maxi(0, cleared_regions)
+	return CAMP_CAP_BASE + CAMP_CAP_STEP * mini(chapters, 2) + maxi(0, chapters - 2)
 
 
 ## ── 队伍费用 ────────────────────────────────────────────────────────────────
@@ -840,15 +845,23 @@ const DUEL_METALS := 1
 ## 营地挂机稳定全额，关卡线首通有大奖、重复刷要打折，所以往前推才是划算的。
 const REPEAT_RATE := 0.55
 
-## 关卡名按序号取，不按区域取：同一序号在三个区域里是同一类地形，
-## 只是敌人换皮、数值按区域系数抬。这样以后加区域不用再想一遍命名。
-const STAGE_NAMES := ["外围巡哨", "纵深推进", "补给截断", "前锋营寨", "区域决斗"]
+## Public IDs are global ordinals; old saves and appearance files used region/slot keys.
+const LEGACY_DEMO_IDS := {
+	"lvl_01_patrol": "stage_demo_001",
+	"lvl_02_breach": "stage_demo_002",
+	"lvl_03_siege": "stage_demo_003",
+}
 
-
-## 关卡在存档里的唯一标识。自动战斗与远征共用同一套 id，
-## 所以"这一关通过了没有"不会出现两份互相打架的记录。
 static func stage_id(region: int, stage: int) -> String:
-	return "r%d_s%d" % [maxi(0, region) + 1, maxi(1, stage)]
+	return "stage_%03d" % (maxi(0, region) * STAGES_PER_REGION + maxi(1, stage))
+
+static func canonical_stage_id(id: String) -> String:
+	if id.begins_with("r"):
+		for region in REGIONS.size():
+			for slot in range(1, STAGES_PER_REGION + 1):
+				if id == "r%d_s%d" % [region + 1, slot]:
+					return stage_id(region, slot)
+	return LEGACY_DEMO_IDS.get(id, id)
 
 
 ## 关卡奖励的**唯一口径**：自动战斗与远征都从这里取，

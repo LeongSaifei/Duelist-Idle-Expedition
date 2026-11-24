@@ -1,9 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/views/camp_residents.gd" id="residents"]
-
-[node name="Residents" type="Control"]
-mouse_filter = 2
-texture_filter = 1
-clip_contents = true
-script = ExtResource("residents")

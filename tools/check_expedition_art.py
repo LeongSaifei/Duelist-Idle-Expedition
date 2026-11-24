@@ -23,7 +23,7 @@ def check():
     atlas_hashes = set()
     for key, entry in entries.items():
         row, column = divmod(entry['art_index'], 5)
-        assert entry['stage_id'] == f'r{row+1}_s{column+1}'
+        assert entry['stage_id'] == f"stage_{entry['art_index']+1:03d}"
         assert entry['region_index'] == row and entry['foot'] == [96, 176]
         assert entry['region'] == [column*192, row*192, 192, 192]
         source = ROOT / 'assets/ui/icons/source' / entry['source']

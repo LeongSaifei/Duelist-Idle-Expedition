@@ -3,21 +3,23 @@ extends RefCounted
 const MATERIALS := ["stone", "slate", "cedar", "karesansui", "sandstone", "broken", "reclaimed", "earth", "moss"]
 const DECORATIONS := ["none", "reeds", "mossy_rocks", "root_stump", "shrub", "maple_leaves", "abandoned_spear", "stone_lantern", "war_banner"]
 const Library = preload("res://scripts/battle_art/board_art_library.gd")
-const THEMES := Library.THEME_IDS
+static var THEMES: Array:
+	get: return Library.theme_ids()
 const PERIMETER_PROPS := ["pine","maple","sakura","bamboo","snow_pine","stone_basin","wall","gate","boulder","shrub","banner_fence","steps","shrine_precinct","jinmaku_camp","yagura_gate","none","marsh_pavilion","reed_willow","cave_watchhouse","fungal_stone","quartz_gate","quartz_cluster","frost_guardhouse","frost_cypress","snow_pass_gate","snow_cairn","basalt_shrine","basalt_columns","ash_bastion","dead_cypress","river_pavilion","moss_arch"]
 const LIGHT_PROFILES := ["morning","day","dusk","night"]
-const SEASONS := ["spring","summer","autumn","winter"]
-const BACKGROUNDS := ["washi_fuji","spring_mist","summer_peaks","autumn_mountains","winter_mountains","reed_mist","karst_ink","quartz_haze","frost_forest_ink","snow_pass_ink","basalt_ink","ashen_ink","river_sanctuary_ink"]
+const GROUND_COVERS := ["none","petals","leaves","frost","sand_ribs","tide_wrack","salt_bloom","cinder_scree","stubble","paper_fibres","reed_litter","tea_litter"]
+const RIM_TREES := ["sakura","bamboo","maple","snow_pine"]
+const BACKGROUNDS := ["washi_fuji","spring_mist","summer_peaks","autumn_mountains","winter_mountains","reed_mist","karst_ink","quartz_haze","frost_forest_ink","snow_pass_ink","basalt_ink","ashen_ink","river_sanctuary_ink","dune_sea","sea_stacks","caldera_rim","rolling_downs","salt_mesas","shingle_spit","glass_escarpment","cut_fields","lotus_oxlakes","chalk_benches","mulberry_vale","tea_hills","icefall_basin","firing_hills"]
 const DRESSINGS := ["shrine","woodland","zen","fortress","minimal","marsh","karst","crystal","frost","snow_pass","basalt","ashen","river_ruins"]
-const FLOOR_STYLES := ["temple","slate","moss","cedar","wet_wood","karst","basalt","ruins"]
-const WEATHER := ["auto","none","petals","leaves","snow","fireflies","rain","spores","ash"]
+const FLOOR_STYLES := ["temple","slate","moss","cedar","wet_wood","karst","basalt","ruins","sandstone","turf"]
+const WEATHER := ["night_fireflies","none","petals","leaves","snow","fireflies","rain","spores","ash","wind_sand","sea_spray","chaff","paper_slips","cinders","catkins"]
 const EDGE_STYLES := ["floating","garden"]
 
 static func effects_defaults() -> Dictionary:
 	return {"enabled":true,"motion":true,"profile":"morning","strength":0.85,"wind":0.55,"fog":0.22}
 
 static func defaults() -> Dictionary:
-	return {"version": 1, "theme": "shrine", "season":"autumn", "background":"washi_fuji", "dressing":"shrine", "floor_style":"temple", "weather":"auto", "decor_density":0.7, "seed": 20261101, "perimeter": true, "edge_style":"floating", "cells": {}, "bridges": [], "rim_overrides": {}, "effects":effects_defaults()}
+	return {"version": 1, "theme": "art_shrine", "ground_cover":"leaves", "rim_tree":"maple", "background":"washi_fuji", "dressing":"shrine", "floor_style":"temple", "weather":"leaves", "decor_density":0.7, "seed": 20261101, "perimeter": true, "edge_style":"floating", "cells": {}, "bridges": [], "rim_overrides": {}, "effects":effects_defaults()}
 
 static func rim_valid(map_data: Dictionary,name: String) -> bool:
 	var parts:=name.split(":")
@@ -30,10 +32,15 @@ static func settings(map_data: Dictionary) -> Dictionary:
 	var result := defaults()
 	var raw = map_data.get("visual", {})
 	if raw is Dictionary:
-		var preset := Library.preset(str(raw.get("theme","shrine")))
+		raw = Library.migrate_surface(raw)
+		var preset := Library.preset(Library.selected_recipe(raw))
 		result.merge(preset,true)
 		for key in result:
-			if raw.has(key): result[key] = raw[key]
+			if key=="theme" or not raw.has(key): continue
+			if key == "effects" and raw.effects is Dictionary:
+				result.effects.merge(raw.effects,true)
+			else:
+				result[key] = raw[key]
 	if result.effects is Dictionary:
 		var fx:=effects_defaults()
 		fx.merge(result.effects,true);result.effects=fx
@@ -41,6 +48,20 @@ static func settings(map_data: Dictionary) -> Dictionary:
 
 static func key(cell: Vector2i) -> String:
 	return "%d,%d" % [cell.x, cell.y]
+
+static func station_hint(map_data: Dictionary, cell: Vector2i) -> String:
+	if terrain(map_data,cell)=="F":
+		return "驻守位 · 法师或射手部署于此后不会移动"
+	return ""
+
+static func is_marsh_island(art: Dictionary) -> bool:
+	return art.theme=="art_reed_marsh" and art.dressing=="marsh" and art.perimeter and art.edge_style=="floating"
+
+# A custom editor dressing keeps its explicit scenery. Stock biome presets use fieldwork.
+static func field_theme(art: Dictionary) -> String:
+	if art.theme=="art_reed_marsh" or art.dressing!=Library.recipe(art.theme).get("dressing",""):
+		return ""
+	return str(art.theme).trim_prefix("art_")
 
 static func normalized(map_data: Dictionary) -> Dictionary:
 	var art:=settings(map_data)
@@ -52,6 +73,22 @@ static func normalized(map_data: Dictionary) -> Dictionary:
 		bridge.cell=[int(bridge.cell[0]),int(bridge.cell[1])]
 		bridge.span=int(bridge.get("span",1))
 	return art
+
+# Store only deviations so revising a shared recipe also updates its consumers.
+static func assignment(map_data: Dictionary) -> Dictionary:
+	var art := normalized(map_data)
+	var selection := {"theme":art.theme}
+	var baseline := normalized({"visual":selection})
+	for key in Library.appearance_only(art):
+		if key == "effects":
+			var changes := {}
+			for effect in art.effects:
+				if art.effects[effect] != baseline.effects[effect]:
+					changes[effect] = art.effects[effect]
+			if not changes.is_empty(): selection.effects = changes
+		elif key != "theme" and art[key] != baseline[key]:
+			selection[key] = art[key]
+	return selection
 
 static func parse_cell(value: String) -> Vector2i:
 	var parts := value.split(",")
@@ -81,12 +118,13 @@ static func validate(map_data: Dictionary) -> Array[String]:
 	if not map_data.has("visual"): return errors
 	var raw = map_data.visual
 	if not raw is Dictionary: return ["map.visual 必须是对象"]
+	raw = Library.migrate_surface(raw)
 	var schema := defaults()
 	for name in raw:
-		if not schema.has(name): errors.append("未知美术字段：%s" % name)
+		if name != "biome" and not schema.has(name): errors.append("未知美术字段：%s" % name)
 	if raw.get("version",1) != 1: errors.append("不支持的美术配置版本")
-	if not raw.get("theme","shrine") in THEMES: errors.append("未知场景主题")
-	for spec in [["season",SEASONS],["background",BACKGROUNDS],["dressing",DRESSINGS],["floor_style",FLOOR_STYLES],["weather",WEATHER]]:
+	errors.append_array(Library.selection_errors(raw))
+	for spec in [["ground_cover",GROUND_COVERS],["rim_tree",RIM_TREES],["background",BACKGROUNDS],["dressing",DRESSINGS],["floor_style",FLOOR_STYLES],["weather",WEATHER]]:
 		if raw.has(spec[0]) and not raw[spec[0]] in spec[1]: errors.append("未知美术选项："+str(spec[0]))
 	var density = raw.get("decor_density",0.7)
 	if not (density is int or density is float) or not is_finite(float(density)) or float(density)<0 or float(density)>1: errors.append("装饰密度必须在0到1之间")

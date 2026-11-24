@@ -7,7 +7,7 @@ const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-const CURRENT_VERSION := 5
+const CURRENT_VERSION := 6
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -227,6 +227,12 @@ static func validate(raw: Variant) -> Dictionary:
 				return {}
 			unlocked.append(id)
 	result.achievements = unlocked
+	if not source.get("pending_achievement_rewards") is Array:
+		return {}
+	for id in source.pending_achievement_rewards:
+		if not unlocked.has(id) or result.pending_achievement_rewards.has(id):
+			return {}
+		result.pending_achievement_rewards.append(id)
 	# 远征「已通关」记录同样是后加的：旧存档没有它，按"一关都没打过"处理。
 	# 只校验形状（字符串数组 / 去重 / 上限），**不校验关卡 id 是否还在当前关卡表里**：
 	# 以后加关卡、改关卡 id 时，旧存档里那个过期的 id 不该让整份存档报废。
@@ -234,11 +240,17 @@ static func validate(raw: Variant) -> Dictionary:
 	if source.has("cleared"):
 		if not source.get("cleared") is Array or source.cleared.size() > MAX_CLEARED:
 			return {}
+		var seen := {}
 		for id in source.cleared:
-			if not id is String or id.is_empty() or cleared.has(id):
+			if not id is String or id.is_empty() or seen.has(id):
 				return {}
-			cleared.append(id)
+			seen[id]=true
+			var key:=Data.canonical_stage_id(id)
+			if not cleared.has(key):cleared.append(key)
 	result.cleared = cleared
+	# In the 15-stage campaign this duel had no next region to unlock.
+	if result.unlocked == 2 and cleared.has(Data.stage_id(2, Data.DUEL_STAGE)):
+		result.unlocked = 3
 	# 区域进度：key 必须是区域下标，值不能超过 PROGRESS_FULL。
 	# 这是 v4 加的字段，旧档没有就按"一关都没打过"处理。
 	var progress: Dictionary = {}
@@ -349,6 +361,10 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		migrated = _migrate_v3(migrated)
 	if int(migrated.get("version", 4)) <= 4:
 		migrated = _migrate_v4(migrated)
+	if int(migrated.version) == 5:
+		# Older versions paid every recorded unlock immediately.
+		migrated.version = 6
+		migrated.pending_achievement_rewards = []
 	return migrated
 
 

@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"level_id": "lvl_01_patrol",
+	"level_id": "stage_demo_001",
 	"placements": [
 		{
 			"id": "p1_warrior",

@@ -3,12 +3,11 @@
   "scope": "appearance only; unchanged battle maps, unit animation, navigation and simulation",
   "scenes": [
     {
-      "id": "reed_marsh",
-      "name": "苇沼栈庭",
+      "id": "art_reed_marsh",
+      "name": "art_reed_marsh",
       "background": "reed_mist",
       "dressing": "marsh",
       "floor_style": "wet_wood",
-      "season": "summer",
       "weather": "rain",
       "profile": "morning",
       "fog": 0.38,
@@ -30,12 +29,11 @@
       ]
     },
     {
-      "id": "fungal_karst",
-      "name": "幽菌石窟",
+      "id": "art_fungal_karst",
+      "name": "art_fungal_karst",
       "background": "karst_ink",
       "dressing": "karst",
       "floor_style": "karst",
-      "season": "summer",
       "weather": "spores",
       "profile": "morning",
       "fog": 0.34,
@@ -57,12 +55,11 @@
       ]
     },
     {
-      "id": "crystal_depths",
-      "name": "苍晶回廊",
+      "id": "art_crystal_depths",
+      "name": "art_crystal_depths",
       "background": "quartz_haze",
       "dressing": "crystal",
       "floor_style": "slate",
-      "season": "summer",
       "weather": "fireflies",
       "profile": "night",
       "fog": 0.24,
@@ -84,12 +81,11 @@
       ]
     },
     {
-      "id": "frost_forest",
-      "name": "霜林哨庭",
+      "id": "art_frost_forest",
+      "name": "art_frost_forest",
       "background": "frost_forest_ink",
       "dressing": "frost",
       "floor_style": "moss",
-      "season": "winter",
       "weather": "snow",
       "profile": "morning",
       "fog": 0.28,
@@ -111,12 +107,11 @@
       ]
     },
     {
-      "id": "snow_pass",
-      "name": "雪岭关台",
+      "id": "art_snow_pass",
+      "name": "art_snow_pass",
       "background": "snow_pass_ink",
       "dressing": "snow_pass",
       "floor_style": "slate",
-      "season": "winter",
       "weather": "snow",
       "profile": "day",
       "fog": 0.28,
@@ -138,12 +133,11 @@
       ]
     },
     {
-      "id": "basalt_rift",
-      "name": "玄岩营垒",
+      "id": "art_basalt_rift",
+      "name": "art_basalt_rift",
       "background": "basalt_ink",
       "dressing": "basalt",
       "floor_style": "basalt",
-      "season": "autumn",
       "weather": "ash",
       "profile": "dusk",
       "fog": 0.22,
@@ -165,12 +159,11 @@
       ]
     },
     {
-      "id": "ashen_fortress",
-      "name": "灰烬古垒",
+      "id": "art_ashen_fortress",
+      "name": "art_ashen_fortress",
       "background": "ashen_ink",
       "dressing": "ashen",
       "floor_style": "ruins",
-      "season": "autumn",
       "weather": "ash",
       "profile": "morning",
       "fog": 0.31,
@@ -192,13 +185,12 @@
       ]
     },
     {
-      "id": "river_sanctuary",
-      "name": "溪谷残院",
+      "id": "art_river_sanctuary",
+      "name": "art_river_sanctuary",
       "background": "river_sanctuary_ink",
       "dressing": "river_ruins",
       "floor_style": "ruins",
-      "season": "summer",
-      "weather": "none",
+      "weather": "catkins",
       "profile": "morning",
       "fog": 0.35,
       "wind": 0.27,

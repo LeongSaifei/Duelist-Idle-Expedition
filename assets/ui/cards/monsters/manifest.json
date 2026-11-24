@@ -1,0 +1,364 @@
+{
+  "generator": "OpenAI ImageGen",
+  "size": [
+    384,
+    512
+  ],
+  "cards": [
+    {
+      "id": "Monsters/Abyssal/AnglerCultist",
+      "image": "abyssal_anglercultist.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/AnglerCultist/sprite_frames.tres",
+      "sha256": "d5fbd4ee8d2ef687a7309b880ccb6df61a956d076bb859319a7853403aea81dd",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject AnglerCultist, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 提起深海幽灯诱导视线，在明灭之间施展术式。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/BarnacleGolem",
+      "image": "abyssal_barnaclegolem.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/BarnacleGolem/sprite_frames.tres",
+      "sha256": "c55171fde9114ffdc03846a0d6abd56a484802a48f3745f2933230f60dfb1d5f",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject BarnacleGolem, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 沉船龙骨与硬质藤壶拼合的巨怪。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/CrabBrute",
+      "image": "abyssal_crabbrute.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/CrabBrute/sprite_frames.tres",
+      "sha256": "db262499d7e39f65c6f4b8e347ce5b3c7c4e81e275bd48a99e66a0a38aba3034",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject CrabBrute, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以坚硬甲壳守住正面，挥舞重钳封住近身空间。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/DeepseaHunter",
+      "image": "abyssal_deepseahunter.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/DeepseaHunter/sprite_frames.tres",
+      "sha256": "b2d5789c4fe3792644eb532e91eedbba395124e098239990151af726ac70bb65",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject DeepseaHunter, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 鱼人外骨骼与背刺双叉。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/DrownedCaptain",
+      "image": "abyssal_drownedcaptain.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/DrownedCaptain/sprite_frames.tres",
+      "sha256": "17df016a309f8eecda0e3ef38fd4dce8ebe1c05789c13ed0db37e7c4f92e6643",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject DrownedCaptain, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 拖动幽灵船锚迎敌，以沉重的牵引与斩击打乱阵形。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/Krakenspawn",
+      "image": "abyssal_krakenspawn.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/Krakenspawn/sprite_frames.tres",
+      "sha256": "f49f9e1f93e4a93e97a0a0e2eafe8ca114dcc189a57e479d6b0198ef21057212",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Krakenspawn, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 八足章鱼人魔。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/Siren",
+      "image": "abyssal_siren.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/Siren/sprite_frames.tres",
+      "sha256": "7ac92b82c246232b0ebb8014127bda70d831bc0b06d84f0990bad622a06a23cb",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Siren, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以歌声引导水系术式，让潮汐与音律扰动敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Abyssal/TideCaller",
+      "image": "abyssal_tidecaller.png",
+      "reference": "res://assets/animations/characters/Monsters/Abyssal/TideCaller/sprite_frames.tres",
+      "sha256": "7899fe16dba10d82c351e03dca02bdbce37d5bdc79de18fc6bcdef4252dd014a",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject TideCaller, of the Abyssal lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 珊瑚法杖与海浪长袍。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/ClockworkKing",
+      "image": "clockwork_clockworkking.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/ClockworkKing/sprite_frames.tres",
+      "sha256": "7333818faf3481f39b4c0e6b734447a6ca86aadfb6424faf810af0ea775d3e1a",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject ClockworkKing, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 齿轮王座与悬浮发条权杖。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/ClockworkSniper",
+      "image": "clockwork_clockworksniper.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/ClockworkSniper/sprite_frames.tres",
+      "sha256": "da0f96559712f2a3c88dcf24e6f0025a7f8d7d9536f96a9c6987668884aee19d",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject ClockworkSniper, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 机械瞄具锁定方向后，发射弩弹与笔直的能量射线。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/FlameAutomaton",
+      "image": "clockwork_flameautomaton.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/FlameAutomaton/sprite_frames.tres",
+      "sha256": "6a4cd4f2f78b1f73b0a0222885567a9b6360ca55c10cd18e3e451dd6d07d7c5d",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject FlameAutomaton, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 移动型铁炉与排烟囱。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/GearProwler",
+      "image": "clockwork_gearprowler.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/GearProwler/sprite_frames.tres",
+      "sha256": "e08f2bda3cbda11a980dd3fdd9885729df37ca577a8212c8bd6fee9f7631c5e0",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject GearProwler, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 猎豹机械发条傀儡。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/SawbladeScamp",
+      "image": "clockwork_sawbladescamp.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/SawbladeScamp/sprite_frames.tres",
+      "sha256": "ad6101a773f945564af9187842d9f489039436aad3f438e5f130b4afc30f001a",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject SawbladeScamp, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 带着旋转锯刃穿行近身，留下危险的爆裂零件。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/ShieldDrone",
+      "image": "clockwork_shielddrone.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/ShieldDrone/sprite_frames.tres",
+      "sha256": "7e82ce0e0fc1d564e42fb89af10720bb9ff338fe8a30e7e9aecddf783b750145",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject ShieldDrone, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 悬浮双齿轮无人机。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/SteamGoliath",
+      "image": "clockwork_steamgoliath.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/SteamGoliath/sprite_frames.tres",
+      "sha256": "946090d3ac6fde3540a32b2e120c6884390f697a79f73a17da78a858f2d18bcc",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject SteamGoliath, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以沉重机械身躯顶住阵线，释放高压蒸汽覆盖近处。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Clockwork/TeslaCore",
+      "image": "clockwork_teslacore.png",
+      "reference": "res://assets/animations/characters/Monsters/Clockwork/TeslaCore/sprite_frames.tres",
+      "sha256": "d63e6c4456f969626664430bb268d55062a0b04af6de00b4a52fa89886eae531",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject TeslaCore, of the Clockwork lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 从核心迸发电弧与脉冲，控制身边的交战区域。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/BrimstoneDemon",
+      "image": "inferno_brimstonedemon.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/BrimstoneDemon/sprite_frames.tres",
+      "sha256": "91eefca48e86e01bbb22eefa1f6b38551df62b1cff4a49275c674eafc18d40b2",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject BrimstoneDemon, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 羊角恶魔统领与黑炎双手巨剑。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/FireImp",
+      "image": "inferno_fireimp.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/FireImp/sprite_frames.tres",
+      "sha256": "9b78ea46b36b6793f4a35248e95c12fabe80532c6d888aa3ae4d5b57a3cd8d25",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject FireImp, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 红色小恶魔手握燃烧小三叉戟。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/FlameDancer",
+      "image": "inferno_flamedancer.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/FlameDancer/sprite_frames.tres",
+      "sha256": "c7ff5c5d08203da227e0093294fcf4236fe2299e4b40a771c732954ea70d7c07",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject FlameDancer, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 恶魔皮翼与燃烧火鞭。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/Hellhound",
+      "image": "inferno_hellhound.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/Hellhound/sprite_frames.tres",
+      "sha256": "3b68ccd3ab2921f405157a55fb29a86bc95d224021acf889a4e8b9e78b59ff6e",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Hellhound, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 扑向猎物并喷吐地狱火焰，倒下时留下危险的余烬。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/MagmaColossus",
+      "image": "inferno_magmacolossus.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/MagmaColossus/sprite_frames.tres",
+      "sha256": "1a9437ecdf74ce7edf723c737e373af122bde42d87ed77d82e0aef29345dd2e2",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject MagmaColossus, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 黑曜石与熔浆凝结的庞大石魔。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Inferno/PitLord",
+      "image": "inferno_pitlord.png",
+      "reference": "res://assets/animations/characters/Monsters/Inferno/PitLord/sprite_frames.tres",
+      "sha256": "2c910c9dddc436c046910570fd441382622cde684912b68d9bc21ee38df9c58f",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject PitLord, of the Inferno lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以庞大身躯压住正面，引来陨火轰击战场。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Basilisk",
+      "image": "swamp_basilisk.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Basilisk/sprite_frames.tres",
+      "sha256": "caeb6226e2788df5beade34937369a99dff1cd6f4a735eaeafae554fb4c8fd43",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Basilisk, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 四足石肤巨蜥，以啮咬与石化凝视守住前排。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/BogHag",
+      "image": "swamp_boghag.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/BogHag/sprite_frames.tres",
+      "sha256": "bccb6e2e7a5e82adeca77ab8b72edc0b8ed8b60af3b19eeafd39177b45db72fc",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject BogHag, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 微驼的巫妪手持枯木杖，投掷药瓶并散播毒雾。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Bomber",
+      "image": "swamp_bomber.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Bomber/sprite_frames.tres",
+      "sha256": "0e28365a3f836ae2aa1552143b893682138fb8d202d57aeef2ab6fdd6e36525b",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Bomber, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 将炸弹抛向前方，用落点与爆炸迫使敌人改变位置。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Divider",
+      "image": "swamp_divider.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Divider/sprite_frames.tres",
+      "sha256": "f04feb6df1722b43157564b6c3aa6df452de00400fbf0760b25cc9b694220488",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Divider, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以变换形态的身躯扰乱交锋，让对手难以判断目标。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/FungalGiant",
+      "image": "swamp_fungalgiant.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/FungalGiant/sprite_frames.tres",
+      "sha256": "eafdf14c6f7eb036502f0b63b844ea1fb1dd54976954a2d77baece230dabbaad",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject FungalGiant, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 背负发光毒菇的巨人，以重踏和孢子雾控制近身敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Hydra",
+      "image": "swamp_hydra.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Hydra/sprite_frames.tres",
+      "sha256": "b1b002f35928095329f2eacffc0c309242dd87b869f451d54e0d3b7553b2b2f5",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Hydra, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 蛇颈律动的多头蛇蜥，向前方喷洒酸液，残存的头颅仍可复生。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Infiltrator",
+      "image": "swamp_infiltrator.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Infiltrator/sprite_frames.tres",
+      "sha256": "45832e0255033952f86f7191e8ee236e0f652ae88e19b28531982eb8132d7f09",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Infiltrator, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 从隐蔽位置接近目标，利用短促攻势打乱后方。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/MireFiend",
+      "image": "swamp_mirefiend.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/MireFiend/sprite_frames.tres",
+      "sha256": "76bdee33ee9e8a22348fd80fcbf74cf63d4b4399ba928753c5b9e86a8b8be514",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject MireFiend, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 烂泥与残骸拼凑的水生泥浆怪。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Swamp/Shaman",
+      "image": "swamp_shaman.png",
+      "reference": "res://assets/animations/characters/Monsters/Swamp/Shaman/sprite_frames.tres",
+      "sha256": "efbc84795c3587e0b4f92c3651840bd6a3a31b41d26616c9809d41471ff43acd",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Shaman, of the Swamp lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 用咒术与沼泽气息支援同伴，干扰近处敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/Abomination",
+      "image": "undead_abomination.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/Abomination/sprite_frames.tres",
+      "sha256": "c71b1f52b759dd8db9ee2d8281099f73d253d3ac94086f981efcc7d90e4cbe09",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Abomination, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 缝合巨躯披挂残甲，以重刃劈砍，掷出锁链肉钩拖拽敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/Banshee",
+      "image": "undead_banshee.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/Banshee/sprite_frames.tres",
+      "sha256": "28a27522c254e05c5bf53a7bb1b8d625ba2cd81f6612f5e0690ce0965893ba59",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Banshee, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 浮空的哀恸女妖，张开巨口尖啸，以幽魂利爪撕扯敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/BladeCaller",
+      "image": "undead_bladecaller.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/BladeCaller/sprite_frames.tres",
+      "sha256": "8d3ec44ab6286685ce9d66c271637c53f3689d358998e8b4164564a564b2d830",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject BladeCaller, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 引导悬空刀刃离身攻击，以御刃补足交战距离。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/BoneReaper",
+      "image": "undead_bonereaper.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/BoneReaper/sprite_frames.tres",
+      "sha256": "28daa3d42b69eac05b3af20618fc7b3e20df07f8bae2c09d940be8b432648758",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject BoneReaper, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 四只白骨手臂各执战镰，横扫后旋成骨刃风暴。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/DreadKnight",
+      "image": "undead_dreadknight.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/DreadKnight/sprite_frames.tres",
+      "sha256": "d0c03867fbf27f1c5dc557cdf9d58a8708351ac38535638773db72e99ef6b06a",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject DreadKnight, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 重铠中燃烧幽火，挥舞大剑施展死灵斩击，以生命汲取维持战线。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/GraveDigger",
+      "image": "undead_gravedigger.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/GraveDigger/sprite_frames.tres",
+      "sha256": "b52db7bd2f8950b4a647c778a8699f0e15307894989194d4fe0922f4433cd389",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject GraveDigger, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 提灯持铲的掘墓人，树立墓碑并召来骷髅。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/Lich",
+      "image": "undead_lich.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/Lich/sprite_frames.tres",
+      "sha256": "5533efb8c402a61276df0b796090abbb6dcc7b5ddb0364ae14844db28db57881",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Lich, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 悬浮的骷髅法皇，引导极寒风暴与暴风雪。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/Scout",
+      "image": "undead_scout.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/Scout/sprite_frames.tres",
+      "sha256": "e48080a037c3f7a9c05f7c99585595786fc1dbc514cbd31dfba77645104cbb44",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Scout, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以轻装身法探查前路，抓住敌阵疏漏展开攻击。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Undead/Wraith",
+      "image": "undead_wraith.png",
+      "reference": "res://assets/animations/characters/Monsters/Undead/Wraith/sprite_frames.tres",
+      "sha256": "b5bc98489aad79787d7ce0939b0ed7bd5b7c84dc21d88ff50a6c50d5d6d4c1cb",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Wraith, of the Undead lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 撕裂黑斗篷与幽绿鬼爪。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/AbyssTentacle",
+      "image": "void_abysstentacle.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/AbyssTentacle/sprite_frames.tres",
+      "sha256": "1ad2006c809bcdf6be89c07e5bd3e01a29d7d8d7f63dd2d5af0509528336a007",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject AbyssTentacle, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 从虚空裂隙中蠕动而出的触手，以抽打和缠绕封锁阵地。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/AstralDevourer",
+      "image": "void_astraldevourer.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/AstralDevourer/sprite_frames.tres",
+      "sha256": "01e51491fee16be8aecdc479c755165f45ad0a0537deaeaff86cdd90a77058c4",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject AstralDevourer, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 胸腔张开异界裂口，吞噬并反弹敌方法球。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/Colossus",
+      "image": "void_colossus.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/Colossus/sprite_frames.tres",
+      "sha256": "f9214120fbce73874b2c74623803e4a5dc08531834d72404bba2edbf932a826f",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Colossus, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 以庞大身躯挡住道路，用沉重攻势压迫近身目标。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/CosmicWeaver",
+      "image": "void_cosmicweaver.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/CosmicWeaver/sprite_frames.tres",
+      "sha256": "e932c81c100041040013f6fdedd3712835f12176f1b900699043cdf9d08e6651",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject CosmicWeaver, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 八足悬浮的虚空蛛魔，织出星核引力网聚拢敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/RiftColossus",
+      "image": "void_riftcolossus.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/RiftColossus/sprite_frames.tres",
+      "sha256": "125c234d9b335186fffe8e86ec824a4433d1ceca79f0bc200926f124cc3d42de",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject RiftColossus, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 悬浮紫晶组成的无首巨人，以重拳砸开地隙。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/RiftStalker",
+      "image": "void_riftstalker.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/RiftStalker/sprite_frames.tres",
+      "sha256": "099df1d9f80d31110a1e6d49af7ea766e03faa69cd36aede692b6033216943a7",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject RiftStalker, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 双臂化为紫色螳螂刃，以相位翻滚与闪烁突袭后排。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/Trickster",
+      "image": "void_trickster.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/Trickster/sprite_frames.tres",
+      "sha256": "933c9803e813159a0c1a143fecea410fba01f3813654fa300a2410e7f04135ed",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject Trickster, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 在开合与变形之间切换姿态，寻找突然出手的时机。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/VoidBehemoth",
+      "image": "void_voidbehemoth.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/VoidBehemoth/sprite_frames.tres",
+      "sha256": "582b835139402c2fd3c27feb01159b5bc153c0d99b40728fb44f0c9064b2c012",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject VoidBehemoth, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 胸膛生有巨大单眼与厚重晶壳。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/VoidLarva",
+      "image": "void_voidlarva.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/VoidLarva/sprite_frames.tres",
+      "sha256": "fcdd2486baee29328695581fbe09c0142d615e48172e4b63874ca60f9cf393a8",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject VoidLarva, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 迅捷的虚空幼虫，以啃咬、寄生和自爆酸液侵蚀敌人。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    },
+    {
+      "id": "Monsters/Void/VoidMage",
+      "image": "void_voidmage.png",
+      "reference": "res://assets/animations/characters/Monsters/Void/VoidMage/sprite_frames.tres",
+      "sha256": "c2ac7a2f1d6e07dcd0584c0d1fba040e58883731ab6e4521dd47e0ee88e0c3df",
+      "prompt": "Single collectible bestiary card cover, 3:4 vertical, one finished illustration edge to edge. Subject VoidMage, of the Void lineage. Take its identity, colors and silhouette from the reference sprite. Lore: 召引虚空之力，以离身法球与术式攻击目标。 Paint a detailed traditional fantasy gouache field-guide portrait, matching a quiet parchment-toned Japanese RPG character deck, fine dry-brush paper grain, restrained teal shadows, warm ivory side light, distinct creature palette, layered muted atmospheric habitat, close three-quarter framing with its face and signature feature clearly legible at thumbnail size. Illustrate its recognizable anatomy and accessories. No text, letters, frame, card UI, watermark, collage or pixel art."
+    }
+  ],
+  "background_edit": {
+    "generator": "OpenAI ImageGen",
+    "input": "Original illustrated cover for the same monster ID",
+    "prompt": "Background replacement only, single existing illustrated monster card. Keep exactly the same creature, silhouette, pose, facial details, colors, equipment, lighting, gouache rendering, framing and scale. Paint out the entire environment including props, waves, mountains, foliage, particles, scenery, decorative swirls and floor textures. Fill all the spaces behind and between its limbs with the same quiet light warm ivory paper (#E9E3D4), nearly flat and matte with only a barely perceptible fine paper grain. No horizon or landscape shapes, no patterned gradients, no border, no cast shadows except a very faint small contact shadow if the feet are visible. Preserve any luminous markings and weapon that belong to the creature. Keep the 3:4 vertical collectible card composition, full bleed to the edges. No lettering."
+  }
+}

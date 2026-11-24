@@ -18,11 +18,12 @@ const HDAssetTests = preload("res://tests/sprites/test_hd_sprite_assets.gd")
 const ActiveStyleTests = preload("res://tests/sprites/test_active_sprite_style.gd")
 const TypographyTests = preload("res://tests/ui/test_typography.gd")
 const PreviewTests = preload("res://tests/ui/test_character_previews.gd")
-const ResidentTests = preload("res://tests/ui/test_camp_residents.gd")
+const CampDockTests = preload("res://tests/ui/test_camp_dock.gd")
 const BattleView = preload("res://scripts/views/expedition_battle.gd")
 const ResourceVisualTests = preload("res://tests/ui/test_resource_visuals.gd")
 const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
+const OverlayScrollTests = preload("res://tests/ui/test_overlay_scroll.gd")
 const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
 var failures := 0
@@ -30,7 +31,7 @@ var checks := 0
 
 ## 阶梯标定用的养成档位：每档是 (等级, 强化)。
 ## 把两个轴合并成一个"成本序号"，才能比较"这一关比上一关贵多少"。
-const LADDER_TIERS := [[1, 0], [5, 0], [10, 2], [14, 5], [17, 8], [20, 10], [26, 10], [35, 10]]
+const LADDER_TIERS := [[1, 0], [5, 0], [10, 2], [14, 5], [17, 8], [18, 9], [20, 10], [22, 10], [24, 10], [26, 10], [28, 10], [30, 10], [35, 10], [40, 10]]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -83,8 +84,9 @@ func _run() -> void:
 	await GrowthPanels.new().run(self, check)
 	await ResourceVisualTests.new().run(self,check)
 	await RosterDragTests.new().run(self, check)
+	await OverlayScrollTests.new().run(self, check)
 	await AchievementLayoutTests.new().run(self, check)
-	await ResidentTests.new().run(self, check)
+	await CampDockTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	AchievementArtTests.new().run(self, check)
 	await IconTests.new().run(self, check)
@@ -119,7 +121,7 @@ func _test_window_layout() -> void:
 	var native := WindowLayout.plan(Rect2i(0, 0, 1920, 1040), 1.0)
 	var retina := WindowLayout.plan(Rect2i(0, 0, 3840, 2080), 2.0)
 	check(retina.management.size == native.management.size * 2 and retina.dock.size == native.dock.size * 2, "4K 200% preserves logical text and button sizes")
-	check(native.floating.size == Vector2i(360, 208) and retina.floating.size == native.floating.size * 2, "floating window keeps notification-sized logical dimensions at high DPI")
+	check(native.floating.size == Vector2i(360, 160) and retina.floating.size == native.floating.size * 2, "floating window keeps notification-sized logical dimensions at high DPI")
 	var other := WindowLayout.plan(Rect2i(-1280, 0, 1280, 984), 1.5, false)
 	check(other.management_bounds.end.y > other.dock.position.y, "independent monitor does not reserve space for another monitor's dock")
 	var recovered := WindowLayout.clamp_position(Vector2i(-1900, -400), Vector2i(1000, 500), Rect2i(0, 40, 1366, 688))
@@ -218,7 +220,7 @@ func _test_economy() -> void:
 		"camp ceiling: the final authored region exposes completed construction without allowing another upgrade")
 	check(String(final_camp_model.availability("camp").reason).contains("全部扩建") and not final_camp_model._camp_upgrade_note().contains("通关"),
 		"camp ceiling: final construction guidance never promises an unavailable next region")
-	check(String(final_camp_model.availability("upgrade", "knight").reason).contains("全部扩建"),
+	check(String(final_camp_model.availability("upgrade", "knight").reason).contains("最高等级"),
 		"camp ceiling: final training guidance names the real content limit instead of asking for impossible construction")
 	final_camp_model.state.camp -= 1
 	check(not final_camp_model.snapshot().camp_at_maximum,
@@ -264,7 +266,7 @@ func _test_combat() -> void:
 		member.level = 30
 	# 区域决斗的门槛：进度满 + 追随者够。追随者只来自首次通关，所以这里直接铺一份"前 3 关都通过"的记录。
 	model.state.progress = {"0": Data.PROGRESS_FULL}
-	model.state.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	model.state.cleared = ["stage_001", "stage_002", "stage_003"]
 	model.state.stage = Data.DUEL_STAGE
 	check(model.duel_ready(), "the region duel unlocks only with a full bar and enough followers")
 	model.begin_battle()
@@ -853,34 +855,44 @@ func _test_achievements() -> void:
 	var want_wood := int(camp_reward.get("wood", 0))
 	var want_gold := int(camp_reward.get("gold", 0))
 	check(paid.state.achievements.has("camp_5"), "achievement: the camp milestone unlocks")
-	check(int(paid.state.wood) == want_wood and int(paid.state.gold) == want_gold,
-		"achievement: the unlock pays its reward straight into the purse")
-	paid._check_achievements()
-	check(int(paid.state.wood) == want_wood and int(paid.state.gold) == want_gold,
-		"achievement: re-checking never pays the same reward twice")
-	# 秘银奖励受星台上限约束，不能靠成就绕过 3 枚的存量上限。
+	check(paid.state.wood == 0 and paid.state.gold == 0 and paid.achievement_snapshot().pending_count == 1,
+		"achievement: unlocking records an unclaimed reward without crediting the purse")
+	var waiting := SaveStore.validate(paid.export_state())
+	paid.restore_state(waiting)
+	check(paid.execute("claim_achievement", "camp_5").ok and paid.state.wood == want_wood and paid.state.gold == want_gold,
+		"achievement: a pending reward survives saving and pays exactly the authored amount")
+	var collected := paid.export_state()
+	paid.restore_state(SaveStore.validate(collected))
+	check(not paid.execute("claim_achievement", "camp_5").ok and not paid.execute("claim_achievement", "camp_20").ok and paid.export_state() == collected,
+		"achievement: duplicate and locked claims leave resources and progress untouched")
+	var old := collected.duplicate(true)
+	old.version = 5
+	old.erase("pending_achievement_rewards")
+	paid.restore_state(SaveStore.validate(old))
+	check(paid.achievement_snapshot().pending_count == 0 and not paid.execute("claim_achievement", "camp_5").ok,
+		"achievement: previously auto-paid legacy unlocks stay collected")
+	var trial := Model.new()
+	trial.restore_state(waiting)
+	trial.set_test_mode(true)
+	check(trial.execute("claim_achievement", "camp_5").ok, "achievement: test-mode collection exercises the normal reward command")
+	trial.set_test_mode(false)
+	check(trial.state.pending_achievement_rewards.has("camp_5") and trial.state.wood == waiting.wood,
+		"achievement: rolling back test income also restores the pending claim")
+	var invalid := collected.duplicate(true)
+	invalid.pending_achievement_rewards = ["camp_20"]
+	check(SaveStore.validate(invalid).is_empty(), "achievement: pending rewards must belong to unlocked achievements")
+	invalid.pending_achievement_rewards = ["camp_5", "camp_5"]
+	check(SaveStore.validate(invalid).is_empty(), "achievement: duplicate pending rewards are rejected")
 	var capped := Model.new()
 	capped.state.metals = Data.METAL_CAP
-	capped.state.roster = capped.state.roster.duplicate(true)
 	for member in capped.state.roster:
 		member.level = 10
 	capped._check_achievements()
-	check(int(capped.state.metals) == Data.METAL_CAP,
-		"achievement: a metal reward cannot push past the star-platform cap")
-	var capped_receipt: Dictionary = capped.achievement_receipts.all_level_10
-	check(capped_receipt.reward_text.is_empty() and int(capped_receipt.metals_overflow) == 1 and str(capped_receipt.note).contains("未入账"),
-		"achievement: a capped reward receipt reports no credited mithril and explains the overflow")
-	var capped_snapshot_row: Dictionary = {}
-	for row in capped.achievement_snapshot().rows:
-		if row.id == "all_level_10":capped_snapshot_row = row
-	check(capped_snapshot_row.reward_text.contains("秘银") and capped_snapshot_row.reward_receipt == capped_receipt,
-		"achievement: the catalogue keeps its authored bounty while the unlock carries its actual receipt")
-	var capped_state: Dictionary = capped.export_state()
-	capped._check_achievements()
-	check(capped.export_state() == capped_state and capped.achievement_receipts.all_level_10 == capped_receipt and not capped_state.has("achievement_receipts"),
-		"achievement: repeated checks preserve the receipt without repayment or save-schema changes")
-	capped.restore_state(capped_state)
-	check(capped.achievement_receipts.is_empty(), "achievement: restoring a save clears previous-session reward receipts")
+	check(not capped.execute("claim_achievement", "all_level_10").ok and capped.state.pending_achievement_rewards.has("all_level_10"),
+		"achievement: a full mithril store preserves the entire unclaimed reward")
+	capped.state.metals -= 1
+	check(capped.execute("claim_achievement", "all_level_10").ok and capped.state.metals == Data.METAL_CAP,
+		"achievement: freeing space lets the player collect the mithril")
 
 	# ── 秘闻（隐藏成就）────────────────────────────────────────────────────
 	# 一条判定一个"反常识"的玩法状态。这里逐条构造最小可判定状态：
@@ -921,11 +933,11 @@ func _test_achievements() -> void:
 
 	var lone: Dictionary = secret_state.call()
 	lone.party = ["knight"]
-	lone.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	lone.cleared = ["stage_001", "stage_002", "stage_003"]
 	check(secret_done.call(lone, "lone_wolf"), "achievement: solo three clears unlocks 独行客")
 	var paired: Dictionary = secret_state.call()
 	paired.party = ["knight", "ranger"]
-	paired.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	paired.cleared = ["stage_001", "stage_002", "stage_003"]
 	check(not secret_done.call(paired, "lone_wolf"), "achievement: a two-person party never counts as solo")
 
 	var bare: Dictionary = secret_state.call()
@@ -973,10 +985,10 @@ func _test_achievements() -> void:
 	check(secret_done.call(woke, "awakened"), "achievement: an awakened member unlocks 破茧")
 
 	var swept: Dictionary = secret_state.call()
-	for region in Data.REGIONS.size():
+	for region in 3:
 		for stage in range(1, Data.STAGES_PER_REGION + 1):
 			swept.cleared.append(Data.stage_id(region, stage))
-	check(secret_done.call(swept, "all_clear"), "achievement: every stage of every region unlocks 走遍三境")
+	check(secret_done.call(swept, "all_clear"), "achievement: the first three completed regions unlock 走遍三境")
 	swept.cleared.pop_back()
 	check(not secret_done.call(swept, "all_clear"), "achievement: one missing stage keeps 走遍三境 locked")
 
@@ -1002,11 +1014,8 @@ func _test_achievements() -> void:
 	mutual_model.grant_expedition_reward(100, 50, 0, 0, 1, true)
 	check(int(mutual_model.state.mutual_wins) == 1 and String(mutual_model.recent_loot).begins_with("惨胜"),
 		"expedition: a mutual finish is recorded and reported as a costly win")
-	# 结算会顺手重算成就：这条战报本身就解锁「同归于尽」，所以金币里含它的奖励。
-	var mutual_reward := Achievements.reward_of("mutual")
-	check(int(mutual_model.state.gold) == 100 + int(mutual_reward.get("gold", 0))
-		and int(mutual_model.state.wood) == 50,
-		"expedition: a mutual finish pays the stage reward like any other win")
+	check(int(mutual_model.state.gold) == 100 and int(mutual_model.state.wood) == 50,
+		"expedition: victory credits the stage payout and leaves its achievement reward pending")
 	check(mutual_model.state.achievements.has("mutual"),
 		"achievement: the mutual finish unlocks 同归于尽 on the spot")
 	mutual_model.grant_expedition_reward(100, 50, 0, 0, 1, false)
@@ -1028,6 +1037,7 @@ func _test_achievements() -> void:
 	secret_paid._check_achievements()
 	var lucky_reward := Achievements.reward_of("gambler")
 	check(secret_paid.state.achievements.has("gambler")
+		and secret_paid.state.wood == 0 and secret_paid.execute("claim_achievement", "gambler").ok
 		and int(secret_paid.state.wood) == int(lucky_reward.get("wood", 0)),
 		"achievement: a secret pays its reward like any other")
 	secret_paid._check_achievements()
@@ -1084,13 +1094,13 @@ func _test_expedition() -> void:
 	# 这里用标准的 3 人阵容走完整流程，测的是关卡本身而不是阵容门槛。
 	var crew := ["knight", "ranger", "cleric"]
 	var battle := Expedition.new()
-	# 关卡表是「5 个模板 × 3 个区域」算出来的，不是手写数组。
+	# 关卡表是「5 个模板 × 10 个区域」算出来的，不是手写数组。
 	check(Expedition.total_stages() == Data.REGIONS.size() * Data.STAGES_PER_REGION
-		and Expedition.stage_list().size() == 15,
-		"expedition: 3 regions x 5 stages generate 15 stages")
-	check(Expedition.stage_id_at(0) == "r1_s1" and Expedition.stage_id_at(14) == "r3_s5",
+		and Expedition.stage_list().size() == 50,
+		"expedition: 10 regions x 5 stages generate 50 stages")
+	check(Expedition.stage_id_at(0) == "stage_001" and Expedition.stage_id_at(49) == "stage_050",
 		"expedition: stage ids encode region and stage")
-	check(Expedition.index_of_id("r2_s3") == Data.STAGES_PER_REGION + 2
+	check(Expedition.index_of_id("stage_008") == Data.STAGES_PER_REGION + 2
 		and Expedition.region_of(7) == 1 and Expedition.stage_of(7) == 3,
 		"expedition: region/stage round-trip through the linear index")
 	check(Expedition.is_duel(Expedition.stage_index(0, Data.DUEL_STAGE))
@@ -1732,7 +1742,7 @@ func _test_battle_animation() -> void:
 	# 旧写法只认 windup/backswing，这一刀会整个丢掉。
 	view._swings = {"p0": 1}
 	view._play(sprite, "p0", {"phase": "cooldown", "hp": 10.0})
-	check(String(view._actions["p0"]) == "attack1",
+	check(sprite.animation == &"attack1" and String(view._actions["p0"]) == "attack1",
 		"animation: a swing plays even though the phase already moved on to cooldown")
 
 	# 一刀没演完不许切走：下一帧内核可能已经让他走起来或站着。
@@ -1861,7 +1871,7 @@ func _test_expedition_payout() -> void:
 	model.state.progress = {"0": Data.PROGRESS_FULL}
 	check(not bool(prep.valid) and String(provider.preparation().reason).contains("追随者"),
 		"provider: a full bar without followers still blocks the duel")
-	model.state.cleared = ["r1_s1", "r1_s2", "r1_s3"]
+	model.state.cleared = ["stage_001", "stage_002", "stage_003"]
 	check(bool(provider.preparation().valid),
 		"provider: the duel opens once the bar and the followers are both there")
 	# 决斗的奖励口径：三倍 + 一枚秘银，且秘银只在首通出现。
@@ -1963,7 +1973,15 @@ func _test_saves() -> void:
 	# 远征「已通关」列表：形状要合法，但不要求 id 一定在今天的关卡表里（以后会加关卡）。
 	bad = state.duplicate(true)
 	bad.cleared = ["r1_s1", "r9_s9"]
-	check(SaveStore.validate(bad).cleared.size() == 2, "cleared stages survive validation, including future stage ids")
+	check(SaveStore.validate(bad).cleared == ["stage_001","r9_s9"], "cleared stages survive validation, including future stage ids")
+	bad.cleared = ["stage_001", "r1_s1", "r3_s5"]
+	check(SaveStore.validate(bad).cleared == ["stage_001", "stage_015"], "mixed old and current ids count each clear once")
+	bad = state.duplicate(true)
+	bad.unlocked = 2
+	bad.cleared = ["r3_s5"]
+	check(SaveStore.validate(bad).unlocked == 3, "old final duel unlocks the fourth region on load")
+	bad.cleared = ["stage_014"]
+	check(SaveStore.validate(bad).unlocked == 2, "unfinished old final region retains its gate")
 	bad = state.duplicate(true)
 	bad.cleared = ["r1_s1", "r1_s1"]
 	check(SaveStore.validate(bad).is_empty(), "duplicate cleared ids are rejected")

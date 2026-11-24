@@ -3,6 +3,7 @@ render_mode unshaded;
 #include "res://assets/shaders/battle/lighting.gdshaderinc"
 uniform sampler2D scroll_backdrop : filter_linear, repeat_disable;
 uniform vec2 view_size=vec2(1440,1080);
+uniform bool painted_landscape=false;
 uniform float sky_visibility=1.0;
 varying vec2 scroll_uv;
 void vertex() { scroll_uv=VERTEX/max(view_size,vec2(1)); board_position=(VERTEX-board_origin)/max(cell_size,.01); }
@@ -14,20 +15,32 @@ void fragment() {
 	vec2 uv=(scroll_uv-.5)*cover+.5+clamp(camera,vec2(-.6),vec2(.6))*.035;
 	vec3 paper=vec3(.909804,.874510,.784314);
 	vec3 wash=texture(scroll_backdrop,clamp(uv,vec2(0),vec2(1))).rgb;
-	vec3 color=mix(paper,wash,.65);
+	float pigment=painted_landscape ? mix(.97,.83,sky_visibility) : .65;
+	vec3 color=mix(paper,wash,pigment);
 	float drift=board_noise(board_position*vec2(.24,.7)+vec2(clock_seconds*.012,0));
 	float cloud=exp(-pow((scroll_uv.y-.87-drift*.10)*12.0,2.0));
-	color=mix(color,vec3(.956863,.933333,.858824),cloud*.22);
+	color=mix(color,vec3(.956863,.933333,.858824),cloud*.22*sky_visibility);
 	float sun=exp(-dot((scroll_uv-vec2(.24,.16))*vec2(1.3,1.6),(scroll_uv-vec2(.24,.16))*vec2(1.3,1.6))*4.0);
-	color=mix(color,vec3(1.0,.963,.864),sun*.10);
+	color=mix(color,vec3(1.0,.963,.864),sun*.10*sky_visibility);
 	float vignette=smoothstep(.25,.90,length((scroll_uv-.5)*vec2(1,.85)));
 	color*=1.0-vignette*.055;
-	color=mix(color,color*vec3(.97,.83,.73),dusk_mix*.38);
+	// Low-angle light catches pale ridges; the shaded valleys retain local pigment.
+	float relief=smoothstep(.23,.86,dot(wash,vec3(.30,.59,.11)));
+	float grazing=(1.0-smoothstep(.36,1.45,key_elevation))*relief;
+	color*=mix(ambient_color,vec3(1.0),.22);
+	color+=key_color*key_strength*(.08+.30*grazing)*(.40+.60*sun)*sky_visibility;
+	float horizon=exp(-pow((scroll_uv.y-.39)*4.7,2.0));
+	float low_light=(1.0-smoothstep(.36,1.45,key_elevation))*(1.0-night_mix);
+	color=mix(color,key_color,sky_visibility*horizon*low_light*relief*.14);
+	// In enclosed halls the lit rock near the opening carries the time of day.
+	float opening=exp(-pow((uv.x-.27-uv.y*.16)*3.2,2.0))*relief;
+	color+=key_color*opening*key_strength*.45*(1.0-sky_visibility);
 	float luminance=dot(color,vec3(.3,.59,.11));
 	float ridge=smoothstep(.42,.88,luminance);
-	vec3 night=mix(vec3(.095,.16,.21),vec3(.37,.44,.50),ridge);
+	vec3 night=wash*ambient_color*(.33+.22*ridge);
+	night+=key_color*(.045+.095*ridge);
 	night*=.86+.14*scroll_uv.y;
-	vec2 moon_axis=(scroll_uv-vec2(.87,.20))*vec2(aspect,1.0);
+	vec2 moon_axis=(scroll_uv-vec2(.19,.20))*vec2(aspect,1.0);
 	float moon_distance=length(moon_axis);
 	float halo=exp(-moon_distance*moon_distance*68.0);
 	float cloud_band=board_noise(uv*vec2(4.0,17.0)+vec2(clock_seconds*.008,0.0));

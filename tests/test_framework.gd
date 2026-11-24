@@ -188,6 +188,6 @@ func _test_expedition(tree: SceneTree, check: Callable) -> void:
 	check.call(second.resets == 1 and page.start_button.disabled, "new session resets the provider and invalidates preparation")
 	controller.unbind_provider()
 	check.call(page.map_view.markers.is_empty() and second.map_changed.get_connections().is_empty(), "detaching the provider clears map markers and disconnects map updates")
-	check.call(page.stage_button.disabled and page.start_button.disabled and second.preparation_changed.get_connections().is_empty(), "detaching a provider disables entrances and disconnects callbacks")
+	check.call(page.team_button.disabled and page.start_button.disabled and second.preparation_changed.get_connections().is_empty(), "detaching a provider disables entrances and disconnects callbacks")
 	page.free()
 	status.free()

@@ -1,15 +1,5 @@
 extends RefCounted
-## 成就系统的判定逻辑（第 ④ 层：只读状态 + 一份奖励表，不改战斗数值）。
-##
-## 设计原则（2026-10-28 修订）：
-## - 成就仍然是"描述玩家已经做到的事"，不是可刷的任务；
-## - 但达成时**发放基础资源奖励**（金币 / 木材 / 秘银）。以前只弹一条提示、
-##   账上什么都没变，正反馈是空的；现在解锁那一帧真的入账，玩家能立刻再推进一步；
-## - 奖励只走基础资源，不碰战力、不给成员、不给等级 —— 所以养成曲线不会被推翻，
-##   它只是把"你刚学会的那件事"折成一点资源；
-## - 判定是全量重算而不是事件订阅——成就数量在两位数，重算成本可以忽略，
-##   而且避免了漏接事件导致的漏发。发奖由 model 的 `_check_achievements()` 做，
-##   它拿着"新解锁 id 的列表"逐条发一次，所以同一 id 不会重复发。
+## 计算成就进度和奖励。解锁与领取由 GameModel 分别记录。
 
 const Data = preload("res://scripts/models/game_data.gd")
 
@@ -176,7 +166,11 @@ static func _condition(state: Dictionary, name: String) -> bool:
 			# 判定只看它有没有 —— 那一刀是不是同时把两边都清空，结算时已经定过了。
 			return int(state.get("mutual_wins", 0)) > 0
 		"all_clear":
-			return (state.get("cleared", []) as Array).size() >= Data.REGIONS.size() * Data.STAGES_PER_REGION
+			var cleared: Array = state.get("cleared", [])
+			for region in 3:
+				for slot in range(1, Data.STAGES_PER_REGION + 1):
+					if not cleared.has(Data.stage_id(region, slot)): return false
+			return true
 	return false
 
 

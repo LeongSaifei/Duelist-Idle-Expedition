@@ -51,3 +51,46 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.909804, 0.87451, 0.784314, 1)
 viewport/transparent_background=true
+
+[shader_globals]
+
+camp_wind={
+"type": "float",
+"value": 0.0
+}
+camp_precipitation={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+camp_roof_drip={
+"type": "float",
+"value": 0.0
+}
+camp_snow_depth={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+camp_ice={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+camp_wetness={
+"type": "float",
+"value": 0.0
+}
+camp_lightning={
+"type": "vec2",
+"value": Vector2(-1, 0)
+}
+camp_storm={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+camp_climate={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+camp_daylight={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

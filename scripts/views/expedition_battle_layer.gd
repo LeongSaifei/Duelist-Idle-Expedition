@@ -19,6 +19,8 @@ var stage_label: Label
 var battle_detail: Label
 var wave_label: Label
 var wave_bar: ProgressBar
+var _wave_track: StyleBoxFlat
+var _wave_tween: Tween
 var abort_button: Button
 var settle_scrim: ColorRect
 var settle_panel: PanelContainer
@@ -43,6 +45,7 @@ func _ready() -> void:
 	battle_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(battle_view)
 	_build_hud()
+	battle_view.wave_arrived.connect(_highlight_wave)
 	_build_settlement()
 
 
@@ -52,6 +55,7 @@ func set_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		battle_view.visible = false
 		battle_view.clear()
+		_reset_wave_highlight()
 		hud.visible = false
 		abort_button.visible=false
 		settle_scrim.visible = false
@@ -61,6 +65,10 @@ func set_snapshot(snapshot: Dictionary) -> void:
 	battle_view.set_snapshot(snapshot)
 	_update_hud(snapshot)
 
+
+func set_motion_enabled(enabled: bool) -> void:
+	battle_view.set_motion_enabled(enabled)
+	if not enabled:_reset_wave_highlight()
 
 func clear() -> void:
 	set_snapshot({})
@@ -97,18 +105,32 @@ func _build_hud() -> void:
 	wave_bar=ProgressBar.new();wave_bar.custom_minimum_size=Vector2(84,3)
 	wave_bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	wave_bar.max_value=100.0;wave_bar.show_percentage=false;wave_bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var track:=StyleBoxFlat.new();track.bg_color=Color("cec4ac");track.set_corner_radius_all(1)
+	_wave_track = StyleBoxFlat.new()
+	_wave_track.bg_color = Color("cec4ac")
+	_wave_track.set_corner_radius_all(1)
 	var fill:=StyleBoxFlat.new();fill.bg_color=Color("9e8661");fill.set_corner_radius_all(1)
-	wave_bar.add_theme_stylebox_override("background",track);wave_bar.add_theme_stylebox_override("fill",fill)
+	wave_bar.add_theme_stylebox_override("background",_wave_track);wave_bar.add_theme_stylebox_override("fill",fill)
 	row.add_child(wave_bar)
 	battle_detail=_hud_label("",11);battle_detail.add_theme_color_override("font_color",UI.MUTED);row.add_child(battle_detail)
-	abort_button=_quiet_button("返回地图",func():abort_requested.emit())
+	abort_button=_quiet_button("撤退",func():abort_requested.emit())
 	UI.button_icon(abort_button,"retreat",13)
 	abort_button.tooltip_text="中止本次远征，返回地图"
 	abort_button.z_index=2;add_child(abort_button)
 	abort_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	abort_button.offset_left=-106;abort_button.offset_right=-12;abort_button.offset_top=12;abort_button.offset_bottom=42
 	hud.visible=false;abort_button.visible=false
+
+func _reset_wave_highlight() -> void:
+	if _wave_tween != null:
+		_wave_tween.kill()
+		_wave_tween = null
+	_wave_track.bg_color = Color("cec4ac")
+
+func _highlight_wave() -> void:
+	_reset_wave_highlight()
+	_wave_track.bg_color = Color("b78f4e")
+	_wave_tween = create_tween()
+	_wave_tween.tween_property(_wave_track, "bg_color", Color("cec4ac"), .48)
 
 func _hud_label(text: String,font_size: int) -> Label:
 	var label:=_label(text,font_size)
@@ -162,6 +184,7 @@ func _build_settlement() -> void:
 	settle_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(settle_title)
 	settle_detail = _label("", 12)
+	settle_detail.autowrap_mode = TextServer.AUTOWRAP_OFF
 	settle_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settle_detail.add_theme_color_override("font_color", UI.MUTED)
 	column.add_child(settle_detail)
@@ -207,7 +230,10 @@ func _update_hud(snapshot: Dictionary) -> void:
 	var waves := maxi(1, int(snapshot.get("waves", 1)))
 	var wave := clampi(int(snapshot.get("wave", 0)) + 1, 1, waves)
 	wave_label.text = "第 %d/%d 波" % [wave, waves]
-	stage_label.text=String(snapshot.get("map",{}).get("name","浮岛演武"))
+	var title := str(snapshot.get("stage_name", ""))
+	if title.is_empty():
+		title = str(snapshot.get("settlement", {}).get("stage", "")).split("·")[-1].strip_edges()
+	stage_label.text = title if not title.is_empty() else str(snapshot.get("map", {}).get("name", "远征"))
 	var ally:=0;var enemy:=0
 	for unit in snapshot.get("units",[]):
 		if not unit is Dictionary or float(unit.get("hp",0.0))<=0.0:continue
@@ -245,11 +271,10 @@ func _show_settlement(data: Dictionary) -> void:
 	var won := bool(data.get("won", false))
 	var first := bool(data.get("first_clear", false))
 	var defeat_reason := str(data.get("defeat_reason", ""))
-	settle_title.text = "远征胜利" if won else "远征失利"
+	settle_title.text = "%s · %s" % [stage_label.text, "胜利" if won else "失利"]
 	settle_title.add_theme_color_override("font_color", UI.GREEN if won else UI.ORANGE)
-	settle_detail.text = "%s · 打到第 %d/%d 波 · %d 秒" % [
-		str(data.get("stage", "")), int(data.get("wave", 0)), int(data.get("waves", 0)),
-		int(data.get("seconds", 0))]
+	settle_detail.text = "第 %d/%d 波   ·   %d 秒" % [
+		int(data.get("wave", 0)), int(data.get("waves", 0)), int(data.get("seconds", 0))]
 	settle_loot.visible = won
 	if won:
 		var loot := "金币 +%d   木材 +%d" % [int(data.get("gold", 0)), int(data.get("wood", 0))]
@@ -262,7 +287,7 @@ func _show_settlement(data: Dictionary) -> void:
 			elif int(data.get("metals", 0)) > 0:
 				settle_note.text = "首次通关 · 额外秘银奖励"
 			else:
-				settle_note.text = "首次通关 · 奖励已入账"
+				settle_note.text = "首次通关"
 		else:
 			settle_note.text = "重复挑战 · 奖励按 %d%% 结算" % int(round(float(data.get("rate", 1.0)) * 100.0))
 	else:
@@ -270,14 +295,18 @@ func _show_settlement(data: Dictionary) -> void:
 	settle_note.tooltip_text = "秘银库存已满，本次 %d 枚额外秘银未能入账。" % int(data.metals_overflow) if int(data.get("metals_overflow", 0)) > 0 else settle_note.text
 	var delay := int(round(float(data.get("delay", 0.0))))
 	var auto := bool(data.get("auto", false))
-	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else "打完一场就停在这里，下一步由你选。"
+	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else ""
 	if not won and not auto:
 		settle_hint.text = {"timeout":"提升输出或增加出战成员后再试。", "wipe":"提升生存能力或调整前排后再试。"}.get(defeat_reason, "先到居所调整成员，再回来挑战。")
+	settle_hint.visible = not settle_hint.text.is_empty()
 	settle_team_button.visible = not won
 	# 「下一关」只在赢了、而且下面那关真的打得开时出现；
 	# 打完区域最后一关时它必须消失，否则就是一个点了没反应的按钮。
 	var has_next := bool(data.get("has_next", false))
 	settle_next_button.visible = has_next
+	settle_next_button.theme_type_variation = &"PrimaryButton" if first and has_next else &""
+	settle_retry_button.theme_type_variation = &"PrimaryButton" if won and not (first and has_next) else &""
+	settle_team_button.theme_type_variation = &"PrimaryButton" if not won else &""
 	var next_label := String(data.get("next_label", ""))
 	settle_next_button.tooltip_text = ("直接开下一关：%s" % next_label) if not next_label.is_empty() \
 		else "直接开下一关。"

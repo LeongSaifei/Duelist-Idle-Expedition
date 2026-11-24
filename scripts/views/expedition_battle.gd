@@ -14,6 +14,17 @@ var _art = ArtRenderer.new()
 var _art_clock := 0.0
 var _effects: Node2D
 var _motion_enabled:=true
+signal wave_arrived
+var _arrival_marks: Array[Vector2] = []
+var _arrival_remaining := 0.0
+var _arrival_surface := ""
+var _wave_key := ""
+var _last_wave := -1
+var _actor_key := Vector3.ZERO
+var _light_elevation := 1.0
+var _scene_ambient := Vector3.ONE
+var _frost_edge := 0.0
+const ARRIVAL_LIFE := .48
 signal camera_changed(zoom: float)
 const MIN_ZOOM := 0.65
 const MAX_ZOOM := 3.0
@@ -35,6 +46,7 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_cancel_pan)
 	_effects=Effects.new();add_child(_effects);_effects.setup(self,_art)
 	_effects.motion_override=_motion_enabled
+	_effects.actor_light_changed.connect(_set_actor_light)
 	_actors=Node2D.new();_actors.name="Actors";_actors.y_sort_enabled=true
 	add_child(_actors)
 	var overlay:=CombatOverlay.new();overlay.view=self;overlay.name="CombatOverlay"
@@ -42,6 +54,7 @@ func _ready() -> void:
 
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
+	if not value:_arrival_remaining = 0.0
 	if is_instance_valid(_effects):_effects.motion_override=value
 	_apply_tint()
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
@@ -125,6 +138,12 @@ func _refresh_camera() -> void:
 func _cancel_pan() -> void:
 	_panning=false
 	mouse_default_cursor_shape=Control.CURSOR_ARROW
+
+func _get_tooltip(at: Vector2) -> String:
+	if snapshot.is_empty():return tooltip_text
+	var cell:=ArtLayout.cell_at(_board_rect(),Vector2i(_cols,_rows),at)
+	var hint:=ArtConfig.station_hint(snapshot.map,cell)
+	return tooltip_text if hint.is_empty() else hint
 
 func _gui_input(event: InputEvent) -> void:
 	if not camera_enabled or snapshot.is_empty():return
@@ -233,7 +252,7 @@ var _attack_hold: Dictionary = {}
 const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
 const FLASH_LIFE := 0.16
 ## 体型属于造型，和阵营/首领身份无关；宽度上限防止扁长动物被放大。
-const FIGURE_CELLS := 0.95
+const FIGURE_CELLS := 1.07
 ## A 50px authored body occupies the standard combat cell; padding and weapons do not set its scale.
 const AUTHORED_BODY_RULER := 50.0
 const VISUAL_CELLS := {
@@ -261,6 +280,21 @@ func set_snapshot(value: Dictionary) -> void:
 	_cols = int(map_data.get("width", _cols))
 	_rows = int(map_data.get("height", _rows))
 	var map_key:=str(map_data.get("id",""))+":"+str(_cols)+":"+str(_rows)
+	var wave_key := map_key + ":" + str(value.get("stage_id", ""))
+	var wave := int(value.get("wave", 0))
+	if wave_key != _wave_key or wave < _last_wave or value.get("finished", false):
+		_arrival_remaining = 0.0
+	elif _motion_enabled and wave > _last_wave:
+		var settings := ArtConfig.settings(map_data)
+		_arrival_surface = "snow" if settings.ground_cover == "frost" else ("wet" if ArtConfig.is_marsh_island(settings) else "dust")
+		_arrival_marks.clear()
+		for unit in value.get("units", []):
+			if unit is Dictionary and unit.get("team") == "blue" and float(unit.get("hp", 0)) > 0:
+				_arrival_marks.append(unit.position)
+		_arrival_remaining = ARRIVAL_LIFE
+		wave_arrived.emit()
+	_last_wave = wave
+	_wave_key = wave_key
 	if map_key!=_camera_map_key:
 		_camera_map_key=map_key;view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO
 		_camera_touched=false;_frame_combat()
@@ -295,6 +329,7 @@ func set_snapshot(value: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_snapshot_age += delta
+	_arrival_remaining = maxf(0.0, _arrival_remaining - delta)
 	if _motion_enabled:_art_clock += delta
 	if snapshot.is_empty():return
 	# Smooth snapshot cadence in the view only. Large teleports and resize snap in _place.
@@ -317,6 +352,19 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 
+func _set_actor_light(ambient: Vector3, frost: float, key: Vector3, elevation: float) -> void:
+	_scene_ambient = ambient
+	_frost_edge = frost
+	_actor_key = key
+	_light_elevation = elevation
+	for sprite: AnimatedSprite2D in _sprites.values():
+		_light_actor_material(sprite.material)
+
+func _light_actor_material(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("scene_ambient", _scene_ambient)
+	mat.set_shader_parameter("frost_edge", _frost_edge)
+	mat.set_shader_parameter("actor_key", _actor_key)
+
 func _apply_tint() -> void:
 	for id in _sprites:
 		var sprite: AnimatedSprite2D=_sprites[id]
@@ -333,6 +381,10 @@ func _apply_tint() -> void:
 
 func clear() -> void:
 	snapshot = {}
+	_wave_key = ""
+	_last_wave = -1
+	_arrival_remaining = 0.0
+	_arrival_marks.clear()
 	view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO;_camera_map_key="";_cancel_pan()
 	_camera_touched=false
 	for id in _sprites.keys():
@@ -415,6 +467,9 @@ func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	sprite.centered = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var shader:=ShaderMaterial.new();shader.shader=ActorShader;sprite.material=shader
+	_light_actor_material(shader)
+	shader.set_shader_parameter("source_density",_library.pixel_density(visual))
+	sprite.animation_finished.connect(_mark_finished.bind(_unit_key(unit), sprite))
 	sprite.light_mask=0
 	# 敌方整体压一点冷色，红蓝阵营一眼分得开（不改原图资源）。
 	var tint := BLUE_TINT if String(unit.get("team", "red")) == "blue" else RED_TINT
@@ -524,6 +579,8 @@ func _play(sprite: AnimatedSprite2D, id: String, unit: Dictionary) -> void:
 		_actions[id] = swing_anim
 		_finished.erase(id)
 		_attack_hold[id] = _animation_span(sprite, swing_anim)
+		if sprite.material is ShaderMaterial:
+			sprite.material.set_shader_parameter("ordinary_swing", 1.0 if swing_anim in ATTACK_CANDIDATES and not unit.get("boss", false) else 0.0)
 		sprite.play(swing_anim)
 		sprite.set_frame_and_progress(0, 0.0)
 		return
@@ -556,8 +613,8 @@ func _play_once(sprite: AnimatedSprite2D, id: String, wanted: StringName) -> voi
 			return
 	_actions[id] = wanted
 	_finished.erase(id)
-	if not sprite.sprite_frames.get_animation_loop(wanted):
-		sprite.animation_finished.connect(_mark_finished.bind(id, sprite), CONNECT_ONE_SHOT)
+	if sprite.material is ShaderMaterial:
+		sprite.material.set_shader_parameter("ordinary_swing", 0.0)
 	sprite.play(wanted)
 
 
@@ -579,7 +636,7 @@ func _attack_animation(sprite: AnimatedSprite2D, id: String) -> StringName:
 
 ## 一次性动作播完了：记住它，等下一次真的切到别的动作时再清掉。
 func _mark_finished(id: String, sprite: AnimatedSprite2D) -> void:
-	if String(_actions.get(id, "")) == String(sprite.animation):
+	if _sprites.get(id) == sprite and String(_actions.get(id, "")) == String(sprite.animation):
 		_finished[id] = true
 
 
@@ -606,21 +663,39 @@ func _unit_center(unit: Dictionary, cell: Vector2) -> Vector2:
 	return (unit.get("position",Vector2.ZERO) as Vector2)*cell
 
 func _draw_unit_shadows(cell: Vector2) -> void:
+	var origin:=_board_rect().position
 	for unit in snapshot.get("units",[]):
 		if not unit is Dictionary:continue
 		var id:=_unit_key(unit)
 		var opacity:=float(_fade.get(id,1.0))
 		if float(unit.get("hp",1.0))<=0.0:opacity*=.45
-		var width:=cell.x*.36
-		if _sprites.has(id):
-			var visual:=String(unit.get("visual",""))
-			var bounds: Rect2=_figure_bounds.get(visual,Rect2())
-			width=clampf(bounds.size.x*(_sprites[id] as AnimatedSprite2D).scale.x*.72,cell.x*.16,cell.x*.70)
-		var center:=_unit_center(unit,cell)
-		for i in range(5):
-			var spread:=1.0-float(i)*.14
-			draw_set_transform(_board_rect().position+center+Vector2(width*.1,cell.y*.035),0.0,Vector2(width*spread,cell.y*.095*spread))
-			draw_circle(Vector2.ZERO,1.0,Color(.14,.15,.17,(.025+i*.013)*opacity))
+		var sprite: AnimatedSprite2D = _sprites.get(id)
+		var foot:=sprite.position if sprite!=null else origin+(unit.get("position",Vector2.ZERO) as Vector2)*cell
+		var radius:=cell.x*.24
+		var contact:=1.0
+		if sprite != null:
+			var bounds: Rect2=_figure_bounds.get(sprite.get_meta("visual"),Rect2())
+			var height: float=unit_height(id)
+			radius=clampf(bounds.size.x*sprite.scale.x*.48,cell.x*.10,minf(height*.49,cell.x*.55))
+			var hover:=maxf(0.,_head_height(id)-bounds.size.y*sprite.scale.y)
+			contact=1.-.68*smoothstep(.015,.26,hover/cell.y)
+			# Project the displayed frame about its grounded pivot, including recoil and facing.
+			var frame:=sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
+			if frame!=null and _actor_key.length_squared()>.0001:
+				var cast:=clampf(.31/sqrt(_light_elevation),.24,.50)
+				var projection:=Transform2D(Vector2.RIGHT,Vector2(-cast,-cast*.51),foot)
+				var pose:=Transform2D(sprite.rotation,sprite.scale,0.,Vector2.ZERO)
+				draw_set_transform_matrix(projection*pose)
+				var extent:=frame.get_size()
+				var facing:=Vector2(-1 if sprite.flip_h else 1,1)
+				var frame_rect:=Rect2(sprite.offset-extent*.5,extent*facing)
+				draw_texture_rect(frame,frame_rect,false,Color(.085,.10,.13,minf(.31,_actor_key.length()*.87)*opacity))
+		# A short, dense contact at the boot and a softer ambient shadow on the ground.
+		for i in 3:
+			var spread:=1.-float(i)*.26
+			draw_set_transform(foot+Vector2(radius*.10,cell.y*.022),0.,Vector2(radius*spread,maxf(1.,radius*.29)*spread))
+			draw_circle(Vector2.ZERO,1.,Color(.09,.105,.12,(.075+i*.065)*opacity*contact))
+
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_projectiles(canvas: CanvasItem,cell: Vector2) -> void:
@@ -679,13 +754,18 @@ func _draw_hits(canvas: CanvasItem, cell: Vector2) -> void:
 		var center: Vector2 = hit.get("position", Vector2.ZERO) * cell
 		var kind := String(hit.get("kind", "melee"))
 		if kind != "fireball":
+			var sprite: AnimatedSprite2D = _sprites.get(target)
+			if sprite != null:
+				var drawn := sprite.position - _board_rect().position
+				if drawn.distance_to(center) < cell.x * .65:
+					center = drawn
 			center.y -= maxf(cell.y * .15, unit_height(target) * .45)
 		var direction := _hit_direction(hit)
 		var ivory := Color("fff1cc", ratio)
 		if not _motion_enabled:
 			canvas.draw_circle(center, clampf(cell.x * .055, 2.0, 4.0), ivory)
 			continue
-		var reach := cell.x * (.20 + .29 * age)
+		var reach := cell.x * (.15 + .21 * age)
 		match kind:
 			"fireball":
 				var radius := cell.x * clampf(float(hit.get("aoe_radius", .6)), .3, 2.0) * (.24 + .76 * age)
@@ -703,7 +783,13 @@ func _draw_hits(canvas: CanvasItem, cell: Vector2) -> void:
 			_:
 				_impact_stroke(canvas, center - direction * reach * .62, center + direction * reach, cell.x * .032, ivory)
 		if kind != "fireball":
-			for angle in [-1.06, -.32, .72]:
+			if age < .46:
+				var pixel := maxf(1.0, roundf(cell.x / 34.0))
+				var at := center.round()
+				canvas.draw_rect(Rect2(at - Vector2.ONE * pixel * 2, Vector2.ONE * pixel * 4), Color("634936", ratio))
+				canvas.draw_rect(Rect2(at - Vector2(pixel, 2 * pixel), Vector2(2, 4) * pixel), ivory)
+				canvas.draw_rect(Rect2(at - Vector2(2 * pixel, pixel), Vector2(4, 2) * pixel), ivory)
+			for angle in [-1.06, .72]:
 				var ray := direction.rotated(angle)
 				var start := center + ray * reach * (.25 + age)
 				_impact_stroke(canvas, start, start + ray * reach * .55, cell.x * .027, Color("eab877", ratio))
@@ -742,8 +828,34 @@ func _draw_combat_overlay(canvas: CanvasItem) -> void:
 		canvas.draw_line(bar.position,bar.position+Vector2(bar.size.x*ratio,0),Color(1.0,.96,.85,.28),1.0)
 		# Small faction seal retains team identity even when a low-health fill turns red.
 		var seal:=BAR_ALLY if String(unit.get("team","red"))=="red" else BAR_ENEMY
-		canvas.draw_rect(Rect2(bar.position+Vector2(-4,0),Vector2(2,bar.size.y)),seal)
+		var at := bar.position + Vector2(-5, floorf(bar.size.y * .5) - 2)
+		if unit.get("team", "red") == "red":
+			canvas.draw_rect(Rect2(at, Vector2(4, 4)), BAR_BACK)
+			canvas.draw_rect(Rect2(at + Vector2.ONE, Vector2(2, 2)), seal)
+		else:
+			canvas.draw_colored_polygon(PackedVector2Array([at, at + Vector2(5,2), at + Vector2(0,5)]), BAR_BACK)
+			canvas.draw_line(at + Vector2(1,2), at + Vector2(3,2), seal, 2)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _draw_arrivals(cell: Vector2) -> void:
+	if _arrival_remaining <= 0.0:return
+	var fade := _arrival_remaining / ARRIVAL_LIFE
+	var age := 1.0 - fade
+	var board := _board_rect()
+	for mark in _arrival_marks:
+		var foot := board.position + mark * cell
+		var scale := cell.x / 48.0
+		if _arrival_surface == "wet":
+			draw_set_transform(foot, 0, Vector2(1, .38) * scale)
+			draw_arc(Vector2.ZERO, 4 + age * 12, .15, PI * .92, 8, Color("acbcb0", fade * .75), 1.8)
+			draw_arc(Vector2.ZERO, 3 + age * 9, PI * 1.14, PI * 1.85, 7, Color("475d59", fade * .85), 1.6)
+		else:
+			draw_set_transform(foot, 0, Vector2.ONE * scale)
+			var color := Color("d9e2df") if _arrival_surface == "snow" else Color("988772")
+			for i in 4:
+				var drift := Vector2((i - 1.5) * (3.0 + 4.0 * age), -sin(age * PI) * (i % 2 + 1) * 2)
+				draw_rect(Rect2(drift.round(), Vector2(3,2)), Color(color, fade * .82))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw() -> void:
 	if snapshot.is_empty():
@@ -754,6 +866,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("E8DFC8"))
 		_art.draw(self,snapshot.get("map",{}),_board_rect(),false,"art",_effects.clock if is_instance_valid(_effects) else _art_clock)
 	var cell:=_cell_size()
+	_draw_arrivals(cell)
 	_draw_unit_shadows(cell)
 	for unit in snapshot.get("units",[]):
 		if not unit is Dictionary or _sprites.has(_unit_key(unit)) or float(unit.get("hp",0.0))<=0.0:continue

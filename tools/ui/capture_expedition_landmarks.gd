@@ -47,7 +47,7 @@ func run() -> void:
 	window.size=Vector2i(1600,900);await settle(10)
 	window.get_texture().get_image().save_png(OUT+"compact.png")
 	window.size=window.min_size;await settle(10)
-	page.dashboard.ensure_control_visible(map.markers[2]);await settle(5)
+	map.ensure_location_visible(str(map.markers[2].get_meta("location_id")), true);await settle(5)
 	window.get_texture().get_image().save_png(OUT+"minimum-route.png")
 	assert(window.get_visible_rect().encloses(page.start_button.get_global_rect()))
 	controller.unbind_provider();game.free();await process_frame

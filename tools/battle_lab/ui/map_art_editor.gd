@@ -216,10 +216,29 @@ func load_document(path: String) -> Array[String]:
 	if errors.is_empty():_remember(before)
 	return errors
 
+# This is the terrain-authoring tool. The appearance-only subclass disables these edits.
+func _remove_source_crossings(keep: Callable) -> bool:
+	if not data.map.has("crossings"):return false
+	var entries: Array=data.map.crossings
+	var retained: Array=[]
+	for entry in entries:
+		var cells:=ArtLayout.Crossings.cells_of(entry)
+		if keep.call(cells):
+			retained.append(entry)
+		elif entry.kind=="bridge":
+			for c in cells:
+				if Art.terrain(data.map,c)!="":
+					Art.set_terrain(data.map,c,"#")
+					_remove_placements_at(c,"all")
+	if retained.size()==entries.size():return false
+	data.map.crossings=retained
+	return true
+
 func resize_map(width: int,height: int) -> Array[String]:
 	var before:=data.duplicate(true)
 	var errors:=super.resize_map(width,height)
 	if errors.is_empty() and not data.is_empty():
+		_remove_source_crossings(func(cells):return cells.all(func(c):return Rect2i(0,0,width,height).has_point(c)))
 		Art.trim(data.map)
 		for y in int(data.map.height):
 			for x in int(data.map.width):
@@ -228,9 +247,10 @@ func resize_map(width: int,height: int) -> Array[String]:
 	return errors
 
 func _remove_bridge(cell: Vector2i) -> bool:
-	if not data.map.has("visual"):return false
+	var changed:=_remove_source_crossings(func(cells):return not cells.has(cell))
+	if not data.map.has("visual"):return changed
 	var art:=Art.settings(data.map)
-	var kept:=[];var changed:=false
+	var kept:=[]
 	for bridge in art.bridges:
 		if cell in Art.bridge_cells(bridge):
 			for covered in Art.bridge_cells(bridge):
@@ -270,6 +290,8 @@ func _apply_brush(cell: Vector2i,brush: String) -> bool:
 			data.map.deployment[covered.y]=_set_char(row,covered.x,"0")
 			var item: Dictionary=art.cells.get(Art.key(covered),{})
 			item.erase("decoration")
+		if data.map.has("crossings"):
+			data.map.crossings.append({"kind":"bridge","direction":bridge.direction,"cell":bridge.cell,"span":bridge.span})
 		art.bridges.append(bridge);data.map.visual=art
 		return true
 	var name:=Art.key(cell)

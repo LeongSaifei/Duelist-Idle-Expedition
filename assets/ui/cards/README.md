@@ -1,4 +1,4 @@
-# Humans 角色插画封面
+# 人物与怪物插画封面
 
 [素材规范](../../../docs/ASSET_ORGANIZATION.md) · [旅团整备与卡片表现](../../../docs/UI/roster-preparation.md)
 
@@ -8,6 +8,8 @@
 
 | 路径 | 内容 |
 | --- | --- |
+| `monsters/*.png` | 居所怪物图鉴的 50 张 3:4 独立封面，以正式怪物像素造型为参考，使用内置 ImageGen 绘制。背景统一为浅米色纸面，便于在名录小卡上辨认轮廓。 |
+| `monsters/manifest.json` | 怪物完整 ID、角色参考、初绘提示词、统一的背景修改提示词及当前成图 SHA-256。 |
 | `humans/*.png` | 当前 50 个 Humans 本体角色各一张正式插画，使用稳定文件名 |
 | `humans/*.png.import` | Godot 导入身份与设置；运行纹理长边限制为 512，原始 PNG 保留 |
 | `humans/manifest.json` | 角色完整 ID、动画资源、图片名、生成来源标识、参考图坐标和 SHA-256 |

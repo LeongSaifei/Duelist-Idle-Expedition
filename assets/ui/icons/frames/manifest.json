@@ -406,7 +406,7 @@
   },
   "expedition_outpost": {
     "caption": "风语林地 · 外围巡哨",
-    "stage_id": "r1_s1",
+    "stage_id": "stage_001",
     "region_index": 0,
     "art_index": 0,
     "art_only": false,
@@ -441,7 +441,7 @@
   },
   "expedition_pass": {
     "caption": "风语林地 · 纵深推进",
-    "stage_id": "r1_s2",
+    "stage_id": "stage_002",
     "region_index": 0,
     "art_index": 1,
     "art_only": false,
@@ -476,7 +476,7 @@
   },
   "expedition_supply": {
     "caption": "风语林地 · 补给截断",
-    "stage_id": "r1_s3",
+    "stage_id": "stage_003",
     "region_index": 0,
     "art_index": 2,
     "art_only": false,
@@ -511,7 +511,7 @@
   },
   "expedition_camp": {
     "caption": "风语林地 · 前锋营寨",
-    "stage_id": "r1_s4",
+    "stage_id": "stage_004",
     "region_index": 0,
     "art_index": 3,
     "art_only": false,
@@ -546,7 +546,7 @@
   },
   "expedition_duel": {
     "caption": "风语林地 · 区域决斗",
-    "stage_id": "r1_s5",
+    "stage_id": "stage_005",
     "region_index": 0,
     "art_index": 4,
     "art_only": false,
@@ -859,7 +859,7 @@
   },
   "expedition_highland_outpost": {
     "caption": "琥珀荒原 · 外围巡哨",
-    "stage_id": "r2_s1",
+    "stage_id": "stage_006",
     "region_index": 1,
     "art_index": 5,
     "art_only": false,
@@ -894,7 +894,7 @@
   },
   "expedition_highland_pass": {
     "caption": "琥珀荒原 · 纵深推进",
-    "stage_id": "r2_s2",
+    "stage_id": "stage_007",
     "region_index": 1,
     "art_index": 6,
     "art_only": false,
@@ -929,7 +929,7 @@
   },
   "expedition_highland_supply": {
     "caption": "琥珀荒原 · 补给截断",
-    "stage_id": "r2_s3",
+    "stage_id": "stage_008",
     "region_index": 1,
     "art_index": 7,
     "art_only": false,
@@ -964,7 +964,7 @@
   },
   "expedition_highland_camp": {
     "caption": "琥珀荒原 · 前锋营寨",
-    "stage_id": "r2_s4",
+    "stage_id": "stage_009",
     "region_index": 1,
     "art_index": 8,
     "art_only": false,
@@ -999,7 +999,7 @@
   },
   "expedition_highland_duel": {
     "caption": "琥珀荒原 · 区域决斗",
-    "stage_id": "r2_s5",
+    "stage_id": "stage_010",
     "region_index": 1,
     "art_index": 9,
     "art_only": false,
@@ -1034,7 +1034,7 @@
   },
   "expedition_ruins_outpost": {
     "caption": "暮色遗迹 · 外围巡哨",
-    "stage_id": "r3_s1",
+    "stage_id": "stage_011",
     "region_index": 2,
     "art_index": 10,
     "art_only": false,
@@ -1069,7 +1069,7 @@
   },
   "expedition_ruins_pass": {
     "caption": "暮色遗迹 · 纵深推进",
-    "stage_id": "r3_s2",
+    "stage_id": "stage_012",
     "region_index": 2,
     "art_index": 11,
     "art_only": false,
@@ -1104,7 +1104,7 @@
   },
   "expedition_ruins_supply": {
     "caption": "暮色遗迹 · 补给截断",
-    "stage_id": "r3_s3",
+    "stage_id": "stage_013",
     "region_index": 2,
     "art_index": 12,
     "art_only": false,
@@ -1139,7 +1139,7 @@
   },
   "expedition_ruins_camp": {
     "caption": "暮色遗迹 · 前锋营寨",
-    "stage_id": "r3_s4",
+    "stage_id": "stage_014",
     "region_index": 2,
     "art_index": 13,
     "art_only": false,
@@ -1174,7 +1174,7 @@
   },
   "expedition_ruins_duel": {
     "caption": "暮色遗迹 · 区域决斗",
-    "stage_id": "r3_s5",
+    "stage_id": "stage_015",
     "region_index": 2,
     "art_index": 14,
     "art_only": false,
@@ -1222,7 +1222,7 @@
   },
   "expedition_marsh_outpost": {
     "caption": "苍苇泽地 · 外围巡哨",
-    "stage_id": "r4_s1",
+    "stage_id": "stage_016",
     "region_index": 3,
     "art_index": 15,
     "art_only": true,
@@ -1257,7 +1257,7 @@
   },
   "expedition_marsh_pass": {
     "caption": "苍苇泽地 · 纵深推进",
-    "stage_id": "r4_s2",
+    "stage_id": "stage_017",
     "region_index": 3,
     "art_index": 16,
     "art_only": true,
@@ -1292,7 +1292,7 @@
   },
   "expedition_marsh_supply": {
     "caption": "苍苇泽地 · 补给截断",
-    "stage_id": "r4_s3",
+    "stage_id": "stage_018",
     "region_index": 3,
     "art_index": 17,
     "art_only": true,
@@ -1327,7 +1327,7 @@
   },
   "expedition_marsh_camp": {
     "caption": "苍苇泽地 · 前锋营寨",
-    "stage_id": "r4_s4",
+    "stage_id": "stage_019",
     "region_index": 3,
     "art_index": 18,
     "art_only": true,
@@ -1362,7 +1362,7 @@
   },
   "expedition_marsh_duel": {
     "caption": "苍苇泽地 · 区域决斗",
-    "stage_id": "r4_s5",
+    "stage_id": "stage_020",
     "region_index": 3,
     "art_index": 19,
     "art_only": true,
@@ -1397,7 +1397,7 @@
   },
   "expedition_fungal_outpost": {
     "caption": "幽菌岩窟 · 外围巡哨",
-    "stage_id": "r5_s1",
+    "stage_id": "stage_021",
     "region_index": 4,
     "art_index": 20,
     "art_only": true,
@@ -1432,7 +1432,7 @@
   },
   "expedition_fungal_pass": {
     "caption": "幽菌岩窟 · 纵深推进",
-    "stage_id": "r5_s2",
+    "stage_id": "stage_022",
     "region_index": 4,
     "art_index": 21,
     "art_only": true,
@@ -1467,7 +1467,7 @@
   },
   "expedition_fungal_supply": {
     "caption": "幽菌岩窟 · 补给截断",
-    "stage_id": "r5_s3",
+    "stage_id": "stage_023",
     "region_index": 4,
     "art_index": 22,
     "art_only": true,
@@ -1502,7 +1502,7 @@
   },
   "expedition_fungal_camp": {
     "caption": "幽菌岩窟 · 前锋营寨",
-    "stage_id": "r5_s4",
+    "stage_id": "stage_024",
     "region_index": 4,
     "art_index": 23,
     "art_only": true,
@@ -1537,7 +1537,7 @@
   },
   "expedition_fungal_duel": {
     "caption": "幽菌岩窟 · 区域决斗",
-    "stage_id": "r5_s5",
+    "stage_id": "stage_025",
     "region_index": 4,
     "art_index": 24,
     "art_only": true,
@@ -1572,7 +1572,7 @@
   },
   "expedition_crystal_outpost": {
     "caption": "苍晶深窟 · 外围巡哨",
-    "stage_id": "r6_s1",
+    "stage_id": "stage_026",
     "region_index": 5,
     "art_index": 25,
     "art_only": true,
@@ -1607,7 +1607,7 @@
   },
   "expedition_crystal_pass": {
     "caption": "苍晶深窟 · 纵深推进",
-    "stage_id": "r6_s2",
+    "stage_id": "stage_027",
     "region_index": 5,
     "art_index": 26,
     "art_only": true,
@@ -1642,7 +1642,7 @@
   },
   "expedition_crystal_supply": {
     "caption": "苍晶深窟 · 补给截断",
-    "stage_id": "r6_s3",
+    "stage_id": "stage_028",
     "region_index": 5,
     "art_index": 27,
     "art_only": true,
@@ -1677,7 +1677,7 @@
   },
   "expedition_crystal_camp": {
     "caption": "苍晶深窟 · 前锋营寨",
-    "stage_id": "r6_s4",
+    "stage_id": "stage_029",
     "region_index": 5,
     "art_index": 28,
     "art_only": true,
@@ -1712,7 +1712,7 @@
   },
   "expedition_crystal_duel": {
     "caption": "苍晶深窟 · 区域决斗",
-    "stage_id": "r6_s5",
+    "stage_id": "stage_030",
     "region_index": 5,
     "art_index": 29,
     "art_only": true,
@@ -1747,7 +1747,7 @@
   },
   "expedition_frostwood_outpost": {
     "caption": "霜枝寒林 · 外围巡哨",
-    "stage_id": "r7_s1",
+    "stage_id": "stage_031",
     "region_index": 6,
     "art_index": 30,
     "art_only": true,
@@ -1782,7 +1782,7 @@
   },
   "expedition_frostwood_pass": {
     "caption": "霜枝寒林 · 纵深推进",
-    "stage_id": "r7_s2",
+    "stage_id": "stage_032",
     "region_index": 6,
     "art_index": 31,
     "art_only": true,
@@ -1817,7 +1817,7 @@
   },
   "expedition_frostwood_supply": {
     "caption": "霜枝寒林 · 补给截断",
-    "stage_id": "r7_s3",
+    "stage_id": "stage_033",
     "region_index": 6,
     "art_index": 32,
     "art_only": true,
@@ -1852,7 +1852,7 @@
   },
   "expedition_frostwood_camp": {
     "caption": "霜枝寒林 · 前锋营寨",
-    "stage_id": "r7_s4",
+    "stage_id": "stage_034",
     "region_index": 6,
     "art_index": 33,
     "art_only": true,
@@ -1887,7 +1887,7 @@
   },
   "expedition_frostwood_duel": {
     "caption": "霜枝寒林 · 区域决斗",
-    "stage_id": "r7_s5",
+    "stage_id": "stage_035",
     "region_index": 6,
     "art_index": 34,
     "art_only": true,
@@ -1922,7 +1922,7 @@
   },
   "expedition_snow_outpost": {
     "caption": "寂雪群岭 · 外围巡哨",
-    "stage_id": "r8_s1",
+    "stage_id": "stage_036",
     "region_index": 7,
     "art_index": 35,
     "art_only": true,
@@ -1957,7 +1957,7 @@
   },
   "expedition_snow_pass": {
     "caption": "寂雪群岭 · 纵深推进",
-    "stage_id": "r8_s2",
+    "stage_id": "stage_037",
     "region_index": 7,
     "art_index": 36,
     "art_only": true,
@@ -1992,7 +1992,7 @@
   },
   "expedition_snow_supply": {
     "caption": "寂雪群岭 · 补给截断",
-    "stage_id": "r8_s3",
+    "stage_id": "stage_038",
     "region_index": 7,
     "art_index": 37,
     "art_only": true,
@@ -2027,7 +2027,7 @@
   },
   "expedition_snow_camp": {
     "caption": "寂雪群岭 · 前锋营寨",
-    "stage_id": "r8_s4",
+    "stage_id": "stage_039",
     "region_index": 7,
     "art_index": 38,
     "art_only": true,
@@ -2062,7 +2062,7 @@
   },
   "expedition_snow_duel": {
     "caption": "寂雪群岭 · 区域决斗",
-    "stage_id": "r8_s5",
+    "stage_id": "stage_040",
     "region_index": 7,
     "art_index": 39,
     "art_only": true,
@@ -2097,7 +2097,7 @@
   },
   "expedition_basalt_outpost": {
     "caption": "玄岩裂谷 · 外围巡哨",
-    "stage_id": "r9_s1",
+    "stage_id": "stage_041",
     "region_index": 8,
     "art_index": 40,
     "art_only": true,
@@ -2132,7 +2132,7 @@
   },
   "expedition_basalt_pass": {
     "caption": "玄岩裂谷 · 纵深推进",
-    "stage_id": "r9_s2",
+    "stage_id": "stage_042",
     "region_index": 8,
     "art_index": 41,
     "art_only": true,
@@ -2167,7 +2167,7 @@
   },
   "expedition_basalt_supply": {
     "caption": "玄岩裂谷 · 补给截断",
-    "stage_id": "r9_s3",
+    "stage_id": "stage_043",
     "region_index": 8,
     "art_index": 42,
     "art_only": true,
@@ -2202,7 +2202,7 @@
   },
   "expedition_basalt_camp": {
     "caption": "玄岩裂谷 · 前锋营寨",
-    "stage_id": "r9_s4",
+    "stage_id": "stage_044",
     "region_index": 8,
     "art_index": 43,
     "art_only": true,
@@ -2237,7 +2237,7 @@
   },
   "expedition_basalt_duel": {
     "caption": "玄岩裂谷 · 区域决斗",
-    "stage_id": "r9_s5",
+    "stage_id": "stage_045",
     "region_index": 8,
     "art_index": 44,
     "art_only": true,
@@ -2272,7 +2272,7 @@
   },
   "expedition_ashen_outpost": {
     "caption": "灰烬古垒 · 外围巡哨",
-    "stage_id": "r10_s1",
+    "stage_id": "stage_046",
     "region_index": 9,
     "art_index": 45,
     "art_only": true,
@@ -2307,7 +2307,7 @@
   },
   "expedition_ashen_pass": {
     "caption": "灰烬古垒 · 纵深推进",
-    "stage_id": "r10_s2",
+    "stage_id": "stage_047",
     "region_index": 9,
     "art_index": 46,
     "art_only": true,
@@ -2342,7 +2342,7 @@
   },
   "expedition_ashen_supply": {
     "caption": "灰烬古垒 · 补给截断",
-    "stage_id": "r10_s3",
+    "stage_id": "stage_048",
     "region_index": 9,
     "art_index": 47,
     "art_only": true,
@@ -2377,7 +2377,7 @@
   },
   "expedition_ashen_camp": {
     "caption": "灰烬古垒 · 前锋营寨",
-    "stage_id": "r10_s4",
+    "stage_id": "stage_049",
     "region_index": 9,
     "art_index": 48,
     "art_only": true,
@@ -2412,7 +2412,7 @@
   },
   "expedition_ashen_duel": {
     "caption": "灰烬古垒 · 区域决斗",
-    "stage_id": "r10_s5",
+    "stage_id": "stage_050",
     "region_index": 9,
     "art_index": 49,
     "art_only": true,

@@ -1,5 +1,6 @@
 extends VBoxContainer
 ## One dense, responsive collection. Stages are filters rather than empty rows.
+const OverlayScroll = preload("res://scripts/views/overlay_scroll_container.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Badge = preload("res://scripts/views/achievement_badge.gd")
 const Card = preload("res://scripts/views/achievement_card.gd")
@@ -10,6 +11,8 @@ const CATEGORY_ICONS := {
  2:preload("res://assets/ui/icons/frames/achievement_categories/achievement_training.png"),
  3:preload("res://assets/ui/icons/frames/achievement_categories/achievement_journey.png"),
  4:preload("res://assets/ui/icons/frames/achievement_categories/achievement_secret.png")}
+signal claim_requested(id: String)
+
 var summary: Label
 var overall: ProgressBar
 var scroll: ScrollContainer
@@ -44,7 +47,7 @@ func _ready() -> void:
 	summary = Label.new()
 	summary.mouse_filter = Control.MOUSE_FILTER_PASS
 	UI.Typography.apply(summary,&"body")
-	summary.tooltip_text = "公开成就完成度；秘闻单独记录。奖励在解锁时结算，秘银受库存上限约束。"
+	summary.tooltip_text = "公开成就完成度；秘闻单独记录。达成后可在卡片上领取奖励。"
 	progress.add_child(summary)
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
@@ -58,7 +61,7 @@ func _ready() -> void:
 		_add_stage(int(stage.id),str(stage.name),str(stage.note))
 	tabs.custom_minimum_size.x = 8*maxi(0,tabs.get_child_count()-1)
 	for button in tabs.get_children():tabs.custom_minimum_size.x+=button.get_combined_minimum_size().x
-	scroll = ScrollContainer.new()
+	scroll = OverlayScroll.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Allow the viewport to shrink below the previous grid minimum, then reflow.
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -123,16 +126,12 @@ func select_stage(id: int) -> void:
 		stage_boxes[stage].button.set_pressed_no_signal(stage==id)
 	_apply_filter(true)
 
-## A notification names one earned card; reveal it through its real category.
-func reveal_achievement(id: String) -> void:
-	if not cards.has(id):
-		return
-	var card: Dictionary = cards[id]
-	select_stage(int(card.stage))
-	var panel: Control = card.panel
-	# Filtering changes the grid's layout before it can be scrolled accurately.
-	scroll.ensure_control_visible.call_deferred(panel)
-	panel.grab_focus.call_deferred()
+func show_pending_reward() -> void:
+	for row in latest.get("rows", []):
+		if row.get("pending", false):
+			select_stage(0)
+			scroll.ensure_control_visible.call_deferred(cards[row.id].panel)
+			return
 
 func render(data: Dictionary) -> void:
 	if data == latest:
@@ -154,7 +153,23 @@ func render(data: Dictionary) -> void:
 		card.badge.configure(id,bool(row.done),bool(row.get("hidden",false)))
 		if bool(row.done) and not was_done and not initial:
 			card.badge.celebrate()
-		card.status.text = "尚未发现" if masked else "已解锁" if row.done else "%d / %d" % [int(row.progress),int(row.goal)]
+		var pending := bool(row.get("pending", false))
+		var reason := str(row.get("claim_reason", ""))
+		card.claim.visible = pending
+		card.claim.disabled = not reason.is_empty()
+		card.claim.text = "秘银已满" if card.claim.disabled else "领取"
+		card.claim.tooltip_text = reason if card.claim.disabled else "领取%s的奖励" % row.name
+		card.status.visible = not pending
+		if pending:
+			card.status.text = "待领取"
+		elif row.get("claimed", false):
+			card.status.text = "已领取"
+		elif masked:
+			card.status.text = "尚未发现"
+		elif row.done:
+			card.status.text = "已达成"
+		else:
+			card.status.text = "%d / %d" % [int(row.progress), int(row.goal)]
 		var status_font: Font = card.status.get_theme_font("font")
 		card.status.custom_minimum_size.x = maxf(48,ceilf(status_font.get_string_size(card.status.text,HORIZONTAL_ALIGNMENT_LEFT,-1,card.status.get_theme_font_size("font_size")).x)+2)
 		card.status.add_theme_color_override("font_color",UI.GREEN if row.done else UI.MUTED)
@@ -228,6 +243,21 @@ func _build_card(row: Dictionary) -> void:
 	var status := _label("",&"caption")
 	status.custom_minimum_size.x = 55
 	footer.add_child(status)
+	var claim := Button.new()
+	claim.name = "ClaimReward"
+	claim.theme_type_variation = "PrimaryButton"
+	UI.Typography.apply(claim, &"caption")
+	var colors := {"normal":"914b3c", "hover":"a95742", "pressed":"783e32", "hover_pressed":"783e32", "disabled":"dfd9ca"}
+	for state in colors:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(colors[state])
+		style.set_corner_radius_all(3)
+		style.content_margin_left = 6
+		style.content_margin_right = 6
+		claim.add_theme_stylebox_override(state, style)
+	claim.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	claim.pressed.connect(claim_requested.emit.bind(str(row.id)))
+	footer.add_child(claim)
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size.y = 3
 	bar.show_percentage = false
@@ -238,7 +268,7 @@ func _build_card(row: Dictionary) -> void:
 	bar.add_theme_stylebox_override("background",track)
 	bar.add_theme_stylebox_override("fill",fill)
 	column.add_child(bar)
-	cards[str(row.id)] = {"panel":panel,"badge":badge,"status":status,"bar":bar,"reward":reward,"title":title,"description":description,"fill":fill,"stage":stage}
+	cards[str(row.id)] = {"panel":panel,"badge":badge,"status":status,"claim":claim,"bar":bar,"reward":reward,"title":title,"description":description,"fill":fill,"stage":stage}
 
 func _apply_filter(reset_scroll := false) -> void:
 	var found := false
@@ -251,7 +281,7 @@ func _apply_filter(reset_scroll := false) -> void:
 
 func _apply_columns() -> void:
 	if sections != null:
-		var available := scroll.size.x-scroll.get_v_scroll_bar().get_combined_minimum_size().x-16
+		var available := scroll.size.x - 16
 		sections.columns = clampi(floori((available+12)/232.0),1,5)
 
 func set_motion_enabled(enabled: bool) -> void:

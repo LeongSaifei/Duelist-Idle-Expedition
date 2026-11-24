@@ -246,9 +246,9 @@ func _save_round_trip(check: Callable) -> void:
 	var model := Model.new()
 	model.restore_state(state)
 	model.state.gold = 400
-	check.call(store.write(model.export_state()) == OK, "save: the v5 state writes cleanly")
+	check.call(store.write(model.export_state()) == OK, "save: the current state writes cleanly")
 	var loaded := store.read()
-	check.call(not loaded.is_empty(), "save: the v5 state reads back")
+	check.call(not loaded.is_empty(), "save: the current state reads back")
 	if loaded.is_empty():
 		return
 	check.call(JSON.stringify(loaded.slots) == JSON.stringify(state.slots),
@@ -278,7 +278,7 @@ func _migrates_v4(check: Callable) -> void:
 	check.call(not migrated.is_empty(), "save: a v4 save still validates after migration")
 	if migrated.is_empty():
 		return
-	check.call(int(migrated.version) == 5, "save: migration bumps the version to 5")
+	check.call(int(migrated.version) == SaveStore.CURRENT_VERSION, "save: migration reaches the current save version")
 	check.call(String(migrated.slots[Data.SLOTS[0]].archetype) == String(Data.SLOTS[0]),
 		"save: migration maps every old job onto its own slot")
 	var ok := true

@@ -18,9 +18,6 @@ var material_carry := 0
 var combat_clock := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
-## Session-only receipts let unlock notices report credited rewards without changing save data.
-var achievement_receipts: Dictionary = {}
-
 ## ── 经济测试（测试阶段专用）───────────────────────────────────────────────
 ## 打开后做两件事：
 ## 1) 资源一次性补满，让"想验一条消费线"不用先挂机两小时；
@@ -93,6 +90,8 @@ func set_test_mode(enabled: bool) -> void:
 		var tapped := int(economy.in_gold)
 		var spent := int(economy.out_gold)
 		_restore_assets(_test_backup)
+		# Test income is rolled back too, so its rewards must be collectible again.
+		state.pending_achievement_rewards.append_array(_test_backup.get("reward_claims", []))
 		_test_backup = {}
 		# 资产变回原样之后补算一次：测试里靠补满的钱达到的成就留在列表里（不回退），
 		# 这里只是保证"关闭后立刻该有的"不需要再等下一次操作。
@@ -616,14 +615,14 @@ func _win() -> void:
 	if state.auto_advance:
 		if stage < Data.STAGES_PER_REGION - 1 or (stage == Data.STAGES_PER_REGION - 1 and duel_ready()):
 			state.stage += 1
-		elif region < Data.REGIONS.size() - 1:
+		elif boss and region < Data.REGIONS.size() - 1:
 			state.region += 1
 			state.stage = 1
 	changed.emit()
 
 func expedition_cleared(stage_id: String) -> bool:
 	## 这一关是否已经通关过（决定发首通奖励还是重复刷的小额奖励）。
-	return state.get("cleared", []).has(stage_id)
+	return state.get("cleared", []).has(Data.canonical_stage_id(stage_id))
 
 
 ## 远征结算：加资源、记进度与首通，不碰自动战斗的关卡指针。
@@ -932,13 +931,31 @@ func toggle_party(id: String) -> bool:
 		if party_cost(id) > party_budget():
 			return false
 		state.party.append(id)
+	_notify_party_changed()
+	return true
+
+func _notify_party_changed() -> void:
 	if battle_started:
 		begin_battle()
 		message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
 	else:
 		changed.emit()
 		message.emit("队伍配置已更新，远征尚未开始。")
-	return true
+
+## The saved party is ordered and packed. Dropping beyond the last member appends.
+func _party_at_slot(id: String, slot: int) -> Array:
+	var next: Array = state.party.duplicate()
+	var origin := next.find(id)
+	if slot >= next.size():
+		if origin >= 0:
+			next.remove_at(origin)
+		next.append(id)
+	elif origin >= 0:
+		next[origin] = next[slot]
+		next[slot] = id
+	else:
+		next[slot] = id
+	return next
 
 func upgrade_camp() -> bool:
 	if camp_at_cap():
@@ -1033,6 +1050,11 @@ func availability(action: String, id := "") -> Dictionary:
 	# 强化是唯一"两种资源同时付"的动作，界面要分别显示，所以额外带一个金币成本。
 	var gold_cost := 0
 	match action:
+		"claim_achievement":
+			if not state.pending_achievement_rewards.has(id) or not option.is_empty():
+				reason = "没有可领取的成就奖励"
+			elif int(state.metals) + int(Achievements.reward_of(id).get("metals", 0)) > Data.METAL_CAP:
+				reason = "秘银库存已满，腾出空间后可领取"
 		"upgrade", "forge":
 			if member.is_empty():
 				reason = "请先招募这位成员"
@@ -1134,6 +1156,17 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "%s 已入队，天赋从此固定" % String(hero_of(id).name)
 			elif cost > 0 and int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
+		"party_slot":
+			if member.is_empty():
+				reason = "请先招募这位成员"
+			elif not option.is_valid_int() or int(option) < 0 or int(option) >= party_cap():
+				reason = "该出征位尚未开放"
+			elif not state.party.has(id):
+				var total := party_cost(id)
+				if int(option) < state.party.size():
+					total -= Data.member_cost(member_by_id(state.party[int(option)]))
+				if total > party_budget():
+					reason = "队伍费用 %d 超过上限 %d" % [total, party_budget()]
 		"party":
 			if member.is_empty():
 				reason = "请先招募这位成员"
@@ -1175,9 +1208,15 @@ func execute(action: String, id := "") -> Dictionary:
 	if not result.ok:
 		return result
 	match action:
+		"claim_achievement": _claim_achievement(hero_id)
 		"upgrade": result.ok = upgrade(hero_id)
 		"forge": result.ok = forge(hero_id)
 		"recruit": result.ok = recruit(hero_id)
+		"party_slot":
+			var next := _party_at_slot(hero_id, int(option))
+			if next != state.party:
+				state.party = next
+				_notify_party_changed()
 		"party": result.ok = toggle_party(hero_id)
 		"camp": result.ok = upgrade_camp()
 		"breakthrough": result.ok = breakthrough(hero_id)
@@ -1189,44 +1228,28 @@ func execute(action: String, id := "") -> Dictionary:
 		result.reason = "状态已变化，请重试"
 	else:
 		_check_achievements()
+		if action == "claim_achievement":
+			changed.emit()
 	return result
 
 
-## 全量重算成就（成就数量在两位数，成本可忽略）。
-## 新解锁的每一条都在这里**发放一次奖励**（金币 / 木材 / 秘银），并记进经济测试账本。
-## 发奖只认 `newly_unlocked` 的返回值，而返回值的口径是"不在已解锁列表里"，
-## 所以重复调用不会重复发。
-##
-## 经济测试期间**照常判定**：成就不参与测试旁路，测试不该改变它的行为。
-## 关闭测试只把资产还回去，已经解锁的成就留着 —— 不倒退。
+## Unlocks are permanent. The pending list survives until the player collects each reward.
 func _check_achievements() -> void:
-	var unlocked: Array = state.get("achievements", [])
-	var fresh := Achievements.newly_unlocked(state, unlocked)
-	if fresh.is_empty():
-		return
-	for id in fresh:
-		unlocked.append(id)
-		var reward := Achievements.reward_of(id)
-		var gold := int(reward.get("gold", 0))
-		var wood := int(reward.get("wood", 0))
-		var metals := int(reward.get("metals", 0))
-		var credited_metals := mini(metals, maxi(0, int(Data.METAL_CAP) - int(state.metals)))
-		state.gold = int(state.gold) + gold
-		state.wood = int(state.wood) + wood
-		# 秘银和其它入口同一套规则：受星台上限约束，溢出的部分不发。
-		if metals > 0:
-			state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
-		var receipt := {"reward_text": Achievements.reward_label({"gold": gold, "wood": wood, "metals": credited_metals}),
-			"metals_overflow": metals - credited_metals,
-			"note": "秘银已满 · %d 枚未入账" % (metals - credited_metals) if metals > credited_metals else ""}
-		achievement_receipts[id] = receipt
-		_ledger("in", "achievement", gold, wood, "成就 %s" % Achievements.name_of(id))
-		var tail: String = receipt.reward_text
-		if not str(receipt.note).is_empty():tail += (" · " if not tail.is_empty() else "") + str(receipt.note)
-		message.emit("成就达成：%s  ·  奖励 %s" % [Achievements.name_of(id), tail]
-			if not tail.is_empty() else "成就达成：%s" % Achievements.name_of(id))
-	state.achievements = unlocked
+	var fresh := Achievements.newly_unlocked(state, state.achievements)
+	state.achievements.append_array(fresh)
+	state.pending_achievement_rewards.append_array(fresh)
 
+func _claim_achievement(id: String) -> void:
+	var reward := Achievements.reward_of(id)
+	var gold := int(reward.get("gold", 0))
+	var wood := int(reward.get("wood", 0))
+	state.pending_achievement_rewards.erase(id)
+	if test_mode:
+		_test_backup.get_or_add("reward_claims", []).append(id)
+	state.gold += gold
+	state.wood += wood
+	state.metals += int(reward.get("metals", 0))
+	_ledger("in", "achievement", gold, wood, "领取成就 %s" % Achievements.name_of(id))
 
 ## 成就快照。**公开成就与秘闻分开计数**：
 ## 顶栏和页面大标题的 "x / total" 只统计公开那 15 条 ——
@@ -1239,9 +1262,10 @@ func achievement_snapshot() -> Dictionary:
 	var secret_unlocked := 0
 	var secret_total := 0
 	for row in rows:
-		row["reward_settled"] = state.get("achievements", []).has(str(row.id))
-		if bool(row.done) and achievement_receipts.has(str(row.id)):
-			row["reward_receipt"] = achievement_receipts[str(row.id)].duplicate(true)
+		row["pending"] = state.pending_achievement_rewards.has(row.id)
+		row["claimed"] = state.achievements.has(row.id) and not row.pending
+		if row.pending:
+			row["claim_reason"] = availability("claim_achievement", row.id).reason
 		if bool(row.hidden):
 			secret_total += 1
 			if bool(row.done):
@@ -1251,7 +1275,8 @@ func achievement_snapshot() -> Dictionary:
 		if bool(row.done):
 			unlocked_count += 1
 	return {"rows": rows, "unlocked": unlocked_count, "total": total,
-		"secret_unlocked": secret_unlocked, "secret_total": secret_total}
+		"secret_unlocked": secret_unlocked, "secret_total": secret_total,
+		"pending_count": state.pending_achievement_rewards.size()}
 
 
 ## 存档里有没有经济测试留下的补给库存。有则返回一份描述，没有返回空字典。
@@ -1324,6 +1349,7 @@ func _rebuild_achievements() -> int:
 		if bool(row.done):
 			keep.append(String(row.id))
 	state["achievements"] = keep
+	state.pending_achievement_rewards = keep.filter(func(id): return not previous.has(id) or state.pending_achievement_rewards.has(id))
 	var dropped := 0
 	for id in previous:
 		if not keep.has(id):
@@ -1341,7 +1367,6 @@ func initial_state() -> Dictionary:
 	return Data.starting_state(Data.new_run_seed())
 
 func restore_state(value: Dictionary) -> void:
-	achievement_receipts.clear()
 	state = value.duplicate(true)
 	speed = 1
 	camp_clock = 0.0

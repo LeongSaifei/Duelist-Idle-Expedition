@@ -10,13 +10,14 @@
 | `scenes/camp/camp_foreground.tscn` | 前景花丛、草、落叶和石头 |
 | `scenes/ui/windows/floating_status.tscn` | 悬浮窗 |
 | `scenes/ui/windows/management_panel.tscn` | 管理窗口边框、标题、横向标签、页面实例 |
+| `scenes/ui/pages/residence_page.tscn` | 居所的人物与怪物图标切换 |
 | `scenes/ui/pages/roster_page.tscn` | 统一旅团整备：名录、出阵成员、属性、招募/升级与兵装强化 |
 | `scenes/ui/pages/camp_page.tscn` | 营地产出和扩建 |
 | `scenes/ui/pages/pvp_page.tscn` | 对战占位页面 |
 | `scenes/ui/pages/settings_page.tscn` | 设置页面 |
-| `scenes/ui/pages/expedition_page.tscn` | 远征地图与图鉴切换 |
+| `scenes/ui/pages/expedition_page.tscn` | 远征地图与出征准备 |
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/components/enemy_gallery.tscn` | 人类、怪物、灵宠图鉴布局 |
+| `scenes/ui/pages/monster_page.tscn` | 居所怪物图鉴，直接浏览封面与战斗属性 |
 | `scenes/ui/windows/confirmation_dialog.tscn` | 通用确认弹窗 |
 | `scenes/ui/components/offline_receipt.tscn` | 离线收益卡片、时长与入账状态 |
 
@@ -38,8 +39,8 @@
 - 每张建筑贴图都是独立 `TextureRect`（如 `Roster/Inn`、`Achievements/GoldenPavilion`），可在 2D 编辑器选中拖动，或在 Inspector 的 Layout / Transform 修改位置和尺寸。
 - 建筑组本身是透明 Button，负责点击入口。移动整个组会带着子节点移动；移动单张贴图只改变该素材，点击范围由外层 Button 决定，需要时一起调整外层范围。
 - 贴图的 Texture 指向现有透明背景动画资源，替换 Texture 即可换素材。`Expand Mode = Ignore Size`，所以替换素材不会自动撑大建筑或覆盖手工位置。
-- 影子是贴图下的 `SoftShadow` / `ContactShadow` 节点，随该贴图移动。牌匾是独立 `Plaque`，可拖动；文字修改 `Plaque/Caption` 的 Text，图标修改 `Plaque/Icon` 的 Texture。
-- Scenery 和 ForegroundScenery 实例已开启 Editable Children。展开后可直接移动 `CherryTree01`、`PlumTree01`、`Flowers01` 等元素；也可以打开对应源场景修改所有实例的默认布局。
+- 影子是贴图下的 `SoftShadow` / `ContactShadow` 节点，随该贴图移动。牌匾是独立 `Plaque`，可拖动；文字修改 `Plaque/Content/Caption` 的 Text，图标修改 `Plaque/Content/Icon` 的 Texture。
+- Scenery 和 ForegroundScenery 实例已开启 Editable Children。展开后可直接移动 `CherryTree01`、`MapleTree01`、`Flowers01` 等元素；也可以打开对应源场景修改所有实例的默认布局。
 - 不要在 Remote 场景树里编辑永久布局；请在 Local 场景树修改并保存 `.tscn`。固定画布为 1280×160，运行窗口整体等比缩放。
 
 景物不再通过 `_draw()`、`pieces` 数组或坐标生成器绘制。`camp_facility.gd` 只负责牌匾交互状态，`camp_scenery.gd` 与 `camp_texture_motion.gd` 只处理动画暂停/恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
@@ -48,7 +49,7 @@
 
 ## 脚本与动态内容
 
-`scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点、连接交互、投影数据，动态填充成员卡片；`enemy_gallery.gd` 动态填充敌人卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
+`scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点、连接交互、投影数据，动态填充成员卡片；`monster_page.gd` 动态填充怪物卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
 
 `scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。当前主题见 [统一主题](samurai-theme.md)，整备页的布局和卡片说明见 [旅团整备](roster-preparation.md)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
 
@@ -70,10 +71,10 @@
 | 共用场景 | 职责与扩展点 |
 | --- | --- |
 | `character_index.tscn` | 搜索、数量、卡片网格、滚动与空状态；Header / Filters 容器接收页面专属分类控件 |
-| `character_portrait.tscn` | 标题、纸纹鸟居舞台、等比像素预览、动作、重播、暂停、倍速与翻页；Extras 接收页面专属按钮 |
+| `character_portrait.tscn` | 标题、程序山水背景、等比像素预览、动作、重播、暂停、倍速与翻页；Extras 接收页面专属按钮 |
 | `character_journal.tscn` | 可滚动资料与固定底部操作区；Content 接收属性/技能/本传，Actions 保留给页面专属操作；旅团不再放上下阵按钮 |
 
-`enemy_gallery.gd` 提供图鉴分类、条目和技能演示；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`GameView` 投影养成状态，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
+`monster_page.gd` 提供怪物封面、战斗数值和招式介绍；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`GameView` 投影养成状态，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
 
 在上述共用子场景中调整间距、舞台和播放器会同时作用于两页。页面专属内容在各自继承场景中编辑。名录的 `game_ref` 绑定保存在场景中，进入场景树前即可读取。两页继承统一主题 `assets/ui/game_theme.tres`，主操作采用朱印色；旅团卡片使用独立浮纸材质，未实装状态由数据与提示表达。
 

@@ -236,6 +236,8 @@ if loaded.errors.is_empty():
 
 实验文件 `format="point-circle-battle-v1"`，必需顶层键为 `format,map,classes,placements,options`；可选说明键 `fixture_id,notes`。JSON中的position/body_size使用 `[x,y]`，不接受旧职业字段 `radius`。未知字段可能被严格拒绝。
 
+地图可携带 `map.crossings` 标注桥面和陆路。文件加载器校验其格子范围，战斗内核继续从 `terrain` 读取通行性与定点格。标注格式见[关卡美术与主题](MAP_THEMES.md)。
+
 ## 7. 导航与受击几何接口（高级接入）
 
 普通战斗接入只调用Sim；关卡工具、调试器或独立几何实验需要时才直接使用Terrain。不要从外部并行改写同一个Terrain的缓存。

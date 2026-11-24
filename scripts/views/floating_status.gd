@@ -11,6 +11,7 @@ var heading: Label
 var detail: RichTextLabel
 var progress: ProgressBar
 var progress_label: Label
+var yield_amounts: RichTextLabel
 var resources: RichTextLabel
 var expand_button: Button
 var expedition_button: Button
@@ -33,11 +34,13 @@ func _ready() -> void:
 	expedition_button.pressed.connect(func(): expedition_requested.emit())
 	_render()
 
-func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, resource_hint: String = "") -> void:
+func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, resource_hint: String = "", yield_text: String = "") -> void:
 	camp = {"title": "营地休整", "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
-	resources.set_value(resource_text)
-	if not resource_hint.is_empty():
-		resources.tooltip_text = resource_hint
+	if yield_amounts.source_text != yield_text:
+		yield_amounts.set_value(yield_text)
+	if resources.source_text != resource_text:
+		resources.set_value(resource_text)
+	resources.tooltip_text = resource_hint if not resource_hint.is_empty() else resource_text
 	_render()
 
 func set_activity(title: String, description: String, fraction := -1.0) -> void:
@@ -55,7 +58,10 @@ func _render() -> void:
 	var status := camp if activity.is_empty() else activity
 	heading.text = str(status.get("title", "营地休整"))
 	heading.tooltip_text = heading.text
-	detail.set_value(str(status.get("detail", "")))
+	var description := str(status.get("detail", ""))
+	if detail.source_text != description:
+		detail.set_value(description)
+	yield_amounts.visible = activity.is_empty() and not yield_amounts.source_text.is_empty()
 	var fraction := float(status.get("progress", -1.0))
 	progress.visible = fraction >= 0.0
 	progress.value = fraction * 100.0

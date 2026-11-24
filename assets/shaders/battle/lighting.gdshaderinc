@@ -6,11 +6,12 @@ uniform float clock_seconds = 0.0;
 uniform float effect_strength = 0.85;
 uniform vec3 ambient_color = vec3(0.65, 0.73, 0.84);
 uniform vec3 key_color = vec3(1.0, 0.85, 0.60);
+uniform float key_elevation = 0.8;
 uniform float key_strength = 0.42;
 uniform float night_mix = 0.0;
 uniform float dusk_mix = 0.0;
-uniform float season_code = 2.0;
 uniform sampler2D terrain_mask : filter_linear, repeat_disable;
+uniform vec3 lamp_color=vec3(1.0,0.643137,0.0);
 uniform int light_count = 0;
 uniform vec2 light_positions[32];
 varying vec2 board_position;
@@ -51,7 +52,7 @@ vec3 lamp_irradiance(vec2 p,vec3 normal) {
 		if (dot(delta,delta)>2.25) continue;
 		float falloff=pow(max(0.0,1.0-length(delta)/1.5),2.0)*flame(i);
 		vec3 direction=normalize(vec3(delta,1.6));
-		result+=vec3(1.0,0.643137,0.0)*falloff*(0.20+max(0.0,dot(normal,direction))*0.80);
+		result+=lamp_color*falloff*(0.20+max(0.0,dot(normal,direction))*0.80);
 	}
 	return result;
 }
@@ -74,7 +75,7 @@ vec3 board_light(vec3 color,vec2 p,vec3 normal,float facing) {
 	float canopy=board_shadow(p);
 	float axis=p.x*0.46-p.y*0.26;
 	float shafts=pow(0.5+0.5*sin(axis*3.0+0.20*sin(clock_seconds*0.13)),8.0);
-	float directional=max(0.0,dot(normal,normalize(vec3(-0.55,-0.65,0.8))));
+	float directional=max(0.0,dot(normal,normalize(vec3(-0.55,-0.65,key_elevation))));
 	vec3 illumination=ambient_color*(1.0-0.25*canopy-0.13*clouds);
 	illumination+=key_color*key_strength*directional*(0.65+shafts*0.50)*(1.0-canopy*0.65);
 	vec3 lamps=lamp_irradiance(p,normal);

@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"level_id": "lvl_03_siege",
+	"level_id": "stage_demo_003",
 	"placements": [
 		{
 			"id": "p1_tank",

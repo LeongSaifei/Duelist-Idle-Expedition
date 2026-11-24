@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://ctxe7v2e7076v"]
 
+[ext_resource type="Script" path="res://scripts/views/camp_thunder.gd" id="thunder_sound"]
 [ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp_dock.gd" id="1_hy3a6"]
+[ext_resource type="Script" path="res://scripts/views/level_badge.gd" id="level_badge"]
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="19_cnwr6"]
 [ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp_facility.gd" id="24_0buih"]
@@ -21,7 +23,6 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/votive_board.tres" id="achievement_board"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres" id="achievement_hall"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
-[ext_resource type="PackedScene" path="res://scenes/camp/camp_residents.tscn" id="camp_residents"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/reward.svg" id="plaque_achievements"]
 [ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp/camp.svg" id="plaque_camp"]
 [ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/camp/forge.svg" id="plaque_forge"]
@@ -40,12 +41,39 @@
 [ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/ui/icons/source/system/settings.svg" id="shared_18"]
 [ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/ui/icons/source/system/exit.svg" id="shared_19"]
 
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/roofs.png" id="roof_atlas"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/windows.png" id="window_atlas"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_building.gdshader" id="decoration_shader"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+
+[sub_resource type="ShaderMaterial" id="backdrop_material"]
+shader = ExtResource("backdrop_shader")
+shader_parameter/cast_shadow = true
+
+[sub_resource type="Theme" id="plaque_content_theme"]
+HBoxContainer/constants/separation = 4
+
+[sub_resource type="StyleBoxFlat" id="pending_dot"]
+bg_color = Color(0.76, 0.29, 0.21, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.23, 0.17, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [sub_resource type="ShaderMaterial" id="lantern_material"]
 resource_local_to_scene = true
 shader = ExtResource("decoration_shader")
+shader_parameter/window_atlas = ExtResource("window_atlas")
+shader_parameter/window_tile = 43
+shader_parameter/roof_atlas = ExtResource("roof_atlas")
+shader_parameter/roof_tile = 43
 
 [sub_resource type="ShaderMaterial" id="chrome_material"]
 shader = ExtResource("chrome_shader")
@@ -120,10 +148,6 @@ offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CherryTree01" parent="Scenery" index="24" unique_id=1949372339]
-offset_left = -4.0
-offset_right = 103.0
-
 [node name="Home" type="Button" parent="." unique_id=402003009]
 texture_filter = 1
 layout_mode = 0
@@ -169,52 +193,26 @@ icon = ExtResource("shared_8")
 expand_icon = true
 metadata/dock_nav = "expedition"
 
-[node name="CampBadge" type="Label" parent="." unique_id=1940238818]
+[node name="CampBadge" type="HBoxContainer" parent="." unique_id=1940238818]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 9.0
-offset_right = 200.0
-offset_bottom = 31.0
+offset_left = 8.0
+offset_right = 112.0
+offset_bottom = 32.0
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="CampBadge"]
+layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-theme_override_colors/font_color = Color(0.23529412, 0.47058824, 0.39607844, 1)
-text = "营地 Lv.1 · 休整中"
+theme_override_colors/font_color = Color(0.369, 0.443, 0.349, 1)
+text = "营地"
 vertical_alignment = 1
-text_overrun_behavior = 3
-metadata/game_ref = "camp_badge"
-metadata/dock_ref = "camp_badge"
+mouse_filter = 2
 
-[node name="Toast" type="Label" parent="." unique_id=511255357]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 9.0
-offset_right = 200.0
-offset_bottom = 31.0
-theme_type_variation = &"CaptionLabel"
-theme_override_colors/font_color = Color(0.20392157, 0.26666668, 0.24313726, 1)
-text_overrun_behavior = 3
-metadata/game_ref = "toast"
-metadata/dock_ref = "toast"
-
-[node name="SaveStatus" type="Label" parent="." unique_id=327743609]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 9.0
-offset_right = 200.0
-offset_bottom = 31.0
-theme_type_variation = &"CaptionLabel"
-theme_override_colors/font_color = Color(0.64705884, 0.4, 0.19607843, 1)
-text_overrun_behavior = 3
-metadata/game_ref = "save_status"
-metadata/dock_ref = "save_status"
-
-[node name="DockParty" type="Label" parent="." unique_id=1471094759]
-layout_mode = 0
-theme_type_variation = &"CaptionLabel"
-theme_override_colors/font_color = Color(0.48235294, 0.50980395, 0.4509804, 1)
-text = "成员 3 · 编队 3/4"
-text_overrun_behavior = 3
-metadata/game_ref = "dock_party"
-metadata/dock_ref = "dock_party"
+[node name="Level" type="HBoxContainer" parent="CampBadge"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("level_badge")
 
 [node name="Gold" type="Label" parent="." unique_id=147467276]
 layout_mode = 0
@@ -314,9 +312,11 @@ grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("25_epsjq")
 expand_mode = 1
+metadata/roof_tile = 46
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Roster/Barracks" unique_id=1815628377]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 6.0
@@ -354,9 +354,12 @@ mouse_filter = 2
 texture = ExtResource("26_6q0lf")
 expand_mode = 1
 stretch_mode = 4
+metadata/window_tile = 39
 metadata/camp_artwork = true
+metadata/ground_light = Vector4(0.5, 1.0, 0.77, 0.81)
 
 [node name="SoftShadow" type="ColorRect" parent="Roster/Inn" unique_id=1341089937]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 2.0
@@ -390,9 +393,11 @@ offset_bottom = -18.0
 mouse_filter = 2
 texture = ExtResource("27_okm3i")
 expand_mode = 1
+metadata/roof_tile = 51
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Roster/StoneWell" unique_id=404854224]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 30.0
@@ -426,22 +431,29 @@ mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
 metadata/facility_ref = "plaque"
 
-[node name="Icon" type="TextureRect" parent="Roster/Plaque" unique_id=1881999931]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 1.0
-offset_right = 21.0
-offset_bottom = 17.0
+[node name="Content" type="HBoxContainer" parent="Roster/Plaque"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("plaque_content_theme")
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Roster/Plaque/Content" unique_id=1881999931]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("plaque_roster")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
-[node name="Caption" type="Label" parent="Roster/Plaque" unique_id=1818727824]
-layout_mode = 0
-offset_left = 24.0
-offset_right = 78.0
-offset_bottom = 18.0
+[node name="Caption" type="Label" parent="Roster/Plaque/Content" unique_id=1818727824]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
 text = "居所"
@@ -487,9 +499,11 @@ mouse_filter = 2
 texture = ExtResource("28_u63hs")
 expand_mode = 1
 stretch_mode = 4
+metadata/roof_tile = 47
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Forge/GrainStore" unique_id=1037866941]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 3.0
@@ -527,9 +541,12 @@ mouse_filter = 2
 texture = ExtResource("29_688qs")
 expand_mode = 1
 stretch_mode = 4
+metadata/window_tile = 40
 metadata/camp_artwork = true
+metadata/ground_light = Vector4(0.47, 0.98, 0.55, 1.07)
 
 [node name="SoftShadow" type="ColorRect" parent="Forge/Forge" unique_id=604859751]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 4.0
@@ -569,6 +586,7 @@ expand_mode = 1
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Forge/Cart" unique_id=1453895215]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 2.0
@@ -608,6 +626,7 @@ expand_mode = 1
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=994317739]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 19.0
@@ -641,22 +660,29 @@ mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
 metadata/facility_ref = "plaque"
 
-[node name="Icon" type="TextureRect" parent="Forge/Plaque" unique_id=481221539]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 1.0
-offset_right = 21.0
-offset_bottom = 17.0
+[node name="Content" type="HBoxContainer" parent="Forge/Plaque"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("plaque_content_theme")
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Forge/Plaque/Content" unique_id=481221539]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("plaque_forge")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
-[node name="Caption" type="Label" parent="Forge/Plaque" unique_id=43930502]
-layout_mode = 0
-offset_left = 24.0
-offset_right = 78.0
-offset_bottom = 18.0
+[node name="Caption" type="Label" parent="Forge/Plaque/Content" unique_id=43930502]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
 text = "兵装"
@@ -698,9 +724,11 @@ grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("32_dfpng")
 expand_mode = 1
+metadata/window_tile = 44
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Camp/TeaHouse" unique_id=384826731]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 5.0
@@ -739,9 +767,12 @@ mouse_filter = 2
 texture = ExtResource("33_od3us")
 expand_mode = 1
 stretch_mode = 4
+metadata/window_tile = 45
 metadata/camp_artwork = true
+metadata/ground_light = Vector4(0.5, 0.93, 0.48, 0.82)
 
 [node name="SoftShadow" type="ColorRect" parent="Camp/ThatchHouse" unique_id=1342265526]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 6.0
@@ -778,9 +809,11 @@ grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("34_68lqi")
 expand_mode = 1
+metadata/roof_tile = 50
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Camp/ParasolBench" unique_id=1526334721]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 1.0
@@ -815,22 +848,29 @@ mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
 metadata/facility_ref = "plaque"
 
-[node name="Icon" type="TextureRect" parent="Camp/Plaque" unique_id=1239214825]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 1.0
-offset_right = 21.0
-offset_bottom = 17.0
+[node name="Content" type="HBoxContainer" parent="Camp/Plaque"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("plaque_content_theme")
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Camp/Plaque/Content" unique_id=1239214825]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("plaque_camp")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
-[node name="Caption" type="Label" parent="Camp/Plaque" unique_id=1804925712]
-layout_mode = 0
-offset_left = 24.0
-offset_right = 78.0
-offset_bottom = 18.0
+[node name="Caption" type="Label" parent="Camp/Plaque/Content" unique_id=1804925712]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
 text = "本阵"
@@ -874,9 +914,12 @@ mouse_filter = 2
 texture = ExtResource("achievement_hall")
 expand_mode = 1
 stretch_mode = 4
+metadata/window_tile = 41
 metadata/camp_artwork = true
+metadata/ground_light = Vector4(0.69, 0.98, 0.47, 0.8)
 
 [node name="SoftShadow" type="ColorRect" parent="Achievements/GoldenPavilion" unique_id=1959460048]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 5.0
@@ -910,9 +953,11 @@ offset_bottom = -18.0
 mouse_filter = 2
 texture = ExtResource("achievement_board")
 expand_mode = 1
+metadata/roof_tile = 49
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Achievements/VotiveBoard" unique_id=2101613744]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 30.0
@@ -946,28 +991,49 @@ mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
 metadata/facility_ref = "plaque"
 
-[node name="Icon" type="TextureRect" parent="Achievements/Plaque" unique_id=782451175]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 1.0
-offset_right = 21.0
-offset_bottom = 17.0
+[node name="Content" type="HBoxContainer" parent="Achievements/Plaque"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("plaque_content_theme")
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Achievements/Plaque/Content" unique_id=782451175]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("plaque_achievements")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
-[node name="Caption" type="Label" parent="Achievements/Plaque" unique_id=1648269442]
-layout_mode = 0
-offset_left = 24.0
-offset_right = 78.0
-offset_bottom = 18.0
+[node name="Caption" type="Label" parent="Achievements/Plaque/Content" unique_id=1648269442]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
 text = "功绩阁"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
+
+[node name="PendingReward" type="Panel" parent="Achievements/Plaque/Content/Caption"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 3.0
+offset_top = -3.0
+offset_right = 9.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pending_dot")
 
 [node name="Pvp" type="Button" parent="." unique_id=13650968]
 texture_filter = 1
@@ -1003,9 +1069,12 @@ mouse_filter = 2
 texture = ExtResource("35_4vyuu")
 expand_mode = 1
 stretch_mode = 4
+metadata/window_tile = 42
 metadata/camp_artwork = true
+metadata/ground_light = Vector4(0.52, 0.87, 1.28, 0.26)
 
 [node name="SoftShadow" type="ColorRect" parent="Pvp/Watchtower" unique_id=616783413]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 85.0
@@ -1038,9 +1107,11 @@ offset_bottom = -20.0
 mouse_filter = 2
 texture = ExtResource("36_qnhl5")
 expand_mode = 1
+metadata/roof_tile = 48
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Pvp/PalisadeGate" unique_id=340731385]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_left = 6.0
@@ -1077,6 +1148,7 @@ expand_mode = 1
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Pvp/BarrelStack" unique_id=1501185212]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 21.0
@@ -1112,6 +1184,7 @@ expand_mode = 1
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Pvp/Weapons" unique_id=8663287]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 24.0
@@ -1145,22 +1218,29 @@ mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
 metadata/facility_ref = "plaque"
 
-[node name="Icon" type="TextureRect" parent="Pvp/Plaque" unique_id=696876543]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 1.0
-offset_right = 21.0
-offset_bottom = 17.0
+[node name="Content" type="HBoxContainer" parent="Pvp/Plaque"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("plaque_content_theme")
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Pvp/Plaque/Content" unique_id=696876543]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("plaque_pvp")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
-[node name="Caption" type="Label" parent="Pvp/Plaque" unique_id=602121127]
-layout_mode = 0
-offset_left = 24.0
-offset_right = 78.0
-offset_bottom = 18.0
+[node name="Caption" type="Label" parent="Pvp/Plaque/Content" unique_id=602121127]
+layout_mode = 2
+mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
 text = "竞技场"
@@ -1180,16 +1260,6 @@ mouse_filter = 2
 material = SubResource("air_material")
 metadata/camp_shader_motion = true
 
-[node name="Residents" parent="." unique_id=1580467679 instance=ExtResource("camp_residents")]
-anchors_preset = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 37.0
-offset_top = 34.0
-offset_right = -37.0
-offset_bottom = -2.0
-stations = PackedFloat32Array(0.22, 0.46, 0.62, 0.84, 0.09, 0.73)
-
 [node name="ForegroundScenery" parent="." unique_id=1825590372 instance=ExtResource("camp_foreground")]
 layout_mode = 1
 anchors_preset = 15
@@ -1207,22 +1277,23 @@ material = SubResource("lantern_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchor_left = 0.7
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 0.7
 anchor_bottom = 1.0
-offset_left = 171.0
+offset_left = -70.0
 offset_top = -49.0
-offset_right = 185.0
+offset_right = -56.0
 offset_bottom = -19.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("19_cnwr6")
 expand_mode = 1
+metadata/ground_light = Vector4(0.5, 1.0, 1.7, 0.67)
 
 [node name="SoftShadow" type="ColorRect" parent="ForegroundScenery/TownLantern" unique_id=1742017279]
+material = SubResource("backdrop_material")
 show_behind_parent = true
 layout_mode = 0
 offset_top = 30.0
@@ -1240,22 +1311,6 @@ offset_right = 12.0
 offset_bottom = 32.0
 mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
-
-[node name="Grass01" parent="ForegroundScenery" index="0" unique_id=669925192]
-offset_left = 6.0
-offset_top = 82.0
-offset_right = 26.0
-offset_bottom = 101.0
-
-[node name="MossRock01" parent="ForegroundScenery" index="1" unique_id=1341554763]
-offset_left = 217.0
-offset_right = 241.0
-
-[node name="Flowers01" parent="ForegroundScenery" index="2" unique_id=1022666367]
-offset_left = 14.0
-offset_top = 95.0
-offset_right = 38.0
-offset_bottom = 110.0
 
 [node name="CompactDock" type="Button" parent="." unique_id=12255588]
 texture_filter = 1
@@ -1378,9 +1433,12 @@ expand_icon = true
 metadata/game_ref = "quit"
 metadata/dock_ref = "quit"
 
-[node name="MessageTimer" type="Timer" parent="." unique_id=1239836941]
-wait_time = 4.0
-one_shot = true
+[node name="Thunder" type="AudioStreamPlayer" parent="."]
+script = ExtResource("thunder_sound")
+
+[node name="DaylightTimer" type="Timer" parent="."]
+wait_time = 0.5
+ignore_time_scale = true
 
 [editable path="Scenery"]
 [editable path="ForegroundScenery"]

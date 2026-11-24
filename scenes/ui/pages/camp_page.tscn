@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
 
 [ext_resource type="Script" path="res://scripts/views/camp_management.gd" id="page"]
@@ -334,6 +335,7 @@ text = "—"
 theme_type_variation = "SectionLabel"
 
 [node name="Scroll" type="ScrollContainer" parent="." unique_id=1960566314]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

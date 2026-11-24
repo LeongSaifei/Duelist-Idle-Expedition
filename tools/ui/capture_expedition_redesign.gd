@@ -14,7 +14,7 @@ func run() -> void:
 	Engine.max_fps=60
 	DirAccess.make_dir_recursive_absolute(OUT)
 	var game:=Game.instantiate();root.add_child(game)
-	var model:=Model.new();model.state.camp=23;model.state.region=1;model.state.unlocked=1;model.state.party=["knight","ranger","cleric"]
+	var model:=Model.new();model.state.camp=23;model.state.region=1;model.state.unlocked=1;model.state.party=["knight","ranger"]
 	for member in model.state.roster:member.level=14
 	for i in range(4):model.state.cleared.append(Expedition.stage_id_at(5+i))
 	game.render(model.snapshot())
@@ -27,6 +27,8 @@ func run() -> void:
 	window.get_texture().get_image().save_png(OUT+"entry.png")
 	provider.request_stage(Expedition.stage_id_at(8));await settle(8)
 	window.get_texture().get_image().save_png(OUT+"preparation.png")
+	game.expedition.team_button.pressed.emit();await settle()
+	window.get_texture().get_image().save_png(OUT+"formation.png")
 	game.expedition.start_button.pressed.emit();await settle(2)
 	assert(game.expedition.loading_overlay.visible)
 	window.get_texture().get_image().save_png(OUT+"loading.png")
@@ -40,6 +42,8 @@ func run() -> void:
 	provider.abort_run();await settle(6)
 	window.size=window.min_size;await settle(10)
 	window.get_texture().get_image().save_png(OUT+"minimum.png")
+	game.expedition.team_button.pressed.emit();await settle()
+	window.get_texture().get_image().save_png(OUT+"formation-minimum.png")
 	controller.unbind_provider();game.free();await process_frame
-	print("PASS: native three-card preparation, selected stage, real resource progress, loaded battle, minimum layout")
+	print("PASS: native formation shelf and preparation, selected stage, real resource progress, loaded battle, minimum layout")
 	quit()

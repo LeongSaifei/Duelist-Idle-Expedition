@@ -4,7 +4,7 @@ const DOCK_CANVAS := Vector2i(1280, 160)
 const MANAGEMENT_SIZE := Vector2i(1120, 556)
 const MAP_SIZE := Vector2i(1120, 700)
 const DIALOG_SIZE := Vector2i(560, 440)
-const FLOATING_SIZE := Vector2i(360, 208)
+const FLOATING_SIZE := Vector2i(360, 160)
 const CONCEALED_SIZE := Vector2i(40, 40)
 const MIN_MANAGEMENT := Vector2i(760, 300)
 

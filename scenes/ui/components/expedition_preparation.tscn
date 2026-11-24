@@ -1,9 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
 
 [ext_resource type="Script" path="res://scripts/views/expedition_page.gd" id="1_amm4t"]
 [ext_resource type="Script" path="res://scripts/views/expedition_map.gd" id="2_pxfms"]
+
+[sub_resource type="StyleBoxFlat" id="footer_paper"]
+bg_color = Color(0.938, 0.912, 0.844, 1)
+border_width_top = 1
+border_color = Color(0.74, 0.68, 0.56, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 
 [node name="ExpeditionPreparation" type="VBoxContainer" unique_id=982220401]
 layout_mode = 2
@@ -21,64 +30,15 @@ layout_mode = 2
 size_flags_vertical = 3
 metadata/expedition_ref = "arena_host"
 
-[node name="DashboardScroll" type="ScrollContainer" parent="FullView/ArenaHost"]
+[node name="Dashboard" type="VBoxContainer" parent="FullView/ArenaHost"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-horizontal_scroll_mode = 0
+theme_override_constants/separation = 0
 metadata/expedition_ref = "dashboard"
 
-[node name="Dashboard" type="BoxContainer" parent="FullView/ArenaHost/DashboardScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 12
-metadata/expedition_ref = "dashboard_row"
-
-[node name="MapPanel" type="PanelContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-metadata/expedition_ref = "map_panel"
-
-[node name="MapColumn" type="VBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="MapHeading" type="HBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn"]
-layout_mode = 2
-
-[node name="MapTitles" type="VBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapHeading"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="RegionTitle" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapHeading/MapTitles"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "行军绘卷"
-metadata/expedition_ref = "region_title"
-
-[node name="RouteProgress" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapHeading/MapTitles"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = "循山而行 · 选择一处征途"
-metadata/expedition_ref = "route_progress"
-
-[node name="CodexButton" type="Button" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapHeading" unique_id=720127390]
-layout_mode = 2
-size_flags_vertical = 4
-text = "图鉴"
-custom_minimum_size = Vector2(56,28)
-metadata/expedition_ref = "codex_button"
-
-[node name="StageButton" type="Button" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapHeading" unique_id=1213438735]
-layout_mode = 2
-custom_minimum_size = Vector2(0,28)
-text = "前往下一关"
-metadata/expedition_ref = "stage_button"
-
-[node name="MapView" type="Control" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn" unique_id=1709026273]
+[node name="MapView" type="Control" parent="FullView/ArenaHost/Dashboard" unique_id=1709026273]
 layout_mode = 2
 custom_minimum_size = Vector2(0,240)
 size_flags_vertical = 3
@@ -87,7 +47,7 @@ mouse_filter = 1
 script = ExtResource("2_pxfms")
 metadata/expedition_ref = "map_view"
 
-[node name="EmptyState" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/MapPanel/MapColumn/MapView" unique_id=1140470587]
+[node name="EmptyState" type="Label" parent="FullView/ArenaHost/Dashboard/MapView" unique_id=1140470587]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -95,105 +55,105 @@ text = "尚无可前往的征途"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PreparationRow" type="BoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard" unique_id=1815619811]
+[node name="Footer" type="PanelContainer" parent="FullView/ArenaHost/Dashboard"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,0)
-theme_override_constants/separation = 8
+theme_override_styles/panel = SubResource("footer_paper")
+tooltip_text = "拖动地图浏览，点选关卡"
+
+[node name="PreparationRow" type="HBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer" unique_id=1815619811]
+layout_mode = 2
+theme_override_constants/separation = 16
 metadata/expedition_ref = "preparation_row"
 
-[node name="StagePanel" type="PanelContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow"]
+[node name="StageDetails" type="VBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow"]
 layout_mode = 2
-metadata/expedition_ref = "stage_panel"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
 
-[node name="StageDetails" type="VBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel"]
+[node name="Destination" type="HBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="StageName" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel/StageDetails"]
+[node name="StageName" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "选择一处征途"
-autowrap_mode = 3
+mouse_filter = 1
+text = "选择关卡"
 metadata/expedition_ref = "stage_name"
 
-[node name="StageSeal" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel/StageDetails"]
+[node name="StageSeal" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination"]
 layout_mode = 2
+visible = false
+mouse_filter = 1
+size_flags_horizontal = 3
 theme_type_variation = "CaptionLabel"
-text = "此行目的地"
+text_overrun_behavior = 3
 metadata/expedition_ref = "stage_seal"
 
-[node name="StageDescription" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel/StageDetails"]
+[node name="RewardLabel" type="RichTextLabel" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails"]
+visible = false
 layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = "在绘卷上选择地点，查看此次行军的详情。"
-autowrap_mode = 3
-metadata/expedition_ref = "stage_description"
-
-[node name="RewardLabel" type="RichTextLabel" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel/StageDetails"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
 script = ExtResource("resource_text")
 metadata/expedition_ref = "reward_label"
 
-[node name="PartyPanel" type="PanelContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow"]
-layout_mode = 2
-size_flags_vertical = 3
-metadata/expedition_ref = "party_panel"
-
-[node name="PartyDetails" type="VBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="PartyHeading" type="HBoxContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails"]
-layout_mode = 2
-
-[node name="PartyTitle" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails/PartyHeading"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "同行旅团"
-theme_type_variation = "BodyLabel"
-
-[node name="PartyCount" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails/PartyHeading"]
+[node name="Status" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails" unique_id=1069384803]
+visible = false
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+metadata/expedition_ref = "status"
+
+[node name="Party" type="HBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+metadata/expedition_ref = "party_panel"
+
+[node name="PartyHeading" type="VBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="TeamButton" type="Button" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading" unique_id=60685269]
+layout_mode = 2
+text = "编队"
+custom_minimum_size = Vector2(48, 26)
+metadata/expedition_ref = "team_button"
+
+[node name="PartyCount" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
 metadata/expedition_ref = "party_count"
 
-[node name="PartyGrid" type="GridContainer" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails"]
+[node name="PartyGrid" type="GridContainer" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party"]
 layout_mode = 2
-size_flags_horizontal = 4
-columns = 3
+size_flags_vertical = 4
 theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
 metadata/expedition_ref = "party_grid"
 
-[node name="PartyEmpty" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails"]
+[node name="PartyEmpty" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party"]
 layout_mode = 2
-text = "尚无同行者，先去旅团整备。"
-autowrap_mode = 3
+visible = false
+text = "尚无成员"
 theme_type_variation = "CaptionLabel"
 metadata/expedition_ref = "party_empty"
 
-[node name="TeamButton" type="Button" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/PartyPanel/PartyDetails/PartyHeading" unique_id=60685269]
+[node name="ActionDivider" type="ColorRect" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,28)
-text = "调整编队"
-metadata/expedition_ref = "team_button"
+size_flags_vertical = 4
+custom_minimum_size = Vector2(1, 28)
+color = Color(0.74, 0.68, 0.56, 0.65)
+mouse_filter = 2
 
-[node name="StartButton" type="Button" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow" unique_id=1433064506]
+[node name="StartButton" type="Button" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow" unique_id=1433064506]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
+size_flags_vertical = 4
+custom_minimum_size = Vector2(96, 36)
 theme_type_variation = "PrimaryButton"
 text = "启程"
 disabled = true
 metadata/expedition_ref = "start_button"
-
-[node name="Status" type="Label" parent="FullView/ArenaHost/DashboardScroll/Dashboard/PreparationRow/StagePanel/StageDetails" unique_id=1069384803]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-text = "请选择一处征途。"
-autowrap_mode = 3
-metadata/expedition_ref = "status"
 
 [node name="StageSummary" type="Label" parent="FullView" unique_id=674639051]
 visible = false

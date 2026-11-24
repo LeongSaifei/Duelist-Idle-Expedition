@@ -59,7 +59,7 @@ func _ready() -> void:
 				stage_landmarks[str(item.get("stage_id", ""))] = key
 				regional_landmarks[str(item.get("region_index", 0)) + ":" + str(item.get("landmark_kind", ""))] = key
 	for style in ["normal","hover","pressed","hover_pressed","disabled","focus"]:add_theme_stylebox_override(style,StyleBoxEmpty.new())
-	for color in ["font_color","font_hover_color","font_pressed_color","font_disabled_color","font_focus_color","font_outline_color"]:add_theme_color_override(color,Color.TRANSPARENT)
+	for color in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_disabled_color","font_focus_color","font_outline_color"]:add_theme_color_override(color,Color.TRANSPARENT)
 	cast_shadow = TextureRect.new()
 	cast_shadow.name = "LandmarkShadow"
 	cast_shadow.show_behind_parent = true

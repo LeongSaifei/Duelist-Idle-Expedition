@@ -16,7 +16,6 @@ func run() -> void:
  viewport.add_child(dock)
  dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  TextureMotion.apply(dock,false)
- dock.get_node("Residents").hide()
  dock.get_node("ForegroundScenery").hide()
  var entrance: Button=dock.get_node("Camp")
  entrance.set_motion_enabled(false)

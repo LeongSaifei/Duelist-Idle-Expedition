@@ -13,13 +13,23 @@
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/ginkgo.tres" id="art_10"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/maple_tree.tres" id="art_11"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cherry_tree.tres" id="art_12"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/plum_tree.tres" id="art_13"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/bamboo.tres" id="art_14"]
 [ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_sky.gdshader" id="sky_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_ground.gdshader" id="ground_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]
+
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+[ext_resource type="Script" path="res://scripts/views/camp_falling_leaves.gd" id="leaf_script"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_leaf_piles.gdshader" id="pile_shader"]
+
+[sub_resource type="ShaderMaterial" id="pile_material"]
+resource_local_to_scene = true
+shader = ExtResource("pile_shader")
+
+[sub_resource type="ShaderMaterial" id="backdrop_material"]
+shader = ExtResource("backdrop_shader")
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 resource_local_to_scene = true
@@ -37,6 +47,13 @@ shader_parameter/grass = 1.0
 [sub_resource type="ShaderMaterial" id="foliage_material"]
 resource_local_to_scene = true
 shader = ExtResource("foliage_shader")
+shader_parameter/canopy_bend_pixels = 11.0
+
+[sub_resource type="ShaderMaterial" id="cherry_material"]
+resource_local_to_scene = true
+shader = ExtResource("foliage_shader")
+shader_parameter/spring_blossoms = true
+shader_parameter/canopy_bend_pixels = 14.0
 
 [node name="CampScenery" type="Control" unique_id=1110633044]
 texture_filter = 1
@@ -59,6 +76,7 @@ mouse_filter = 2
 color = Color(0.780392, 0.878431, 0.882353, 1)
 
 [node name="SandHills01" type="TextureRect" parent="." unique_id=1470903328]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = -70.0
@@ -70,6 +88,7 @@ texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="SandHills02" type="TextureRect" parent="." unique_id=160729770]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 328.0
@@ -81,6 +100,7 @@ texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="SandHills03" type="TextureRect" parent="." unique_id=1696403925]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 806.0
@@ -93,6 +113,7 @@ expand_mode = 1
 flip_h = true
 
 [node name="SandHills04" type="TextureRect" parent="." unique_id=1379241969]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 1227.0
@@ -105,6 +126,7 @@ expand_mode = 1
 flip_h = true
 
 [node name="CloudFuji01" type="TextureRect" parent="." unique_id=1223729519]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 839.0
@@ -116,6 +138,7 @@ texture = ExtResource("art_1")
 expand_mode = 1
 
 [node name="HillCastle01" type="TextureRect" parent="." unique_id=829451534]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = -26.0
@@ -127,6 +150,7 @@ texture = ExtResource("art_2")
 expand_mode = 1
 
 [node name="PinePeak01" type="TextureRect" parent="." unique_id=1373252369]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 270.0
@@ -138,6 +162,7 @@ texture = ExtResource("art_3")
 expand_mode = 1
 
 [node name="TwinWaterfall01" type="TextureRect" parent="." unique_id=1703446900]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 416.0
@@ -149,6 +174,7 @@ texture = ExtResource("art_4")
 expand_mode = 1
 
 [node name="BonsaiIslands01" type="TextureRect" parent="." unique_id=2030719207]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 193.0
@@ -160,6 +186,7 @@ texture = ExtResource("art_5")
 expand_mode = 1
 
 [node name="ShrineIsland01" type="TextureRect" parent="." unique_id=539523405]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 937.0
@@ -171,6 +198,7 @@ texture = ExtResource("art_6")
 expand_mode = 1
 
 [node name="CastleCity01" type="TextureRect" parent="." unique_id=1795678567]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 74.0
@@ -182,6 +210,7 @@ texture = ExtResource("art_7")
 expand_mode = 1
 
 [node name="MountainMonastery01" type="TextureRect" parent="." unique_id=793985352]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 634.0
@@ -193,6 +222,7 @@ texture = ExtResource("art_8")
 expand_mode = 1
 
 [node name="GoldenHall01" type="TextureRect" parent="." unique_id=1119842250]
+material = SubResource("backdrop_material")
 texture_filter = 1
 layout_mode = 0
 offset_left = 1088.0
@@ -226,6 +256,7 @@ mouse_filter = 2
 color = Color(0.815686, 0.741176, 0.572549, 1)
 
 [node name="PathEdge" type="ColorRect" parent="." unique_id=1646863664]
+material = SubResource("backdrop_material")
 layout_mode = 0
 offset_top = 121.0
 anchor_right = 1.0
@@ -234,30 +265,18 @@ offset_bottom = 124.0
 mouse_filter = 2
 color = Color(0.6, 0.529412, 0.407843, 1)
 
-[node name="Ginkgo01" type="TextureRect" parent="." unique_id=1802485300]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-modulate = Color(1, 1, 1, 0.74)
-texture_filter = 1
-layout_mode = 0
-offset_left = 211.0
-offset_top = 44.0
-offset_right = 250.0
-offset_bottom = 103.0
-mouse_filter = 2
-texture = ExtResource("art_10")
-expand_mode = 1
-
 [node name="MapleTree01" type="TextureRect" parent="." unique_id=1009653032]
 material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 modulate = Color(1, 1, 1, 0.74)
 texture_filter = 1
-layout_mode = 0
-offset_left = 563.0
-offset_top = 30.0
-offset_right = 639.0
-offset_bottom = 100.0
+layout_mode = 1
+anchor_left = 0.6
+anchor_right = 0.6
+offset_left = -26.0
+offset_top = 57.0
+offset_right = 22.0
+offset_bottom = 101.0
 mouse_filter = 2
 texture = ExtResource("art_11")
 expand_mode = 1
@@ -267,128 +286,55 @@ material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 modulate = Color(1, 1, 1, 0.74)
 texture_filter = 1
-layout_mode = 0
-offset_left = 988.0
-offset_top = 11.0
-offset_right = 1047.0
-offset_bottom = 100.0
-mouse_filter = 2
-texture = ExtResource("art_10")
-expand_mode = 1
-flip_h = true
-
-[node name="MapleTree02" type="TextureRect" parent="." unique_id=1553111986]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-modulate = Color(1, 1, 1, 0.74)
-texture_filter = 1
-layout_mode = 0
-offset_left = 226.0
-offset_top = 59.0
-offset_right = 280.0
-offset_bottom = 109.0
-mouse_filter = 2
-texture = ExtResource("art_11")
-expand_mode = 1
-
-[node name="Ginkgo03" type="TextureRect" parent="." unique_id=1313984541]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-modulate = Color(1, 1, 1, 0.74)
-texture_filter = 1
-layout_mode = 0
-offset_left = 658.0
-offset_top = 49.0
-offset_right = 691.0
-offset_bottom = 100.0
-mouse_filter = 2
-texture = ExtResource("art_10")
-expand_mode = 1
-flip_h = true
-
-[node name="MapleTree03" type="TextureRect" parent="." unique_id=1288544254]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-modulate = Color(1, 1, 1, 0.74)
-texture_filter = 1
-layout_mode = 0
-offset_left = 954.0
-offset_top = 41.0
-offset_right = 1017.0
-offset_bottom = 100.0
-mouse_filter = 2
-texture = ExtResource("art_11")
-expand_mode = 1
-flip_h = true
-
-[node name="Ginkgo04" type="TextureRect" parent="." unique_id=1798806340]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-modulate = Color(1, 1, 1, 0.74)
-texture_filter = 1
-layout_mode = 0
-offset_left = 1150.0
-offset_top = 49.0
-offset_right = 1183.0
-offset_bottom = 100.0
+layout_mode = 1
+anchor_left = 0.8
+anchor_right = 0.8
+offset_left = -6.0
+offset_top = 45.0
+offset_right = 29.0
+offset_bottom = 98.0
 mouse_filter = 2
 texture = ExtResource("art_10")
 expand_mode = 1
 flip_h = true
 
 [node name="CherryTree01" type="TextureRect" parent="." unique_id=1949372339]
-material = SubResource("foliage_material")
+material = SubResource("cherry_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
-offset_left = 15.0
-offset_top = 19.0
-offset_right = 122.0
-offset_bottom = 106.0
+offset_left = -12.0
+offset_top = 40.0
+offset_right = 64.0
+offset_bottom = 102.0
 mouse_filter = 2
 texture = ExtResource("art_12")
 expand_mode = 1
-
-[node name="PlumTree01" type="TextureRect" parent="." unique_id=1888326548]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 672.0
-offset_top = 21.0
-offset_right = 773.0
-offset_bottom = 107.0
-mouse_filter = 2
-texture = ExtResource("art_13")
-expand_mode = 1
-flip_h = true
 
 [node name="Bamboo01" type="TextureRect" parent="." unique_id=658015223]
 material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
-layout_mode = 0
-offset_left = 1162.0
-offset_top = 53.0
-offset_right = 1207.0
-offset_bottom = 110.0
+layout_mode = 1
+anchor_left = 1
+anchor_right = 1
+offset_left = -30.0
+offset_top = 62.0
+offset_right = 2.0
+offset_bottom = 103.0
 mouse_filter = 2
 texture = ExtResource("art_14")
 expand_mode = 1
 
-[node name="CherryTree02" type="TextureRect" parent="." unique_id=637778048]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
+[node name="LeafPiles" type="TextureRect" parent="."]
+material = SubResource("pile_material")
+anchor_right = 1.0
+offset_top = 101.0
+offset_bottom = 117.0
 texture_filter = 1
-layout_mode = 0
-offset_left = 995.0
-offset_top = 35.0
-offset_right = 1080.0
-offset_bottom = 105.0
-mouse_filter = 2
-texture = ExtResource("art_12")
 expand_mode = 1
-flip_h = true
+mouse_filter = 2
 
-[node name="ResidentGround" type="Marker2D" parent="." unique_id=1777681523]
-position = Vector2(0, 105)
+[node name="FallingLeaves" type="Node2D" parent="."]
+material = SubResource("backdrop_material")
+script = ExtResource("leaf_script")

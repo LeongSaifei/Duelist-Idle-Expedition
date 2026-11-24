@@ -89,9 +89,28 @@ func adapt(short: bool, narrow := false) -> void:
 		compact_surface = short
 		add_theme_stylebox_override("panel",UI.ornament("f5efdf","b6a17c",8 if short else 12))
 	# Keep actions reachable at minimum window height; trim secondary text first.
-	navigation.visible = true
+	navigation.visible = not idle_only
 	badge.visible = not short
 	subtitle.visible = not short
 	title.theme_type_variation = "HeadingLabel" if short else "DisplayLabel"
 	speed.visible = not narrow
 	animation_info.visible = false
+
+
+func use_residence_stage() -> void:
+	stage.ground_ratio = 0.80
+	stage.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	preview.ground_ratio = 0.80
+	preview.scale_step = 0.25
+	preview.focus_idle_camera = true
+	preview.preserve_relative_size = true
+	idle_only = true
+	var light := ShaderMaterial.new()
+	light.shader = preload("res://assets/ui/shaders/portrait_actor_light.gdshader")
+	preview.actor.material = light
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.focus_mode = Control.FOCUS_NONE
+	stage.tooltip_text = ""
+	$Content/ActionRow.hide()
+	navigation.hide()

@@ -72,18 +72,33 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not game.refs.has("history") and not page.has_node("Scroll/Content/JournalToggle"), "camp overview: retired journal is absent from saved and runtime UI")
 	game.show_message("营地设计验证")
 	check.call(game.events.back()=="营地设计验证", "camp overview: deleting the journal preserves ordinary notification delivery")
+	var header: HBoxContainer = game.camp_dock.get_node("CampBadge")
+	var badge = header.get_node("Level")
+	game.set_save_status("保存失败", true)
+	await tree.process_frame
+	check.call(header.is_visible_in_tree() and badge.number.text == "8" and badge.stamp.text == "LV" and not header.is_ancestor_of(game.refs.toast), "camp level stays visible through activity and save feedback")
+	var content: Rect2 = header.get_node("Caption").get_global_rect().merge(badge.get_global_rect())
+	var left_inset: float = content.position.x - game.camp_dock.get_global_rect().position.x
+	check.call(is_equal_approx(left_inset, 8.0) and absf(content.get_center().y - header.get_global_rect().get_center().y) <= 1, "camp caption has a small left margin and the level group stays vertically centered")
 	model.state.camp = 12
 	game.render(model.snapshot())
+	check.call(badge.number.text == "12", "camp level stamp follows the model across a change to two digits")
 	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "本境已筑成", "camp overview: the region ceiling replaces costs with the actual progression gate")
 	page.set_motion_enabled(false)
 	var art = page.art
 	check.call(not art.is_processing() and art.elapsed==0 and art.get_node("House").material.get_shader_parameter("elapsed")==0.0, "camp overview: reduced motion freezes building light, smoke and wind")
 	var paths := {}
+	var matching_windows := true
 	for level in range(1,40):
 		art.set_level(level)
+		game.camp_dock.set_headquarters_level(level)
+		var overview_tile: int = art.get_node("House").material.get_shader_parameter("window_tile")
+		var dock_tile: int = game.camp_dock.get_node("Camp/ThatchHouse").material.get_shader_parameter("window_tile")
+		matching_windows = matching_windows and overview_tile == level - 1 and dock_tile == overview_tile
 		var texture: Texture2D = art.get_node("House").texture
 		if texture != null: paths[texture.resource_path]=true
 	check.call(paths.size()==39, "camp overview: every reachable camp level has its own original building artwork")
+	check.call(matching_windows, "dock and overview select the matching window mask at every headquarters level")
 	check.call(art.get_node("House").texture.get_size()==Vector2(512,448), "camp overview: all building upgrades use a fixed canvas and grounded baseline")
 
 	game.queue_free()

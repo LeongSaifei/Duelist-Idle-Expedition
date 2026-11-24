@@ -6,6 +6,22 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 const TOP := 32.0
 const RAIL := 36.0
 const TAB_WIDTH := 104.0
+signal clock_updated(minute: int)
+const Calendar = preload("res://scripts/views/camp_calendar.gd")
+signal environment_changed(conditions: Dictionary)
+const DAY_CYCLE_SECONDS := Calendar.CYCLE
+var calendar := Calendar.new()
+var weather := preload("res://scripts/views/camp_weather_transition.gd").new()
+const TextureMotion = preload("res://scripts/views/camp_texture_motion.gd")
+const FoliageShader = preload("res://assets/ui/shaders/camp_foliage.gdshader")
+var thunder_enabled := true
+var temperature := 0.0
+var wind := 0.0
+var foliage: Array[TextureRect] = []
+var conditions := {}
+const MINUTES_PER_DAY := 1440
+var clock_offset_seconds := 0.0
+var preview_minute := -1
 ## 顶栏仅展示有库存的资源，按内容收紧；窄窗口使用两行。
 const RESOURCES := [
 	{"key": "gold", "icon": "coin", "tip": "金币 · 招募、升级与营火扩建", "color": "gold"},
@@ -29,23 +45,34 @@ const RESOURCE_COLORS := {
 var refs := {}
 var nav := {}
 var background_texture: Texture2D
+var daylight := Vector3.ZERO
 var scenery: Control
 var foreground_scenery: Control
-@onready var residents: Control = $Residents
-var message_timer: Timer
-var save_failed := false
+var ground_light_receivers: Array[Control] = []
+var ground_light_sources: Array[TextureRect] = []
 var resource_width := 524.0
-var status_width := 210.0
 
 func _ready() -> void:
+	set_process(false)
 	refs = Bindings.collect(self, "dock_ref")
 	nav = Bindings.collect(self, "dock_nav")
 	scenery = $Scenery
 	foreground_scenery = $ForegroundScenery
-	message_timer = $MessageTimer
+	ground_light_receivers.assign([scenery.get_node("GrassGround"), scenery.get_node("Path")])
+	for art in find_children("*", "TextureRect", true, false):
+		if art.texture is AnimatedTexture and art.material is ShaderMaterial and art.material.shader == FoliageShader:
+			foliage.append(art)
+		if art.get_meta("camp_artwork", false) or art.has_meta("ground_light"):
+			ground_light_receivers.append(art)
+		if art.has_meta("ground_light"):
+			ground_light_sources.append(art)
 	_ensure_extra_resources()
 	_style_chrome()
-	message_timer.timeout.connect(func(): refs.toast.visible = false; _update_status())
+	if not Engine.is_editor_hint():
+		calendar.origin = Calendar.date_number(Time.get_date_dict_from_system()) - Calendar.cycle_day(Time.get_unix_time_from_system())
+		$DaylightTimer.timeout.connect(_sync_daylight)
+		$DaylightTimer.start()
+		_sync_daylight()
 	for button in [refs.home, nav.expedition]:
 		button.mouse_entered.connect(queue_redraw)
 		button.mouse_exited.connect(queue_redraw)
@@ -54,6 +81,188 @@ func _ready() -> void:
 		button.toggled.connect(func(_pressed): queue_redraw())
 	resized.connect(arrange)
 	arrange()
+
+## X is darkness, Y is twilight and Z is the direction of the low sun.
+static func daylight_at(seconds: float) -> Vector3:
+	var angle := fposmod(seconds, DAY_CYCLE_SECONDS) * TAU / DAY_CYCLE_SECONDS
+	var darkness := (1.0 - cos(angle)) * 0.5
+	var twilight := 1.0 - smoothstep(0.0, 0.46, absf(darkness - 0.48))
+	return Vector3(darkness, twilight, sin(angle))
+
+# The existing cycle starts at noon. The settings control uses midnight as zero.
+static func _phase_for_minute(minute: int) -> float:
+	return (float(minute) / MINUTES_PER_DAY - 0.5) * DAY_CYCLE_SECONDS
+
+func restore_environment(values: Dictionary) -> void:
+	var stored: Variant = values.get("camp_environment", {})
+	var state: Dictionary = stored if stored is Dictionary else {}
+	var offset: Variant = values.get("camp_clock_offset", 0.0)
+	preview_minute = -1
+	clock_offset_seconds = 0.0
+	if (offset is float or offset is int) and is_finite(float(offset)):
+		clock_offset_seconds = fposmod(float(offset), DAY_CYCLE_SECONDS)
+	var cycle := Calendar.cycle_day(Time.get_unix_time_from_system() + clock_offset_seconds)
+	var origin: Variant = state.get("origin")
+	calendar.origin = Calendar.date_number(Time.get_date_dict_from_system()) - cycle
+	if origin is int and absi(origin) < 10000000:
+		calendar.origin = origin
+	calendar.season_override = _read_override(state, "season", Calendar.SEASONS.size())
+	calendar.weather_override = _read_override(state, "weather", Calendar.WEATHERS.size())
+	calendar.overrides.clear()
+	var overrides: Variant = state.get("overrides", {})
+	if overrides is Dictionary and state.get("developer", false) == true:
+		for key in ["wind", "direction", "rain", "snow", "temperature"]:
+			var value: Variant = overrides.get(key)
+			var low := -20 if key == "temperature" else 0
+			var high := 40 if key == "temperature" else (1 if key == "direction" else 100)
+			if value is int and value >= low and value <= high:
+				calendar.overrides[key] = value
+	conditions = {}
+	var saved: Variant = state.get("transition", {})
+	_sync_daylight(Time.get_unix_time_from_system(), false, saved if saved is Dictionary else {})
+	scenery.get_node("FallingLeaves").restore(state.get("leaf_piles"), conditions.day, calendar.season_override >= 0)
+
+func _read_override(state: Dictionary, key: String, count: int) -> int:
+	var selection: Variant = state.get(key, -1)
+	return selection if selection is int and selection >= -1 and selection < count and state.get("developer", false) == true else -1
+
+func refresh_environment() -> void:
+	_sync_daylight(Time.get_unix_time_from_system(), true)
+
+func set_calendar_date(date: Dictionary) -> void:
+	calendar.origin = Calendar.date_number(date) - Calendar.cycle_day(Time.get_unix_time_from_system() + clock_offset_seconds)
+	refresh_environment()
+
+func preview_clock(minute: int) -> void:
+	preview_minute = clampi(minute, 0, MINUTES_PER_DAY - 1)
+	_sync_daylight()
+
+func resume_clock() -> void:
+	var phase := _phase_for_minute(preview_minute)
+	var now := Time.get_unix_time_from_system()
+	var selected_day := int(conditions.day)
+	clock_offset_seconds = fposmod(phase - now, DAY_CYCLE_SECONDS)
+	calendar.origin = selected_day - Calendar.cycle_day(now + clock_offset_seconds)
+	preview_minute = -1
+	_sync_daylight()
+
+func _process(_delta: float) -> void:
+	var now := Time.get_unix_time_from_system()
+	if preview_minute < 0 and calendar.origin + Calendar.cycle_day(now + clock_offset_seconds) != conditions.day:
+		_sync_daylight(now)
+	else:
+		_update_weather(now)
+
+func set_thunder_enabled(enabled: bool) -> void:
+	thunder_enabled = enabled
+	$Thunder.set_strength(weather.storm.z if enabled else 0.0)
+
+func _update_weather(now: float) -> void:
+	weather.sample(now)
+	scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
+	$Thunder.set_strength(weather.storm.z if thunder_enabled else 0.0)
+	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates)
+	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm)
+	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness)
+	RenderingServer.global_shader_parameter_set(&"camp_ice", Vector2(weather.ice, weather.crust))
+	RenderingServer.global_shader_parameter_set(&"camp_roof_drip", weather.roof_drip)
+	RenderingServer.global_shader_parameter_set(&"camp_snow_depth", weather.snow_depth)
+	RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, weather.sky.z))
+	set_process(weather.active)
+
+func _update_wind(value: float) -> void:
+	wind = value
+	RenderingServer.global_shader_parameter_set(&"camp_wind", value)
+	scenery.get_node("FallingLeaves").set_conditions(conditions.season, value)
+	for plant in foliage:
+		var speed := absf(value) * 1.6
+		if plant.get_meta("camp_wind_speed", -1.0) != speed:
+			plant.set_meta("camp_wind_speed", speed)
+			TextureMotion.configure_texture(plant, plant.get_meta("camp_motion_enabled", true))
+			plant.texture.speed_scale = speed
+
+func set_motion_enabled(enabled: bool) -> void:
+	TextureMotion.apply(self, enabled)
+	scenery.get_node("FallingLeaves").set_motion_enabled(enabled)
+
+func _sync_daylight(now := Time.get_unix_time_from_system(), manual := false, saved: Dictionary = {}) -> void:
+	# An absolute UTC clock keeps the same phase across sleep, exits and reloads.
+	var seconds := now + clock_offset_seconds
+	var day := calendar.origin + Calendar.cycle_day(seconds)
+	if preview_minute >= 0:
+		day = conditions.get("day", day)
+	if manual or conditions.get("day") != day:
+		var previous_day: int = conditions.get("day", day + 1)
+		conditions = calendar.conditions(day)
+		var forecast: int = conditions.weather
+		var rates := calendar.precipitation(forecast)
+		if manual:
+			weather.sample(now)
+			_set_thermal_clock(conditions.season)
+			weather.change_to(forecast, now, rates)
+		else:
+			_resume_weather(previous_day, day, now, saved)
+		environment_changed.emit(conditions)
+	if weather.held_minute != preview_minute or weather.clock_offset != clock_offset_seconds:
+		weather.sample(now)
+		_set_thermal_clock(conditions.season)
+	_update_weather(now)
+	temperature = weather.temperature_at(now)
+	var phase := fposmod(seconds, DAY_CYCLE_SECONDS)
+	# Absolute Unix timestamps have sub-microsecond rounding at minute boundaries.
+	var minute := floori((phase / DAY_CYCLE_SECONDS + 0.5) * MINUTES_PER_DAY + 0.000001) % MINUTES_PER_DAY
+	if preview_minute >= 0:
+		minute = preview_minute
+		phase = _phase_for_minute(minute)
+	_update_wind(calendar.wind_at(day, minute))
+	daylight = daylight_at(phase)
+	clock_updated.emit(minute)
+	RenderingServer.global_shader_parameter_set(&"camp_daylight", daylight)
+	if background_texture != null:
+		queue_redraw()
+
+func _set_thermal_clock(season: int) -> void:
+	weather.held_temperature = calendar.overrides.get("temperature", NAN)
+	weather.season = season
+	weather.held_minute = preview_minute
+	weather.clock_offset = clock_offset_seconds
+
+func _resume_weather(previous_day: int, day: int, now: float, saved: Dictionary) -> void:
+	var midnight := (Calendar.cycle_day(now + clock_offset_seconds) - 0.5) * DAY_CYCLE_SECONDS - clock_offset_seconds
+	# Each uninterrupted forecast spans a complete warm and cold phase.
+	# Reconstruct the two preceding days when there is no recent checkpoint.
+	var first := day - 2
+	# With a pinned frost, yesterday's daytime thaw no longer clears older ice.
+	if calendar.overrides.get("temperature", 1) <= 0:
+		first = mini(first, previous_day)
+		var tick: Variant = saved.get("surface_tick")
+		if tick is int and tick >= 0 and tick <= now:
+			var checkpoint_day := calendar.origin + Calendar.cycle_day(float(tick) + clock_offset_seconds)
+			if saved.get("day") == checkpoint_day:
+				first = mini(first, checkpoint_day)
+	var continuing := previous_day >= first and previous_day < day
+	if continuing:
+		first = previous_day
+	elif saved.get("day") is int and saved.day >= first and saved.day <= day:
+		first = saved.day
+	var state := calendar.conditions(first)
+	var rates := calendar.precipitation(state.weather)
+	var start := midnight - (day - first) * DAY_CYCLE_SECONDS
+	_set_thermal_clock(state.season)
+	if not continuing:
+		var until := minf(now, start + DAY_CYCLE_SECONDS)
+		if not weather.restore(saved, first, state.weather, until, rates):
+			weather.settle(state.weather, rates, start)
+	if is_finite(weather.held_temperature) and calendar.weather_override >= 0:
+		# A pinned forecast and temperature use identical surface physics across midnight.
+		_set_thermal_clock(conditions.season)
+		return
+	for next_day in range(first + 1, day + 1):
+		start += DAY_CYCLE_SECONDS
+		weather.sample(start)
+		state = calendar.conditions(next_day)
+		_set_thermal_clock(state.season)
+		weather.change_to(state.weather, start, calendar.precipitation(state.weather))
 
 ## 同时提供 game_ref 与 dock_ref，供界面绑定和资源变化反馈使用。
 func _ensure_extra_resources() -> void:
@@ -88,14 +297,35 @@ func _ensure_extra_resources() -> void:
 func arrange() -> void:
 	if refs.is_empty() or size.x < 400 or size.y < 128:
 		return
-	status_width = minf(210, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	resource_width = minf(524, (size.x - TAB_WIDTH * 2) / 2 - 12)
 	_arrange_resources()
 	_arrange_headquarters()
-	residents.set_ground(scenery.position.y + scenery.ground_level() - residents.position.y)
+	_update_ground_lights()
+	var canopies := Vector3(
+		scenery.get_node("CherryTree01").get_global_rect().get_center().x,
+		scenery.get_node("MapleTree01").get_global_rect().get_center().x,
+		scenery.get_node("Ginkgo02").get_global_rect().get_center().x)
+	for terrain in [scenery.get_node("GrassGround"), scenery.get_node("Path")]:
+		terrain.material.set_shader_parameter("canopy_centers", canopies)
 	if has_node("Atmosphere"):
 		$Atmosphere.material.set_shader_parameter("extent", $Atmosphere.size)
 	queue_redraw()
+
+func _update_ground_lights() -> void:
+	var lights := PackedVector4Array()
+	for source in ground_light_sources:
+		if not source.visible or not source.get_rect().has_area():
+			continue
+		# Foot of the lit part in sprite UV, radius relative to its width, intensity.
+		var projection: Vector4 = source.get_meta("ground_light")
+		var bounds := source.get_global_rect()
+		var center := bounds.position + bounds.size * Vector2(projection.x, projection.y)
+		lights.append(Vector4(center.x, center.y + 3.0, bounds.size.x * projection.z, projection.w))
+	var count := mini(lights.size(), 8)
+	lights.resize(8) # Fixed shader array shared by terrain and nearby buildings.
+	for receiver in ground_light_receivers:
+		receiver.material.set_shader_parameter("light_count", count)
+		receiver.material.set_shader_parameter("ground_lights", lights)
 
 ## Pack icon and amount as a vertically centered unit; wrap inside the header.
 func _arrange_resources() -> void:
@@ -179,22 +409,6 @@ func set_background(texture: Texture2D) -> void:
 		foreground_scenery.visible = texture == null
 	queue_redraw()
 
-func show_message(value: String) -> void:
-	refs.toast.text = value
-	refs.toast.visible = true
-	message_timer.start()
-	_update_status()
-
-func set_save_failed(failed: bool) -> void:
-	save_failed = failed
-	_update_status()
-
-func _update_status() -> void:
-	refs.save_status.visible = save_failed
-	refs.camp_badge.visible = not save_failed and not refs.toast.visible
-	if save_failed:
-		refs.toast.visible = false
-
 func window_polygon() -> PackedVector2Array:
 	# The continuous paper header and its native input region share one outline.
 	var w := size.x
@@ -215,7 +429,6 @@ func _style_chrome() -> void:
 			button.add_theme_stylebox_override(state, UI.ornament("dcc8a3", "b29b72", 4, "button"))
 		button.add_theme_stylebox_override("focus", UI.ornament("00000000", "a5794e", 4, "focus"))
 		button.add_theme_constant_override("icon_max_width", 17)
-	refs.camp_badge.add_theme_color_override("font_color", Color("5e7159"))
 
 func _draw() -> void:
 	if refs.is_empty() or size.x < 1:
@@ -227,7 +440,9 @@ func _draw() -> void:
 		var extent := background_texture.get_size()
 		var factor := maxf(scene.size.x / extent.x, scene.size.y / extent.y)
 		var crop := scene.size / factor
-		draw_texture_rect_region(background_texture, scene, Rect2(Vector2((extent.x - crop.x) / 2, extent.y - crop.y), crop))
+		var tint := Color.WHITE.lerp(Color(0.33, 0.42, 0.64), daylight.x)
+		tint *= Color.WHITE.lerp(Color(1.1, 0.84, 0.73), daylight.y)
+		draw_texture_rect_region(background_texture, scene, Rect2(Vector2((extent.x - crop.x) / 2, extent.y - crop.y), crop), tint)
 	else:
 		draw_rect(scene, Color("d8e9e5"))
 	# One quiet paper surround replaces the stacked raised control frames.
@@ -261,14 +476,18 @@ func set_headquarters_level(level: int) -> void:
 	level = clampi(level,1,39)
 	if headquarters_level == level: return
 	headquarters_level = level
+	$CampBadge/Level.set_level(level)
 	var building: TextureRect = $Camp/ThatchHouse
 	building.texture = load("res://assets/backgrounds/frames/camp_levels/level_%02d.png"%level)
+	building.material.set_shader_parameter("roof_tile", level - 1)
+	building.material.set_shader_parameter("window_tile", level - 1)
 	headquarters_bounds = Rect2(building.texture.get_image().get_used_rect())
 	building.stretch_mode = TextureRect.STRETCH_SCALE
 	building.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	building.tooltip_text = "本阵 Lv.%d"%level
 	$Camp/TeaHouse.hide()
 	_arrange_headquarters()
+	_update_ground_lights()
 
 func _arrange_headquarters() -> void:
 	if headquarters_bounds.size.x <= 0 or headquarters_bounds.size.y <= 0:

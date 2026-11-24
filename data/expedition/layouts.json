@@ -1,0 +1,622 @@
+{
+  "maps": {
+    "camp_road": {
+      "id": "camp_road",
+      "name": "营地外道",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ]
+    },
+    "pass": {
+      "id": "pass",
+      "name": "碎石隘口",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            4,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            4,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ],
+      "terrain": [
+        "....#.....",
+        "....#.....",
+        "..........",
+        "....#.....",
+        "....#.....",
+        "..........",
+        "....#.....",
+        "....#....."
+      ]
+    },
+    "layout_wide_ford": {
+      "id": "layout_wide_ford",
+      "name": "双径宽河",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "....##....",
+        "....##....",
+        "..........",
+        "....##....",
+        "....##....",
+        "..........",
+        "....##....",
+        "....##...."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            4,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 2
+        },
+        {
+          "kind": "land",
+          "cell": [
+            4,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 2
+        }
+      ]
+    },
+    "layout_oxbow": {
+      "id": "layout_oxbow",
+      "name": "曲流回湾",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "...#......",
+        "..F##.....",
+        "..........",
+        "....###...",
+        "......#...",
+        "..........",
+        ".....##F..",
+        ".....#...."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            4,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            6,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_braided_channels": {
+      "id": "layout_braided_channels",
+      "name": "双汊洲",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "...#..#...",
+        "..F#..#...",
+        "..........",
+        "...#..#...",
+        "...#..#...",
+        "..........",
+        "...#..#F..",
+        "...#..#..."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            3,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            6,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            3,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "bridge",
+          "cell": [
+            6,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_headwaters": {
+      "id": "layout_headwaters",
+      "name": "对向源溪",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "....#.....",
+        "....#.....",
+        "..........",
+        "....#.....",
+        "......#...",
+        "..........",
+        "......#...",
+        "......#..."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            4,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "bridge",
+          "cell": [
+            6,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_watch_lines": {
+      "id": "layout_watch_lines",
+      "name": "错列驻台",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "..........",
+        "..F.......",
+        "..........",
+        ".......F..",
+        "..F.......",
+        "..........",
+        ".......F..",
+        ".........."
+      ],
+      "crossings": []
+    },
+    "layout_diagonal_reach": {
+      "id": "layout_diagonal_reach",
+      "name": "斜川折渡",
+      "width": 11,
+      "height": 8,
+      "deployment": [
+        "11100002222",
+        "00000002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100000222",
+        "11100000000"
+      ],
+      "terrain": [
+        "...........",
+        "####.......",
+        "...#.......",
+        "...#.#.....",
+        ".....##....",
+        "...........",
+        "......##...",
+        ".......####"
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            4,
+            3
+          ],
+          "direction": "vertical",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            6,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_moated_islet": {
+      "id": "layout_moated_islet",
+      "name": "环壕内洲",
+      "width": 10,
+      "height": 8,
+      "deployment": [
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222",
+        "1110000222"
+      ],
+      "terrain": [
+        "..........",
+        "..F.......",
+        "...####...",
+        "......#...",
+        "...#......",
+        "...####...",
+        ".......F..",
+        ".........."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            3,
+            3
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            6,
+            4
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_delta_fan": {
+      "id": "layout_delta_fan",
+      "name": "三汊河口",
+      "width": 11,
+      "height": 9,
+      "deployment": [
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100000222",
+        "11100002222",
+        "11100000222",
+        "11000000022"
+      ],
+      "terrain": [
+        ".....#.....",
+        ".....#.....",
+        "...........",
+        "....###....",
+        "...##.#....",
+        "...#..##...",
+        "...........",
+        "...#...#...",
+        "..##...##.."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            5,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            3,
+            6
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "bridge",
+          "cell": [
+            7,
+            6
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_tidal_inlet": {
+      "id": "layout_tidal_inlet",
+      "name": "潮湾长栈",
+      "width": 12,
+      "height": 9,
+      "deployment": [
+        "111000022222",
+        "111000022222",
+        "111000022222",
+        "111000022222",
+        "111000022222",
+        "111000022222",
+        "111000002222",
+        "110000002222",
+        "100000002222"
+      ],
+      "terrain": [
+        "............",
+        "..F.........",
+        "............",
+        ".....##.....",
+        "...####.....",
+        "............",
+        "...#####....",
+        "..######....",
+        ".#######...."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            3,
+            5
+          ],
+          "direction": "horizontal",
+          "span": 4
+        }
+      ]
+    },
+    "layout_twin_basins": {
+      "id": "layout_twin_basins",
+      "name": "双潭中堤",
+      "width": 11,
+      "height": 9,
+      "deployment": [
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100000222",
+        "11100000222",
+        "11100002222",
+        "11100002222"
+      ],
+      "terrain": [
+        "...........",
+        "....##.....",
+        "...####....",
+        "....##.....",
+        "...........",
+        ".....###...",
+        "....####...",
+        ".....##....",
+        "..........."
+      ],
+      "crossings": [
+        {
+          "kind": "land",
+          "cell": [
+            5,
+            4
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    },
+    "layout_staggered_isles": {
+      "id": "layout_staggered_isles",
+      "name": "折桥连洲",
+      "width": 11,
+      "height": 8,
+      "deployment": [
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222",
+        "11100002222"
+      ],
+      "terrain": [
+        "...####....",
+        "...####....",
+        "......#....",
+        "...##.#....",
+        "...##......",
+        "...##.#....",
+        "...........",
+        "...####...."
+      ],
+      "crossings": [
+        {
+          "kind": "bridge",
+          "cell": [
+            3,
+            2
+          ],
+          "direction": "horizontal",
+          "span": 2
+        },
+        {
+          "kind": "bridge",
+          "cell": [
+            6,
+            4
+          ],
+          "direction": "horizontal",
+          "span": 1
+        },
+        {
+          "kind": "land",
+          "cell": [
+            3,
+            6
+          ],
+          "direction": "horizontal",
+          "span": 2
+        },
+        {
+          "kind": "land",
+          "cell": [
+            6,
+            6
+          ],
+          "direction": "horizontal",
+          "span": 1
+        }
+      ]
+    }
+  },
+  "default_by_slot": [
+    "camp_road",
+    "pass",
+    "camp_road",
+    "pass",
+    "camp_road"
+  ],
+  "by_stage": {
+    "stage_011": "layout_moated_islet",
+    "stage_012": "layout_diagonal_reach",
+    "stage_013": "layout_twin_basins",
+    "stage_016": "layout_watch_lines",
+    "stage_017": "layout_wide_ford",
+    "stage_018": "layout_delta_fan",
+    "stage_019": "layout_oxbow",
+    "stage_021": "layout_tidal_inlet",
+    "stage_022": "layout_braided_channels",
+    "stage_023": "layout_headwaters",
+    "stage_024": "layout_staggered_isles",
+    "stage_026": "layout_moated_islet",
+    "stage_028": "layout_wide_ford",
+    "stage_031": "layout_watch_lines",
+    "stage_032": "layout_oxbow",
+    "stage_033": "layout_twin_basins",
+    "stage_034": "layout_braided_channels",
+    "stage_036": "layout_headwaters",
+    "stage_038": "layout_wide_ford",
+    "stage_039": "layout_diagonal_reach",
+    "stage_041": "layout_tidal_inlet",
+    "stage_042": "layout_delta_fan",
+    "stage_043": "layout_oxbow",
+    "stage_044": "layout_braided_channels",
+    "stage_046": "layout_watch_lines",
+    "stage_047": "layout_headwaters",
+    "stage_048": "layout_staggered_isles"
+  }
+}

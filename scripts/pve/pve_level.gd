@@ -5,6 +5,7 @@ extends RefCounted
 ## 本脚本只做纯数据处理：不依赖场景树、时钟或随机数，validate() 永不修改入参。
 ## 仅使用 0/1 部署字符：1 = 允许红方玩家部署，0 = 不可部署；敌兵可在任意格生成。
 
+const GameData := preload("res://scripts/models/game_data.gd")
 const BATTLE_CONFIG := preload("res://scripts/battle_core/battle_config.gd")
 
 const SCHEMA_VERSION := 1
@@ -844,7 +845,7 @@ static func decode_roster(level: Dictionary, data: Variant) -> Dictionary:
 		errors.append("level_id 必须是字符串，实际为 %s" % _type_name(document["level_id"]))
 	elif String(document["level_id"]).strip_edges().is_empty():
 		errors.append("level_id 必须是非空字符串")
-	elif String(document["level_id"]) != level_id:
+	elif GameData.canonical_stage_id(document.level_id) != GameData.canonical_stage_id(level_id):
 		errors.append("roster 的 level_id \"%s\" 与关卡 id \"%s\" 不匹配" % [String(document["level_id"]), level_id])
 
 	if not document.has("placements"):

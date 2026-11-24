@@ -27,7 +27,7 @@
 | 全局主题与样式 | `assets/ui/game_theme.tres`、`assets/ui/samurai/`、`scripts/views/ui_theme.gd` |
 | 公共纸面材质 | `scripts/views/ui_surface_effects.gd`、`assets/ui/shaders/paper_surface.gdshader` |
 | 卡片颗粒、光照与柔和投影 | `scripts/views/character_card.gd`、`assets/ui/shaders/floating_card_*.gdshader` |
-| 角色展示台、鸟居与日轮 | `scripts/views/codex_stage.gd` |
+| 角色展示台、远山与水岸 | `scripts/views/codex_stage.gd`、`assets/ui/shaders/portrait_stage_light.gdshader` |
 | 营地建筑与悬浮反馈 | `scripts/views/camp_facility.gd`、`assets/ui/shaders/camp_building.gdshader` |
 | 营地景物与动态 | `scripts/views/camp_scenery.gd`、`scripts/views/camp_texture_motion.gd`、`assets/ui/shaders/camp_*.gdshader` |
 | 公共按钮反馈与减少动态效果 | `scripts/views/ui_motion.gd`、`scripts/views/ui_button_feedback.gd` |
@@ -38,7 +38,13 @@
 
 营地的建筑、树叶、草地与道路通过 `assets/ui/shaders/camp_lighting.gdshaderinc` 共用一套光照场。云影使用场景坐标缓慢移动，斜向天光与暖色地面光斑保持同一方向；屋顶和树冠有轻微受光，阴面偏冷。装饰不改变建筑的布局或点击范围，原像素素材保持不变。
 
-材质参数 `lighting_strength` 控制新增光照强度，默认 0.8，设为 0 可对照基础材质。共享场基于营地的 1280×160 设计画布，修改画布或场景区边距时需要同步 `camp_coordinates()`。减少动态效果将所有光照时钟归零，保留静态明暗；地面材质有独立实例，避免设置串到其他场景。
+营地按系统的 Unix 时间每 20 分钟循环一次，从白昼到深夜相隔 10 分钟。关掉游戏、休眠和切换页面期间，天色都按实际经过的时间推进。低角度日光拉长建筑阴影，夜间可见月色、窗灯和暖色地面光斑。
+
+建筑的窗格、灯笼和室内开口按原图像素坐标登记在 `assets/backgrounds/metadata/camp_lighting/windows.json`。修改开口后执行 `python3 tools/backgrounds/build_camp_window_atlas.py` 重新生成光照图集。前 39 格对应各级本阵，营地建筑和管理页共用这套窗光。窗格与灯笼的暖光在墙面上逐渐衰减。营地地面和邻近建筑底部共用投光位置，范围与强度按光源配置，并随建筑尺寸和位置调整。
+
+屋顶积雪、雨点击瓦和檐下滴水共用 `assets/backgrounds/metadata/camp_lighting/roofs.json` 标出的屋面。修改建筑后执行 `python3 tools/backgrounds/build_camp_roof_atlas.py` 重新生成图集。地面的春季落樱、秋季落叶和冬季雪堆按营地逻辑像素绘制。减少动态效果会停用溅水与滴水，保留湿地和积雪。
+
+材质参数 `lighting_strength` 控制云影与斜光强度，默认 0.8。共享光照场基于营地的 1280×160 设计画布，修改画布或场景区边距时需要同步 `camp_coordinates()`。减少动态效果会静止云层、树叶和粒子，缓慢的昼夜过渡继续进行。
 
 原生对照与悬浮录制（隔离预览，不读写玩家存档）：
 

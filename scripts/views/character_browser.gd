@@ -49,6 +49,7 @@ func _ready() -> void:
 	cards = index_view.cards
 	index_view.normal_card_height = card_height
 	index_view.heading.text = index_caption
+	index_view.heading.visible = not index_caption.is_empty()
 	preview = portrait_view.preview
 	title = portrait_view.title
 	subtitle = portrait_view.subtitle
@@ -129,4 +130,4 @@ func adapt_layout() -> void:
 		return
 	index_view.adapt(size.x < 900)
 	portrait_view.adapt(size.y < 320, size.x < 900)
-	index_title.visible = size.y >= 240
+	index_title.visible = not index_caption.is_empty() and size.y >= 240

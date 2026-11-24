@@ -48,14 +48,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.select_stage(0)
 	var card: Dictionary = book.cards.first_party
 	var hit_rect: Rect2 = card.panel.get_global_rect()
+	card.panel.mouse_entered.emit()
 	card.panel.grab_focus()
 	await tree.create_timer(0.22).timeout
 	check.call(card.panel.elevation > 0.99 and card.panel.surface.position.y < 0 and card.panel.get_global_rect()==hit_rect and card.panel.body.scale==Vector2.ONE, "achievements: floating paper lifts without changing typography scale or the focus/hit rectangle")
+	card.panel.mouse_exited.emit()
+	await tree.create_timer(0.22).timeout
+	check.call(card.panel.has_focus() and card.panel.elevation == 0 and not card.panel.is_processing(), "achievements: leaving a focused card lowers the paper and stops hover processing")
 	book.set_motion_enabled(false)
 	check.call(not card.panel.is_processing() and card.panel.pointer==Vector2.ZERO and card.panel.stock.get_shader_parameter("motion_enabled")==0.0 and not card.badge.is_processing(), "achievements: reduced motion stops pointer light and badges together")
 	book.size = Vector2(720,300)
 	await tree.process_frame
 	await tree.process_frame
-	check.call(book.sections.columns==3 and not book.scroll.get_h_scroll_bar().visible, "achievements: a narrow page keeps three readable columns without horizontal overflow")
+	check.call(book.sections.columns==3 and book.scroll.get_h_scroll_bar().max_value <= book.scroll.get_h_scroll_bar().page, "achievements: a narrow page keeps three readable columns without horizontal overflow")
 	book.free()
 	await tree.process_frame

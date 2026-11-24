@@ -71,6 +71,22 @@ func run() -> void:
 	check(battle.view_zoom>battle.HOME_ZOOM,"incoming combat snapshots preserve the player's camera")
 	check(state==before_state,"camera and HUD never mutate a combat snapshot")
 	check(layer.hud.size.y<90 and layer.abort_button.size.y<=32,"battle HUD uses compact screen-space controls")
+	var advancing := state.duplicate(true)
+	advancing.stage_name = "第四关"
+	advancing.wave = 1
+	advancing.units.append({"id":"enemy","team":"blue","hp":15,"position":Vector2(7,5)})
+	layer.set_snapshot(advancing)
+	check(layer.stage_label.text == "第四关" and layer.abort_button.text == "撤退", "battle HUD uses the campaign stage and labels the abort action")
+	check(battle._arrival_marks == [Vector2(7,5)] and battle._arrival_remaining > 0, "wave marks start at the incoming enemies' actual locations")
+	battle._process(.1)
+	var life: float = battle._arrival_remaining
+	layer.set_snapshot(advancing)
+	check(is_equal_approx(battle._arrival_remaining, life), "repeated wave snapshots do not replay the arrival")
+	layer.set_motion_enabled(false)
+	check(battle._arrival_remaining == 0 and layer._wave_tween == null, "reducing motion stops both arrival and HUD accent")
+	advancing.wave = 2
+	layer.set_snapshot(advancing)
+	check(battle._arrival_remaining == 0, "advancing waves with reduced motion keeps the display still")
 	var changed:=state.duplicate(true);changed.settlement={"won":false}
 	layer.set_snapshot(changed)
 	var stopped: float=battle.view_zoom
@@ -85,10 +101,10 @@ func run() -> void:
 	var header: Control=game.refs.window_title.get_parent()
 	check(header.size.y<=32 and game.refs.window_title.theme_type_variation=="CaptionLabel","expedition uses a small header rather than a display title")
 	check(not header.get_parent().get_node("HeaderDivider").visible,"expedition removes the redundant header gap and divider")
-	check(not game.expedition.status.visible and not game.expedition.codex_button.visible and not game.expedition.preparation_row.visible,"combat hides preparation and duplicate status chrome")
+	check(not game.expedition.status.visible and not game.expedition.team_button.is_visible_in_tree() and not game.expedition.preparation_row.is_visible_in_tree(),"combat hides preparation and duplicate status chrome")
 	var actual=game.expedition.battle_layer.battle_view
 	check(actual.size.y>=game.management_window.content_scale_size.y*.88,"battlefield occupies nearly the entire management window height")
 	game.expedition.set_battle({});await frame()
-	check(game.expedition.dashboard.visible and game.expedition.codex_button.visible and (game.expedition.preparation_row.visible or game.expedition._compact_footer.visible),"returning to the map restores preparation controls")
+	check(game.expedition.dashboard.visible and game.expedition.team_button.is_visible_in_tree() and game.expedition.preparation_row.is_visible_in_tree(),"returning to the map restores preparation controls")
 	game.free();await process_frame
 	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

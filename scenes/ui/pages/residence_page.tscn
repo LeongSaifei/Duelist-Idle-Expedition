@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/views/residence_page.gd" id="residence"]
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/roster_page.tscn" id="roster"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/monster_page.tscn" id="gallery"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/member.svg" id="member"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/monster.svg" id="monster"]
+
+[sub_resource type="ButtonGroup" id="tabs"]
+resource_local_to_scene = true
+
+[node name="ResidencePage" type="VBoxContainer"]
+theme = ExtResource("theme")
+script = ExtResource("residence")
+metadata/game_page = "roster"
+
+[node name="Roster" parent="." instance=ExtResource("roster")]
+index_caption = ""
+
+[node name="Monsters" parent="." instance=ExtResource("gallery")]
+visible = false
+index_caption = ""
+card_height = 128.0
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="People" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(34, 32)
+theme_type_variation = "TabButton"
+tooltip_text = "人物"
+accessibility_name = "人物"
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("tabs")
+button_pressed = true
+icon = ExtResource("member")
+expand_icon = true
+icon_alignment = 1
+theme_override_constants/icon_max_width = 20
+
+[node name="Monsters" type="Button" parent="Tabs"]
+custom_minimum_size = Vector2(34, 32)
+theme_type_variation = "TabButton"
+tooltip_text = "怪物"
+accessibility_name = "怪物"
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_group = SubResource("tabs")
+icon = ExtResource("monster")
+expand_icon = true
+icon_alignment = 1
+theme_override_constants/icon_max_width = 20

@@ -5,7 +5,7 @@
 - 全局控件、字体、按钮交互、输入框、下拉菜单、滚动条和提示框：`assets/ui/game_theme.tres`。
 - 公共边框、纸面、进度条与紧凑按钮：`assets/ui/samurai/`。设置开关的状态图同样在此目录。
 - 运行时文本与提示的语义颜色：`scripts/views/ui_theme.gd`。动态面板使用相同的纸色与文字颜色。
-- 角色图鉴、旅团继续沿用现有的纸色卡片与鸟居舞台。历史 `assets/ui/dark/` 和 `assets/ui/codex/theme.tres` 仍保留；正式页面共享全局主题，个别共用组件仍复用 `assets/ui/codex/` 中的纸面/舞台 StyleBox。
+- 角色图鉴、旅团继续沿用纸色卡片与程序生成的山水舞台。历史 `assets/ui/dark/` 和 `assets/ui/codex/theme.tres` 仍保留；正式页面共享全局主题，个别共用组件仍复用 `assets/ui/codex/` 中的纸面/舞台 StyleBox。
 - 营地建筑入口使用 `FacilityButton`，所有交互状态的底板与边框均透明，背景场景可完整透出；建筑与自绘牌匾保持显示。
 - 新按钮使用 `PrimaryButton`、`QuietButton` 或 `UtilityButton` 等语义样式，避免在场景中重新覆盖旧暗色背景。
 

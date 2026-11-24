@@ -33,7 +33,6 @@ func _preview() -> void:
 	app.controller.model.state.camp = 10
 	app.controller.refresh()
 	var ui = app.view
-	ui.reset_achievement_notifications()
 	ui._navigate("achievements")
 	ui.management_window.warp_mouse(Vector2(12,8))
 	await _settle()
@@ -51,9 +50,7 @@ func _preview() -> void:
 	var event := InputEventMouseMotion.new()
 	event.position = before.get_center()
 	event.window_id = ui.management_window.get_window_id()
-	ui.management_window.grab_focus()
-	ui.management_window.warp_mouse(event.position)
-	ui.management_window.push_input(event,true)
+	await fixture.click(card)
 	await _settle()
 	if card.elevation < 0.95 or card.get_global_rect()!=before:
 		push_error("Native achievement hover did not lift a stable card")
@@ -64,6 +61,12 @@ func _preview() -> void:
 	event.position = Vector2(12,8)
 	ui.management_window.warp_mouse(event.position)
 	ui.management_window.push_input(event,true)
+	await _settle()
+	if card.elevation > 0.01 or card.is_processing():
+		push_error("Clicked achievement stayed raised after the pointer left")
+		DisplayServer.warp_mouse(previous_mouse)
+		quit(3)
+		return
 	ui.management_window.size = ui.management_window.min_size
 	await _settle()
 	ui.management_window.get_texture().get_image().save_png(folder+"small.png")

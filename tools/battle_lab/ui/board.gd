@@ -47,6 +47,25 @@ func reset_camera() -> void:
 	for child in get_children():
 		if child is CanvasItem:child.queue_redraw()
 
+## Frame the complete island face and visible scenery using the same cell coordinates
+## as drawing and picking. This is a preview camera, independent of combat framing.
+func fit_art_camera() -> void:
+	reset_camera()
+	if size.x<=0 or size.y<=0 or not _layout():return
+	var bounds:=Rect2(Vector2.ZERO,Vector2(_map_data.width,_map_data.height))
+	var style:=ArtConfig.settings(_map_data)
+	if style.perimeter:
+		var island: Dictionary=_art.plan(_map_data).island
+		for face in island.faces:
+			for point in face.points:bounds=bounds.expand(point)
+		if island.faces.is_empty():bounds=bounds.grow(1.0)
+		for item in _art.perimeter_items(_map_data):bounds=bounds.merge(item.rect)
+	var target_cell:=minf(size.x/bounds.size.x,size.y/bounds.size.y)*.90
+	zoom=clampf(target_cell/_cell,.5,6.0)
+	_layout()
+	pan=size*.5-(_origin+bounds.get_center()*_cell)
+	queue_redraw()
+
 func grid_geometry() -> Rect2:
 	_layout()
 	return Rect2(_origin,_map_px)
@@ -54,6 +73,11 @@ func grid_geometry() -> Rect2:
 func cell_at_local(at: Vector2) -> Vector2i:
 	if not Rect2(Vector2.ZERO,size).has_point(at):return Vector2i(-1,-1)
 	return ArtLayout.cell_at(grid_geometry(),Vector2i(int(_map_data.get("width",0)),int(_map_data.get("height",0))),at)
+
+func _get_tooltip(at: Vector2) -> String:
+	if _map_data.is_empty():return tooltip_text
+	var hint:=ArtConfig.station_hint(_map_data,cell_at_local(at))
+	return tooltip_text if hint.is_empty() else hint
 
 func _hover_allowed() -> bool:
 	if ArtConfig.terrain(_map_data,_hover)=="#":return false

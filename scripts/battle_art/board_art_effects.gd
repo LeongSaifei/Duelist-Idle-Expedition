@@ -1,9 +1,14 @@
 extends Node2D
 ## Independent shader layers behind the host's units, hit markers and UI drawing.
+signal actor_light_changed(ambient: Vector3, frost: float, key: Vector3, elevation: float)
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
+const ArtFlow=preload("res://scripts/battle_art/board_art_rivers.gd")
 const Life=preload("res://scripts/battle_art/board_art_life.gd")
 var life: Node2D
 const TEXELS:=12
+const FIELD_FLOORS:=["spring_shrine","summer_grove","river_sanctuary","moonlit_shrine","frost_forest","basalt_rift","snow_pass","fungal_karst","crystal_depths","mist_valley","winter_shrine","autumn_court","overgrown","ashen_fortress","shrine","crescent_dunes","tide_pools","cinder_caldera","wind_steppe","salt_pan","shingle_inlet","obsidian_flow","hay_meadow","lotus_backwater","fossil_quarry","paper_yard","tea_terraces","glacial_cirque","kiln_yard"]
+# Indices are shared with the material motifs in river_water.gdshaderinc.
+const WATER_MOTIFS := ["masonry","leaf_drifts","petals","bamboo","ice_shelf","mirror","riffle","reed_shadow","drip","prism","frazil","shoal","sand_ribs","breaker","thermal","wind","brine","glass","pads","fiber","terrace","floes","kiln"]
 const SHADERS := {
 	"mass":preload("res://assets/shaders/battle/island_mass.gdshader"),
 	"backdrop":preload("res://assets/shaders/battle/atmosphere.gdshader"),
@@ -30,7 +35,7 @@ class EffectLayer:
 			if pass_name=="air" and art.perimeter and art.edge_style=="floating":area.size.y+=cell*3.6
 			draw_rect(area,Color.WHITE)
 		else:
-			controller.renderer.draw_pass(self,controller.map_data,controller.board_rect,pass_name,0.0,pass_name=="foliage",pass_name=="ground")
+			controller.renderer.draw_pass(self,controller.map_data,controller.board_rect,pass_name,controller.clock if pass_name=="solid" else 0.0,pass_name=="foliage",pass_name in ["ground","mass"])
 
 var host: Control
 var renderer: RefCounted
@@ -45,6 +50,9 @@ var manual_time:=false
 var rebuild_count:=0
 var mask_texture: ImageTexture
 var _revision:=-1
+var _scene_lights: Dictionary={}
+var _moving_landmark:=false
+var _landmark_frame:=-1
 var _view_signature:=""
 var _settings_signature:=""
 var _shadow_signature:=""
@@ -74,15 +82,69 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 	_fx_settings=settings.effects.duplicate(true)
 	enabled=bool(settings.effects.enabled) and mode!="logic"
 	visible=enabled
-	if not enabled:return false
+	if not enabled:
+		if not _settings_signature.is_empty():
+			_settings_signature = ""
+			actor_light_changed.emit(Vector3.ONE, 0.0, Vector3.ZERO, 1.0)
+		return false
 	var commands: Dictionary=renderer.plan(map_data)
 	if renderer.build_count!=_revision:
 		_revision=renderer.build_count
 		_build_mask(commands)
-		_setup_surface_blend()
-		materials.backdrop.set_shader_parameter("scroll_backdrop",renderer._texture(renderer.background_id(map_data)))
+		var marsh:=Art.is_marsh_island(settings)
+		var field: String=commands.field_theme
+		var generated:=not field.is_empty()
+		var render: Dictionary=Art.Library.recipe(settings.theme).get("render",{})
+		var water: Dictionary = render.get("water",{})
+		var motif := WATER_MOTIFS.find(water.get("motif","masonry"))
+		for pass_name in ["water","mass"]:
+			materials[pass_name].set_shader_parameter("water_motif",motif)
+			materials[pass_name].set_shader_parameter("river_speed",float(water.get("speed",.32)))
+		materials.water.set_shader_parameter("river_scale",float(water.get("scale",1.0)))
+		materials.water.set_shader_parameter("shore_width",float(water.get("shore",.35)))
+		var flow_image := ArtFlow.texture_data(commands.river,Vector2i(map_data.width,map_data.height))
+		materials.water.set_shader_parameter("river_field",ImageTexture.create_from_image(flow_image))
+		materials.air.set_shader_parameter("cave_haze",generated and bool(render.get("cave_haze",false)))
+		_scene_lights={"lights":commands.lights.duplicate(),"color":Color("ffa400"),"spray_banks":commands.spray_banks}
+		_moving_landmark=renderer._assets.has("field/"+field+"/motion_0")
+		if generated:
+			materials.ground.set_shader_parameter("surface_blend_ready",false)
+			materials.ground.set_shader_parameter("biome_code",FIELD_FLOORS.find(field) if commands.field_floor else -1)
+			var foot:=Vector2(-100,-100)
+			for item in renderer.perimeter_items(map_data) if settings.perimeter else []:
+				var entry: Dictionary=renderer._assets[item.id]
+				var scale: float=item.rect.size.x/float(entry.size[0])
+				if str(item.id).ends_with("/landmark"):
+					foot=item.rect.position+Vector2(entry.anchor[0],entry.anchor[1])*scale
+				if entry.has("emitter"):
+					_scene_lights.lights.append(item.rect.position+Vector2(entry.emitter[0],entry.emitter[1])*scale)
+					_scene_lights.color=Color(entry.light_color)
+			materials.ground.set_shader_parameter("landmark_foot",foot)
+			var strata: Texture2D=renderer._texture("field/"+field+"/cliff")
+			materials.water.set_shader_parameter("marsh_strata",strata)
+		else:_setup_surface_blend(marsh)
+		for pass_name in ["mass","ground","water"]:
+			materials[pass_name].set_shader_parameter("biome_surface",generated)
+		materials.mass.set_shader_parameter("marsh_island",marsh)
+		materials.mass.set_shader_parameter("quartz",field=="crystal_depths")
+		materials.solid.set_shader_parameter("ferry_pigments",marsh or generated)
+		if marsh:
+			var strata:Texture2D=renderer._texture("ferry/strata")
+			for pass_name in ["ground","water"]:
+				materials[pass_name].set_shader_parameter("marsh_strata",strata)
+			materials.ground.set_shader_parameter("towpath_earth",renderer._texture("ferry/earth_00"))
+			var patch:Array=renderer._assets["ferry/earth_00"].region
+			materials.ground.set_shader_parameter("earth_rect",Vector4(patch[0],patch[1],patch[2],patch[3]))
+			materials.ground.set_shader_parameter("ferry_field",_ferry_field(commands))
+			materials.ground.set_shader_parameter("porch_position",commands.ferry.porch)
+		for pass_name in ["ground","water"]:
+			materials[pass_name].set_shader_parameter("marsh_island",marsh and settings.floor_style=="wet_wood")
+			materials[pass_name].set_shader_parameter("marsh_seed",float(posmod(int(settings.seed),251)))
+		var vista_id: String=renderer.background_id(map_data)
+		materials.backdrop.set_shader_parameter("scroll_backdrop",renderer._texture(vista_id))
+		materials.backdrop.set_shader_parameter("painted_landscape",vista_id.begins_with("field/"))
 		materials.backdrop.set_shader_parameter("sky_visibility",0.0 if settings.dressing in ["karst","crystal"] else 1.0)
-		materials.air.set_shader_parameter("ukiyoe_clouds",renderer._texture("environment/ukiyoe_clouds"))
+		materials.air.set_shader_parameter("ukiyoe_clouds",renderer._texture("ferry/mist" if marsh or generated else "environment/ukiyoe_clouds"))
 		materials.air.set_shader_parameter("island_depth",3.6 if settings.perimeter and settings.edge_style=="floating" else 0.0)
 		var leaves:=PackedVector2Array()
 		var wet_cells: Array=commands.visual_wet.keys()
@@ -90,10 +152,12 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 		materials.water.set_shader_parameter("floating_leaf_count",mini(3,wet_cells.size()))
 		materials.water.set_shader_parameter("floating_leaf_positions",leaves)
 		var lights:=PackedVector2Array()
-		for i in range(32):lights.append(commands.lights[i] if i<commands.lights.size() else Vector2(-10000,-10000))
+		for i in range(32):lights.append(_scene_lights.lights[i] if i<_scene_lights.lights.size() else Vector2(-10000,-10000))
 		for mat in materials.values():
 			mat.set_shader_parameter("light_positions",lights)
-			mat.set_shader_parameter("light_count",mini(32,commands.lights.size()))
+			var hue: Color=_scene_lights.color
+			mat.set_shader_parameter("lamp_color",Vector3(hue.r,hue.g,hue.b))
+			mat.set_shader_parameter("light_count",mini(32,_scene_lights.lights.size()))
 			mat.set_shader_parameter("terrain_mask",mask_texture)
 		for layer in layers.values():layer.queue_redraw()
 	var view_signature:=str(rect)+str(host.size)+str(map_data.width)+":"+str(map_data.height)
@@ -106,31 +170,42 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 		materials.backdrop.set_shader_parameter("view_size",host.size)
 		materials.air.set_shader_parameter("view_size",host.size)
 		for layer in layers.values():layer.queue_redraw()
-	life.sync(commands,rect,Vector2i(map_data.width,map_data.height))
-	var settings_signature:=JSON.stringify([settings.effects,settings.season,settings.weather])
+	life.sync(_scene_lights,rect,Vector2i(map_data.width,map_data.height))
+	var settings_signature:=JSON.stringify([settings.theme,settings.effects,settings.ground_cover,settings.weather,settings.seed])
 	if settings_signature!=_settings_signature:
 		_settings_signature=settings_signature
 		_fx_settings=settings.effects.duplicate(true)
-		_apply_settings(settings.effects)
-		var season:=Art.SEASONS.find(settings.season)
-		for mat in materials.values():mat.set_shader_parameter("season_code",float(season))
+		_apply_settings(settings.effects, settings.theme, settings.ground_cover == "frost")
+		materials.ground.set_shader_parameter("frost_edge",settings.ground_cover=="frost")
+		var litter := ["none","petals","leaves"].find(settings.ground_cover)
+		materials.water.set_shader_parameter("water_litter",maxi(litter,0))
 		life.configure_weather(settings)
 	return true
 
-func _apply_settings(fx: Dictionary) -> void:
-	var ambient:=Vector3(.94,.90,.82);var key:=Vector3(1.0,.91,.75);var amount:=.18
-	if fx.profile=="morning":ambient=Vector3(1.0,.97,.90);key=Vector3(1.0,.94,.81);amount=.15
-	elif fx.profile=="day":ambient=Vector3(.98,1.0,.95);key=Vector3(1.0,.98,.90);amount=.18
-	elif fx.profile=="dusk":ambient=Vector3(.88,.79,.75);key=Vector3(1.0,.72,.45);amount=.22
-	elif fx.profile=="night":ambient=Vector3(.61,.70,.83);key=Vector3(.70,.81,1.0);amount=.12
+func _apply_settings(fx: Dictionary, theme: String, frost: bool) -> void:
+	var profiles: Dictionary=Art.Library.recipe(theme).get("render",{}).get("lighting",{})
+	var lighting: Dictionary=profiles.get(fx.profile,{})
+	if lighting.is_empty():
+		lighting=Art.Library.recipe("art_shrine").render.lighting.get(fx.profile,{})
+	var fill:=Color.html(lighting.get("ambient","#f0f2ea"))
+	life.set_ambient(fill)
+	var direct:=Color.html(lighting.get("key","#fff3d9"))
+	var ambient:=Vector3(fill.r,fill.g,fill.b)
+	var strength := clampf(float(fx.strength), 0.0, 1.0)
+	var key:=Vector3(direct.r,direct.g,direct.b)
+	var amount:=float(lighting.get("strength",.18))
+	var elevation: float={"morning":.55,"day":1.45,"dusk":.36,"night":.72}.get(fx.profile,.8)
+	actor_light_changed.emit(Vector3.ONE.lerp(ambient,strength),strength if frost else 0.0,key*amount*strength,elevation)
 	for mat in materials.values():
 		mat.set_shader_parameter("effect_strength",float(fx.strength))
 		mat.set_shader_parameter("ambient_color",ambient)
 		mat.set_shader_parameter("key_color",key)
 		mat.set_shader_parameter("key_strength",amount)
+		mat.set_shader_parameter("key_elevation",elevation)
 		mat.set_shader_parameter("night_mix",1.0 if fx.profile=="night" else 0.0)
 		mat.set_shader_parameter("dusk_mix",1.0 if fx.profile=="dusk" else 0.0)
 	materials.foliage.set_shader_parameter("wind_strength",float(fx.wind))
+	materials.ground.set_shader_parameter("meadow_wind",float(fx.wind))
 	materials.air.set_shader_parameter("fog_strength",float(fx.fog))
 
 func _process(delta: float) -> void:
@@ -146,6 +221,11 @@ func set_time(value: float) -> void:
 	manual_time=true;clock=value;_update_clock()
 
 func _update_clock() -> void:
+	if _moving_landmark and enabled:
+		var frame:=posmod(floori(clock*5.0),8)
+		if frame!=_landmark_frame:
+			_landmark_frame=frame
+			layers.solid.queue_redraw()
 	for mat in materials.values():mat.set_shader_parameter("clock_seconds",clock)
 	if is_instance_valid(life):life.update_time(clock,enabled and not manual_time and motion_override and _fx_settings.get("motion",true))
 
@@ -160,6 +240,7 @@ func _build_mask(commands: Dictionary) -> void:
 		for prop in commands.props+commands.fixtures:
 			_stamp(_shadow_image,prop.at+Vector2(.12,.08),Vector2(.35,.18),.85)
 		for item in items:
+			if str(item.id).begins_with("ferry/") or str(item.id).begins_with("field/"):continue
 			var at: Vector2=item.rect.position+Vector2(item.rect.size.x*.5,item.rect.size.y*.94)
 			if renderer._is_foliage(item.id):
 				_stamp(_shadow_image,at+Vector2(.38,.50),Vector2(.55,1.05),.65)
@@ -176,16 +257,35 @@ func _build_mask(commands: Dictionary) -> void:
 	else:mask_texture.set_image(image)
 	rebuild_count+=1
 
-func _setup_surface_blend() -> void:
-	var texture: Texture2D=renderer._texture("ground/cedar_00")
-	if texture==null:return
-	materials.ground.set_shader_parameter("ground_atlas",texture)
+# Distance to the real water, including the undersides of bridges. One cached texel per
+# cell lets the shader run the boardwalk along either bank without searching a river per pixel.
+func _ferry_field(commands: Dictionary) -> ImageTexture:
+	var w:=int(map_data.width)
+	var h:=int(map_data.height)
+	var field:=Image.create(w+4,h+4,false,Image.FORMAT_RGBA8)
+	for y in field.get_height():
+		for x in field.get_width():
+			var cell:=Vector2i(x-2,y-2)
+			var nearest:=Vector2i.ZERO
+			var distance_sq:=36
+			for wet: Vector2i in commands.visual_wet:
+				var d:=cell.distance_squared_to(wet)
+				if d<distance_sq:
+					distance_sq=d
+					nearest=cell-wet
+			var path_strength:float=commands.ferry.trails.get(cell,0.0)
+			field.set_pixel(x,y,Color(sqrt(float(distance_sq))/6.0,clampf(.5+nearest.x*.16,0,1),clampf(.5+nearest.y*.16,0,1),path_strength))
+	return ImageTexture.create_from_image(field)
+
+func _setup_surface_blend(marsh:=false) -> void:
 	for kind in ["cedar","slate","karesansui"]:
-		var atlas: Texture2D=renderer._texture("ground/%s_00"%kind)
-		if kind!="cedar":materials.ground.set_shader_parameter(kind+"_atlas",atlas)
+		var prefix:="ferry/" if marsh and kind=="cedar" else "ground/"
+		var atlas:Texture2D=renderer._texture(prefix+kind+"_00")
+		if atlas==null:return
+		materials.ground.set_shader_parameter("ground_atlas" if kind=="cedar" else kind+"_atlas",atlas)
 		var regions:=PackedVector4Array()
 		for i in range(4):
-			var source: Array=renderer._assets["ground/%s_%02d"%[kind,i]].region
+			var source:Array=renderer._assets[prefix+"%s_%02d"%[kind,i]].region
 			regions.append(Vector4(float(source[0])/atlas.get_width(),float(source[1])/atlas.get_height(),float(source[2])/atlas.get_width(),float(source[3])/atlas.get_height()))
 		materials.ground.set_shader_parameter(kind+"_regions",regions)
 	materials.ground.set_shader_parameter("surface_blend_ready",true)

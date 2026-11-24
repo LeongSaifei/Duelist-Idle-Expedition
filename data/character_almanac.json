@@ -267,6 +267,7 @@
     "advice": "让前排先接住冲锋，为施法保留空间，并留意侧翼的突入。"
   },
   "Monsters/Abyssal/AnglerCultist": {
+    "reference_class": "mage",
     "role": "深海术者",
     "skill_name": "诱魂灯",
     "skill": "提起深海幽灯诱导视线，在明灭之间施展术式。",
@@ -275,6 +276,7 @@
     "advice": "避开牵引与术式的正前方，不要让队列被拖离支援位置。"
   },
   "Monsters/Abyssal/CrabBrute": {
+    "reference_class": "tank",
     "role": "重甲前卫",
     "skill_name": "巨钳横断",
     "skill": "以坚硬甲壳守住正面，挥舞重钳封住近身空间。",
@@ -283,6 +285,7 @@
     "advice": "避开牵引与术式的正前方，不要让队列被拖离支援位置。"
   },
   "Monsters/Abyssal/DrownedCaptain": {
+    "reference_class": "warrior",
     "role": "牵引前卫",
     "skill_name": "幽锚索命",
     "skill": "拖动幽灵船锚迎敌，以沉重的牵引与斩击打乱阵形。",
@@ -291,6 +294,7 @@
     "advice": "与幽锚保持距离，被牵引时要尽快让同伴照应，别孤身追进锚链的方向。"
   },
   "Monsters/Abyssal/Siren": {
+    "reference_class": "mage",
     "role": "魅惑术者",
     "skill_name": "潮声惑心",
     "skill": "以歌声引导水系术式，让潮汐与音律扰动敌人。",
@@ -299,6 +303,7 @@
     "advice": "避开牵引与术式的正前方，不要让队列被拖离支援位置。"
   },
   "Monsters/Clockwork/ClockworkSniper": {
+    "reference_class": "archer",
     "role": "定点远射",
     "skill_name": "校准穿击",
     "skill": "机械瞄具锁定方向后，发射弩弹与笔直的能量射线。",
@@ -307,6 +312,7 @@
     "advice": "观察机械的蓄势与停顿，在远射或蒸汽释放前留出空间。"
   },
   "Monsters/Clockwork/SawbladeScamp": {
+    "reference_class": "warrior",
     "role": "贴身扰阵",
     "skill_name": "飞旋锯刃",
     "skill": "带着旋转锯刃穿行近身，留下危险的爆裂零件。",
@@ -315,6 +321,7 @@
     "advice": "观察机械的蓄势与停顿，在远射或蒸汽释放前留出空间。"
   },
   "Monsters/Clockwork/SteamGoliath": {
+    "reference_class": "tank",
     "role": "蒸汽重卫",
     "skill_name": "高压震击",
     "skill": "以沉重机械身躯顶住阵线，释放高压蒸汽覆盖近处。",
@@ -323,6 +330,7 @@
     "advice": "观察机械的蓄势与停顿，在远射或蒸汽释放前留出空间。"
   },
   "Monsters/Clockwork/TeslaCore": {
+    "reference_class": "mage",
     "role": "雷电阵地",
     "skill_name": "电弧脉冲",
     "skill": "从核心迸发电弧与脉冲，控制身边的交战区域。",
@@ -331,6 +339,7 @@
     "advice": "观察机械的蓄势与停顿，在远射或蒸汽释放前留出空间。"
   },
   "Monsters/Inferno/Hellhound": {
+    "reference_class": "warrior",
     "role": "突击野兽",
     "skill_name": "冥火吐息",
     "skill": "扑向猎物并喷吐地狱火焰，倒下时留下危险的余烬。",
@@ -364,6 +373,7 @@
     "advice": "药瓶的飞行与落点比挥杖更值得留意，别在毒雾与泥潭中停留太久。"
   },
   "Monsters/Swamp/Bomber": {
+    "reference_class": "archer",
     "role": "投弹扰阵",
     "skill_name": "炸弹投掷",
     "skill": "将炸弹抛向前方，用落点与爆炸迫使敌人改变位置。",
@@ -372,6 +382,7 @@
     "advice": "不要在狭窄处久留，留意地面危险与逐渐扩散的毒雾。"
   },
   "Monsters/Swamp/Divider": {
+    "reference_class": "warrior",
     "role": "异变扰阵",
     "skill_name": "异形分裂",
     "skill": "以变换形态的身躯扰乱交锋，让对手难以判断目标。",
@@ -404,6 +415,7 @@
     "advice": "不要在狭窄处久留，留意地面危险与逐渐扩散的毒雾。"
   },
   "Monsters/Swamp/Shaman": {
+    "reference_class": "mage",
     "role": "沼泽术者",
     "skill_name": "腐沼咒",
     "skill": "用咒术与沼泽气息支援同伴，干扰近处敌人。",
@@ -412,6 +424,7 @@
     "advice": "不要在狭窄处久留，留意地面危险与逐渐扩散的毒雾。"
   },
   "Monsters/Undead/Abomination": {
+    "reference_class": "tank",
     "role": "前排肉盾",
     "skill_name": "血肉牵引",
     "skill": "甩出带链肉钩，再以重刃迎击被拖近的对手。",
@@ -430,6 +443,7 @@
     "action": "attack1"
   },
   "Monsters/Undead/BladeCaller": {
+    "reference_class": "archer",
     "role": "御刃术者",
     "skill_name": "飞刃召引",
     "skill": "引导悬空刀刃离身攻击，以御刃补足交战距离。",
@@ -438,6 +452,7 @@
     "advice": "观察其起手与停顿，提前处理召唤物或持续存在的危险。"
   },
   "Monsters/Undead/BoneReaper": {
+    "reference_class": "warrior",
     "role": "近战收割",
     "skill_name": "骨刃旋风",
     "skill": "四只白骨手臂轮转战镰，横扫后化作旋转骨刃。",
@@ -455,6 +470,7 @@
     "action": "attack2"
   },
   "Monsters/Undead/GraveDigger": {
+    "reference_class": "mage",
     "role": "召唤阻挡",
     "skill_name": "墓碑封路",
     "skill": "以铁铲迎敌，并树起墓碑，留下骷髅出没的阵地。",
@@ -463,6 +479,7 @@
     "advice": "先留意墓碑的位置，避免远射路线被阻挡，也别放任骷髅聚集。"
   },
   "Monsters/Undead/Lich": {
+    "reference_class": "mage",
     "role": "寒霜法核",
     "skill_name": "极寒风暴",
     "skill": "悬空引导冰霜，将前方战场卷入寒风与暴雪。",
@@ -479,6 +496,7 @@
     "advice": "观察其起手与停顿，提前处理召唤物或持续存在的危险。"
   },
   "Monsters/Void/AbyssTentacle": {
+    "reference_class": "mage",
     "role": "阵地缠绕",
     "skill_name": "深渊抽打",
     "skill": "触手从裂口探出，以抽打与缠绕封住近身道路。",
@@ -503,6 +521,7 @@
     "advice": "保持队形的相互照应，留意裂隙、突然换位与离身法术。"
   },
   "Monsters/Void/CosmicWeaver": {
+    "reference_class": "mage",
     "role": "引力控场",
     "skill_name": "星核引力网",
     "skill": "八足悬浮编织引力网，将散开的目标拉向中心。",
@@ -519,6 +538,7 @@
     "advice": "观察双拳抬起的方向，避开砸地正面，不要停留在新裂开的地隙旁。"
   },
   "Monsters/Void/RiftStalker": {
+    "reference_class": "warrior",
     "role": "相位刺客",
     "skill_name": "双刃剪切",
     "skill": "以紫色臂刃交错剪击，通过相位翻滚接近目标。",
@@ -528,6 +548,7 @@
     "action": "attack1"
   },
   "Monsters/Void/Trickster": {
+    "reference_class": "warrior",
     "role": "诡变扰阵",
     "skill_name": "奇袭变形",
     "skill": "在开合与变形之间切换姿态，寻找突然出手的时机。",
@@ -536,6 +557,7 @@
     "advice": "保持队形的相互照应，留意裂隙、突然换位与离身法术。"
   },
   "Monsters/Void/VoidLarva": {
+    "reference_class": "warrior",
     "role": "寄生奇袭",
     "skill_name": "虚空寄生",
     "skill": "幼虫以啃咬接近目标，寄生后留下腐蚀酸液。",
@@ -705,6 +727,7 @@
     "story": "肩上的虎纹披风早已褪色，爪套却每天都磨得比山石更冷。"
   },
   "Monsters/Swamp/MireFiend": {
+    "reference_class": "tank",
     "summary": "烂泥与残骸拼凑的水生泥浆怪。",
     "role": "泥沼前排",
     "skill_name": "泥泞沼泽·深陷绝境",
@@ -714,6 +737,7 @@
     "story": "它把每块遗失的路石都收进身体，旅人却再也找不到那条路。"
   },
   "Monsters/Undead/Wraith": {
+    "reference_class": "warrior",
     "summary": "撕裂黑斗篷与幽绿鬼爪。",
     "role": "虚化突袭",
     "skill_name": "亡魂穿心·噬魄哀嚎",
@@ -723,6 +747,7 @@
     "story": "破斗篷穿过门扉时没有声响，只有旧门环会轻轻晃动。"
   },
   "Monsters/Void/VoidBehemoth": {
+    "reference_class": "tank",
     "summary": "胸膛生有巨大单眼与厚重晶壳。",
     "role": "黑洞聚怪",
     "skill_name": "虚空坍缩·黑洞奇点",
@@ -732,6 +757,7 @@
     "story": "胸口的眼从不闭合，群星经过时也会避开它的目光。"
   },
   "Monsters/Clockwork/GearProwler": {
+    "reference_class": "warrior",
     "summary": "猎豹机械发条傀儡。",
     "role": "蓄能机械猎手",
     "skill_name": "发条蓄能·疾速跃扑",
@@ -741,6 +767,7 @@
     "story": "发条拧紧后，它在废墟里静等，直到猎物先误以为它已经生锈。"
   },
   "Monsters/Clockwork/ClockworkKing": {
+    "reference_class": "mage",
     "summary": "齿轮王座与悬浮发条权杖。",
     "role": "机巧指挥",
     "skill_name": "发条指令·全面过载",
@@ -750,6 +777,7 @@
     "story": "王座的齿轮从未停过，唯有臣民早已不记得最初那道命令。"
   },
   "Monsters/Clockwork/FlameAutomaton": {
+    "reference_class": "mage",
     "summary": "移动型铁炉与排烟囱。",
     "role": "熔炉压制",
     "skill_name": "熔炉倾泻·红炽火浪",
@@ -759,6 +787,7 @@
     "story": "炉门关上时它走得很慢，门缝泛红时，工匠们总会提前让路。"
   },
   "Monsters/Clockwork/ShieldDrone": {
+    "reference_class": "tank",
     "summary": "悬浮双齿轮无人机。",
     "role": "力场护卫",
     "skill_name": "力场矩阵·伤害偏折",
@@ -768,6 +797,7 @@
     "story": "它仍在巡视早已空置的工坊，替并不存在的同伴挡住风沙。"
   },
   "Monsters/Abyssal/TideCaller": {
+    "reference_class": "mage",
     "summary": "珊瑚法杖与海浪长袍。",
     "role": "浪潮控场",
     "skill_name": "怒海狂涛·大浪滔天",
@@ -777,6 +807,7 @@
     "story": "珊瑚杖敲过岸石之后，退潮的海也会回头听一次。"
   },
   "Monsters/Abyssal/Krakenspawn": {
+    "reference_class": "mage",
     "summary": "八足章鱼人魔。",
     "role": "黑墨干扰",
     "skill_name": "深渊黑墨·致盲缠绕",
@@ -786,6 +817,7 @@
     "story": "沉船里的墨迹每天都会换位置，水手因此不再相信航海图。"
   },
   "Monsters/Abyssal/DeepseaHunter": {
+    "reference_class": "warrior",
     "summary": "鱼人外骨骼与背刺双叉。",
     "role": "破甲突刺",
     "skill_name": "激流突刺·碎甲穿心",
@@ -795,6 +827,7 @@
     "story": "它的骨叉不曾生锈，传说那是海流替它磨出的锋刃。"
   },
   "Monsters/Abyssal/BarnacleGolem": {
+    "reference_class": "tank",
     "summary": "沉船龙骨与硬质藤壶拼合的巨怪。",
     "role": "藤壶重坦",
     "skill_name": "藤壶寄生·石甲加固",
@@ -804,6 +837,7 @@
     "story": "船身沉下去的那天，它第一次学会了站立。"
   },
   "Monsters/Inferno/FireImp": {
+    "reference_class": "mage",
     "summary": "红色小恶魔手握燃烧小三叉戟。",
     "role": "跳跃火球",
     "skill_name": "地狱火球·连珠狂轰",
@@ -822,6 +856,7 @@
     "story": "它走过的裂缝多年不冷，山民把那些红线当成禁行的路标。"
   },
   "Monsters/Inferno/BrimstoneDemon": {
+    "reference_class": "warrior",
     "summary": "羊角恶魔统领与黑炎双手巨剑。",
     "role": "黑炎斩杀",
     "skill_name": "恶魔断罪·斩杀黑炎",
@@ -831,6 +866,7 @@
     "story": "它把巨剑插在边境，一直到石上的硫痕比旗帜更醒目。"
   },
   "Monsters/Inferno/FlameDancer": {
+    "reference_class": "warrior",
     "summary": "恶魔皮翼与燃烧火鞭。",
     "role": "火鞭牵引",
     "skill_name": "炽焰荆棘·鞭挞诱引",

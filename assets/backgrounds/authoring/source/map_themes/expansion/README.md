@@ -2,18 +2,18 @@
 
 本组使用内置`image_gen`逐件生成8张和纸远景、16个透明场景物件，共24张原图。完整提示词、源图目标路径和物件分类见[prompts.json](prompts.json)。
 
-继续采用现有战斗的浮岛棋盘、斜俯视环境物件和和纸远景模式。背景中央保持留白，物件统一左上侧光，季节、昼夜、风、水、雾和灯光由原有8个渲染层处理。角色与HUD不使用环境夜色材质。
+继续采用现有战斗的浮岛棋盘、斜俯视环境物件和和纸远景模式。背景中央保持留白，物件统一左上侧光，地表效果、昼夜、风、水、雾和灯光由原有8个渲染层处理。角色与HUD不使用环境夜色材质。
 
 | 场景 | 远景 | 新物件 |
 | --- | --- | --- |
-| 苇沼栈庭 | `reed_mist.png` | `marsh_pavilion.png`、`reed_willow.png` |
-| 幽菌石窟 | `karst_ink.png` | `cave_watchhouse.png`、`fungal_stone.png` |
-| 苍晶回廊 | `quartz_haze.png` | `quartz_gate.png`、`quartz_cluster.png` |
-| 霜林哨庭 | `frost_forest_ink.png` | `frost_guardhouse.png`、`frost_cypress.png` |
-| 雪岭关台 | `snow_pass_ink.png` | `snow_pass_gate.png`、`snow_cairn.png` |
-| 玄岩营垒 | `basalt_ink.png` | `basalt_shrine.png`、`basalt_columns.png` |
-| 灰烬古垒 | `ashen_ink.png` | `ash_bastion.png`、`dead_cypress.png` |
-| 溪谷残院 | `river_sanctuary_ink.png` | `river_pavilion.png`、`moss_arch.png` |
+| `art_reed_marsh` | `reed_mist.png` | `marsh_pavilion.png`、`reed_willow.png` |
+| `art_fungal_karst` | `karst_ink.png` | `cave_watchhouse.png`、`fungal_stone.png` |
+| `art_crystal_depths` | `quartz_haze.png` | `quartz_gate.png`、`quartz_cluster.png` |
+| `art_frost_forest` | `frost_forest_ink.png` | `frost_guardhouse.png`、`frost_cypress.png` |
+| `art_snow_pass` | `snow_pass_ink.png` | `snow_pass_gate.png`、`snow_cairn.png` |
+| `art_basalt_rift` | `basalt_ink.png` | `basalt_shrine.png`、`basalt_columns.png` |
+| `art_ashen_fortress` | `ashen_ink.png` | `ash_bastion.png`、`dead_cypress.png` |
+| `art_river_sanctuary` | `river_sanctuary_ink.png` | `river_pavilion.png`、`moss_arch.png` |
 
 编译器为`tools/backgrounds/build_battle_scenes.py`。运行图在`assets/backgrounds/frames/map_themes/expansion/`，远景1536×1024；物件256×320、脚底锚点(128,312)，保留原透明通道，等比缩放后底部锚定。清单及源图/运行图SHA-256在`assets/backgrounds/metadata/map_themes/expansion.json`。
 

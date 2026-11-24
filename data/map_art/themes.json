@@ -1,97 +1,351 @@
 {
   "version": 1,
   "themes": {
-    "shrine": {
-      "name": "神社石庭",
-      "season": "autumn",
+    "art_shrine": {
       "background": "washi_fuji",
       "dressing": "zen",
       "floor_style": "temple",
       "effects": {
         "profile": "morning",
         "fog": 0.2
-      }
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#e9dfcf",
+            "key": "#ffdeaf",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#f0f2ea",
+            "key": "#fff3d9",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#c8ac9f",
+            "key": "#ffba83",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#93a6b6",
+            "key": "#cbdbed",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "masonry",
+          "speed": 0.27,
+          "scale": 1.05,
+          "shore": 0.29
+        }
+      },
+      "ground_cover": "leaves",
+      "rim_tree": "maple",
+      "weather": "leaves"
     },
-    "overgrown": {
-      "name": "苔庭遗迹",
-      "season": "summer",
+    "art_overgrown": {
       "background": "summer_peaks",
       "dressing": "woodland",
       "floor_style": "moss",
       "effects": {
         "profile": "morning",
         "fog": 0.4
-      }
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#d3e1cb",
+            "key": "#ffdda6",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e0edda",
+            "key": "#fff2c7",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b6ac8d",
+            "key": "#fab277",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#89a6a0",
+            "key": "#b5d8cb",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "leaf_drifts",
+          "speed": 0.23,
+          "scale": 0.8,
+          "shore": 0.46
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo",
+      "weather": "night_fireflies"
     },
-    "spring_shrine": {
-      "name": "春樱庭院",
-      "season": "spring",
+    "art_spring_shrine": {
       "background": "spring_mist",
       "dressing": "zen",
       "floor_style": "temple",
       "effects": {
         "profile": "morning",
         "fog": 0.25
-      }
+      },
+      "render": {
+        "landform": "woodland",
+        "lighting": {
+          "morning": {
+            "ambient": "#f2ddda",
+            "key": "#ffdbb7",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#f4eae3",
+            "key": "#fff5dc",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#d4a5ae",
+            "key": "#ffb991",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#a3a4ba",
+            "key": "#d7d7ec",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "petals",
+          "speed": 0.39,
+          "scale": 0.92,
+          "shore": 0.33
+        }
+      },
+      "ground_cover": "petals",
+      "rim_tree": "sakura",
+      "weather": "petals"
     },
-    "summer_grove": {
-      "name": "夏山竹影",
-      "season": "summer",
+    "art_summer_grove": {
       "background": "summer_peaks",
       "dressing": "woodland",
       "floor_style": "moss",
       "effects": {
         "profile": "day",
         "fog": 0.2
-      }
+      },
+      "render": {
+        "landform": "woodland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d6e1cc",
+            "key": "#ffdeb2",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e3eedb",
+            "key": "#f8f4cd",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#bbb091",
+            "key": "#f4b680",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#89a9aa",
+            "key": "#badcd3",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "bamboo",
+          "speed": 0.67,
+          "scale": 1.27,
+          "shore": 0.42
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo",
+      "weather": "night_fireflies"
     },
-    "autumn_court": {
-      "name": "秋枫演武",
-      "season": "autumn",
+    "art_autumn_court": {
       "background": "autumn_mountains",
       "dressing": "fortress",
       "floor_style": "cedar",
       "effects": {
         "profile": "dusk",
         "fog": 0.2
-      }
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#e8d9c3",
+            "key": "#ffdaad",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#efebe0",
+            "key": "#fff2d2",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#c4a091",
+            "key": "#ffa976",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#9ca4b4",
+            "key": "#d2d7e8",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "leaf_drifts",
+          "speed": 0.31,
+          "scale": 1.12,
+          "shore": 0.31
+        }
+      },
+      "ground_cover": "leaves",
+      "rim_tree": "maple",
+      "weather": "leaves"
     },
-    "winter_shrine": {
-      "name": "冬雪禅院",
-      "season": "winter",
+    "art_winter_shrine": {
       "background": "winter_mountains",
       "dressing": "zen",
       "floor_style": "slate",
       "effects": {
         "profile": "day",
         "fog": 0.3
-      }
+      },
+      "render": {
+        "landform": "snowland",
+        "lighting": {
+          "morning": {
+            "ambient": "#e3dedb",
+            "key": "#ffdcc5",
+            "strength": 0.14
+          },
+          "day": {
+            "ambient": "#e7eff2",
+            "key": "#fff4e4",
+            "strength": 0.14
+          },
+          "dusk": {
+            "ambient": "#c3abb7",
+            "key": "#ffbe9c",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#9baec5",
+            "key": "#cbdff4",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "ice_shelf",
+          "speed": 0.2,
+          "scale": 1.12,
+          "shore": 0.4
+        }
+      },
+      "ground_cover": "frost",
+      "rim_tree": "snow_pine",
+      "weather": "snow"
     },
-    "moonlit_shrine": {
-      "name": "月下神社",
-      "season": "summer",
+    "art_moonlit_shrine": {
       "background": "summer_peaks",
       "dressing": "zen",
       "floor_style": "slate",
       "effects": {
         "profile": "night",
         "fog": 0.25
-      }
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#dbd8e2",
+            "key": "#ffe1c5",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e6e9ef",
+            "key": "#f4f3e8",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b7a2b7",
+            "key": "#f0b79e",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#9eaac8",
+            "key": "#c7d9f4",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "mirror",
+          "speed": 0.15,
+          "scale": 0.78,
+          "shore": 0.28
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo",
+      "weather": "night_fireflies"
     },
-    "mist_valley": {
-      "name": "雾谷静庭",
-      "season": "spring",
+    "art_mist_valley": {
       "background": "spring_mist",
       "dressing": "minimal",
       "floor_style": "temple",
       "effects": {
         "profile": "morning",
         "fog": 0.5
-      }
+      },
+      "render": {
+        "landform": "highlands",
+        "lighting": {
+          "morning": {
+            "ambient": "#d8e0d8",
+            "key": "#ffe1bc",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e3ede5",
+            "key": "#fdf2d9",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b6a9a4",
+            "key": "#f8bd93",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#92a8b2",
+            "key": "#c3dbdf",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "riffle",
+          "speed": 0.66,
+          "scale": 0.8,
+          "shore": 0.41
+        }
+      },
+      "ground_cover": "petals",
+      "rim_tree": "sakura",
+      "weather": "petals"
     },
-    "reed_marsh": {
-      "name": "苇沼栈庭",
-      "season": "summer",
+    "art_reed_marsh": {
       "background": "reed_mist",
       "dressing": "marsh",
       "floor_style": "wet_wood",
@@ -101,11 +355,42 @@
         "profile": "morning",
         "fog": 0.38,
         "wind": 0.32
-      }
+      },
+      "render": {
+        "landform": "wetland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d7deca",
+            "key": "#ffdbab",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e5eada",
+            "key": "#fff0c8",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#bfa691",
+            "key": "#ffb47a",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#88a3a3",
+            "key": "#b9d8ce",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "reed_shadow",
+          "speed": 0.18,
+          "scale": 0.93,
+          "shore": 0.52
+        }
+      },
+      "ground_cover": "reed_litter",
+      "rim_tree": "bamboo"
     },
-    "fungal_karst": {
-      "name": "幽菌石窟",
-      "season": "summer",
+    "art_fungal_karst": {
       "background": "karst_ink",
       "dressing": "karst",
       "floor_style": "karst",
@@ -115,11 +400,43 @@
         "profile": "morning",
         "fog": 0.34,
         "wind": 0.18
-      }
+      },
+      "render": {
+        "landform": "caverns",
+        "cave_haze": true,
+        "lighting": {
+          "morning": {
+            "ambient": "#cdbfab",
+            "key": "#f2d1a2",
+            "strength": 0.14
+          },
+          "day": {
+            "ambient": "#c6dfd4",
+            "key": "#ede4be",
+            "strength": 0.16
+          },
+          "dusk": {
+            "ambient": "#b5a79d",
+            "key": "#dba889",
+            "strength": 0.17
+          },
+          "night": {
+            "ambient": "#92a9a3",
+            "key": "#a3cfbe",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "drip",
+          "speed": 0.16,
+          "scale": 1.22,
+          "shore": 0.41
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo"
     },
-    "crystal_depths": {
-      "name": "苍晶回廊",
-      "season": "summer",
+    "art_crystal_depths": {
       "background": "quartz_haze",
       "dressing": "crystal",
       "floor_style": "slate",
@@ -129,11 +446,43 @@
         "profile": "night",
         "fog": 0.24,
         "wind": 0.12
-      }
+      },
+      "render": {
+        "landform": "caverns",
+        "cave_haze": true,
+        "lighting": {
+          "morning": {
+            "ambient": "#d2c4ce",
+            "key": "#ecd0ad",
+            "strength": 0.16
+          },
+          "day": {
+            "ambient": "#c9e3eb",
+            "key": "#e8efea",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b1a7b8",
+            "key": "#e1bac1",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#96abc2",
+            "key": "#a9d4e7",
+            "strength": 0.19
+          }
+        },
+        "water": {
+          "motif": "prism",
+          "speed": 0.23,
+          "scale": 0.86,
+          "shore": 0.38
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo"
     },
-    "frost_forest": {
-      "name": "霜林哨庭",
-      "season": "winter",
+    "art_frost_forest": {
       "background": "frost_forest_ink",
       "dressing": "frost",
       "floor_style": "moss",
@@ -143,11 +492,42 @@
         "profile": "morning",
         "fog": 0.28,
         "wind": 0.35
-      }
+      },
+      "render": {
+        "landform": "snowland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d7ded9",
+            "key": "#ffdec0",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#dceae7",
+            "key": "#faf2df",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b6a4b2",
+            "key": "#f6bc9b",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#96aec0",
+            "key": "#c1d9ed",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "frazil",
+          "speed": 0.36,
+          "scale": 1.23,
+          "shore": 0.35
+        }
+      },
+      "ground_cover": "frost",
+      "rim_tree": "snow_pine"
     },
-    "snow_pass": {
-      "name": "雪岭关台",
-      "season": "winter",
+    "art_snow_pass": {
       "background": "snow_pass_ink",
       "dressing": "snow_pass",
       "floor_style": "slate",
@@ -157,11 +537,42 @@
         "profile": "day",
         "fog": 0.28,
         "wind": 0.42
-      }
+      },
+      "render": {
+        "landform": "snowland",
+        "lighting": {
+          "morning": {
+            "ambient": "#e4ded6",
+            "key": "#ffe1c5",
+            "strength": 0.14
+          },
+          "day": {
+            "ambient": "#e8f0ef",
+            "key": "#fff4e5",
+            "strength": 0.13
+          },
+          "dusk": {
+            "ambient": "#c7aab3",
+            "key": "#ffc6a0",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#9aaec1",
+            "key": "#c7e0f2",
+            "strength": 0.17
+          }
+        },
+        "water": {
+          "motif": "ice_shelf",
+          "speed": 0.29,
+          "scale": 0.83,
+          "shore": 0.54
+        }
+      },
+      "ground_cover": "frost",
+      "rim_tree": "snow_pine"
     },
-    "basalt_rift": {
-      "name": "玄岩营垒",
-      "season": "autumn",
+    "art_basalt_rift": {
       "background": "basalt_ink",
       "dressing": "basalt",
       "floor_style": "basalt",
@@ -171,11 +582,42 @@
         "profile": "dusk",
         "fog": 0.22,
         "wind": 0.28
-      }
+      },
+      "render": {
+        "landform": "highlands",
+        "lighting": {
+          "morning": {
+            "ambient": "#d8d5cc",
+            "key": "#f4cc9f",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#dfe4e1",
+            "key": "#fff0d8",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#bba29c",
+            "key": "#f5a471",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#9ca6b5",
+            "key": "#bbcde0",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "riffle",
+          "speed": 0.85,
+          "scale": 1.24,
+          "shore": 0.28
+        }
+      },
+      "ground_cover": "leaves",
+      "rim_tree": "maple"
     },
-    "ashen_fortress": {
-      "name": "灰烬古垒",
-      "season": "autumn",
+    "art_ashen_fortress": {
       "background": "ashen_ink",
       "dressing": "ashen",
       "floor_style": "ruins",
@@ -185,20 +627,700 @@
         "profile": "morning",
         "fog": 0.31,
         "wind": 0.24
-      }
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#d9d2c7",
+            "key": "#f8d3a6",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e0e0d9",
+            "key": "#fff0d4",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#ba9e95",
+            "key": "#fbaa74",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#9aa5af",
+            "key": "#c5cedb",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "masonry",
+          "speed": 0.18,
+          "scale": 0.76,
+          "shore": 0.48
+        }
+      },
+      "ground_cover": "leaves",
+      "rim_tree": "maple"
     },
-    "river_sanctuary": {
-      "name": "溪谷残院",
-      "season": "summer",
+    "art_river_sanctuary": {
       "background": "river_sanctuary_ink",
       "dressing": "river_ruins",
       "floor_style": "ruins",
-      "weather": "none",
+      "weather": "catkins",
       "decor_density": 1.0,
       "effects": {
         "profile": "morning",
         "fog": 0.35,
         "wind": 0.27
+      },
+      "render": {
+        "landform": "wetland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d9e1d3",
+            "key": "#fde0b9",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e2efe3",
+            "key": "#f9f1d3",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#b8aaa0",
+            "key": "#f7bc8b",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#90abad",
+            "key": "#c0dade",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "shoal",
+          "speed": 0.71,
+          "scale": 1.04,
+          "shore": 0.39
+        }
+      },
+      "ground_cover": "none",
+      "rim_tree": "bamboo"
+    },
+    "art_crescent_dunes": {
+      "background": "dune_sea",
+      "dressing": "minimal",
+      "floor_style": "sandstone",
+      "weather": "wind_sand",
+      "effects": {
+        "profile": "day",
+        "fog": 0.12,
+        "wind": 0.52
+      },
+      "render": {
+        "landform": "desert",
+        "lighting": {
+          "morning": {
+            "ambient": "#f1d6b5",
+            "key": "#ffd394",
+            "strength": 0.16
+          },
+          "day": {
+            "ambient": "#f4ebd7",
+            "key": "#fff3cf",
+            "strength": 0.16
+          },
+          "dusk": {
+            "ambient": "#d3a28a",
+            "key": "#ffa36f",
+            "strength": 0.23
+          },
+          "night": {
+            "ambient": "#9fa5b3",
+            "key": "#d1d2e4",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "sand_ribs",
+          "speed": 0.24,
+          "scale": 0.77,
+          "shore": 0.51
+        }
+      },
+      "ground_cover": "sand_ribs",
+      "rim_tree": "bamboo"
+    },
+    "art_tide_pools": {
+      "background": "sea_stacks",
+      "dressing": "minimal",
+      "floor_style": "slate",
+      "weather": "sea_spray",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.2,
+        "wind": 0.42
+      },
+      "render": {
+        "landform": "coast",
+        "lighting": {
+          "morning": {
+            "ambient": "#d5e0d9",
+            "key": "#ffe0ba",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e0ede8",
+            "key": "#f9f3d7",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#bba8a4",
+            "key": "#f6b89a",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#8fa9b3",
+            "key": "#badbe4",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "breaker",
+          "speed": 0.43,
+          "scale": 0.83,
+          "shore": 0.62
+        }
+      },
+      "ground_cover": "tide_wrack",
+      "rim_tree": "bamboo"
+    },
+    "art_cinder_caldera": {
+      "background": "caldera_rim",
+      "dressing": "minimal",
+      "floor_style": "basalt",
+      "weather": "cinders",
+      "effects": {
+        "profile": "dusk",
+        "fog": 0.16,
+        "wind": 0.23
+      },
+      "render": {
+        "landform": "volcanic",
+        "lighting": {
+          "morning": {
+            "ambient": "#ded0c6",
+            "key": "#f8cca6",
+            "strength": 0.19
+          },
+          "day": {
+            "ambient": "#e2ded8",
+            "key": "#fff0d7",
+            "strength": 0.21
+          },
+          "dusk": {
+            "ambient": "#cc9d90",
+            "key": "#ff9563",
+            "strength": 0.27
+          },
+          "night": {
+            "ambient": "#a9a1af",
+            "key": "#d4c6cf",
+            "strength": 0.19
+          }
+        },
+        "water": {
+          "motif": "thermal",
+          "speed": 0.34,
+          "scale": 0.83,
+          "shore": 0.39
+        }
+      },
+      "ground_cover": "cinder_scree",
+      "rim_tree": "bamboo"
+    },
+    "art_wind_steppe": {
+      "background": "rolling_downs",
+      "dressing": "minimal",
+      "floor_style": "turf",
+      "weather": "chaff",
+      "effects": {
+        "profile": "day",
+        "fog": 0.16,
+        "wind": 0.65
+      },
+      "render": {
+        "landform": "grassland",
+        "lighting": {
+          "morning": {
+            "ambient": "#e3dfc7",
+            "key": "#ffdfaa",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e6eddb",
+            "key": "#fbf2c9",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#c8aa8d",
+            "key": "#ffba76",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#97adab",
+            "key": "#c6d9d1",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "wind",
+          "speed": 0.68,
+          "scale": 1.28,
+          "shore": 0.33
+        }
+      },
+      "ground_cover": "stubble",
+      "rim_tree": "bamboo"
+    },
+    "art_salt_pan": {
+      "background": "salt_mesas",
+      "dressing": "minimal",
+      "floor_style": "sandstone",
+      "weather": "wind_sand",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.15,
+        "wind": 0.38
+      },
+      "render": {
+        "landform": "desert",
+        "lighting": {
+          "morning": {
+            "ambient": "#e7e1d5",
+            "key": "#ffdfbe",
+            "strength": 0.13
+          },
+          "day": {
+            "ambient": "#ebefeb",
+            "key": "#fff5df",
+            "strength": 0.12
+          },
+          "dusk": {
+            "ambient": "#cdb2ad",
+            "key": "#ffc29c",
+            "strength": 0.19
+          },
+          "night": {
+            "ambient": "#9caeb8",
+            "key": "#d1dfe7",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "brine",
+          "speed": 0.12,
+          "scale": 0.81,
+          "shore": 0.57
+        }
+      },
+      "ground_cover": "salt_bloom",
+      "rim_tree": "bamboo"
+    },
+    "art_shingle_inlet": {
+      "background": "shingle_spit",
+      "dressing": "minimal",
+      "floor_style": "slate",
+      "weather": "sea_spray",
+      "effects": {
+        "profile": "day",
+        "fog": 0.2,
+        "wind": 0.38
+      },
+      "render": {
+        "landform": "coast",
+        "lighting": {
+          "morning": {
+            "ambient": "#d8dfd6",
+            "key": "#fbe1bf",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e4ebe7",
+            "key": "#f8f2dd",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#beb0ad",
+            "key": "#efbca0",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#96abb6",
+            "key": "#c5dbe5",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "shoal",
+          "speed": 0.61,
+          "scale": 1.37,
+          "shore": 0.54
+        }
+      },
+      "ground_cover": "tide_wrack",
+      "rim_tree": "bamboo"
+    },
+    "art_obsidian_flow": {
+      "background": "glass_escarpment",
+      "dressing": "minimal",
+      "floor_style": "basalt",
+      "weather": "ash",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.12,
+        "wind": 0.38
+      },
+      "render": {
+        "landform": "volcanic",
+        "lighting": {
+          "morning": {
+            "ambient": "#d4d1d3",
+            "key": "#efcfc0",
+            "strength": 0.21
+          },
+          "day": {
+            "ambient": "#dce1e4",
+            "key": "#f2ece8",
+            "strength": 0.23
+          },
+          "dusk": {
+            "ambient": "#baa0ab",
+            "key": "#f1a797",
+            "strength": 0.28
+          },
+          "night": {
+            "ambient": "#a1a5bc",
+            "key": "#c0cfe7",
+            "strength": 0.2
+          }
+        },
+        "water": {
+          "motif": "glass",
+          "speed": 0.3,
+          "scale": 0.88,
+          "shore": 0.31
+        }
+      },
+      "ground_cover": "cinder_scree",
+      "rim_tree": "bamboo"
+    },
+    "art_hay_meadow": {
+      "background": "cut_fields",
+      "dressing": "minimal",
+      "floor_style": "turf",
+      "weather": "chaff",
+      "effects": {
+        "profile": "day",
+        "fog": 0.15,
+        "wind": 0.38
+      },
+      "render": {
+        "landform": "grassland",
+        "lighting": {
+          "morning": {
+            "ambient": "#e9ddc2",
+            "key": "#ffdc9e",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#ecebd7",
+            "key": "#fff1c5",
+            "strength": 0.18
+          },
+          "dusk": {
+            "ambient": "#cfaa89",
+            "key": "#ffaf70",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#9faeaa",
+            "key": "#ccd9cc",
+            "strength": 0.15
+          }
+        },
+        "water": {
+          "motif": "wind",
+          "speed": 0.39,
+          "scale": 0.77,
+          "shore": 0.49
+        }
+      },
+      "ground_cover": "stubble",
+      "rim_tree": "bamboo"
+    },
+    "art_lotus_backwater": {
+      "background": "lotus_oxlakes",
+      "dressing": "minimal",
+      "floor_style": "moss",
+      "weather": "night_fireflies",
+      "ground_cover": "none",
+      "rim_tree": "bamboo",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.29,
+        "wind": 0.3
+      },
+      "render": {
+        "landform": "wetland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d8deca",
+            "key": "#ffdbba",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e3eddb",
+            "key": "#fff2da",
+            "strength": 0.19
+          },
+          "dusk": {
+            "ambient": "#b9a6a2",
+            "key": "#efb997",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#90a8aa",
+            "key": "#b2d7ce",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "pads",
+          "speed": 0.14,
+          "scale": 0.85,
+          "shore": 0.62
+        }
+      }
+    },
+    "art_fossil_quarry": {
+      "background": "chalk_benches",
+      "dressing": "minimal",
+      "floor_style": "slate",
+      "weather": "none",
+      "ground_cover": "none",
+      "rim_tree": "maple",
+      "effects": {
+        "profile": "day",
+        "fog": 0.13,
+        "wind": 0.22
+      },
+      "render": {
+        "landform": "highlands",
+        "lighting": {
+          "morning": {
+            "ambient": "#e6dbcb",
+            "key": "#ffe0b6",
+            "strength": 0.16
+          },
+          "day": {
+            "ambient": "#e6e9e4",
+            "key": "#fbf2dc",
+            "strength": 0.14
+          },
+          "dusk": {
+            "ambient": "#bda9a5",
+            "key": "#f8b88f",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#99aab9",
+            "key": "#c7d7e8",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "sand_ribs",
+          "speed": 0.46,
+          "scale": 1.34,
+          "shore": 0.34
+        }
+      }
+    },
+    "art_paper_yard": {
+      "background": "mulberry_vale",
+      "dressing": "minimal",
+      "floor_style": "cedar",
+      "weather": "paper_slips",
+      "ground_cover": "paper_fibres",
+      "rim_tree": "bamboo",
+      "effects": {
+        "profile": "morning",
+        "fog": 0.18,
+        "wind": 0.54
+      },
+      "render": {
+        "landform": "woodland",
+        "lighting": {
+          "morning": {
+            "ambient": "#e7ddca",
+            "key": "#ffe3bc",
+            "strength": 0.16
+          },
+          "day": {
+            "ambient": "#e8eee1",
+            "key": "#f8f2d3",
+            "strength": 0.14
+          },
+          "dusk": {
+            "ambient": "#c0aba2",
+            "key": "#f4bc95",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#99a8b6",
+            "key": "#c2d8dd",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "fiber",
+          "speed": 0.45,
+          "scale": 1.31,
+          "shore": 0.26
+        }
+      }
+    },
+    "art_tea_terraces": {
+      "background": "tea_hills",
+      "dressing": "minimal",
+      "floor_style": "turf",
+      "weather": "catkins",
+      "ground_cover": "tea_litter",
+      "rim_tree": "bamboo",
+      "effects": {
+        "profile": "day",
+        "fog": 0.19,
+        "wind": 0.38
+      },
+      "render": {
+        "landform": "woodland",
+        "lighting": {
+          "morning": {
+            "ambient": "#d6dfc8",
+            "key": "#ffe0ae",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e0ecd9",
+            "key": "#f6f1cd",
+            "strength": 0.19
+          },
+          "dusk": {
+            "ambient": "#b5ab92",
+            "key": "#f6b97d",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#88a5a5",
+            "key": "#bcd6c7",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "terrace",
+          "speed": 0.55,
+          "scale": 0.98,
+          "shore": 0.34
+        }
+      }
+    },
+    "art_glacial_cirque": {
+      "background": "icefall_basin",
+      "dressing": "minimal",
+      "floor_style": "slate",
+      "weather": "snow",
+      "ground_cover": "frost",
+      "rim_tree": "snow_pine",
+      "effects": {
+        "profile": "day",
+        "fog": 0.14,
+        "wind": 0.35
+      },
+      "render": {
+        "landform": "snowland",
+        "lighting": {
+          "morning": {
+            "ambient": "#dedce0",
+            "key": "#ffdfcc",
+            "strength": 0.16
+          },
+          "day": {
+            "ambient": "#dfecf0",
+            "key": "#fbf5e9",
+            "strength": 0.14
+          },
+          "dusk": {
+            "ambient": "#b8aab9",
+            "key": "#f9c6ad",
+            "strength": 0.2
+          },
+          "night": {
+            "ambient": "#9aaecb",
+            "key": "#c6dcf5",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "floes",
+          "speed": 0.18,
+          "scale": 0.72,
+          "shore": 0.64
+        }
+      }
+    },
+    "art_kiln_yard": {
+      "background": "firing_hills",
+      "dressing": "minimal",
+      "floor_style": "ruins",
+      "weather": "cinders",
+      "ground_cover": "cinder_scree",
+      "rim_tree": "maple",
+      "effects": {
+        "profile": "dusk",
+        "fog": 0.16,
+        "wind": 0.18
+      },
+      "render": {
+        "landform": "ruins",
+        "lighting": {
+          "morning": {
+            "ambient": "#e2d4c4",
+            "key": "#ffdbad",
+            "strength": 0.17
+          },
+          "day": {
+            "ambient": "#e4e2d7",
+            "key": "#fff0d4",
+            "strength": 0.19
+          },
+          "dusk": {
+            "ambient": "#c5a295",
+            "key": "#ffac75",
+            "strength": 0.24
+          },
+          "night": {
+            "ambient": "#a39fae",
+            "key": "#d5cbd6",
+            "strength": 0.16
+          }
+        },
+        "water": {
+          "motif": "kiln",
+          "speed": 0.32,
+          "scale": 1.18,
+          "shore": 0.35
+        }
       }
     }
   },
@@ -215,7 +1337,21 @@
     "snow_pass_ink": "雪岭关台远景",
     "basalt_ink": "玄岩营垒远景",
     "ashen_ink": "灰烬古垒远景",
-    "river_sanctuary_ink": "溪谷残院远景"
+    "river_sanctuary_ink": "溪谷残院远景",
+    "dune_sea": "沙丘地平线",
+    "sea_stacks": "海蚀柱与潮线",
+    "caldera_rim": "破火山口",
+    "rolling_downs": "连绵草坡",
+    "salt_mesas": "盐湖台地",
+    "shingle_spit": "砾滩岬湾",
+    "glass_escarpment": "玻岩断崖",
+    "cut_fields": "垄田远丘",
+    "lotus_oxlakes": "湖汊与莲洲",
+    "chalk_benches": "白垩采台",
+    "mulberry_vale": "桑林与晒纸坡",
+    "tea_hills": "云下茶垄",
+    "icefall_basin": "冰瀑与刃脊",
+    "firing_hills": "窑烟与陶土坡"
   },
   "dressings": {
     "shrine": "神社门庭",
@@ -232,12 +1368,6 @@
     "ashen": "灰烬古垒景组",
     "river_ruins": "溪谷残院景组"
   },
-  "seasons": {
-    "spring": "春",
-    "summer": "夏",
-    "autumn": "秋",
-    "winter": "冬"
-  },
   "floor_styles": {
     "temple": "木与砂庭",
     "slate": "青灰石庭",
@@ -246,10 +1376,11 @@
     "wet_wood": "苔痕旧栈",
     "karst": "岩窟石地",
     "basalt": "玄岩裂台",
-    "ruins": "残院旧石"
+    "ruins": "残院旧石",
+    "sandstone": "风纹砂地",
+    "turf": "草甸表土"
   },
   "weather": {
-    "auto": "随季节",
     "none": "无飘落物",
     "petals": "落樱",
     "leaves": "枫叶",
@@ -257,7 +1388,14 @@
     "fireflies": "萤火",
     "rain": "细雨",
     "spores": "浮游孢子",
-    "ash": "轻灰"
+    "ash": "轻灰",
+    "night_fireflies": "夜间萤火",
+    "wind_sand": "贴地飞砂",
+    "sea_spray": "浪沫",
+    "chaff": "飞穗",
+    "paper_slips": "翻飞纸屑",
+    "cinders": "浮火星",
+    "catkins": "飞絮"
   },
   "perimeter_props": {
     "marsh_pavilion": "泽畔水榭",
@@ -276,5 +1414,19 @@
     "dead_cypress": "枯枝古柏",
     "river_pavilion": "溪畔残亭",
     "moss_arch": "苔痕残拱"
+  },
+  "ground_covers": {
+    "none": "无额外覆盖",
+    "petals": "花瓣点缀",
+    "leaves": "落叶点缀",
+    "frost": "岛缘薄霜",
+    "sand_ribs": "细砂波脊",
+    "tide_wrack": "潮线藻屑",
+    "salt_bloom": "结晶盐花",
+    "cinder_scree": "熔渣碎屑",
+    "stubble": "散落秸秆",
+    "paper_fibres": "桑皮纸纤",
+    "reed_litter": "岸边枯苇",
+    "tea_litter": "碎茶叶"
   }
 }

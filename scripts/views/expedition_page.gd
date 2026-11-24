@@ -1,28 +1,33 @@
 extends VBoxContainer
-## Preparation is a read-only projection. The module still owns validation and combat.
+## Preparation sends formation and departure requests to the gameplay modules.
 const Bindings=preload("res://scripts/views/scene_bindings.gd")
 const BattleLayer=preload("res://scripts/views/expedition_battle_layer.gd")
 const UI=preload("res://scripts/views/ui_theme.gd")
-class DeploymentCard extends "res://scripts/views/character_card.gd":
-	func _get_drag_data(_position: Vector2) -> Variant:return null
-	func _arrange() -> void:
-		super._arrange()
-		cover.position = Vector2(6, 5)
-		cover.size = Vector2(30, 40)
-		caption.hide()
-		status.hide()
-		level_badge.hide()
+const Formation = preload("res://scripts/views/expedition_formation.gd")
+class DeploymentCard extends Formation.Portrait:
+	var shelf: PanelContainer
+	signal member_dropped(id: String)
+	func _get_drag_data(_position: Vector2) -> Variant:
+		return null
+	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+		if disabled or not shelf.is_visible_in_tree() or not data is Dictionary:
+			return false
+		return data.get("kind") == "roster_member" and data.get("source") == "roster"
+	func _drop_data(at: Vector2, data: Variant) -> void:
+		if _can_drop_data(at, data):
+			member_dropped.emit(str(data.id))
+# Map scenery uses layers 0–5, including the foreground canopy and leaves.
+const MAP_OVERLAY_Z := 6
 const Library=preload("res://scripts/views/character_library.gd")
 signal stage_selection_requested
 signal team_selection_requested
 signal party_member_requested(id: String)
 signal start_requested
 signal expand_requested
-signal codex_requested
+signal party_slot_requested(id: String, slot: int)
 signal stage_location_requested(id: String)
 signal abort_requested
 signal settle_action_requested(action: String)
-var stage_button: Button
 var team_button: Button
 var start_button: Button
 var stage_summary: Label
@@ -31,19 +36,12 @@ var status: Label
 var full_view: VBoxContainer
 var compact_view: VBoxContainer
 var map_view: Control
-var codex_button: Button
 var preparation_row: BoxContainer
 var arena_host: Control
-var dashboard: ScrollContainer
-var dashboard_row: BoxContainer
-var map_panel: PanelContainer
-var stage_panel: PanelContainer
-var party_panel: PanelContainer
-var region_title: Label
-var route_progress: Label
+var dashboard: VBoxContainer
+var party_panel: HBoxContainer
 var stage_seal: Label
 var stage_name: Label
-var stage_description: Label
 var reward_label: RichTextLabel
 var party_count: Label
 var party_grid: GridContainer
@@ -58,12 +56,7 @@ var party_entries: Array=[]
 var party_cards: Array[Button]=[]
 var _party_signature:=""
 var _selected_details: Dictionary={}
-var _compact_footer: PanelContainer
-var _footer_row: HBoxContainer
-var _footer_label: Label
-var _footer_info: VBoxContainer
-var _footer_team: Button
-var _arranging:=false
+var formation := Formation.new()
 var _motion_enabled:=true
 var _departing:=false
 var _departure_token:=0
@@ -78,13 +71,13 @@ func _ready() -> void:
 	var nodes:=Bindings.collect(self,"expedition_ref")
 	for key in nodes:set(key,nodes[key])
 	map_view.location_requested.connect(func(id):stage_location_requested.emit(id))
-	map_view.chapter_changed.connect(func(chapter):region_title.text = chapter)
-	codex_button.pressed.connect(func():codex_requested.emit())
-	stage_button.pressed.connect(func():stage_selection_requested.emit())
-	team_button.pressed.connect(func():team_selection_requested.emit())
+	team_button.pressed.connect(_toggle_formation)
 	start_button.pressed.connect(_request_start)
 	compact_view.get_node("Button").pressed.connect(func():expand_requested.emit())
-	_skin();_build_maintenance();_build_battle_layer();_build_compact_footer();_build_loading()
+	_skin();_build_maintenance();_build_battle_layer()
+	formation.z_index = MAP_OVERLAY_Z + 1
+	arena_host.add_child(formation)
+	_build_loading()
 	resized.connect(_arrange);visibility_changed.connect(_cancel_if_hidden)
 	get_window().visibility_changed.connect(_cancel_if_hidden)
 	_arrange();_refresh_buttons()
@@ -95,167 +88,149 @@ func _paper(color: String,padding: int=12) -> StyleBoxFlat:
 	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:box.set_content_margin(side,padding)
 	return box
 func _skin() -> void:
-	for panel in [map_panel, stage_panel, party_panel]:
-		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	for label in [route_progress, stage_description, party_count, status]:
+	for label in [stage_seal, party_count, status]:
 		label.add_theme_color_override("font_color", UI.MUTED)
-	reward_label.add_theme_color_override("default_color", UI.INK)
-	UI.button_icon(codex_button, "book", 18)
-	UI.button_icon(stage_button, "next", 16)
-	UI.button_icon(team_button, "party", 18)
-	UI.button_icon(start_button, "start", 20)
-	codex_button.text = ""
-	codex_button.tooltip_text = "角色图鉴"
-	stage_button.text = ""
-	stage_button.tooltip_text = "前往下一关"
-	stage_button.custom_minimum_size = Vector2(32, 28)
-	team_button.text = "编队"
-	stage_button.theme_type_variation = "UtilityButton"
-	for button in [codex_button, team_button]:
-		button.theme_type_variation = "QuietButton"
-	status.theme_type_variation = "CaptionLabel"
-	stage_description.hide()
-	region_title.mouse_filter = Control.MOUSE_FILTER_PASS
-	region_title.tooltip_text = "拖动地图浏览，点选关卡\nShift＋滚轮横向移动"
+	reward_label.add_theme_color_override("default_color", UI.MUTED)
+	UI.Typography.apply(stage_name, &"section")
+	UI.button_icon(start_button, "start", 18)
+	team_button.theme_type_variation = "UtilityButton"
+	team_button.toggle_mode = true
+	team_button.tooltip_text = "调整编队"
+	party_count.tooltip_text = "当前出战人数 / 出战上限"
+	preparation_row.get_parent().z_index = MAP_OVERLAY_Z
 
 func _build_battle_layer() -> void:
 	battle_layer=BattleLayer.new();battle_layer.visible=false;arena_host.add_child(battle_layer)
 	battle_layer.abort_requested.connect(func():abort_requested.emit())
 	battle_layer.settle_action.connect(func(action):settle_action_requested.emit(action))
-func _build_compact_footer() -> void:
-	_compact_footer=PanelContainer.new();_compact_footer.z_index=2
-	_compact_footer.add_theme_stylebox_override("panel",_paper("e9dfca",4))
-	arena_host.add_child(_compact_footer)
-	_compact_footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_compact_footer.offset_top=-56;_compact_footer.offset_bottom=-2
-	_footer_row=HBoxContainer.new();_footer_row.add_theme_constant_override("separation",8);_compact_footer.add_child(_footer_row)
-	_footer_label=Label.new();_footer_label.theme_type_variation="CaptionLabel";_footer_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_footer_info = VBoxContainer.new()
-	_footer_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_footer_info.add_theme_constant_override("separation", 2)
-	_footer_row.add_child(_footer_info)
-	_footer_label.mouse_filter=Control.MOUSE_FILTER_PASS
-	_footer_label.clip_text=true;_footer_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;_footer_info.add_child(_footer_label)
-	_footer_team=UI.utility_button("party","",32);_footer_team.tooltip_text="调整编队";_footer_row.add_child(_footer_team)
-	_footer_team.pressed.connect(func():team_selection_requested.emit())
-	_compact_footer.hide()
 func _arrange() -> void:
-	if dashboard_row == null or _arranging:return
-	_arranging = true
+	if dashboard == null or not is_inside_tree(): return
 	var compact := size.y < 400 or size.x < 800
-	dashboard_row.vertical = true
-	preparation_row.vertical = false
-	preparation_row.custom_minimum_size = Vector2.ZERO
-	preparation_row.add_theme_constant_override("separation", 24)
-	preparation_row.visible = not compact and not battle_running
-	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stage_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	party_panel.size_flags_horizontal = Control.SIZE_FILL
-	stage_panel.get_node("StageDetails").add_theme_constant_override("separation", 4)
-	party_grid.columns = maxi(1, party_entries.size())
+	var portrait_size := Vector2(32, 38) if compact else Vector2(43, 54)
+	formation.set_portrait_size(portrait_size)
+	party_grid.columns = maxi(1, party_cards.size())
 	for card in party_cards:
-		card.custom_minimum_size = Vector2(42, 52)
-		card._arrange()
-	party_panel.get_node("PartyDetails/PartyHeading/PartyTitle").hide()
-	party_count.tooltip_text = "当前出战人数 / 出战上限"
-	route_progress.visible = false
-	region_title.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UI.Typography.apply(region_title, &"heading")
-	UI.Typography.apply(stage_name, &"section")
-	stage_description.hide()
-	var footer_visible := compact and not battle_running and not (maintenance_mode and not provider_available)
-	if is_instance_valid(_compact_footer):
-		if footer_visible and start_button.get_parent() != _footer_row:
-			start_button.reparent(_footer_row)
-			reward_label.reparent(_footer_info)
-		elif not footer_visible and start_button.get_parent() != preparation_row:
-			start_button.reparent(preparation_row)
-			reward_label.reparent(stage_panel.get_node("StageDetails"))
-			reward_label.get_parent().move_child(reward_label, stage_description.get_index() + 1)
-		_compact_footer.visible = footer_visible
-		_footer_label.text = str(_selected_details.get("label", "选择关卡"))
-		if not _selected_details.is_empty():
-			_footer_label.text += " · %d 波" % int(_selected_details.get("waves", 1))
-		_footer_label.tooltip_text = stage_summary.text + "\n" + team_summary.text
-	start_button.custom_minimum_size = Vector2(132, 38)
-	start_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	map_view.custom_minimum_size.y = 104 if compact else 180
-	status.visible = not selection_valid and provider_available and not compact
-	dashboard.offset_bottom = -64 if footer_visible else 0
-	_arranging = false
+		card.custom_minimum_size = portrait_size
+	preparation_row.add_theme_constant_override("separation", 9 if compact else 16)
+	map_view.custom_minimum_size.y = 96 if compact else 160
 
 func set_map(texture: Texture2D,locations: Array,selected_id:="") -> void:
 	var previous:=str(_selected_details.get("id",""))
 	map_view.set_map(texture,locations,selected_id)
 	_selected_details={}
-	var cleared:=0
 	for entry in locations:
-		if entry.get("cleared",false):cleared+=1
-		if str(entry.get("id",""))==selected_id:_selected_details=entry.duplicate(true)
-	if _departing and previous!=str(_selected_details.get("id","")):_cancel_departure()
-	var focus: Dictionary = _selected_details
-	if focus.is_empty():
-		for entry in locations:
-			if entry.get("route_focus", false):
-				focus = entry
-				break
-	region_title.text = map_view.chapter_name if not map_view.chapter_name.is_empty() else str(focus.get("region_name", "远征"))
-	route_progress.text = "%d 处已通关" % cleared
+		if str(entry.get("id", "")) == selected_id:
+			_selected_details = entry.duplicate(true)
+			break
+	if _departing and previous != str(_selected_details.get("id", "")): _cancel_departure()
 	_show_stage()
 func _show_stage() -> void:
-	var entry:=_selected_details
-	if _footer_label!=null:_footer_label.text="%s · %d 人出战"%[str(entry.get("label","选择关卡")),party_entries.size()]
+	var entry := _selected_details
+	stage_name.text = str(entry.get("label", "选择关卡"))
+	stage_seal.visible = not entry.is_empty()
+	var reward: Dictionary = entry.get("reward", {})
+	reward_label.visible = not reward.is_empty()
 	if entry.is_empty():
-		stage_seal.text="";stage_name.text="选择关卡"
-		stage_description.text="在绘卷上选择地点，查看此次行军的详情。";reward_label.text=""
-		stage_name.tooltip_text = stage_description.text
-		reward_label.tooltip_text = ""
-		start_button.text="启程"
+		stage_seal.text = ""
+		stage_seal.tooltip_text = ""
+		reward_label.set_value("")
+		start_button.text = "启程"
 		return
-	var cleared:=bool(entry.get("cleared",false))
-	stage_seal.text = "%d 波 · %s" % [int(entry.get("waves", 1)), str(entry.get("terrain_name", ""))]
-	stage_seal.add_theme_color_override("font_color", UI.MUTED)
-	stage_name.text=str(entry.get("label",""))
-	stage_description.text="%s\n战场 · %s"%[str(entry.get("description","")),str(entry.get("terrain_name",""))]
-	var reward: Dictionary=entry.get("reward",{})
-	reward_label.text=""
+	var terrain := str(entry.get("terrain_name", ""))
+	stage_seal.text = "%d 波" % int(entry.get("waves", 1))
+	if not terrain.is_empty(): stage_seal.text += " · " + terrain
+	stage_seal.tooltip_text = "\n".join(PackedStringArray([str(entry.get("description", "")), terrain])).strip_edges()
+	var cleared := bool(entry.get("cleared", false))
 	if not reward.is_empty():
-		reward_label.text = "金币 %d · 木材 %d" % [int(reward.get("gold", 0)), int(reward.get("wood", 0))]
-		if int(reward.get("metals",0))>0:reward_label.text+=" · 秘银 %d"%int(reward.metals)
-	reward_label.set_value(reward_label.text)
-	start_button.text = "重战本关" if cleared else "出征本关"
-	stage_name.tooltip_text = stage_description.text
-	reward_label.tooltip_text = "重复挑战奖励" if cleared else "首次通关奖励"
+		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
+		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
+		reward_label.set_amounts(amounts, "奖励  ")
+		reward_label.tooltip_text = "重复挑战奖励" if cleared else "首次通关奖励"
+	start_button.text = "再战" if cleared else "出征"
+
+func _toggle_formation() -> void:
+	if formation.visible:
+		close_formation()
+	elif not team_button.disabled:
+		formation.open(team_button, party_grid)
+		team_button.set_pressed_no_signal(true)
+
+func close_formation() -> void:
+	if formation.visible:
+		formation.close()
+		team_button.set_pressed_no_signal(false)
+
+func _input(event: InputEvent) -> void:
+	if not formation.visible or not event is InputEventMouseButton:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var at: Vector2 = event.position
+		if not formation.get_global_rect().has_point(at) and not party_panel.get_global_rect().has_point(at):
+			close_formation()
+
+func _slot_pressed(slot: int) -> void:
+	if formation.visible:
+		if not formation.selected_id.is_empty():
+			party_slot_requested.emit(formation.selected_id, slot)
+	elif slot < party_entries.size():
+		party_member_requested.emit(party_entries[slot].id)
+	else:
+		_toggle_formation()
 
 func present_party(projection: Dictionary) -> void:
-	var entries: Array=[]
-	for id in projection.get("party",[]):
-		var data: Dictionary=projection.get("members",{}).get(id,{})
-		if data.is_empty():continue
-		var hero: Dictionary=data.get("hero",{});var member: Dictionary=data.get("member",{})
-		entries.append({"id":str(id),"name":str(hero.get("name",id)),"job":str(hero.get("job","")),"visual":str(hero.get("visual_id","")),"level":int(member.get("level",1))})
-	var signature:=JSON.stringify([entries,projection.get("party_limit",0)])
-	if signature==_party_signature:return
-	_party_signature=signature
-	if _departing:_cancel_departure()
-	party_entries=entries
-	while party_cards.size()>entries.size():party_cards.pop_back().free()
-	while party_cards.size()<entries.size():
-		var card:=DeploymentCard.new();card.owned=true;card.toggle_mode=false
-		card.set_meta("ui_allow_caption_trim",true)
-		card.pressed.connect(func():
-			if not card.member_id.is_empty():party_member_requested.emit(card.member_id))
-		party_grid.add_child(card);party_cards.append(card)
+	var owned: Array = []
+	var by_id := {}
+	for id in projection.get("members", {}):
+		var data: Dictionary = projection.members[id]
+		if not data.get("owned", false): continue
+		var hero: Dictionary = data.hero
+		var entry := {"id": id, "name": hero.name, "job": hero.job,
+			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1))}
+		owned.append(entry)
+		by_id[id] = entry
+	var deployed: Array = projection.get("party", [])
+	var limit := int(projection.get("party_limit", deployed.size()))
+	var signature := JSON.stringify([owned, deployed, limit])
+	if signature == _party_signature: return
+	_party_signature = signature
+	var entries: Array = []
+	for id in deployed:
+		if by_id.has(id): entries.append(by_id[id])
+	if _departing and party_entries != entries: _cancel_departure()
+	party_entries = entries
+	formation.present(owned, deployed)
+	while party_cards.size() > limit:
+		party_cards.pop_back().free()
+	while party_cards.size() < limit:
+		var card := DeploymentCard.new()
+		card.toggle_mode = false
+		card.set_meta("ui_allow_caption_trim", true)
+		var slot := party_cards.size()
+		card.pressed.connect(_slot_pressed.bind(slot))
+		card.shelf = formation
+		card.member_dropped.connect(func(id): party_slot_requested.emit(id, slot))
+		party_grid.add_child(card)
+		party_cards.append(card)
 		card.set_motion_enabled(_motion_enabled)
-	for i in entries.size():
-		var entry: Dictionary=entries[i];var card=party_cards[i]
-		card.member_id=entry.id;card.set_cover(entry.visual)
-		card.caption.text=entry.name;card.status.text="Lv.%d"%entry.level
-		card.caption.add_theme_font_size_override("font_size",11);card.status.add_theme_font_size_override("font_size",9)
-		card.tooltip_text="%s · %s\nLv.%d · 点击前往旅团整备"%[entry.name,entry.job,entry.level]
-	party_count.text="%d / %d"%[entries.size(),int(projection.get("party_limit",entries.size()))]
-	party_empty.visible=entries.is_empty();party_grid.visible=not entries.is_empty()
-	_arrange();_refresh_buttons()
+	for i in limit:
+		var card = party_cards[i]
+		var entry: Dictionary = entries[i] if i < entries.size() else {}
+		card.member_id = str(entry.get("id", ""))
+		card.cover.texture = null
+		card.preview.hide()
+		card.caption.text = str(entry.get("name", "＋"))
+		card.status.text = ""
+		card.tooltip_text = "空出征位 · 拖入角色"
+		if not entry.is_empty():
+			card.set_cover(entry.visual)
+			card.status.text = "Lv.%d" % entry.level
+			card.tooltip_text = "%s · %s · Lv.%d" % [entry.name, entry.job, entry.level]
+		card._arrange()
+	party_count.text = "%d / %d" % [entries.size(), limit]
+	party_empty.visible = owned.is_empty()
+	party_grid.visible = limit > 0
+	_arrange()
+	_refresh_buttons()
 
 func set_battle(snapshot: Dictionary) -> void:
 	if battle_layer==null:return
@@ -271,7 +246,7 @@ func _build_maintenance() -> void:
 	full_view.add_child(maintenance_banner);full_view.move_child(maintenance_banner,0)
 	var column:=VBoxContainer.new();maintenance_banner.add_child(column)
 	var title:=Label.new();title.text="远征暂未开放";title.add_theme_font_size_override("font_size",17);column.add_child(title)
-	var body:=Label.new();body.text="关卡暂未开放，可先查看角色图鉴或管理旅团。";body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(body)
+	var body:=Label.new();body.text="关卡暂未开放，可先前往居所管理旅团。";body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(body)
 func set_maintenance(enabled: bool) -> void:
 	maintenance_mode=enabled;maintenance_banner.visible=enabled
 	_refresh_maintenance_layout()
@@ -280,43 +255,44 @@ func set_maintenance(enabled: bool) -> void:
 	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
-	status.visible=not unavailable and not battle_running
+	status.visible=not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
 	dashboard.visible=not battle_running and not unavailable
-	codex_button.visible=not battle_running;preparation_row.visible=not battle_running
+	if battle_running or unavailable: close_formation()
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
 	_arrange()
 func set_provider_available(value: bool) -> void:
 	provider_available=value
 	if not value:
+		close_formation()
 		_cancel_departure();set_map(null,[]);set_battle({});reset_preparation()
 	else:map_view.visible=not battle_running
 	map_view.set_available(value);_refresh_maintenance_layout();_refresh_buttons()
 func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String) -> void:
 	stage_summary.text=stage_text;team_summary.text=team_text;selection_valid=valid;status.text=reason
-	if _footer_label!=null:_footer_label.tooltip_text=stage_text+"\n"+team_text
-	_arrange()
+	stage_name.tooltip_text = stage_text + "\n" + team_text
+	status.visible = not valid and dashboard.visible and not _selected_details.is_empty()
 	if not valid and _departing:_cancel_departure()
 	_refresh_buttons()
 func reset_preparation() -> void:
+	close_formation()
 	_cancel_departure()
 	set_preparation("尚未选择关卡","尚未选择队伍",false,"请选择关卡和队伍。" if provider_available else "远征功能暂未开放。")
 func set_compact(value: bool) -> void:
 	full_view.visible=not value;compact_view.visible=value
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
+	formation.set_motion_enabled(value)
 	if map_view!=null:map_view.set_motion_enabled(value)
 	for card in party_cards:card.set_motion_enabled(value)
-	if is_instance_valid(battle_layer):battle_layer.battle_view.set_motion_enabled(value)
+	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
 func _refresh_buttons() -> void:
-	stage_button.disabled=not provider_available or _departing
 	team_button.disabled=not provider_available or _departing
-	if _footer_team!=null:_footer_team.disabled=team_button.disabled
 	start_button.disabled=not provider_available or not selection_valid or _departing
 	start_button.tooltip_text=status.text if start_button.disabled else "整备场景与同行者，进入选定战场"
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func _build_loading() -> void:
-	loading_overlay=ColorRect.new();loading_overlay.color=Color(.91,.87,.77,.93);loading_overlay.z_index=4
+	loading_overlay=ColorRect.new();loading_overlay.color=Color(.91,.87,.77,.93);loading_overlay.z_index=MAP_OVERLAY_Z+2
 	arena_host.add_child(loading_overlay);loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center:=CenterContainer.new();loading_overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -328,7 +304,9 @@ func _build_loading() -> void:
 	loading_cancel=Button.new();loading_cancel.text="返回整备";loading_cancel.pressed.connect(_cancel_departure);column.add_child(loading_cancel)
 	loading_overlay.hide()
 func _cancel_if_hidden() -> void:
-	if (not is_visible_in_tree() or not get_window().visible) and _departing:_cancel_departure()
+	if not is_visible_in_tree() or not get_window().visible:
+		close_formation()
+		if _departing: _cancel_departure()
 func _cancel_departure() -> void:
 	_departure_token+=1;_departing=false
 	if is_instance_valid(loading_overlay):loading_overlay.hide()
@@ -338,11 +316,10 @@ func _show_loading_error(message: String) -> void:
 	status.text = message
 	status.show()
 	start_button.tooltip_text = message
-	if _compact_footer.visible:
-		_footer_label.text = message
 
 func _request_start() -> void:
 	if not provider_available or not selection_valid or _departing:return
+	close_formation()
 	# Providers without detailed art projections retain their synchronous request contract.
 	if _selected_details.is_empty() or not _selected_details.has("enemy_visuals"):
 		selection_valid=false;_refresh_buttons();start_requested.emit();return

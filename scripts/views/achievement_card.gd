@@ -9,6 +9,7 @@ var stock := ShaderMaterial.new()
 var shade := ShaderMaterial.new()
 var motion_enabled := true
 var transition: Tween
+var hovered := false
 var pointer := Vector2.ZERO
 var elevation := 0.0:
 	set(value):
@@ -38,9 +39,13 @@ func _init() -> void:
 
 func _ready() -> void:
 	resized.connect(_arrange_surface)
-	get_window().visibility_changed.connect(_sync_hover)
-	for signal_name in ["mouse_entered","mouse_exited","focus_entered","focus_exited","visibility_changed"]:
-		connect(signal_name,_sync_hover)
+	mouse_entered.connect(_set_hovered.bind(true))
+	mouse_exited.connect(_set_hovered.bind(false))
+	get_window().mouse_exited.connect(_set_hovered.bind(false))
+	get_window().visibility_changed.connect(_set_hovered.bind(false))
+	visibility_changed.connect(_set_hovered.bind(false))
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
 	_arrange_surface()
 
 func set_earned(earned: bool) -> void:
@@ -52,8 +57,14 @@ func set_earned(earned: bool) -> void:
 	style.anti_aliasing = true
 	paper.add_theme_stylebox_override("panel",style)
 
+func _set_hovered(value: bool) -> void:
+	if hovered == value:
+		return
+	hovered = value
+	_sync_hover()
+
 func _sync_hover() -> void:
-	var active := is_visible_in_tree() and get_window().visible and (get_global_rect().has_point(get_global_mouse_position()) or has_focus())
+	var active := is_visible_in_tree() and get_window().visible and hovered
 	if transition != null:
 		transition.kill()
 	set_process(active and motion_enabled)
@@ -72,9 +83,9 @@ func _process(delta: float) -> void:
 	pointer = pointer.lerp(target.clamp(Vector2(-1,-1),Vector2.ONE),1.0-exp(-delta*16.0))
 	_arrange_surface()
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		grab_focus()
+func _draw() -> void:
+	if has_focus(true):
+		draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), UI.ORANGE, false, 2)
 
 func _arrange_surface() -> void:
 	surface.size = size

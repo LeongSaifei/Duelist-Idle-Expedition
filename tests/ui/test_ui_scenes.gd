@@ -10,7 +10,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	var pages := Bindings.collect(game, "game_page")
 	check.call(pages.size() == 5 and not pages.has("forge"), "five management pages with integrated equipment exist in the saved scene before ready")
-	check.call(pages.roster.scene_file_path.ends_with("roster_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
+	check.call(pages.roster.scene_file_path.ends_with("residence_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
 	var refs := Bindings.collect(game, "game_ref")
 	check.call(refs.roster_grid.get_child_count() == 0 and refs.has("gear_panel") and not refs.has("forge_grid"), "roster owns one card host and an integrated equipment panel")
 	game.free()
@@ -76,7 +76,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for index in nodes.size():
 			unchanged = unchanged and nodes[index].size.is_equal_approx(expected[key][index])
 		check.call(unchanged, "running the camp preserves editor-authored building sizes: " + key)
-	var icon: TextureRect = facility.get_node("Plaque/Icon")
+	var icon: TextureRect = facility.get_node("Plaque/Content/Icon")
 	check.call(icon.mouse_filter == Control.MOUSE_FILTER_IGNORE and flower.mouse_filter == Control.MOUSE_FILTER_IGNORE, "decorative nodes pass input through to the building entrance")
 	facility.set_motion_enabled(false)
 	check.call(inn.texture.pause and inn.texture.current_frame == 0, "reduced motion freezes native building animation without moving it")

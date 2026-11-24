@@ -13,6 +13,7 @@ var cover := preload("res://scripts/views/character_card_cover.gd").new()
 var member_id := ""
 var cover_id := ""
 var owned := false
+var drag_preview_size := Vector2(64, 80)
 var recall_target: Control
 var preview := PixelActor.new()
 var caption := Label.new()
@@ -212,7 +213,10 @@ func set_motion_enabled(enabled: bool) -> void:
 func set_cover(id: String) -> bool:
 	if cover_id == id and cover.texture != null:
 		return true
-	var path := "res://assets/ui/cards/humans/" + id.trim_prefix("Humans/").replace("/","_").to_lower() + ".png"
+	var parts := id.to_lower().split("/")
+	if parts.size() != 3 or parts[0] not in ["humans", "monsters"]:
+		return false
+	var path := "res://assets/ui/cards/%s/%s_%s.png" % [parts[0], parts[1], parts[2]]
 	if ResourceLoader.exists(path):
 		cover.texture = load(path)
 		cover_id = id
@@ -228,7 +232,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	image.texture = cover.texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.custom_minimum_size = Vector2(64,80)
+	image.custom_minimum_size = drag_preview_size
 	set_drag_preview(image)
 	return {"kind":"roster_member","id":member_id,"visual":cover_id if cover.texture != null else preview.visual_id,"source":"roster"}
 

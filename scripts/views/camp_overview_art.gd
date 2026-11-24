@@ -3,6 +3,8 @@ extends Control
 ## Original per-level architecture. Motion never scales or wobbles the building.
 const ROOT := "res://assets/backgrounds/frames/camp_levels/"
 const LIGHT := preload("res://assets/ui/shaders/camp_overview.gdshader")
+const ROOF_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/roofs.png")
+const WINDOW_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/windows.png")
 var level := 0
 var elapsed := 0.0
 var motion_enabled := true
@@ -15,6 +17,8 @@ func _ready() -> void:
  resized.connect(_arrange)
  $House.material = ShaderMaterial.new()
  $House.material.shader = LIGHT
+ $House.material.set_shader_parameter("roof_atlas",ROOF_ATLAS)
+ $House.material.set_shader_parameter("window_atlas",WINDOW_ATLAS)
  stone_style = StyleBoxFlat.new()
  stone_style.bg_color = Color(0.46,0.45,0.39,0.12)
  stone_style.set_corner_radius_all(2)
@@ -43,6 +47,8 @@ func set_level(value: int) -> void:
  var path := ROOT+"level_%02d.png" % mini(level,39)
  if not textures.has(path) and ResourceLoader.exists(path): textures[path] = load(path)
  $House.texture = textures.get(path)
+ $House.material.set_shader_parameter("roof_tile",mini(level,39)-1)
+ $House.material.set_shader_parameter("window_tile",mini(level,39)-1)
  $House.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
  upgrade_flash = 1.0 if previous > 0 and level > previous and motion_enabled else 0.0
  tooltip_text = "%s · Lv.%d\n每级独立营建外观" % [stage_name(),level]
@@ -68,6 +74,7 @@ func _process(delta: float) -> void:
 
 func _update_light() -> void:
  if $House.material is ShaderMaterial:
+  $House.material.set_shader_parameter("motion_enabled",float(motion_enabled))
   $House.material.set_shader_parameter("elapsed",elapsed)
   $House.material.set_shader_parameter("upgrade_flash",upgrade_flash)
 

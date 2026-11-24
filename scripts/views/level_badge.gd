@@ -1,3 +1,4 @@
+@tool
 extends HBoxContainer
 ## Reusable level signature: a small ink LV stamp and a bold, readable numeral.
 const UI = preload("res://scripts/views/ui_theme.gd")
@@ -33,6 +34,7 @@ func _init() -> void:
 		label.add_theme_font_size_override("font_size", 12)
 	number.add_theme_font_override("font", UI.Typography.HEADING)
 	suffix.add_theme_font_override("font", UI.Typography.CAPTION)
+	set_level(1)
 
 func set_level(value: int, detail := "") -> void:
 	number.text = str(value)

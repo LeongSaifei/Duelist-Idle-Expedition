@@ -10,7 +10,6 @@ const CharacterLibrary = preload("res://scripts/views/character_library.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const CharacterBrowser = preload("res://scripts/views/character_browser.gd")
 const AchievementPage = preload("res://scripts/views/achievement_page.gd")
-const AchievementNotice = preload("res://scripts/views/achievement_notice.gd")
 const PAGE_NAMES := {"expedition": "远征", "roster": "居所", "camp": "营地", "pvp": "对战", "settings": "设置", "achievements": "成就"}
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
@@ -30,6 +29,7 @@ var presentation: Dictionary = {}
 var camp_progress := {"fraction": 0.0, "remaining": 0.0}
 var window_mode := WindowMode.new()
 var floating_status: PanelContainer
+var dragging_camp_time := false
 var camp_dock: Control
 var expedition: VBoxContainer
 var pages := {}
@@ -50,7 +50,7 @@ var modal_action: Callable
 var modal_previous_focus: WeakRef
 var offline_reward := {}
 var save_status := "每 10 秒自动保存"
-var version_label := "v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
+var save_failed := false
 ## 组员的每个页面都是 .tscn 写死的，我们这条线多出来的面板一律运行时挂上去，
 ## 免得每次合并都要在场景文件里三方对撞（见 _build_extras）。
 var reset_button: Button
@@ -62,9 +62,7 @@ var economy_open_button: Button
 var economy_repair_button: Button
 var economy_summary: Label
 var achievement_page: VBoxContainer
-var achievement_notice: PanelContainer
-var achievement_seen := {}
-var achievement_baseline := false
+var achievement_dot: Panel
 var achievement_entry: Button
 var restore_available := false
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
@@ -159,12 +157,9 @@ func _bind_scene() -> void:
 	window_mode.restore_requested.connect(_set_concealed.bind(false))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
-	expedition.codex_requested.connect(_show_codex.bind(true))
+	expedition.party_slot_requested.connect(func(id, slot): action_requested.emit("party_slot", "%s@%d" % [id, slot]))
 	expedition.battle_layer.visibility_changed.connect(_update_expedition_title)
-	refs.codex_back.pressed.connect(_show_codex.bind(false))
-	# 「选择队伍」以前只让远征模块吐一句"到居所里调整"，页面原地不动 ——
-	# 玩家点了没反应，这就是个假按钮。远征确实沿用旅团的出阵名单，
-	# 所以这个按钮的真身就是"跳到旅团页"，让它真的跳。
+	# 战斗结算仍可跳转到完整的旅团整备页。
 	expedition.team_selection_requested.connect(_open_party_management)
 	expedition.party_member_requested.connect(_open_party_management)
 	refs.filter.item_selected.connect(_filter_roster)
@@ -470,6 +465,7 @@ func _lobby_card(entry: Dictionary, cost: int) -> Control:
 func _inspect_lobby_candidate(id: String) -> void:
 	# Inspect the exact slot offered here, including its current talents.
 	refs.search.text = ""
+	pages.roster.show_monsters(false)
 	_filter_roster(0)
 	_select_hero(id)
 	_navigate("roster")
@@ -503,6 +499,41 @@ func _refresh_forge_materials() -> void:
 
 func _bind_settings_controls() -> void:
 	# Scene-authored controls keep one source of truth and one command binding.
+	var slider: HSlider = refs.camp_time
+	slider.drag_started.connect(func():
+		dragging_camp_time = true
+		camp_dock.preview_clock(int(slider.value)))
+	slider.value_changed.connect(_preview_camp_time)
+	slider.drag_ended.connect(func(_changed): _finish_camp_time_drag())
+	slider.visibility_changed.connect(func():
+		if not slider.is_visible_in_tree(): _finish_camp_time_drag())
+	management_window.focus_exited.connect(_finish_camp_time_drag)
+	camp_dock.clock_updated.connect(_display_camp_time)
+	camp_dock.environment_changed.connect(_display_conditions)
+	pages.settings.date_chosen.connect(func(date):
+		camp_dock.set_calendar_date(date)
+		_save_settings())
+	pages.settings.climate_chosen.connect(_set_climate)
+	refs.thunder.toggled.connect(func(enabled: bool):
+		camp_dock.set_thunder_enabled(enabled)
+		_save_settings())
+	pages.settings.temperature_previewed.connect(func(degrees: int):
+		camp_dock.calendar.overrides.temperature = degrees
+		camp_dock.refresh_environment())
+	pages.settings.atmosphere_chosen.connect(func(channel: String, value: Variant):
+		if value == null:
+			camp_dock.calendar.overrides.erase(channel)
+		else:
+			camp_dock.calendar.overrides[channel] = value
+		camp_dock.refresh_environment()
+		_save_settings())
+	pages.settings.developer_changed.connect(func(enabled):
+		if not enabled:
+			camp_dock.calendar.overrides.clear()
+			_set_climate(-1, -1)
+		else:
+			_save_settings())
+	camp_dock.refresh_environment()
 	reset_button=refs.reset_progress
 	restore_button=refs.restore_progress
 	restore_hint=refs.restore_hint
@@ -512,6 +543,39 @@ func _bind_settings_controls() -> void:
 	economy_summary=refs.economy_summary
 	economy_repair_button.tooltip_text="移除残留测试补给，并按真实数值重算成就。"
 
+
+func _set_climate(season: int, weather: int) -> void:
+	camp_dock.calendar.season_override = season
+	camp_dock.calendar.weather_override = weather
+	camp_dock.refresh_environment()
+	_save_settings()
+
+func _display_conditions(state: Dictionary) -> void:
+	pages.settings.show_conditions(state, camp_dock.calendar.season_override, camp_dock.calendar.weather_override)
+
+func _display_camp_time(minute: int) -> void:
+	refs.camp_time.set_value_no_signal(minute)
+	refs.camp_time_label.text = "%02d:%02d" % [minute / 60, minute % 60]
+	pages.settings.show_time(refs.camp_time_label.text, camp_dock.temperature)
+	pages.settings.show_atmosphere(camp_dock.calendar.overrides, camp_dock.wind, camp_dock.weather.target_rates, camp_dock.temperature)
+
+func _preview_camp_time(value: float) -> void:
+	if not pages.settings.advanced_open:
+		return
+	camp_dock.preview_clock(int(value))
+	# A track click can emit value_changed before drag_started. Keyboard edits
+	# have no drag signals, so commit after the input event has finished.
+	_commit_camp_time.call_deferred()
+
+func _finish_camp_time_drag() -> void:
+	dragging_camp_time = false
+	_commit_camp_time()
+
+func _commit_camp_time() -> void:
+	if dragging_camp_time or camp_dock.preview_minute < 0:
+		return
+	camp_dock.resume_clock()
+	_save_settings()
 
 func _repair_economy() -> void:
 	economy_repair_requested.emit()
@@ -554,38 +618,16 @@ func _build_achievement_panel() -> void:
 	pages.settings.get_parent().add_child(achievement_page)
 	pages["achievements"] = achievement_page
 	achievement_entry = nav.achievements
-	achievement_notice = AchievementNotice.new()
-	achievement_notice.name = "AchievementNotice"
-	achievement_notice.theme = refs.management.theme
-	camp_dock.add_child(achievement_notice)
-	achievement_notice.opened.connect(func(): _show_achievements(str(achievement_notice.current.get("id", ""))))
-
-func reset_achievement_notifications() -> void:
-	achievement_seen.clear()
-	achievement_baseline = false
-	achievement_notice.clear()
+	achievement_dot = achievement_entry.get_node("Plaque/Content/Caption/PendingReward")
+	achievement_page.claim_requested.connect(func(id: String): action_requested.emit("claim_achievement", id))
 
 func _refresh_achievements() -> void:
 	var data: Dictionary = presentation.get("achievements", {})
 	achievement_page.render(data)
-	achievement_entry.tooltip_text = "功绩阁 · 已解锁 %d / %d · 快捷键 6" % [int(data.get("unlocked", 0)), int(data.get("total", 0))]
-	for row in data.get("rows", []):
-		if not bool(row.done) or not bool(row.get("reward_settled", true)):
-			continue
-		var id := str(row.id)
-		if achievement_baseline and not achievement_seen.has(id):
-			achievement_notice.enqueue(row)
-		achievement_seen[id] = true
-	achievement_baseline = true
-
-func _place_achievement_notice() -> void:
-	if achievement_notice == null:
-		return
-	var host: Control = refs.management_surface if management_window.visible else floating_status if window_mode.compact else camp_dock
-	if achievement_notice.get_parent() != host:
-		achievement_notice.reparent(host, false)
-	achievement_notice.position = Vector2(maxf(0, (host.size.x - 350) / 2), 50 if management_window.visible else 36 if host == camp_dock else 4)
-	achievement_notice.size = Vector2(350, AchievementNotice.HEIGHT)
+	var pending := int(data.get("pending_count", 0))
+	achievement_dot.visible = pending > 0
+	var hint := " · %d 项奖励待领取" % pending if pending > 0 else ""
+	achievement_entry.tooltip_text = "功绩阁 · 已解锁 %d / %d%s · 快捷键 6" % [int(data.get("unlocked", 0)), int(data.get("total", 0)), hint]
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -667,12 +709,13 @@ func _focus_dock() -> void:
 func _update_floating() -> void:
 	var camp: Dictionary = presentation.camp
 	floating_status.set_camp_status(
-		"编队 %d/%d · 费用 %d/%d · 每轮产出 金币 %d / 木材 %d" % [presentation.party.size(),
+		"编队 %d/%d    费用 %d/%d" % [presentation.party.size(),
 			presentation.party_limit, int(presentation.get("party_cost", 0)),
-			int(presentation.get("party_budget", 0)), camp.gold_per_tick, camp.wood_per_tick],
+			int(presentation.get("party_budget", 0))],
 		"金币 %s · 木材 %s" % [ResourceText.compact_amount(int(presentation.gold)), ResourceText.compact_amount(int(presentation.wood))],
-		camp_progress.fraction, "下次产出 %.1f 秒" % (ceilf(maxf(0.0, float(camp_progress.remaining)) * 10.0) / 10.0),
-		"金币 %s · 木材 %s" % [ResourceText._exact_amount(int(presentation.gold)), ResourceText._exact_amount(int(presentation.wood))])
+		camp_progress.fraction, "下次产出 %d 秒" % ceili(maxf(0.0, float(camp_progress.remaining))),
+		"金币 %s · 木材 %s" % [ResourceText._exact_amount(int(presentation.gold)), ResourceText._exact_amount(int(presentation.wood))],
+		"金币 +%d    木材 +%d" % [camp.gold_per_tick, camp.wood_per_tick])
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index,0,1)
@@ -683,6 +726,7 @@ func _filter_roster(index: int) -> void:
 
 func _open_party_management(member_id: String = "") -> void:
 	if modal.visible:return
+	pages.roster.show_monsters(false)
 	_filter_roster(1)
 	_navigate("roster")
 	if not member_id.is_empty():_select_deployed(member_id)
@@ -710,22 +754,8 @@ func _select_deployed(id: String) -> void:
 
 func _update_expedition_title() -> void:
 	if active_page == "expedition":
-		var in_battle: bool = expedition.battle_running and not refs.codex_page.visible
-		refs.window_title.text = "角色图鉴" if refs.codex_page.visible else "远征战场" if in_battle else "远征地图"
-		_compact_roster_header(true, in_battle)
-
-func _show_codex(enabled: bool) -> void:
-	expedition.visible = not enabled
-	refs.codex_page.visible = enabled
-	refs.codex_back.visible = enabled
-	_update_expedition_title()
-	window_mode.set_management_layout("panel" if enabled else "map")
-	if management_window.visible:
-		if enabled:refs.codex_back.grab_focus()
-		elif expedition.battle_running:expedition.battle_layer.battle_view.grab_focus()
-		else:expedition.codex_button.grab_focus()
-	if motion_feedback != null:
-		motion_feedback.reveal(refs.codex_page if enabled else expedition)
+		refs.window_title.text = "远征战场" if expedition.battle_running else "远征地图"
+		_compact_roster_header(true, expedition.battle_running)
 
 func _navigate(key: String) -> void:
 	# Equipment belongs to the residence; the smith building is reserved.
@@ -737,13 +767,12 @@ func _navigate(key: String) -> void:
 		_set_concealed(false)
 	var page_changed := active_page != key or not management_window.visible
 	active_page = key
-	refs.codex_back.hide()
 	nav.forge.set_pressed_no_signal(false)
 	management_window.title = "远征旅团 · " + PAGE_NAMES.get(key, "管理")
 	refs.window_title.text = {"roster": "居所", "camp": "本阵", "expedition": "远征地图", "pvp": "竞技场", "settings": "设置", "achievements": "功绩"}[key]
 	_compact_roster_header(key in ["roster","camp","achievements","expedition","settings","pvp"])
 	if key == "expedition":
-		_show_codex(false)
+		_update_expedition_title()
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
 	management_window.title = "远征旅团 · " + PAGE_NAMES[key]
 	refs.home.set_pressed_no_signal(key != "expedition")
@@ -757,6 +786,8 @@ func _navigate(key: String) -> void:
 	if motion_feedback != null and page_changed:
 		motion_feedback.reveal(pages[key])
 	refs.management_surface.grab_focus()
+	if key == "achievements" and page_changed:
+		achievement_page.show_pending_reward()
 	if key == "expedition" and expedition.battle_layer.settle_panel.is_visible_in_tree():
 		expedition.battle_layer.settle_map_button.grab_focus()
 
@@ -776,14 +807,8 @@ func _select_visual(id: String) -> void:
 func _refresh() -> void:
 	if presentation.is_empty() or not refs.has("gold"):
 		return
-	camp_dock.residents.present(presentation, character_library)
 	camp_dock.queue_redraw()
 	camp_dock.present_resources(presentation)
-	# 编队带费用：只显示人数会让"为什么第 5 个人放不进去"变成一个谜。
-	refs.dock_party.text = "成员 %d · 编队 %d/%d · 费用 %d/%d" % [presentation.roster_count,
-		presentation.party.size(), presentation.party_limit,
-		int(presentation.get("party_cost", 0)), int(presentation.get("party_budget", 0))]
-	refs.camp_badge.text = "营地 Lv.%d · 休整中" % presentation.camp.level
 	_update_floating()
 	_refresh_roster()
 	_refresh_details()
@@ -1083,7 +1108,6 @@ func _request_party() -> void:
 	action_requested.emit("party", selected_hero)
 
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false, receipt := false) -> void:
-	achievement_notice.countdown_suspended = true
 	refs.offline_receipt.visible = receipt
 	refs.modal_body.visible = not receipt
 	UI.Typography.apply(refs.modal_title, &"heading" if receipt else &"display")
@@ -1118,7 +1142,6 @@ func show_modal(title: String, body: String, accept := "知道了", callback := 
 		refs.modal_ok.grab_focus()
 
 func _close_modal() -> void:
-	achievement_notice.countdown_suspended = false
 	refs.offline_receipt.finish_animation()
 	modal.visible = false
 	dialog_window.hide()
@@ -1155,9 +1178,9 @@ func _show_menu() -> void:
 
 func _show_help() -> void:
 	show_modal("旅团操作指南",
-		"远征：在地图上点一处关卡（或点「前往下一关」直接跳到下一个还没通关的点），再点「出发」。打完会按波数自动重复，想换关随时点别的钉子。\n"
+		"远征：在地图上点一处关卡，点「编队」将角色拖入出征位，再点出征按钮。打完会按波数自动重复，想换关随时点别的钉子。\n"
 		+ "「选择队伍」不是摆设 —— 它会把你切到旅团整备，远征沿用那边的出阵名单。\n"
-		+ "居所：点击角色卡查看动画与档案；招募、修习与兵装强化统一在右侧。\n拖动已加入旅团的角色卡到出阵槽上阵；将槽位成员拖回左侧名录即可撤下。拖放后立即生效，不会启动战斗。\n"
+		+ "居所左上角可切换人物和怪物。点人物卡查看档案、修习或调整兵装，点怪物卡查看战斗属性和招式。\n拖动已加入旅团的角色卡到出阵槽上阵；将槽位成员拖回左侧名录即可撤下。拖放后立即生效，不会启动战斗。\n"
 		+ "大厅：营地页上那一栏是还没入队的新人，全部可招 —— 点「招募」入队，点「换一批」换掉名字与天赋（职业由旅团缺哪几行决定，不会变）。天赋在入队那一刻定型，之后换大厅也不会变。\n"
 		+ "兵装建筑暂未开放，装备操作统一从居所进入。\n"
 		+ "营地：查看产出、扩建与离线收益记录。\n"
@@ -1192,12 +1215,6 @@ func _confirm_restore() -> void:
 		"确定恢复", func(): restore_requested.emit(), true)
 
 
-func _show_achievements(achievement_id: String = "") -> void:
-	_navigate("achievements")
-	if not achievement_id.is_empty() and not modal.visible and active_page == "achievements":
-		achievement_page.reveal_achievement(achievement_id)
-
-
 func reset_session() -> void:
 	expedition.reset_preparation()
 	floating_status.clear_activity()
@@ -1212,22 +1229,25 @@ func reset_session() -> void:
 
 func tick_display(delta: float) -> void:
 	window_mode.tick(delta)
-	_place_achievement_notice()
 
 func show_message(value: String) -> void:
 	events.append(value)
 	if events.size() > 40:
 		events.pop_front()
+	if not management_window.visible:
+		return
 	var visible_text := "来访者天赋已刷新，已招募成员不受影响。" if value.begins_with("大厅换了一批新人") else value
-	camp_dock.show_message(visible_text)
+	refs.toast.text = visible_text
+	refs.toast.tooltip_text = visible_text
+	refs.toast.show()
+	refs.toast.get_node("MessageTimer").start()
 	if motion_feedback != null:
 		motion_feedback.reveal(refs.toast, 0.12)
 
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
-	refs.save_status.text = save_status + "  ·  " + version_label
-	refs.save_status.add_theme_color_override("font_color", UI.ORANGE if failed else UI.MUTED)
-	camp_dock.set_save_failed(failed)
+	save_failed = failed
+	refs.save.tooltip_text = "保存 · " + text
 	_refresh_save_status()
 
 func _refresh_save_status() -> void:
@@ -1235,9 +1255,15 @@ func _refresh_save_status() -> void:
 	var status := "自动保存已开启 · 每 10 秒一次" if save_status == "每 10 秒自动保存" else save_status
 	if testing:status="经济测试中 · 暂停保存旅团进度"
 	refs.settings_save.text = status + ("\n关闭经济测试后恢复正常保存。" if testing else "\n正常退出时也会保存。开始新旅团前会自动备份。")
-	refs.settings_save.add_theme_color_override("font_color", UI.ORANGE if camp_dock.save_failed or testing else UI.MUTED)
+	refs.settings_save.add_theme_color_override("font_color", UI.ORANGE if save_failed or testing else UI.MUTED)
 
 func apply_preferences(values: Dictionary) -> void:
+	var environment: Variant = values.get("camp_environment", {})
+	pages.settings.set_developer_mode(environment is Dictionary and environment.get("developer", false) == true)
+	var thunder: Variant = values.get("thunder_enabled", true)
+	refs.thunder.set_pressed_no_signal(thunder if thunder is bool else true)
+	camp_dock.set_thunder_enabled(refs.thunder.button_pressed)
+	camp_dock.restore_environment(values)
 	var pinned: Variant = values.get("pinned", false)
 	var motion: Variant = values.get("reduce_motion", false)
 	refs.pinned.set_pressed_no_signal(pinned if pinned is bool else false)
@@ -1257,15 +1283,11 @@ func _save_settings() -> void:
 
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
-	preload("res://scripts/views/camp_texture_motion.gd").apply(camp_dock, enabled)
+	camp_dock.set_motion_enabled(enabled)
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		nav[key].set_motion_enabled(enabled)
 	if achievement_page != null:
 		achievement_page.set_motion_enabled(enabled)
-	if achievement_notice != null:
-		achievement_notice.set_motion_enabled(enabled)
-	if is_instance_valid(camp_dock):
-		camp_dock.residents.set_motion_enabled(enabled)
 	if surface_effects != null:
 		surface_effects.set_enabled(enabled)
 	if motion_feedback != null:
@@ -1279,8 +1301,13 @@ func _sync_portrait_playback() -> void:
 		refs.enemy_gallery.set_motion_enabled(enabled)
 
 func get_preferences() -> Dictionary:
-	return {"pinned": refs.pinned.button_pressed, "reduce_motion": refs.motion.button_pressed,
-		"dock_scale": window_mode.ui_scale}
+	return {"pinned": refs.pinned.button_pressed, "thunder_enabled": refs.thunder.button_pressed, "reduce_motion": refs.motion.button_pressed,
+		"dock_scale": window_mode.ui_scale, "camp_clock_offset": camp_dock.clock_offset_seconds,
+		"camp_environment": {"origin": camp_dock.calendar.origin, "developer": pages.settings.advanced_open,
+			"season": camp_dock.calendar.season_override, "weather": camp_dock.calendar.weather_override,
+			"overrides": camp_dock.calendar.overrides.duplicate(),
+			"leaf_piles": camp_dock.scenery.get_node("FallingLeaves").snapshot(camp_dock.conditions.day),
+			"transition": camp_dock.weather.snapshot(camp_dock.conditions.day)}}
 
 func _compact_roster_header(compact: bool, in_battle := false) -> void:
 	var header: HBoxContainer = refs.window_title.get_parent()
@@ -1318,8 +1345,11 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 	if event.keycode == KEY_ESCAPE:
 		if modal.visible:
 			_close_modal()
-		elif management_window.visible and active_page == "expedition" and refs.codex_page.visible:
-			_show_codex(false)
+		elif management_window.visible and expedition.formation.is_visible_in_tree():
+			expedition.close_formation()
+			expedition.team_button.grab_focus()
+		elif management_window.visible and active_page == "roster" and refs.enemy_gallery.visible:
+			pages.roster.show_monsters(false, true)
 		elif management_window.visible:
 			_return_to_camp()
 		else:

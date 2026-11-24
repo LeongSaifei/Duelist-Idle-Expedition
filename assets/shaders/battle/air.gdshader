@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://assets/shaders/battle/lighting.gdshaderinc"
 uniform sampler2D ukiyoe_clouds : filter_linear, repeat_disable;
+uniform bool cave_haze=false;
 uniform float fog_strength = 0.22;
 uniform float island_depth = 0.0;
 uniform vec2 view_size=vec2(1440,1080);
@@ -62,7 +63,11 @@ void fragment() {
 	cloud_alpha*=step(.1,island_depth);
 	color=mix(color,cloud_color,cloud_alpha);
 	float opacity=max(clamp(fog+mote*fringe,0.0,.94)*effect_strength,cloud_alpha*.96);
-	color*=mix(vec3(1.0),vec3(.37,.46,.60),night_mix);
+	color*=mix(ambient_color,key_color,.24)*mix(1.0,.73,night_mix);
 	color*=mix(vec3(1.0),vec3(1.0,.91,.82),dusk_mix*.4);
+	if(cave_haze) {
+		color=mix(color,vec3(.45,.55,.53),.66);
+		opacity*=.68;
+	}
 	COLOR=vec4(color,opacity*smoothstep(0.0,0.7,border));
 }

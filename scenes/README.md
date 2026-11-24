@@ -29,10 +29,11 @@ scenes/
 | 管理窗口标题、页面组合 | [ui/windows/management_panel.tscn](ui/windows/management_panel.tscn) |
 | 悬浮窗 | [ui/windows/floating_status.tscn](ui/windows/floating_status.tscn) |
 | 确认弹窗 | [ui/windows/confirmation_dialog.tscn](ui/windows/confirmation_dialog.tscn) |
+| 居所人物与怪物切换 | [ui/pages/residence_page.tscn](ui/pages/residence_page.tscn) |
 | 旅团整备页 | [ui/pages/roster_page.tscn](ui/pages/roster_page.tscn) |
-| 远征页面与图鉴组合 | [ui/pages/expedition_page.tscn](ui/pages/expedition_page.tscn) |
+| 远征页面 | [ui/pages/expedition_page.tscn](ui/pages/expedition_page.tscn) |
 | 远征准备地图与操作区 | [ui/components/expedition_preparation.tscn](ui/components/expedition_preparation.tscn) |
-| 图鉴 | [ui/components/enemy_gallery.tscn](ui/components/enemy_gallery.tscn) |
+| 居所怪物图鉴 | [ui/pages/monster_page.tscn](ui/pages/monster_page.tscn) |
 | 共用角色索引、播放器、资料区 | [ui/components/character_browser.tscn](ui/components/character_browser.tscn) 及同目录 `character_*` |
 | 角色动画预览 | [dev/previews/sprite_animation_preview.tscn](dev/previews/sprite_animation_preview.tscn) |
 | 魔物动画重绘（已接入） | [制作索引](../docs/animation/sprite/MONSTER_PIXEL_REVISION.md)；打开[动画预览](dev/previews/sprite_animation_preview.tscn)按F6，可查看41只魔物的整套动作与所属特效；旧待机基准仅保留制作历史 |
@@ -41,13 +42,13 @@ scenes/
 | 远征50地标与10组场景美术预览 | [dev/previews/expedition_art_gallery.tscn](dev/previews/expedition_art_gallery.tscn)，仅美术、无存档或战斗 |
 | 战斗棋盘完整场景 | [dev/previews/shrine_board.tscn](dev/previews/shrine_board.tscn) |
 | 正式远征战斗表现预览 | [dev/battle/combat_preview.tscn](dev/battle/combat_preview.tscn)（滚轮缩放、中键拖动、F 复位；空格暂停、R 重播） |
-| 可变尺寸地图美术编辑器 | [dev/battle/map_art_editor.tscn](dev/battle/map_art_editor.tscn) |
+| 关卡美术编辑器 | [dev/battle/map_art_editor.tscn](dev/battle/map_art_editor.tscn) |
 
 旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/roster-preparation.md)。
 
 战斗棋盘是项目组合的场景预览，放在 `dev/previews/`；图片与水流动画定义分别保留在 `assets/backgrounds/`、`assets/animations/backgrounds/textures/`。完整窗口预览使用 `Godot --path . --script tools/backgrounds/preview_shrine_board.gd`，素材及重建说明见 [棋盘场景包](../assets/backgrounds/metadata/shrine_board/README.md)。
 
-可变尺寸地图请打开 `dev/battle/map_art_editor.tscn` 后按 F6，支持地形、部署区、材质、桥与外围自动拼接，详见 [地图美术编辑说明](../docs/battle/MAP_ART_EDITOR.md)。
+为正式关卡配置美术时打开 `dev/battle/map_art_editor.tscn` 后按 F6，选择方案和光照并预览，详见 [地图美术编辑说明](../docs/battle/MAP_ART_EDITOR.md)。
 
 远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/expedition-preparation.md)。
 
@@ -55,7 +56,7 @@ scenes/
 
 战斗实验室、PvE 编辑器与测试器已整合远端脚本，正式入口位于 `dev/battle/`。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
 
-开发工具：`dev/battle/battle_lab.tscn`、`dev/battle/pve_editor.tscn`、`dev/battle/pve_tester.tscn`。营地行走成员层为 `camp/camp_residents.tscn`。
+开发工具：`dev/battle/battle_lab.tscn`、`dev/battle/pve_editor.tscn`、`dev/battle/pve_tester.tscn`。
 
 ## 新场景的归类
 

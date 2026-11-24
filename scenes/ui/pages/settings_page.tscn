@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/settings_page.gd" id="script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/settings.svg" id="settings"]
@@ -16,6 +17,38 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/reset.svg" id="reset"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/tools.svg" id="tools"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/folder.svg" id="folder"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/history.svg" id="clock"]
+
+[sub_resource type="StyleBoxFlat" id="time_track"]
+bg_color = Color(0.78, 0.73, 0.64, 1)
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="StyleBoxFlat" id="time_fill"]
+bg_color = Color(0.59, 0.33, 0.25, 1)
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="Gradient" id="time_knob_colors"]
+offsets = PackedFloat32Array(0, 0.62, 0.72, 0.86, 1)
+colors = PackedColorArray(0.98, 0.93, 0.8, 1, 0.95, 0.85, 0.66, 1, 0.48, 0.34, 0.23, 1, 0.48, 0.34, 0.23, 1, 0.48, 0.34, 0.23, 0)
+
+[sub_resource type="GradientTexture2D" id="time_knob"]
+gradient = SubResource("time_knob_colors")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="SettingsPage" type="BoxContainer" unique_id=1207242942]
 script = ExtResource("script")
@@ -53,6 +86,11 @@ mouse_default_cursor_shape = 2
 icon = ExtResource("settings")
 expand_icon = true
 theme_override_constants/icon_max_width = 20
+
+[node name="Almanac" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+text = "营地历书"
+theme_type_variation = "QuietButton"
 
 [node name="Progress" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
@@ -92,9 +130,9 @@ mouse_filter = 2
 [node name="AdvancedToggle" type="Button" parent="Navigation/Body"]
 layout_mode = 2
 theme_type_variation = "CaptionQuietButton"
-text = "高级选项"
+text = "开发者模式"
 toggle_mode = true
-tooltip_text = "展开经济调试与开发工具"
+tooltip_text = "允许手动调整历书并显示开发工具"
 
 [node name="Version" type="Label" parent="Navigation/Body"]
 layout_mode = 2
@@ -156,6 +194,7 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Display" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 visible = true
 size_flags_vertical = 3
@@ -344,7 +383,311 @@ expand_icon = true
 theme_override_constants/icon_max_width = 20
 metadata/game_action = {"method": "_set_compact", "arguments": [true]}
 
+[node name="Almanac" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Almanac"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Summary" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+theme_override_constants/separation = 16
+
+[node name="Calendar" type="PanelContainer" parent="Main/Body/Pages/Almanac/Content/Summary"]
+custom_minimum_size = Vector2(88, 64)
+
+[node name="Date" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar"]
+alignment = 1
+theme_override_constants/separation = 1
+
+[node name="Month" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar/Date"]
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+
+[node name="Day" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar/Date"]
+theme_type_variation = "HeadingLabel"
+horizontal_alignment = 1
+
+[node name="Report" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Summary"]
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Conditions" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
+theme_type_variation = "HeadingLabel"
+
+[node name="DateTime" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
+theme_type_variation = "CaptionLabel"
+
+[node name="Wind" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
+theme_type_variation = "CaptionLabel"
+
+[node name="Thunder" type="CheckButton" parent="Main/Body/Pages/Almanac/Content"]
+text = "雷声与闪电"
+accessibility_name = "雷声与闪电"
+tooltip_text = "雷阵雨和闪电天气中显示闪电，并播放随后传来的雷声。"
+button_pressed = true
+metadata/game_ref = "thunder"
+
+[node name="Editor" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Divider" type="HSeparator" parent="Main/Body/Pages/Almanac/Content/Editor"]
+
+[node name="DateRow" type="HFlowContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+
+[node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
+text = "营地日期"
+custom_minimum_size = Vector2(78, 32)
+
+[node name="Input" type="LineEdit" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
+custom_minimum_size = Vector2(142, 32)
+placeholder_text = "YYYY-MM-DD"
+accessibility_name = "营地日期，年-月-日"
+max_length = 10
+
+[node name="Apply" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
+theme_type_variation = "QuietButton"
+text = "应用日期"
+
+[node name="Error" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor"]
+visible = false
+theme_type_variation = "CaptionLabel"
+text = "请输入有效日期，例如 2028-02-29。"
+
+[node name="Choices" type="HFlowContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+theme_override_constants/h_separation = 12
+
+[node name="Season" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+
+[node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Season"]
+text = "季节"
+
+[node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Season"]
+custom_minimum_size = Vector2(110, 32)
+accessibility_name = "季节"
+
+[node name="Weather" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+
+[node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Weather"]
+text = "天气"
+
+[node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Weather"]
+custom_minimum_size = Vector2(110, 32)
+accessibility_name = "天气"
+
+[node name="Direction" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+
+[node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Direction"]
+text = "风向"
+
+[node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Direction"]
+custom_minimum_size = Vector2(110, 32)
+accessibility_name = "风向"
+item_count = 3
+selected = 0
+popup/item_0/text = "自动"
+popup/item_1/text = "向左吹"
+popup/item_2/text = "向右吹"
+
+[node name="Wind" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+custom_minimum_size = Vector2(48, 32)
+text = "风力"
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+custom_minimum_size = Vector2(100, 32)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+accessibility_name = "风力"
+max_value = 100.0
+step = 1.0
+scrollable = false
+theme_override_icons/grabber = SubResource("time_knob")
+theme_override_icons/grabber_highlight = SubResource("time_knob")
+theme_override_styles/slider = SubResource("time_track")
+theme_override_styles/grabber_area = SubResource("time_fill")
+theme_override_styles/grabber_area_highlight = SubResource("time_fill")
+
+[node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+custom_minimum_size = Vector2(44, 0)
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+
+[node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+text = "自动"
+toggle_mode = true
+accessibility_name = "风力自动调节"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="Rain" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+custom_minimum_size = Vector2(48, 32)
+text = "雨量"
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+custom_minimum_size = Vector2(100, 32)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+accessibility_name = "雨量"
+max_value = 100.0
+step = 1.0
+scrollable = false
+theme_override_icons/grabber = SubResource("time_knob")
+theme_override_icons/grabber_highlight = SubResource("time_knob")
+theme_override_styles/slider = SubResource("time_track")
+theme_override_styles/grabber_area = SubResource("time_fill")
+theme_override_styles/grabber_area_highlight = SubResource("time_fill")
+
+[node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+custom_minimum_size = Vector2(44, 0)
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+
+[node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+text = "自动"
+toggle_mode = true
+accessibility_name = "雨量自动调节"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="Snow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+custom_minimum_size = Vector2(48, 32)
+text = "雪量"
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+custom_minimum_size = Vector2(100, 32)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+accessibility_name = "雪量"
+max_value = 100.0
+step = 1.0
+scrollable = false
+theme_override_icons/grabber = SubResource("time_knob")
+theme_override_icons/grabber_highlight = SubResource("time_knob")
+theme_override_styles/slider = SubResource("time_track")
+theme_override_styles/grabber_area = SubResource("time_fill")
+theme_override_styles/grabber_area_highlight = SubResource("time_fill")
+
+[node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+custom_minimum_size = Vector2(44, 0)
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+
+[node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+text = "自动"
+toggle_mode = true
+accessibility_name = "雪量自动调节"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="Temperature" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+custom_minimum_size = Vector2(48, 32)
+text = "气温"
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+custom_minimum_size = Vector2(100, 32)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+accessibility_name = "气温"
+min_value = -20.0
+max_value = 40.0
+step = 1.0
+scrollable = false
+theme_override_icons/grabber = SubResource("time_knob")
+theme_override_icons/grabber_highlight = SubResource("time_knob")
+theme_override_styles/slider = SubResource("time_track")
+theme_override_styles/grabber_area = SubResource("time_fill")
+theme_override_styles/grabber_area_highlight = SubResource("time_fill")
+
+[node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+custom_minimum_size = Vector2(54, 0)
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+
+[node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+text = "自动"
+toggle_mode = true
+accessibility_name = "气温自动调节"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="CampTime" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,68)
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+texture = ExtResource("clock")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(20,20)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime/Copy"]
+layout_mode = 2
+text = "营地时间"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime/Copy"]
+layout_mode = 2
+text = "拖动预览天色，松开后时间继续流逝。"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+custom_minimum_size = Vector2(115, 32)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+accessibility_name = "营地时间"
+tooltip_text = "调整营地时间，也可用左右方向键微调。"
+max_value = 1439.0
+step = 1.0
+scrollable = false
+theme_override_icons/grabber = SubResource("time_knob")
+theme_override_icons/grabber_highlight = SubResource("time_knob")
+theme_override_styles/slider = SubResource("time_track")
+theme_override_styles/grabber_area = SubResource("time_fill")
+theme_override_styles/grabber_area_highlight = SubResource("time_fill")
+metadata/game_ref = "camp_time"
+
+[node name="Time" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+text = "12:00"
+metadata/game_ref = "camp_time_label"
+
 [node name="Progress" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 visible = false
 size_flags_vertical = 3
@@ -466,6 +809,7 @@ metadata/game_ref = "reset_progress"
 metadata/game_action = {"method": "_confirm_new_game"}
 
 [node name="Controls" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 visible = false
 size_flags_vertical = 3
@@ -775,6 +1119,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Developer" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
 layout_mode = 2
 visible = false
 size_flags_vertical = 3

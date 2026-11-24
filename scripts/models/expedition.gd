@@ -54,28 +54,38 @@ const LEVEL_DMG_STEP := 0.05
 ##   deployment → "1" 红方部署位 / "2" 蓝方部署位 / "0" 不可部署
 ##   terrain    → "." 地面 / "#" 墙（只挡移动，不挡弹道）/ "F" 固定远程位（只允许法师与射手）
 ## 省略 terrain 时整张图都是地面。墙格不允许同时是可部署格，这条由内核校验。
-const MAPS := {
-	"camp_road": {"id": "camp_road", "name": "营地外道", "width": 10, "height": 8,
-		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-			"1110000222", "1110000222", "1110000222", "1110000222"]},
-	# 隘口：正中一道墙，只在第 2、5 行留缺口。远程单位隔着墙照样打得到，
-	# 近战得先绕到缺口——这是墙"只挡移动、不挡弹道"唯一看得见的地方。
-	"pass": {"id": "pass", "name": "碎石隘口", "width": 10, "height": 8,
-		"deployment": ["1110000222", "1110000222", "1110000222", "1110000222",
-			"1110000222", "1110000222", "1110000222", "1110000222"],
-		"terrain": ["....#.....", "....#.....", "..........", "....#.....",
-			"....#.....", "..........", "....#.....", "....#....."]},
-}
+const LAYOUTS_PATH := "res://data/expedition/layouts.json"
+static var _layouts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUTS_PATH))
+static var MAPS: Dictionary = _read_maps(_layouts.maps)
 
-## 关卡表不手写 15 条，而是「5 个关卡模板 × 3 个区域系数」生成：
-## 一个区域 5 关（1~4 挑战关卡可无限刷，第 5 关是区域决斗），三个区域就是 15 关。
+static func _read_maps(entries: Dictionary) -> Dictionary:
+	var maps := {}
+	for id in entries:
+		var errors: Array[String] = []
+		var map_data := Config.normalize_map(entries[id],errors)
+		if map_data.get("id") != id: errors.append("布局键与 map.id 不一致")
+		if errors.is_empty(): maps[id] = map_data
+		else: push_error("地图布局 %s：%s" % [id,"，".join(errors)])
+	return maps
+
+static func layout_id_at(index: int) -> String:
+	if index < 0 or index >= total_stages(): return "camp_road"
+	var slot := stage_of(index) - 1
+	var id := stage_id_at(index)
+	if _layouts.by_stage.has(id): return str(_layouts.by_stage[id])
+	var old_key:="r%d_s%d"%[region_of(index)+1,slot+1]
+	if _layouts.by_stage.has(old_key):return str(_layouts.by_stage[old_key])
+	return str(_layouts.default_by_slot[slot]) if slot < _layouts.default_by_slot.size() else ""
+
+## 每个区域复用五个关卡模板，并从 Data.REGIONS 读取区域系数。
+## 一个区域 5 关（1~4 挑战关卡可无限刷，第 5 关是区域决斗），十个区域共 50 关。
 ## 这样调整节奏只要改模板，整条阶梯跟着动；加区域也不用再抄一遍波次。
 ##
 ## 模板里的 hp / dmg 是**相对职业基准的倍数**，只描述"这一关是什么形状"；
 ## 区域之间的强弱由 `_region_factor()` 从 Data.REGIONS 的表里推出来，不在这里写死。
 ## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
 const STAGE_TEMPLATES := [
-	{"desc": "三波散兵 · 约 45 秒", "map": "camp_road", "scale": 1.0,
+	{"desc": "三波散兵 · 约 45 秒", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.0, "dmg": 0.22},
 				{"class_id": "warrior", "cell": [8, 5], "hp": 2.0, "dmg": 0.22}]},
@@ -83,7 +93,7 @@ const STAGE_TEMPLATES := [
 				{"class_id": "archer", "cell": [9, 6], "hp": 2.2, "dmg": 0.20}]},
 			{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.8, "dmg": 0.26},
 				{"class_id": "archer", "cell": [9, 2], "hp": 2.6, "dmg": 0.22}]}]},
-	{"desc": "三波混编 · 墙后对射", "map": "pass", "scale": 1.0,
+	{"desc": "三波混编 · 墙后对射", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.2, "dmg": 0.28},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.8, "dmg": 0.30}]},
@@ -92,7 +102,7 @@ const STAGE_TEMPLATES := [
 			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.6, "dmg": 0.32},
 				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.34},
 				{"class_id": "archer", "cell": [9, 1], "hp": 3.2, "dmg": 0.30}]}]},
-	{"desc": "三波重编 · 约 55 秒", "map": "camp_road", "scale": 1.0,
+	{"desc": "三波重编 · 约 55 秒", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.4, "dmg": 0.34},
 				{"class_id": "mage", "cell": [9, 2], "hp": 2.6, "dmg": 0.28},
@@ -104,7 +114,7 @@ const STAGE_TEMPLATES := [
 				{"class_id": "mage", "cell": [9, 3], "hp": 2.8, "dmg": 0.28},
 				{"class_id": "archer", "cell": [9, 5], "hp": 2.9, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.9, "dmg": 0.38}]}]},
-	{"desc": "四波前锋营 · 约 70 秒", "map": "pass", "scale": 1.0,
+	{"desc": "四波前锋营 · 约 70 秒", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 3.0, "dmg": 0.38},
@@ -130,7 +140,7 @@ const STAGE_TEMPLATES := [
 	# 卡死在第 5 关就是这么来的（满编制打赢只要 13 秒，2 人满级也差一大截）。
 	# 45 秒不是把难度抹掉：首领血量仍然是杂兵的 3 倍以上，只是不再被秒表判负。
 	# 首领本人由 `boss: true` 标记，造型走 BOSS_VISUALS，和杂兵长得不一样。
-	{"desc": "首领决战 · 单波 · 需追随者 3 名", "map": "camp_road", "scale": 1.0, "duel": true,
+	{"desc": "首领决战 · 单波 · 需追随者 3 名", "scale": 1.0, "duel": true,
 		"seconds": 45.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 11.0, "dmg": 0.72, "boss": true},
@@ -146,7 +156,7 @@ const ENEMY_VISUALS := {
 	"tank": "Monsters/Void/Colossus",
 }
 
-## 区域首领的造型（按区域取，风语林地 / 琥珀荒原 / 暮色遗迹）。
+## 区域首领按 Data.REGIONS 的路线顺序取造型。
 ##
 ## **必须和 ENEMY_VISUALS 里那四个造型全都不同**。决斗首领的战斗职业就是 tank，
 ## 和前面几关的 tank 杂兵同一个 class_id；两边共用造型的话，玩家从外观上分不出
@@ -156,6 +166,13 @@ const BOSS_VISUALS := [
 	"Monsters/Swamp/FungalGiant",
 	"Monsters/Swamp/Basilisk",
 	"Monsters/Void/RiftColossus",
+	"Monsters/Swamp/Hydra",
+	"Monsters/Swamp/BogHag",
+	"Monsters/Void/AstralDevourer",
+	"Monsters/Undead/Banshee",
+	"Monsters/Undead/DreadKnight",
+	"Monsters/Inferno/MagmaColossus",
+	"Monsters/Inferno/PitLord",
 ]
 
 ## 奖励结构（和营地挂机刻意做出区别）：
@@ -233,7 +250,9 @@ static func stage_of(index: int) -> int:
 static func template_of(index: int) -> Dictionary:
 	if index < 0 or index >= total_stages():
 		return {}
-	return STAGE_TEMPLATES[stage_of(index) - 1]
+	var template: Dictionary = STAGE_TEMPLATES[stage_of(index) - 1].duplicate()
+	template.map = layout_id_at(index)
+	return template
 
 
 static func stage_id_at(index: int) -> String:
@@ -259,6 +278,7 @@ static func is_duel(index: int) -> bool:
 
 
 static func index_of_id(id: String) -> int:
+	id=Data.canonical_stage_id(id)
 	for i in total_stages():
 		if stage_id_at(i) == id:
 			return i
@@ -302,7 +322,11 @@ static func wave_count(stage_index: int) -> int:
 
 ## 某一关用的地图（内核格式：deployment + 可选 terrain）。
 static func map_of(stage_index: int) -> Dictionary:
-	var source: Dictionary = MAPS.get(String(template_of(stage_index).get("map", "camp_road")), MAPS["camp_road"])
+	var id := layout_id_at(stage_index)
+	if not MAPS.has(id):
+		push_error("远征关卡 %s 引用了未知地图布局 %s" % [stage_id_at(stage_index),id])
+		return {}
+	var source: Dictionary = MAPS[id]
 	return preload("res://scripts/battle_art/board_art_library.gd").apply_to_map(source,stage_id_at(stage_index))
 
 
@@ -486,21 +510,14 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		_visuals["p%d" % i] = Data.visual_of(Data.archetype_of_member(member)) if not member.is_empty() else Data.visual_of(hero_id)
 		placements.append(unit)
 	var order := 0
-	var factors := _level_factor()
-	# 模板系数描述"这一关多难"，区域系数描述"这是第几片地图"，两者相乘。
-	var scale := float(template.get("scale", 1.0)) * float(factors[2])
+	var average_level := _average_level()
 	for enemy in wave.enemies:
 		var cell: Array = enemy.cell
 		var unit_id := "e%02d" % order
 		placements.append({"id": unit_id, "team": "blue",
 			"class_id": String(enemy.class_id),
 			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
-			# 波次衰减：波间不回血之后，敌人也不能一波比一波肥 —— 那是雪球。
-			# 后一波的体量按 WAVE_HP_DECAY 递减，读起来是"清残兵"而不是"再打一遍"。
-			"definition": _enemy_definition(String(enemy.class_id),
-				float(enemy.get("hp", 1.0)) * factors[0] * scale * ENEMY_HP_TUNE
-					* pow(WAVE_HP_DECAY, float(index)),
-				float(enemy.get("dmg", 1.0)) * factors[1] * scale * ENEMY_DMG_TUNE)})
+			"definition": encounter_stats(_stage, index, enemy, average_level)})
 		# 首领换一身造型：它和杂兵是同一个战斗职业，就只有造型能把"这是个大家伙"说清楚。
 		if bool(enemy.get("boss", false)):
 			_bosses[unit_id] = true
@@ -593,19 +610,20 @@ func _defeat_reason(units: Array) -> String:
 
 ## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。
 ## 攻击形态仍由 class_id 决定，这里只动数值。
-func _enemy_definition(class_id: String, hp_scale: float, dmg_scale: float) -> Dictionary:
-	var base: Dictionary = Config.classes().get(class_id, {})
-	if base.is_empty():
-		return {}
-	var result := base.duplicate(true)
-	result["hp"] = float(base.hp) * maxf(0.1, hp_scale)
-	result["damage"] = float(base.damage) * maxf(0.1, dmg_scale)
+static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float) -> Dictionary:
+	var result: Dictionary = Config.classes()[str(enemy.class_id)].duplicate()
+	var steps := maxf(0.0, average_level - 1.0)
+	var region: Dictionary = Data.REGIONS[region_of(stage_index)]
+	var region_scale := pow(float(region.hp) / maxf(1.0, float(Data.REGIONS[0].hp)), REGION_DAMP)
+	var scale := float(template_of(stage_index).get("scale", 1.0)) * region_scale
+	var hp_scale := float(enemy.get("hp", 1.0)) * (1.0 + LEVEL_HP_STEP * steps) * scale * ENEMY_HP_TUNE * pow(WAVE_HP_DECAY, wave_index)
+	var damage_scale := float(enemy.get("dmg", 1.0)) * (1.0 + LEVEL_DMG_STEP * steps) * scale * ENEMY_DMG_TUNE
+	result.hp *= maxf(0.1, hp_scale)
+	result.damage *= maxf(0.1, damage_scale)
 	return result
 
 
-## [生命系数, 伤害系数, 区域系数]，由队伍平均等级与所在区域决定。
-## 区域系数从 Data.REGIONS 的基准值推出来，所以调区域强度只要改那张表。
-func _level_factor() -> Array:
+func _average_level() -> float:
 	var total := 0
 	var count := 0
 	for hero_id in _party:
@@ -614,12 +632,7 @@ func _level_factor() -> Array:
 			continue
 		total += int(member.get("level", 1))
 		count += 1
-	var avg := float(total) / float(maxi(1, count))
-	var steps := maxf(0.0, avg - 1.0)
-	var first: Dictionary = Data.REGIONS[0]
-	var here: Dictionary = Data.REGIONS[clampi(region_of(maxi(0, _stage)), 0, Data.REGIONS.size() - 1)]
-	var region_scale := pow(float(here.hp) / maxf(1.0, float(first.hp)), REGION_DAMP)
-	return [1.0 + LEVEL_HP_STEP * steps, 1.0 + LEVEL_DMG_STEP * steps, region_scale]
+	return float(total) / float(maxi(1, count))
 
 
 ## 传给战斗核心的"职业配置"只用来通过契约校验、并给敌人当数值基准。

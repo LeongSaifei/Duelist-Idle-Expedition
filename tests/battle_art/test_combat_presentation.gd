@@ -35,6 +35,18 @@ func run() -> void:
 	check(battle._actors.y_sort_enabled and rat.get_parent()==battle._actors,"actors share a ground-height sort, independent of team")
 	check(battle._overlay.get_index()>battle._actors.get_index() and battle._overlay.z_index==0,"combat feedback renders above actors without crossing settlement HUD")
 	check(battle._sprites.human.material!=rat.material,"hit materials are isolated per actor")
+	var lighting_map: Dictionary = state.map.duplicate(true)
+	for recipe in ["art_snow_pass", "art_moonlit_shrine"]:
+		lighting_map = battle.ArtConfig.Library.with_appearance(lighting_map, {"theme":recipe}, true)
+		battle._effects.sync(lighting_map, battle._board_rect(), "art")
+		var ambient: Vector3 = rat.material.get_shader_parameter("scene_ambient")
+		check((rat.material.get_shader_parameter("actor_key") as Vector3).length_squared()>0.0, "actors receive the scene key for "+recipe)
+		check(ambient != Vector3.ONE and ambient == battle._scene_ambient, "actors receive the board's ambient color for " + recipe)
+		check((float(rat.material.get_shader_parameter("frost_edge")) > 0) == (recipe == "art_snow_pass"), "snow ink follows the ground cover for " + recipe)
+	battle._effects.sync(lighting_map, battle._board_rect(), "logic")
+	check(rat.material.get_shader_parameter("actor_key") == Vector3.ZERO,"disabling lighting clears both the actor rim and projected key shadow")
+	check(rat.material.get_shader_parameter("scene_ambient") == Vector3.ONE, "disabling board effects restores the actor's own colors")
+	battle._effects.sync(state.map, battle._board_rect(), "art")
 	var bars: Array=[]
 	var bar: Rect2=battle._place_bar(units[0],cell,bars)
 	check(bar.size.y<=4 and bar.size.x<human_height,"health bar remains a slim head-sized accent")

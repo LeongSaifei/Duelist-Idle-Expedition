@@ -7,6 +7,11 @@
 [ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+
+[sub_resource type="ShaderMaterial" id="backdrop_material"]
+shader = ExtResource("backdrop_shader")
+
 [sub_resource type="ShaderMaterial" id="foliage_material"]
 resource_local_to_scene = true
 shader = ExtResource("foliage_shader")
@@ -21,27 +26,16 @@ offset_bottom = 124.0
 mouse_filter = 2
 script = ExtResource("script")
 
-[node name="Grass01" type="TextureRect" parent="." unique_id=669925192]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 19.0
-offset_top = 87.0
-offset_right = 39.0
-offset_bottom = 106.0
-mouse_filter = 2
-texture = ExtResource("art_0")
-expand_mode = 1
-flip_h = true
-
 [node name="MossRock01" type="TextureRect" parent="." unique_id=1341554763]
+material = SubResource("backdrop_material")
 texture_filter = 1
-layout_mode = 0
-offset_left = 25.0
-offset_top = 94.0
-offset_right = 49.0
-offset_bottom = 107.0
+layout_mode = 1
+anchor_left = 0.2
+anchor_right = 0.2
+offset_left = -1.0
+offset_top = 96.0
+offset_right = 18.0
+offset_bottom = 106.0
 mouse_filter = 2
 texture = ExtResource("art_1")
 expand_mode = 1
@@ -51,10 +45,10 @@ material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 0
-offset_left = 73.0
-offset_top = 93.0
-offset_right = 97.0
-offset_bottom = 108.0
+offset_left = 14.0
+offset_top = 96.0
+offset_right = 30.0
+offset_bottom = 106.0
 mouse_filter = 2
 texture = ExtResource("art_2")
 expand_mode = 1
@@ -63,128 +57,27 @@ expand_mode = 1
 material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
-layout_mode = 0
-offset_left = 279.0
-offset_top = 91.0
-offset_right = 295.0
-offset_bottom = 106.0
+layout_mode = 1
+anchor_left = 0.2
+anchor_right = 0.2
+offset_left = -10.0
+offset_top = 93.0
+offset_right = 2.0
+offset_bottom = 104.0
 mouse_filter = 2
 texture = ExtResource("art_0")
 expand_mode = 1
-
-[node name="Leaves01" type="TextureRect" parent="." unique_id=1375330027]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 444.0
-offset_top = 96.0
-offset_right = 478.0
-offset_bottom = 107.0
-mouse_filter = 2
-texture = ExtResource("art_3")
-expand_mode = 1
-flip_h = true
-
-[node name="Grass03" type="TextureRect" parent="." unique_id=1556358069]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 467.0
-offset_top = 91.0
-offset_right = 486.0
-offset_bottom = 108.0
-mouse_filter = 2
-texture = ExtResource("art_0")
-expand_mode = 1
-
-[node name="Flowers02" type="TextureRect" parent="." unique_id=1019169366]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 698.0
-offset_top = 95.0
-offset_right = 720.0
-offset_bottom = 109.0
-mouse_filter = 2
-texture = ExtResource("art_2")
-expand_mode = 1
-
-[node name="Grass04" type="TextureRect" parent="." unique_id=1786598949]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 754.0
-offset_top = 88.0
-offset_right = 774.0
-offset_bottom = 107.0
-mouse_filter = 2
-texture = ExtResource("art_0")
-expand_mode = 1
-flip_h = true
 
 [node name="Leaves02" type="TextureRect" parent="." unique_id=81927385]
 material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
-layout_mode = 0
-offset_left = 764.0
-offset_top = 97.0
-offset_right = 788.0
-offset_bottom = 105.0
-mouse_filter = 2
-texture = ExtResource("art_3")
-expand_mode = 1
-
-[node name="Grass05" type="TextureRect" parent="." unique_id=770849186]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 882.0
-offset_top = 91.0
-offset_right = 899.0
-offset_bottom = 107.0
-mouse_filter = 2
-texture = ExtResource("art_0")
-expand_mode = 1
-
-[node name="MossRock03" type="TextureRect" parent="." unique_id=260375778]
-texture_filter = 1
-layout_mode = 0
-offset_left = 925.0
-offset_top = 93.0
-offset_right = 952.0
-offset_bottom = 108.0
-mouse_filter = 2
-texture = ExtResource("art_1")
-expand_mode = 1
-
-[node name="Flowers03" type="TextureRect" parent="." unique_id=1837314740]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 978.0
-offset_top = 95.0
-offset_right = 996.0
-offset_bottom = 106.0
-mouse_filter = 2
-texture = ExtResource("art_2")
-expand_mode = 1
-flip_h = true
-
-[node name="Leaves03" type="TextureRect" parent="." unique_id=717685933]
-material = SubResource("foliage_material")
-metadata/camp_shader_motion = true
-texture_filter = 1
-layout_mode = 0
-offset_left = 1126.0
-offset_top = 98.0
-offset_right = 1154.0
+layout_mode = 1
+anchor_left = 0.6
+anchor_right = 0.6
+offset_left = -10.0
+offset_top = 101.0
+offset_right = 7.0
 offset_bottom = 107.0
 mouse_filter = 2
 texture = ExtResource("art_3")
@@ -194,22 +87,13 @@ expand_mode = 1
 material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
-layout_mode = 0
-offset_left = 1161.0
-offset_top = 87.0
-offset_right = 1183.0
-offset_bottom = 108.0
-mouse_filter = 2
-texture = ExtResource("art_0")
-expand_mode = 1
-
-[node name="MossRock04" type="TextureRect" parent="." unique_id=1535964966]
-texture_filter = 1
-layout_mode = 0
-offset_left = 1186.0
-offset_top = 87.0
-offset_right = 1221.0
+layout_mode = 1
+anchor_left = 1
+anchor_right = 1
+offset_left = -36.0
+offset_top = 94.0
+offset_right = -23.0
 offset_bottom = 106.0
 mouse_filter = 2
-texture = ExtResource("art_1")
+texture = ExtResource("art_0")
 expand_mode = 1

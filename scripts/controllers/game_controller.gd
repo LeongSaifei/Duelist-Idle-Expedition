@@ -50,8 +50,6 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	if is_instance_valid(view):
 		dispose()
 	view = value
-	if view.has_method("reset_achievement_notifications"):
-		view.reset_achievement_notifications()
 	view.action_requested.connect(request_action)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
@@ -67,8 +65,12 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.restore_available = not saves.latest_reset_backup().is_empty()
 	if load_preferences:
 		restoring_preferences = true
-		view.apply_preferences(preferences.read())
+		var stored: Dictionary = preferences.read()
+		view.apply_preferences(stored)
 		restoring_preferences = false
+		# Anchor the first camp date even if the player never edits a setting.
+		if not stored.has("camp_environment"):
+			save_preferences(view.get_preferences())
 	refresh()
 	view.show_message("点击营地设施进行管理；从远征入口准备出发。")
 	if not saves.warning.is_empty():
@@ -90,10 +92,6 @@ func refresh() -> void:
 ## 关掉进程再打开就是关闭状态，这样"测试时把资源刷满"不会污染正式存档的读数。
 func set_economy_test(enabled: bool) -> void:
 	model.set_test_mode(enabled)
-	# 开关会重置或回滚成就列表：界面那份"已经提示过哪些成就"的缓存必须一起清掉，
-	# 否则测试期间刷到的 id 会留在缓存里，等玩家真正达成时反而不再弹提示。
-	if view.has_method("reset_achievement_notifications"):
-		view.reset_achievement_notifications()
 	refresh()
 
 func request_action(action: String, id: String) -> void:
@@ -172,8 +170,6 @@ func new_game() -> void:
 	if result != OK:
 		view.show_message(saves.warning)
 		return
-	if view.has_method("reset_achievement_notifications"):
-		view.reset_achievement_notifications()
 	model.restore_state(initial)
 	offline_reward = {}
 	session_reset.emit()
@@ -189,8 +185,6 @@ func restore_backup() -> void:
 	if not bool(result.ok):
 		view.show_message(String(result.reason))
 		return
-	if view.has_method("reset_achievement_notifications"):
-		view.reset_achievement_notifications()
 	model.restore_state(result.state)
 	offline_reward = {}
 	session_reset.emit()

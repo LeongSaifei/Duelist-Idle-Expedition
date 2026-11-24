@@ -9,7 +9,7 @@ var regions: OptionButton
 var caption: Label
 var heading: Label
 var entries:=Art.entries()
-var selection:="art-preview-03"
+var selection:="preview_003"
 
 func _ready() -> void:
 	theme=UI.create()

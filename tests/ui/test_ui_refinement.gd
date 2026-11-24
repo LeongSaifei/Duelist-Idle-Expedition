@@ -58,9 +58,9 @@ func run() -> void:
  viewport=game.management_window.get_visible_rect()
  for index in [0,1]:
   var id: String=Expedition.stage_id_at(index);provider.request_stage(id);await settle()
-  check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition._footer_label.text.contains(str(game.expedition._selected_details.get("label",""))),"compact departure stays visible and follows the selected stage")
+  check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition.stage_name.text.contains(str(game.expedition._selected_details.get("label",""))),"compact departure stays visible and follows the selected stage")
   var current_preparation: Dictionary=provider.preparation()
-  check(game.expedition._footer_label.tooltip_text==str(current_preparation.stage)+"\n"+str(current_preparation.team),"compact departure tooltip follows the current stage and party without requiring a resize")
+  check(game.expedition.stage_name.tooltip_text==str(current_preparation.stage)+"\n"+str(current_preparation.team),"compact departure tooltip follows the current stage and party without requiring a resize")
   var map=game.expedition.map_view
   var fits:=true
   for marker in map.markers:
@@ -69,14 +69,14 @@ func run() -> void:
     fits=fits and marker.position.y>=-1 and marker.get_rect().end.y<=map.size.y+1
   check(fits,"visible route landmarks and their labels fit vertically")
  game.management_window.size=Vector2i(1920,1080);await settle()
- var instructions: Label=game.expedition.route_progress
- check(not instructions.is_visible_in_tree() and game.expedition.map_view.tooltip_text.contains("点选地标"),"normal map exposes selection guidance through the map tooltip with a quiet chapter heading")
+ var footer: Control=game.expedition.preparation_row.get_parent()
+ check(footer.is_visible_in_tree() and footer.tooltip_text.contains("点选关卡"),"normal map exposes selection guidance in the bottom bar tooltip")
  game.management_window.size=game.management_window.min_size;await settle()
- check(not instructions.is_visible_in_tree() and game.expedition.map_view.tooltip_text.contains("拖动浏览"),"minimum map retains drag guidance through the same accessible tooltip")
+ check(footer.is_visible_in_tree() and footer.tooltip_text.contains("拖动地图"),"minimum map retains drag guidance through the same accessible tooltip")
  check(game.expedition.map_view.size.y>=game.expedition.map_view.custom_minimum_size.y and viewport.encloses(game.expedition.start_button.get_global_rect()),"compact route guidance fits without clipping its text, map or departure action")
  var before:=model.state.duplicate(true)
- await activate(game.expedition._footer_team)
- check(game.pages.roster.is_visible_in_tree() and model.state==before,"compact team shortcut reaches the residence without modifying progression")
+ await activate(game.expedition.team_button)
+ check(game.expedition.formation.is_visible_in_tree() and model.state==before,"compact team button opens the formation shelf without modifying progression")
  game._navigate("achievements");await settle()
  var book=game.pages.achievements
  var row:=true
@@ -101,11 +101,17 @@ func run() -> void:
  model.state.gold=999951234;model.state.wood=999977123
  game.render(model.snapshot());game._set_compact(true);await settle()
  var floating=game.floating_status
+ var expected_yield: String="金币 +%d    木材 +%d"%[game.presentation.camp.gold_per_tick,game.presentation.camp.wood_per_tick]
+ check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield and not floating.detail.source_text.contains("金币"),"camp groups per-round gains with timing separately from party and costs")
+ check(floating.progress_label.text=="下次产出 %d 秒"%ceili(game.camp_progress.remaining),"camp countdown shows the remaining whole seconds")
  check(floating.resources.source_text=="金币 999M · 木材 999M" and floating.resources.get_line_count()==1,"floating balances keep large holdings on one readable icon-and-amount line")
  check(floating.resources.tooltip_text.contains("999,951,234") and floating.resources.tooltip_text.contains("999,977,123"),"floating balance hover preserves exact holdings behind abbreviated amounts")
  floating.set_activity("远征进行中","最后一波敌人即将抵达",0.8);await settle()
  var floating_rect: Rect2=game.get_window().get_visible_rect()
+ check(not floating.yield_amounts.is_visible_in_tree() and floating.progress.visible and floating.progress_label.text=="80%","active progress replaces the camp countdown and its yields")
  check(floating_rect.encloses(floating.resources.get_global_rect()) and floating_rect.encloses(floating.expedition_button.get_global_rect()) and floating.resources.tooltip_text.contains("999,951,234"),"active expedition keeps the compact balances, precise hints and navigation within the floating window")
+ floating.clear_activity();await settle()
+ check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"returning from an activity restores the camp yields")
  game._set_compact(false)
  game._navigate("expedition");game.management_window.size=game.management_window.min_size;await settle()
  var layer=game.expedition.battle_layer
@@ -141,58 +147,35 @@ func run() -> void:
  check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"opening a settlement that arrived in the background restores keyboard access to its actions")
  layer._update_hud({"settlement":{"won":true,"gold":8,"wood":4,"metals":0,"first_clear":true,"has_next":true}})
  check(not layer.settle_team_button.visible and layer.settle_next_button.visible,"victory restores the original map, retry and next-stage actions")
- game.expedition.set_battle({});game._navigate("expedition");game._show_codex(true)
+ game.expedition.set_battle({});game._navigate("roster");await activate(game.pages.roster.monster_tab)
  game.management_window.size=game.management_window.min_size;await settle()
  var gallery=game.refs.enemy_gallery
- for candidate in gallery.index_view.visible_ids().slice(1):
-  if gallery.library.entries[candidate].animations.size()>1:
-   gallery.select(candidate);break
- var codex_id: String=gallery.selected
- gallery.action_picker.select(1);gallery._play_selected();gallery.paused=true;gallery._sync_motion()
- gallery.journal_scroll.scroll_vertical=45;await settle()
- var original_action: String=str(gallery.action_picker.get_selected_metadata())
- var original_scroll: int=gallery.journal_scroll.scroll_vertical
- var original_frame: int=gallery.preview.actor.frame
- gallery.search.text=gallery.library.title(codex_id);gallery.search.text_changed.emit(gallery.search.text);await settle()
- check(gallery.selected==codex_id and str(gallery.action_picker.get_selected_metadata())==original_action and gallery.paused and gallery.preview.actor.frame==original_frame,"codex search preserves the paused demonstration when the same entry still matches")
- check(original_scroll>0 and gallery.journal_scroll.scroll_vertical==original_scroll,"codex search preserves the current entry's reading position")
- gallery.search.text="no-codex-match-xyz";gallery.search.text_changed.emit(gallery.search.text);await settle()
- check(gallery.selected==codex_id and not gallery.details.visible and not gallery.preview.actor.is_playing(),"empty codex results retain the previously selected entry while hiding and pausing its presentation")
- gallery.search.text="";gallery.search.text_changed.emit("");await settle()
- check(gallery.selected==codex_id and str(gallery.action_picker.get_selected_metadata())==original_action and gallery.paused and gallery.preview.actor.frame==original_frame and gallery.journal_scroll.scroll_vertical==original_scroll,"clearing an empty search restores the non-first entry, chosen action, paused frame and reading position")
- gallery.action_picker.select(0)
- for i in gallery.action_picker.item_count:
-  if str(gallery.action_picker.get_item_metadata(i))=="idle":gallery.action_picker.select(i);break
- gallery._play_selected();gallery.paused=false;gallery._sync_motion()
- gallery.search.text="no-codex-match-xyz";gallery.search.text_changed.emit(gallery.search.text);await settle()
- check(not gallery.preview.actor.is_playing(),"empty codex search pauses a hidden preview")
- gallery.search.text=gallery.library.title(codex_id);gallery.search.text_changed.emit(gallery.search.text);await settle()
- check(gallery.selected==codex_id and gallery.preview.actor.is_playing(),"restoring codex results resumes playback according to the user's prior preference")
- gallery.search.text="";gallery.search.text_changed.emit("");await settle()
- for id in gallery.cards:
-  if id!=codex_id and gallery.cards[id].visible:
-   gallery.select(id);break
- await settle()
- check(gallery.selected!=codex_id and gallery.journal_scroll.scroll_vertical==0,"selecting a different codex entry opens its information from the beginning")
- var notice_model:=Model.new();notice_model.state.camp=5
- notice_model.state.roster[0].gear=5;notice_model.state.achievements=["camp_5","gear_5"]
- game.render(notice_model.snapshot());game._navigate("achievements")
+ var codex_id:="Monsters/Undead/Scout"
+ gallery.select(codex_id)
+ var encounter: Dictionary=gallery.first_encounters[codex_id]
+ var stats: Dictionary=gallery.Expedition.encounter_stats(encounter.stage,encounter.wave,encounter.enemy,1)
+ check(is_equal_approx(gallery.stat_values.hp.text.to_float(),snappedf(stats.hp,0.01)) and is_equal_approx(gallery.stat_values.damage.text.to_float(),snappedf(stats.damage,0.01)),"monster dossier uses the expedition encounter definition")
+ var roster_selection: String=game.selected_visual
+ await activate(game.pages.roster.people_tab)
+ check(game.refs.roster_browser.is_visible_in_tree() and game.selected_visual==roster_selection and not gallery.preview.actor.is_playing(),"switching to people restores the dossier and stops the hidden monster")
+ await activate(game.pages.roster.monster_tab)
+ check(gallery.selected==codex_id and gallery.preview.action==gallery.library.default_action(codex_id),"returning to monsters preserves selection and idle pose")
+ gallery.select("Monsters/Abyssal/AnglerCultist")
+ check(gallery.get_node("%Basis").text.contains("尚未出战") and gallery.stat_values.hp.text=="100","unplaced monster shows its explicitly labelled archetype baseline")
+ var book_model:=Model.new()
+ book_model.state.camp=5
+ book_model.state.roster[0].gear=5
+ book_model._check_achievements()
+ game.render(book_model.snapshot())
+ game.achievement_page.select_stage(2)
+ game._navigate("achievements")
  game.management_window.size=game.management_window.min_size;await settle()
- var notice=game.achievement_notice
- notice.clear();game.achievement_page.select_stage(2)
- var notice_rows: Dictionary={}
- for notice_row in notice_model.achievement_snapshot().rows:notice_rows[str(notice_row.id)]=notice_row
- notice.enqueue(notice_rows.camp_5);notice.enqueue(notice_rows.gear_5);await settle()
- var notice_state:=notice_model.export_state()
- var notice_open: Button=notice.get_child(0).get_child(1)
- await activate(notice_open)
- var revealed: Control=game.achievement_page.cards.camp_5.panel
- check(game.active_page=="achievements" and game.achievement_page.selected_stage==int(game.achievement_page.cards.camp_5.stage) and revealed.is_visible_in_tree(),"achievement notification reveals its earned card even when another category was active")
- check(game.achievement_page.scroll.get_global_rect().encloses(revealed.get_global_rect()) and game.management_window.gui_get_focus_owner()==revealed,"achievement notification scrolls to and focuses the named card in the minimum window")
- check(notice.current.get("id","")=="gear_5" and notice.pending.is_empty(),"opening an unlock preserves the next queued achievement notification")
- await activate(notice_open)
- check(game.achievement_page.selected_stage==int(game.achievement_page.cards.gear_5.stage) and game.management_window.gui_get_focus_owner()==game.achievement_page.cards.gear_5.panel and not notice.visible,"the next queued unlock navigates independently and dismisses only its own notice")
- check(notice_model.export_state()==notice_state,"opening queued achievement notifications never pays rewards a second time")
+ var camp_card: Dictionary=game.achievement_page.cards.camp_5
+ check(game.achievement_dot.visible and game.achievement_page.scroll.get_global_rect().encloses(camp_card.panel.get_global_rect()) and camp_card.claim.is_visible_in_tree(),"功绩阁 opens on a pending reward even after browsing another category")
+ var untouched:=book_model.export_state()
+ check(book_model.state.pending_achievement_rewards.size()==2 and game.find_children("AchievementNotice","",true,false).is_empty(),"multiple unlocks show one plaque dot without spawning a popup")
+ game._navigate("camp")
+ check(book_model.export_state()==untouched and game.achievement_dot.visible,"opening and leaving the book keeps rewards pending")
  var final_model:=Model.new()
  final_model.state.unlocked=Data.REGIONS.size()-1
  final_model.state.camp=Data.camp_cap(final_model.state.unlocked)
@@ -202,7 +185,7 @@ func run() -> void:
  check(expansion.get_node("NextLevel").text.contains("全部完成") and not expansion.get_node("Benefit").text.contains("通关") and not expansion.get_node("Benefit").tooltip_text.contains("扩建后"),"final camp presentation shows completed construction and actual current benefits")
  check(expansion.get_node("Expedition").text=="查看远征" and not game.refs.camp_upgrade.visible,"final camp retains map access without offering an impossible construction action")
  game._navigate("roster");game._select_hero("knight");await settle()
- check(game.refs.upgrade.disabled and game.refs.upgrade.text=="当前修习已满" and game.refs.hero_reason.source_text.contains("全部扩建"),"final training cap gives an accurate completed-content explanation")
+ check(game.refs.upgrade.disabled and game.refs.upgrade.text=="已满级" and game.refs.hero_reason.source_text.contains("最高等级"),"final training cap gives an accurate completed-content explanation")
  final_model.state.unlocked=0;final_model.state.camp=Data.camp_cap(0)
  final_model.member_by_id("knight").level=Data.level_cap(final_model.state.camp)
  game.render(final_model.snapshot());game._navigate("camp");await settle()
@@ -229,13 +212,13 @@ func run() -> void:
  route_provider.request_stage(Expedition.stage_id_at(0));await settle()
  var replay_marker=game.expedition.map_view.marker_for(Expedition.stage_id_at(0))
  check(replay_marker!=null and game.expedition.map_view.get_global_rect().encloses(replay_marker.get_global_rect()),"explicit replay selection moves the camera back to the requested old chapter")
- check(game.expedition.start_button.text=="重战本关","cleared destination labels departure as a replay")
+ check(game.expedition.start_button.text=="再战","cleared destination labels departure as a replay")
  route_model.restore_state(route_model.initial_state());game.render(route_model.snapshot())
  controller.reset_session();await settle()
  var entrance=game.expedition.map_view.marker_for(Expedition.stage_id_at(0))
  check(entrance!=null and not entrance.disabled and game.expedition.map_view.get_global_rect().encloses(entrance.get_global_rect()),"starting a fresh session leaves the old chapter and reveals the playable entrance")
  check(game.expedition.map_view.selected_id.is_empty() and not route_provider.run.active() and game.expedition.start_button.disabled,"session camera reset clears stale selection and waits for an explicit departure")
- check(game.expedition.start_button.text=="启程" and not game.expedition._footer_label.tooltip_text.contains("再战") and not game.expedition._footer_label.tooltip_text.contains("已通关"),"resetting after a replay clears its button wording and obsolete reward tooltip")
+ check(game.expedition.start_button.text=="启程" and not game.expedition.stage_name.tooltip_text.contains("再战") and not game.expedition.stage_name.tooltip_text.contains("已通关"),"resetting after a replay clears its button wording and obsolete reward tooltip")
  route_model.state.unlocked=1
  for cleared_stage in range(1,Data.DUEL_STAGE+1):route_model.state.cleared.append(Data.stage_id(0,cleared_stage))
  route_model.state.cleared.append(Data.stage_id(1,1));game.render(route_model.snapshot())
@@ -262,7 +245,7 @@ func run() -> void:
  var pvp_state:=pvp_model.export_state()
  game._filter_roster(0);game.refs.search.text="no-matching-party-member";game.refs.search.text_changed.emit(game.refs.search.text)
  await activate(manage_party)
- check(game.active_page=="roster" and pvp_model.export_state()==pvp_state,"arena management reaches the residence without creating a match or changing progression")
+ check(game.active_page=="roster" and game.refs.roster_browser.is_visible_in_tree() and pvp_model.export_state()==pvp_state,"arena management reaches the residence without creating a match or changing progression")
  check(game.roster_filter==1 and game.refs.search.text.is_empty() and not game.refs.roster_browser.get_node("EmptySelection").visible,"arena management clears stale browsing conditions and exposes owned members for deployment")
  game._filter_roster(0);game.refs.search.text="keep-browsing-query";game.refs.search.text_changed.emit(game.refs.search.text)
  game._navigate("pvp");game._navigate("roster");await settle()
@@ -295,45 +278,20 @@ func run() -> void:
  check(display_scroll.scroll_vertical==0 and display_scroll.get_global_rect().encloses(game.refs.reset_windows.get_global_rect()) and display_scroll.get_global_rect().encloses(compact_button.get_global_rect()),"minimum display settings keep window recovery and compact-mode actions visible without scrolling")
  var switches_fit:=true
  for control in [game.refs.ui_scale,game.refs.pinned,game.refs.motion]:switches_fit=switches_fit and display_scroll.get_global_rect().encloses(control.get_global_rect())
- check(switches_fit and not display_scroll.get_v_scroll_bar().visible,"compact display settings show all three preferences and actions on one complete page")
+ check(switches_fit and display_scroll.get_v_scroll_bar().max_value <= display_scroll.get_v_scroll_bar().page,"compact display settings show all three preferences and actions on one complete page")
  game.management_window.size=Vector2i(1920,1080);await settle()
  check(display_scroll.get_node("Content/Scale/Copy/Note").is_visible_in_tree() and display_scroll.get_node("Content/Pinned/Copy/Note").is_visible_in_tree(),"expanding display settings restores the full preference descriptions")
  game._navigate("achievements");game.management_window.size=game.management_window.min_size
- for mithril_stock in [Data.METAL_CAP,Data.METAL_CAP-1]:
-  var cap_model:=Model.new();cap_model.state.metals=mithril_stock
-  cap_model.state.camp=8
-  for achievement in Data.ACHIEVEMENTS:
-   if achievement.id!="all_level_10":cap_model.state.achievements.append(achievement.id)
-  for member in cap_model.state.roster:member.level=10
-  var final_member: Dictionary=cap_model.state.roster.back();final_member.level=9
-  cap_model.state.gold=Data.level_cost(final_member)
-  game.reset_achievement_notifications();game.render(cap_model.snapshot())
-  var premature_notices: Array[bool]=[]
-  var refresh_receipt:=func():
-   game.render(cap_model.snapshot())
-   if not cap_model.state.achievements.has("all_level_10"):premature_notices.append(not game.achievement_notice.current.is_empty())
-  cap_model.changed.connect(refresh_receipt)
-  var upgraded_receipt: Dictionary=cap_model.execute("upgrade",str(final_member.id))
-  cap_model.changed.disconnect(refresh_receipt)
-  game.render(cap_model.snapshot());game.tick_display(0);await settle()
-  check(upgraded_receipt.ok and not premature_notices.is_empty() and not premature_notices.has(true),"real upgrade refresh waits for achievement payout before announcing the reward")
-  var reward_caption: String=game.achievement_notice.caption.source_text
-  var capped_reward: bool=mithril_stock==Data.METAL_CAP
-  check(int(cap_model.state.metals)==Data.METAL_CAP and (reward_caption.contains("1 枚未入账") and not reward_caption.contains("奖励 秘银 ×1") if capped_reward else reward_caption.contains("奖励 秘银 ×1") and not reward_caption.contains("未入账")),"achievement unlock notice matches the actually credited mithril at stock %d"%mithril_stock)
-  check(game.achievement_notice.current.get("id","")=="all_level_10" and game.achievement_notice.caption.get_content_height()<=game.achievement_notice.caption.size.y and game.management_window.get_visible_rect().encloses(game.achievement_notice.get_global_rect()),"achievement receipt and overflow explanation fit the minimum window notice")
- game.achievement_notice.clear();game.refs.management_surface.grab_focus()
- if DisplayServer.get_name()!="headless":game.management_window.warp_mouse(Vector2(12,8));await settle()
- game.show_modal("确认信息","查看确认信息期间保留未读的功绩提示。","知道了")
- game.achievement_notice.enqueue({"id":"camp_5","name":"薪火渐旺","reward_text":"木材 ×80"})
- game.achievement_notice.enqueue({"id":"gear_5","name":"初试锋芒","reward_text":"金币 ×600"})
- var held_notice_time: float=game.achievement_notice.remaining
- game.achievement_notice._process(5)
- check(game.achievement_notice.current.get("id","")=="camp_5" and game.achievement_notice.remaining==held_notice_time and game.achievement_notice.pending.size()==1,"achievement notices arriving behind a confirmation keep their complete reading time and queue")
- game.show_modal("补充说明","更新弹窗内容时仍保留当前功绩提示。","知道了")
- game.achievement_notice._process(5)
- check(game.achievement_notice.current.get("id","")=="camp_5" and game.achievement_notice.remaining==held_notice_time,"replacing a confirmation cannot restart or consume the suspended achievement timer")
- game._close_modal();game.achievement_notice._process(held_notice_time+1)
- check(game.achievement_notice.current.get("id","")=="gear_5" and game.achievement_notice.pending.is_empty(),"closing confirmation resumes the current notice before advancing the remaining queue")
+ var cap_model:=Model.new()
+ cap_model.state.metals=Data.METAL_CAP
+ for member in cap_model.state.roster:member.level=10
+ cap_model._check_achievements()
+ game.render(cap_model.snapshot());game._navigate("achievements");await settle()
+ var silver_button: Button=game.achievement_page.cards.all_level_10.claim
+ check(silver_button.visible and silver_button.disabled and silver_button.tooltip_text.contains("库存已满"),"full mithril storage explains why the reward is still pending")
+ cap_model.state.metals-=1
+ game.render(cap_model.snapshot())
+ check(not silver_button.disabled and silver_button.text=="领取","freeing storage re-enables the pending reward in the book")
  game.free();await process_frame
  print("RESULT: %d checks, %d failures"%[checks,failures])
  quit(1 if failures else 0)

@@ -1,0 +1,26 @@
+// Indices of BoardArtEffects.WATER_MOTIFS, shared by the surface and the cliff.
+const int WATER_MASONRY = 0;
+const int WATER_LEAF_DRIFTS = 1;
+const int WATER_PETALS = 2;
+const int WATER_BAMBOO = 3;
+const int WATER_ICE_SHELF = 4;
+const int WATER_MIRROR = 5;
+const int WATER_RIFFLE = 6;
+const int WATER_REED_SHADOW = 7;
+const int WATER_DRIP = 8;
+const int WATER_PRISM = 9;
+const int WATER_FRAZIL = 10;
+const int WATER_SHOAL = 11;
+const int WATER_SAND_RIBS = 12;
+const int WATER_BREAKER = 13;
+const int WATER_THERMAL = 14;
+const int WATER_WIND = 15;
+const int WATER_BRINE = 16;
+const int WATER_GLASS = 17;
+const int WATER_PADS = 18;
+const int WATER_FIBER = 19;
+const int WATER_TERRACE = 20;
+const int WATER_FLOES = 21;
+const int WATER_KILN = 22;
+uniform int water_motif = 0;
+uniform float river_speed = .40;

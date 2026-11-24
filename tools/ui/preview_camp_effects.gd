@@ -73,7 +73,6 @@ func _compare_lighting(window: Window, dock: Control) -> void:
 	motion.apply(dock, false)
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		dock.nav[key].set_motion_enabled(false)
-	dock.residents.set_motion_enabled(false)
 	var surfaces: Array[ShaderMaterial] = []
 	for item in dock.find_children("*", "CanvasItem", true, false):
 		if item.material is ShaderMaterial and item.material.shader.code.contains("camp_lighting.gdshaderinc"):
@@ -91,5 +90,4 @@ func _compare_lighting(window: Window, dock: Control) -> void:
 	motion.apply(dock, true)
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		dock.nav[key].set_motion_enabled(true)
-	dock.residents.set_motion_enabled(true)
 	print("CAMP_LIGHTING_COMPARE_COMPLETE surfaces=%d" % surfaces.size())

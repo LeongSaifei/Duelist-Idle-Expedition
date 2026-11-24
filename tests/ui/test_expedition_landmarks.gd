@@ -60,8 +60,8 @@ func run() -> void:
 	await frames(10)
 	var map=page.map_view
 	var before:=model.export_state()
-	await click(page.stage_button)
-	check(provider.stage_index==8 and not page._selected_details.is_empty(),"continue stays on the visible region when its duel is gated")
+	await click(destination(map, 8))
+	check(provider.stage_index==8 and not page._selected_details.is_empty(),"clicking a cleared landmark prepares its destination")
 	check(not provider.run.active(),"automatic destination selection never starts combat")
 	var kinds: Array=[];var atlas_regions: Array=[]
 	for i in range(5,10):
@@ -78,7 +78,7 @@ func run() -> void:
 		correct_binding = correct_binding and str(definition.stage_id) == Expedition.stage_id_at(index)
 		unique_art[str(candidate.atlas_region())] = true
 		pixel_sampling = pixel_sampling and candidate.atlas_region().size == Vector2(192, 192) and candidate.illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
-	check(unique_art.size() == Expedition.total_stages(), "all fifteen real stages resolve to their own landmark regions")
+	check(unique_art.size() == Expedition.total_stages(), "all fifty real stages resolve to their own landmark regions")
 	check(correct_binding, "recycled landmark controls retain each stage's exact art identity across chapters")
 	check(pixel_sampling, "every camp-style landmark retains its192-pixel source cell and nearest-neighbor sampling")
 	var terrain=map.world.layers.valley_terrain.get_node("TrailTerrain")
@@ -86,7 +86,7 @@ func run() -> void:
 	for index in Expedition.total_stages():
 		var foot: Vector2=map.route_point(index)
 		grounded=grounded and absf(terrain.surface_y(foot.x)-foot.y)<.1
-	check(grounded,"all fifteen landmark foundations meet the continuous walking surface across three biomes")
+	check(grounded,"all fifty landmark foundations meet the continuous walking surface across ten regions")
 	var world_sample: float=map.route_point(7).x+47
 	var before_pan: float=terrain.surface_y(world_sample)
 	map.set_scroll_offset(map.scroll_offset+37)
@@ -100,7 +100,7 @@ func run() -> void:
 	check(map.world.layers.size() == 5 and map.world.layers.values().all(func(layer):return layer.mouse_filter == Control.MOUSE_FILTER_IGNORE), "five independent scenery layers preserve map input")
 	check(map.ground_aprons != null and map.foundation_fringe.front and map.leaves != null, "terrain foundations, front grass overlap and windborne leaves are separate scene layers")
 	var numbered: Array = provider.map_presentation().locations.map(func(entry):return str(entry.label))
-	check(numbered[0] == "第一关" and numbered[9] == "第十关" and numbered[14] == "第十五关" and numbered.count("第一关") == 1, "stage captions number the complete route continuously across chapters")
+	check(numbered[0] == "第一关" and numbered[9] == "第十关" and numbered[14] == "第十五关" and numbered[49] == "第五十关" and numbered.count("第一关") == 1, "stage captions number the complete route continuously across chapters")
 	var selections: Array=[];page.stage_location_requested.connect(func(id):selections.append(id))
 	for i in range(4):
 		await click(destination(map,5+i))
@@ -144,16 +144,17 @@ func run() -> void:
 		window.warp_mouse(at);await frames(3);press(held,at,true);press(held,at,false);await frames()
 		check(selections.size()==count+2,"the edge of a landmark's name strip remains clickable")
 	var selected_id: String=map.selected_id
-	await click(page.codex_button);await frames(8)
-	check(game.refs.codex_page.visible,"native click opens the codex")
-	await click(game.refs.codex_back);await frames(8)
-	check(page.visible and not game.refs.codex_page.visible and map.selected_id==selected_id,"native back returns to the same prepared destination after window resize")
+	await click(page.team_button);await frames(8)
+	check(page.formation.visible,"native click opens the formation shelf")
+	await click(page.team_button);await frames(8)
+	check(page.visible and not page.formation.visible and map.selected_id==selected_id,"closing formation preserves the prepared destination")
 	var member_id: String=page.party_cards[0].member_id
 	await click(page.party_cards[0]);await frames(5)
 	check(game.active_page=="roster" and game.selected_hero==member_id,"real mouse click on portrait opens that exact party member")
 	game._navigate("expedition");await frames(8)
 	await click(page.team_button);await frames(5)
-	check(game.active_page=="roster","real mouse click on party action opens team management")
+	check(game.active_page=="expedition" and page.formation.visible,"real mouse click opens formation above the party controls")
+	await click(page.team_button)
 	game._navigate("expedition");await frames(8)
 	var lit_marker: Button = destination(map, 8)
 	var foot_before: Vector2 = lit_marker.foot()

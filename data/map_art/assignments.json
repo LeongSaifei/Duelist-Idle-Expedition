@@ -1,74 +1,214 @@
 {
   "version": 1,
   "levels": {
-    "r1_s1": {
-      "theme": "spring_shrine",
+    "stage_001": {
+      "theme": "art_spring_shrine",
       "seed": 20261109
     },
-    "r1_s2": {
-      "theme": "summer_grove",
-      "seed": 20262086
+    "stage_002": {
+      "seed": 20262086,
+      "theme": "art_summer_grove"
     },
-    "r1_s3": {
-      "theme": "river_sanctuary",
+    "stage_003": {
+      "theme": "art_river_sanctuary",
       "seed": 20263063
     },
-    "r1_s4": {
-      "theme": "reed_marsh",
-      "seed": 20264040
+    "stage_004": {
+      "seed": 20264040,
+      "theme": "art_reed_marsh"
     },
-    "r1_s5": {
-      "theme": "moonlit_shrine",
+    "stage_005": {
+      "theme": "art_moonlit_shrine",
       "seed": 20265017
     },
-    "r2_s1": {
-      "theme": "frost_forest",
+    "stage_006": {
+      "theme": "art_frost_forest",
       "seed": 20265994
     },
-    "r2_s2": {
-      "theme": "basalt_rift",
-      "seed": 20266971
+    "stage_007": {
+      "seed": 20266971,
+      "theme": "art_basalt_rift"
     },
-    "r2_s3": {
-      "theme": "snow_pass",
-      "seed": 20267948
+    "stage_008": {
+      "seed": 20267948,
+      "theme": "art_snow_pass"
     },
-    "r2_s4": {
-      "theme": "fungal_karst",
-      "seed": 20268925
+    "stage_009": {
+      "seed": 20268925,
+      "theme": "art_fungal_karst"
     },
-    "r2_s5": {
-      "theme": "crystal_depths",
+    "stage_010": {
+      "theme": "art_crystal_depths",
       "seed": 20269902
     },
-    "r3_s1": {
-      "theme": "winter_shrine",
+    "stage_011": {
+      "theme": "art_winter_shrine",
       "seed": 20270879
     },
-    "r3_s2": {
-      "theme": "river_sanctuary",
+    "stage_012": {
+      "theme": "art_mist_valley",
       "seed": 20271856
     },
-    "r3_s3": {
-      "theme": "autumn_court",
+    "stage_013": {
+      "theme": "art_autumn_court",
       "seed": 20272833
     },
-    "r3_s4": {
-      "theme": "moonlit_shrine",
-      "seed": 20273810
+    "stage_014": {
+      "seed": 20273810,
+      "theme": "art_overgrown"
     },
-    "r3_s5": {
-      "theme": "ashen_fortress",
+    "stage_015": {
+      "theme": "art_ashen_fortress",
       "seed": 20274787
     },
-    "lvl_01_patrol": {
-      "theme": "spring_shrine"
+    "stage_016": {
+      "seed": 20275764,
+      "theme": "art_wind_steppe"
     },
-    "lvl_02_breach": {
-      "theme": "autumn_court"
+    "stage_017": {
+      "theme": "art_river_sanctuary",
+      "seed": 20276741
     },
-    "lvl_03_siege": {
-      "theme": "winter_shrine"
+    "stage_018": {
+      "seed": 20277718,
+      "theme": "art_tide_pools"
+    },
+    "stage_019": {
+      "seed": 20278695,
+      "theme": "art_reed_marsh"
+    },
+    "stage_020": {
+      "seed": 20279672,
+      "theme": "art_reed_marsh"
+    },
+    "stage_021": {
+      "seed": 20280649,
+      "theme": "art_overgrown"
+    },
+    "stage_022": {
+      "seed": 20281626,
+      "theme": "art_fungal_karst"
+    },
+    "stage_023": {
+      "theme": "art_lotus_backwater",
+      "seed": 20282603
+    },
+    "stage_024": {
+      "seed": 20283580,
+      "theme": "art_fossil_quarry"
+    },
+    "stage_025": {
+      "seed": 20284557,
+      "theme": "art_fungal_karst"
+    },
+    "stage_026": {
+      "theme": "art_mist_valley",
+      "seed": 20285534
+    },
+    "stage_027": {
+      "theme": "art_crystal_depths",
+      "seed": 20286511
+    },
+    "stage_028": {
+      "seed": 20287488,
+      "theme": "art_shingle_inlet"
+    },
+    "stage_029": {
+      "seed": 20288465,
+      "theme": "art_fungal_karst"
+    },
+    "stage_030": {
+      "theme": "art_crystal_depths",
+      "seed": 20289442
+    },
+    "stage_031": {
+      "seed": 20290419,
+      "theme": "art_hay_meadow"
+    },
+    "stage_032": {
+      "seed": 20291396,
+      "theme": "art_paper_yard"
+    },
+    "stage_033": {
+      "theme": "art_frost_forest",
+      "seed": 20292373
+    },
+    "stage_034": {
+      "theme": "art_tea_terraces",
+      "seed": 20293350
+    },
+    "stage_035": {
+      "theme": "art_frost_forest",
+      "seed": 20294327
+    },
+    "stage_036": {
+      "theme": "art_glacial_cirque",
+      "seed": 20295304
+    },
+    "stage_037": {
+      "seed": 20296281,
+      "theme": "art_snow_pass"
+    },
+    "stage_038": {
+      "theme": "art_mist_valley",
+      "seed": 20297258
+    },
+    "stage_039": {
+      "theme": "art_winter_shrine",
+      "seed": 20298235
+    },
+    "stage_040": {
+      "seed": 20299212,
+      "theme": "art_snow_pass"
+    },
+    "stage_041": {
+      "seed": 20300189,
+      "theme": "art_crescent_dunes"
+    },
+    "stage_042": {
+      "seed": 20301166,
+      "theme": "art_basalt_rift"
+    },
+    "stage_043": {
+      "seed": 20302143,
+      "theme": "art_salt_pan"
+    },
+    "stage_044": {
+      "seed": 20303120,
+      "theme": "art_obsidian_flow"
+    },
+    "stage_045": {
+      "seed": 20304097,
+      "theme": "art_cinder_caldera"
+    },
+    "stage_046": {
+      "seed": 20305074,
+      "theme": "art_wind_steppe"
+    },
+    "stage_047": {
+      "theme": "art_kiln_yard",
+      "seed": 20306051
+    },
+    "stage_048": {
+      "theme": "art_shrine",
+      "seed": 20307028
+    },
+    "stage_049": {
+      "theme": "art_moonlit_shrine",
+      "seed": 20308005
+    },
+    "stage_050": {
+      "theme": "art_ashen_fortress",
+      "seed": 20308982
+    },
+    "stage_demo_001": {
+      "theme": "art_spring_shrine"
+    },
+    "stage_demo_002": {
+      "theme": "art_autumn_court"
+    },
+    "stage_demo_003": {
+      "theme": "art_winter_shrine"
     }
   }
 }

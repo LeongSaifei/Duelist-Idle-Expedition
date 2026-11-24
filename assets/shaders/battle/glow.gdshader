@@ -10,5 +10,5 @@ void fragment() {
 		if (dot(d,d)>4.0) continue;
 		glow+=(exp(-dot(d,d)/0.08)*0.23+exp(-dot(d,d)/0.42)*0.07)*flame(i);
 	}
-	COLOR=vec4(vec3(1.0,0.643137,0.0),min(glow,0.70)*effect_strength);
+	COLOR=vec4(lamp_color,min(glow,0.70)*effect_strength);
 }

@@ -151,13 +151,6 @@ func run(tree: SceneTree,check: Callable) -> void:
  game._close_modal();game.show_modal("说明","金币用于修习，木材用于扩建。")
  check.call(game.refs.modal_body.visible and not receipt.visible and not game.refs.modal_body.text.contains("[img ") and game.window_mode.dialog_canvas==game.window_mode.Layout.DIALOG_SIZE,"resource: explanatory dialogs restore their full layout after the compact receipt")
  game._close_modal()
- game.achievement_notice.clear()
- game.achievement_notice.enqueue({"id":"first_party","name":"初结旅团","reward_text":"木材 ×40"})
- check.call(game.achievement_notice.caption.text.count("[img ")==1,"resource: unlock notices share the reward icon presentation")
- await tree.process_frame;await tree.process_frame
- var close: Button=game.achievement_notice.get_child(0).get_child(2)
- check.call(close.size.x>=32 and close.size.y<=36 and close.size.x>=close.get_theme_constant("icon_max_width")+close.get_theme_stylebox("normal").get_minimum_size().x,"resource: unlock notice close icon has a usable, bounded hit area")
- game.achievement_notice.clear()
- game.achievement_notice.enqueue({"id":"secret_test","name":"发现秘闻","hidden":true,"reward_text":"金币 ×15"})
- check.call(game.achievement_notice.badge.secret,"resource: secret unlock notices retain their own seal instead of borrowing a public badge")
+ var reward_card: Dictionary = game.achievement_page.cards.first_party
+ check.call(reward_card.reward.text.contains("[img "), "resource: achievement cards show the authored reward with its icon")
  game.free();await tree.process_frame

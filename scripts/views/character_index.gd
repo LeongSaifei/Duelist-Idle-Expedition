@@ -45,7 +45,7 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	var card := Card.new()
 	card.custom_minimum_size = Vector2(78, normal_card_height)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Thumbnails use the same category ruler as portraits and camp residents.
+	# Thumbnails use the same category ruler as portraits.
 	card.preview.preserve_relative_size = true
 	card.apply_codex_skin()
 	card.caption.text = library.title(id)

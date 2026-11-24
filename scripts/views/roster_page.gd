@@ -26,6 +26,7 @@ var compact_stack: VBoxContainer
 var identity_header: HBoxContainer
 var growth_stats: GridContainer
 var equipment_stats: GridContainer
+const OverlayScroll = preload("res://scripts/views/overlay_scroll_container.gd")
 const ResourceText=preload("res://scripts/views/resource_text.gd")
 var balance: ResourceText
 var growth_data: Dictionary={}
@@ -175,7 +176,6 @@ func _style_journal() -> void:
 		text.add_theme_constant_override("line_spacing", 4)
 	for name in ["Seal", "SkillHeading", "Training/Title", "Equipment/Title"]:
 		content.get_node(name).theme_type_variation = "SectionLabel"
-	journal_view.scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
 	journal_view.scroll.follow_focus=true
 	journal_view.content.get_node("Skill").max_lines_visible=0
 	portrait_view.size_flags_stretch_ratio = 1.0
@@ -201,7 +201,7 @@ func _build_growth_tabs() -> void:
 	body.add_child(journal_tabs);body.move_child(journal_tabs,0)
 	var pages: Array[ScrollContainer]=[]
 	for caption in ["GrowthDetails","EquipmentDetails"]:
-		var page:=ScrollContainer.new();page.name=caption;page.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		var page:=OverlayScroll.new();page.name=caption;page.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		page.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		var text:=Label.new();text.theme_type_variation="BodyLabel";text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;text.add_theme_constant_override("line_spacing",4)
@@ -419,23 +419,7 @@ func _build_display() -> void:
 	portrait_view.badge.add_theme_color_override("font_color",UI.GREEN)
 	portrait_view.stage.reparent(upper_display)
 	portrait_view.stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	portrait_view.stage.ground_ratio = 0.80
-	portrait_view.stage.residence_mode = true
-	portrait_view.stage.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	portrait_view.preview.ground_ratio = 0.80
-	portrait_view.preview.scale_step = 0.25
-	portrait_view.preview.focus_idle_camera = true
-	portrait_view.preview.preserve_relative_size = true
-	portrait_view.idle_only = true
-	var actor_light := ShaderMaterial.new()
-	actor_light.shader = preload("res://assets/ui/shaders/portrait_actor_light.gdshader")
-	portrait_view.preview.actor.material = actor_light
-	portrait_view.stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	portrait_view.stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_view.stage.focus_mode = Control.FOCUS_NONE
-	portrait_view.stage.tooltip_text = ""
-	portrait_view.get_node("Content/ActionRow").hide()
-	portrait_view.navigation.hide()
+	portrait_view.use_residence_stage()
 
 func _sync_identity() -> void:
 	if info_rail == null or sizing_info:return

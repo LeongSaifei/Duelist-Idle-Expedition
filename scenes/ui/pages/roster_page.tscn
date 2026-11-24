@@ -25,7 +25,6 @@
 script = ExtResource("script")
 card_height = 128.0
 index_caption = "武者名录"
-metadata/game_page = "roster"
 metadata/game_ref = "roster_browser"
 
 [node name="PartyLineup" parent="Index/Content/Header" instance=ExtResource("party")]

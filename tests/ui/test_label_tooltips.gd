@@ -100,7 +100,7 @@ func run() -> void:
 	game._navigate("expedition")
 	game.management_window.size = game.management_window.min_size
 	await frames()
-	await hover_label(game.expedition._footer_label, "departure-summary")
+	await hover_label(game.expedition.stage_name, "departure-summary")
 	game.expedition.set_battle({"finished":true,"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0,"metals_overflow":1}})
 	await frames()
 	await hover_label(game.expedition.battle_layer.settle_note, "settlement-overflow")

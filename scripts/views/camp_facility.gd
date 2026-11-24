@@ -4,6 +4,8 @@ extends Button
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
 const TextureMotion = preload("res://scripts/views/camp_texture_motion.gd")
 const BUILDING_SHADER = preload("res://assets/ui/shaders/camp_building.gdshader")
+const ROOF_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/roofs.png")
+const WINDOW_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/windows.png")
 var building_materials: Array[ShaderMaterial] = []
 var motion_enabled := true
 var hover_tween: Tween
@@ -46,6 +48,10 @@ func _ready() -> void:
 		var surface := ShaderMaterial.new()
 		surface.shader = BUILDING_SHADER
 		surface.set_shader_parameter("preserve_base_color",art.get_meta("preserve_base_color",false))
+		surface.set_shader_parameter("roof_atlas", ROOF_ATLAS)
+		surface.set_shader_parameter("roof_tile", art.get_meta("roof_tile", art.get_meta("window_tile", -1)))
+		surface.set_shader_parameter("window_atlas", WINDOW_ATLAS)
+		surface.set_shader_parameter("window_tile", art.get_meta("window_tile", -1))
 		art.material = surface
 		building_materials.append(surface)
 	if tooltip_text.is_empty():

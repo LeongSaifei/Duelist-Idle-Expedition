@@ -104,7 +104,7 @@ def main():
         atlas.alpha_composite(image, origin)
         entry = {
             "caption": caption,
-            "stage_id": f"r{row + 1}_s{column + 1}",
+            "stage_id": f"stage_{row * 5 + column + 1:03d}",
             "region_index": row,
             "art_index": row * 5 + column,
             "art_only": row >= 3,

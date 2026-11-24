@@ -1,7 +1,7 @@
 # 背景素材目录
 
 图片统一放在本目录，Godot 定义统一放在 `assets/animations/backgrounds/`。
-新增 [四季远景与环境组件](metadata/map_themes/README.md)，由关卡美术工作区组合背景、四季、昼夜和外围景组；地图源文件继续决定尺寸与规则。使用流程见 [关卡主题](../../docs/battle/MAP_THEMES.md)。
+新增 [四季远景与环境组件](metadata/map_themes/README.md)，由关卡美术工作区组合美术方案、背景、昼夜和外围景组；地图源文件继续决定尺寸与规则。使用流程见 [关卡主题](../../docs/battle/MAP_THEMES.md)。
 原图、制作源素材和生成结果分开保存。原有横版环境分类使用 far、mid、near、town、deco；正交棋盘素材使用独立的 shrine_board 主题。
 
 新增 [原创营地建筑 Lv.1–39](metadata/camp_levels/README.md)：每级独立透明图片、共用落地基线，包含生成提示词、运行图片、哈希清单与全等级预览；本阵页按实际等级切换，并用 Shader 和独立时钟播放环境动态。

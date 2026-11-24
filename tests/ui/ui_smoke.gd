@@ -108,64 +108,34 @@ func _test_unbound_previews() -> void:
 	_choose_roster_filter(0)
 	await _test_unbound_equipment()
 	await _test_forge_selection_after_filter()
-	await click(ui.nav.expedition)
-	await click(ui.expedition.codex_button)
+	await click(ui.nav.roster)
+	await click(ui.pages.roster.monster_tab)
 	await frame()
 	var gallery = ui.refs.enemy_gallery
-	check(gallery.cards.size() == gallery.library.roles("Humans").size() + gallery.library.roles("Monsters").size() and gallery.library.roles("Familiars").is_empty(), "codex contains only active humans and monsters")
+	check(ui.active_page == "roster" and gallery.cards.size() == gallery.library.roles("Monsters").size() and gallery.library.roles("Familiars").is_empty(), "residence monster tab contains the complete monster catalogue")
+	check(not gallery.search.is_visible_in_tree() and not gallery.index_view.filters.is_visible_in_tree() and not gallery.action_picker.is_visible_in_tree() and not gallery.playback.is_visible_in_tree(), "monster cards lead directly to stats without filters or player controls")
+	var covers := {}
 	for id in gallery.cards:
-		if not gallery.cards[id].visible:
-			continue
 		await click(gallery.cards[id])
-		check(gallery.preview.visual_id == id and gallery.action_picker.item_count == gallery.library.entries[id].animations.size() + _effect_action_count(gallery, id), "enemy selection exposes its own actions: " + str(id))
-	var undead_index := 0
-	for index in gallery.filter.item_count:
-		if gallery.filter.get_item_metadata(index) == "Undead":
-			undead_index = index
-	gallery.filter.select(undead_index)
-	gallery.filter.item_selected.emit(undead_index)
-	check(gallery.selected.begins_with("Monsters/Undead/") and not gallery.cards["Monsters/Swamp/Bomber"].visible, "enemy category filter updates selection")
-	gallery.filter.select(0)
-	gallery.filter.item_selected.emit(0)
-	await click(gallery.cards["Monsters/Void/Colossus"])
-	gallery.action_picker.select(0)
-	gallery.action_picker.item_selected.emit(0)
-	check(gallery.preview.action == gallery.action_picker.get_selected_metadata(), "enemy action selector plays the chosen animation")
-	await click(gallery.replay)
-	check(gallery.preview.actor.is_playing(), "enemy replay button restarts its action")
-	var drawn_size: Vector2 = gallery.preview.visible_bounds.size * gallery.preview.actor.scale
-	check(drawn_size.x <= gallery.preview.size.x - 8 and drawn_size.y <= gallery.preview.size.y - 8, "codex art uses the available portrait area without clipping")
-	check(gallery.traits.text == gallery.almanac[gallery.selected].summary and gallery.attribute_rows.get_child_count() == 8, "almanac shows authored descriptions and qualitative roles without invented combat stats")
-	gallery.set_enemy_details({"Monsters/Void/Colossus": {"traits": "Interface test", "attributes": {"Test attribute": "pending"}}})
-	check(gallery.traits.text == "Interface test" and gallery.attribute_rows.get_child_count() == 2 and gallery.attribute_rows.get_child(1).text == "pending", "enemy details accept supplied descriptions and attribute rows")
-	await click(gallery.cards["Monsters/Swamp/Bomber"])
-	check(gallery.traits.text == gallery.almanac[gallery.selected].summary and gallery.attribute_rows.get_child_count() == 8, "selecting another character restores its own almanac description")
-	gallery.set_enemy_details({})
-	await click(gallery.cards["Monsters/Void/Colossus"])
-	await click(gallery.signature_play)
-	check(gallery.preview.action != "idle" and gallery.preview.action == gallery.action_picker.get_selected_metadata(), "signature demonstration plays a real character animation")
-	await click(gallery.previous_entry)
-	check(gallery.selected != "Monsters/Void/Colossus", "previous entry turns the almanac page")
-	await click(gallery.next_entry)
-	check(gallery.selected == "Monsters/Void/Colossus", "next entry returns to the selected page")
-	check(ui.refs.management.theme != null, "almanac applies warm-paper chrome to the native management window")
+		var texture: Texture2D = gallery.cards[id].cover.texture
+		check(gallery.selected == id and gallery.preview.action == gallery.library.default_action(id) and texture != null and not covers.has(texture) and gallery.stat_values.hp.text != "—", "distinct cover, idle and combat stats for " + str(id))
+		covers[texture] = true
+	await click(gallery.cards["Monsters/Swamp/FungalGiant"])
+	check(gallery.portrait_view.stage.light_material.shader == browser.portrait_view.stage.light_material.shader and gallery.get_node("%Basis").text.contains("首次遭遇"), "expedition boss uses the residence stage and its encounter stats")
 	await capture("ui-enemy-gallery.png")
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
 	await click(gallery.cards["Monsters/Void/VoidMage"])
 	check(gallery.selected == "Monsters/Void/VoidMage", "small gallery scroll reaches the last enemy")
 	check_layout("minimum enemy gallery")
-	check(ui.management_window.get_visible_rect().encloses(gallery.preview.get_global_rect()) and ui.management_window.get_visible_rect().encloses(gallery.replay.get_global_rect()), "small gallery keeps the portrait and playback controls on screen")
+	check(ui.management_window.get_visible_rect().encloses(gallery.preview.get_global_rect()), "small gallery keeps the portrait on screen")
 	check(ui.management_window.get_visible_rect().encloses(gallery.journal_scroll.get_global_rect()), "small almanac keeps its scrolling journal on screen")
-	gallery.journal_scroll.ensure_control_visible(gallery.story)
-	await frame()
-	check(gallery.journal_scroll.get_global_rect().has_point(gallery.story.get_global_rect().get_center()), "small almanac can scroll to the travel note")
 	await capture("ui-enemy-gallery-small.png")
 	ui.management_window.size = original_size
 	await frame()
-	await click(ui.refs.codex_back)
+	await click(ui.pages.roster.people_tab)
 	await frame()
-	check(not gallery.preview.actor.is_playing(), "returning to the map hides the codex and pauses animations")
+	check(not gallery.preview.actor.is_playing(), "returning to the people tab hides the codex and pauses animations")
 	check(ui.refs.management.theme == preload("res://assets/ui/game_theme.tres"), "leaving the almanac preserves the shared samurai theme")
 	ui._return_to_camp()
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
@@ -304,33 +274,31 @@ func _first_button(node: Node) -> Control:
 
 
 func _test_window_usability() -> void:
-	ui._navigate("expedition")
-	ui._show_codex(true)
+	ui._navigate("roster")
+	await click(ui.pages.roster.monster_tab)
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
 	var gallery = ui.refs.enemy_gallery
 	var viewport: Rect2 = ui.management_window.get_visible_rect()
 	var accessible := true
-	for control in [gallery.playback, gallery.previous_entry, gallery.next_entry, gallery.replay, ui.refs.codex_back]:
+	for control in [ui.pages.roster.monster_tab, ui.pages.roster.people_tab]:
 		accessible = accessible and control.is_visible_in_tree() and viewport.encloses(control.get_global_rect())
 		accessible = accessible and control.size.x >= 32 and control.size.y >= 32
-	check(accessible, "minimum codex keeps playback, paging and back controls visible with usable hit areas")
-	check(viewport.encloses(ui.refs.management.get_global_rect()), "minimum codex does not stretch the window horizontally")
-	check(_preview_preserves_proportions(gallery.preview), "minimum codex preserves smaller enemies alongside large catalog creatures")
-	await click(gallery.playback)
-	check(gallery.paused and not gallery.preview.actor.is_playing(), "minimum codex can pause its animation")
-	await click(gallery.playback)
-	var selected: String = gallery.selected
-	await click(gallery.next_entry)
-	check(gallery.selected != selected, "minimum codex can page without enlarging the window")
-	gallery.search.grab_focus()
+	check(accessible, "minimum bestiary keeps both category buttons accessible")
+	check(viewport.encloses(ui.refs.management.get_global_rect()), "minimum bestiary fits the window")
+	check(_preview_preserves_proportions(gallery.preview), "minimum bestiary preserves relative monster sizes")
+	var card: Button = gallery.cards["Monsters/Swamp/Basilisk"]
+	await click(card)
+	check(gallery.selected == "Monsters/Swamp/Basilisk", "small gallery card opens the selected monster")
+	card.grab_focus()
 	ui.show_modal("操作说明", "检查关闭后返回原输入框。")
 	await frame()
-	check(gallery.search.focus_mode == Control.FOCUS_NONE, "dialog also blocks the codex search field from keyboard focus")
+	check(card.focus_mode == Control.FOCUS_NONE, "dialog also blocks monster card keyboard focus")
 	await key(KEY_ESCAPE)
-	check(ui.management_window.gui_get_focus_owner() == gallery.search, "closing a dialog restores the original search focus")
+	check(ui.management_window.gui_get_focus_owner() == card, "closing a dialog restores the monster card focus")
 	await key(KEY_ESCAPE)
-	check(ui.management_window.visible and not ui.refs.codex_page.visible and ui.expedition.codex_button.has_focus(), "Escape returns from codex to map and restores its entry focus")
+	check(ui.management_window.visible and ui.refs.roster_browser.is_visible_in_tree() and ui.pages.roster.people_tab.has_focus(), "Escape returns from monsters to the people tab")
+	ui._navigate("expedition")
 	ui.management_window.size = ui.management_window.min_size
 	await frame()
 	check(ui.management_window.get_visible_rect().encloses(ui.refs.management.get_global_rect()), "unavailable expedition fits minimum height without stretching the panel")
@@ -568,6 +536,7 @@ func run(shell: Control) -> void:
 	inn.position += Vector2(3, -2)
 	app.controller.refresh()
 	ui.camp_dock.arrange()
+	check(ui.camp_dock.find_children("*", "AnimatedSprite2D", true, false).is_empty(), "camp refresh keeps the dock free of roaming character sprites")
 	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "data refresh and layout never reset an individually edited building")
 	inn.position -= Vector2(3, -2)
 	ui.camp_dock.set_background(ui.camp_dock.scenery.get_node("CloudFuji01").texture)
@@ -580,7 +549,7 @@ func run(shell: Control) -> void:
 	await capture("ui-home.png")
 	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"), "startup shows no stage yet but already reports the real party")
 	# 远征入口已接回战斗内核：provider 绑上之后关卡/队伍可选，只有"没选关"时不能出发。
-	check(not ui.expedition.stage_button.disabled and not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
+	check(not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
 	app._process(20.0)
 	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
@@ -721,27 +690,23 @@ func run(shell: Control) -> void:
 	check(map_requests == ["test-open"] and idle(), "map marker forwards a stage request while locked locations and combat remain inactive")
 	check(Rect2(Vector2.ZERO, map_view.size).encloses(map_view.markers[1].get_rect()), "edge map marker remains fully inside the map")
 	ui.expedition.stage_location_requested.disconnect(location_handler)
-	await click(ui.expedition.stage_button)
 	await click(ui.expedition.team_button)
-	# 「选择队伍」不是空按钮：它除了问模块要编队信息，还真的把玩家切到旅团整备
-	# （远征沿用的就是那份出阵名单）。以前这里只 emit 一句话、页面原地不动。
-	check(requests == ["stage", "team"] and ui.active_page == "roster" and idle(),
-		"selection buttons dispatch requests, and the team button really opens the roster")
-	await click(ui.nav.expedition)
-	check(ui.active_page == "expedition", "the expedition page is still where the player left it")
+	check(requests.is_empty() and ui.active_page == "expedition" and ui.expedition.formation.visible and idle(),
+		"formation opens on the map and keeps combat idle")
+	await click(ui.expedition.team_button)
 	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
 	await click(ui.expedition.start_button)
-	check(requests.size() == 2 and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
+	check(requests.is_empty() and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
 	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
-	check(requests.size() == 2 and idle(), "valid selection does not automatically start")
-	await click(ui.expedition.codex_button)
-	await click(ui.refs.codex_back)
-	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening and closing the codex preserves the prepared expedition and map")
+	check(requests.is_empty() and idle(), "valid selection does not automatically start")
+	await click(ui.expedition.team_button)
+	await click(ui.expedition.team_button)
+	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening and closing formation preserves the prepared expedition and map")
 	await click(ui.expedition.start_button)
 	await click(ui.expedition.start_button)
 	var departure_deadline:=Time.get_ticks_msec()+5000
 	while not requests.has("start") and Time.get_ticks_msec()<departure_deadline:await frame()
-	check(requests == ["stage", "team", "start"] and idle(), "explicit start emits once and does not run the legacy battle")
+	check(requests == ["start"] and idle(), "explicit start emits once and does not run the legacy battle")
 	ui.expedition.stage_selection_requested.disconnect(stage_handler)
 	ui.expedition.team_selection_requested.disconnect(team_handler)
 	ui.expedition.start_requested.disconnect(start_handler)
@@ -793,7 +758,7 @@ func run(shell: Control) -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.modal.visible and app.controller.model.state.camp == 9, "escape cancels destructive reset")
 	app.controller.saves.writable = false
-	check(not app.controller.save(true) and ui.refs.save_status.text.contains("保存失败"), "save failures are visible")
+	check(not app.controller.save(true) and ui.refs.settings_save.text.contains("保存失败") and ui.refs.save.tooltip_text.contains("保存失败"), "save failures are available in settings and at the save button")
 	app.controller.new_game()
 	check(app.controller.model.state.camp == 9, "protected save blocks reset")
 	app.controller.saves.writable = true
@@ -898,7 +863,7 @@ func _test_floating() -> void:
 	await click(ui.nav.roster)
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
-	check(window.get_window_id() == root_id and window.content_scale_size == Vector2i(360, 208), "floating mode shrinks the native root surface, leaving no invisible strip")
+	check(window.get_window_id() == root_id and window.content_scale_size == Vector2i(360, 160), "floating mode shrinks the native root surface, leaving no invisible strip")
 	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.text.contains("编队"), "idle floating view shows camp and party status")
 	check_layout("floating idle")
 	await capture("ui-floating-idle.png")
@@ -1280,20 +1245,13 @@ func capture(filename: String) -> void:
 	var result: Error = active_viewport().get_texture().get_image().save_png("res://.local/artifacts/" + filename)
 	check(result == OK, "screenshot " + filename)
 
-func _effect_action_count(gallery: Control, id: String) -> int:
-	var total := 0
-	for effect in gallery.library.effects(id):
-		total += effect.animations.size()
-	return total
-
-
 func _test_achievement_book() -> void:
 	var model = app.controller.model
 	var original: Dictionary = model.export_state()
 	check(ui.nav.has("achievements") and ui.nav.achievements.visible and ui.nav.achievements.caption == "功绩阁", "achievement book has a permanent building entrance")
 	check(ui.nav.achievements.art_nodes()[0].texture.get_frame_texture(0).resource_path.contains("/mid/golden_pavilion/"), "achievement hall reuses the existing background pavilion")
 	await capture("ui-achievement-camp.png")
-	check(ui.achievement_notice.current.is_empty(), "loading progress does not celebrate historical achievements")
+	check(ui.find_children("AchievementNotice","",true,false).is_empty(), "achievement unlocks have no floating window")
 	await click(ui.nav.achievements)
 	check(ui.active_page == "achievements" and ui.management_window.visible, "camp achievement entrance opens its own management page")
 	var book = ui.achievement_page
@@ -1323,8 +1281,8 @@ func _test_achievement_book() -> void:
 			and seal.status.text == "尚未发现"
 	check(sealed_ok and secret_total > 0,
 		"locked secrets show a seal with no reward and no progress bar")
-	ui.reset_achievement_notifications()
 	model.state.achievements = []
+	model.state.pending_achievement_rewards = []
 	model.state.gold = 0
 	app.controller.refresh()
 	model.state.camp = 10
@@ -1333,32 +1291,33 @@ func _test_achievement_book() -> void:
 	app.controller.refresh()
 	ui.tick_display(0)
 	await frame()
-	var notice = ui.achievement_notice
-	check(notice.current.id == "camp_5" and notice.pending.size() == 2, "simultaneous camp and gold unlocks are queued in order")
-	app.controller.refresh()
-	check(notice.pending.size() == 2, "repeated snapshots do not enqueue the same unlock again")
-	check(book.cards.camp_5.badge.is_processing() and not book.cards.level_5.badge.is_processing(), "unlocked seals animate while locked seals stay still")
-	await ui.get_tree().create_timer(0.3).timeout
-	await capture("ui-achievement-unlock.png")
+	var unclaimed_wood: int = model.state.wood
+	check(ui.achievement_dot.visible and model.state.pending_achievement_rewards.size()==3, "three unlocks light the dot beside the hall caption")
+	var plaque: Panel = ui.nav.achievements.get_node("Plaque")
+	var caption: Label = plaque.get_node("Content/Caption")
+	var icon: TextureRect = plaque.get_node("Content/Icon")
+	var hall_group := icon.get_rect().merge(caption.get_rect())
+	check(ui.achievement_dot.get_global_rect().position.x > caption.get_global_rect().end.x, "the reward dot sits to the right of the hall title")
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var sign: Panel = ui.nav[key].get_node("Plaque")
+		var symbol: Control = sign.get_node("Content/Icon")
+		var title: Label = sign.get_node("Content/Caption")
+		var group := symbol.get_global_rect().merge(title.get_global_rect())
+		check(group.get_center().distance_to(sign.get_global_rect().get_center()) <= 0.5, "icon and title center together on the plaque: " + key)
+		check(is_equal_approx(title.position.x - symbol.get_rect().end.x, 4.0), "the plaque uses the shared four-pixel gap: " + key)
 	ui._return_to_camp()
-	ui.tick_display(0)
 	await frame()
-	check(notice.get_parent() == ui.camp_dock and notice.badge.watched_window == ui.get_window(), "unlock notice and animation follow the active camp viewport")
-	ui._set_compact(true)
-	ui.tick_display(0)
-	await frame()
-	check(notice.get_parent() == ui.floating_status, "unlock notices remain accessible in compact mode")
-	ui._set_compact(false)
-	ui._show_achievements()
-	ui.tick_display(0)
-	await frame()
-	check(notice.badge.watched_window == ui.management_window, "moving notification back reattaches window visibility playback")
-	notice.dismiss()
-	check(notice.current.id == "camp_10", "dismissing one unlock presents the next queued achievement")
-	notice.dismiss()
-	check(notice.current.id == "gold_10000", "gold achievement retains its own unlock presentation")
-	notice.dismiss()
-	check(not notice.visible and notice.current.is_empty(), "notification hides after the entire queue is presented")
+	await capture("ui-achievement-camp.png")
+	await click(ui.nav.achievements)
+	check(model.state.wood == unclaimed_wood and ui.achievement_dot.visible, "entering the hall preserves outstanding rewards")
+	await capture("ui-achievement-unlock.png")
+	await click(book.cards.camp_5.claim)
+	check(model.state.wood == unclaimed_wood + int(model.Achievements.reward_of("camp_5").wood) and book.cards.camp_5.status.text=="已领取" and not book.cards.camp_5.claim.visible, "claiming a card credits the reward and marks it collected")
+	check(ui.achievement_dot.visible, "the hall keeps its dot while other rewards are waiting")
+	await click(book.cards.camp_10.claim)
+	await click(book.cards.gold_10000.claim)
+	check(not ui.achievement_dot.visible and model.state.pending_achievement_rewards.is_empty(), "claiming the final reward clears the hall dot")
+	check(hall_group.is_equal_approx(icon.get_rect().merge(caption.get_rect())), "collecting the final reward keeps the plaque title in place")
 	await click(book.stage_boxes[2].button)
 	check(not book.cards.camp_5.panel.visible and book.cards.gear_5.panel.visible and book.stage_boxes[2].button.button_pressed, "training category selects its achievements with a persistent active state")
 	await frame()
@@ -1380,7 +1339,6 @@ func _test_achievement_book() -> void:
 	ui._return_to_camp()
 	await frame()
 	check(not book.cards.camp_5.badge.is_processing(), "hidden management window stops achievement animation")
-	ui.reset_achievement_notifications()
 	model.restore_state(original)
 	app.controller.refresh()
-	check(ui.achievement_notice.current.is_empty(), "session replacement clears notification history without replaying unlocks")
+	check(ui.achievement_dot.visible == (not model.state.pending_achievement_rewards.is_empty()), "restoring the session restores its correct reward indicator")

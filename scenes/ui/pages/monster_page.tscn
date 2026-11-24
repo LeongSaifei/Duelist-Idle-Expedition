@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
+[ext_resource type="Script" path="res://scripts/views/monster_page.gd" id="script"]
+
+[node name="Monsters" instance=ExtResource("browser")]
+script = ExtResource("script")
+metadata/game_ref = "enemy_gallery"
+
+[node name="Heading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+text = "战斗属性"
+theme_type_variation = "SectionLabel"
+
+[node name="Basis" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+unique_name_in_owner = true
+theme_type_variation = "CaptionLabel"
+theme_override_colors/font_color = Color(0.44, 0.40, 0.33, 1)
+autowrap_mode = 3
+
+[node name="Stats" type="GridContainer" parent="Details/Journal/Body/Scroll/Content"]
+unique_name_in_owner = true
+columns = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="Rule" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
+
+[node name="Skill" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+unique_name_in_owner = true
+theme_type_variation = "SectionLabel"
+theme_override_colors/font_color = Color(0.58, 0.30, 0.22, 1)
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+unique_name_in_owner = true
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3

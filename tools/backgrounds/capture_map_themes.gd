@@ -13,7 +13,7 @@ func run() -> void:
 	root.size=Vector2i(1440,960);root.content_scale_size=root.size;root.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.transparent=false;root.transparent_bg=false;root.borderless=false;root.unfocusable=false
 	DirAccess.make_dir_recursive_absolute(OUT)
-	var editor:=Editor.new();root.add_child(editor);editor.open_level("r1_s1")
+	var editor:=Editor.new();root.add_child(editor);editor.open_level("stage_001")
 	editor._board.zoom=1.15
 	await settle();root.get_texture().get_image().save_png(OUT+"editor.png")
 	editor.hide()
