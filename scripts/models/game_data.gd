@@ -28,14 +28,43 @@ const HEROES = [
 
 
 ## ── 槽位与新人 ───────────────────────────────────────────────────────────────
-## 六个**槽位号**。存档里旅团成员的 id 就是这六个号，它表示"旅团第几号位"，
-## 不再等于职业：这个号这局是什么职业、叫什么，存在存档的 `slots` 里，每局重掷。
+## 十二个**槽位号**。存档里旅团成员的 id 就是这十二个号，它表示"旅团第几号位"，
+## 不再等于职业：这个号这局是什么职业、叫什么、长什么样，都存在存档的 `slots` 里，
+## 每局重掷。
 ##
 ## 槽位号刻意沿用了旧的角色 id（knight 等），这样旧存档和测试里的 "knight"
 ## 还能直接用，不必做一次全量改名。代价是同一个字符串有两层含义，
 ## 所以**凡是读职业的代码都必须走 archetype_of_member / archetype_of_slot**，
 ## 不许再写 Data.hero(member.id)。
-const SLOTS := ["knight", "ranger", "cleric", "mage", "rogue", "warden"]
+##
+## 为什么是 12 个而不是 6 个：旅团人数上限已经放到 12（见 ROSTER_LIMIT），
+## 而职业只有 6 种 —— 人多必然出现"同一职业有第二、第三个人"。这两件事
+## 以前被捆在一起（六个槽位 = 六个职业的一个排列），结果人数天花板就是 6。
+## 现在把"槽位（身份）"和"职业（数值）"彻底拆开：
+##   · 一个槽位有自己的名字和立绘，一辈子不变；
+##   · 职业可以重复，谁是哪一行由 roll_slots 掷；
+##   · 立绘跟着槽位走、一人一张，所以重复职业不会在旅团网格上撞车。
+## 后六个号的写法是纯位置的（s7…s12），因为它们本来就不对应任何职业名。
+const SLOTS := ["knight", "ranger", "cleric", "mage", "rogue", "warden",
+	"s7", "s8", "s9", "s10", "s11", "s12"]
+
+## 每个职业能用的立绘池（同一组里越往后越少见，掷的时候随机取没被占的）。
+##
+## 旅团网格是**一张立绘一张卡**（见 character_browser.gd::add_character），
+## 两个槽位共用一张立绘就会互相顶掉：后一个把前一个从名单里挤掉，表现就是
+## "编队条上有人灰着、名单里少一个人"。所以"这局谁长什么样"必须和职业解耦 ——
+## 掷槽位时给每个槽位定一张**全局不重复**的立绘。
+##
+## 六个池 × 3 张 = 18 张，够 12 个槽位在最坏情况（全员同职业）下也不撞。
+## 某个池被占完之后会退化到"任何还没被用的"立绘（见 _pick_visual）。
+const VISUAL_POOLS := {
+	"knight": ["Humans/Knight/Bulwark", "Humans/Knight/Guardian", "Humans/Knight/Crusader"],
+	"ranger": ["Humans/Ranger/Marksman", "Humans/Ranger/Sharpshooter", "Humans/Ranger/Windrunner"],
+	"cleric": ["Humans/Knight/Paladin", "Humans/Knight/Inquisitor", "Humans/Knight/Banneret"],
+	"mage": ["Humans/Warlock/Sorcerer", "Humans/Warlock/Pyromancer", "Humans/Warlock/Warlock"],
+	"rogue": ["Humans/Assassin/Assassin", "Humans/Assassin/Duelist", "Humans/Assassin/Shinobi"],
+	"warden": ["Humans/Knight/Commander", "Humans/Knight/Cavalry", "Humans/Samurai/Warlord"]
+}
 
 ## 名字池。名字不带任何数值，它只负责让"这批人"看起来真的是另一批人。
 ##
@@ -85,8 +114,30 @@ static func archetype_of_member(member: Dictionary) -> String:
 
 
 static func archetype_of_slot(slots: Dictionary, slot_id: String) -> String:
-	var entry: Dictionary = slots.get(slot_id, {})
-	return String(entry.get("archetype", slot_id))
+	var stored := String(slots.get(slot_id, {}).get("archetype", ""))
+	if not stored.is_empty() and not hero(stored).is_empty():
+		return stored
+	return default_archetype(slot_id)
+
+
+## 这个槽位"没掷过"时是什么职业。
+## 前六位的号本来就是职业名（沿用旧 id），所以原样返回；s7…s12 没有对应职业，
+## 按序循环补一个 —— 这样"不随机的一局"（seed 0 / 旧存档）也能凑齐六条材料线，
+## 而不是后六个槽位拿不到职业、整个从名册里消失。
+static func default_archetype(slot_id: String) -> String:
+	var index := SLOTS.find(slot_id)
+	if index < 0:
+		return slot_id
+	return String(HEROES[index % HEROES.size()].id)
+
+
+## 这个槽位这局长什么样。存在存档里（每局重掷），没存就回落到职业的默认立绘 ——
+## 旧存档和测试都是这个回落，行为和"立绘跟职业走"的时代完全一致。
+static func visual_of_slot(slots: Dictionary, slot_id: String) -> String:
+	var stored := String(slots.get(slot_id, {}).get("visual", ""))
+	if not stored.is_empty():
+		return stored
+	return visual_of(archetype_of_slot(slots, slot_id))
 
 
 static func slot_name(slots: Dictionary, slot_id: String) -> String:
@@ -95,7 +146,9 @@ static func slot_name(slots: Dictionary, slot_id: String) -> String:
 
 
 ## 把「槽位」和「职业模板」拼成界面/战斗要的那一条：
-## 正式名、类别、数值、立绘、专精来自模板；槽位提供 id 与昵称 nickname。
+## 正式名、类别、数值、专精来自模板；槽位提供 id、昵称 nickname 和**自己的立绘**。
+## 立绘必须在这里覆盖：模板上的 visual_id 是"这个职业长什么样"，
+## 而同一个职业会有好几个人，一人一张立绘才不会在旅团网格上撞卡。
 static func slot_hero(slots: Dictionary, slot_id: String) -> Dictionary:
 	var template: Dictionary = hero(archetype_of_slot(slots, slot_id)).duplicate(true)
 	if template.is_empty():
@@ -104,22 +157,27 @@ static func slot_hero(slots: Dictionary, slot_id: String) -> Dictionary:
 	template["slot"] = slot_id
 	template["archetype"] = archetype_of_slot(slots, slot_id)
 	template["nickname"] = slot_name(slots, slot_id)
+	template["visual_id"] = visual_of_slot(slots, slot_id)
 	return template
 
 
-## 掷一批新人。
+## 掷一批新人：每局 12 个槽位的职业、名字、立绘一次定下。
 ##
-## 职业**不重复**（六个槽位是六个职业的一个排列），名字不重复。
-## 为什么不做成"可重复"：旅团界面是**按美术素材**建卡的（一个立绘一张卡，
-## 见 character_browser.gd::add_character），两个槽位抽到同一职业就会挤在同一张卡上，
-## 后一个把前一个顶掉、直接看不见。所以"这局两个同职业"要等旅团网格改成按槽位建卡
-## 之后才能放出来 —— 模型这边 roll_slots 换成可重复抽样就行，界面那层得先跟上。
+## **职业可以重复，立绘绝不重复。**
+## 前六个槽位把六个职业各排一次（保证这一局六条材料线全都拿得到），
+## 从第 7 个起从六种职业里随机补 —— 旅团上限是 12 人而职业只有 6 种，
+## 重复是设计的一部分，不是运气坏。
+##
+## 之所以敢放开重复：旅团网格是一张立绘一张卡，以前"同职业"等于"同立绘"，
+## 两个人会挤在一张卡上互相顶掉。现在立绘跟着**槽位**走（见 VISUAL_POOLS），
+## 同职业的两个人也各有各的长相，网格上不会有第二个人消失。
 ##
 ## `taken` 是**已经入队的名字**：刷新大厅时传进来，新人不许和老人重名。
-## 池子被占满时退化成允许重名（总比掷不出来强），但正常情况池子远大于 6 人。
+## 池子被占满时退化成允许重名（总比掷不出来强），但正常情况池子远大于 12 人。
 static func roll_slots(seed_value: int, taken: Array = []) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	# 前六个槽位从"还没被用过的职业"里取，取完就空 —— 所以只能取六次。
 	var pool: Array = []
 	for entry in HEROES:
 		pool.append(String(entry.id))
@@ -130,19 +188,46 @@ static func roll_slots(seed_value: int, taken: Array = []) -> Dictionary:
 	if remaining_names.size() < SLOTS.size():
 		remaining_names = HIRE_NAMES.duplicate()
 	var result := {}
+	var used_visuals: Array = []
 	for slot_index in SLOTS.size():
 		var slot_id := String(SLOTS[slot_index])
 		var archetype := ""
-		if slot_index == 0:
-			archetype = _take_from(pool, OPENING_TANKS, rng)
-		elif slot_index == 1:
-			archetype = _take_from(pool, OPENING_DPS, rng)
+		if slot_index < HEROES.size():
+			if slot_index == 0:
+				archetype = _take_from(pool, OPENING_TANKS, rng)
+			elif slot_index == 1:
+				archetype = _take_from(pool, OPENING_DPS, rng)
+			else:
+				archetype = _take_any(pool, rng)
 		else:
-			archetype = _take_any(pool, rng)
+			# 池早就空了：多出来的槽位从六种职业里随便挑，重复是预期的。
+			archetype = String(HEROES[rng.randi_range(0, HEROES.size() - 1)].id)
 		var name_index := rng.randi_range(0, remaining_names.size() - 1)
-		result[slot_id] = {"archetype": archetype, "name": String(remaining_names[name_index])}
+		var visual := _pick_visual(archetype, used_visuals, rng)
+		used_visuals.append(visual)
+		result[slot_id] = {"archetype": archetype, "name": String(remaining_names[name_index]),
+			"visual": visual}
 		remaining_names.remove_at(name_index)
 	return result
+
+
+## 给某个槽位挑一张还没被别的槽位用掉的立绘。
+## 先在本职业的池子里挑；池子空了就退化成"任何还没被用的立绘" ——
+## 宁可长得不像这个职业，也不能两个人共用一张（那样名册会少一个人）。
+static func _pick_visual(archetype: String, used: Array, rng: RandomNumberGenerator) -> String:
+	var pool: Array = VISUAL_POOLS.get(archetype, [])
+	var free: Array = []
+	for visual in pool:
+		if not used.has(visual):
+			free.append(visual)
+	if free.is_empty():
+		for key in VISUAL_POOLS:
+			for visual in VISUAL_POOLS[key]:
+				if not used.has(visual):
+					free.append(visual)
+	if free.is_empty():
+		return String(pool[0]) if not pool.is_empty() else visual_of(archetype)
+	return String(free[rng.randi_range(0, free.size() - 1)])
 
 
 ## 从候选里优先取一个"池子里还有"的，没有就退化成随便取一个。
@@ -189,59 +274,55 @@ static func roll_names(seed_value: int, count: int, taken: Array = []) -> Array:
 	return out
 
 
-## 槽位纠错：保证"六个槽位 = 六个职业的一个排列"。
+## 槽位纠错：保证"十二个槽位各有合法职业、各有**不撞车的立绘**"。
 ##
-## 成员的职业**不能动**（等级、天赋、材料线都已经焊在他身上），所以先让成员占位，
-## 再从缺掉的职业里给非成员槽位补。重复的槽位保留第一个、后面的让位。
-## 读档时跑一次，把历史上"换一批"造出来的脏数据修回去。
-static func normalize_slots(slots: Dictionary, member_ids: Array) -> Dictionary:
-	var fixed := {}
+## 成员的职业**不能动**（等级、天赋、材料线都已经焊在他身上），所以这里只修非法值，
+## 不做任何"换职业去凑一个排列"的动作 —— 职业重复现在是合法的（12 人 / 6 职）。
+## 旧版（六槽位 = 六职业排列）的档过这里会原样复现：那时职业本来就不重复，
+## 而 `visual` 字段当时不存在，补出来的默认立绘正好就是它们当年显示的那张脸。
+##
+## `_member_ids` 保留是为了调用点不变；判断"谁是成员"已经用不上了。
+static func normalize_slots(slots: Dictionary, _member_ids: Array) -> Dictionary:
 	var result := {}
-	# 第一轮：成员槽位的职业原样保留（重复的只认第一个）。
+	var used_visuals: Array = []
 	for slot_id in SLOTS:
 		var id := String(slot_id)
-		if not member_ids.has(id):
-			continue
 		var archetype := archetype_of_slot(slots, id)
-		if not hero(archetype).is_empty() and not fixed.has(archetype):
-			fixed[archetype] = true
-		result[id] = {"archetype": archetype, "name": slot_name(slots, id)}
-	var spare: Array = []
-	for entry in HEROES:
-		var archetype := String(entry.id)
-		if not fixed.has(archetype) and not _slot_holds_archetype(result, archetype):
-			spare.append(archetype)
-	# 第二轮：非成员槽位先尽量保留自己的职业，撞车或越界才从 spare 里补。
-	for slot_id in SLOTS:
-		var id := String(slot_id)
-		if result.has(id):
-			continue
-		var current := archetype_of_slot(slots, id)
-		var usable := not hero(current).is_empty() and not _slot_holds_archetype(result, current)
-		if usable:
-			result[id] = {"archetype": current, "name": slot_name(slots, id)}
-			spare.erase(current)
-			continue
-		var pick: String = String(spare[0]) if not spare.is_empty() else current
-		if not spare.is_empty():
-			spare.remove_at(0)
-		result[id] = {"archetype": pick, "name": slot_name(slots, id)}
+		var visual := String(slots.get(id, {}).get("visual", ""))
+		# 撞车的立绘必须换：两个人共用一张立绘，旅团网格里会少掉一个人。
+		if visual.is_empty() or used_visuals.has(visual):
+			visual = _first_free_visual(archetype, used_visuals)
+		used_visuals.append(visual)
+		result[id] = {"archetype": archetype, "name": slot_name(slots, id), "visual": visual}
 	return result
 
 
-static func _slot_holds_archetype(result: Dictionary, archetype: String) -> bool:
-	for key in result:
-		if String(result[key].get("archetype", "")) == archetype:
-			return true
-	return false
+## 纠错专用的"第一张没被占的立绘"。和 `_pick_visual` 的区别：这里**不掷骰**，
+## 同样的输入永远得到同样的结果 —— 读档不能因为跑了一次修复就换脸。
+static func _first_free_visual(archetype: String, used: Array) -> String:
+	for visual in VISUAL_POOLS.get(archetype, []):
+		if not used.has(visual):
+			return String(visual)
+	for key in VISUAL_POOLS:
+		for visual in VISUAL_POOLS[key]:
+			if not used.has(visual):
+				return String(visual)
+	return visual_of(archetype)
 
 
-## 没掷过槽位时的身份映射：槽位号 == 职业，名字用模板里的。
-## 测试和旧存档都落在这里，行为与"随机之前"完全一致。
+## 没掷过槽位时的身份映射：职业按序循环（前六位就是职业本身），名字用模板里的，
+## 立绘用职业的默认立绘。测试和旧存档都落在这里，行为与"随机之前"完全一致。
 static func identity_slots() -> Dictionary:
 	var result := {}
+	var used_visuals: Array = []
 	for slot_id in SLOTS:
-		result[slot_id] = {"archetype": slot_id, "name": String(hero(slot_id).get("name", slot_id))}
+		var archetype := default_archetype(String(slot_id))
+		var visual := visual_of(archetype)
+		if used_visuals.has(visual):
+			visual = _first_free_visual(archetype, used_visuals)
+		used_visuals.append(visual)
+		result[slot_id] = {"archetype": archetype,
+			"name": String(hero(archetype).get("name", archetype)), "visual": visual}
 	return result
 
 ## 材料分两条线：
@@ -552,13 +633,29 @@ const CAMP_UPGRADE_IRON := 1.0
 const SPECIALTY_FORGE_RATE := 1.35
 
 ## 队伍容量是**三条独立的曲线**，都挂在大本营上：
-## - 派遣：一次能带几个人出征（2 → 5，营火 Lv.12 解锁第五席）
-## - 招募：旅团里最多能有几个人（4 → 6）
-## - 职业：最多同时拥有几种职业（3 → 6，一职业一人，所以实践中它等于招募上限）
-## 分开定是为了以后同职业出第二个角色时不用改结构。
+## - 派遣：一队一次能带几个人出征（2 → 5，营火 Lv.12 解锁第五席）
+## - 招募：旅团里最多能有几个人（4 → 12）
+## - 职业：最多同时拥有几种职业（4 → 6，**不再是"一职业一人"**）
+##
+## 招募上限 12 是"结构上的天花板"：不是非要练到 12，而是给以后加区域留出空间。
+## 当前营火最高 Lv.31（三个区域打满），按 4 + 营火/5 算是 10 人 ——
+## 正好等于"两队各 5 人"，旅团满编 = 两队都塞满，这个巧合是有意对齐的。
+## 职业上限维持在 6 是因为职业表只有 6 项；现在同职业可以有第二、第三个人，
+## 所以这两条曲线第一次真正独立了（以前职业数 == 人数，两个上限是同一件事）。
 const PARTY_LIMIT := 5
-const ROSTER_LIMIT := 6
+const ROSTER_LIMIT := 12
 const JOB_LIMIT := 6
+## 招募名额每几级营火涨一档。派遣和职业都是 4，招募从 6 收到 5：
+## 人数从 6 放到 12 之后，若还按 6 涨，最后一档要到营火 Lv.48 才见得到（那时候没关可打）。
+const ROSTER_STEP := 5
+
+## 并行远征的队伍数。每队各有一个 `ExpeditionProvider` 实例（见 main.gd），
+## 队伍本身只是一组成员的内存份：`state.party` 是一队、`state.party_b` 是二队。
+## 加第三队时需要同步改这里、存档校验和远征页的标签行，不是改一个数字就完事。
+const EXPEDITION_TEAMS := 2
+## 一队 / 二队在存档里的字段名。第 0 队沿用 `party`（旧档、旧测试全都靠它），
+## 第 1 队才用新字段，避免一次功能开发变成一次全仓改名。
+const PARTY_KEYS := ["party", "party_b"]
 
 
 static func curve() -> RefCounted:
@@ -608,9 +705,10 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		roster.append({"id": slot_id, "archetype": archetype_of_slot(slots, slot_id),
 			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
 			"talent": _talent_values(talents[slot_id])})
-	return {"version": 6, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+	return {"version": 7, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
-		"party": SLOTS.slice(0, 2), "auto_advance": true,
+		# 一队沿用 `party`；二队默认空，玩家自己编。两队成员不许重复（存档与模型各挡一次）。
+		"party": SLOTS.slice(0, 2), "party_b": [], "auto_advance": true,
 		"achievements": [], "pending_achievement_rewards": [], "metal_clock": 0.0, "cleared": [],
 		# 本局的随机身份：slots 决定"这个槽位是哪个职业、叫什么"，
 		# seed 是重掷大厅的依据。重置进度 = 换一个 seed = 换一批人 = 天赋跟着重来。
@@ -654,15 +752,17 @@ static func party_cap(camp_level: int) -> int:
 
 
 static func roster_cap(camp_level: int) -> int:
-	return mini(ROSTER_LIMIT, 4 + int(maxi(0, camp_level) / 6))
+	return mini(ROSTER_LIMIT, 4 + int(maxi(0, camp_level) / ROSTER_STEP))
 
 
 static func job_cap(camp_level: int) -> int:
-	# 底数从 3 抬到 4：六个槽位是六个职业的排列、一职业一人，所以"职业种数"
-	# 和"旅团人数"在实战里是同一件事。底数定成 3 的时候，开局那三个成员正好把
-	# 职业名额占满 —— 大厅里刷出来的新人**一个都招不进来**，而原因写的是
+	# 底数从 3 抬到 4：开局那三个成员已经把职业名额占满，底数定成 3 的时候，
+	# 大厅里刷出来的新人**一个都招不进来**，而原因写的是
 	# "营火 Lv.X 时最多只能拥有 3 种职业"，玩家理解不了（看起来就是招募坏了）。
-	# 现在它不会比人数上限更早咬人，只在"同职业出第二个人"之后才需要单独收紧。
+	#
+	# 这条曲线以前其实等于人数曲线（六槽位 = 六职业、一职业一人）。现在人数放到 12、
+	# 同职业可以有第二个人，两者第一次真正独立：**它只数"有几种职业"**，
+	# 所以重复招募同一个职业不会撞这面墙，材料和专精按职业走的那套也照常。
 	return mini(JOB_LIMIT, 4 + int(maxi(0, camp_level) / 4))
 
 

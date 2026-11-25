@@ -21,6 +21,11 @@ const REPEAT_DELAY := 5.0
 const PUSH_INTERVAL := 1.0 / 20.0
 
 var model: RefCounted
+## 这是第几队（0 = 一队，1 = 二队）。两队各有一个 provider 实例：
+## 运行态（run / 关卡 / 倒计时 / 随机种子）天然彼此独立，不需要再搞一个多槽大对象。
+var team := 0
+## 同场的其他队伍，只用来回答"这一关是不是别人在打"。由 main 在构造完之后挂上。
+var peers: Array = []
 var run := Expedition.new()
 var stage_index := -1
 ## 结算之后自动继续 —— 挂机游戏的默认行为，不等玩家点按钮：
@@ -39,8 +44,22 @@ var _result_text := ""
 var _seed := 1
 
 
-func _init(game_model: RefCounted) -> void:
+func _init(game_model: RefCounted, team_index := 0) -> void:
 	model = game_model
+	team = team_index
+
+
+## 这一关现在归谁——只有"正在打或有战报在看"的队才算占用。
+## 空转的队不算，否则玩家点完一关、队伍还站在地图上，那一关就永远锁着了。
+func occupied_by(index: int) -> int:
+	for peer in peers:
+		if peer == null or peer == self:
+			continue
+		if int(peer.stage_index) != index:
+			continue
+		if peer.run.active() or float(peer._repeat_clock) > 0.0:
+			return int(peer.team)
+	return -1
 
 
 func is_available() -> bool:
@@ -92,6 +111,11 @@ func preparation() -> Dictionary:
 func _stage_gate(index: int) -> Dictionary:
 	if index < 0 or index >= Expedition.total_stages():
 		return {"ok": false, "reason": "没有这一关"}
+	# 一关同时只归一队。同一帧两队结算会把首通判给先结算的那队，
+	# 后结算的立刻变"重复档"，玩家会觉得第一次打凭什么打折。
+	var busy := occupied_by(index)
+	if busy >= 0:
+		return {"ok": false, "reason": "%s正在此关作战。" % ("一队" if busy == 0 else "二队")}
 	var region := Expedition.region_of(index)
 	if region > int(model.state.unlocked):
 		return {"ok": false, "reason": "先完成前一区域的决斗，开启「%s」。" % String(Data.REGIONS[region].name)}
@@ -122,6 +146,7 @@ func map_presentation() -> Dictionary:
 		var stage := Expedition.stage_of(i)
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var gate := _stage_gate(i)
+		var busy := occupied_by(i)
 		var note := String(Expedition.template_of(i).get("desc", ""))
 		if cleared:
 			note += " · 已通关"
@@ -132,6 +157,8 @@ func map_presentation() -> Dictionary:
 			"landmark_id": Expedition.stage_id_at(i),
 			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
 			"available": not run.active() and bool(gate.ok),
+			# 哪一队正在打这一关。界面只负责画，不自己拼队名。
+			"busy_team": busy, "busy_label": "" if busy < 0 else ("一队" if busy == 0 else "二队"),
 			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
 			"stage": stage,
 			"region_name": String(Data.REGIONS[region].name), "region_index": region,
@@ -231,7 +258,9 @@ func request_start() -> void:
 	_push_clock = 0.0
 	_clear_countdown()
 	activity_changed.emit(_stage_name() + " · 第 1/%d 波" % Expedition.wave_count(stage_index), "远征进行中", 0.0)
-	battle_changed.emit(run.snapshot())
+	var opening := run.snapshot()
+	_decorate(opening)
+	battle_changed.emit(opening)
 	_emit_preparation()
 
 
@@ -249,6 +278,7 @@ func tick(delta: float) -> void:
 	var snap := run.snapshot()
 	var progress := _fraction(snap)
 	snap["progress"] = progress
+	_decorate(snap)
 	activity_changed.emit(_stage_name() + " · 第 %d/%d 波" % [int(snap.wave) + 1, int(snap.waves)],
 		"远征进行中", progress)
 	_push_clock += delta
@@ -418,6 +448,8 @@ func _settle(snap: Dictionary) -> void:
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
 		"first_clear": first, "auto": auto_repeat,
+		# 面板标题要写清是哪一队打下来的；两队并行时"胜利"两个字不够。
+		"team": team, "team_label": _team_label(),
 		# 「重玩」在已经通关的关卡上就是刷关，按钮文案要跟着变。
 		"cleared_before": (not first) if won else model.expedition_cleared(stage_id),
 		"duel": stage == Data.DUEL_STAGE, "rate": Data.REPEAT_RATE,
@@ -460,9 +492,28 @@ func _stage_name() -> String:
 
 func _party_ids() -> Array:
 	var party: Array = []
-	for id in model.state.party:
+	for id in model.party_of(team):
 		party.append(String(id))
 	return party
+
+
+## 战场顶部那行"这一场谁在打"。职业按本局映射取 —— 队伍里存的是槽位号，
+## 拿 id 当职业会显示成"knight 打 knight"，之前踩过一次。
+func roster_line() -> Array:
+	var rows: Array = []
+	for id in _party_ids():
+		var hero: Dictionary = model.hero_of(String(id))
+		if hero.is_empty():
+			continue
+		rows.append({"id": String(id), "name": String(hero.name), "job": String(hero.job)})
+	return rows
+
+
+## 给战场快照盖上"这是哪一队、谁在打"。界面只读这三个字段，不再自己查模型。
+func _decorate(snap: Dictionary) -> void:
+	snap["team"] = team
+	snap["team_label"] = _team_label()
+	snap["roster_line"] = roster_line()
 
 
 func _team_text() -> String:
@@ -474,9 +525,12 @@ func _team_text() -> String:
 			continue
 		names.append("%s(%s)" % [String(hero.name), String(hero.job)])
 	if names.is_empty():
-		return "尚未选择队伍"
-	return "出战 %d 人：%s" % [names.size(), " / ".join(names)]
+		return "%s：无可用队伍" % _team_label()
+	return "%s · 出战 %d 人：%s" % [_team_label(), names.size(), " / ".join(names)]
 
+
+func _team_label() -> String:
+	return "一队" if team == 0 else "二队"
 
 func _emit_map() -> void:
 	var data := map_presentation()

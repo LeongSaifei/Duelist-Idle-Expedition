@@ -106,25 +106,39 @@ func _roll_is_deterministic(check: Callable) -> void:
 	check.call(differs, "slots: a different seed rolls a different batch")
 
 
-## 六个槽位 = 六个职业的一个排列，名字不重复，而且名字不是职业模板里写死的那个。
+## 十二个槽位：前六个是六种职业的各一个，后面允许重复，名字和立绘都不重复。
 func _roll_shape(check: Callable) -> void:
-	var seen_jobs: Array = []
 	var seen_names: Array = []
+	var seen_visuals: Array = []
 	var ok := true
+	var opening_ok := true
+	var last_batch := {}
 	for seed_value in [7, 88, 1234, 555555, 987654321]:
 		var batch := Data.roll_slots(seed_value)
-		seen_jobs.clear()
+		last_batch = batch
 		seen_names.clear()
-		for slot_id in Data.SLOTS:
+		seen_visuals.clear()
+		var first_six: Array = []
+		for index in Data.SLOTS.size():
+			var slot_id := String(Data.SLOTS[index])
 			var archetype := String(batch[slot_id].archetype)
 			var hero_name := String(batch[slot_id].name)
-			if Data.hero(archetype).is_empty() or seen_jobs.has(archetype) or seen_names.has(hero_name):
+			var visual := String(batch[slot_id].get("visual", ""))
+			if Data.hero(archetype).is_empty() or seen_names.has(hero_name) \
+				or seen_visuals.has(visual) or visual.is_empty():
 				ok = false
-			seen_jobs.append(archetype)
 			seen_names.append(hero_name)
-	check.call(ok, "slots: every batch is a permutation of the six jobs with unique names")
-	check.call(seen_jobs.size() == 6 and seen_names.size() == 6,
-		"slots: each batch fills all six slots")
+			seen_visuals.append(visual)
+			if index < Data.HEROES.size():
+				if first_six.has(archetype):
+					opening_ok = false
+				first_six.append(archetype)
+		if first_six.size() != Data.HEROES.size():
+			opening_ok = false
+	check.call(ok, "slots: every batch gives twelve unique names and twelve unique portraits")
+	check.call(opening_ok, "slots: the first six slots still cover all six jobs exactly once")
+	check.call(seen_names.size() == Data.SLOTS.size() and last_batch.size() == Data.SLOTS.size(),
+		"slots: each batch fills every slot")
 
 
 ## 开局送的三个人是可以直接上阵的：一号位前排、二号位输出。

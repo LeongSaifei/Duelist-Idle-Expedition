@@ -16,6 +16,11 @@ const Battle = preload("res://scripts/views/expedition_battle.gd")
 var battle_view: Control
 var hud: PanelContainer
 var stage_label: Label
+## 关卡名旁边那一小块"一队 / 二队"。两支队伍可以同时在不同关卡上打，
+## 顶部不写清楚是哪一队，玩家切过来只会看到"同一关有两个进度"的错觉。
+var team_label: Label
+## 第三行：这一场是哪几个人在打（只写名字 · 职业）。
+var roster_label: Label
 var battle_detail: Label
 var wave_label: Label
 var wave_bar: ProgressBar
@@ -100,6 +105,10 @@ func _build_hud() -> void:
 	stage_label = _hud_label("浮岛演武", 16)
 	stage_label.add_theme_color_override("font_color", UI.INK)
 	heading.add_child(stage_label)
+	team_label = _hud_label("", 11)
+	team_label.add_theme_color_override("font_color", UI.ORANGE)
+	team_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	heading.add_child(team_label)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);column.add_child(row)
 	wave_label=_hud_label("第 1/3 波",11);wave_label.add_theme_color_override("font_color",UI.MUTED);row.add_child(wave_label)
 	wave_bar=ProgressBar.new();wave_bar.custom_minimum_size=Vector2(84,3)
@@ -112,6 +121,16 @@ func _build_hud() -> void:
 	wave_bar.add_theme_stylebox_override("background",_wave_track);wave_bar.add_theme_stylebox_override("fill",fill)
 	row.add_child(wave_bar)
 	battle_detail=_hud_label("",11);battle_detail.add_theme_color_override("font_color",UI.MUTED);row.add_child(battle_detail)
+	# 参战名单单独一行、允许折行：满编 5 个人用逗号串起来会有一百多像素，
+	# 挤进上面那行会把波次条压成一条缝。定一个最小宽度让它自己换行，
+	# HUD 宽度就稳在 250 上下，不会随队伍长度撑成一张横幅。
+	roster_label = _hud_label("", 11)
+	roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster_label.custom_minimum_size = Vector2(236, 0)
+	roster_label.size_flags_horizontal = Control.SIZE_FILL
+	roster_label.add_theme_color_override("font_color", UI.MUTED)
+	roster_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	column.add_child(roster_label)
 	abort_button=_quiet_button("撤退",func():abort_requested.emit())
 	UI.button_icon(abort_button,"retreat",13)
 	abort_button.tooltip_text="中止本次远征，返回地图"
@@ -252,12 +271,60 @@ func _update_hud(snapshot: Dictionary) -> void:
 	var opening_settlement := not settlement.is_empty() and not settle_panel.visible
 	hud.visible = settlement.is_empty()
 	abort_button.visible=settlement.is_empty()
+	_update_roster(snapshot)
 	battle_view.set_camera_enabled(settlement.is_empty())
 	settle_scrim.visible = not settlement.is_empty()
 	settle_panel.visible = not settlement.is_empty()
 	if not settlement.is_empty():
 		_show_settlement(settlement)
 		if opening_settlement:_focus_settlement.call_deferred()
+
+
+## 战场顶部"谁在打"那一行。
+##
+## 玩家在标签页之间切换时最容易失去的上下文就是"现在看的是哪一队、队伍里有谁"：
+## 地图上只画钉子，战场里只画小人，两边的名字都对不上。所以这里把名字和职业写死
+## 在 HUD 上 —— 换人不换关的时候，玩家能立刻看出对面那队换了阵容。
+##
+## 高度不够（窗口压到很矮）时退化成"参战 N 人"：一行五个人名折成三四行会把
+## 战场盖掉一半，而那时候玩家更需要看见战场。完整名单留在 tooltip 里。
+func _update_roster(snapshot: Dictionary) -> void:
+	if roster_label == null:
+		return
+	var team := str(snapshot.get("team_label", ""))
+	team_label.text = team
+	team_label.visible = not team.is_empty()
+	var rows: Array = snapshot.get("roster_line", [])
+	if rows.is_empty():
+		var fallback := str(snapshot.get("team", ""))
+		roster_label.visible = not fallback.is_empty()
+		roster_label.text = fallback
+		roster_label.tooltip_text = fallback
+		return
+	roster_label.visible = true
+	var names: Array[String] = []
+	for row in rows:
+		if not row is Dictionary:
+			continue
+		names.append("%s·%s" % [str(row.get("name", "")), str(row.get("job", ""))])
+	var full := " / ".join(names)
+	roster_label.tooltip_text = "%s参战 %d 人：\n%s" % [team, names.size(), full] if not team.is_empty() \
+		else "参战 %d 人：\n%s" % [names.size(), full]
+	if size.y < 320.0:
+		roster_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		roster_label.text = "参战 %d 人" % names.size()
+		return
+	roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster_label.text = "参战：" + full
+
+
+## 玩家主动点开这一队的标签时，战报是"刚被打开"的：焦点应该落在它的主操作上。
+## `_focus_settlement` 里那道 `is_ancestor_of` 守卫是给"战报自己冒出来"的场景用的
+## （结算完成时玩家可能正在搜人名，不许被拽走），主动切换标签则要相反。
+func focus_settlement() -> void:
+	if not settle_panel.is_visible_in_tree() or not get_window().visible:
+		return
+	settle_map_button.grab_focus()
 
 
 func _focus_settlement() -> void:
@@ -271,7 +338,9 @@ func _show_settlement(data: Dictionary) -> void:
 	var won := bool(data.get("won", false))
 	var first := bool(data.get("first_clear", false))
 	var defeat_reason := str(data.get("defeat_reason", ""))
-	settle_title.text = "%s · %s" % [stage_label.text, "胜利" if won else "失利"]
+	var team := str(data.get("team_label", ""))
+	settle_title.text = "%s%s · %s" % [team + " · " if not team.is_empty() else "",
+		stage_label.text, "胜利" if won else "失利"]
 	settle_title.add_theme_color_override("font_color", UI.GREEN if won else UI.ORANGE)
 	settle_detail.text = "第 %d/%d 波   ·   %d 秒" % [
 		int(data.get("wave", 0)), int(data.get("waves", 0)), int(data.get("seconds", 0))]

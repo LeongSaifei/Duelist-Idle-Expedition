@@ -7,13 +7,16 @@ const Preferences = preload("res://scripts/services/preferences_store.gd")
 const GameView = preload("res://scripts/views/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
-const ExpeditionModule = preload("res://scripts/contracts/expedition_module.gd")
 const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
 @onready var view: GameView = $GameView
 var controller: GameController
 var expedition_controller: ExpeditionController
+## 每队一个 provider：它们各自跑到哪一关、打到第几波都是独立的，只有"同一关不能两队
+## 一起打"这一条需要互相知道，靠 `peers` 互指解决（见 expedition_provider.gd::_stage_gate）。
+var expedition_providers: Array = []
+## 一队的快捷引用。旧调用点（冒烟测试、桌面菜单）还在用它判断"远征是否已接上"。
 var expedition_provider: ExpeditionProvider
 var _smoke_mode := false
 
@@ -46,8 +49,7 @@ func _ready() -> void:
 	# 远征入口：provider 一绑上，地图上的三个关卡点就活了，
 	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
-		expedition_provider = ExpeditionProvider.new(controller.model)
-		bind_expedition(expedition_provider)
+		_setup_expedition_teams()
 	var desktop_menu := MacOSMenu.new()
 	desktop_menu.name = "MacOSMenu"
 	desktop_menu.action_requested.connect(view.handle_desktop_action)
@@ -56,13 +58,28 @@ func _ready() -> void:
 	if smoke:
 		call_deferred("_run_smoke")
 
-func bind_expedition(provider: ExpeditionModule) -> void:
-	expedition_controller.bind_provider(provider)
+## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
+## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和
+## "关卡占用判定"两处出现，其余逻辑（波次、奖励、结算倒计时）两边完全同源，
+## 不会长成"一队走这条路、二队走那条路"的两份实现。
+func _setup_expedition_teams() -> void:
+	expedition_providers = []
+	for index in Data.EXPEDITION_TEAMS:
+		expedition_providers.append(ExpeditionProvider.new(controller.model, index))
+	for provider in expedition_providers:
+		provider.peers = expedition_providers
+	expedition_provider = expedition_providers[0]
+	bind_expedition()
+
+
+func bind_expedition() -> void:
+	expedition_controller.bind_providers(expedition_providers)
 
 func _process(delta: float) -> void:
 	controller.tick(delta)
-	if expedition_provider != null:
-		expedition_provider.tick(delta)
+	# 两队各自推进：不在一队身上等另一队，刷关的倒计时也各算各的。
+	for provider in expedition_providers:
+		provider.tick(delta)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_ABOUT and is_instance_valid(view):

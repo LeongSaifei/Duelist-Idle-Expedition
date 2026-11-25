@@ -157,7 +157,7 @@ func _bind_scene() -> void:
 	window_mode.restore_requested.connect(_set_concealed.bind(false))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
-	expedition.party_slot_requested.connect(func(id, slot): action_requested.emit("party_slot", "%s@%d" % [id, slot]))
+	expedition.party_slot_requested.connect(func(id, slot, team): action_requested.emit("party_slot", "%s@%d@%d" % [id, slot, team]))
 	expedition.battle_layer.visibility_changed.connect(_update_expedition_title)
 	# 战斗结算仍可跳转到完整的旅团整备页。
 	expedition.team_selection_requested.connect(_open_party_management)
@@ -708,14 +708,26 @@ func _focus_dock() -> void:
 
 func _update_floating() -> void:
 	var camp: Dictionary = presentation.camp
+	# 浮窗只有一行：两队各占一格"人数/上限"，费用放 tooltip，免得挤成天书。
+	var teams: Array = presentation.get("teams", [])
+	var first: Dictionary = teams[0] if teams.size() > 0 else {}
+	var second: Dictionary = teams[1] if teams.size() > 1 else {}
+	var party_label := "一队 %d/%d" % [int(first.get("count", presentation.party.size())),
+		int(first.get("cap", presentation.party_limit))]
+	if not second.is_empty():
+		party_label += " · 二队 %d/%d" % [int(second.get("count", 0)), int(second.get("cap", 0))]
 	floating_status.set_camp_status(
-		"编队 %d/%d    费用 %d/%d" % [presentation.party.size(),
-			presentation.party_limit, int(presentation.get("party_cost", 0)),
-			int(presentation.get("party_budget", 0))],
+		party_label,
 		"金币 %s · 木材 %s" % [ResourceText.compact_amount(int(presentation.gold)), ResourceText.compact_amount(int(presentation.wood))],
 		camp_progress.fraction, "下次产出 %d 秒" % ceili(maxf(0.0, float(camp_progress.remaining))),
 		"金币 %s · 木材 %s" % [ResourceText._exact_amount(int(presentation.gold)), ResourceText._exact_amount(int(presentation.wood))],
 		"金币 +%d    木材 +%d" % [camp.gold_per_tick, camp.wood_per_tick])
+	# 费用是"编队预算"，不是资源，放不进资源行的 tooltip。浮窗只有标题能挂说明，
+	# 而 _render() 会在 set_camp_status 里把 heading.tooltip_text 重置成标题本身，
+	# 所以必须放在调用之后。两队的费用都列出来 —— 浮窗是唯一能同时看到两队的窗口。
+	floating_status.heading.tooltip_text = "一队费用 %d/%d · 二队费用 %d/%d\n点击标题展开完整面板。" % [
+		int(first.get("cost", 0)), int(first.get("budget", 0)),
+		int(second.get("cost", 0)), int(second.get("budget", 0))]
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index,0,1)
@@ -914,8 +926,14 @@ func _refresh_roster() -> void:
 		offers[str(id)] = presentation.members[id].get("actions", {}).get("party", {})
 	refs.roster_browser.lineup.offers = offers
 	refs.roster_browser.index_view.party_offers = offers
-	refs.roster_browser.index_view.deployed_ids = presentation.party.duplicate()
-	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual)
+	# 图录里的"已上阵"角标要看**两队之和**：只认一队的话，二队的人会显示成还能再派一次。
+	var deployed_ids: Array = []
+	for row in presentation.get("teams", []):
+		deployed_ids.append_array(row.get("ids", []))
+	if deployed_ids.is_empty():
+		deployed_ids = presentation.party.duplicate()
+	refs.roster_browser.index_view.deployed_ids = deployed_ids
+	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual, "一队出阵")
 	refs.roster_browser.adapt_layout()
 
 
@@ -958,6 +976,17 @@ func _card_state(member_id: String, data: Dictionary, owned: bool) -> String:
 	return ""
 
 
+## 这个人在哪一队（"" = 没出战）。两队并行之后"是否出战"不再是一个布尔量：
+## 只说"出战"会让玩家以为居所里那条出阵位就是他唯一的编制。
+func _team_label_of(id: String) -> String:
+	for row in presentation.get("teams", []):
+		if Array(row.get("ids", [])).has(id):
+			return str(row.get("label", ""))
+	if presentation.party.has(id):
+		return "一队"
+	return ""
+
+
 func _card_status(state: String, data: Dictionary) -> String:
 	match state:
 		"unimplemented":
@@ -966,7 +995,9 @@ func _card_status(state: String, data: Dictionary) -> String:
 			return "未解锁"
 		_:
 			if bool(data.get("owned", false)):
-				return "Lv.%d%s" % [int(data.member.level), " · 出战" if presentation.party.has(str(data.hero.id)) else ""]
+				var team_label := _team_label_of(str(data.hero.id))
+				return "Lv.%d%s" % [int(data.member.level),
+					(" · " + team_label) if not team_label.is_empty() else ""]
 			return "未招募" if not data.is_empty() else ""
 
 
@@ -1016,7 +1047,8 @@ func _refresh_details() -> void:
 	refs.roster_browser.level_badge.set_level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
 		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
-	refs.member_status.text = "已编队" if presentation.party.has(selected_hero) else ("待命" if owned else "未招募")
+	var team_label := _team_label_of(selected_hero)
+	refs.member_status.text = ("已编队 · " + team_label) if not team_label.is_empty() else ("待命" if owned else "未招募")
 	refs.hero_skill.set_description("%s\n%s" % [hero.skill, hero.detail])
 	# 职业锁：解锁条件是派生量，界面每次刷新都从快照里读"怎么解锁 / 现在到哪了"。
 	if not owned and not bool(data.get("unlocked", true)):
@@ -1179,6 +1211,7 @@ func _show_menu() -> void:
 func _show_help() -> void:
 	show_modal("旅团操作指南",
 		"远征：在地图上点一处关卡，点「编队」将角色拖入出征位，再点出征按钮。打完会按波数自动重复，想换关随时点别的钉子。\n"
+		+ "旅团可以同时派两支队伍出征：底部先选一队/二队，再点关卡、出征。两队成员不能重复，也不能打同一关；出征后你仍然站在地图上，顶部会多出那一队的战斗标签，点标签才切进战场。\n"
 		+ "「选择队伍」不是摆设 —— 它会把你切到旅团整备，远征沿用那边的出阵名单。\n"
 		+ "居所左上角可切换人物和怪物。点人物卡查看档案、修习或调整兵装，点怪物卡查看战斗属性和招式。\n拖动已加入旅团的角色卡到出阵槽上阵；将槽位成员拖回左侧名录即可撤下。拖放后立即生效，不会启动战斗。\n"
 		+ "大厅：营地页上那一栏是还没入队的新人，全部可招 —— 点「招募」入队，点「换一批」换掉名字与天赋（职业由旅团缺哪几行决定，不会变）。天赋在入队那一刻定型，之后换大厅也不会变。\n"
@@ -1187,7 +1220,7 @@ func _show_help() -> void:
 		+ "竞技场：房间对战还没接入，这一页只放着你的出战名单，不放按不动的假按钮。\n\n"
 		+ "四种资源：金币（升级 · 招募 · 扩建）、木材（扩建 · 神射手强化）、铁锭（扩建 · 铁卫强化）、秘银（突破 · 觉醒，星台每 12 小时凝 1 枚，上限 3 枚）。\n\n"
 		+ "营火没有满级，但有两道闸：一是**每级贵 70%**（Lv.11 之后放缓到 35%，否则后段根本爬不上去）；二是**天花板**，由已通关区域数决定（12 / 21 / 30），想继续扩建就得先打赢该区域的第 5 关。等级上限、派遣人数、招募名额、职业种类都跟着营火等级放开。\n"
-		+ "开局只能派 2 人、招 4 人、用 3 种职业；营火 Lv.4 起多 1 个派遣位和 1 种职业，Lv.8 派满 4 人，Lv.12 招满 6 人 / 6 种职业。\n"
+		+ "开局只能派 2 人、招 4 人、用 4 种职业；营火每 4 级多开 1 个派遣位和 1 种职业（Lv.12 派满 5 人、Lv.8 满 6 种职业），每 5 级多 1 个招募名额（Lv.30 招满 10 人，12 人是留给以后扩区域的天花板）。\n"
 		+ "成员等级上限 = 营火等级 + 10（营火 Lv.1 时最多练到 Lv.11），升级成本每级贵 92%。\n"
 		+ "Lv.5 突破、Lv.10 觉醒后可以选专精。\n\n"
 		+ "1—6 切换页面；Esc 关闭／返回。")

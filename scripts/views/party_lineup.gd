@@ -43,11 +43,14 @@ func _drop_data(_position: Vector2, data: Variant) -> void:
 @onready var slots: GridContainer = $Slots
 var members: Array = []
 
-func present(entries: Array, limit: int, selected: String) -> void:
+## `caption` 写的是"这是哪一队的出阵位"。有了二队之后，居所这一条不可能同时
+## 画下两队（十个位置），所以它固定显示一队，靠标题把话说清楚；
+## 二队的编队在远征页底部选队后拖放。不写标题就会被当成"全旅团的出阵名单"。
+func present(entries: Array, limit: int, selected: String, caption := "上阵") -> void:
 	capacity = clampi(limit,0,preload("res://scripts/models/game_data.gd").PARTY_LIMIT)
 	members = entries
 	slots.columns = maxi(1, capacity)
-	summary.text = "上阵  %d / %d" % [entries.size(), capacity]
+	summary.text = "%s  %d / %d" % [caption, entries.size(), capacity]
 	while slots.get_child_count() < capacity:
 		var button := Slot.new()
 		button.lineup = self

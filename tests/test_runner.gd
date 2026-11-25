@@ -77,6 +77,7 @@ func _run() -> void:
 	_test_expedition_payout()
 	_test_expedition_abort()
 	_test_expedition_auto_continue()
+	_test_expedition_two_teams()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -508,13 +509,20 @@ func _test_unlocks() -> void:
 			blocked += 1
 	check(blocked == 0, "recruit: every candidate in the lobby is actually recruitable")
 	var seen := {}
-	var unique := true
+	var visuals := {}
+	var unique_visuals := true
 	for slot_id in Data.SLOTS:
-		var archetype := model.archetype_of(String(slot_id))
-		unique = unique and not seen.has(archetype)
-		seen[archetype] = true
-	check(unique and seen.size() == Data.SLOTS.size(),
-		"recruit: the six slots always hold six different archetypes")
+		seen[model.archetype_of(String(slot_id))] = true
+		var visual := Data.visual_of_slot(model.state.slots, String(slot_id))
+		unique_visuals = unique_visuals and not visual.is_empty() and not visuals.has(visual)
+		visuals[visual] = true
+	# 槽位数从 6 放到 12 之后，"六个槽位 = 六个职业的排列"这条契约换成了两条：
+	#   1) 十二个槽位把六种职业全覆盖（不然某条材料线这一局就断了）；
+	#   2) 立绘一张都不许重复 —— 旅团网格是一张立绘一张卡，撞了就少一个人。
+	check(seen.size() == Data.HEROES.size() and Data.SLOTS.size() >= 8 and Data.ROSTER_LIMIT >= 8,
+		"recruit: the twelve slots cover all six archetypes and the roster can pass eight people")
+	check(unique_visuals and visuals.size() == Data.SLOTS.size(),
+		"recruit: no two slots share a portrait, so the roster grid never loses a member")
 	# 只剩两道真门：营火名额与金币。
 	model.state.gold = Data.recruit_cost(model.state.roster.size())
 	check(model.recruit("mage"), "recruit: an unowned archetype can be recruited with enough gold")
@@ -551,11 +559,17 @@ func _test_slots_repair() -> void:
 
 	var restored := Model.new()
 	restored.restore_state(dirty)
-	var seen := {}
+	# 重复职业现在是合法的（12 人 / 6 职），所以"修回一个排列"这条已经不成立了。
+	# 真正要守的是：每个槽位都落在一个真实职业上，而且立绘互不相同 ——
+	# 后者才是"名单里少一个人"那个 bug 的直接防线。
+	var legal := true
+	var visuals := {}
 	for slot_id in Data.SLOTS:
-		seen[String(restored.archetype_of(String(slot_id)))] = true
-	check(seen.size() == Data.SLOTS.size(),
-		"slots: loading a corrupted save repairs the archetypes back into a permutation")
+		var archetype := String(restored.archetype_of(String(slot_id)))
+		legal = legal and not Data.hero(archetype).is_empty()
+		visuals[Data.visual_of_slot(restored.state.slots, String(slot_id))] = true
+	check(legal and visuals.size() == Data.SLOTS.size(),
+		"slots: loading a corrupted save repairs every slot onto a real archetype with its own portrait")
 	var kept := true
 	for member_id in member_ids:
 		kept = kept and restored.archetype_of(String(member_id)) == model.archetype_of(String(member_id))
@@ -2060,6 +2074,120 @@ func _test_expedition_auto_continue() -> void:
 	cancel.settle_retry()
 	check(cancel._repeat_clock == 0.0 and cancel.run.active(),
 		"auto: replaying by hand starts at once and kills the leftover countdown")
+
+
+## 双队并行：一队、二队各一个 provider 实例，成员不重复、不能打同一关、奖励口径完全一致。
+##
+## 这组断言盯的是"多队"最容易悄悄坏掉的三处：
+##   1) 两队真的各跑各的（不是一个 stage_index 拖着两队走）；
+##   2) 同一关只归一队（否则两队同帧结算，首通判给先结算的那队，后那队立刻变"重复档"，
+##      玩家看到的就是"我先打的凭什么打折"）；
+##   3) 二队不打折 —— 奖励只看关卡与首通，结算里根本没有"哪一队"这个入参。
+func _test_expedition_two_teams() -> void:
+	var model := Model.new()
+	model.state.camp = 12
+	# 先把身份掷一遍，并且要求"槽位号 != 职业"：默认身份是恒等映射（knight 就是骑士），
+	# 那种情况下"职业按 id 取"和"职业按映射取"结果一样，断言根本抓不住这个 bug。
+	# 只盯二号位：一号位被开局规则钉死在前排（守卫 / 统御），两者同属一组，
+	# 拿它做断言时"按 id 取"和"按映射取"永远是同一个字符串。
+	var roll_seed := 4242
+	var ranger_job := String(Data.hero("ranger").get("job", ""))
+	var expected_job := ""
+	for attempt in 200:
+		model.state.slots = Data.roll_slots(roll_seed)
+		expected_job = String(Data.hero(Data.archetype_of_slot(model.state.slots, "ranger")).get("job", ""))
+		if expected_job != ranger_job:
+			break
+		roll_seed += 1
+	for member in model.state.roster:
+		member["archetype"] = Data.archetype_of_slot(model.state.slots, String(member.id))
+	model.state.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0,
+		"broken": false, "awakened": false, "spec": ""})
+	model.state.party = ["knight", "ranger"]
+	# 二队故意少一个人：两队人数不一样，"每队读自己那份"才验得出来 ——
+	# 两队都两人时，即使 provider 全去读一队的 party，断言也照样绿。
+	model.state.party_b = ["cleric"]
+	# 先给第 1 关记一次首通：第 2 关的"前一关必须通关"这道门不该挡在这组断言前面。
+	model.state.cleared = [Expedition.stage_id_at(0)]
+	var a = Provider.new(model, 0)
+	var b = Provider.new(model, 1)
+	a.peers = [a, b]
+	b.peers = [a, b]
+	a._seed = 11
+	b._seed = 11
+	check(a.roster_line().size() == 2 and b.roster_line().size() == 1,
+		"teams: each provider reads its own party instead of the shared one")
+	# 队伍里存的是**槽位号**，职业要按本局映射取；拿 id 当职业会显示成 "knight 打 knight"。
+	var line: Dictionary = a.roster_line()[1]
+	check(not expected_job.is_empty() and String(line.get("job", "")) == expected_job
+		and expected_job != ranger_job,
+		"teams: the battle roster line shows the archetype's job resolved through this run's slot map")
+	check(str(a.preparation().team).contains("一队") and str(b.preparation().team).contains("二队"),
+		"teams: the preparation summary names which team it belongs to")
+
+	a.request_stage(Expedition.stage_id_at(0))
+	# 战场 HUD 只读快照里这三个字段（team / team_label / roster_line），
+	# 所以断言要打在快照上，而不是只打在 preparation 的文案上。
+	var a_pushes: Array = []
+	a.battle_changed.connect(func(snap): a_pushes.append(snap))
+	a.request_start()
+	check(a.run.active(), "teams: the first team starts normally")
+	var opening: Dictionary = a_pushes[-1] if not a_pushes.is_empty() else {}
+	check(String(opening.get("team_label", "")) == "一队"
+		and Array(opening.get("roster_line", [])).size() == 2,
+		"teams: the battle snapshot carries its team label and the exact roster line")
+	# 同一关：二队可以把它选中（地图上还画着），但打不开，而且 reason 要说清是谁在打。
+	b.request_stage(Expedition.stage_id_at(0))
+	check(not bool(b.preparation().valid) and String(b.preparation().reason).contains("正在此关作战"),
+		"teams: a stage held by another team refuses to start and says who holds it")
+	b.request_start()
+	check(not b.run.active(), "teams: the second team never joins the same stage")
+	check(a.occupied_by(0) == -1 and b.occupied_by(0) == 0,
+		"teams: occupation is answered by the peers, never by the provider itself")
+	# 换一关就能同时跑。
+	b.request_stage(Expedition.stage_id_at(1))
+	b.request_start()
+	check(a.run.active() and b.run.active() and a.stage_index == 0 and b.stage_index == 1,
+		"teams: two teams run two different stages at the same time")
+	# 倒计时互不干扰：一队结算只给自己上钟。
+	a._settle({"result": "victory", "elapsed": 9.0, "wave": 2, "waves": 3})
+	check(a._repeat_clock > 0.0 and b._repeat_clock == 0.0,
+		"teams: settling one team never starts the other team's countdown")
+	a.abort_run()
+	b.abort_run()
+
+	# 一张表两支队伍，人不一样但关卡一样：结算数字必须逐位相等。
+	var pay_a := Model.new()
+	var pay_b := Model.new()
+	for paying in [pay_a, pay_b]:
+		paying.state.camp = 12
+		paying.state.cleared = [Expedition.stage_id_at(0)]
+	pay_a.state.party = ["knight", "ranger"]
+	pay_b.state.party = []
+	pay_b.state.party_b = ["knight", "ranger"]
+	var pa = Provider.new(pay_a, 0)
+	var pb = Provider.new(pay_b, 1)
+	pa.stage_index = 0
+	pb.stage_index = 0
+	var got_a: Array = []
+	var got_b: Array = []
+	pa.battle_changed.connect(func(snap): got_a.append(snap))
+	pb.battle_changed.connect(func(snap): got_b.append(snap))
+	pa._settle({"result": "victory", "elapsed": 12.0, "wave": 3, "waves": 3})
+	pb._settle({"result": "victory", "elapsed": 12.0, "wave": 3, "waves": 3})
+	var paid_a: Dictionary = got_a[-1].get("settlement", {}) if not got_a.is_empty() else {}
+	var paid_b: Dictionary = got_b[-1].get("settlement", {}) if not got_b.is_empty() else {}
+	check(not paid_a.is_empty() and not paid_b.is_empty()
+		and int(paid_a.gold) == int(paid_b.gold) and int(paid_a.wood) == int(paid_b.wood)
+		and int(paid_a.metals) == int(paid_b.metals),
+		"teams: the second team is paid exactly what the first team is paid")
+
+	# 空队：文案要说"无可用队伍"，不能显示成"出战 0 人"。
+	var empty_model := Model.new()
+	empty_model.state.party = []
+	var idle = Provider.new(empty_model, 0)
+	check(str(idle.preparation().team).contains("无可用队伍"),
+		"teams: an empty team says there is nobody to send, not 'zero people'")
 
 
 func _test_saves() -> void:

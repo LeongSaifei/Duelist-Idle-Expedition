@@ -7,7 +7,8 @@ const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-const CURRENT_VERSION := 6
+##   v5 身份槽位（六个人形坑位）/ v6 成就奖励改为手动领取 / v7 二队 `party_b`
+const CURRENT_VERSION := 7
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -210,13 +211,24 @@ static func validate(raw: Variant) -> Dictionary:
 		if not talent.is_empty():
 			member_row["talent"] = talent
 		result.roster.append(member_row)
-	if not source.get("party") is Array or source.party.is_empty() or source.party.size() > Data.PARTY_LIMIT:
-		return {}
-	result.party = []
-	for id in source.party:
-		if not id is String or not ids.has(id) or result.party.has(id):
+	# 两支队伍：一队沿用 `party`（必须非空），二队 `party_b` 可以为空。
+	# **人员不许跨队重复** —— 这是"同一成员不能同时在两队"的存档执法点，
+	# 模型里的 can_join() 是第二道；两道都挡，是因为改存档比点按钮容易得多。
+	var claimed := {}
+	for team in Data.EXPEDITION_TEAMS:
+		var key := String(Data.PARTY_KEYS[team])
+		var raw_team: Variant = source.get(key, [] if team > 0 else null)
+		if not raw_team is Array or raw_team.size() > Data.PARTY_LIMIT:
 			return {}
-		result.party.append(id)
+		if team == 0 and raw_team.is_empty():
+			return {}
+		var team_ids: Array = []
+		for id in raw_team:
+			if not id is String or not ids.has(id) or claimed.has(id):
+				return {}
+			claimed[id] = true
+			team_ids.append(id)
+		result[key] = team_ids
 	# 成就字段是后加的：旧存档没有它，按"未达成任何成就"处理，不判损坏。
 	var unlocked: Array = []
 	if source.has("achievements"):
@@ -329,7 +341,14 @@ static func _slots_block(source: Variant) -> Dictionary:
 		var hero_name := String(entry.get("name", ""))
 		if Data.hero(archetype).is_empty() or hero_name.strip_edges().is_empty():
 			return {}
-		block[key] = {"archetype": archetype, "name": hero_name}
+		var row := {"archetype": archetype, "name": hero_name}
+		# 立绘是 v7 才进档的：老档没有这一项是**合法**的（读档时 normalize_slots
+		# 按职业补一张），但写下来的就必须原样还回去 —— 否则每读一次档，
+		# 玩家队伍的脸都会重新分一次，同职业的两个槽位还会换位。
+		var visual: Variant = entry.get("visual", null)
+		if visual is String and not String(visual).strip_edges().is_empty():
+			row["visual"] = String(visual)
+		block[key] = row
 	return block
 
 
@@ -365,6 +384,18 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		# Older versions paid every recorded unlock immediately.
 		migrated.version = 6
 		migrated.pending_achievement_rewards = []
+	if int(migrated.get("version", 6)) <= 6:
+		migrated = _migrate_v6(migrated)
+	return migrated
+
+
+## v6→v7：补二队字段。**不替玩家编一支队伍** —— 老档的二队就是空的，
+## 让玩家自己决定要不要分兵；自动拽走一队的人会让人打开游戏就发现队伍瘦了。
+static func _migrate_v6(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 7
+	if not migrated.get("party_b") is Array:
+		migrated["party_b"] = []
 	return migrated
 
 

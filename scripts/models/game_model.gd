@@ -358,6 +358,97 @@ func party_cap() -> int:
 	return Data.party_cap(int(state.camp))
 
 
+## ── 队伍（0 = 一队，1 = 二队）───────────────────────────────────────────────
+## 两队只是两组成员 id：一队存 `state.party`（沿用旧字段），二队存 `state.party_b`。
+## **同一个成员不能同时在两队**，执法点在 can_join() 与 save_store 的校验里各有一道。
+func party_key(team := 0) -> String:
+	return String(Data.PARTY_KEYS[clampi(team, 0, Data.EXPEDITION_TEAMS - 1)])
+
+
+func party_of(team := 0) -> Array:
+	var ids: Array = state.get(party_key(team), [])
+	return ids
+
+
+## 从 `角色@槽位@队伍` 这类载荷里读队伍下标。越界或不是数字一律当一队，
+## 这样旧调用点（没有第三段）不需要改，也不会因为拼错一个字符串就全军覆没。
+func _team_from_parts(parts: PackedStringArray, index: int) -> int:
+	if parts.size() <= index:
+		return 0
+	var raw := String(parts[index])
+	if not raw.is_valid_int():
+		return 0
+	return clampi(int(raw), 0, Data.EXPEDITION_TEAMS - 1)
+
+
+## 这一队能用的人：旅团里除"已被另一队带走"之外的所有成员。
+func available_members(team := 0) -> Array:
+	var other := party_of(1 - team) if Data.EXPEDITION_TEAMS > 1 else []
+	var rows: Array = []
+	for member in state.roster:
+		if other.has(String(member.get("id", ""))):
+			continue
+		rows.append(String(member.get("id", "")))
+	return rows
+
+
+## 能不能把这个人放进来。返回 {ok, reason}，界面直接读 reason，不再自己拼条件。
+func can_join(team: int, id: String) -> Dictionary:
+	if member_by_id(id).is_empty():
+		return {"ok": false, "reason": "请先招募这位成员"}
+	var key := party_key(team)
+	var mine: Array = state.get(key, [])
+	if mine.has(id):
+		return {"ok": true, "reason": ""}
+	# 另一队的人不许直接过来：先把他从那一队移出去，再放这一队。
+	for other in Data.EXPEDITION_TEAMS:
+		if other == team:
+			continue
+		if party_of(other).has(id):
+			return {"ok": false, "reason": "该成员已在%s" % _team_label(other)}
+	if mine.size() >= party_cap():
+		return {"ok": false, "reason": "%s已满 %d 人" % [_team_label(team), party_cap()]}
+	if party_cost_of(team) + party_cost_delta(team, id) > party_budget():
+		return {"ok": false, "reason": "队伍费用 %d 超过上限 %d" % [
+			party_cost_of(team) + party_cost_delta(team, id), party_budget()]}
+	return {"ok": true, "reason": ""}
+
+
+func _team_label(team: int) -> String:
+	return "一队" if team == 0 else "二队"
+
+
+## 把 id 加进这一队的费用增量（已经在队里就是 0）。
+func party_cost_delta(team: int, id: String) -> int:
+	if party_of(team).has(id):
+		return 0
+	var member := member_by_id(id)
+	return 0 if member.is_empty() else Data.member_cost(member)
+
+
+func party_cost_of(team := 0) -> int:
+	return _ids_cost(party_of(team))
+
+
+## 两队一行一支：标签行、底部选队、浮窗都读这一份，免得三处各算一遍。
+func teams_snapshot() -> Array:
+	var rows: Array = []
+	for team in Data.EXPEDITION_TEAMS:
+		rows.append({"team": team, "label": _team_label(team), "ids": party_of(team),
+			"count": party_of(team).size(), "cap": party_cap(),
+			"cost": party_cost_of(team), "budget": party_budget()})
+	return rows
+
+
+func _ids_cost(ids: Array) -> int:
+	var total := 0
+	for id in ids:
+		var member := member_by_id(String(id))
+		if not member.is_empty():
+			total += Data.member_cost(member)
+	return total
+
+
 func roster_cap() -> int:
 	return Data.roster_cap(int(state.camp))
 
@@ -368,12 +459,8 @@ func job_cap() -> int:
 
 ## 队伍费用：只卡人数的话最优解永远固定，加上费用才有取舍。
 func party_cost(extra := "") -> int:
-	var total := 0
-	for id in state.party:
-		var member := member_by_id(String(id))
-		if not member.is_empty():
-			total += Data.member_cost(member)
-	if not extra.is_empty() and not state.party.has(extra):
+	var total := party_cost_of(0)
+	if not extra.is_empty() and not party_of(0).has(extra):
 		var candidate := member_by_id(extra)
 		if not candidate.is_empty():
 			total += Data.member_cost(candidate)
@@ -830,12 +917,12 @@ func refresh_lobby() -> bool:
 	var changed_any := false
 	for i in open_slots.size():
 		var id := String(open_slots[i])
-		# **只换名字，不动职业**：六个槽位必须是六个职业的一个排列，
-		# 旅团占了几个，剩下的职业集合就固定了。这里以前重掷了职业，
-		# 结果掷出"两个槽位同职业" —— 旅团按立绘建卡，重复职业互相顶掉，
-		# 编队条上就会有人灰着、名单里少一个人。
+		# **只换名字，不动职业和立绘**：职业是掷槽位时定下的（现在允许重复，
+		# 但重复与否不该被"换一批"改变），立绘更是和槽位绑死的身份 ——
+		# 换一批人只该换"这批人叫什么"。以前这里重掷了职业，掷出了脏档。
 		var entry: Dictionary = slots.get(id, {}).duplicate(true)
 		entry["archetype"] = Data.archetype_of_slot(slots, id)
+		entry["visual"] = Data.visual_of_slot(slots, id)
 		if i < names.size():
 			entry["name"] = String(names[i])
 		slots[id] = entry
@@ -918,24 +1005,28 @@ func specialize(id: String, spec_id: String) -> bool:
 	changed.emit()
 	return true
 
-func toggle_party(id: String) -> bool:
+func toggle_party(id: String, team := 0) -> bool:
 	if member_by_id(id).is_empty():
 		return false
-	if state.party.has(id):
-		if state.party.size() <= 1:
+	var key := party_key(team)
+	var mine: Array = state.get(key, [])
+	if mine.has(id):
+		# 一队必须留一个人（开局没有可出征的队伍等于把玩法锁死）；二队允许清空。
+		if team == 0 and mine.size() <= 1:
 			return false
-		state.party.erase(id)
+		mine.erase(id)
 	else:
-		if state.party.size() >= party_cap():
+		if not can_join(team, id).ok:
 			return false
-		if party_cost(id) > party_budget():
-			return false
-		state.party.append(id)
-	_notify_party_changed()
+		mine.append(id)
+	state[key] = mine
+	_notify_party_changed(team)
 	return true
 
-func _notify_party_changed() -> void:
-	if battle_started:
+func _notify_party_changed(team := 0) -> void:
+	# 只影响这一队：营地那套旧战斗（uses state.party）只跟一队有关，
+	# 改二队时不该把一队的战斗重开。
+	if team == 0 and battle_started:
 		begin_battle()
 		message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
 	else:
@@ -943,8 +1034,8 @@ func _notify_party_changed() -> void:
 		message.emit("队伍配置已更新，远征尚未开始。")
 
 ## The saved party is ordered and packed. Dropping beyond the last member appends.
-func _party_at_slot(id: String, slot: int) -> Array:
-	var next: Array = state.party.duplicate()
+func _party_at_slot(id: String, slot: int, team := 0) -> Array:
+	var next: Array = party_of(team).duplicate()
 	var origin := next.find(id)
 	if slot >= next.size():
 		if origin >= 0:
@@ -1049,6 +1140,9 @@ func availability(action: String, id := "") -> Dictionary:
 	var cost := 0
 	# 强化是唯一"两种资源同时付"的动作，界面要分别显示，所以额外带一个金币成本。
 	var gold_cost := 0
+	# 队伍下标：`party_slot` 的载荷是 `角色@槽位@队伍`，`party` 是 `角色@队伍`，
+	# 缺省一律当一队（旧调用点、旧测试不用改）。
+	var team := 0
 	match action:
 		"claim_achievement":
 			if not state.pending_achievement_rewards.has(id) or not option.is_empty():
@@ -1137,7 +1231,7 @@ func availability(action: String, id := "") -> Dictionary:
 				var gate: Dictionary = Data.unlock_state(archetype_of(id), state.roster, int(state.camp))
 				reason = "%s（%s）" % [String(gate.text), String(gate.hint)]
 			elif state.roster.size() >= roster_cap():
-				var next_camp := Data.next_tier_camp(int(state.camp), roster_cap(), Data.ROSTER_LIMIT, 6)
+				var next_camp := Data.next_tier_camp(int(state.camp), roster_cap(), Data.ROSTER_LIMIT, Data.ROSTER_STEP)
 				reason = "旅团已满 %d 人%s" % [roster_cap(),
 					("，营火 Lv.%d 后可再招" % next_camp) if next_camp > 0 else ""]
 			elif job_count(id) > job_cap():
@@ -1157,28 +1251,38 @@ func availability(action: String, id := "") -> Dictionary:
 			elif cost > 0 and int(state.gold) < cost:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party_slot":
+			team = _team_from_parts(parts, 2)
 			if member.is_empty():
 				reason = "请先招募这位成员"
 			elif not option.is_valid_int() or int(option) < 0 or int(option) >= party_cap():
 				reason = "该出征位尚未开放"
-			elif not state.party.has(id):
-				var total := party_cost(id)
-				if int(option) < state.party.size():
-					total -= Data.member_cost(member_by_id(state.party[int(option)]))
-				if total > party_budget():
+			elif not party_of(team).has(id):
+				var gate := can_join(team, id)
+				# 换位等于把目标槽位上的人顶出去，所以费用要减掉他 —— 不然
+				# "五个人换着排"会被算成"六个都带上"，永远超预算。
+				var total := party_cost_of(team) + party_cost_delta(team, id)
+				var mine := party_of(team)
+				if int(option) < mine.size():
+					total -= Data.member_cost(member_by_id(String(mine[int(option)])))
+				if not gate.ok:
+					reason = String(gate.reason)
+				elif total > party_budget():
 					reason = "队伍费用 %d 超过上限 %d" % [total, party_budget()]
 		"party":
+			team = _team_from_parts(parts, 1)
+			var mine := party_of(team)
 			if member.is_empty():
 				reason = "请先招募这位成员"
-			elif state.party.has(id) and state.party.size() == 1:
+			elif mine.has(id) and team == 0 and mine.size() == 1:
 				reason = "至少保留 1 名出战成员"
-			elif not state.party.has(id) and state.party.size() >= party_cap():
+			elif not mine.has(id) and mine.size() >= party_cap():
 				var next_camp := Data.next_tier_camp(int(state.camp), party_cap(), Data.PARTY_LIMIT, 4)
-				reason = "营火 Lv.%d 最多派出 %d 人%s" % [int(state.camp), party_cap(),
+				reason = "%s已满 %d 人%s" % [_team_label(team), party_cap(),
 					("，升到 Lv.%d 后可派 %d 人" % [next_camp, party_cap() + 1]) if next_camp > 0 else ""]
-			elif not state.party.has(id) and party_cost(id) > party_budget():
-				reason = "队伍费用会到 %d，超过上限 %d（%s 的费用是 %d）" % [
-					party_cost(id), party_budget(), String(hero_of(id).name), Data.member_cost(member)]
+			elif not mine.has(id):
+				var gate := can_join(team, id)
+				if not gate.ok:
+					reason = String(gate.reason)
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
@@ -1204,6 +1308,7 @@ func execute(action: String, id := "") -> Dictionary:
 	var parts := id.split("@")
 	var option := String(parts[1]) if parts.size() > 1 else ""
 	var hero_id := String(parts[0])
+	var team := 0
 	var result := availability(action, id)
 	if not result.ok:
 		return result
@@ -1213,11 +1318,15 @@ func execute(action: String, id := "") -> Dictionary:
 		"forge": result.ok = forge(hero_id)
 		"recruit": result.ok = recruit(hero_id)
 		"party_slot":
-			var next := _party_at_slot(hero_id, int(option))
-			if next != state.party:
-				state.party = next
-				_notify_party_changed()
-		"party": result.ok = toggle_party(hero_id)
+			team = _team_from_parts(parts, 2)
+			var next := _party_at_slot(hero_id, int(option), team)
+			var key := party_key(team)
+			if next != party_of(team):
+				state[key] = next
+				_notify_party_changed(team)
+		"party":
+			team = _team_from_parts(parts, 1)
+			result.ok = toggle_party(hero_id, team)
 		"camp": result.ok = upgrade_camp()
 		"breakthrough": result.ok = breakthrough(hero_id)
 		"awaken": result.ok = awaken(hero_id)
@@ -1372,20 +1481,41 @@ func restore_state(value: Dictionary) -> void:
 	camp_clock = 0.0
 	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
 	material_carry = 0
-	# 槽位纠错：旧版本"换一批"会重掷职业，掷出过"两个槽位同职业"的脏档。
-	# 重复职业在旅团界面里会互相顶掉（按立绘建卡），表现就是编队条上有人灰着、
-	# 旅团名单少一个人。成员职业不能动（等级天赋都焊在他身上），只修非成员槽位。
+	# 槽位纠错：旧版本"换一批"会重掷职业，掷出过脏档；现在人数放到 12 之后
+	# 还多了一条"每个槽位得有一张自己的立绘"（重了就会在旅团网格上顶掉一个人）。
+	# 成员的职业不动（等级天赋都焊在他身上），只修非法值和撞车的立绘。
 	var member_ids: Array = []
 	for member in state.get("roster", []):
 		member_ids.append(String(member.get("id", "")))
 	state["slots"] = Data.normalize_slots(state.get("slots", {}), member_ids)
-	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍：人数超了、或者费用超预算。
+	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍：人数超了、费用超预算，
+	# 或者同一个成员被两队同时点名（改档很容易写出这种）。
 	# 这里只裁编队不裁成员：把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
-	var allowed := party_cap()
-	while state.party.size() > allowed:
-		state.party.pop_back()
-	while state.party.size() > 1 and party_cost() > party_budget():
-		state.party.pop_back()
+	var claimed := {}
+	for team in Data.EXPEDITION_TEAMS:
+		var key := party_key(team)
+		var kept: Array = []
+		for raw_id in state.get(key, []):
+			var sid := String(raw_id)
+			# 跨队重复时一队优先（先遍历到），二队那个名额直接丢掉，并提示玩家。
+			if claimed.has(sid) or member_by_id(sid).is_empty():
+				continue
+			claimed[sid] = true
+			kept.append(sid)
+		var floor_size := 1 if team == 0 else 0
+		while kept.size() > party_cap():
+			kept.pop_back()
+		while kept.size() > floor_size and _ids_cost(kept) > party_budget():
+			kept.pop_back()
+		if kept.size() < floor_size:
+			# 一队必须留一个人，否则进游戏连"出征"都点不了。补回旅团第一个人。
+			for member in state.get("roster", []):
+				var mid := String(member.get("id", ""))
+				if not claimed.has(mid):
+					claimed[mid] = true
+					kept.append(mid)
+					break
+		state[key] = kept
 	# 营火天花板**不在这里夹紧**：老档可能比现在的天花板高，夹回去等于白丢进度。
 	# 天花板的作用是"禁止继续涨"，由 upgrade_camp() 里的 camp_at_cap() 负责；
 	# 高于天花板的存档照样能玩，只是要先把区域打过去才能继续扩建。
@@ -1504,12 +1634,14 @@ func snapshot() -> Dictionary:
 		# 铁锭同时是守卫的强化料与营火扩建料，顶栏要单独显示，所以给一个直接字段。
 		"iron": material_amount("iron"),
 		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
-		"party": state.party,
+		"party": party_of(0),
+		# 两支队伍的完整摘要：界面按选中队伍取这一行，不再猜"party 是不是全部"。
+		"teams": teams_snapshot(),
 		# 三条容量曲线：当前值 + 上限 + "再升到哪级营火会涨一档"（-1 表示已到顶）。
 		"party_limit": party_cap(), "party_limit_max": Data.PARTY_LIMIT,
 		"party_next_camp": Data.next_tier_camp(camp, party_cap(), Data.PARTY_LIMIT, 4),
 		"roster_limit": roster_cap(), "roster_limit_max": Data.ROSTER_LIMIT,
-		"roster_next_camp": Data.next_tier_camp(camp, roster_cap(), Data.ROSTER_LIMIT, 6),
+		"roster_next_camp": Data.next_tier_camp(camp, roster_cap(), Data.ROSTER_LIMIT, Data.ROSTER_STEP),
 		"job_limit": job_cap(), "job_limit_max": Data.JOB_LIMIT, "job_count": job_count(),
 		"job_next_camp": Data.next_tier_camp(camp, job_cap(), Data.JOB_LIMIT, 4),
 		"roster_count": state.roster.size(), "catalog": catalog,
