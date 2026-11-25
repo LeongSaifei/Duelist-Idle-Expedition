@@ -295,9 +295,19 @@ func _show_settlement(data: Dictionary) -> void:
 	settle_note.tooltip_text = "秘银库存已满，本次 %d 枚额外秘银未能入账。" % int(data.metals_overflow) if int(data.get("metals_overflow", 0)) > 0 else settle_note.text
 	var delay := int(round(float(data.get("delay", 0.0))))
 	var auto := bool(data.get("auto", false))
-	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else ""
-	if not won and not auto:
-		settle_hint.text = {"timeout":"提升输出或增加出战成员后再试。", "wipe":"提升生存能力或调整前排后再试。"}.get(defeat_reason, "先到居所调整成员，再回来挑战。")
+	# 倒计时走的是模型那边的钟，这里只显示它推过来的剩余秒数（缺省用总时长）。
+	var left := int(data.get("countdown", delay))
+	settle_hint.text = ""
+	if auto:
+		# 文案要说清"自动去哪"：首通进下一关，刷关原地重开 —— 两者差一步，写错会让人以为打丢了进度。
+		settle_hint.text = ("%d 秒后自动进入下一关…" % left) if bool(data.get("auto_next", false)) \
+			else ("%d 秒后自动再战这一关…" % left)
+	if not won:
+		# 输了照样自动重开，但要把"该补什么"一起说 —— 否则玩家只看到又开了一场。
+		var advice := String({"timeout":"补输出或增加出战成员", "wipe":"补生存或调整前排"}.get(
+			defeat_reason, "先整备队伍"))
+		settle_hint.text = ("%d 秒后自动再战这一关 · %s" % [left, advice]) if auto \
+			else advice + "后再回来挑战。"
 	settle_hint.visible = not settle_hint.text.is_empty()
 	settle_team_button.visible = not won
 	# 「下一关」只在赢了、而且下面那关真的打得开时出现；

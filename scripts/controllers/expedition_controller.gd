@@ -35,6 +35,9 @@ func _on_settle_action(action: String) -> void:
 		return
 	match action:
 		"team":
+			# 去整备 = 离开结算面板。不先把倒计时掐掉，几秒后会在居所页后台又开一场，
+			# 玩家回来发现"战报没了、体力一样的队伍打赢了一关"。
+			provider.return_to_map()
 			page.team_selection_requested.emit()
 		"retry":
 			provider.settle_retry()

@@ -76,6 +76,7 @@ func _run() -> void:
 	_test_battle_animation()
 	_test_expedition_payout()
 	_test_expedition_abort()
+	_test_expedition_auto_continue()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -1949,6 +1950,116 @@ func _test_expedition_abort() -> void:
 	check(not provider.run.active() and provider.stage_index == 1,
 		"abort: picking another stage mid-run stops the old run first")
 	check(provider.preparation().reason.contains("中止"), "abort: the player is told why the run ended early")
+
+
+## 挂机循环的节拍：结算面板停 REPEAT_DELAY 秒自己往下走 —— 首通进下一关、刷关/打输原地重开。
+## 曾经这里被关成 auto_repeat = false，打过的关会永远卡在结算面板上，
+## 而挂机游戏的卖点正好是"不用管它也会继续打"，所以这几条断言盯的是"有没有自己动"。
+func _test_expedition_auto_continue() -> void:
+	var delay: float = Provider.REPEAT_DELAY
+	var model := Model.new()
+	var provider = Provider.new(model)
+	provider._seed = 7
+	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
+	provider.request_stage(Expedition.stage_id_at(0))
+	var pushed: Array = []
+	provider.battle_changed.connect(func(snap): pushed.append(snap))
+	provider.request_start()
+	var guard := 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	# 打完一场不点任何按钮，循环也得自己转起来。
+	check(provider.auto_repeat, "auto: the idle loop continues on its own without any button")
+	var settlement: Dictionary = pushed[-1].get("settlement", {}) if not pushed.is_empty() else {}
+	check(is_equal_approx(provider._repeat_clock, delay) and is_equal_approx(float(settlement.get("delay", 0.0)), delay),
+		"auto: a settled run starts a %.0f second countdown" % delay)
+	check(bool(settlement.get("auto", false)),
+		"auto: the settlement payload tells the UI to count down")
+	check(bool(settlement.get("auto_next", false)),
+		"auto: a first clear announces that the countdown leads to the next stage")
+	check(int(settlement.get("countdown", 0)) == int(ceilf(delay)),
+		"auto: the settlement payload carries the remaining seconds")
+	# 面板上那行「N 秒后…」要真的在递减，否则玩家看到的是一个冻住的 5。
+	provider.tick(2.0)
+	var ticked: Dictionary = pushed[-1].get("settlement", {})
+	check(int(ticked.get("countdown", 0)) == int(ceilf(delay)) - 2,
+		"auto: the settlement countdown keeps decrementing while it waits")
+	check(not provider.run.active() and provider.stage_index == 0,
+		"auto: nothing restarts before the countdown runs out")
+	for i in range(60 * int(delay)):
+		provider.tick(1.0 / 60.0)
+	check(provider.stage_index == 1 and provider.run.active(),
+		"auto: a first clear moves on to the next stage once the countdown ends")
+	check(provider._repeat_clock == 0.0 and provider._last_snap.is_empty(),
+		"auto: moving on clears the leftover countdown and the old settlement")
+	provider.abort_run()
+
+	# 重复通关（刷关）：倒计时结束后留在这一关重开，不能把玩家往前推。
+	var farm_model := Model.new()
+	farm_model.state.camp = 8
+	farm_model.state.party = ["knight", "ranger", "cleric"]
+	farm_model.state.cleared = [Expedition.stage_id_at(0)]
+	var farm = Provider.new(farm_model)
+	farm.stage_index = 0
+	var farm_pushed: Array = []
+	farm.battle_changed.connect(func(snap): farm_pushed.append(snap))
+	farm._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	var farm_settle: Dictionary = farm_pushed[-1].settlement
+	check(bool(farm_settle.get("auto", false)) and not bool(farm_settle.get("auto_next", true)),
+		"auto: a repeat clear announces a replay instead of the next stage")
+	for i in range(60 * int(delay) + 4):
+		farm.tick(1.0 / 60.0)
+	check(farm.stage_index == 0 and farm.run.active(),
+		"auto: a repeat clear replays the same stage once the countdown ends")
+	farm.abort_run()
+
+	# 打输也一样：挂机游戏里输一场不该停在那里等玩家发现。
+	var lose_model := Model.new()
+	lose_model.state.camp = 8
+	lose_model.state.party = ["knight", "ranger", "cleric"]
+	var loser = Provider.new(lose_model)
+	loser.stage_index = 0
+	var lose_pushed: Array = []
+	loser.battle_changed.connect(func(snap): lose_pushed.append(snap))
+	loser._settle({"result": "defeat", "elapsed": 30.0, "wave": 1, "waves": 3, "defeat_reason": "timeout"})
+	var lose_settle: Dictionary = lose_pushed[-1].settlement
+	check(bool(lose_settle.get("auto", false)) and not bool(lose_settle.get("auto_next", true)),
+		"auto: a defeat also schedules a retry")
+	for i in range(60 * int(delay) + 4):
+		loser.tick(1.0 / 60.0)
+	check(loser.stage_index == 0 and loser.run.active(),
+		"auto: a defeat retries the same stage once the countdown ends")
+
+	# 已经到最后一关：没有「下一关」可去，倒计时结束后原地重开，不许弹回地图。
+	var last_index := Expedition.total_stages() - 1
+	var last_model := Model.new()
+	last_model.state.camp = 8
+	last_model.state.party = ["knight", "ranger", "cleric"]
+	var laster = Provider.new(last_model)
+	laster.stage_index = last_index
+	laster._settle({"result": "victory", "elapsed": 25.0, "wave": 2, "waves": 3})
+	check(not bool(laster._last_snap.get("settlement", {}).get("auto_next", true)),
+		"auto: clearing the final stage never promises a next stage")
+	check(laster._repeat_clock > 0.0, "auto: the final stage still arms the countdown")
+
+	# 面板上的按钮必须能立刻打断倒计时，否则玩家点了「返回地图」几秒后还是会在后台开一场。
+	var cancel_model := Model.new()
+	cancel_model.state.camp = 8
+	cancel_model.state.party = ["knight", "ranger", "cleric"]
+	var cancel = Provider.new(cancel_model)
+	cancel.stage_index = 0
+	cancel._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	check(cancel._repeat_clock > 0.0, "auto: the countdown is armed before the buttons get their turn")
+	cancel.settle_map()
+	check(cancel._repeat_clock == 0.0 and not cancel.run.active(),
+		"auto: leaving to the map cancels the countdown instead of starting a hidden run")
+	cancel._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	cancel.settle_retry()
+	check(cancel._repeat_clock == 0.0 and cancel.run.active(),
+		"auto: replaying by hand starts at once and kills the leftover countdown")
 
 
 func _test_saves() -> void:

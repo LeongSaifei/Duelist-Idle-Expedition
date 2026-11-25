@@ -14,17 +14,25 @@ const Data = preload("res://scripts/models/game_data.gd")
 
 const LANDMARKS := ["outpost", "pass", "supply", "camp"]
 
-## 胜利后停多久再自动开下一轮（也用作结算面板的停留时间）。0 表示不自动重复。
-const REPEAT_DELAY := 4.0
+## 结算面板停留多久再自动继续。这是挂机循环的节拍，不要按"够不够读战报"来调 ——
+## 想读战报的玩家会点面板上的按钮，不想读的玩家被卡住才是真问题。
+const REPEAT_DELAY := 5.0
 ## 战斗快照推送频率（每帧推太浪费，20Hz 足够看清楚）。
 const PUSH_INTERVAL := 1.0 / 20.0
 
 var model: RefCounted
 var run := Expedition.new()
 var stage_index := -1
-## 结算后自动开下一轮。**默认关闭**：结算面板改成三按钮（返回地图 / 重玩 / 下一关）之后，
-## 自动重开会把玩家的选择权抢走，而且 4 秒根本不够读战报。
-var auto_repeat := false
+## 结算之后自动继续 —— 挂机游戏的默认行为，不等玩家点按钮：
+## - 第一次打通某一关：自动进入下一关；
+## - 重复通关（刷关）或打输：自动重开这一关。
+## 面板上的「返回地图 / 整备旅团 / 重玩 / 下一关」依然有效，点任何一个都会立刻取消倒计时。
+var auto_repeat := true
+## 这一次结算该"进下一关"还是"重开这一关"，在 _settle 里定死，倒计时结束时照它执行。
+var _settle_advance := false
+## 最近一次的结算快照：倒计时要把剩余秒数补进去推给界面，不能只发一次就冻在 5。
+var _last_snap: Dictionary = {}
+var _countdown_shown := -1
 var _push_clock := 0.0
 var _repeat_clock := 0.0
 var _result_text := ""
@@ -221,7 +229,7 @@ func request_start() -> void:
 		return
 	_result_text = ""
 	_push_clock = 0.0
-	_repeat_clock = 0.0
+	_clear_countdown()
 	activity_changed.emit(_stage_name() + " · 第 1/%d 波" % Expedition.wave_count(stage_index), "远征进行中", 0.0)
 	battle_changed.emit(run.snapshot())
 	_emit_preparation()
@@ -233,10 +241,9 @@ func tick(delta: float) -> void:
 		if _repeat_clock > 0.0:
 			_repeat_clock -= delta
 			if _repeat_clock <= 0.0:
-				if auto_repeat and stage_index >= 0:
-					request_start()
-				else:
-					return_to_map()
+				_finish_countdown()
+			else:
+				_publish_countdown()
 		return
 	run.tick(delta)
 	var snap := run.snapshot()
@@ -251,6 +258,38 @@ func tick(delta: float) -> void:
 	if not bool(snap.get("finished", false)):
 		return
 	_settle(snap)
+
+
+## 倒计时在走的时候，只在"显示的整数"变化时补推一次 ——
+## 结算面板上那行「N 秒后自动…」要真的在递减，否则玩家看到的是一个冻住的 5。
+func _publish_countdown() -> void:
+	if _last_snap.is_empty():
+		return
+	var shown := int(ceilf(_repeat_clock))
+	if shown == _countdown_shown:
+		return
+	_countdown_shown = shown
+	var settlement: Dictionary = _last_snap.get("settlement", {})
+	if settlement.is_empty():
+		return
+	settlement["countdown"] = shown
+	battle_changed.emit(_last_snap)
+
+
+## 倒计时结束：首通就往下走，其余（刷关、打输、已经到最后一关）都重开这一关。
+##
+## "首通但下一关打不开" 也走重开：决斗没解锁时往下走会撞门，
+## 与其把玩家踢回地图，不如让挂机继续在能打的那一关转。
+func _finish_countdown() -> void:
+	_repeat_clock = 0.0
+	if not auto_repeat or stage_index < 0:
+		return_to_map()
+		return
+	var next := stage_index + 1
+	if _settle_advance and next < Expedition.total_stages() and bool(_stage_gate(next).get("ok", false)):
+		settle_next()
+		return
+	settle_retry()
 
 
 ## 中止正在进行的远征：丢掉这一场、不发奖励、立刻回地图，可以直接改选别的关。
@@ -271,25 +310,34 @@ func abort_run() -> bool:
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
 	run = Expedition.new()
-	_repeat_clock = 0.0
+	_clear_countdown()
 
 
 ## 收尾：停掉自动重复并回到地图（结算展示结束后走这里）。
 func return_to_map() -> void:
-	_repeat_clock = 0.0
+	_clear_countdown()
 	battle_changed.emit({})
 
 
-## ── 结算面板上的三个按钮 ────────────────────────────────────────────────────
-## 结算现在是"停在这里等玩家选"，不再 4 秒后自作主张地重开一轮：
-## 自动重复会让「下一关」和「重玩」两个按钮永远来不及点。
+## 清掉倒计时与上一次的结算快照。任何"离开结算面板"的路径都要经过这里，
+## 否则残留的快照会在下一轮战斗里冒出来（表现为战报闪一下又消失）。
+func _clear_countdown() -> void:
+	_repeat_clock = 0.0
+	_settle_advance = false
+	_countdown_shown = -1
+	_last_snap = {}
+
+
+## ── 结算面板上的出口 ────────────────────────────────────────────────────────
+## 面板会自己倒计时（见 _finish_countdown），但这几个按钮永远优先：
+## 点下去第一件事就是取消倒计时，免得"点完还自动开一场"。
 func settle_map() -> void:
 	return_to_map()
 
 
 ## 重玩当前关。已经通关的关卡照样能打（就是"刷关"），奖励按重复挑战的折扣结算。
 func settle_retry() -> void:
-	_repeat_clock = 0.0
+	_clear_countdown()
 	if stage_index < 0:
 		return_to_map()
 		return
@@ -299,7 +347,7 @@ func settle_retry() -> void:
 ## 下一关：按顺序取"下一关"，打不了（没解锁 / 已经到底）就退回地图，
 ## 免得按钮点下去什么都不发生 —— 那正是玩家嘴里说的"虚假按钮"。
 func settle_next() -> void:
-	_repeat_clock = 0.0
+	_clear_countdown()
 	var next := stage_index + 1
 	if next < 0 or next >= Expedition.total_stages() or not bool(_stage_gate(next).get("ok", false)):
 		return_to_map()
@@ -316,7 +364,7 @@ func reset_session() -> void:
 	run = Expedition.new()
 	stage_index = -1
 	_result_text = ""
-	_repeat_clock = 0.0
+	_clear_countdown()
 	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
@@ -376,14 +424,20 @@ func _settle(snap: Dictionary) -> void:
 		# 「下一关」只在打赢、且下面那关真的打得开时才给。
 		"has_next": won and has_next,
 		"next_label": Expedition.stage_name_at(next_index) if has_next else "",
-		"delay": REPEAT_DELAY, "reason": _result_text}
+		# 倒计时结束后的去向：首通进下一关，其余重开这一关。界面据此写清"自动去哪"。
+		"auto_next": won and first and has_next,
+		"delay": REPEAT_DELAY, "countdown": int(ceilf(REPEAT_DELAY)),
+		"reason": _result_text}
 	activity_cleared.emit()
 	battle_changed.emit(snap)
 	_emit_map()
 	_emit_preparation()
-	# 不自动重开：等玩家在结算面板上选「返回地图 / 重玩 / 下一关」。
-	# 原来这里让结算面板停 4 秒就自动开下一轮，玩家连战报都没读完。
-	_repeat_clock = 0.0
+	# 挂机循环：停 REPEAT_DELAY 秒后自己往下走 —— 首通进下一关，刷关/打输原地重开。
+	# 面板上的按钮仍然可用，点任何一个是立刻取消倒计时（见 settle_* 与 _clear_countdown）。
+	_last_snap = snap
+	_settle_advance = won and first and has_next
+	_countdown_shown = int(ceilf(REPEAT_DELAY))
+	_repeat_clock = REPEAT_DELAY if auto_repeat else 0.0
 
 
 ## 整关进度 0..1：已完成的波 + 本波在单波时限内走了多少。
