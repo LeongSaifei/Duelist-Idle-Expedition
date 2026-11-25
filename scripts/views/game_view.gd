@@ -45,6 +45,7 @@ var management_window: Window
 var dialog_window: Window
 var selected_hero := ""
 var roster_filter := 1
+var roster_team := 0
 var modal: Control
 var modal_action: Callable
 var modal_previous_focus: WeakRef
@@ -141,12 +142,12 @@ func _bind_scene() -> void:
 	floating_status.settings_requested.connect(_navigate.bind("settings"))
 	floating_status.quit_requested.connect(_request_quit)
 	management_window.visibility_changed.connect(_sync_portrait_playback)
-	management_window.close_requested.connect(_return_to_camp)
+	management_window.close_requested.connect(_close_management)
 	refs.management_surface.input_received.connect(_handle_input)
 	refs.window_title.gui_input.connect(func(event):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			window_mode.drag(management_window))
-	refs.close_window.pressed.connect(_return_to_camp)
+	refs.close_window.pressed.connect(_close_management)
 	refs.home.pressed.connect(_return_to_camp)
 	for key in nav:
 		if key != "forge":nav[key].pressed.connect(_navigate.bind(key))
@@ -157,11 +158,14 @@ func _bind_scene() -> void:
 	window_mode.restore_requested.connect(_set_concealed.bind(false))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
-	expedition.party_slot_requested.connect(func(id, slot, team): action_requested.emit("party_slot", "%s@%d@%d" % [id, slot, team]))
 	expedition.battle_layer.visibility_changed.connect(_update_expedition_title)
-	# 战斗结算仍可跳转到完整的旅团整备页。
-	expedition.team_selection_requested.connect(_open_party_management)
-	expedition.party_member_requested.connect(_open_party_management)
+	expedition.team_selection_requested.connect(func(): _open_party_management(expedition.selected_team))
+	expedition.party_member_requested.connect(func(id): _open_party_management(expedition.selected_team, id))
+	refs.roster_browser.lineup.team_requested.connect(_select_roster_team)
+	refs.roster_browser.lineup.member_action_requested.connect(_request_party)
+	refs.roster_browser.lineup.slot_requested.connect(func(id, slot):
+		action_requested.emit("party_slot", "%s@%d@%d" % [id, slot, roster_team]))
+	refs.roster_browser.lineup.reserve_filter_requested.connect(func(active): _filter_roster(2 if active else 1))
 	refs.filter.item_selected.connect(_filter_roster)
 	refs.search.text_changed.connect(func(_text): _refresh_roster(); _keep_selection_visible())
 	refs.roster_browser.deployment_requested.connect(_request_party_drop)
@@ -632,6 +636,12 @@ func _refresh_achievements() -> void:
 func _emit_save() -> void:
 	save_requested.emit()
 
+func _close_management() -> void:
+	if not modal.visible and active_page == "expedition":
+		expedition.close_requested.emit()
+	_return_to_camp()
+
+
 func _return_to_camp() -> void:
 	if modal != null and modal.visible:
 		dialog_window.grab_focus()
@@ -730,14 +740,20 @@ func _update_floating() -> void:
 		int(second.get("cost", 0)), int(second.get("budget", 0))]
 
 func _filter_roster(index: int) -> void:
-	roster_filter = clampi(index,0,1)
-	refs.filter.select(roster_filter)
+	roster_filter = clampi(index, 0, 2)
+	refs.filter.select(mini(roster_filter, 1))
 	refs.search.text = ""
 	_refresh_roster()
 	_keep_selection_visible()
 
-func _open_party_management(member_id: String = "") -> void:
+func _select_roster_team(team: int) -> void:
+	roster_team = clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	_refresh_roster()
+
+
+func _open_party_management(team: int, member_id: String = "") -> void:
 	if modal.visible:return
+	roster_team = team
 	pages.roster.show_monsters(false)
 	_filter_roster(1)
 	_navigate("roster")
@@ -899,7 +915,8 @@ func _refresh_roster() -> void:
 			var hero_search: Dictionary = data.get("hero", {})
 			haystack += String(hero_search.get("name", "")) + String(hero_search.get("job", ""))
 		var matches: bool = query.is_empty() or haystack.to_lower().contains(query)
-		button.visible = matches and (roster_filter == 0 or owned)
+		button.visible = matches and (roster_filter == 0 or (owned and (
+			roster_filter == 1 or _member_team(member_id) < 0)))
 		if button.visible:
 			count += 1
 	refs.roster_browser.set_has_results(count > 0)
@@ -910,8 +927,11 @@ func _refresh_roster() -> void:
 	refs.roster_count.tooltip_text = "当前筛选显示 %d 人 · 图录共 %d 种外观" % [count,roster_cards.size()]
 	refs.roster_count.mouse_filter = Control.MOUSE_FILTER_PASS
 	refs.roster_browser.update_page_number(selected_visual)
+	var teams: Array = presentation.get("teams", [])
+	var team_row: Dictionary = teams[roster_team] if roster_team < teams.size() else {}
+	var fallback: Array = presentation.party if roster_team == 0 else []
 	var deployed_entries: Array = []
-	for member_id in presentation.party:
+	for member_id in team_row.get("ids", fallback):
 		var visual := ""
 		for id in visual_members:
 			if visual_members[id] == member_id:
@@ -923,17 +943,25 @@ func _refresh_roster() -> void:
 			"name": str(hero_row.get("name", member_id)), "job": str(hero_row.get("job", "")), "level": int(presentation.members.get(member_id,{}).get("member",{}).get("level",1))})
 	var offers := {}
 	for id in presentation.members:
-		offers[str(id)] = presentation.members[id].get("actions", {}).get("party", {})
+		if presentation.members[id].get("owned", false):
+			offers[str(id)] = _party_offer(str(id), roster_team)
 	refs.roster_browser.lineup.offers = offers
-	refs.roster_browser.index_view.party_offers = offers
-	# 图录里的"已上阵"角标要看**两队之和**：只认一队的话，二队的人会显示成还能再派一次。
 	var deployed_ids: Array = []
-	for row in presentation.get("teams", []):
+	for row in teams:
 		deployed_ids.append_array(row.get("ids", []))
-	if deployed_ids.is_empty():
+	if teams.is_empty():
 		deployed_ids = presentation.party.duplicate()
 	refs.roster_browser.index_view.deployed_ids = deployed_ids
-	refs.roster_browser.lineup.present(deployed_entries, int(presentation.party_limit), selected_visual, "一队出阵")
+	var recall_offers := {}
+	for id in deployed_ids:
+		recall_offers[id] = _party_offer(str(id), _member_team(str(id)))
+	refs.roster_browser.index_view.party_offers = recall_offers
+	var lineup = refs.roster_browser.lineup
+	lineup.present(deployed_entries, int(team_row.get("cap", presentation.party_limit)), selected_visual)
+	var lineup_member := str(visual_members.get(selected_visual, ""))
+	lineup.present_teams(teams, roster_team, lineup_member, offers.has(lineup_member))
+	lineup.reserve_filter.set_pressed_no_signal(roster_filter == 2)
+	lineup.reserve_filter.text = "退出待命" if roster_filter == 2 else "待命"
 	refs.roster_browser.adapt_layout()
 
 
@@ -1122,22 +1150,39 @@ func _upgrade_selected() -> void:
 func _perform(action: String) -> void:
 	action_requested.emit(action, selected_hero)
 
+func _member_team(id: String) -> int:
+	var teams: Array = presentation.get("teams", [])
+	for index in teams.size():
+		if Array(teams[index].get("ids", [])).has(id):
+			return index
+	return 0 if presentation.party.has(id) else -1
+
+
+func _party_offer(id: String, team: int) -> Dictionary:
+	var member: Dictionary = presentation.members.get(id, {})
+	var offers: Array = member.get("party_offers", [])
+	if team >= 0 and team < offers.size():
+		return offers[team]
+	return member.get("actions", {}).get("party", {}) if team == 0 else {}
+
+
 func _request_party_drop(id: String, deployed: bool) -> void:
-	if modal.visible or not presentation.members.has(id):
+	if modal.visible or not bool(presentation.members.get(id, {}).get("owned", false)):
 		return
-	var data: Dictionary = presentation.members[id]
-	if not bool(data.get("owned", false)) or presentation.party.has(id) == deployed:
+	var current := _member_team(id)
+	if (deployed and current == roster_team) or (not deployed and current < 0):
 		return
-	var offer: Dictionary = data.get("actions", {}).get("party", {})
+	var team := roster_team if deployed else current
+	var offer := _party_offer(id, team)
 	if not bool(offer.get("ok", false)):
 		show_message(str(offer.get("reason", "无法调整队伍")))
 		return
-	action_requested.emit("party", id)
+	action_requested.emit("party", id if team == 0 else "%s@%d" % [id, team])
 
-func _request_party() -> void:
-	if not visual_members.has(selected_visual):
-		return
-	action_requested.emit("party", selected_hero)
+
+func _request_party(id: String) -> void:
+	_request_party_drop(id, _member_team(id) != roster_team)
+
 
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false, receipt := false) -> void:
 	refs.offline_receipt.visible = receipt
@@ -1257,6 +1302,7 @@ func reset_session() -> void:
 	events.clear()
 	refs.search.text = ""
 	roster_filter = 1
+	roster_team = 0
 	refs.filter.select(roster_filter)
 	_navigate("expedition")
 
@@ -1378,13 +1424,10 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 	if event.keycode == KEY_ESCAPE:
 		if modal.visible:
 			_close_modal()
-		elif management_window.visible and expedition.formation.is_visible_in_tree():
-			expedition.close_formation()
-			expedition.team_button.grab_focus()
 		elif management_window.visible and active_page == "roster" and refs.enemy_gallery.visible:
 			pages.roster.show_monsters(false, true)
 		elif management_window.visible:
-			_return_to_camp()
+			_close_management()
 		else:
 			_show_menu()
 		viewport.set_input_as_handled()

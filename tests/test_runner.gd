@@ -23,6 +23,7 @@ const BattleView = preload("res://scripts/views/expedition_battle.gd")
 const ResourceVisualTests = preload("res://tests/ui/test_resource_visuals.gd")
 const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
+const PartyEditingTests = preload("res://tests/ui/test_party_editing.gd")
 const OverlayScrollTests = preload("res://tests/ui/test_overlay_scroll.gd")
 const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
@@ -86,6 +87,7 @@ func _run() -> void:
 	await GrowthPanels.new().run(self, check)
 	await ResourceVisualTests.new().run(self,check)
 	await RosterDragTests.new().run(self, check)
+	await PartyEditingTests.new().run(self, check)
 	await OverlayScrollTests.new().run(self, check)
 	await AchievementLayoutTests.new().run(self, check)
 	await CampDockTests.new().run(self, check)
@@ -1952,8 +1954,10 @@ func _test_expedition_abort() -> void:
 	check(int(model.state.gold) == gold and not model.expedition_cleared(Expedition.stage_id_at(0)),
 		"abort: an interrupted run pays nothing and does not count as cleared")
 	check(not provider.abort_run(), "abort: aborting again has nothing left to stop")
-	# 直接改选另一关：旧的那场必须被丢掉，不能两个 run 叠着跑
-	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	# 正在打的时候点别的关卡：**不许把这一队拽走**（2026-11-25 用户定的规则）。
+	# 退出战斗只有两条正当出口：该队标签里的撤退，或者关掉整个关卡界面。
+	# 以前这里是"静默中止上一场再切过去"，手滑点错一个钉子就把这队扔到别的关，
+	# 前面打的全白扔 —— 那正是玩家嘴里说的"点一下就被重置"。
 	model.state.camp = 8
 	model.state.party = ["knight", "ranger", "cleric"]
 	provider.request_stage(Expedition.stage_id_at(0))
@@ -1961,9 +1965,15 @@ func _test_expedition_abort() -> void:
 	for i in range(60 * 2):
 		provider.tick(1.0 / 60.0)
 	provider.request_stage(Expedition.stage_id_at(1))
+	check(provider.run.active() and provider.stage_index == 0,
+		"abort: picking another stage mid-run leaves the live run alone")
+	check(provider.preparation().reason.contains("撤退"),
+		"abort: the player is told to retreat from that team's tab before switching")
+	# 撤退才是出口；撤完之后同一个动作就该成功。
+	check(provider.abort_run(), "abort: retreating is still the way out of a live run")
+	provider.request_stage(Expedition.stage_id_at(1))
 	check(not provider.run.active() and provider.stage_index == 1,
-		"abort: picking another stage mid-run stops the old run first")
-	check(provider.preparation().reason.contains("中止"), "abort: the player is told why the run ended early")
+		"abort: after retreating, another stage can be picked")
 
 
 ## 挂机循环的节拍：结算面板停 REPEAT_DELAY 秒自己往下走 —— 首通进下一关、刷关/打输原地重开。

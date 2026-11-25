@@ -58,6 +58,7 @@ func _ready() -> void:
 	index_view.get_node("Content").move_child(compact_search_row,2)
 	search.reparent(compact_search_row)
 	filter.reparent(compact_search_row)
+	lineup.reserve_filter.reparent(compact_search_row)
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.custom_minimum_size.x = 40
 	search.placeholder_text = "搜索名称 / 类别"
@@ -97,7 +98,6 @@ func adapt_layout() -> void:
 		portrait_view.title.theme_type_variation = "SectionLabel"
 		info_rail.custom_minimum_size.x = 0
 		_sync_identity()
-		lineup.summary.text = "上阵  %d / %d" % [lineup.members.size(),lineup.capacity]
 		_sync_lineup_hint()
 		lineup.set_card_height(48 if compact else 84)
 		lineup.slots.visible = true
@@ -294,9 +294,6 @@ func _sync_lineup_hint() -> void:
 	lineup.summary.tooltip_text="拖入角色卡上阵，拖回名录撤下；立即生效。"
 	if lineup.capacity>0 and lineup.members.size()>=lineup.capacity:
 		lineup.summary.tooltip_text+="\n当前最多派出 %d 人，撤下一名后可调整。"%lineup.capacity
-	else:
-		var offer: Dictionary=growth_data.get("actions",{}).get("party",{})
-		if not offer.get("ok",true):lineup.summary.tooltip_text+="\n"+str(offer.get("reason",""))
 
 func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) -> void:
 	var stats: Dictionary=data.get("stats",{})

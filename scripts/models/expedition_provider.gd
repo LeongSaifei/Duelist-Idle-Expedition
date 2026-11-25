@@ -40,7 +40,11 @@ var _last_snap: Dictionary = {}
 var _countdown_shown := -1
 var _push_clock := 0.0
 var _repeat_clock := 0.0
+var _combat_roster: Array = []
 var _result_text := ""
+## 玩家在"正在作战/正在结算倒计时"的时候去点别的关卡，这里记一句"为什么没换"。
+## 只在被拒的那一下写，玩家做出正当动作（撤退、结算、真的换了关）就清掉。
+var _blocked_hint := ""
 var _seed := 1
 
 
@@ -84,7 +88,11 @@ func preparation() -> Dictionary:
 		String(Data.REGIONS[region].name), Expedition.stage_name_at(stage_index),
 		Expedition.wave_count(stage_index), reward_text]
 	if run.active():
-		return {"stage": stage_text, "team": team, "valid": false, "reason": "远征进行中……"}
+		return {"stage": stage_text, "team": team, "valid": false,
+			"reason": _blocked_hint if not _blocked_hint.is_empty() else "远征进行中……"}
+	# 上一场刚打完、倒计时还没走完时也拦住换关：那几秒里这一队仍然"占着"这一关。
+	if not _blocked_hint.is_empty():
+		return {"stage": stage_text, "team": team, "valid": false, "reason": _blocked_hint}
 	var gate := _stage_gate(stage_index)
 	if not bool(gate.ok):
 		# 关卡锁着时也要把"刚才发生了什么"带上：玩家中止了一场再点下一个钉子，
@@ -213,31 +221,28 @@ func request_stage(id: String) -> void:
 	var index := Expedition.index_of_id(id)
 	if index < 0:
 		return
-	# 打一半直接换关：先静默丢掉当前这场（不发奖励），再切到新关。
-	var interrupted: bool = run.active() or _repeat_clock > 0.0
-	if interrupted:
-		_stop()
-		_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
-		activity_cleared.emit()
-		battle_changed.emit({})
+	# **正在打（或正在结算倒计时）的队不许换个关卡重开。**
+	# 以前这里会静默中止当前这场再切过去，于是"手滑点错一个钉子"= 这一队被拽到别的关，
+	# 前面打的进度白扔。退出战斗只留两条正当出口：点这一队标签里的撤退，或关掉整个关卡界面。
+	if run.active() or _repeat_clock > 0.0:
+		_blocked_hint = "%s正在%s作战 —— 想换关卡，先到「%s」标签里撤退。" % [
+			_team_label(), _stage_name(), _team_label()]
+		_emit_map()
+		_emit_preparation()
+		return
+	_blocked_hint = ""
 	stage_index = index
-	if not interrupted:
-		_result_text = ""
+	_result_text = ""
 	_emit_map()
 	_emit_preparation()
 
 
 func request_team_selection() -> void:
-	# 编队复用旅团那一套流程，远征这边只负责把话说准。
-	# 界面层会把玩家直接切到旅团页，所以这句话必须写"已经切过去了"；
-	# 以前写的是「到居所里调整」——居所这个页名早就不存在了。
-	var data := preparation()
-	preparation_changed.emit(str(data.stage), str(data.team), bool(data.valid),
-		"编队沿用旅团的出阵名单，已切到旅团页；调好回来点「出发」即可。")
+	_emit_preparation()
 
 
 func request_start() -> void:
-	if stage_index < 0 or run.active():
+	if stage_index < 0 or run.active() or _repeat_clock > 0.0:
 		return
 	var party := _party_ids()
 	if party.is_empty():
@@ -255,12 +260,19 @@ func request_start() -> void:
 		_emit_preparation()
 		return
 	_result_text = ""
+	_blocked_hint = ""
 	_push_clock = 0.0
 	_clear_countdown()
 	activity_changed.emit(_stage_name() + " · 第 1/%d 波" % Expedition.wave_count(stage_index), "远征进行中", 0.0)
+	_combat_roster = roster_line()
+	model.set_expedition_party_locked(team, true)
 	var opening := run.snapshot()
 	_decorate(opening)
 	battle_changed.emit(opening)
+	# 开战之后必须重推一次地图：这一关（以及"这一队的其他关"）从此不可点。
+	# 漏了这一步，界面上的钉子还亮着，玩家一点就会走进 request_stage —— 那正是
+	# "一队被手滑点走"的由来。（2026-11-25 用户报的就是这个。）
+	_emit_map()
 	_emit_preparation()
 
 
@@ -329,24 +341,32 @@ func abort_run() -> bool:
 	if not running and _repeat_clock <= 0.0:
 		return false
 	_stop()
+	_blocked_hint = ""
 	_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
 	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
 	_emit_preparation()
-	return running
+	return true
 
 
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
 	run = Expedition.new()
 	_clear_countdown()
+	_combat_roster.clear()
+	model.set_expedition_party_locked(team, false)
 
 
 ## 收尾：停掉自动重复并回到地图（结算展示结束后走这里）。
 func return_to_map() -> void:
-	_clear_countdown()
+	if run.active():
+		return
+	_stop()
+	_blocked_hint = ""
 	battle_changed.emit({})
+	_emit_map()
+	_emit_preparation()
 
 
 ## 清掉倒计时与上一次的结算快照。任何"离开结算面板"的路径都要经过这里，
@@ -367,34 +387,43 @@ func settle_map() -> void:
 
 ## 重玩当前关。已经通关的关卡照样能打（就是"刷关"），奖励按重复挑战的折扣结算。
 func settle_retry() -> void:
+	if run.active():
+		return
 	_clear_countdown()
 	if stage_index < 0:
 		return_to_map()
 		return
-	request_start()
+	_restart_after_settlement()
 
 
 ## 下一关：按顺序取"下一关"，打不了（没解锁 / 已经到底）就退回地图，
 ## 免得按钮点下去什么都不发生 —— 那正是玩家嘴里说的"虚假按钮"。
 func settle_next() -> void:
+	if run.active():
+		return
 	_clear_countdown()
 	var next := stage_index + 1
 	if next < 0 or next >= Expedition.total_stages() or not bool(_stage_gate(next).get("ok", false)):
 		return_to_map()
-		_emit_preparation()
 		return
 	stage_index = next
 	_result_text = ""
 	_emit_map()
 	_emit_preparation()
+	_restart_after_settlement()
+
+
+func _restart_after_settlement() -> void:
 	request_start()
+	if not run.active():
+		return_to_map()
 
 
 func reset_session() -> void:
-	run = Expedition.new()
+	_stop()
 	stage_index = -1
 	_result_text = ""
-	_clear_countdown()
+	_blocked_hint = ""
 	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
@@ -460,16 +489,15 @@ func _settle(snap: Dictionary) -> void:
 		"auto_next": won and first and has_next,
 		"delay": REPEAT_DELAY, "countdown": int(ceilf(REPEAT_DELAY)),
 		"reason": _result_text}
-	activity_cleared.emit()
-	battle_changed.emit(snap)
-	_emit_map()
-	_emit_preparation()
-	# 挂机循环：停 REPEAT_DELAY 秒后自己往下走 —— 首通进下一关，刷关/打输原地重开。
-	# 面板上的按钮仍然可用，点任何一个是立刻取消倒计时（见 settle_* 与 _clear_countdown）。
 	_last_snap = snap
 	_settle_advance = won and first and has_next
 	_countdown_shown = int(ceilf(REPEAT_DELAY))
 	_repeat_clock = REPEAT_DELAY if auto_repeat else 0.0
+	model.set_expedition_party_locked(team, _repeat_clock > 0.0)
+	activity_cleared.emit()
+	battle_changed.emit(snap)
+	_emit_map()
+	_emit_preparation()
 
 
 ## 整关进度 0..1：已完成的波 + 本波在单波时限内走了多少。
@@ -513,7 +541,7 @@ func roster_line() -> Array:
 func _decorate(snap: Dictionary) -> void:
 	snap["team"] = team
 	snap["team_label"] = _team_label()
-	snap["roster_line"] = roster_line()
+	snap["roster_line"] = _combat_roster.duplicate(true)
 
 
 func _team_text() -> String:

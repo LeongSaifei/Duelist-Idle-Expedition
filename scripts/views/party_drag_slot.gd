@@ -63,7 +63,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	set_drag_preview(image)
 	return {"kind":"roster_member","id":member_id,"visual":visual_id,"source":"lineup"}
 func _can_drop_data(_position: Vector2, data: Variant) -> bool:
-	drop_ready = lineup.can_deploy(data)
+	drop_ready = lineup.can_place(data, get_index())
 	return drop_ready
 func _drop_data(_position: Vector2, data: Variant) -> void:
-	lineup.request_deploy(data)
+	lineup.request_place(data, get_index())

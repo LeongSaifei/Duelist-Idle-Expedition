@@ -76,7 +76,7 @@ func run() -> void:
  check(game.expedition.map_view.size.y>=game.expedition.map_view.custom_minimum_size.y and viewport.encloses(game.expedition.start_button.get_global_rect()),"compact route guidance fits without clipping its text, map or departure action")
  var before:=model.state.duplicate(true)
  await activate(game.expedition.team_button)
- check(game.expedition.formation.is_visible_in_tree() and model.state==before,"compact team button opens the formation shelf without modifying progression")
+ check(game.active_page=="roster" and model.state==before,"compact team button opens the residence without modifying progression")
  game._navigate("achievements");await settle()
  var book=game.pages.achievements
  var row:=true

@@ -39,6 +39,7 @@ func bind_providers(list: Array) -> void:
 	page.team_selection_requested.connect(_on_team_selection)
 	page.start_requested.connect(_on_start)
 	page.abort_requested.connect(_on_abort)
+	page.close_requested.connect(_on_close)
 	page.settle_action_requested.connect(_on_settle_action)
 	page.team_selected.connect(_on_team_selected)
 	_refresh_each()
@@ -142,15 +143,27 @@ func _on_team_selection() -> void:
 
 
 func _on_start() -> void:
+	var team_index := int(page.selected_team)
 	var provider := _active()
-	if provider != null:
-		provider.request_start()
+	if provider == null:
+		return
+	provider.request_start()
+	# 出征成功就把界面挪到这一队的战场（地图标签保留，随时能点回去）。
+	# 出征被拒时这一队不会有战场快照，focus_team 自己会什么都不做 —— 判断留在页面里，
+	# 这一层不需要知道"失败的原因"，也就不用再抄一遍 request_start 的门槛。
+	page.focus_team(team_index)
 
 
 func _on_abort() -> void:
 	var provider := _viewing()
 	if provider != null:
 		provider.abort_run()
+
+
+func _on_close() -> void:
+	for provider in providers:
+		if provider != null and not provider.abort_run():
+			provider.return_to_map()
 
 
 ## 结算面板的操作。页面只发一个字符串，动作怎么落地由这一层决定，
@@ -163,7 +176,10 @@ func _on_settle_action(action: String) -> void:
 		"team":
 			# 去整备 = 离开结算面板。不先把倒计时掐掉，几秒后会在居所页后台又开一场，
 			# 玩家回来发现"战报没了、体力一样的队伍打赢了一关"。
+			var team := int(page.viewing_team)
 			provider.return_to_map()
+			if team >= 0:
+				page._set_selected_team(team, true)
 			page.team_selection_requested.emit()
 		"retry":
 			provider.settle_retry()
@@ -220,7 +236,7 @@ func unbind_provider() -> void:
 		for pair in [[page.stage_selection_requested, _on_stage_selection],
 			[page.stage_location_requested, _on_stage_location],
 			[page.team_selection_requested, _on_team_selection],
-			[page.start_requested, _on_start], [page.abort_requested, _on_abort],
+			[page.start_requested, _on_start], [page.abort_requested, _on_abort], [page.close_requested, _on_close],
 			[page.settle_action_requested, _on_settle_action],
 			[page.team_selected, _on_team_selected]]:
 			if pair[0].is_connected(pair[1]):

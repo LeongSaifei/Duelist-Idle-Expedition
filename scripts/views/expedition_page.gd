@@ -6,18 +6,6 @@ const TeamTabs=preload("res://scripts/views/expedition_team_tabs.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const UI=preload("res://scripts/views/ui_theme.gd")
 const Formation = preload("res://scripts/views/expedition_formation.gd")
-class DeploymentCard extends Formation.Portrait:
-	var shelf: PanelContainer
-	signal member_dropped(id: String)
-	func _get_drag_data(_position: Vector2) -> Variant:
-		return null
-	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-		if disabled or not shelf.is_visible_in_tree() or not data is Dictionary:
-			return false
-		return data.get("kind") == "roster_member" and data.get("source") == "roster"
-	func _drop_data(at: Vector2, data: Variant) -> void:
-		if _can_drop_data(at, data):
-			member_dropped.emit(str(data.id))
 # Map scenery uses layers 0–5, including the foreground canopy and leaves.
 const MAP_OVERLAY_Z := 6
 const Library=preload("res://scripts/views/character_library.gd")
@@ -26,9 +14,9 @@ signal team_selection_requested
 signal party_member_requested(id: String)
 signal start_requested
 signal expand_requested
-signal party_slot_requested(id: String, slot: int, team: int)
 signal stage_location_requested(id: String)
 signal abort_requested
+signal close_requested
 signal settle_action_requested(action: String)
 ## 底部切了队伍。控制器据此把浮窗/摘要换成那一队。
 signal team_selected(team: int)
@@ -55,8 +43,7 @@ var selection_valid:=false
 var battle_layer: Control
 ## 底部选中的队伍（编队、选关、出征都作用于它）。
 var selected_team:=0
-## 正在看哪一队：-1 = 看地图。出征**不会**改这个值 —— 玩家点了「出征」之后
-## 仍然站在地图上，只是顶部多出一个该队的战斗标签。
+## 正在看哪一队：-1 = 看地图。手动出征成功后切到对应战场。
 var viewing_team:=-1
 ## 每一队的最后一帧战斗快照 / 地图 / 摘要。切标签时按队取，不重算。
 var team_snaps:={}
@@ -74,7 +61,6 @@ var _party_signature:=""
 ## 最近一次来自模型快照的编队投影。切队伍时用它重画，不必再等一次模型推送。
 var _projection: Dictionary={}
 var _selected_details: Dictionary={}
-var formation := Formation.new()
 var _motion_enabled:=true
 var _departing:=false
 var _departure_token:=0
@@ -89,12 +75,10 @@ func _ready() -> void:
 	var nodes:=Bindings.collect(self,"expedition_ref")
 	for key in nodes:set(key,nodes[key])
 	map_view.location_requested.connect(func(id):stage_location_requested.emit(id))
-	team_button.pressed.connect(_toggle_formation)
+	team_button.pressed.connect(func(): team_selection_requested.emit())
 	start_button.pressed.connect(_request_start)
 	compact_view.get_node("Button").pressed.connect(func():expand_requested.emit())
 	_skin();_build_maintenance();_build_battle_layer();_build_tabs();_build_team_picker()
-	formation.z_index = MAP_OVERLAY_Z + 1
-	arena_host.add_child(formation)
 	_build_loading()
 	resized.connect(_arrange);visibility_changed.connect(_cancel_if_hidden)
 	get_window().visibility_changed.connect(_cancel_if_hidden)
@@ -112,8 +96,7 @@ func _skin() -> void:
 	UI.Typography.apply(stage_name, &"section")
 	UI.button_icon(start_button, "start", 18)
 	team_button.theme_type_variation = "UtilityButton"
-	team_button.toggle_mode = true
-	team_button.tooltip_text = "调整编队"
+	team_button.tooltip_text = "前往居所编队"
 	party_count.tooltip_text = "当前出战人数 / 出战上限"
 	preparation_row.get_parent().z_index = MAP_OVERLAY_Z
 
@@ -163,6 +146,18 @@ func _on_tab_viewed(index: int) -> void:
 	if viewing_team >= 0:
 		battle_layer.call_deferred("focus_settlement")
 
+## 「出征」按下去之后，界面跟着挪到这一队的战场 —— 玩家刚点了出征，想看的就是打起来的样子。
+## **地图标签保留**（`viewing_team = -1` 那条路还在），随时点「地图」就能回去看钉子。
+##
+## 只有真的开打了才切：`team_snaps` 里没有这一队 = 出征被拒（没编队 / 关卡锁着），
+## 这时候切过去只会是一片空白，比不切更糟。
+## 自动挂机（倒计时结束自己再开一场）**不走这里** —— 玩家那时可能正站在地图上看，
+## 抢回战场等于把他刚做的操作抹掉。
+func focus_team(index: int) -> void:
+	if not team_snaps.has(index):
+		return
+	_on_tab_viewed(index)
+
 func _set_selected_team(index: int, announce: bool) -> void:
 	selected_team=clampi(index,0,Data.EXPEDITION_TEAMS-1)
 	if selected_team < team_cards.size():
@@ -199,7 +194,6 @@ func _arrange() -> void:
 	if dashboard == null or not is_inside_tree(): return
 	var compact := size.y < 400 or size.x < 800
 	var portrait_size := Vector2(32, 38) if compact else Vector2(43, 54)
-	formation.set_portrait_size(portrait_size)
 	party_grid.columns = maxi(1, party_cards.size())
 	for card in party_cards:
 		card.custom_minimum_size = portrait_size
@@ -249,71 +243,42 @@ func _show_stage() -> void:
 		reward_label.tooltip_text = "重复挑战奖励" if cleared else "首次通关奖励"
 	start_button.text = "再战" if cleared else "出征"
 
-func _toggle_formation() -> void:
-	if formation.visible:
-		close_formation()
-	elif not team_button.disabled:
-		formation.open(team_button, party_grid)
-		team_button.set_pressed_no_signal(true)
-
-func close_formation() -> void:
-	if formation.visible:
-		formation.close()
-		team_button.set_pressed_no_signal(false)
-
-func _input(event: InputEvent) -> void:
-	if not formation.visible or not event is InputEventMouseButton:
-		return
-	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var at: Vector2 = event.position
-		if not formation.get_global_rect().has_point(at) and not party_panel.get_global_rect().has_point(at):
-			close_formation()
-
 func _slot_pressed(slot: int) -> void:
-	if formation.visible:
-		if not formation.selected_id.is_empty():
-			party_slot_requested.emit(formation.selected_id, slot, selected_team)
-	elif slot < party_entries.size():
-		party_member_requested.emit(party_entries[slot].id)
+	if slot < party_entries.size():
+		party_member_requested.emit(String(party_entries[slot].id))
 	else:
-		_toggle_formation()
+		team_selection_requested.emit()
+
 
 func present_party(projection: Dictionary) -> void:
 	_projection = projection
-	var owned: Array = []
-	var by_id := {}
-	for id in projection.get("members", {}):
-		var data: Dictionary = projection.members[id]
-		if not data.get("owned", false): continue
-		var hero: Dictionary = data.hero
-		var entry := {"id": id, "name": hero.name, "job": hero.job,
-			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1))}
-		owned.append(entry)
-		by_id[id] = entry
 	# 编队网格显示的是**选中那一队**的成员，不是"全部出战成员"。
 	var teams: Array = projection.get("teams", [])
 	var row: Dictionary = teams[selected_team] if selected_team < teams.size() else {}
 	var deployed: Array = row.get("ids", projection.get("party", []))
 	var limit := int(row.get("cap", projection.get("party_limit", deployed.size())))
-	var signature := JSON.stringify([owned, deployed, limit, selected_team])
-	if signature == _party_signature: return
-	_party_signature = signature
 	var entries: Array = []
 	for id in deployed:
-		if by_id.has(id): entries.append(by_id[id])
+		var data: Dictionary = projection.get("members", {}).get(id, {})
+		if data.is_empty():
+			continue
+		var hero: Dictionary = data.hero
+		entries.append({"id": id, "name": hero.name, "job": hero.job,
+			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1))})
+	var locked := bool(row.get("locked", false))
+	var signature := JSON.stringify([entries, limit, selected_team, locked])
+	if signature == _party_signature: return
+	_party_signature = signature
 	if _departing and party_entries != entries: _cancel_departure()
 	party_entries = entries
-	formation.present(owned, deployed)
 	while party_cards.size() > limit:
 		party_cards.pop_back().free()
 	while party_cards.size() < limit:
-		var card := DeploymentCard.new()
+		var card := Formation.Portrait.new()
 		card.toggle_mode = false
 		card.set_meta("ui_allow_caption_trim", true)
 		var slot := party_cards.size()
 		card.pressed.connect(_slot_pressed.bind(slot))
-		card.shelf = formation
-		card.member_dropped.connect(func(id): party_slot_requested.emit(id, slot, selected_team))
 		party_grid.add_child(card)
 		party_cards.append(card)
 		card.set_motion_enabled(_motion_enabled)
@@ -325,17 +290,18 @@ func present_party(projection: Dictionary) -> void:
 		card.preview.hide()
 		card.caption.text = str(entry.get("name", "＋"))
 		card.status.text = ""
-		card.tooltip_text = "空出征位 · 拖入角色"
+		card.tooltip_text = "空出征位 · 前往居所编队"
 		if not entry.is_empty():
 			card.set_cover(entry.visual)
 			card.status.text = "Lv.%d" % entry.level
 			card.tooltip_text = "%s · %s · Lv.%d" % [entry.name, entry.job, entry.level]
 		card._arrange()
-	party_count.text = "%d / %d" % [entries.size(), limit]
-	party_empty.visible = owned.is_empty()
+	party_count.text = "%d / %d%s" % [entries.size(), limit, " · 远征中" if locked else ""]
+	party_empty.visible = entries.is_empty()
 	party_grid.visible = limit > 0
 	_arrange()
 	_refresh_buttons()
+
 
 func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
@@ -379,13 +345,11 @@ func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
 	status.visible=not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
 	dashboard.visible=not battle_running and not unavailable
-	if battle_running or unavailable: close_formation()
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
 	_arrange()
 func set_provider_available(value: bool, _team_index := 0) -> void:
 	provider_available=value
 	if not value:
-		close_formation()
 		_cancel_departure()
 		team_maps.clear();team_prep.clear();team_snaps.clear()
 		selected_team=0;viewing_team=-1
@@ -409,7 +373,6 @@ func _render_preparation() -> void:
 	_refresh_buttons()
 
 func reset_preparation() -> void:
-	close_formation()
 	_cancel_departure()
 	team_prep.clear()
 	_render_preparation()
@@ -417,7 +380,6 @@ func set_compact(value: bool) -> void:
 	full_view.visible=not value;compact_view.visible=value
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
-	formation.set_motion_enabled(value)
 	if map_view!=null:map_view.set_motion_enabled(value)
 	for card in party_cards:card.set_motion_enabled(value)
 	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
@@ -441,7 +403,6 @@ func _build_loading() -> void:
 	loading_overlay.hide()
 func _cancel_if_hidden() -> void:
 	if not is_visible_in_tree() or not get_window().visible:
-		close_formation()
 		if _departing: _cancel_departure()
 func _cancel_departure() -> void:
 	_departure_token+=1;_departing=false
@@ -455,7 +416,6 @@ func _show_loading_error(message: String) -> void:
 
 func _request_start() -> void:
 	if not provider_available or not selection_valid or _departing:return
-	close_formation()
 	# Providers without detailed art projections retain their synchronous request contract.
 	if _selected_details.is_empty() or not _selected_details.has("enemy_visuals"):
 		selection_valid=false;_refresh_buttons();start_requested.emit();return

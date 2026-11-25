@@ -14,6 +14,9 @@ class VisualModel extends "res://scripts/models/game_model.gd":
 		var value := super.snapshot()
 		var bindings := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
 		for hero in value.catalog:
+			# catalog 现在有 12 个槽位（s7…s12 没有职业号可查），不判会直接抛错。
+			if not bindings.has(String(hero.id)):
+				continue
 			hero["visual_id"] = bindings[hero.id]
 		return value
 
@@ -691,17 +694,19 @@ func run(shell: Control) -> void:
 	check(Rect2(Vector2.ZERO, map_view.size).encloses(map_view.markers[1].get_rect()), "edge map marker remains fully inside the map")
 	ui.expedition.stage_location_requested.disconnect(location_handler)
 	await click(ui.expedition.team_button)
-	check(requests.is_empty() and ui.active_page == "expedition" and ui.expedition.formation.visible and idle(),
-		"formation opens on the map and keeps combat idle")
-	await click(ui.expedition.team_button)
+	check(requests.is_empty() and ui.active_page == "roster" and idle(),
+		"the team button opens the residence and keeps combat idle")
+	ui._navigate("expedition")
+	await frame()
 	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
 	await click(ui.expedition.start_button)
 	check(requests.is_empty() and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
 	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
 	check(requests.is_empty() and idle(), "valid selection does not automatically start")
 	await click(ui.expedition.team_button)
-	await click(ui.expedition.team_button)
-	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening and closing formation preserves the prepared expedition and map")
+	ui._navigate("expedition")
+	await frame()
+	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "visiting the residence preserves the prepared expedition and map")
 	await click(ui.expedition.start_button)
 	await click(ui.expedition.start_button)
 	var departure_deadline:=Time.get_ticks_msec()+5000

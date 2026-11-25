@@ -9,6 +9,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var snapshot := model.snapshot()
 	var bindings := {"knight":"Humans/Knight/Bulwark","ranger":"Humans/Ranger/Marksman","cleric":"Humans/Knight/Paladin","mage":"Humans/Warlock/Sorcerer","rogue":"Humans/Assassin/Assassin","warden":"Humans/Knight/Commander"}
 	for hero in snapshot.catalog:
+		# 槽位从 6 个扩到 12 个之后，catalog 里有 s7…s12，而 bindings 只认识前六个职业号。
+		# 不判一下就 `bindings["s7"]` → "Invalid access to property or key 's7'"，
+		# 后半段的 visual_id 全都没盖上，测试还是全绿 —— 这种"报错但不红"最费时间。
+		if not bindings.has(String(hero.id)):
+			continue
 		hero["visual_id"] = bindings[hero.id]
 	game.render(snapshot)
 	game._select_hero("knight")

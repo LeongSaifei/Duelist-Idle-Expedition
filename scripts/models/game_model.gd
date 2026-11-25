@@ -6,6 +6,7 @@ const Achievements = preload("res://scripts/models/achievements.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
 var state: Dictionary = Data.starting_state()
+var _expedition_party_locks: Dictionary = {}
 var allies: Array = []
 var enemies: Array = []
 var running := false
@@ -393,7 +394,27 @@ func available_members(team := 0) -> Array:
 
 
 ## 能不能把这个人放进来。返回 {ok, reason}，界面直接读 reason，不再自己拼条件。
-func can_join(team: int, id: String) -> Dictionary:
+func expedition_party_locked(team: int) -> bool:
+	return _expedition_party_locks.has(team)
+
+
+func set_expedition_party_locked(team: int, locked: bool) -> void:
+	if locked == expedition_party_locked(team):
+		return
+	if locked:
+		_expedition_party_locks[team] = true
+	else:
+		_expedition_party_locks.erase(team)
+	changed.emit()
+
+
+func _expedition_party_lock_reason(team: int) -> String:
+	return "%s正在远征，结束或撤退后可调整编队" % _team_label(team)
+
+
+func can_join(team: int, id: String, slot := -1) -> Dictionary:
+	if expedition_party_locked(team):
+		return {"ok": false, "reason": _expedition_party_lock_reason(team)}
 	if member_by_id(id).is_empty():
 		return {"ok": false, "reason": "请先招募这位成员"}
 	var key := party_key(team)
@@ -406,11 +427,14 @@ func can_join(team: int, id: String) -> Dictionary:
 			continue
 		if party_of(other).has(id):
 			return {"ok": false, "reason": "该成员已在%s" % _team_label(other)}
-	if mine.size() >= party_cap():
+	var replacing := slot >= 0 and slot < mine.size()
+	if not replacing and mine.size() >= party_cap():
 		return {"ok": false, "reason": "%s已满 %d 人" % [_team_label(team), party_cap()]}
-	if party_cost_of(team) + party_cost_delta(team, id) > party_budget():
-		return {"ok": false, "reason": "队伍费用 %d 超过上限 %d" % [
-			party_cost_of(team) + party_cost_delta(team, id), party_budget()]}
+	var cost := party_cost_of(team) + party_cost_delta(team, id)
+	if replacing:
+		cost -= Data.member_cost(member_by_id(String(mine[slot])))
+	if cost > party_budget():
+		return {"ok": false, "reason": "队伍费用 %d 超过上限 %d" % [cost, party_budget()]}
 	return {"ok": true, "reason": ""}
 
 
@@ -435,7 +459,7 @@ func teams_snapshot() -> Array:
 	var rows: Array = []
 	for team in Data.EXPEDITION_TEAMS:
 		rows.append({"team": team, "label": _team_label(team), "ids": party_of(team),
-			"count": party_of(team).size(), "cap": party_cap(),
+			"count": party_of(team).size(), "cap": party_cap(), "locked": expedition_party_locked(team),
 			"cost": party_cost_of(team), "budget": party_budget()})
 	return rows
 
@@ -1006,7 +1030,7 @@ func specialize(id: String, spec_id: String) -> bool:
 	return true
 
 func toggle_party(id: String, team := 0) -> bool:
-	if member_by_id(id).is_empty():
+	if expedition_party_locked(team) or member_by_id(id).is_empty():
 		return false
 	var key := party_key(team)
 	var mine: Array = state.get(key, [])
@@ -1031,7 +1055,7 @@ func _notify_party_changed(team := 0) -> void:
 		message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
 	else:
 		changed.emit()
-		message.emit("队伍配置已更新，远征尚未开始。")
+		message.emit("%s编队已更新。出征请前往远征地图。" % _team_label(team))
 
 ## The saved party is ordered and packed. Dropping beyond the last member appends.
 func _party_at_slot(id: String, slot: int, team := 0) -> Array:
@@ -1252,37 +1276,25 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "还差 %d 金币" % (cost - int(state.gold))
 		"party_slot":
 			team = _team_from_parts(parts, 2)
-			if member.is_empty():
+			if expedition_party_locked(team):
+				reason = _expedition_party_lock_reason(team)
+			elif member.is_empty():
 				reason = "请先招募这位成员"
 			elif not option.is_valid_int() or int(option) < 0 or int(option) >= party_cap():
 				reason = "该出征位尚未开放"
-			elif not party_of(team).has(id):
-				var gate := can_join(team, id)
-				# 换位等于把目标槽位上的人顶出去，所以费用要减掉他 —— 不然
-				# "五个人换着排"会被算成"六个都带上"，永远超预算。
-				var total := party_cost_of(team) + party_cost_delta(team, id)
-				var mine := party_of(team)
-				if int(option) < mine.size():
-					total -= Data.member_cost(member_by_id(String(mine[int(option)])))
-				if not gate.ok:
-					reason = String(gate.reason)
-				elif total > party_budget():
-					reason = "队伍费用 %d 超过上限 %d" % [total, party_budget()]
+			else:
+				reason = String(can_join(team, id, int(option)).reason)
 		"party":
 			team = _team_from_parts(parts, 1)
 			var mine := party_of(team)
-			if member.is_empty():
+			if expedition_party_locked(team):
+				reason = _expedition_party_lock_reason(team)
+			elif member.is_empty():
 				reason = "请先招募这位成员"
 			elif mine.has(id) and team == 0 and mine.size() == 1:
 				reason = "至少保留 1 名出战成员"
-			elif not mine.has(id) and mine.size() >= party_cap():
-				var next_camp := Data.next_tier_camp(int(state.camp), party_cap(), Data.PARTY_LIMIT, 4)
-				reason = "%s已满 %d 人%s" % [_team_label(team), party_cap(),
-					("，升到 Lv.%d 后可派 %d 人" % [next_camp, party_cap() + 1]) if next_camp > 0 else ""]
 			elif not mine.has(id):
-				var gate := can_join(team, id)
-				if not gate.ok:
-					reason = String(gate.reason)
+				reason = String(can_join(team, id).reason)
 		"camp":
 			cost = Data.camp_upgrade_gold(int(state.camp))
 			var need_wood := Data.camp_upgrade_wood(int(state.camp))
@@ -1569,6 +1581,9 @@ func snapshot() -> Dictionary:
 		var commands := {}
 		for action in ["upgrade", "recruit", "party", "forge", "breakthrough", "awaken"]:
 			commands[action] = availability(action, id)
+		var party_offers: Array = [commands.party]
+		for team in range(1, Data.EXPEDITION_TEAMS):
+			party_offers.append(availability("party", "%s@%d" % [id, team]))
 		var spec_choices: Array = []
 		for entry in Data.specs_for(archetype):
 			spec_choices.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
@@ -1582,7 +1597,7 @@ func snapshot() -> Dictionary:
 		catalog.append(hero)
 		members[id] = {"hero": hero, "slot": id, "archetype": archetype,
 			"member": member, "display_member": display,
-			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands,
+			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands, "party_offers": party_offers,
 			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype),
 			"talent": talent_values, "cost": Data.member_cost(display),
 			"talent_tiers": talent_tiers, "talent_attempt": int(talent.get("attempt", 0)),

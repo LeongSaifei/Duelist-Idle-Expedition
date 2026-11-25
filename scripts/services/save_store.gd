@@ -169,7 +169,9 @@ static func validate(raw: Variant) -> Dictionary:
 	if result.region > result.unlocked or not source.get("auto_advance") is bool:
 		return {}
 	result.auto_advance = source.auto_advance
-	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.HEROES.size():
+	# 上限必须是**旅团名额**（12），不是职业数（6）。写死 HEROES.size() 的时候，
+	# 玩家招到第 7 个人就会连写盘都过不了校验，整份档又被判成损坏。
+	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.ROSTER_LIMIT:
 		return {}
 	# 身份映射（槽位 → 职业 + 名字）先落位：成员里的 spec 校验要靠它才知道这人是哪一行。
 	var slots := _slots_block(source.get("slots", null))
@@ -389,13 +391,36 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
-## v6→v7：补二队字段。**不替玩家编一支队伍** —— 老档的二队就是空的，
-## 让玩家自己决定要不要分兵；自动拽走一队的人会让人打开游戏就发现队伍瘦了。
+## v6→v7：补二队字段 + 把 6 个槽位扩到 12 个。
+##
+## **不替玩家编一支队伍** —— 老档的二队就是空的，让玩家自己决定要不要分兵；
+## 自动拽走一队的人会让人打开游戏就发现队伍瘦了。
+##
+## **槽位必须在这里补齐**：`_slots_block()` 要求十二个槽位一个不少，而 v6 及更早的档
+## 只认识前六个号。少一个就把整份存档判成"损坏" —— 玩家打开游戏看到的是**新旅团**，
+## 原来的档被改名成 `.damaged`。（2026-11-25 真事，别再踩。）
+## 补齐用 `identity_slots()` 的默认身份再走一遍 `normalize_slots`：老六个槽位的职业、
+## 名字、立绘原样保留，新六个拿到合法职业和不撞车的立绘。
 static func _migrate_v6(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 7
 	if not migrated.get("party_b") is Array:
 		migrated["party_b"] = []
+	var defaults := Data.identity_slots()
+	var slots: Dictionary = {}
+	if migrated.get("slots") is Dictionary:
+		slots = (migrated.get("slots") as Dictionary).duplicate(true)
+	for slot_id in Data.SLOTS:
+		var key := String(slot_id)
+		if slots.has(key):
+			continue
+		slots[key] = (defaults[key] as Dictionary).duplicate(true)
+	var member_ids: Array = []
+	if migrated.get("roster") is Array:
+		for member in migrated.roster:
+			if member is Dictionary:
+				member_ids.append(String(member.get("id", "")))
+	migrated["slots"] = Data.normalize_slots(slots, member_ids)
 	return migrated
 
 
