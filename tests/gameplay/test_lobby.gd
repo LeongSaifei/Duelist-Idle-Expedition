@@ -27,6 +27,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	_reset_starts_over(check)
 	_save_round_trip(check)
 	_migrates_v4(check)
+	_migrates_v6(check)
 	await _panel_is_mounted(tree, check)
 
 
@@ -106,25 +107,39 @@ func _roll_is_deterministic(check: Callable) -> void:
 	check.call(differs, "slots: a different seed rolls a different batch")
 
 
-## 六个槽位 = 六个职业的一个排列，名字不重复，而且名字不是职业模板里写死的那个。
+## 十二个槽位：前六个是六种职业的各一个，后面允许重复，名字和立绘都不重复。
 func _roll_shape(check: Callable) -> void:
-	var seen_jobs: Array = []
 	var seen_names: Array = []
+	var seen_visuals: Array = []
 	var ok := true
+	var opening_ok := true
+	var last_batch := {}
 	for seed_value in [7, 88, 1234, 555555, 987654321]:
 		var batch := Data.roll_slots(seed_value)
-		seen_jobs.clear()
+		last_batch = batch
 		seen_names.clear()
-		for slot_id in Data.SLOTS:
+		seen_visuals.clear()
+		var first_six: Array = []
+		for index in Data.SLOTS.size():
+			var slot_id := String(Data.SLOTS[index])
 			var archetype := String(batch[slot_id].archetype)
 			var hero_name := String(batch[slot_id].name)
-			if Data.hero(archetype).is_empty() or seen_jobs.has(archetype) or seen_names.has(hero_name):
+			var visual := String(batch[slot_id].get("visual", ""))
+			if Data.hero(archetype).is_empty() or seen_names.has(hero_name) \
+				or seen_visuals.has(visual) or visual.is_empty():
 				ok = false
-			seen_jobs.append(archetype)
 			seen_names.append(hero_name)
-	check.call(ok, "slots: every batch is a permutation of the six jobs with unique names")
-	check.call(seen_jobs.size() == 6 and seen_names.size() == 6,
-		"slots: each batch fills all six slots")
+			seen_visuals.append(visual)
+			if index < Data.HEROES.size():
+				if first_six.has(archetype):
+					opening_ok = false
+				first_six.append(archetype)
+		if first_six.size() != Data.HEROES.size():
+			opening_ok = false
+	check.call(ok, "slots: every batch gives twelve unique names and twelve unique portraits")
+	check.call(opening_ok, "slots: the first six slots still cover all six jobs exactly once")
+	check.call(seen_names.size() == Data.SLOTS.size() and last_batch.size() == Data.SLOTS.size(),
+		"slots: each batch fills every slot")
 
 
 ## 开局送的三个人是可以直接上阵的：一号位前排、二号位输出。
@@ -286,6 +301,51 @@ func _migrates_v4(check: Callable) -> void:
 		if String(member.get("archetype", "")) != String(member.id):
 			ok = false
 	check.call(ok, "save: migration gives every old member its own job back")
+
+
+## v6 老档：只认识**六个**槽位（12 槽之前的形状），而且槽位里没有立绘。
+##
+## **必须手写这份形状**。拿 `Data.starting_state()` 改个版本号是测不出问题的：
+## 它本来就十二个槽位齐全，缺键这条路径根本走不到。2026-11-25 玩家丢档就是
+## "`_slots_block()` 要求十二个槽位一个不少，而 v6 档只有六个"—— 测试全绿，真档全丢。
+func _migrates_v6(check: Callable) -> void:
+	var legacy := Data.starting_state()
+	legacy["version"] = 6
+	legacy.erase("party_b")
+	var six := {}
+	for index in 6:
+		var slot_id := String(Data.SLOTS[index])
+		var row: Dictionary = (legacy.slots[slot_id] as Dictionary).duplicate(true)
+		row.erase("visual")
+		six[slot_id] = row
+	legacy["slots"] = six
+	var camp := int(legacy.camp)
+	var gold := int(legacy.gold)
+	var cleared: Array = (legacy.cleared as Array).duplicate()
+	var migrated := SaveStore.validate(legacy)
+	check.call(not migrated.is_empty(), "save: a six-slot v6 save still validates after migration")
+	if migrated.is_empty():
+		return
+	check.call((migrated.slots as Dictionary).size() == 12,
+		"save: migration fills the six slots an old save never had")
+	check.call(int(migrated.camp) == camp and int(migrated.gold) == gold
+		and (migrated.cleared as Array) == cleared,
+		"save: migration keeps camp / gold / cleared exactly as they were")
+	check.call((migrated.party_b as Array).is_empty(), "save: migration never invents a second team")
+	var kept := true
+	var visuals := {}
+	for slot_id in six:
+		var before: Dictionary = six[slot_id]
+		var after: Dictionary = migrated.slots.get(slot_id, {})
+		if String(after.get("archetype", "")) != String(before.get("archetype", "")) \
+			or String(after.get("name", "")) != String(before.get("name", "")):
+			kept = false
+	for slot_id in migrated.slots:
+		var visual := String((migrated.slots[slot_id] as Dictionary).get("visual", ""))
+		if visual.is_empty() or visuals.has(visual):
+			kept = false
+		visuals[visual] = true
+	check.call(kept, "save: migration keeps every old slot's job and nickname, and gives each slot its own portrait")
 
 
 ## 大厅面板必须挂在营地页上：挂在别处、或者根本没挂上，玩家就还是找不到招募入口。

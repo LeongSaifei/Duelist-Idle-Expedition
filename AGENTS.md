@@ -25,7 +25,7 @@
 # 架构、存档与验收约定
 
 - **MVC 边界与交互安全**：View 只读取 `snapshot()` 副本并发出信号，不直接修改模型或读写存档；所有状态变更经控制器调用 `GameModel.execute()` 并重新校验。启动、读档、切页与调整成员绝不自动触发战斗。
-- **存档演进与隔离**：游戏进度现行格式为 `SaveStore.CURRENT_VERSION = 9`（`user://expedition_v1.json`，界面与音频偏好独立存于 `user://interface_settings.cfg`）；新增持久字段须同步更新 `scripts/services/save_store.gd` 白名单校验与旧档平滑迁移。测试、预览与截图工具一律使用隔离存档，禁止读写或覆盖玩家真实存档。
+- **存档演进与隔离**：游戏进度现行格式为 `SaveStore.CURRENT_VERSION = 11`（`user://expedition_v1.json`，界面与音频偏好独立存于 `user://interface_settings.cfg`）；新增持久字段须同步更新 `scripts/services/save_store.gd` 白名单校验与旧档平滑迁移。测试、预览与截图工具一律使用隔离存档，禁止读写或覆盖玩家真实存档。
 - **变更验证与文档同步**：
   - 素材或路径变更后依次执行 `python3 tools/check_asset_layout.py`、Godot 无头导入（`--headless --path . --editor --import --quit`）与全量回归（`--headless --path . --script tests/test_runner.gd`）；涉及历史归档或角色目录时同步运行 `python3 tools/sprite_cleanup/verify_current.py --archive`。
   - UI 改动须截取实机运行图逐页复核光影、对比度与排版，并通过相应原生/无头回归测试（完整命令见 [检查与验收](docs/development/testing.md)）。

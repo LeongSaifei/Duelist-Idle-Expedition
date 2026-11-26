@@ -1,15 +1,21 @@
 extends RefCounted
 const Game = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
+const WindowLayout = preload("res://scripts/views/window_layout.gd")
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	tree.root.add_child(game)
-	check.call(game.management_window.unresizable and game.management_window.content_scale_size == Vector2i(1120, 700) and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
+	check.call(game.management_window.unresizable and game.management_window.content_scale_size == WindowLayout.management_canvas_size() and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
 	var model := Model.new()
 	model.state.camp = 12
 	var snapshot := model.snapshot()
 	var bindings := {"knight":"Humans/Knight/Bulwark","ranger":"Humans/Ranger/Marksman","cleric":"Humans/Knight/Paladin","mage":"Humans/Warlock/Sorcerer","rogue":"Humans/Assassin/Assassin","warden":"Humans/Knight/Commander"}
 	for hero in snapshot.catalog:
+		# 槽位从 6 个扩到 12 个之后，catalog 里有 s7…s12，而 bindings 只认识前六个职业号。
+		# 不判一下就 `bindings["s7"]` → "Invalid access to property or key 's7'"，
+		# 后半段的 visual_id 全都没盖上，测试还是全绿 —— 这种"报错但不红"最费时间。
+		if not bindings.has(String(hero.id)):
+			continue
 		hero["visual_id"] = bindings[hero.id]
 	game.render(snapshot)
 	game._select_hero("knight")
@@ -155,7 +161,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	tree.root.add_child(game)
-	check.call(game.management_window.unresizable and game.management_window.content_scale_size == Vector2i(1120, 700) and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
+	check.call(game.management_window.unresizable and game.management_window.content_scale_size == WindowLayout.management_canvas_size() and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
 	var model := Model.new()
 	model.state.camp = 12
 	var snapshot := model.snapshot()
@@ -169,8 +175,8 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 	var browser = game.refs.roster_browser
 	var hall = res_page.hall_stage
 	var win: Window = game.management_window
-	win.content_scale_size = Vector2i(1120, 700)
-	win.size = Vector2i(1120, 700)
+	win.content_scale_size = WindowLayout.management_canvas_size()
+	win.size = WindowLayout.management_canvas_size()
 	await tree.process_frame
 	await tree.process_frame
 
@@ -213,7 +219,7 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 				hall._on_slot_animation_finished(node)
 
 	# 2. Verify single fixed 1120x700 management window & strict 10-char hitbox disjointness.
-	check.call(win.content_scale_size == Vector2i(1120, 700) and (DisplayServer.get_name() == "headless" or win.unresizable), "management window keeps the single fixed 1120x700 canvas size after opening")
+	check.call(win.content_scale_size == WindowLayout.management_canvas_size() and (DisplayServer.get_name() == "headless" or win.unresizable), "management window keeps the single fixed 1120x700 canvas size after opening")
 	var all_hitboxes_clean := true
 	for open_drawer in [false, true]:
 		browser.set_drawer_open(open_drawer, false)

@@ -233,6 +233,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	game.expedition.set_battle({"map": Expedition.map_of(0), "waves": 1, "wave": 0, "units": [], "elapsed": 10.0,
 		"settlement": {"won": true, "gold": 10, "wood": 5, "metals": 0, "first_clear": true, "has_next": true,
 			"codex_new": [{"id": "Monsters/Undead/Scout", "name": "斥候", "kind": "defeated"}]}})
+	game.expedition.focus_team(0)
 	await tree.process_frame
 	check.call(game.expedition.battle_layer.settle_codex_button.visible
 		and game.expedition.battle_layer.settle_codex_button.text.contains("斥候"),

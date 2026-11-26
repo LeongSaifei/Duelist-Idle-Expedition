@@ -954,7 +954,6 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	_present_growth_feedback(previous,data)
 	call_deferred("_sync_adaptive_drawer_box")
 
-
 func _present_inline_stat_deltas(data: Dictionary) -> void:
 	var owned := bool(data.get("owned", false))
 	var capped := bool(data.get("level_at_limit", false))

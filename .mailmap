@@ -1,0 +1,8 @@
+# Map multiple local/remote Git identities of the same contributor to a single
+# canonical identity without rewriting commit history.
+# See `git help mailmap` for format details.
+
+anilynwang <anilynwang@gmail.com> wangyanllin <12073981+wangyanllin@user.noreply.gitee.com>
+Saifei Leong <liangsf24@mails.tsinghua.edu.cn> Saifei Liang <liangsf24@mails.tsinghua.edu.cn>
+f013396 <192868154+f013396@users.noreply.github.com> f013396 <1986807138@qq.com>
+f013396 <192868154+f013396@users.noreply.github.com> 你的名字 <your_email@example.com>

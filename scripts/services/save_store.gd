@@ -9,8 +9,8 @@ const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-##   v5 槽位身份 / v6 待领成就 / v7 建营时间戳 / v8 建营首日日期与营历每日产出账本 / v9 异闻图鉴 / v10 营地邻里情谊
-const CURRENT_VERSION := 10
+##   v5 槽位身份 / v6 待领成就 / v7 建营时间戳或双队 party_b / v8 营历每日产出账本 / v9 异闻图鉴 / v10 营地邻里情谊 / v11 双队 party_b 与 12 槽位统一
+const CURRENT_VERSION := 11
 const MAX_DAILY_LOGS := 400
 const DAILY_LOG_KEYS := ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metals", "offline_s", "battles"]
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
@@ -222,7 +222,9 @@ static func validate(raw: Variant) -> Dictionary:
 	if result.region > result.unlocked or not source.get("auto_advance") is bool:
 		return {}
 	result.auto_advance = source.auto_advance
-	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.HEROES.size():
+	# 上限必须是**旅团名额**（12），不是职业数（6）。写死 HEROES.size() 的时候，
+	# 玩家招到第 7 个人就会连写盘都过不了校验，整份档又被判成损坏。
+	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.ROSTER_LIMIT:
 		return {}
 	# 身份映射（槽位 → 职业 + 名字）先落位：成员里的 spec 校验要靠它才知道这人是哪一行。
 	var slots := _slots_block(source.get("slots", null))
@@ -264,13 +266,24 @@ static func validate(raw: Variant) -> Dictionary:
 		if not talent.is_empty():
 			member_row["talent"] = talent
 		result.roster.append(member_row)
-	if not source.get("party") is Array or source.party.is_empty() or source.party.size() > Data.PARTY_LIMIT:
-		return {}
-	result.party = []
-	for id in source.party:
-		if not id is String or not ids.has(id) or result.party.has(id):
+	# 两支队伍：一队沿用 `party`（必须非空），二队 `party_b` 可以为空。
+	# **人员不许跨队重复** —— 这是"同一成员不能同时在两队"的存档执法点，
+	# 模型里的 can_join() 是第二道；两道都挡，是因为改存档比点按钮容易得多。
+	var claimed := {}
+	for team in Data.EXPEDITION_TEAMS:
+		var key := String(Data.PARTY_KEYS[team])
+		var raw_team: Variant = source.get(key, [] if team > 0 else null)
+		if not raw_team is Array or raw_team.size() > Data.PARTY_LIMIT:
 			return {}
-		result.party.append(id)
+		if team == 0 and raw_team.is_empty():
+			return {}
+		var team_ids: Array = []
+		for id in raw_team:
+			if not id is String or not ids.has(id) or claimed.has(id):
+				return {}
+			claimed[id] = true
+			team_ids.append(id)
+		result[key] = team_ids
 	# 成就字段是后加的：旧存档没有它，按"未达成任何成就"处理，不判损坏。
 	var unlocked: Array = []
 	if source.has("achievements"):
@@ -439,7 +452,14 @@ static func _slots_block(source: Variant) -> Dictionary:
 		var hero_name := String(entry.get("name", ""))
 		if Data.hero(archetype).is_empty() or hero_name.strip_edges().is_empty():
 			return {}
-		block[key] = {"archetype": archetype, "name": hero_name}
+		var row := {"archetype": archetype, "name": hero_name}
+		# 立绘是 v7 才进档的：老档没有这一项是**合法**的（读档时 normalize_slots
+		# 按职业补一张），但写下来的就必须原样还回去 —— 否则每读一次档，
+		# 玩家队伍的脸都会重新分一次，同职业的两个槽位还会换位。
+		var visual: Variant = entry.get("visual", null)
+		if visual is String and not String(visual).strip_edges().is_empty():
+			row["visual"] = String(visual)
+		block[key] = row
 	return block
 
 
@@ -475,12 +495,13 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		# Older versions paid every recorded unlock immediately.
 		migrated.version = 6
 		migrated.pending_achievement_rewards = []
-	if int(migrated.version) == 6:
-		migrated.version = 7
-		var last: Variant = migrated.get("last_seen")
-		migrated.created_at = int(last) if _whole(last, 1, 4102444800) else int(Time.get_unix_time_from_system())
+	if int(migrated.get("version", 6)) <= 6:
+		migrated = _migrate_v6(migrated)
 	if int(migrated.version) == 7:
 		migrated.version = 8
+		if not _whole(migrated.get("created_at"), 1, 4102444800):
+			var last_v7: Variant = migrated.get("last_seen")
+			migrated["created_at"] = int(last_v7) if _whole(last_v7, 1, 4102444800) else int(Time.get_unix_time_from_system())
 		var created: int = int(migrated.get("created_at", int(Time.get_unix_time_from_system())))
 		var seen: int = int(migrated.get("last_seen", created))
 		if not (migrated.get("first_play_date") is String and Data.is_valid_date_string(String(migrated.get("first_play_date")))):
@@ -497,6 +518,57 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		if not migrated.get("npc_bonds") is Dictionary:
 			migrated["npc_bonds"] = CampNpcs.default_state()
 		Codex.sync_from_progress(migrated, false)
+	if int(migrated.version) == 10:
+		migrated = _migrate_v10(migrated)
+	return migrated
+
+
+## 补齐双队 `party_b` 与 12 槽位身份映射（同时兼容 v6→v7 与本地 v7–v10→v11 升级）。
+static func _ensure_parallel_slots(migrated: Dictionary) -> void:
+	if not migrated.get("party_b") is Array:
+		migrated["party_b"] = []
+	var defaults := Data.identity_slots()
+	var slots: Dictionary = {}
+	if migrated.get("slots") is Dictionary:
+		slots = (migrated.get("slots") as Dictionary).duplicate(true)
+	for slot_id in Data.SLOTS:
+		var key := String(slot_id)
+		if slots.has(key):
+			continue
+		slots[key] = (defaults[key] as Dictionary).duplicate(true)
+	var member_ids: Array = []
+	if migrated.get("roster") is Array:
+		for member in migrated.roster:
+			if member is Dictionary:
+				member_ids.append(String(member.get("id", "")))
+	migrated["slots"] = Data.normalize_slots(slots, member_ids)
+
+
+## v6→v7：补建营时间戳、二队字段，并把 6 个槽位扩到 12 个。
+##
+## **不替玩家编一支队伍** —— 老档的二队就是空的，让玩家自己决定要不要分兵；
+## 自动拽走一队的人会让人打开游戏就发现队伍瘦了。
+##
+## **槽位必须在这里补齐**：`_slots_block()` 要求十二个槽位一个不少，而 v6 及更早的档
+## 只认识前六个号。少一个就把整份存档判成"损坏" —— 玩家打开游戏看到的是**新旅团**，
+## 原来的档被改名成 `.damaged`。（2026-11-25 真事，别再踩。）
+## 补齐用 `identity_slots()` 的默认身份再走一遍 `normalize_slots`：老六个槽位的职业、
+## 名字、立绘原样保留，新六个拿到合法职业和不撞车的立绘。
+static func _migrate_v6(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 7
+	if not _whole(migrated.get("created_at"), 1, 4102444800):
+		var last: Variant = migrated.get("last_seen")
+		migrated["created_at"] = int(last) if _whole(last, 1, 4102444800) else int(Time.get_unix_time_from_system())
+	_ensure_parallel_slots(migrated)
+	return migrated
+
+
+## v10→v11：把此前独立演进的 6 槽位 v7–v10 存档平滑并入 12 槽位与双队 `party_b`。
+static func _migrate_v10(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 11
+	_ensure_parallel_slots(migrated)
 	return migrated
 
 

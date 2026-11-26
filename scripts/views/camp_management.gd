@@ -1971,7 +1971,7 @@ func _upgrade_benefits(snapshot: Dictionary) -> PackedStringArray:
 	var parts := PackedStringArray()
 	if int(camp.get("next_level_cap", snapshot.level_cap)) > int(snapshot.level_cap):
 		parts.append("修习上限 %d→%d" % [snapshot.level_cap, camp.next_level_cap])
-	for entry in [["出征席位", "party_limit", Data.party_cap(int(camp.level) + 1)], ["旅团名额", "roster_limit", Data.roster_cap(int(camp.level) + 1)], ["职业种类", "job_limit", Data.job_cap(int(camp.level) + 1)]]:
+	for entry in [["每队出征上限", "party_limit", Data.party_cap(int(camp.level) + 1)], ["旅团名额", "roster_limit", Data.roster_cap(int(camp.level) + 1)], ["职业种类", "job_limit", Data.job_cap(int(camp.level) + 1)]]:
 		if int(entry[2]) > int(snapshot.get(entry[1], entry[2])):
 			parts.append("%s %d→%d" % [entry[0], snapshot[entry[1]], entry[2]])
 	for entry in [["金币", "gold_per_tick", "next_gold_per_tick"], ["木材", "wood_per_tick", "next_wood_per_tick"]]:
@@ -2082,7 +2082,7 @@ func _present_capacity(snapshot: Dictionary, capped := false) -> void:
 		tile.get_node("Body/Value").add_theme_color_override("font_color", val_col)
 		tile.tooltip_text = title + (" · 已满\n" if full else "\n") + _next(int(snapshot.get(entry[2], -1)))
 		if key == "Party":
-			tile.tooltip_text += "\n编队费用 %d / %d · 在远征调整编队" % [snapshot.get("party_cost", 0), snapshot.get("party_budget", 0)]
+			tile.tooltip_text += "\n一队、二队各自使用此上限 · 编队费用 %d / %d · 在居所或远征调整编队" % [snapshot.get("party_cost", 0), snapshot.get("party_budget", 0)]
 		elif key == "Roster":
 			var v_cnt: int = snapshot.get("lobby", []).size() if snapshot.has("lobby") else _visitor_count
 			_roster_can_recruit = (not full) and v_cnt > 0
@@ -2091,7 +2091,6 @@ func _present_capacity(snapshot: Dictionary, capped := false) -> void:
 				tile.tooltip_text += "\n点击前往招贤茶寮招募新成员"
 	capacity_grid.get_node("Training/Body/Caption").set_description("修习")
 	capacity_grid.get_node("Training").tooltip_text = "当前修习上限 %d 级 · 扩建本阵提高上限" % snapshot.level_cap
-
 
 func _present_visitors_status(snapshot: Dictionary) -> void:
 	var count := int(snapshot.get("roster_count", 0))
@@ -2136,7 +2135,7 @@ func _present_result(snapshot: Dictionary) -> void:
 		result_label.hide()
 		return
 	var parts := PackedStringArray(["本阵升至 %d 级" % level])
-	for entry in [["level_cap", "修习上限"], ["party_limit", "出征席位"], ["roster_limit", "旅团名额"], ["job_limit", "职业容量"]]:
+	for entry in [["level_cap", "修习上限"], ["party_limit", "每队出征上限"], ["roster_limit", "旅团名额"], ["job_limit", "职业容量"]]:
 		var delta := int(snapshot.get(entry[0], 0)) - int(_last_snapshot.get(entry[0], 0))
 		if delta > 0:
 			parts.append("%s +%d" % [entry[1], delta])

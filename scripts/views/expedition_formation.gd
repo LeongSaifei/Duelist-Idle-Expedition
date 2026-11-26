@@ -373,11 +373,18 @@ func present(owned: Array, deployed: Array) -> void:
 		card.cover.texture = null
 		card.set_cover(entry.visual)
 		card.caption.text = entry.name
-		card.status.text = "%d级" % entry.level
+		# 已经被**另一队**带走的人：打上队伍角标并直接禁用。
+		# 以前他和待命的人长得一模一样，点下去才被模型拒（"该成员已在一队"），
+		# 玩家只能一个个试过去 —— 给空队编队时根本看不出谁真的能用。
+		var busy := String(entry.get("busy", ""))
+		card.disabled = not busy.is_empty()
+		card.status.text = busy if not busy.is_empty() else "%d级" % entry.level
 		var slot := deployed.find(entry.id)
 		card.set_seat_index(slot)
-		card.tooltip_text = "%s · %d级%s\n%s" % [entry.name, entry.level, entry.job,
-			"已在第 %d 席 · 拖至其他席位换位，或从下方拖出空白处离阵" % (slot + 1) if slot >= 0 else "待命 · 拖入下方席位即可上阵"]
+		var where := "已在第 %d 席 · 拖至其他席位换位，或从下方拖出空白处离阵" % (slot + 1) if slot >= 0 else "待命 · 拖入下方席位即可上阵"
+		if not busy.is_empty():
+			where = "已在%s · 先从那一队移出" % busy
+		card.tooltip_text = "%s · %d级%s\n%s" % [entry.name, entry.level, entry.job, where]
 		card.accessibility_name = card.tooltip_text.replace("\n", "，")
 		card._arrange()
 	grid.columns = maxi(1, owned.size())

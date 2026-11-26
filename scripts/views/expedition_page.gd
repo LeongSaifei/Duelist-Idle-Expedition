@@ -2,6 +2,8 @@ extends VBoxContainer
 ## Preparation sends formation and departure requests to the gameplay modules.
 const Bindings=preload("res://scripts/views/scene_bindings.gd")
 const BattleLayer=preload("res://scripts/views/expedition_battle_layer.gd")
+const TeamTabs=preload("res://scripts/views/expedition_team_tabs.gd")
+const Data=preload("res://scripts/models/game_data.gd")
 const UI=preload("res://scripts/views/ui_theme.gd")
 const Formation = preload("res://scripts/views/expedition_formation.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
@@ -214,6 +216,7 @@ class DeploymentCard extends Formation.Portrait:
 		_clear_drop_hover()
 		if ok:
 			member_dropped.emit(str(data.id))
+
 # Map scenery uses layers 0–5, including the foreground canopy and leaves.
 const MAP_OVERLAY_Z := 6
 const Library=preload("res://scripts/views/character_library.gd")
@@ -221,17 +224,20 @@ signal stage_selection_requested
 signal team_selection_requested
 signal party_member_requested(id: String)
 signal party_remove_requested(id: String)
+signal party_slot_requested(id: String, slot: int)
 signal start_requested
 signal expand_requested
-signal party_slot_requested(id: String, slot: int)
 signal stage_location_requested(id: String)
 signal abort_requested
+signal close_requested
 signal battle_pause_toggled
 signal battle_speed_requested(speed: float)
 signal settle_action_requested(action: String)
 signal settlement_state_changed(waiting: bool)
 signal sound_requested(kind: String, volume_db: float)
 signal codex_monster_requested(visual_id: String)
+## 底部切了队伍。控制器据此把浮窗/摘要换成那一队。
+signal team_selected(team: int)
 var team_button: Button
 var start_button: Button
 var stage_summary: Label
@@ -253,15 +259,28 @@ var party_grid: GridContainer
 var party_empty: Label
 var provider_available:=false
 var selection_valid:=false
+var formation := Formation.new()
 var battle_layer: Control
+## 底部选中的队伍（编队、选关、出征都作用于它）。
+var selected_team:=0
+## 正在看哪一队：-1 = 看地图。手动出征成功后切到对应战场。
+var viewing_team:=-1
+## 每一队的最后一帧战斗快照 / 地图 / 摘要。切标签时按队取，不重算。
+var team_snaps:={}
+var team_maps:={}
+var team_prep:={}
+var team_tabs: Control
+var team_picker: BoxContainer
+var team_cards: Array[Button]=[]
 var maintenance_banner: PanelContainer
 var maintenance_mode:=false
 var battle_running:=false
 var party_entries: Array=[]
 var party_cards: Array[Button]=[]
 var _party_signature:=""
+## 最近一次来自模型快照的编队投影。切队伍时用它重画，不必再等一次模型推送。
+var _projection: Dictionary={}
 var _selected_details: Dictionary={}
-var formation := Formation.new()
 var _motion_enabled:=true
 var _departing:=false
 var _departure_token:=0
@@ -305,7 +324,7 @@ func _ready() -> void:
 	team_button.pressed.connect(_toggle_formation)
 	start_button.pressed.connect(_request_start)
 	compact_view.get_node("Button").pressed.connect(func():expand_requested.emit())
-	_skin();_build_maintenance();_build_battle_layer()
+	_skin();_build_maintenance();_build_battle_layer();_build_tabs();_build_team_picker()
 	formation.z_index = MAP_OVERLAY_Z + 1
 	formation.quick_toggle_requested.connect(_quick_toggle_member)
 	formation.reserve_hovered.connect(_on_reserve_hovered)
@@ -436,8 +455,10 @@ func _skin() -> void:
 	team_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	team_button.tooltip_text = "展开备战名录，拖入或换位出战队员"
 	UI.style_chest_clasp_button(team_button, 12.0, 9.0)
+	party_count.tooltip_text = "当前出战人数 / 出战上限"
 	# Hide redundant "3 / 5" counter — the 5 visible deployment slots communicate count directly!
 	party_count.visible = false
+	preparation_row.get_parent().z_index = MAP_OVERLAY_Z
 	var team_col := team_button.get_parent() as VBoxContainer
 	if team_col != null:
 		team_col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -783,6 +804,109 @@ func _build_battle_layer() -> void:
 	battle_layer.settle_action.connect(func(action):settle_action_requested.emit(action))
 	battle_layer.sound_requested.connect(func(kind: String, vol: float): sound_requested.emit(kind, vol))
 	battle_layer.codex_requested.connect(func(id: String): codex_monster_requested.emit(id))
+
+## 悬浮标签行：仅在存在活跃远征时浮现，不占用顶部栏位，保持舆图与战场 100% 通铺。
+func _build_tabs() -> void:
+	team_tabs=TeamTabs.new();team_tabs.name="TeamTabs"
+	team_tabs.z_index = MAP_OVERLAY_Z + 1
+	team_tabs.visible = false
+	arena_host.add_child(team_tabs)
+	team_tabs.view_requested.connect(_on_tab_viewed)
+	_position_team_tabs()
+
+
+func _position_team_tabs() -> void:
+	if team_tabs == null:
+		return
+	if battle_running:
+		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		team_tabs.offset_left = 14.0
+		team_tabs.offset_top = 12.0
+	else:
+		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		team_tabs.offset_top = 14.0
+
+## 底部选队：编队、选关、出征都作用于这里选中的那一队。
+func _build_team_picker() -> void:
+	team_picker=HBoxContainer.new()
+	team_picker.name="TeamPicker"
+	team_picker.add_theme_constant_override("separation",4)
+	var heading := team_button.get_parent()
+	if heading != null:
+		heading.add_child(team_picker)
+		heading.move_child(team_picker, 0)
+	else:
+		dashboard.add_child(team_picker)
+	var group:=ButtonGroup.new()
+	for i in Data.EXPEDITION_TEAMS:
+		var button:=Button.new()
+		button.toggle_mode=true;button.button_group=group
+		button.theme_type_variation=&"TabButton"
+		button.custom_minimum_size=Vector2(0,22)
+		button.focus_mode=Control.FOCUS_NONE
+		button.text="一队" if i==0 else "二队"
+		button.pressed.connect(_on_team_card_pressed.bind(i))
+		team_picker.add_child(button)
+		team_cards.append(button)
+	_on_team_card_pressed(0)
+
+func _on_team_card_pressed(index: int) -> void:
+	_set_selected_team(index, true)
+
+func _on_tab_viewed(index: int) -> void:
+	# 点了一个已经没有战场的队（比如刚结算完返回地图）：退回地图，不要显示空战场。
+	viewing_team = index if index < 0 or team_snaps.has(index) else -1
+	if viewing_team >= 0:
+		_set_selected_team(viewing_team, false)
+	_refresh_tabs()
+	_render_view()
+	# 主动点开一支有战报的队伍 = 玩家就是要看那份战报，焦点直接给它主操作。
+	if viewing_team >= 0:
+		battle_layer.call_deferred("focus_settlement")
+
+func focus_team(index: int) -> void:
+	if not team_snaps.has(index):
+		return
+	_on_tab_viewed(index)
+
+func _set_selected_team(index: int, announce: bool) -> void:
+	var next_team := clampi(index, 0, Data.EXPEDITION_TEAMS - 1)
+	if next_team != selected_team:
+		close_formation()
+	selected_team = next_team
+	if selected_team < team_cards.size():
+		team_cards[selected_team].set_pressed_no_signal(true)
+	if not _projection.is_empty():
+		_party_signature=""
+		present_party(_projection)
+	_render_map();_render_preparation();_refresh_tabs()
+	if announce: team_selected.emit(selected_team)
+
+## 标签内容全部从"这一队有没有战场"推出来，不另存一套状态：
+## 有快照 = 有标签；快照里有结算 = 显示战报与倒计时。
+func _refresh_tabs() -> void:
+	if team_tabs==null: return
+	var keep: Array=[-1]
+	team_tabs.set_tab(-1,"地图",false,"回到地图，选择关卡")
+	for team_index in team_snaps.keys():
+		var snap: Dictionary = team_snaps[team_index]
+		var settlement: Dictionary = snap.get("settlement", {})
+		var label: String = "一队" if team_index==0 else "二队"
+		var tip := label
+		if settlement.is_empty():
+			label += " · " + str(snap.get("stage_name","作战中"))
+			tip = str(snap.get("stage_name","")) + " · 作战中"
+		else:
+			var left := int(settlement.get("countdown",0))
+			label += " · 战报" + ("" if left<=0 else " %ds"%left)
+			tip = str(settlement.get("reason",""))
+		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),tip)
+		keep.append(team_index)
+	team_tabs.drop_extra(keep)
+	team_tabs.select(viewing_team)
+	team_tabs.visible = not team_snaps.is_empty()
+	_position_team_tabs()
+
 func _arrange() -> void:
 	if dashboard == null or not is_inside_tree(): return
 	var portrait_size := Vector2(62, 74)
@@ -794,9 +918,18 @@ func _arrange() -> void:
 	preparation_row.add_theme_constant_override("separation", 16)
 	map_view.custom_minimum_size.y = 160
 
-func set_map(texture: Texture2D,locations: Array,selected_id:="") -> void:
+func set_map(texture: Texture2D,locations: Array,selected_id:="",team_index:=0) -> void:
+	team_maps[team_index] = {"texture": texture, "locations": locations, "selected_id": selected_id}
+	# 不是当前选中的队伍就先存着：底下切回来的时候直接渲染，不用再问一次 provider。
+	if team_index != selected_team: return
+	_render_map()
+
+func _render_map() -> void:
+	var data: Dictionary = team_maps.get(selected_team, {})
+	var locations: Array = data.get("locations", [])
+	var selected_id := str(data.get("selected_id", ""))
 	var previous:=str(_selected_details.get("id",""))
-	map_view.set_map(texture,locations,selected_id)
+	map_view.set_map(data.get("texture"),locations,selected_id)
 	_selected_details={}
 	for entry in locations:
 		if str(entry.get("id", "")) == selected_id:
@@ -1091,33 +1224,51 @@ func _slot_pressed(slot: int) -> void:
 		if not formation.selected_id.is_empty():
 			party_slot_requested.emit(formation.selected_id, slot)
 	elif slot < party_entries.size():
-		party_member_requested.emit(party_entries[slot].id)
+		party_member_requested.emit(String(party_entries[slot].id))
 	else:
 		_toggle_formation()
 
+
 func present_party(projection: Dictionary) -> void:
+	_projection = projection
+	# 编队网格显示的是**选中那一队**的成员，不是"全部出战成员"。
+	var teams: Array = projection.get("teams", [])
+	var row: Dictionary = teams[selected_team] if selected_team < teams.size() else {}
+	var deployed: Array = row.get("ids", projection.get("party", []))
+	var limit := int(row.get("cap", projection.get("party_limit", deployed.size())))
+	var cost := int(row.get("cost", projection.get("party_cost", 0)))
+	var budget := int(row.get("budget", projection.get("party_budget", 0)))
+	var locked := bool(row.get("locked", false))
+	var other_busy := {}
+	for t in teams.size():
+		if t == selected_team:
+			continue
+		var label := str(teams[t].get("label", "一队" if t == 0 else "二队"))
+		for mid in teams[t].get("ids", []):
+			other_busy[str(mid)] = label
 	var owned: Array = []
-	var by_id := {}
 	for id in projection.get("members", {}):
 		var data: Dictionary = projection.members[id]
 		if not data.get("owned", false): continue
 		var hero: Dictionary = data.hero
-		var entry := {"id": id, "name": hero.name, "job": hero.job,
-			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1))}
-		owned.append(entry)
-		by_id[id] = entry
-	var deployed: Array = projection.get("party", [])
-	var limit := int(projection.get("party_limit", deployed.size()))
-	var cost := int(projection.get("party_cost", 0))
-	var budget := int(projection.get("party_budget", 0))
-	var signature := JSON.stringify([owned, deployed, limit, cost, budget])
-	if signature == _party_signature: return
-	_party_signature = signature
+		owned.append({"id": id, "name": hero.name, "job": hero.job,
+			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1)),
+			"busy": str(other_busy.get(str(id), ""))})
 	var entries: Array = []
 	for id in deployed:
-		if by_id.has(id): entries.append(by_id[id])
+		var data: Dictionary = projection.get("members", {}).get(id, {})
+		if data.is_empty():
+			continue
+		var hero: Dictionary = data.hero
+		entries.append({"id": id, "name": hero.name, "job": hero.job,
+			"visual": str(hero.get("visual_id", "")), "level": int(data.member.get("level", 1))})
+	var signature := JSON.stringify([owned, entries, limit, cost, budget, selected_team, locked])
+	if signature == _party_signature: return
+	_party_signature = signature
 	if _departing and party_entries != entries: _cancel_departure()
 	party_entries = entries
+	if locked:
+		close_formation()
 	formation.present(owned, deployed)
 	formation.set_budget(cost, budget)
 	while party_cards.size() > limit:
@@ -1154,21 +1305,43 @@ func present_party(projection: Dictionary) -> void:
 			card.status.text = "Lv.%d" % entry.level
 			card.tooltip_text = "%s · %d级%s（%s）\n拖动换位 · 拖出空白处离阵 · 左键详情" % [entry.name, entry.level, entry.job, card.slot_role]
 		card._arrange()
-	party_count.text = "%d / %d" % [entries.size(), limit]
-	party_empty.visible = owned.is_empty()
+	party_count.text = "%d / %d%s" % [entries.size(), limit, " · 远征中" if locked else ""]
+	party_empty.visible = entries.is_empty()
 	party_grid.visible = limit > 0
+	team_button.disabled = locked
+	team_button.tooltip_text = "该队正在远征，结束或撤退后可调整编队" if locked else "展开备战名录，拖入或换位出战队员"
 	_arrange()
 	_refresh_buttons()
 
-func set_battle(snapshot: Dictionary) -> void:
+
+func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
-	battle_running=not snapshot.is_empty()
-	if battle_running:_cancel_departure()
+	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。
+	if snapshot.is_empty():
+		team_snaps.erase(team_index)
+	else:
+		team_snaps[team_index] = snapshot
+	_refresh_tabs()
+	if viewing_team >= 0 and not team_snaps.has(viewing_team):
+		viewing_team = -1
+	_render_view()
+
+
+## 按"正在看哪一队"决定战场层显示什么。**出征不经过这里**：
+## 开战只是让 team_snaps 多一条，viewing_team 不动，所以玩家仍然站在地图上。
+func _render_view() -> void:
+	var snapshot: Dictionary = team_snaps.get(viewing_team, {}) if viewing_team >= 0 else {}
+	battle_running = not snapshot.is_empty()
+	if battle_running: _cancel_departure()
 	battle_layer.set_snapshot(snapshot)
 	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
+	if battle_running:
+		close_formation()
+		map_view.hide()
+	else:
+		map_view.visible = not (maintenance_mode and not provider_available)
+	_position_team_tabs()
 	_refresh_maintenance_layout()
-	if battle_running:map_view.hide()
-	else:map_view.visible=not (maintenance_mode and not provider_available)
 func _build_maintenance() -> void:
 	maintenance_banner=PanelContainer.new();maintenance_banner.visible=false
 	maintenance_banner.add_theme_stylebox_override("panel",UI.ornament("fdf3e2","c9a25e",10))
@@ -1186,35 +1359,50 @@ func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
 	status.visible=not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
 	dashboard.visible=not battle_running and not unavailable
-	if battle_running or unavailable: close_formation()
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
 	_arrange()
-func set_provider_available(value: bool) -> void:
+func set_provider_available(value: bool, _team_index := 0) -> void:
 	provider_available=value
 	if not value:
 		close_formation()
-		_cancel_departure();set_map(null,[]);set_battle({});reset_preparation()
-	else:map_view.visible=not battle_running
-	map_view.set_available(value);_refresh_chapter_bar();_refresh_maintenance_layout();_refresh_buttons()
-func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String) -> void:
-	stage_summary.text=stage_text;team_summary.text=team_text;selection_valid=valid
+		_cancel_departure()
+		team_maps.clear();team_prep.clear();team_snaps.clear()
+		selected_team=0;viewing_team=-1
+		_render_map();_render_view();reset_preparation()
+	else:
+		map_view.visible=not battle_running
+	map_view.set_available(value);_refresh_chapter_bar();_refresh_tabs();_refresh_maintenance_layout();_refresh_buttons()
+
+func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0) -> void:
+	team_prep[team_index]={"stage":stage_text,"team":team_text,"valid":valid,"reason":reason}
+	# 摘要只显示选中的那一队；另一队的更新先存着，切过去时立刻是对的。
+	if team_index != selected_team: return
+	_render_preparation()
+
+func _render_preparation() -> void:
+	var data: Dictionary = team_prep.get(selected_team, {
+		"stage":"尚未选择关卡","team":"尚未选择队伍","valid":false,
+		"reason":"请选择关卡和队伍。" if provider_available else "远征功能暂未开放。"})
+	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
+	selection_valid=bool(data.valid)
 	if _locked_preview.is_empty():
-		status.text = reason
-		status.tooltip_text = reason
-		status.visible = not valid and dashboard.visible and not _selected_details.is_empty()
-	stage_name.tooltip_text = stage_text + "\n" + team_text
-	if not valid and _departing:_cancel_departure()
+		status.text=str(data.reason)
+		status.tooltip_text=str(data.reason)
+		status.visible = not selection_valid and dashboard.visible and not _selected_details.is_empty()
+	stage_name.tooltip_text = str(data.stage) + "\n" + str(data.team)
+	if not selection_valid and _departing:_cancel_departure()
 	_refresh_buttons()
+
 func reset_preparation() -> void:
 	_locked_preview = {}
 	close_formation()
 	_cancel_departure()
-	set_preparation("尚未选择关卡","尚未选择队伍",false,"请选择关卡和队伍。" if provider_available else "远征功能暂未开放。")
+	team_prep.clear()
+	_render_preparation()
 func set_compact(value: bool) -> void:
 	full_view.visible=not value;compact_view.visible=value
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
-	formation.set_motion_enabled(value)
 	if map_view!=null:map_view.set_motion_enabled(value)
 	for card in party_cards:card.set_motion_enabled(value)
 	if enemy_strip != null:
@@ -1227,8 +1415,14 @@ func set_motion_enabled(value: bool) -> void:
 			if child.has_method("set_motion_enabled"):
 				child.set_motion_enabled(value)
 	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
+func _selected_team_locked() -> bool:
+	var teams: Array = _projection.get("teams", [])
+	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))
+
 func _refresh_buttons() -> void:
-	team_button.disabled=not provider_available or _departing
+	var team_locked := _selected_team_locked()
+	team_button.disabled=not provider_available or _departing or team_locked
+	team_button.tooltip_text = "当前队伍正在远征，结束或撤退后可调整编队" if team_locked else "展开备战名录，拖入或换位出战队员"
 	start_button.disabled = not provider_available or not selection_valid or _departing or not _locked_preview.is_empty()
 	start_button.tooltip_text=status.text if start_button.disabled else "进入选定战场（双击关卡棋子或按 Enter 亦可直接出征）"
 	for card in party_cards:card.disabled=not provider_available or _departing
@@ -1253,7 +1447,6 @@ func _build_loading() -> void:
 	loading_overlay.hide()
 func _cancel_if_hidden() -> void:
 	if not is_visible_in_tree() or not get_window().visible:
-		close_formation()
 		if _departing: _cancel_departure()
 func _cancel_departure() -> void:
 	_departure_token+=1;_departing=false
@@ -1267,7 +1460,6 @@ func _show_loading_error(message: String) -> void:
 
 func _request_start() -> void:
 	if not provider_available or not selection_valid or _departing:return
-	close_formation()
 	# Providers without detailed art projections retain their synchronous request contract.
 	if _selected_details.is_empty() or not _selected_details.has("enemy_visuals"):
 		selection_valid=false;_refresh_buttons();start_requested.emit();return

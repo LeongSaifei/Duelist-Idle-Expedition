@@ -33,6 +33,11 @@ var battle_view: Control
 var hud: PanelContainer
 var stage_label: Label
 var battle_notice: Label
+## 关卡名旁边那一小块"一队 / 二队"。两支队伍可以同时在不同关卡上打，
+## 顶部不写清楚是哪一队，玩家切过来只会看到"同一关有两个进度"的错觉。
+var team_label: Label
+## 参战名单（名字 · 职业），悬浮与小窗时可退化为人数提示。
+var roster_label: Label
 var battle_detail: Label
 var wave_label: Label
 var wave_bar: ProgressBar
@@ -918,7 +923,6 @@ func _build_hud() -> void:
 	hud.offset_top = 6
 	hud.offset_bottom = 48
 	add_child(hud)
-
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_theme_constant_override("separation", 3)
@@ -940,6 +944,11 @@ func _build_hud() -> void:
 	stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.add_child(stage_label)
+
+	team_label = _hud_label("", 11, Color("f6d487"))
+	team_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	team_label.visible = false
+	caption_row.add_child(team_label)
 
 	wave_label = _hud_label("第 1/3 波", 11, Color("ebdcb9"))
 	wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -966,6 +975,13 @@ func _build_hud() -> void:
 	wave_bar.add_theme_stylebox_override("background", _wave_track)
 	wave_bar.add_theme_stylebox_override("fill", _wave_fill)
 	col.add_child(wave_bar)
+
+	roster_label = _hud_label("", 10, Color("e6d8bd"))
+	roster_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	roster_label.visible = false
+	col.add_child(roster_label)
 
 	battle_notice = _hud_label("", 12, HUD_IVORY)
 	battle_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1226,7 +1242,6 @@ func _sync_controls_alpha() -> void:
 		return
 	_controls_tween = create_tween()
 	_controls_tween.tween_property(controls_bar, "modulate:a", target, 0.16)
-
 
 func _reset_wave_highlight() -> void:
 	if _wave_tween != null:
@@ -1586,6 +1601,7 @@ func _update_hud(snapshot: Dictionary) -> void:
 
 	var settlement: Dictionary = snapshot.get("settlement", {})
 	var live := settlement.is_empty()
+	_update_roster(snapshot)
 	battle_view.set_camera_enabled(live)
 	_sync_ally_strip(snapshot.get("units", []), live)
 	_sync_camera_reset_visibility()
@@ -1821,6 +1837,53 @@ func _check_ending_visibility() -> void:
 			_finish_ending()
 
 
+## 战场顶部"谁在打"那一行。
+##
+## 玩家在标签页之间切换时最容易失去的上下文就是"现在看的是哪一队、队伍里有谁"：
+## 地图上只画钉子，战场里只画小人，两边的名字都对不上。所以这里把名字和职业写死
+## 在 HUD 上 —— 换人不换关的时候，玩家能立刻看出对面那队换了阵容。
+##
+## 高度不够（窗口压到很矮）时退化成"参战 N 人"：一行五个人名折成三四行会把
+## 战场盖掉一半，而那时候玩家更需要看见战场。完整名单留在 tooltip 里。
+func _update_roster(snapshot: Dictionary) -> void:
+	if roster_label == null:
+		return
+	var team := str(snapshot.get("team_label", ""))
+	team_label.text = team
+	team_label.visible = not team.is_empty()
+	var rows: Array = snapshot.get("roster_line", [])
+	if rows.is_empty():
+		var fallback := str(snapshot.get("team", ""))
+		roster_label.visible = not fallback.is_empty()
+		roster_label.text = fallback
+		roster_label.tooltip_text = fallback
+		return
+	roster_label.visible = true
+	var names: Array[String] = []
+	for row in rows:
+		if not row is Dictionary:
+			continue
+		names.append("%s·%s" % [str(row.get("name", "")), str(row.get("job", ""))])
+	var full := " / ".join(names)
+	roster_label.tooltip_text = "%s参战 %d 人：\n%s" % [team, names.size(), full] if not team.is_empty() \
+		else "参战 %d 人：\n%s" % [names.size(), full]
+	if size.y < 320.0:
+		roster_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		roster_label.text = "参战 %d 人" % names.size()
+		return
+	roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	roster_label.text = "参战：" + full
+
+
+## 玩家主动点开这一队的标签时，战报是"刚被打开"的：焦点应该落在它的主操作上。
+## `_focus_settlement` 里那道 `is_ancestor_of` 守卫是给"战报自己冒出来"的场景用的
+## （结算完成时玩家可能正在搜人名，不许被拽走），主动切换标签则要相反。
+func focus_settlement() -> void:
+	if not settle_panel.is_visible_in_tree() or not get_window().visible:
+		return
+	settle_map_button.grab_focus()
+
+
 func _focus_settlement() -> void:
 	if settle_map_button.disabled or not settle_panel.is_visible_in_tree() or not get_window().visible:
 		return
@@ -1835,13 +1898,14 @@ func _show_settlement(data: Dictionary) -> void:
 	var mutual := won and bool(data.get("mutual", false))
 	var first := bool(data.get("first_clear", false))
 	var defeat_reason := str(data.get("defeat_reason", ""))
+	var team := str(data.get("team_label", ""))
 	settle_title.text = "惨胜" if mutual else ("胜利" if won else "失利")
 	if settle_seal is CinnabarSeal:
 		var seal_glyph := "惨" if mutual else ("胜" if won else "败")
 		var seal_col := Color("94612b") if mutual else (Color("a83a2b") if won else Color("5c4f44"))
 		(settle_seal as CinnabarSeal).configure(seal_glyph, seal_col, won)
 
-	settle_stage.text = stage_label.text
+	settle_stage.text = ("%s · %s" % [team, stage_label.text]) if not team.is_empty() else stage_label.text
 	settle_wave.visible = int(data.get("waves", 0)) > 1
 	settle_wave.text = "第 %d/%d 波" % [int(data.get("wave", 0)), int(data.get("waves", 0))]
 	settle_time.text = "用时 %d 秒" % int(data.get("seconds", 0))
@@ -1869,9 +1933,19 @@ func _show_settlement(data: Dictionary) -> void:
 	_populate_settlement_stats(ustats, won)
 	var delay := int(round(float(data.get("delay", 0.0))))
 	var auto := bool(data.get("auto", false))
-	settle_hint.text = ("%d 秒后自动再战" % delay) if auto else ""
-	if not won and not auto:
-		settle_hint.text = _diagnose_defeat(defeat_reason, ustats)
+	# 倒计时走的是模型那边的钟，这里只显示它推过来的剩余秒数（缺省用总时长）。
+	var left := int(data.get("countdown", delay))
+	settle_hint.text = ""
+	if auto:
+		# 文案要说清"自动去哪"：首通进下一关，刷关原地重开 —— 两者差一步，写错会让人以为打丢了进度。
+		settle_hint.text = ("%d 秒后自动进入下一关…" % left) if bool(data.get("auto_next", false)) \
+			else ("%d 秒后自动再战这一关…" % left)
+	if not won:
+		# 输了照样自动重开，但要把"该补什么"一起说 —— 否则玩家只看到又开了一场。
+		var advice := String({"timeout": "补输出或增加出战成员", "wipe": "补生存或调整前排"}.get(
+			defeat_reason, _diagnose_defeat(defeat_reason, ustats)))
+		settle_hint.text = ("%d 秒后自动再战这一关 · %s" % [left, advice]) if auto \
+			else advice + "后再回来挑战。"
 	settle_hint.visible = not settle_hint.text.is_empty()
 	settle_team_button.visible = not won
 	var has_next := bool(data.get("has_next", false))

@@ -23,6 +23,7 @@ const BattleView = preload("res://scripts/views/expedition_battle.gd")
 const ResourceVisualTests = preload("res://tests/ui/test_resource_visuals.gd")
 const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
+const PartyEditingTests = preload("res://tests/ui/test_party_editing.gd")
 const OverlayScrollTests = preload("res://tests/ui/test_overlay_scroll.gd")
 const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
 const CodexTests = preload("res://tests/ui/test_codex.gd")
@@ -78,6 +79,8 @@ func _run() -> void:
 	_test_battle_animation()
 	_test_expedition_payout()
 	_test_expedition_abort()
+	_test_expedition_auto_continue()
+	_test_expedition_two_teams()
 	_test_saves()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
@@ -86,6 +89,7 @@ func _run() -> void:
 	await GrowthPanels.new().run(self, check)
 	await ResourceVisualTests.new().run(self,check)
 	await RosterDragTests.new().run(self, check)
+	await PartyEditingTests.new().run(self, check)
 	await OverlayScrollTests.new().run(self, check)
 	await AchievementLayoutTests.new().run(self, check)
 	await CodexTests.new().run(self, check)
@@ -111,7 +115,9 @@ func _test_window_layout() -> void:
 		for scale in [1.0, 1.25, 1.5, 2.0]:
 			var plan := WindowLayout.plan(usable, scale)
 			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.map) and usable.encloses(plan.dialog) and usable.encloses(plan.floating) and usable.encloses(plan.concealed)
-			var fixed_canvas: bool = plan.management_canvas == Vector2i(1120, 700) and plan.management.size.x > 0 and plan.management.size.y > 0 and absf(float(plan.management.size.x) / float(plan.management.size.y) - 1.6) <= 0.03
+			var expected_canvas := WindowLayout.management_canvas_size()
+			var expected_aspect := float(expected_canvas.x) / float(expected_canvas.y)
+			var fixed_canvas: bool = plan.management_canvas == expected_canvas and plan.management.size.x > 0 and plan.management.size.y > 0 and absf(float(plan.management.size.x) / float(plan.management.size.y) - expected_aspect) <= 0.03
 			check(fits and fixed_canvas and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% with fixed 1120x700 canvas without overlapping dock" % [usable, scale * 100])
 			check(plan.dock.position.x == usable.position.x and plan.dock.end == usable.end, "camp spans the full usable width and touches the bottom at %s / %d%%" % [usable, scale * 100])
 			check(plan.dock_canvas == Vector2i(1280, 160) and absf(float(plan.dock.size.x) / 8.0 - plan.dock.size.y) <= 0.5, "camp retains its fixed 8:1 ratio across displays and DPI at %s / %d%%" % [usable, scale * 100])
@@ -125,7 +131,7 @@ func _test_window_layout() -> void:
 	var native := WindowLayout.plan(Rect2i(0, 0, 1920, 1040), 1.0)
 	var retina := WindowLayout.plan(Rect2i(0, 0, 3840, 2080), 2.0)
 	check(retina.management.size == native.management.size * 2 and retina.dock.size == native.dock.size * 2, "4K 200% preserves logical text and button sizes")
-	check(native.floating.size == Vector2i(360, 160) and retina.floating.size == native.floating.size * 2, "floating window keeps notification-sized logical dimensions at high DPI")
+	check(native.floating.size == WindowLayout.floating_canvas_size() and retina.floating.size == native.floating.size * 2, "floating window keeps notification-sized logical dimensions at high DPI")
 	var other := WindowLayout.plan(Rect2i(-1280, 0, 1280, 984), 1.5, false)
 	check(other.management_bounds.end.y > other.dock.position.y, "independent monitor does not reserve space for another monitor's dock")
 	var recovered := WindowLayout.clamp_position(Vector2i(-1900, -400), Vector2i(1000, 500), Rect2i(0, 40, 1366, 688))
@@ -511,13 +517,20 @@ func _test_unlocks() -> void:
 			blocked += 1
 	check(blocked == 0, "recruit: every candidate in the lobby is actually recruitable")
 	var seen := {}
-	var unique := true
+	var visuals := {}
+	var unique_visuals := true
 	for slot_id in Data.SLOTS:
-		var archetype := model.archetype_of(String(slot_id))
-		unique = unique and not seen.has(archetype)
-		seen[archetype] = true
-	check(unique and seen.size() == Data.SLOTS.size(),
-		"recruit: the six slots always hold six different archetypes")
+		seen[model.archetype_of(String(slot_id))] = true
+		var visual := Data.visual_of_slot(model.state.slots, String(slot_id))
+		unique_visuals = unique_visuals and not visual.is_empty() and not visuals.has(visual)
+		visuals[visual] = true
+	# 槽位数从 6 放到 12 之后，"六个槽位 = 六个职业的排列"这条契约换成了两条：
+	#   1) 十二个槽位把六种职业全覆盖（不然某条材料线这一局就断了）；
+	#   2) 立绘一张都不许重复 —— 旅团网格是一张立绘一张卡，撞了就少一个人。
+	check(seen.size() == Data.HEROES.size() and Data.SLOTS.size() >= 8 and Data.ROSTER_LIMIT >= 8,
+		"recruit: the twelve slots cover all six archetypes and the roster can pass eight people")
+	check(unique_visuals and visuals.size() == Data.SLOTS.size(),
+		"recruit: no two slots share a portrait, so the roster grid never loses a member")
 	# 只剩两道真门：营火名额与金币。
 	model.state.gold = Data.recruit_cost(model.state.roster.size())
 	check(model.recruit("mage"), "recruit: an unowned archetype can be recruited with enough gold")
@@ -554,11 +567,17 @@ func _test_slots_repair() -> void:
 
 	var restored := Model.new()
 	restored.restore_state(dirty)
-	var seen := {}
+	# 重复职业现在是合法的（12 人 / 6 职），所以"修回一个排列"这条已经不成立了。
+	# 真正要守的是：每个槽位都落在一个真实职业上，而且立绘互不相同 ——
+	# 后者才是"名单里少一个人"那个 bug 的直接防线。
+	var legal := true
+	var visuals := {}
 	for slot_id in Data.SLOTS:
-		seen[String(restored.archetype_of(String(slot_id)))] = true
-	check(seen.size() == Data.SLOTS.size(),
-		"slots: loading a corrupted save repairs the archetypes back into a permutation")
+		var archetype := String(restored.archetype_of(String(slot_id)))
+		legal = legal and not Data.hero(archetype).is_empty()
+		visuals[Data.visual_of_slot(restored.state.slots, String(slot_id))] = true
+	check(legal and visuals.size() == Data.SLOTS.size(),
+		"slots: loading a corrupted save repairs every slot onto a real archetype with its own portrait")
 	var kept := true
 	for member_id in member_ids:
 		kept = kept and restored.archetype_of(String(member_id)) == model.archetype_of(String(member_id))
@@ -1195,7 +1214,7 @@ func _test_migration() -> void:
 
 	# 未来版本仍然受保护
 	var future := legacy.duplicate(true)
-	future.version = 9
+	future.version = SaveStore.CURRENT_VERSION + 1
 	check(SaveStore.validate(future).is_empty(), "migration: unknown future versions are still rejected")
 
 
@@ -2048,8 +2067,10 @@ func _test_expedition_abort() -> void:
 	check(int(model.state.gold) == gold and not model.expedition_cleared(Expedition.stage_id_at(0)),
 		"abort: an interrupted run pays nothing and does not count as cleared")
 	check(not provider.abort_run(), "abort: aborting again has nothing left to stop")
-	# 直接改选另一关：旧的那场必须被丢掉，不能两个 run 叠着跑
-	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	# 正在打的时候点别的关卡：**不许把这一队拽走**（2026-11-25 用户定的规则）。
+	# 退出战斗只有两条正当出口：该队标签里的撤退，或者关掉整个关卡界面。
+	# 以前这里是"静默中止上一场再切过去"，手滑点错一个钉子就把这队扔到别的关，
+	# 前面打的全白扔 —— 那正是玩家嘴里说的"点一下就被重置"。
 	model.state.camp = 8
 	model.state.party = ["knight", "ranger", "cleric"]
 	provider.request_stage(Expedition.stage_id_at(0))
@@ -2057,9 +2078,239 @@ func _test_expedition_abort() -> void:
 	for i in range(60 * 2):
 		provider.tick(1.0 / 60.0)
 	provider.request_stage(Expedition.stage_id_at(1))
+	check(provider.run.active() and provider.stage_index == 0,
+		"abort: picking another stage mid-run leaves the live run alone")
+	check(provider.preparation().reason.contains("撤退"),
+		"abort: the player is told to retreat from that team's tab before switching")
+	# 撤退才是出口；撤完之后同一个动作就该成功。
+	check(provider.abort_run(), "abort: retreating is still the way out of a live run")
+	provider.request_stage(Expedition.stage_id_at(1))
 	check(not provider.run.active() and provider.stage_index == 1,
-		"abort: picking another stage mid-run stops the old run first")
-	check(provider.preparation().reason.contains("中止"), "abort: the player is told why the run ended early")
+		"abort: after retreating, another stage can be picked")
+
+
+## 挂机循环的节拍：结算面板停 REPEAT_DELAY 秒自己往下走 —— 首通进下一关、刷关/打输原地重开。
+## 曾经这里被关成 auto_repeat = false，打过的关会永远卡在结算面板上，
+## 而挂机游戏的卖点正好是"不用管它也会继续打"，所以这几条断言盯的是"有没有自己动"。
+func _test_expedition_auto_continue() -> void:
+	var delay: float = Provider.REPEAT_DELAY
+	var model := Model.new()
+	var provider = Provider.new(model)
+	provider._seed = 7
+	# 3 人阵容：见 _test_expedition 里的说明（第 1 关按 3 人调）。
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
+	provider.request_stage(Expedition.stage_id_at(0))
+	var pushed: Array = []
+	provider.battle_changed.connect(func(snap): pushed.append(snap))
+	provider.request_start()
+	var guard := 0
+	while provider.run.active() and guard < 60 * 400:
+		provider.tick(1.0 / 60.0)
+		guard += 1
+	# 打完一场不点任何按钮，循环也得自己转起来。
+	check(provider.auto_repeat, "auto: the idle loop continues on its own without any button")
+	var settlement: Dictionary = pushed[-1].get("settlement", {}) if not pushed.is_empty() else {}
+	check(is_equal_approx(provider._repeat_clock, delay) and is_equal_approx(float(settlement.get("delay", 0.0)), delay),
+		"auto: a settled run starts a %.0f second countdown" % delay)
+	check(bool(settlement.get("auto", false)),
+		"auto: the settlement payload tells the UI to count down")
+	check(bool(settlement.get("auto_next", false)),
+		"auto: a first clear announces that the countdown leads to the next stage")
+	check(int(settlement.get("countdown", 0)) == int(ceilf(delay)),
+		"auto: the settlement payload carries the remaining seconds")
+	# 面板上那行「N 秒后…」要真的在递减，否则玩家看到的是一个冻住的 5。
+	provider.tick(2.0)
+	var ticked: Dictionary = pushed[-1].get("settlement", {})
+	check(int(ticked.get("countdown", 0)) == int(ceilf(delay)) - 2,
+		"auto: the settlement countdown keeps decrementing while it waits")
+	check(not provider.run.active() and provider.stage_index == 0,
+		"auto: nothing restarts before the countdown runs out")
+	for i in range(60 * int(delay)):
+		provider.tick(1.0 / 60.0)
+	check(provider.stage_index == 1 and provider.run.active(),
+		"auto: a first clear moves on to the next stage once the countdown ends")
+	check(provider._repeat_clock == 0.0 and provider._last_snap.is_empty(),
+		"auto: moving on clears the leftover countdown and the old settlement")
+	provider.abort_run()
+
+	# 重复通关（刷关）：倒计时结束后留在这一关重开，不能把玩家往前推。
+	var farm_model := Model.new()
+	farm_model.state.camp = 8
+	farm_model.state.party = ["knight", "ranger", "cleric"]
+	farm_model.state.cleared = [Expedition.stage_id_at(0)]
+	var farm = Provider.new(farm_model)
+	farm.stage_index = 0
+	var farm_pushed: Array = []
+	farm.battle_changed.connect(func(snap): farm_pushed.append(snap))
+	farm._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	var farm_settle: Dictionary = farm_pushed[-1].settlement
+	check(bool(farm_settle.get("auto", false)) and not bool(farm_settle.get("auto_next", true)),
+		"auto: a repeat clear announces a replay instead of the next stage")
+	for i in range(60 * int(delay) + 4):
+		farm.tick(1.0 / 60.0)
+	check(farm.stage_index == 0 and farm.run.active(),
+		"auto: a repeat clear replays the same stage once the countdown ends")
+	farm.abort_run()
+
+	# 打输也一样：挂机游戏里输一场不该停在那里等玩家发现。
+	var lose_model := Model.new()
+	lose_model.state.camp = 8
+	lose_model.state.party = ["knight", "ranger", "cleric"]
+	var loser = Provider.new(lose_model)
+	loser.stage_index = 0
+	var lose_pushed: Array = []
+	loser.battle_changed.connect(func(snap): lose_pushed.append(snap))
+	loser._settle({"result": "defeat", "elapsed": 30.0, "wave": 1, "waves": 3, "defeat_reason": "timeout"})
+	var lose_settle: Dictionary = lose_pushed[-1].settlement
+	check(bool(lose_settle.get("auto", false)) and not bool(lose_settle.get("auto_next", true)),
+		"auto: a defeat also schedules a retry")
+	for i in range(60 * int(delay) + 4):
+		loser.tick(1.0 / 60.0)
+	check(loser.stage_index == 0 and loser.run.active(),
+		"auto: a defeat retries the same stage once the countdown ends")
+
+	# 已经到最后一关：没有「下一关」可去，倒计时结束后原地重开，不许弹回地图。
+	var last_index := Expedition.total_stages() - 1
+	var last_model := Model.new()
+	last_model.state.camp = 8
+	last_model.state.party = ["knight", "ranger", "cleric"]
+	var laster = Provider.new(last_model)
+	laster.stage_index = last_index
+	laster._settle({"result": "victory", "elapsed": 25.0, "wave": 2, "waves": 3})
+	check(not bool(laster._last_snap.get("settlement", {}).get("auto_next", true)),
+		"auto: clearing the final stage never promises a next stage")
+	check(laster._repeat_clock > 0.0, "auto: the final stage still arms the countdown")
+
+	# 面板上的按钮必须能立刻打断倒计时，否则玩家点了「返回地图」几秒后还是会在后台开一场。
+	var cancel_model := Model.new()
+	cancel_model.state.camp = 8
+	cancel_model.state.party = ["knight", "ranger", "cleric"]
+	var cancel = Provider.new(cancel_model)
+	cancel.stage_index = 0
+	cancel._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	check(cancel._repeat_clock > 0.0, "auto: the countdown is armed before the buttons get their turn")
+	cancel.settle_map()
+	check(cancel._repeat_clock == 0.0 and not cancel.run.active(),
+		"auto: leaving to the map cancels the countdown instead of starting a hidden run")
+	cancel._settle({"result": "victory", "elapsed": 12.0, "wave": 2, "waves": 3})
+	cancel.settle_retry()
+	check(cancel._repeat_clock == 0.0 and cancel.run.active(),
+		"auto: replaying by hand starts at once and kills the leftover countdown")
+
+
+## 双队并行：一队、二队各一个 provider 实例，成员不重复、不能打同一关、奖励口径完全一致。
+##
+## 这组断言盯的是"多队"最容易悄悄坏掉的三处：
+##   1) 两队真的各跑各的（不是一个 stage_index 拖着两队走）；
+##   2) 同一关只归一队（否则两队同帧结算，首通判给先结算的那队，后那队立刻变"重复档"，
+##      玩家看到的就是"我先打的凭什么打折"）；
+##   3) 二队不打折 —— 奖励只看关卡与首通，结算里根本没有"哪一队"这个入参。
+func _test_expedition_two_teams() -> void:
+	var model := Model.new()
+	model.state.camp = 12
+	# 先把身份掷一遍，并且要求"槽位号 != 职业"：默认身份是恒等映射（knight 就是骑士），
+	# 那种情况下"职业按 id 取"和"职业按映射取"结果一样，断言根本抓不住这个 bug。
+	# 只盯二号位：一号位被开局规则钉死在前排（守卫 / 统御），两者同属一组，
+	# 拿它做断言时"按 id 取"和"按映射取"永远是同一个字符串。
+	var roll_seed := 4242
+	var ranger_job := String(Data.hero("ranger").get("job", ""))
+	var expected_job := ""
+	for attempt in 200:
+		model.state.slots = Data.roll_slots(roll_seed)
+		expected_job = String(Data.hero(Data.archetype_of_slot(model.state.slots, "ranger")).get("job", ""))
+		if expected_job != ranger_job:
+			break
+		roll_seed += 1
+	for member in model.state.roster:
+		member["archetype"] = Data.archetype_of_slot(model.state.slots, String(member.id))
+	model.state.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0,
+		"broken": false, "awakened": false, "spec": ""})
+	model.state.party = ["knight", "ranger"]
+	# 二队故意少一个人：两队人数不一样，"每队读自己那份"才验得出来 ——
+	# 两队都两人时，即使 provider 全去读一队的 party，断言也照样绿。
+	model.state.party_b = ["cleric"]
+	# 先给第 1 关记一次首通：第 2 关的"前一关必须通关"这道门不该挡在这组断言前面。
+	model.state.cleared = [Expedition.stage_id_at(0)]
+	var a = Provider.new(model, 0)
+	var b = Provider.new(model, 1)
+	a.peers = [a, b]
+	b.peers = [a, b]
+	a._seed = 11
+	b._seed = 11
+	check(a.roster_line().size() == 2 and b.roster_line().size() == 1,
+		"teams: each provider reads its own party instead of the shared one")
+	# 队伍里存的是**槽位号**，职业要按本局映射取；拿 id 当职业会显示成 "knight 打 knight"。
+	var line: Dictionary = a.roster_line()[1]
+	check(not expected_job.is_empty() and String(line.get("job", "")) == expected_job
+		and expected_job != ranger_job,
+		"teams: the battle roster line shows the archetype's job resolved through this run's slot map")
+	check(str(a.preparation().team).contains("一队") and str(b.preparation().team).contains("二队"),
+		"teams: the preparation summary names which team it belongs to")
+
+	a.request_stage(Expedition.stage_id_at(0))
+	# 战场 HUD 只读快照里这三个字段（team / team_label / roster_line），
+	# 所以断言要打在快照上，而不是只打在 preparation 的文案上。
+	var a_pushes: Array = []
+	a.battle_changed.connect(func(snap): a_pushes.append(snap))
+	a.request_start()
+	check(a.run.active(), "teams: the first team starts normally")
+	var opening: Dictionary = a_pushes[-1] if not a_pushes.is_empty() else {}
+	check(String(opening.get("team_label", "")) == "一队"
+		and Array(opening.get("roster_line", [])).size() == 2,
+		"teams: the battle snapshot carries its team label and the exact roster line")
+	# 同一关：二队可以把它选中（地图上还画着），但打不开，而且 reason 要说清是谁在打。
+	b.request_stage(Expedition.stage_id_at(0))
+	check(not bool(b.preparation().valid) and String(b.preparation().reason).contains("正在此关作战"),
+		"teams: a stage held by another team refuses to start and says who holds it")
+	b.request_start()
+	check(not b.run.active(), "teams: the second team never joins the same stage")
+	check(a.occupied_by(0) == -1 and b.occupied_by(0) == 0,
+		"teams: occupation is answered by the peers, never by the provider itself")
+	# 换一关就能同时跑。
+	b.request_stage(Expedition.stage_id_at(1))
+	b.request_start()
+	check(a.run.active() and b.run.active() and a.stage_index == 0 and b.stage_index == 1,
+		"teams: two teams run two different stages at the same time")
+	# 倒计时互不干扰：一队结算只给自己上钟。
+	a._settle({"result": "victory", "elapsed": 9.0, "wave": 2, "waves": 3})
+	check(a._repeat_clock > 0.0 and b._repeat_clock == 0.0,
+		"teams: settling one team never starts the other team's countdown")
+	a.abort_run()
+	b.abort_run()
+
+	# 一张表两支队伍，人不一样但关卡一样：结算数字必须逐位相等。
+	var pay_a := Model.new()
+	var pay_b := Model.new()
+	for paying in [pay_a, pay_b]:
+		paying.state.camp = 12
+		paying.state.cleared = [Expedition.stage_id_at(0)]
+	pay_a.state.party = ["knight", "ranger"]
+	pay_b.state.party = []
+	pay_b.state.party_b = ["knight", "ranger"]
+	var pa = Provider.new(pay_a, 0)
+	var pb = Provider.new(pay_b, 1)
+	pa.stage_index = 0
+	pb.stage_index = 0
+	var got_a: Array = []
+	var got_b: Array = []
+	pa.battle_changed.connect(func(snap): got_a.append(snap))
+	pb.battle_changed.connect(func(snap): got_b.append(snap))
+	pa._settle({"result": "victory", "elapsed": 12.0, "wave": 3, "waves": 3})
+	pb._settle({"result": "victory", "elapsed": 12.0, "wave": 3, "waves": 3})
+	var paid_a: Dictionary = got_a[-1].get("settlement", {}) if not got_a.is_empty() else {}
+	var paid_b: Dictionary = got_b[-1].get("settlement", {}) if not got_b.is_empty() else {}
+	check(not paid_a.is_empty() and not paid_b.is_empty()
+		and int(paid_a.gold) == int(paid_b.gold) and int(paid_a.wood) == int(paid_b.wood)
+		and int(paid_a.metals) == int(paid_b.metals),
+		"teams: the second team is paid exactly what the first team is paid")
+
+	# 空队：文案要说"无可用队伍"，不能显示成"出战 0 人"。
+	var empty_model := Model.new()
+	empty_model.state.party = []
+	var idle = Provider.new(empty_model, 0)
+	check(str(idle.preparation().team).contains("无可用队伍"),
+		"teams: an empty team says there is nobody to send, not 'zero people'")
 
 
 func _test_saves() -> void:

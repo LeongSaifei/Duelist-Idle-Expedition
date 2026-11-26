@@ -55,6 +55,7 @@ var dialog_window: Window
 var selected_hero := ""
 var roster_filter := 1
 var _roster_drawer_pinned := false
+var roster_team := 0
 var modal: Control
 var modal_action: Callable
 var modal_previous_focus: WeakRef
@@ -249,10 +250,12 @@ func _bind_scene() -> void:
 	floating_status.settings_requested.connect(_toggle_navigate.bind("settings"))
 	floating_status.quit_requested.connect(_request_quit)
 	management_window.visibility_changed.connect(_sync_portrait_playback)
-	management_window.close_requested.connect(_return_to_camp)
+	management_window.close_requested.connect(_close_management)
 	refs.management_surface.input_received.connect(_handle_input)
 	if refs.has("window_drag_strip"):
 		refs.window_drag_strip.gui_input.connect(_drag_management_window)
+	if refs.has("close_window"):
+		refs.close_window.pressed.connect(_close_management)
 	refs.management.gui_input.connect(_drag_management_window)
 	var battle_hud: Control = expedition.battle_layer.hud
 	battle_hud.mouse_default_cursor_shape = Control.CURSOR_MOVE
@@ -311,15 +314,18 @@ func _bind_scene() -> void:
 	window_mode.restore_requested.connect(_set_concealed.bind(false))
 	refs.save.pressed.connect(_emit_save)
 	refs.quit.pressed.connect(_request_quit)
-	expedition.party_slot_requested.connect(func(id, slot): action_requested.emit("party_slot", "%s@%d" % [id, slot]))
-	expedition.party_remove_requested.connect(func(id): action_requested.emit("party", id))
+	expedition.party_slot_requested.connect(func(id, slot):
+		action_requested.emit("party_slot", "%s@%d@%d" % [id, slot, expedition.selected_team]))
+	expedition.party_remove_requested.connect(func(id):
+		var team := int(expedition.selected_team)
+		action_requested.emit("party", id if team == 0 else "%s@%d" % [id, team]))
 	expedition.sound_requested.connect(func(kind: String, vol: float):
 		if ui_audio != null:
 			ui_audio.play(kind, vol))
 	expedition.battle_layer.visibility_changed.connect(_sync_expedition_frame)
 	# 战斗结算仍可跳转到完整的旅团整备页。
-	expedition.team_selection_requested.connect(_open_party_management)
-	expedition.party_member_requested.connect(_open_party_management)
+	expedition.team_selection_requested.connect(func(): _open_party_management(expedition.selected_team))
+	expedition.party_member_requested.connect(func(id): _open_party_management(expedition.selected_team, id))
 	expedition.codex_monster_requested.connect(func(visual_id: String): open_codex_entry("monsters", visual_id, "expedition"))
 	refs.filter.item_selected.connect(_filter_roster)
 	refs.search.text_changed.connect(func(_text): _refresh_roster(); _keep_selection_visible())
@@ -1165,6 +1171,12 @@ func _refresh_codex() -> void:
 func _emit_save() -> void:
 	save_requested.emit()
 
+func _close_management() -> void:
+	if not modal.visible and active_page == "expedition":
+		expedition.close_requested.emit()
+	_return_to_camp()
+
+
 func _return_to_camp() -> void:
 	if modal != null and modal.visible:
 		dialog_window.grab_focus()
@@ -1298,18 +1310,30 @@ func _update_floating() -> void:
 			camp_dock.weather.snow_depth.y,
 			int(camp.get("level", 1))
 		)
+	# 浮窗只有一行：两队各占一格"人数/上限"，费用放 tooltip，免得挤成天书。
+	var teams: Array = presentation.get("teams", [])
+	var first: Dictionary = teams[0] if teams.size() > 0 else {}
+	var second: Dictionary = teams[1] if teams.size() > 1 else {}
+	var party_label := "一队 %d/%d" % [int(first.get("count", presentation.party.size())),
+		int(first.get("cap", presentation.party_limit))]
+	if not second.is_empty():
+		party_label += " · 二队 %d/%d" % [int(second.get("count", 0)), int(second.get("cap", 0))]
 	floating_status.set_camp_status(
-		"编队 %d/%d    费用 %d/%d" % [presentation.party.size(),
-			presentation.party_limit, int(presentation.get("party_cost", 0)),
-			int(presentation.get("party_budget", 0))],
+		party_label,
 		"金币 %s · 木材 %s" % [ResourceText.compact_amount(int(presentation.gold)), ResourceText.compact_amount(int(presentation.wood))],
 		camp_progress.fraction, "下次产出 %d 秒" % ceili(maxf(0.0, float(camp_progress.remaining))),
 		"金币 %s · 木材 %s" % [ResourceText._exact_amount(int(presentation.gold)), ResourceText._exact_amount(int(presentation.wood))],
 		"金币 +%d    木材 +%d" % [camp.gold_per_tick, camp.wood_per_tick])
+	# 费用是"编队预算"，不是资源，放不进资源行的 tooltip。浮窗只有标题能挂说明，
+	# 而 _render() 会在 set_camp_status 里把 heading.tooltip_text 重置成标题本身，
+	# 所以必须放在调用之后。两队的费用都列出来 —— 浮窗是唯一能同时看到两队的窗口。
+	floating_status.heading.tooltip_text = "一队费用 %d/%d · 二队费用 %d/%d\n点击标题展开完整面板。" % [
+		int(first.get("cost", 0)), int(first.get("budget", 0)),
+		int(second.get("cost", 0)), int(second.get("budget", 0))]
 
 func _filter_roster(index: int) -> void:
-	roster_filter = clampi(index,0,1)
-	refs.filter.select(roster_filter)
+	roster_filter = clampi(index, 0, 2)
+	refs.filter.select(mini(roster_filter, 1))
 	refs.search.text = ""
 	_refresh_roster()
 	_keep_selection_visible()
@@ -1321,8 +1345,15 @@ func _open_expedition_party() -> void:
 	if is_instance_valid(expedition) and not expedition.battle_running and not expedition.team_button.disabled and not expedition.formation.visible:
 		expedition._toggle_formation()
 
-func _open_party_management(member_id: String = "") -> void:
+
+func _select_roster_team(team: int) -> void:
+	roster_team = clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	_refresh_roster()
+
+
+func _open_party_management(team: int = 0, member_id: String = "") -> void:
 	if modal.visible:return
+	roster_team = team
 	pages.roster.show_monsters(false)
 	_filter_roster(1)
 	_navigate("roster")
@@ -1627,7 +1658,8 @@ func _refresh_roster() -> void:
 			var hero_search: Dictionary = data.get("hero", {})
 			haystack += String(hero_search.get("name", "")) + String(hero_search.get("job", ""))
 		var matches: bool = query.is_empty() or haystack.to_lower().contains(query)
-		button.visible = matches and (roster_filter == 0 or owned)
+		button.visible = matches and (roster_filter == 0 or (owned and (
+			roster_filter == 1 or _member_team(member_id) < 0)))
 		if button.visible:
 			count += 1
 	# Order cards consistently: owned -> recruitable/locked -> unimplemented.
@@ -1735,6 +1767,17 @@ func _card_state(member_id: String, data: Dictionary, owned: bool) -> String:
 	return ""
 
 
+## 这个人在哪一队（"" = 没出战）。两队并行之后"是否出战"不再是一个布尔量：
+## 只说"出战"会让玩家以为居所里那条出阵位就是他唯一的编制。
+func _team_label_of(id: String) -> String:
+	for row in presentation.get("teams", []):
+		if Array(row.get("ids", [])).has(id):
+			return str(row.get("label", ""))
+	if presentation.party.has(id):
+		return "一队"
+	return ""
+
+
 func _card_status(state: String, data: Dictionary) -> String:
 	match state:
 		"unimplemented":
@@ -1743,7 +1786,9 @@ func _card_status(state: String, data: Dictionary) -> String:
 			return "未解锁"
 		_:
 			if bool(data.get("owned", false)):
-				return "Lv.%d" % int(data.member.level)
+				var team_label := _team_label_of(str(data.hero.id))
+				return "Lv.%d%s" % [int(data.member.level),
+					(" · " + team_label) if not team_label.is_empty() else ""]
 			return "未招募" if not data.is_empty() else ""
 
 
@@ -1800,7 +1845,8 @@ func _refresh_details() -> void:
 	refs.roster_browser.level_badge.set_level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
 		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
-	refs.member_status.text = "已招募" if owned else "未招募"
+	var team_label := _team_label_of(selected_hero)
+	refs.member_status.text = ("已编队 · " + team_label) if not team_label.is_empty() else ("待命" if owned else "未招募")
 	var skill_hdr: Label = refs.roster_browser.journal_view.content.get_node_or_null("SkillHeading")
 	if skill_hdr != null and not str(hero.skill).is_empty():
 		skill_hdr.text = "战技 · %s" % str(hero.skill)
@@ -1886,6 +1932,20 @@ func _upgrade_selected() -> void:
 func _perform(action: String) -> void:
 	action_requested.emit(action, selected_hero)
 
+func _member_team(id: String) -> int:
+	var teams: Array = presentation.get("teams", [])
+	for index in teams.size():
+		if Array(teams[index].get("ids", [])).has(id):
+			return index
+	return 0 if presentation.party.has(id) else -1
+
+
+func _party_offer(id: String, team: int) -> Dictionary:
+	var member: Dictionary = presentation.members.get(id, {})
+	var offers: Array = member.get("party_offers", [])
+	if team >= 0 and team < offers.size():
+		return offers[team]
+	return member.get("actions", {}).get("party", {}) if team == 0 else {}
 func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false, receipt := false) -> void:
 	refs.offline_receipt.visible = receipt
 	refs.modal_body.visible = not receipt
@@ -1987,17 +2047,17 @@ func _show_menu() -> void:
 
 func _show_help() -> void:
 	show_modal("旅团操作指南",
-		"【远征与编队】\n"
-		+ "在舆图选关、点「编队」排阵后出征；通关按波数自动重复，编队调整即刻生效。\n\n"
+		"【远征与双队并行】\n"
+		+ "在舆图底部切换一队/二队、选关并点「编队」排阵出征；两队可并行作战且互不占关，顶部标签随时在地图与各队战场间切换，结算 5 秒后自动继续。\n\n"
 		+ "【居所与修习】\n"
-		+ "左上角切换人物与敌兵；点选武者查看档案、升级与强化兵装（兵装建筑暂未开放）。\n\n"
+		+ "多楼层町家查看旅团成员档案、升级、突破/觉醒与强化兵装（旅团名额随营火最高扩至 10–12 人）。\n\n"
 		+ "【本阵与招贤】\n"
 		+ "庭院通往土藏库房、本阵主殿与招贤茶寮；茶寮「换批」重掷姓名与天赋，入帐即定型。\n\n"
 		+ "【资源与上限】\n"
 		+ "金币、木材、铁锭用于招募、强化与扩建；秘银由星台每 12 小时凝 1 枚（上限 3 枚），用于突破与觉醒。\n"
 		+ "成员等级上限 = 营火等级 + 10；区域上限（12 / 21 / 30）由各区第 5 关解锁；Lv.5 突破、Lv.10 觉醒。\n\n"
 		+ "【快捷键】\n"
-		+ "1—6 切换页面；Esc 逐层返回。")
+		+ "1—8 切换页面；Esc 逐层返回。")
 
 func show_offline() -> void:
 	show_modal("离线收益", "", "继续旅程", Callable(), false, true)
@@ -2106,6 +2166,7 @@ func reset_session() -> void:
 	events.clear()
 	refs.search.text = ""
 	roster_filter = 1
+	roster_team = 0
 	refs.filter.select(roster_filter)
 	_navigate("expedition")
 

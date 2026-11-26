@@ -81,10 +81,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 	for child in book.sections.get_children():
 		if child.visible and not child.has_meta("grid_spacer") and child.position.y < 10.0:
 			stage1_row0.append(Rect2(child.position, child.size))
-	var uniform_spacing := base_row0.size() == 5 and stage1_row0.size() == 4
+	var stage1_total := 0
+	for stage_card in book.cards.values():
+		if int(stage_card.stage) == 1:
+			stage1_total += 1
+	var uniform_spacing := base_row0.size() == 5 and stage1_row0.size() == mini(5, stage1_total)
 	for idx in mini(stage1_row0.size(), base_row0.size()):
 		uniform_spacing = uniform_spacing and stage1_row0[idx].is_equal_approx(base_row0[idx])
-	check.call(uniform_spacing, "achievements: stage 1 (4 items) preserves identical card widths and horizontal spacing as 5-column categories")
+	check.call(uniform_spacing, "achievements: stage 1 (%d items) preserves identical card widths and horizontal spacing as 5-column categories" % stage1_total)
 	book.size = Vector2(1100, 660)
 	await tree.process_frame
 	await tree.process_frame

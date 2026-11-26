@@ -1,0 +1,116 @@
+extends RefCounted
+
+const Game = preload("res://scenes/ui/game_view.tscn")
+const Model = preload("res://scripts/models/game_model.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const Provider = preload("res://scripts/models/expedition_provider.gd")
+const Controller = preload("res://scripts/controllers/expedition_controller.gd")
+const SaveStore = preload("res://scripts/services/save_store.gd")
+
+func run(tree: SceneTree, check: Callable) -> void:
+	var game := Game.instantiate()
+	tree.root.add_child(game)
+	var model := Model.new()
+	model.state.camp = 12
+	model.state.party = ["knight", "ranger"]
+	model.state.party_b = []
+	model.state.cleared = [Expedition.stage_id_at(0)]
+	var a := Provider.new(model, 0)
+	var b := Provider.new(model, 1)
+	a.peers = [a, b]
+	b.peers = [a, b]
+	var page = game.expedition
+	var controller := Controller.new(page, game.floating_status)
+	controller.bind_providers([a, b])
+	var requests: Array = []
+	game.action_requested.connect(func(action, id):
+		requests.append([action, id])
+		model.execute(action, id)
+		game.render(model.snapshot()))
+	model.changed.connect(func(): game.render(model.snapshot()))
+	game.render(model.snapshot())
+	await tree.process_frame
+
+	game._navigate("expedition")
+	page.team_cards[1].pressed.emit()
+	b.request_stage(Expedition.stage_id_at(1))
+	page.team_button.pressed.emit()
+	var shelf = page.formation
+	check.call(game.active_page == "expedition" and page.selected_team == 1 and shelf.visible and page.party_entries.is_empty(),
+		"party: map opens the in-place formation shelf for the empty second team")
+	var ranger_card: Button = null
+	for card in shelf.grid.get_children():
+		if card.member_id == "ranger":
+			ranger_card = card
+			break
+	check.call(ranger_card != null and ranger_card.disabled and ranger_card.status.text == "一队",
+		"party: a member held by the first team is marked busy and unavailable to team two")
+	page.party_cards[0]._drop_data(Vector2.ZERO, {"kind": "roster_member", "source": "roster", "id": "cleric"})
+	check.call(requests == [["party_slot", "cleric@0@1"]] and model.party_of(1) == ["cleric"]
+		and model.party_of(0) == ["knight", "ranger"], "party: deploying from the expedition formation targets only team two")
+	await tree.process_frame
+	page.party_remove_requested.emit("cleric")
+	check.call(model.party_of(1).is_empty(), "party: the last member of team two can be recalled")
+	shelf.quick_toggle_requested.emit("cleric")
+	check.call(model.party_of(1) == ["cleric"], "party: quick toggle fills team two")
+	page.close_formation()
+	check.call(page.selected_team == 1 and b.stage_index == 1 and page.party_entries.size() == 1
+		and page.party_entries[0].id == "cleric", "party: map keeps the same team and selected destination")
+
+	page.team_cards[0].pressed.emit()
+	a.request_stage(Expedition.stage_id_at(0))
+	page.start_requested.emit()
+	check.call(page.viewing_team == 0 and model.expedition_party_locked(0),
+		"party: starting manually focuses and locks the first team")
+	page._on_tab_viewed(-1)
+	a.request_stage(Expedition.stage_id_at(1))
+	check.call(a.run.active() and a.stage_index == 0, "party: clicking another stage cannot restart a busy team")
+	check.call(not model.execute("party", "ranger").ok and not model.toggle_party("ranger")
+		and not model.execute("party_slot", "ranger@0").ok,
+		"party: all model commands reject edits to a fighting team")
+	check.call(not model.execute("party", "ranger@1").ok and not model.execute("party_slot", "ranger@0@1").ok,
+		"party: both join paths reject a fighter already assigned to the other team")
+	check.call(page.team_button.disabled and not page.formation.visible,
+		"party: expedition formation drawer is locked while that team is fighting")
+	page.team_cards[1].pressed.emit()
+	page.start_requested.emit()
+	check.call(a.run.active() and b.run.active() and page.viewing_team == 1
+		and a.run._party == ["knight", "ranger"] and b.run._party == ["cleric"],
+		"party: two distinct lineups fight concurrently")
+	page._on_tab_viewed(0)
+	page.abort_requested.emit()
+	check.call(not a.run.active() and not model.expedition_party_locked(0)
+		and b.run.active() and model.expedition_party_locked(1),
+		"party: retreating on one tab releases only that team")
+	check.call(model.execute("party", "ranger").ok and not model.execute("party", "ranger@1").ok,
+		"party: an idle team can release a member but a fighting team cannot accept one")
+	game._close_management()
+	check.call(not b.run.active() and not model.expedition_party_locked(1),
+		"party: explicitly closing the expedition window stops the remaining team")
+	check.call(model.execute("party", "ranger@1").ok, "party: after retreat the transfer can complete")
+	check.call(not model.execute("party", "knight").ok, "party: team one keeps an eligible member")
+	check.call(model.execute("party_slot", "ranger@0@1").ok and model.party_of(1) == ["ranger", "cleric"],
+		"party: a same-team slot drop reorders members without duplicating them")
+	a.request_start()
+	var saved := SaveStore.validate(model.export_state())
+	check.call(saved.get("party", []) == ["knight"] and saved.get("party_b", []) == ["ranger", "cleric"]
+		and not saved.has("_expedition_party_locks"), "party: save keeps both teams without transient expedition locks")
+	a.abort_run()
+	a._settle({"result": "victory", "elapsed": 5.0, "wave": 2, "waves": 3})
+	check.call(a._repeat_clock > 0.0 and model.expedition_party_locked(0)
+		and not model.execute("party_slot", "ranger@0").ok,
+		"party: automatic continuation reserves the team throughout settlement")
+	a.settle_map()
+	check.call(not model.expedition_party_locked(0) and a._repeat_clock == 0.0,
+		"party: ending the countdown releases the saved lineup")
+	controller.unbind_provider()
+	a.reset_session()
+	b.reset_session()
+	a.peers.clear()
+	b.peers.clear()
+	game.queue_free()
+	await tree.process_frame
+
+
+func _drag(id: String, source: String) -> Dictionary:
+	return {"kind": "roster_member", "id": id, "source": source}

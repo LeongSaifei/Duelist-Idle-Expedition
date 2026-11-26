@@ -142,13 +142,16 @@ func run() -> void:
   layer.abort_button.grab_focus()
   provider._settle({"result":"defeat","defeat_reason":why,"elapsed":30,"wave":1,"waves":3})
   await settle()
+  # 双队之后"出征 / 结算"都不再把玩家推进战场：战报先挂在那一队的标签上，
+  # 点标签才看得到。这里模拟"玩家点了标签"，否则结算面板根本不在屏幕上。
+  game.expedition.team_tabs.view_requested.emit(0);await settle()
   check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"new settlement moves lost battle focus to its map action: "+why)
   layer.settle_team_button.grab_focus()
   game.expedition.set_battle(layer.battle_view.snapshot.duplicate(true));await settle()
   check(game.management_window.gui_get_focus_owner()==layer.settle_team_button,"settlement refresh preserves the player's chosen action: "+why)
   game._navigate("settings");game._navigate("expedition");await settle()
   check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"returning from settings to an existing settlement focuses its visible map action: "+why)
-  var returned_viewport: Rect2=game.management_window.get_visible_rect()
+  var returned_viewport: Rect2=game.refs.management_surface.get_global_rect()
   check(not game.refs.has("close_window") and layer.battle_view.get_global_rect().is_equal_approx(returned_viewport) and returned_viewport.encloses(layer.settle_panel.get_global_rect()),"returning to a compact settlement restores its edge-to-edge battlefield and complete report inside the window: "+why)
   check(layer.settle_note.text==("单波战斗超时" if why=="timeout" else "队伍全灭") and layer.settle_hint.text.contains("输出" if why=="timeout" else "生存"),"defeat settlement preserves the actual cause and gives matching preparation advice: "+why)
   var failed_state:=model.state.duplicate(true)
@@ -165,7 +168,12 @@ func run() -> void:
  check(game.management_window.gui_get_focus_owner()==game.refs.upgrade,"a background settlement never takes focus away from the active residence drawer action")
  game._navigate("expedition")
  await settle()
- check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"opening a settlement that arrived in the background restores keyboard access to its actions")
+ # 后台战报既不抢焦点，也不把玩家从地图上拽进战场：它挂在那一队的标签上。
+ check(not layer.settle_panel.is_visible_in_tree(),"a background settlement waits behind its tab instead of taking over the map")
+ check(game.management_window.gui_get_focus_owner()!=layer.settle_map_button,"a background settlement never moves keyboard focus by itself")
+ game.expedition.team_tabs.view_requested.emit(0)
+ await settle()
+ check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"opening a settlement tab restores keyboard access to its actions")
  layer._update_hud({"settlement":{"won":true,"gold":8,"wood":4,"metals":0,"first_clear":true,"has_next":true}})
  check(not layer.settle_team_button.visible and layer.settle_next_button.visible,"victory restores the original map, retry and next-stage actions")
  # Enemy gallery remains retired from Residence Hall; verify MonsterPage encounter math standalone.
