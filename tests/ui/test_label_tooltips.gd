@@ -67,9 +67,13 @@ func run() -> void:
 	game.management_window.size = Vector2i(1920, 1080)
 	await frames()
 	await hover_label(game.pages.camp.overview.get_node("CampTimer"), "camp-income")
+	game.pages.camp.open_drawer("store")
+	await frames()
 	for tile in game.pages.camp.materials.get_children():
 		if tile.tooltip_text.begins_with("晶尘"):
 			await hover_label(tile.get_node("Body/Rate"), "inactive-material")
+	game.pages.camp.open_drawer("visitors")
+	await frames()
 	for label in game.pages.camp.visitors.find_children("*", "Label", true, false):
 		if label.tooltip_text.begins_with("体质"):
 			await hover_label(label, "candidate-talents")
@@ -80,14 +84,12 @@ func run() -> void:
 	await frames()
 	var browser = game.refs.roster_browser
 	await hover_label(game.refs.roster_count, "roster-count")
-	await hover_label(browser.lineup.summary, "lineup-capacity")
 	await hover_label(game.talent_attempt, "fixed-talent")
 	await hover_label(game.talent_rows.get_child(0).get_child(1), "talent-multiplier")
-	browser.journal_tabs.current_tab = 1
+	browser.journal_tabs.current_tab = 0
 	await frames()
-	await hover_label(browser.growth_stats.get_child(5), "growth-delta")
-	await hover_label(browser.growth_scroll.get_child(0).get_node("Context"), "growth-context")
-	browser.journal_tabs.current_tab = 2
+	await hover_label(browser.stat_rows[0].get_parent(), "stat-slot")
+	browser.journal_tabs.current_tab = 1
 	await frames()
 	await hover_label(browser.equipment_scroll.get_child(0).get_node("Context"), "equipment-context")
 	game._navigate("achievements")
@@ -98,7 +100,7 @@ func run() -> void:
 	controller.bind_provider(provider)
 	provider.request_stage(preload("res://scripts/models/expedition.gd").stage_id_at(0))
 	game._navigate("expedition")
-	game.management_window.size = game.management_window.min_size
+	game.management_window.size = Vector2i(1120, 700)
 	await frames()
 	await hover_label(game.expedition.stage_name, "departure-summary")
 	game.expedition.set_battle({"finished":true,"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0,"metals_overflow":1}})

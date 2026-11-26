@@ -7,13 +7,14 @@
 | `atmosphere.gdshader` | 晨光和纸的等比例覆盖采样、轻微远景视差、慢速雾带，避免宽屏边缘条纹 |
 | `island_mass.gdshader` | 青墨大石面、檐下阴影、下部空气透视、沿真实出口投下的水幕与末端渐隐 |
 | `lighting.gdshaderinc` | 地图坐标、柔和树影、云影、灯笼距离衰减与闪烁、共用噪声 |
-| `ground.gdshader` | 木纹/暖灰砂砾的宽幅自然过渡、估计法线、近岸湿润、环境与局部光 |
+| `ground.gdshader`、`fieldwork.gdshaderinc`、`marsh.gdshaderinc` | 木纹/暖灰砂砾过渡、各生态方案地表沉积与石板质感（`fieldwork`）、苇沼渡口栈道与湿岸（`marsh`）、估计法线与环境/局部光 |
 | `surface.gdshader` | 河岸、桥、固定景物的纹理光照 |
-| `water.gdshader`、`river_water.gdshaderinc` | 连通水格的流向与沿河距离、各方案的水面材质、岸边反光与崖口收光 |
+| `water.gdshader`、`river_water.gdshaderinc`、`river_material.gdshaderinc` | 连通水格的流向与沿河距离、23 种水面题材常量与共享流向参数、各方案水面材质、岸边反光与崖口收光 |
 | `foliage.gdshader` | 根部固定的顶点风动、植被光照 |
 | `air.gdshader` | 外围薄雾和漂浮微粒，边缘平滑淡出 |
 | `actor.gdshader` | 角色沿场景主光提亮向光侧一个原画像素，区分衣甲折面与背光边，受击闪光沿用独立材质。脚下短影由战斗视图投影当前动画帧 |
 | `glow.gdshader` | 叠加式局部暖光晕 |
+| `samurai_spring.gdshader` | 2.5D 武士空岛参考预览场景（`samurai_floating_island.tscn`）专用水纹与云雾 Shader |
 
 控制器 `scripts/battle_art/board_art_effects.gd` 为每张地图创建独立 ShaderMaterial，共享 Shader 代码。图层置于宿主背景之后、单位和界面之前；不开全屏后处理，不改变角色贴图或 UI 颜色。依据地图生成的R 水域 / G 软阴影 / B 材质过渡场 / A 材质与变体编码 ImageTexture 只存在内存，随地形缓存更新，不生成正式图片素材。
 

@@ -38,6 +38,13 @@
       "subject": "A single folded Japanese secret letter: thick ivory folded paper with two clear diagonal fold lines and one small circular muted vermilion wax seal. Compact vertical-ish silhouette, no written symbols, no lock and no question mark.",
       "prompt": "Use case: illustration-story. Asset type: one dedicated 2D pixel-art achievement category icon for Duelist-Idle-Expedition, a restrained Japanese washi-paper game UI. Create a BRAND NEW icon; the reference is only a palette/pixel-craft guide, not an object to copy. Style: refined, simple, crisp low-resolution pixel sprite; a 48x48 design grid represented in a larger image, hard stepped pixel edges, 2-3 tone planes, substantial readable shapes. Palette: blue-charcoal outline #273438, ivory #F1E3BB, old gold #C6A568, muted cedar brown #876B4D, tiny muted vermilion #A35340. Keep the interior predominantly light ivory/gold so it remains legible on both cream paper and a muted dark vermilion selected button. One centered symbol, completely isolated on TRUE TRANSPARENT background, generous transparent margin of at least 16% on each side, consistent visual weight. No cast shadow, no glow, no paper canvas, no tile, no button border, no lettering, no numbers, no watermark, no gradients or photographic detail. Must read cleanly at 26 logical pixels. Subject: A single folded Japanese secret letter: thick ivory folded paper with two clear diagonal fold lines and one small circular muted vermilion wax seal. Compact vertical-ish silhouette, no written symbols, no lock and no question mark.",
       "source": "achievement_secret.png"
+    },
+    {
+      "id": "achievement_almanac",
+      "caption": "岁时风物",
+      "subject": "A Japanese celestial sun-and-crescent dial crest: luminous ivory crescent moon cradling a warm vermilion-and-gold sun center inside an old-gold ring with eight short brass compass rays.",
+      "prompt": "Minimalist 48x48 pixel-art Japanese celestial sun-and-crescent dial crest in the shared 11-color samurai palette on transparent background.",
+      "source": "achievement_almanac.png"
     }
   ]
 }

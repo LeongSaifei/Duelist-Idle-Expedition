@@ -123,5 +123,30 @@
     "logical_size": 26,
     "source_sha256": "2dcf690b1dde830f06e2ae1c4e87e6d2349dc267e12a6d659a3e9ffbe61ca2c5",
     "sha256": "1855f912d6edc356645c4a338e273939ec800573de04162587566ba1f30378a7"
+  },
+  "achievement_almanac": {
+    "caption": "岁时风物",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_almanac.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_almanac.png",
+    "source_crop": [
+      53,
+      53,
+      469,
+      469
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "dbf22b608e588092243b7c56b90ac8a0d2d1f5845013737d064ebcc79e24afa9",
+    "sha256": "3a9f7e9059f7cc21f976fea362d5a004c993ddc6d4b6f887394e865b1025ee38"
   }
 }

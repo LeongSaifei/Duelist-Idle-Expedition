@@ -6,6 +6,7 @@ const Feedback = preload("res://scripts/views/ui_button_feedback.gd")
 const ACTIVE_FPS := 60
 const IDLE_FPS := 30
 var enabled := true
+var audio: Node
 var host: Control
 var ui_open: Callable
 var idle_timer: Timer
@@ -73,7 +74,7 @@ func _bind_icon(control: Control) -> void:
 		control.icon_expand_mode=LineEdit.EXPAND_MODE_FIT_TO_TEXT
 	if symbol.is_empty():
 		return
-	control.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var player := IconPlayer.new()
 	player.configure(control, property, symbol)
 	player.set_enabled(enabled and not (control is BaseButton and control.disabled))
@@ -121,7 +122,7 @@ func _reserve_icon_space(button: Button) -> void:
 	button.custom_minimum_size.x = maxf(float(button.get_meta("ui_icon_minimum_base")), minimum)
 
 func _owns_feedback(button: BaseButton) -> bool:
-	return bool(button.get_meta("ui_custom_feedback",false)) or str(button.get_meta("dock_ref", "")) == "home" or str(button.get_meta("dock_nav", "")) == "expedition"
+	return bool(button.get_meta("ui_custom_feedback",false)) or str(button.get_meta("dock_ref", "")) == "home" or str(button.get_meta("dock_nav", "")) in ["expedition", "codex"]
 
 func _effect(button: BaseButton) -> Node2D:
 	if button.has_meta("ui_motion_effect"):
@@ -155,6 +156,9 @@ func _press(button: BaseButton) -> void:
 	if not is_instance_valid(button) or button.disabled:
 		return
 	wake()
+	if audio != null and audio.has_method("play") and not bool(button.get_meta("ui_custom_audio", false)):
+		var is_primary := button.theme_type_variation == &"PrimaryButton" or button.name == "ClaimReward"
+		audio.play("seal" if is_primary else "wood", -15.5 if is_primary else -17.5)
 	if enabled:
 		if not _owns_feedback(button):
 			_effect(button).click()

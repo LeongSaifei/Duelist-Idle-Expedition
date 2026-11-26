@@ -1,10 +1,12 @@
 shader_type canvas_item;
 render_mode unshaded;
+global uniform vec3 camp_daylight;
 uniform vec2 extent = vec2(80.0, 120.0);
 uniform vec2 light_pointer = vec2(0.0);
 uniform float elevation : hint_range(0.0, 1.0) = 0.0;
 uniform float paper_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float motion_enabled = 1.0;
+uniform float shrine_daylight_strength : hint_range(0.0, 1.0) = 0.0;
 varying vec2 paper_position;
 varying vec4 vertex_tint;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -32,6 +34,14 @@ void fragment() {
 	float sheen = soft_light*elevation*0.065;
 	vec3 color = base.rgb + (grain*0.035+(fiber-0.5)*0.028)*paper_strength;
 	color += vec3(1.0,0.88,0.65)*(direction+(lambert-0.77)*0.10+sheen);
+	if (shrine_daylight_strength > 0.001) {
+		float night = clamp(camp_daylight.x, 0.0, 1.0);
+		float twilight = clamp(camp_daylight.y, 0.0, 1.0);
+		float lantern = exp(-dot((uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4), (uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4)) * 2.6);
+		vec3 dusk_tint = mix(color, color * vec3(1.028, 0.985, 0.935), twilight * 0.55);
+		vec3 night_tint = mix(dusk_tint, dusk_tint * vec3(0.96, 0.94, 0.91) + vec3(0.032, 0.022, 0.008) * lantern, night * 0.58);
+		color = mix(color, night_tint, shrine_daylight_strength);
+	}
 	// Paper thickness is a soft lower-plane shade, never an outlined selection.
 	color -= vec3(0.055,0.046,0.03)*smoothstep(0.94,1.0,uv.y)*paper_strength;
 	COLOR = vec4(color,base.a);

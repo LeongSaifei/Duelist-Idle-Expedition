@@ -395,9 +395,10 @@ const ACHIEVEMENT_STAGES := [
 	{"id": 1, "name": "一 · 扎下营盘", "note": "先有地方住、有人可用。"},
 	{"id": 2, "name": "二 · 磨砺自身", "note": "把一个人的上限推到突破与专精。"},
 	{"id": 3, "name": "三 · 远行千里", "note": "把整支旅团推到上限。"},
+	{"id": 5, "name": "四 · 岁时风物", "note": "观云识天、历节气与四时庆典，记录营地岁月流光。"},
 	# 秘闻不参与主线引导：它是给"已经会玩的人"留的另一个方向 ——
 	# 不做攻略上的下一步，而是奖励一种具体的、有点反常的玩法。
-	{"id": 4, "name": "四 · 秘闻", "note": "不属于养成主线的事。没做到之前，册子上只留一个问号。"},
+	{"id": 4, "name": "五 · 秘闻", "note": "不属于养成主线的事。没做到之前，册子上只留一个问号。"},
 ]
 ## 阶段表的查询口。放在 Data 这一层是因为它纯查表、不涉及任何判定逻辑；
 ## 界面（成就册分节）和判定层（achievements.gd）都从这里取，避免各写一份兜底文案。
@@ -426,30 +427,72 @@ const ACHIEVEMENTS = [
 		"stage": 1, "reward": {"wood": 80}},
 	{"id": "level_5", "name": "小有所成", "desc": "任意成员达到 Lv.5", "kind": "any_level", "goal": 5,
 		"stage": 1, "reward": {"gold": 120}},
+	{"id": "first_clear", "name": "初踏征途", "desc": "首通任意 1 关远征", "kind": "cleared", "goal": 1,
+		"stage": 1, "reward": {"gold": 60}},
+	{"id": "npc_first_greet", "name": "初闻烟火", "desc": "结识第 1 位营地邻里或灵伴", "kind": "npc_met", "goal": 1,
+		"stage": 1, "reward": {"gold": 60}},
+	{"id": "forge_first", "name": "开炉淬火", "desc": "任意成员装备强化到 +1", "kind": "any_gear", "goal": 1,
+		"stage": 2, "reward": {"wood": 30}},
 	{"id": "break_first", "name": "初破桎梏", "desc": "首次完成突破", "kind": "broken", "goal": 1,
 		"stage": 2, "reward": {"gold": 400}},
 	{"id": "spec_first", "name": "道有专攻", "desc": "首次选定专精", "kind": "spec", "goal": 1,
 		"stage": 2, "reward": {"wood": 150}},
 	{"id": "gear_5", "name": "初试锋芒", "desc": "任意成员装备强化到 +5", "kind": "any_gear", "goal": 5,
 		"stage": 2, "reward": {"gold": 600}},
+	{"id": "first_duel", "name": "初克强敌", "desc": "首通任意 1 处区域决斗", "kind": "duels", "goal": 1,
+		"stage": 2, "reward": {"gold": 200}},
+	{"id": "codex_half", "name": "初识百怪", "desc": "图鉴收录 7 种远征敌兵", "kind": "codex_monsters", "goal": 7,
+		"stage": 2, "reward": {"gold": 200}},
+	{"id": "npc_meet_all", "name": "满城故交", "desc": "结识并收录全部 10 位营地邻里与灵伴", "kind": "npc_met", "goal": 10,
+		"stage": 2, "reward": {"wood": 180}},
 	{"id": "level_10", "name": "独当一面", "desc": "任意成员达到 Lv.10", "kind": "any_level", "goal": 10,
 		"stage": 2, "reward": {"gold": 1200}},
 	{"id": "camp_10", "name": "灯火可亲", "desc": "营火扩建到 Lv.10", "kind": "camp", "goal": 10,
 		"stage": 2, "reward": {"wood": 400}},
 	{"id": "gold_10000", "name": "小有积蓄", "desc": "同时持有 10,000 金币", "kind": "gold", "goal": 10000,
 		"stage": 2, "reward": {"wood": 300}},
+	{"id": "full_party", "name": "五骑齐发", "desc": "同时派出 5 名成员出战", "kind": "party", "goal": 5,
+		"stage": 3, "reward": {"wood": 150}},
 	{"id": "full_roster", "name": "群英荟萃", "desc": "集齐全部 6 名成员", "kind": "roster", "goal": 6,
-		"stage": 3, "reward": {"wood": 800}},
+		"stage": 3, "reward": {"wood": 700}},
 	{"id": "spec_all", "name": "博采众长", "desc": "集齐 8 种专精", "kind": "spec", "goal": 8,
-		"stage": 3, "reward": {"gold": 2500}},
+		"stage": 3, "reward": {"gold": 2300}},
 	{"id": "gear_10", "name": "百炼成钢", "desc": "任意成员装备强化到 +10", "kind": "any_gear", "goal": 10,
-		"stage": 3, "reward": {"gold": 3500}},
+		"stage": 3, "reward": {"gold": 2800}},
+	{"id": "duels_5", "name": "五境扬名", "desc": "首通 5 处区域决斗", "kind": "duels", "goal": 5,
+		"stage": 3, "reward": {"metals": 1}},
+	{"id": "codex_complete", "name": "群魔尽录", "desc": "图鉴收录全部 14 种远征敌兵", "kind": "codex_monsters", "goal": 14,
+		"stage": 3, "reward": {"metals": 1}},
+	{"id": "npc_best_friend", "name": "莫逆之交", "desc": "与任意营地邻里情谊达到 Lv.5 营地挚友", "kind": "npc_max_bond", "goal": 5,
+		"stage": 3, "reward": {"gold": 400}},
 	{"id": "camp_20", "name": "灯火通明", "desc": "营火扩建到 Lv.20", "kind": "camp", "goal": 20,
-		"stage": 3, "reward": {"wood": 1500}},
+		"stage": 3, "reward": {"wood": 800}},
 	{"id": "level_20", "name": "登峰造极", "desc": "任意成员达到 Lv.20", "kind": "any_level", "goal": 20,
-		"stage": 3, "reward": {"gold": 5000}},
+		"stage": 3, "reward": {"gold": 3500}},
 	{"id": "all_level_10", "name": "齐头并进", "desc": "所有已招募成员达到 Lv.10", "kind": "all_level", "goal": 10,
 		"stage": 3, "reward": {"metals": 1}},
+
+	# ── 岁时风物（日历、天气、气候、节气、节假日与特殊事件专类）──────────────────
+	{"id": "weather_6", "name": "观云识天", "desc": "历经 6 种不同营地天气", "kind": "weather_types", "goal": 6,
+		"stage": 5, "reward": {"wood": 120}},
+	{"id": "weather_12", "name": "风云变幻", "desc": "历经 12 种不同营地天气", "kind": "weather_types", "goal": 12,
+		"stage": 5, "reward": {"gold": 80}},
+	{"id": "solar_terms_6", "name": "初识节候", "desc": "历经 6 个营地二十四节气", "kind": "solar_terms", "goal": 6,
+		"stage": 5, "reward": {"wood": 60}},
+	{"id": "solar_terms_24", "name": "二十四番", "desc": "历经营地全部 24 个节气", "kind": "solar_terms", "goal": 24,
+		"stage": 5, "reward": {"gold": 120}},
+	{"id": "four_seasons", "name": "四时更迭", "desc": "历经春夏秋冬四季流转", "kind": "seasons", "goal": 4,
+		"stage": 5, "reward": {"gold": 300}},
+	{"id": "full_year", "name": "岁华一轮", "desc": "营地历法迈入第 2 年", "kind": "camp_days", "goal": 121,
+		"stage": 5, "reward": {"gold": 120}},
+	{"id": "festival_2", "name": "佳节频逢", "desc": "历经 2 个营地大节假日", "kind": "festivals", "goal": 2,
+		"stage": 5, "reward": {"gold": 80}},
+	{"id": "festival_all", "name": "岁时同欢", "desc": "历经全部 8 个营地大节假日", "kind": "festivals", "goal": 8,
+		"stage": 5, "reward": {"metals": 1}},
+	{"id": "event_all", "name": "四方雅集", "desc": "历经全部 4 类营地特殊事件", "kind": "special_events", "goal": 4,
+		"stage": 5, "reward": {"wood": 80}},
+	{"id": "festival_battle", "name": "佳节挥锋", "desc": "在节假日或特殊事件日获胜", "kind": "festival_battles", "goal": 1,
+		"stage": 5, "reward": {"gold": 100}},
 
 	# ── 秘闻（隐藏成就）──────────────────────────────────────────────────────
 	# 判定不写在这里：复合条件（"几个人 + 打成什么样"）用 `test` 指向
@@ -475,6 +518,26 @@ const ACHIEVEMENTS = [
 		"test": "mutual_wipe", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 600}},
 	{"id": "all_clear", "name": "走遍三境", "desc": "首通前三个区域的全部 15 关",
 		"test": "all_clear", "goal": 1, "stage": 4, "hidden": true, "reward": {"metals": 1}},
+	{"id": "peerless", "name": "天选之人", "desc": "旅团中有成员拥有「绝世」天赋",
+		"test": "peerless", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 120}},
+	{"id": "minimalist", "name": "精兵简政", "desc": "仅凭初始 3 名成员，打穿任意区域决斗",
+		"test": "minimalist", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 180}},
+	{"id": "hearth_keeper", "name": "安土重迁", "desc": "营火升到 Lv.12，却一关远征也没打过",
+		"test": "hearth_keeper", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 180}},
+	{"id": "storm_battle", "name": "风雨无阻", "desc": "在暴雨、雷暴或大雪等恶劣天气日赢得战斗",
+		"test": "storm_battle", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 200}},
+	{"id": "moonlit_battle", "name": "月下试剑", "desc": "在望夜（每季十五满月日）赢得一场战斗",
+		"test": "moonlit_battle", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 120}},
+	{"id": "codex_boss_hunter", "name": "四脉伏首", "desc": "击败沼泽、虚空、亡灵与炼狱四系首领",
+		"test": "codex_factions", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 300}},
+	{"id": "all_weathers", "name": "阅尽晴雪", "desc": "历经营地全部 17 种天气（含雾霜晴雪）",
+		"test": "all_weathers", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 150}},
+	{"id": "npc_pet_whisperer", "name": "猫狗双全", "desc": "将橘猫蜜柑与柴犬琥珀的情谊都提升至 Lv.3 知交",
+		"test": "npc_pet_whisperer", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 260}},
+	{"id": "christmas_battle", "name": "雪夜赠礼", "desc": "在圣夜圣诞或除夜岁末获胜",
+		"test": "holiday_winter_battle", "goal": 1, "stage": 4, "hidden": true, "reward": {"gold": 100}},
+	{"id": "solstice_battle", "name": "二至论剑", "desc": "在夏至或冬至当日赢得战斗",
+		"test": "solstice_battle", "goal": 1, "stage": 4, "hidden": true, "reward": {"wood": 60}},
 ]
 
 ## 等级改成「指数墙 + 硬墙」两层：
@@ -608,7 +671,16 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		roster.append({"id": slot_id, "archetype": archetype_of_slot(slots, slot_id),
 			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "",
 			"talent": _talent_values(talents[slot_id])})
-	return {"version": 6, "gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
+	var now := int(Time.get_unix_time_from_system())
+	var first_date := date_string_from_dict(Time.get_date_dict_from_system())
+	var starter_humans := {}
+	for member in roster:
+		var visual := visual_of(String(member.archetype))
+		if not visual.is_empty():
+			starter_humans[visual] = {"recruited": true, "unread": false}
+	return {"version": 10, "created_at": now, "first_play_date": first_date,
+		"game_seconds": STARTING_DAY_SECONDS, "daily_logs": {},
+		"gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		"party": SLOTS.slice(0, 2), "auto_advance": true,
 		"achievements": [], "pending_achievement_rewards": [], "metal_clock": 0.0, "cleared": [],
@@ -622,7 +694,38 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		# 留着计数而不是布尔，是因为这个数字本身就有炫耀价值（打了多少次换家）。
 		"mutual_wins": 0,
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},
-		"last_seen": int(Time.get_unix_time_from_system())}
+		"codex": {"monsters": {}, "humans": starter_humans, "neighbors": {}, "claimed_milestones": []},
+		"npc_bonds": {"entries": {}, "daily_tokens_day": 1, "daily_tokens_used": 0},
+		"last_seen": now}
+
+
+## 营历时间口径：现实 20 分钟 = 营历 1 日；离线有收益挂机最长 8 小时（24 营历日）。
+## 新存档从第 1 年春季第 1 日清晨 08:00（400 秒）开始。
+const CAMP_DAY_SECONDS := 1200
+const OFFLINE_CAP_SECONDS := 8 * 3600
+const STARTING_DAY_SECONDS := 400.0
+
+
+static func date_string_from_dict(date: Dictionary) -> String:
+	return "%04d-%02d-%02d" % [int(date.get("year", 1970)), int(date.get("month", 1)), int(date.get("day", 1))]
+
+
+static func date_string_from_unix(unix_time: int) -> String:
+	return date_string_from_dict(Time.get_date_dict_from_unix_time(unix_time))
+
+
+static func is_valid_date_string(text: String) -> bool:
+	var parts := text.split("-")
+	if parts.size() != 3:
+		return false
+	if parts[0].length() != 4 or parts[1].length() != 2 or parts[2].length() != 2:
+		return false
+	if not parts[0].is_valid_int() or not parts[1].is_valid_int() or not parts[2].is_valid_int():
+		return false
+	var year := int(parts[0])
+	var month := int(parts[1])
+	var day := int(parts[2])
+	return year >= 1970 and year <= 9999 and month >= 1 and month <= 12 and day >= 1 and day <= 31
 
 
 ## 天赋种子里的 salt：同一个人在同一批人里第 n 次测定的结果要稳定，

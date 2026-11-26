@@ -1,14 +1,18 @@
 # 远征操作与像素地标
 
-远征操作沿用现有 SVG 与按钮动画。关卡地标使用正面 2D 像素画法，三个区域共 15 张独立图片，逐关登记。
+[图标目录指南](../../README.md) · [远征 50 关美术库](../../../../../docs/UI/expedition-art-catalog.md)
 
-地标母版为 `source/expedition/expedition_landmark_sheet.png`，完整提示词在 `landmarks.prompts.json`，共享 32 色表在 `landmarks.palette.json`。母版、15 张分离原图与共用运行图集均登记在 `source/catalog.json`。
+远征操作沿用现有 SVG 与按钮动画。关卡地标使用正面 2D 像素画法，10 个区域共 50 张独立图片，逐关登记，绑定正式远征 `stage_001`–`stage_050`。
 
-运行图集为 320×192，5 列 × 3 行，每格 64×64，脚底锚点 (32,58)。使用近邻采样，标准窗口按 1× 逻辑尺寸、紧凑窗口按 0.5× 展示；屏幕输出继续遵循游戏 DPI。
+地标接触表为 `source/expedition/expedition_landmark_sheet.png`，前 15 张营地参考原图提示词在 `landmarks.camp-prompts.json`，后续 35 张扩展原图提示词在 `landmarks.expansion-prompts.json`。接触表、50 张分离原图与共用运行图集均登记在 `source/catalog.json`。
 
-首次从母版提取原图使用 `uv run --with pillow python tools/icons/build_expedition_landmarks.py --extract-sheet`。普通重建省略 `--extract-sheet`，保留各张原图的独立修改。编译时提取主轮廓、清除相邻格零散像素，使用固定色表且关闭抖动，透明像素为 0，实体像素为 255。
+运行图集 `expedition_landmarks.png` 为 960×1920，5 列 × 10 行，每格 192×192，脚底锚点 (96,176)，区域与原图哈希记录在 [landmarks.json](landmarks.json)。使用近邻采样与二值透明（0/255），保留原图色彩与分离小组件；普通窗口显示 96 逻辑像素，紧凑窗口显示 32 逻辑像素。
 
-原五张插画、旧图集、提示词及哈希记录保存在 `archive/ui/expedition_landmarks_illustrated/`。原资源路径的导入身份继续保留。
+重建命令为 `uv run --with pillow python tools/icons/build_expedition_landmarks.py`（若需重新生成 2026-11-27 和风将棋木棋地标源图，先执行 `tools/icons/generate_shogi_landmarks.py`）。普通重建保留各张独立原图的修改；`--extract-sheet` 仅用于明确从汇总表恢复原图。完整 10 区域 50 关说明见 [远征 50 关美术库](../../../../../docs/UI/expedition-art-catalog.md)。
+
+原五张插画、旧图集、提示词及哈希记录保存在 `archive/ui/expedition_landmarks_illustrated/`；更早的低色数像素原图保存在 `archive/ui/expedition_landmarks_before_camp_20261112/`；2026-11-27 升级将棋木棋前的地标素材保存在 `archive/icons/expedition_landmarks_before_shogi_20261127/`。原资源路径的导入身份继续保留。
+
+下表列出远征按钮与前三区域地标示例；其余七个区域（苍苇泽地、幽菌岩窟、苍晶深窟、霜枝寒林、寂雪群岭、玄岩裂谷、灰烬古垒，各 5 关）均共用同一张 [expedition_landmarks.png](expedition_landmarks.png)，完整 ID 索引见 [source/catalog.json](../../source/catalog.json) 与 [landmarks.json](landmarks.json)。
 
 | ID | 名称 | 运行图片 |
 | --- | --- | --- |

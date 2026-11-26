@@ -40,8 +40,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 		gestures[descriptions[key].gesture] = true
 	check.call(gestures.size() == svg_keys.size(), "all registered icons document distinct semantic gestures")
 	var camp_page := preload("res://scenes/ui/pages/camp_page.tscn").instantiate()
-	check.call(Player.symbol_for(camp_page.get_node("Capacity/Training/Body/Icon").texture) == "training" and Player.symbol_for(camp_page.get_node("Capacity/Jobs/Body/Icon").texture) == "classes", "capacity indicators distinguish training and professions from attack and the encyclopedia")
-	check.call(Player.symbol_for(camp_page.get_node("Scroll/Content/Lower/Store/Body/Header/ShowOfflineButton").icon) == "history", "the offline record action uses a ledger rather than the loot glyph")
+	check.call(Player.symbol_for(camp_page.get_node("Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body/Icon").texture) == "training" and Player.symbol_for(camp_page.get_node("Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body/Icon").texture) == "classes", "capacity indicators distinguish training and professions from attack and the encyclopedia")
+	check.call(Player.symbol_for(camp_page.get_node("Drawer/Body/StorePanel/TopBar/ShowOfflineButton").icon) == "history", "the offline record action uses a ledger rather than the loot glyph")
 	camp_page.free()
 	var portrait := preload("res://scenes/ui/components/character_portrait.tscn").instantiate()
 	check.call(Player.symbol_for(portrait.get_node("Content/ActionRow/Replay").icon) == "replay", "animation replay does not borrow the saved-game restore symbol")

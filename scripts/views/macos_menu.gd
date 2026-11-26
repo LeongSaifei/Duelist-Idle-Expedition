@@ -15,7 +15,7 @@ func _ready() -> void:
 	var game := NativeMenu.create_menu()
 	_menus.append(game)
 	NativeMenu.add_submenu_item(main, "旅团", game)
-	for entry in [["显示营地", "show", KEY_MASK_META | KEY_0], ["旅团整备", "roster", KEY_MASK_META | KEY_1], ["远征地图", "expedition", KEY_MASK_META | KEY_2], ["旅途成就", "achievements", 0], ["保存进度", "save", KEY_MASK_META | KEY_S]]:
+	for entry in [["显示营地", "show", KEY_MASK_META | KEY_0], ["旅团整备", "roster", KEY_MASK_META | KEY_1], ["远征地图", "expedition", KEY_MASK_META | KEY_2], ["异闻图鉴", "codex", KEY_MASK_META | KEY_3], ["旅途成就", "achievements", 0], ["保存进度", "save", KEY_MASK_META | KEY_S]]:
 		_add(game, entry[0], entry[1], entry[2])
 	var window := NativeMenu.get_system_menu(NativeMenu.WINDOW_MENU_ID)
 	for entry in [["显示营地", "show"], ["切换悬浮窗", "compact"], ["隐藏营地", "hide"], ["重置窗口位置", "reset_windows"]]:

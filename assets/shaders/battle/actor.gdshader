@@ -2,6 +2,8 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
+uniform float ember_rim : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 impact_from = vec2(0.0);
 uniform vec3 scene_ambient = vec3(1.0);
 uniform float frost_edge = 0.0;
 uniform vec3 actor_key = vec3(0.0);
@@ -41,5 +43,11 @@ void fragment() {
 	ink *= 1. - far_edge * (.72*key + .25*frost_edge*smoothstep(.45,.78,value)) * body;
 	float chroma = max(ink.r, max(ink.g, ink.b)) - min(ink.r, min(ink.g, ink.b));
 	ink *= 1.0 - .16 * ordinary_swing * smoothstep(.70, .96, value) * (1.0 - smoothstep(.10, .27, chroma));
-	COLOR.rgb = mix(ink, vec3(1.0, .92, .75), hit_flash * .43);
+	// Only the struck actor receives this light. Pick its incoming rim in world space.
+	float contact = dot(max(-impact_from,vec2(0)),vec2(1.-west,1.-north))
+			+ dot(max(impact_from,vec2(0)),vec2(1.-east.a,1.-south.a));
+	// Fire reflects off the silhouette from the ground. Leave clothing and faces legible.
+	float ember_edge = max(1.-south.a, max(1.-west, 1.-east.a)*.76);
+	ink = mix(ink, vec3(1., .65, .32), ember_rim * ember_edge * body * .88);
+	COLOR.rgb = mix(ink, vec3(1.0, .92, .75), hit_flash*(.26+.59*clamp(contact,0.,1.)));
 }

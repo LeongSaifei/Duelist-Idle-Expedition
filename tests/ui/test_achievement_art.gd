@@ -5,22 +5,22 @@ const ROOT := "res://assets/ui/icons/source/achievements/"
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "manifest.json"))
-	# 美术清单只覆盖**公开**成就。秘闻刻意不进清单：
-	# 图标文件名 `<id>.png` 本身就是剧透，八张图一摆出来，名字全泄了。
-	var public_ids: Array = []
+	# 美术清单覆盖全部 40 条成就（24 条公开 + 16 条秘闻）；秘闻未解锁时游戏内仍仅画暗环「?」盲印。
+	var all_ids: Array = []
 	var secret_ids: Array = []
 	for entry in Data.ACHIEVEMENTS:
+		var id := str(entry.id)
+		all_ids.append(id)
 		if bool(entry.get("hidden", false)):
-			secret_ids.append(str(entry.id))
-		else:
-			public_ids.append(str(entry.id))
-	check.call(manifest.entries.size() == public_ids.size(), "simple pixel artwork covers the complete public achievement catalog")
+			secret_ids.append(id)
+	check.call(manifest.entries.size() == all_ids.size(), "simple pixel artwork covers the complete public and secret achievement catalog")
 	var distinct := {}
 	var badge := Badge.new()
 	tree.root.add_child(badge)
 	badge.set_motion_enabled(false)
 	badge.size = Vector2(64, 64)
-	for id in public_ids:
+	check.call(badge.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "achievement badges use crisp NEAREST pixel sampling")
+	for id in all_ids:
 		var path: String = Badge.ARTWORK[id].resource_path
 		var image := Image.load_from_file(path)
 		var record: Dictionary = manifest.entries[id]
@@ -45,19 +45,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var digest := FileAccess.get_sha256(path)
 		check.call(digest == record.sha256 and FileAccess.get_sha256(ROOT + str(record.original)) == record.original_sha256,
 			"compiled icon and untouched generated original match their inventory: " + id)
-		badge.configure(id, true)
-		check.call(not badge.secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the full display area without snapping down to a smaller icon: " + id)
+		var is_secret := secret_ids.has(id)
+		badge.configure(id, true, is_secret)
+		check.call(badge.secret == is_secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the full display area without snapping down to a smaller icon: " + id)
 		distinct[digest] = true
-	check.call(distinct.size() == public_ids.size(), "every public achievement has a distinct simple image")
-	# 秘闻：没有美术文件，只能画封印；未解锁时也不能借用别人的图。
-	var leaked: Array = []
-	for id in secret_ids:
-		if Badge.ARTWORK.has(id) or manifest.entries.has(id):
-			leaked.append(id)
-	check.call(not secret_ids.is_empty() and leaked.is_empty(), "secret achievements never enter the art manifest (%s)" % ", ".join(leaked))
-	check.call(secret_ids.all(func(id): return not Badge.DESIGNS.has(id)), "secret achievements never borrow a public badge design")
+	check.call(distinct.size() == all_ids.size(), "every public and secret achievement has a distinct simple image")
+	check.call(not secret_ids.is_empty() and secret_ids.all(func(id): return Badge.ARTWORK.has(id) and Badge.DESIGNS.has(id)), "all secret achievements have dedicated unlocked pixel artwork and accent metadata")
 	badge.configure(String(secret_ids[0]), false, true)
-	check.call(badge.secret and not badge.unlocked and badge.artwork_rect().size == Vector2(64, 64), "a locked secret draws its own seal instead of an icon")
+	check.call(badge.secret and not badge.unlocked and badge.artwork_rect().size == Vector2(64, 64), "a locked secret draws its blind ? seal instead of leaking its icon")
 	badge.configure(String(secret_ids[0]), true, true)
-	check.call(badge.secret and badge.unlocked, "an unlocked secret keeps the seal and drops the lock")
+	check.call(badge.secret and badge.unlocked and not badge.is_processing(), "an unlocked secret reveals its dedicated icon without continuous idle processing")
 	badge.free()

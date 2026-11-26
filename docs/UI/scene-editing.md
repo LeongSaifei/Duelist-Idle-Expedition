@@ -1,5 +1,7 @@
 # 在 Godot 编辑器中调整界面
 
+[界面文档](README.md) · [场景导航](../../scenes/README.md) · [设计理念与视觉规范](design-principles.md)
+
 打开 `scenes/main.tscn`，展开 `GameView`，或直接打开下列子场景。主要固定控件保存在场景文件中；角色卡片、整备信息栏、属性分组与部分装饰由脚本在运行时创建或重排。编辑器预览与最终运行布局可能不同，尤其需要结合 `roster_page.gd` 查看。
 
 | 场景 | 用途 |
@@ -9,27 +11,28 @@
 | `scenes/camp/camp_scenery.tscn` | 天空、远景、树木、地面和灯笼 |
 | `scenes/camp/camp_foreground.tscn` | 前景花丛、草、落叶和石头 |
 | `scenes/ui/windows/floating_status.tscn` | 悬浮窗 |
-| `scenes/ui/windows/management_panel.tscn` | 管理窗口边框、标题、横向标签、页面实例 |
-| `scenes/ui/pages/residence_page.tscn` | 居所的人物与怪物图标切换 |
-| `scenes/ui/pages/roster_page.tscn` | 统一旅团整备：名录、出阵成员、属性、招募/升级与兵装强化 |
-| `scenes/ui/pages/camp_page.tscn` | 营地产出和扩建 |
-| `scenes/ui/pages/pvp_page.tscn` | 对战占位页面 |
-| `scenes/ui/pages/settings_page.tscn` | 设置页面 |
-| `scenes/ui/pages/expedition_page.tscn` | 远征地图与出征准备 |
+| `scenes/ui/windows/management_panel.tscn` | 无顶栏管理窗口壳（`1120 × 700`）、顶沿隐形拖带、角部悬停收合钮与页面实例 |
+| `scenes/ui/pages/residence_page.tscn` | 居所多楼层町家大厅容器（旧版人物/怪物切签已隐藏，怪物与人物图鉴迁至独立 `CodexPage`） |
+| `scenes/ui/pages/roster_page.tscn` | 居所人物整备：多楼层町家大厅、名录、编队、招募/修习与兵装强化 |
+| `scenes/ui/pages/camp_page.tscn` | 本阵庭院与三厅室内（主殿营建、土藏库房、招贤茶寮） |
+| `scenes/ui/pages/pvp_page.tscn` | 案头演武对阵沙盘（左侧真实 5 席战阵预览，联机对战尚未开放） |
+| `scenes/ui/pages/settings_page.tscn` | 像素书斋案台与五卷对开手记设置页 |
+| `scenes/ui/pages/almanac_page.tscn` | 独立营地历书与月历/每日账本页面（第 7 页） |
+| `scenes/ui/pages/expedition_page.tscn` | 远征沙盘绘卷与出征准备 |
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/pages/monster_page.tscn` | 居所怪物图鉴，直接浏览封面与战斗属性 |
-| `scenes/ui/windows/confirmation_dialog.tscn` | 通用确认弹窗 |
-| `scenes/ui/components/offline_receipt.tscn` | 离线收益卡片、时长与入账状态 |
+| `scenes/ui/pages/monster_page.tscn` | 保留的旧版怪物图鉴共用场景（正式游戏图鉴现由独立 `CodexPage` 承载） |
+| `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/confirmation_dialog.gd`） |
+| `scenes/ui/components/offline_receipt.tscn` | 离线收益「归营围炉」活态明信片、资源卡、时长与入账状态 |
 
 目录总览与预览 / 调试工具入口见 [场景导航](../../scenes/README.md)。
 
 ## 调整布局
 
-营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。项目和运行时窗口使用 `keep` 保持宽高比；编辑器内嵌运行窗口比例不匹配时会留空边，不拉伸画面。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
+营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。所有管理页面统一锁定为唯一固定画布尺寸 **`1120 × 700`**（`window_layout.gd::MANAGEMENT_SIZE` / `MAP_SIZE`，管理窗口 `unresizable = true`），小屏显示器整体等比缩放画布而不重排布局，不再新增 `760×300` 等窄窗口重排分支（见 [设计理念与视觉规范](design-principles.md)）。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
 
-- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。
-- 管理页面主要使用 Container 排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
-- 小窗口仍会切换详情区方向、卡片列数、列表宽度和导航标签高度。这些响应规则在 `character_browser.gd::adapt_layout()`、`game_view.gd::_adapt_layout()` 和 `expedition_page.gd::_arrange()`，窗口尺寸和缩放在 `window_mode.gd` / `window_layout.gd`。
+- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。桌面营地条上的活态像素小人由 `scripts/views/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
+- 管理页面主要使用 Container 与全幅自绘舞台组合排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
+- 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或数字键 `1–8` 切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
 
 ## 替换素材

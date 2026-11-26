@@ -6,9 +6,9 @@
 
 运行图集为960×1920，5列×10行，每格192×192，脚底锚点 (96,176)。前3行保持原像素不变。保留原图色彩，近邻采样；普通窗口显示96逻辑像素，紧凑窗口显示32逻辑像素。普通窗口地标按钮为128×146，路线间隔196逻辑像素。
 
-完整分组、素材与预览入口见 [50关美术库](../../../../../docs/UI/expedition-art-catalog.md)。后35个槽位的`stage_id`仅为未来美术绑定预留，不添加敌人、掉落、关卡规则或解锁内容。
+完整分组、素材与预览入口见 [50关美术库](../../../../../docs/UI/expedition-art-catalog.md)。50 个地标已全部绑定至正式远征 `stage_001`–`stage_050`，关卡规则与布局配置见 [远征整备](../../../../../docs/UI/expedition-preparation.md) 与 [远征布局与美术手册](../../../../../docs/battle/MAP_THEMES.md)。
 
-通过 `uv run --with pillow python tools/icons/build_expedition_landmarks.py` 重建。编译器保留整张透明剪影，包括分离的木箱、栏杆、苔草等细节；不再用“最大连通块”删去这些小组件，也不强制压到32色。透明为0、实体为255。`--extract-sheet` 仅用于明确从汇总表恢复原图的操作，普通重建不使用。
+通过 `uv run --with pillow python tools/icons/build_expedition_landmarks.py` 重建。2026-11-27 起，50 枚关卡地标已升级为和风兵法沙盘将棋木棋样式（`tools/icons/generate_shogi_landmarks.py` 在 `96×96` 逻辑网格 2× 近邻放大至 `192×192`，10 章节木色矿彩 × 5 种关卡雕塑剪影），升级前版本归档于 `archive/icons/expedition_landmarks_before_shogi_20261127/`。编译器保留整张透明剪影与分离细节，透明为 0、实体为 255；`--extract-sheet` 仅用于明确从汇总表恢复原图的操作，普通重建不使用。
 
 原五张插画、旧图集、提示词及哈希记录保存在 `archive/ui/expedition_landmarks_illustrated/`。原资源路径的导入身份继续保留。
 

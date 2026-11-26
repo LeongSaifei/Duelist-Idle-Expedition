@@ -3,6 +3,8 @@ extends "res://scripts/contracts/gameplay_module.gd"
 const Data = preload("res://scripts/models/game_data.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
+const Codex = preload("res://scripts/models/codex.gd")
+const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
 var state: Dictionary = Data.starting_state()
@@ -16,6 +18,11 @@ var camp_clock := 0.0
 ## 专属料的周期余数（单位：营地周期）。材料比金币/木材慢，余数留下来避免取整丢产量。
 var material_carry := 0
 var combat_clock := 0.0
+## 纯正向「时令天时」实时加成（默认空字典 = 1.0x，保证所有隔离单元测试零扰动）。
+var climate_blessing := {}
+var _blessing_gold_carry := 0.0
+var _blessing_wood_carry := 0.0
+var _blessing_mat_carry := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
 ## ── 经济测试（测试阶段专用）───────────────────────────────────────────────
@@ -32,7 +39,7 @@ const ECONOMY_LOG_CAP := 4000
 ## 渠道的显示名。收入和支出共用一张表：`camp` 两条线都有（挂机产出 / 营火扩建）。
 const ECONOMY_CHANNELS := {
 	"camp": "营地", "stage": "关卡", "expedition": "远征", "offline": "离线",
-	"achievement": "成就", "level": "等级", "forge": "强化", "recruit": "招募",
+	"achievement": "成就", "codex": "图鉴", "level": "等级", "forge": "强化", "recruit": "招募",
 }
 ## 「营地挂机」那一行必须单独列出来的渠道：它是唯一一条"不看支出也成立"的收入线。
 const ECONOMY_CAMP := "camp"
@@ -55,6 +62,10 @@ var _test_backup: Dictionary = {}
 const POLLUTION_GOLD := 1000000
 const POLLUTION_MATERIAL := 9999
 const POLLUTION_MATERIAL_KINDS := 4
+## 营历一日 = 现实 20 分钟（与 CampCalendar.CYCLE 保持一致），用于按营历日记录每日产出。
+const CAMP_DAY_SECONDS := 1200
+const MAX_DAILY_LOGS := 365
+const DAILY_LOG_FIELDS := ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metals", "offline_s", "battles"]
 
 func _init(start_immediately := false) -> void:
 	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
@@ -92,6 +103,9 @@ func set_test_mode(enabled: bool) -> void:
 		_restore_assets(_test_backup)
 		# Test income is rolled back too, so its rewards must be collectible again.
 		state.pending_achievement_rewards.append_array(_test_backup.get("reward_claims", []))
+		var codex_state := Codex.ensure_state(state)
+		for milestone_id in _test_backup.get("codex_claims", []):
+			codex_state.claimed_milestones.erase(milestone_id)
 		_test_backup = {}
 		# 资产变回原样之后补算一次：测试里靠补满的钱达到的成就留在列表里（不回退），
 		# 这里只是保证"关闭后立刻该有的"不需要再等下一次操作。
@@ -469,33 +483,58 @@ func begin_battle() -> void:
 	rest = 0.0
 	changed.emit()
 
+func set_climate_blessing(blessing: Dictionary) -> void:
+	climate_blessing = blessing.duplicate() if blessing is Dictionary else {}
+
+
 func tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
+	# 游戏时刻跟随真实在线时长推进（每 20 分钟为营历 1 日）。
+	state["game_seconds"] = float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)) + delta
 	# Camp production follows real elapsed time, not the battle speed setting.
 	camp_clock += delta
+	var gold_mult := maxf(1.0, float(climate_blessing.get("gold_mult", 1.0)))
+	var wood_mult := maxf(1.0, float(climate_blessing.get("wood_mult", 1.0)))
+	var mat_mult := maxf(1.0, float(climate_blessing.get("material_mult", 1.0)))
+	var metal_mult := maxf(1.0, float(climate_blessing.get("metal_mult", 1.0)))
 	if camp_clock >= Data.CAMP_PERIOD:
 		var periods := int(camp_clock / Data.CAMP_PERIOD)
 		camp_clock -= periods * Data.CAMP_PERIOD
-		var tick_gold := periods * Data.camp_gold(int(state.camp))
-		var tick_wood := periods * Data.camp_wood(int(state.camp))
+		var base_gold := periods * Data.camp_gold(int(state.camp))
+		var base_wood := periods * Data.camp_wood(int(state.camp))
+		_blessing_gold_carry += float(base_gold) * (gold_mult - 1.0)
+		_blessing_wood_carry += float(base_wood) * (wood_mult - 1.0)
+		var bonus_gold := floori(_blessing_gold_carry)
+		var bonus_wood := floori(_blessing_wood_carry)
+		_blessing_gold_carry -= float(bonus_gold)
+		_blessing_wood_carry -= float(bonus_wood)
+		var tick_gold := base_gold + bonus_gold
+		var tick_wood := base_wood + bonus_wood
 		state.gold += tick_gold
 		state.wood += tick_wood
 		_ledger("in", "camp", tick_gold, tick_wood, "营地 %d 跳" % periods)
+		var daily_tick := {"gold": tick_gold, "wood": tick_wood}
 		# 专属料：招到谁才产谁那条线。周期比金币/木材慢（每 3 个周期结算一次），
 		# 余数留在 material_carry 里，所以长时间挂机不会因为取整丢产量。
 		# 木材已经在上面加过了，这里跳过。
-		material_carry += periods
+		_blessing_mat_carry += float(periods) * mat_mult
+		var eff_periods := floori(_blessing_mat_carry)
+		_blessing_mat_carry -= float(eff_periods)
+		material_carry += eff_periods
 		var mat_steps := int(material_carry / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 		material_carry -= mat_steps * Data.MATERIAL_EVERY_N_CAMP_TICKS
 		if mat_steps > 0:
 			for mat_id in Data.material_lines(state.roster, int(state.camp)):
 				if String(mat_id) == "wood":
 					continue
-				_add_material(String(mat_id), mat_steps * int(Data.material_income(String(mat_id), int(state.camp))))
+				var mat_gain := mat_steps * int(Data.material_income(String(mat_id), int(state.camp)))
+				_add_material(String(mat_id), mat_gain)
+				daily_tick[String(mat_id)] = int(daily_tick.get(String(mat_id), 0)) + mat_gain
+		_record_daily_gain(daily_tick)
 		_check_achievements()
 		changed.emit()
-	_advance_metals(delta)
+	_advance_metals(delta * metal_mult)
 	if not running or not battle_started:
 		return
 	var remaining := minf(delta, 60.0) * speed
@@ -602,8 +641,11 @@ func _win() -> void:
 	_ledger("in", "stage", gold, wood, "%s %d-%d%s" % [String(Data.REGIONS[region].name),
 		region + 1, stage, " 首通" if first else " 重复刷"])
 	# 区域决斗的首通额外给一枚秘银 —— 和远征那条线是同一个口径，不另算一份。
+	var metals_before := int(state.metals)
 	if int(payout.metals) > 0 and first:
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + int(payout.metals))
+	var gained_metals := maxi(0, int(state.metals) - metals_before)
+	_record_daily_gain({"gold": gold, "wood": wood, "metals": gained_metals, "battles": 1})
 	state.wins += 1
 	_record_clear(region, stage)
 	recent_loot = "战斗胜利！  +%d 金币  +%d 木材" % [gold, wood]
@@ -618,6 +660,7 @@ func _win() -> void:
 		elif boss and region < Data.REGIONS.size() - 1:
 			state.region += 1
 			state.stage = 1
+	_check_achievements()
 	changed.emit()
 
 func expedition_cleared(stage_id: String) -> bool:
@@ -649,8 +692,10 @@ func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, sta
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
 	var received_metals := maxi(0, int(state.metals) - metals_before)
 	var overflow := maxi(0, metals) - received_metals
+	_record_daily_gain({"gold": maxi(0, gold), "wood": maxi(0, wood), "metals": received_metals, "battles": 1})
 	if mutual:
 		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
+	Codex.sync_from_progress(state, true)
 	var parts: Array[String] = ["+%d 金币" % maxi(0, gold), "+%d 木材" % maxi(0, wood)]
 	if received_metals > 0:
 		parts.append("+%d 秘银" % received_metals)
@@ -735,7 +780,8 @@ func recruit(id: String) -> bool:
 		"broken": false, "awakened": false, "spec": "",
 		"talent": {"hp": float(talent.hp), "atk": float(talent.atk), "spd": float(talent.spd)}})
 	var mat_id := Data.material_of(archetype_of(id))
-	message.emit("%s 加入旅团！营地开始产出%s，在成员面板安排出战。" % [hero_of(id).name, Data.material_name(mat_id)])
+	Codex.record_human_recruited(state, Data.visual_of(archetype_of(id)), true)
+	message.emit("%s 加入旅团！营地开始产出%s，可在远征编队中安排出战。" % [hero_of(id).name, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -873,6 +919,7 @@ func _advance_metals(delta: float) -> void:
 	while float(state.metal_clock) >= float(Data.METAL_PERIOD) and int(state.metals) < Data.METAL_CAP:
 		state.metal_clock = float(state.metal_clock) - float(Data.METAL_PERIOD)
 		state.metals = int(state.metals) + 1
+		_record_daily_gain({"metals": 1})
 		message.emit("星台凝出一枚秘银（%d/%d）" % [int(state.metals), Data.METAL_CAP])
 		_check_achievements()
 		changed.emit()
@@ -1010,7 +1057,12 @@ func select_region(index: int) -> bool:
 	return true
 
 func apply_offline(now: int) -> Dictionary:
-	var seconds := clampi(now - int(state.last_seen), 0, 8 * 3600)
+	var previous_seen := int(state.last_seen)
+	# 挂机有收益时长上限 8 小时（28,800 秒 = 营历 24 日），游戏时刻仅随有收益时长推进。
+	var seconds := clampi(now - previous_seen, 0, Data.OFFLINE_CAP_SECONDS)
+	var before_game_s := float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))
+	var after_game_s := before_game_s + float(seconds)
+	state["game_seconds"] = after_game_s
 	var periods := int(seconds / Data.CAMP_PERIOD)
 	var rewards := {"seconds": seconds, "gold": periods * Data.camp_gold(int(state.camp)),
 		"wood": periods * Data.camp_wood(int(state.camp))}
@@ -1020,6 +1072,7 @@ func apply_offline(now: int) -> Dictionary:
 	# 离线同样要补专属料，否则"挂一夜回来只多了木材"会让人以为职业材料停产了。
 	# 专属料的周期比金币/木材慢，这里按同样的整数倍结算（不足一个周期的零头不计）。
 	var gained: Array[String] = []
+	var offline_totals := {"gold": int(rewards.gold), "wood": int(rewards.wood)}
 	var mat_steps := int(periods / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 	for mat_id in Data.material_lines(state.roster, int(state.camp)):
 		if String(mat_id) == "wood":
@@ -1028,6 +1081,7 @@ func apply_offline(now: int) -> Dictionary:
 		if gain <= 0:
 			continue
 		_add_material(String(mat_id), gain)
+		offline_totals[String(mat_id)] = gain
 		gained.append("%s +%d" % [Data.material_name(String(mat_id)), gain])
 	rewards["materials"] = gained
 	# 秘银按真实时长补，但受存量上限约束，不会一次补满。
@@ -1035,6 +1089,10 @@ func apply_offline(now: int) -> Dictionary:
 	metal_gain = maxi(0, metal_gain)
 	state.metals = int(state.metals) + metal_gain
 	rewards["metals"] = metal_gain
+	if metal_gain > 0:
+		offline_totals["metals"] = metal_gain
+	if seconds > 0:
+		_record_offline_daily_gains(before_game_s, after_game_s, offline_totals)
 	state.last_seen = maxi(now, int(state.last_seen))
 	_check_achievements()
 	return rewards
@@ -1055,6 +1113,52 @@ func availability(action: String, id := "") -> Dictionary:
 				reason = "没有可领取的成就奖励"
 			elif int(state.metals) + int(Achievements.reward_of(id).get("metals", 0)) > Data.METAL_CAP:
 				reason = "秘银库存已满，腾出空间后可领取"
+		"claim_codex_milestone":
+			var milestone := Codex.milestone_of(id)
+			var codex_state := Codex.ensure_state(state)
+			if milestone.is_empty() or not option.is_empty():
+				reason = "找不到这项图鉴里程碑"
+			elif codex_state.claimed_milestones.has(id):
+				reason = "这项图鉴赏金已经领取过了"
+			else:
+				var ready := false
+				for row in Codex.evaluate_milestones(state):
+					if String(row.id) == id and bool(row.pending):
+						ready = true
+						break
+				if not ready:
+					reason = "尚未达到该图鉴收集目标"
+				elif int(state.metals) + int(milestone.reward.get("metals", 0)) > Data.METAL_CAP:
+					reason = "秘银库存已满，腾出空间后可领取"
+		"codex_read":
+			if id.is_empty() or option.is_empty():
+				reason = "缺少图鉴条目信息"
+		"npc_interact":
+			var verb := option if not option.is_empty() else "talk"
+			var npc := CampNpcs.npc_of(id)
+			if npc.is_empty():
+				reason = "找不到这位营地邻里"
+			elif not CampNpcs.is_unlocked(id, int(state.camp)):
+				reason = "营地扩建至 Lv.%d 后结识" % int(npc.unlock_camp)
+			elif verb == "story":
+				var row := CampNpcs.entry_row(state, id)
+				if CampNpcs.bond_level_for(int(row.get("bond", 0))) < 1:
+					reason = "情谊达到 Lv.1 初识后解锁"
+			elif verb == "gift":
+				var gcost: Dictionary = npc.get("gift_cost", {})
+				var missing: Array[String] = []
+				for res_key in gcost:
+					var need := int(gcost[res_key])
+					if need <= 0:
+						continue
+					var have := int(state.gold) if res_key == "gold" else (int(state.wood) if res_key == "wood" else material_amount(String(res_key)))
+					if have < need:
+						var res_label := "金币" if res_key == "gold" else ("木材" if res_key == "wood" else Data.material_name(String(res_key)))
+						missing.append("%s %d" % [res_label, need - have])
+				if not missing.is_empty():
+					reason = "还差 " + " / ".join(missing)
+			elif verb != "talk":
+				reason = "暂不支持此互动方式"
 		"upgrade", "forge":
 			if member.is_empty():
 				reason = "请先招募这位成员"
@@ -1209,6 +1313,11 @@ func execute(action: String, id := "") -> Dictionary:
 		return result
 	match action:
 		"claim_achievement": _claim_achievement(hero_id)
+		"claim_codex_milestone": _claim_codex_milestone(hero_id)
+		"codex_read": result.ok = mark_codex_read(hero_id, option)
+		"npc_interact":
+			var interact_out := _interact_npc(hero_id, option if not option.is_empty() else "talk")
+			result.merge(interact_out, true)
 		"upgrade": result.ok = upgrade(hero_id)
 		"forge": result.ok = forge(hero_id)
 		"recruit": result.ok = recruit(hero_id)
@@ -1228,9 +1337,162 @@ func execute(action: String, id := "") -> Dictionary:
 		result.reason = "状态已变化，请重试"
 	else:
 		_check_achievements()
-		if action == "claim_achievement":
+		if action in ["claim_achievement", "claim_codex_milestone"]:
 			changed.emit()
 	return result
+
+
+func record_codex_encounter(visual_ids: Array) -> Array[String]:
+	var fresh: Array[String] = []
+	for visual in visual_ids:
+		var id := String(visual)
+		if Codex.record_monster_seen(state, id) and not fresh.has(id):
+			fresh.append(id)
+	if not fresh.is_empty():
+		changed.emit()
+	return fresh
+
+
+func record_codex_defeat(visual_ids: Array) -> Array[String]:
+	var fresh: Array[String] = []
+	var touched := false
+	for visual in visual_ids:
+		var id := String(visual)
+		if id.is_empty():
+			continue
+		touched = true
+		if Codex.record_monster_defeated(state, id, 1) and not fresh.has(id):
+			fresh.append(id)
+	if touched:
+		_check_achievements()
+		changed.emit()
+	return fresh
+
+
+func mark_codex_read(volume: String, visual_id: String) -> bool:
+	if Codex.mark_read(state, volume, visual_id):
+		changed.emit()
+		return true
+	return false
+
+
+func _interact_npc(npc_id: String, verb: String) -> Dictionary:
+	var npc := CampNpcs.npc_of(npc_id)
+	if npc.is_empty():
+		return {"ok": false}
+	var block := CampNpcs.ensure_state(state)
+	var row: Dictionary = CampNpcs.entry_row(state, npc_id).duplicate(true)
+	var prev_met := bool(row.get("met", false))
+	var prev_bond := int(row.get("bond", 0))
+	var prev_level := CampNpcs.bond_level_for(prev_bond)
+	var bond_delta := 12
+	var reward_parts: Array[String] = []
+	var story_index := int(row.get("stories", 0))
+	var cur_day := journey_day()
+	if int(block.get("daily_tokens_day", 1)) != cur_day:
+		block["daily_tokens_day"] = cur_day
+		block["daily_tokens_used"] = 0
+
+	if verb == "gift":
+		bond_delta = 35
+		var gcost: Dictionary = npc.get("gift_cost", {})
+		var spent_gold := 0
+		var spent_wood := 0
+		for res_key in gcost:
+			var need := int(gcost[res_key])
+			if need <= 0:
+				continue
+			if res_key == "gold":
+				state.gold -= need
+				spent_gold += need
+			elif res_key == "wood":
+				state.wood -= need
+				spent_wood += need
+			else:
+				state.materials[res_key] = maxi(0, material_amount(String(res_key)) - need)
+		if spent_gold > 0 or spent_wood > 0:
+			_ledger("out", "npc", spent_gold, spent_wood, "赠礼 %s" % String(npc.name))
+		row["gifts"] = int(row.get("gifts", 0)) + 1
+	elif verb == "story":
+		bond_delta = 18
+		row["stories"] = story_index + 1
+		# Restrained occasional discovery gift on 1st & 3rd story per NPC (no infinite farm loop).
+		if story_index in [0, 2]:
+			var s_rew: Dictionary = npc.get("story_reward", {})
+			var g := int(s_rew.get("gold", 0))
+			var w := int(s_rew.get("wood", 0))
+			if g > 0:
+				state.gold += g
+				reward_parts.append("金币 ×%d" % g)
+			if w > 0:
+				state.wood += w
+				reward_parts.append("木材 ×%d" % w)
+			if g > 0 or w > 0:
+				_ledger("in", "npc", g, w, "邻里趣闻回礼 %s" % String(npc.name))
+	else:
+		bond_delta = 12
+		row["talks"] = int(row.get("talks", 0)) + 1
+		if int(block.get("daily_tokens_used", 0)) < CampNpcs.DAILY_TOKEN_CAP:
+			block["daily_tokens_used"] = int(block.get("daily_tokens_used", 0)) + 1
+			var t_rew: Dictionary = npc.get("token_reward", {})
+			var g := int(t_rew.get("gold", 0))
+			var w := int(t_rew.get("wood", 0))
+			if g > 0:
+				state.gold += g
+				reward_parts.append("金币 ×%d" % g)
+			if w > 0:
+				state.wood += w
+				reward_parts.append("木材 ×%d" % w)
+			if g > 0 or w > 0:
+				_ledger("in", "npc", g, w, "邻里寒暄回礼 %s" % String(npc.name))
+
+	row["met"] = true
+	row["bond"] = mini(9999, prev_bond + bond_delta)
+	block.entries[npc_id] = row
+	var newly_met := not prev_met
+	Codex.record_neighbor_met(state, npc_id, true)
+	var next_level := CampNpcs.bond_level_for(int(row.bond))
+	_check_achievements()
+	changed.emit()
+	return {
+		"ok": true,
+		"npc_id": npc_id,
+		"verb": verb,
+		"newly_met": newly_met,
+		"bond_delta": bond_delta,
+		"bond": int(row.bond),
+		"bond_level": next_level,
+		"bond_title": CampNpcs.bond_title(next_level),
+		"leveled_up": next_level > prev_level,
+		"story_index": story_index,
+		"reward_text": "、".join(reward_parts),
+	}
+
+
+func _claim_codex_milestone(id: String) -> void:
+	var milestone := Codex.milestone_of(id)
+	if milestone.is_empty():
+		return
+	var codex_state := Codex.ensure_state(state)
+	if not codex_state.claimed_milestones.has(id):
+		codex_state.claimed_milestones.append(id)
+	var reward: Dictionary = milestone.reward
+	var gold := int(reward.get("gold", 0))
+	var wood := int(reward.get("wood", 0))
+	if test_mode:
+		_test_backup.get_or_add("codex_claims", []).append(id)
+	state.gold += gold
+	state.wood += wood
+	state.metals += int(reward.get("metals", 0))
+	_ledger("in", "codex", gold, wood, "领取图鉴赏金 %s" % String(milestone.name))
+
+
+func codex_snapshot() -> Dictionary:
+	var data := Codex.snapshot(state)
+	for row in data.milestones:
+		if bool(row.pending):
+			row["claim_reason"] = availability("claim_codex_milestone", String(row.id)).reason
+	return data
 
 
 ## Unlocks are permanent. The pending list survives until the player collects each reward.
@@ -1248,8 +1510,10 @@ func _claim_achievement(id: String) -> void:
 		_test_backup.get_or_add("reward_claims", []).append(id)
 	state.gold += gold
 	state.wood += wood
-	state.metals += int(reward.get("metals", 0))
+	var reward_metals := int(reward.get("metals", 0))
+	state.metals += reward_metals
 	_ledger("in", "achievement", gold, wood, "领取成就 %s" % Achievements.name_of(id))
+	_record_daily_gain({"gold": gold, "wood": wood, "metals": reward_metals})
 
 ## 成就快照。**公开成就与秘闻分开计数**：
 ## 顶栏和页面大标题的 "x / total" 只统计公开那 15 条 ——
@@ -1392,6 +1656,16 @@ func restore_state(value: Dictionary) -> void:
 	# 决斗关要进度 + 追随者；读档时指针若停在没资格的关上，退回前一关。
 	if int(state.stage) >= Data.DUEL_STAGE and not duel_ready():
 		state.stage = Data.DUEL_STAGE - 1
+	if not (state.get("first_play_date") is String and Data.is_valid_date_string(String(state.get("first_play_date")))):
+		state["first_play_date"] = Data.date_string_from_unix(int(state.get("created_at", int(Time.get_unix_time_from_system()))))
+	var raw_gs: Variant = state.get("game_seconds", null)
+	if not (raw_gs is int or raw_gs is float) or not is_finite(float(raw_gs)) or float(raw_gs) < 0.0:
+		state["game_seconds"] = Data.STARTING_DAY_SECONDS
+	else:
+		state["game_seconds"] = float(raw_gs)
+	if not state.get("daily_logs") is Dictionary:
+		state["daily_logs"] = {}
+	Codex.sync_from_progress(state, false)
 	stop_battle()
 	# 测试期间读档/重置会换掉整个 state：这时候"开启前的那份资产快照"已经过期了，
 	# 不刷新的话，关掉测试会把玩家刚读进来的资产又覆盖回旧的那份。
@@ -1486,7 +1760,12 @@ func snapshot() -> Dictionary:
 			# 材料线的结算节奏由营地周期推出：界面不该自己写死"每 15 秒"。
 			"cycles": Data.MATERIAL_EVERY_N_CAMP_TICKS,
 			"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS)})
-	return {"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
+	return {"created_at": int(state.created_at),
+		"first_play_date": String(state.get("first_play_date", Data.date_string_from_unix(int(state.created_at)))),
+		"game_seconds": float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)),
+		"journey_day": journey_day(),
+		"daily_logs": state.get("daily_logs", {}),
+		"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
 		# 队伍费用与营火天花板：界面拿这两个数显示"还能不能加人/扩建"。
 		"party_cost": party_cost(), "party_budget": party_budget(),
 		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(), "camp_at_maximum": camp_at_maximum(),
@@ -1515,6 +1794,8 @@ func snapshot() -> Dictionary:
 		"roster_count": state.roster.size(), "catalog": catalog,
 		"members": members, "level_cap": cap, "level_cap_max": Data.MAX_LEVEL,
 		"achievements": achievement_snapshot(),
+		"codex": codex_snapshot(),
+		"camp_npcs": CampNpcs.snapshot(state, camp, journey_day()),
 		# 经济测试的开关与账单：界面不持有模型，只能从快照里读。
 		"economy": {"test_mode": test_mode, "summary": economy_summary(),
 			"path": economy_log_path(), "pollution": not test_pollution().is_empty()},
@@ -1538,3 +1819,102 @@ func _gear_interval_growth(member: Dictionary) -> float:
 	var upgraded := member.duplicate(true)
 	upgraded.gear += 1
 	return snappedf(float(Data.stats(member).interval) - float(Data.stats(upgraded).interval), 0.01)
+
+
+## 当前营历日（1-based，由在线与有收益挂机累积的 game_seconds 决定，每 20 分钟 1 日）。
+func journey_day() -> int:
+	return day_at_game_seconds(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+
+
+static func day_at_game_seconds(seconds: float) -> int:
+	return 1 + floori(maxf(0.0, seconds) / float(CAMP_DAY_SECONDS) + 1.0e-6 / 1440.0)
+
+
+func _record_daily_gain(gains: Dictionary, day_override := -1) -> void:
+	if test_mode:
+		return
+	var day := day_override if day_override >= 1 else journey_day()
+	_record_daily_gain_for_day(day, gains)
+
+
+func _record_daily_gain_for_day(day: int, gains: Dictionary) -> void:
+	if day < 1 or gains.is_empty():
+		return
+	var any_positive := false
+	for key in DAILY_LOG_FIELDS:
+		if int(gains.get(key, 0)) > 0:
+			any_positive = true
+			break
+	if not any_positive:
+		return
+	if not state.get("daily_logs") is Dictionary:
+		state["daily_logs"] = {}
+	var logs: Dictionary = state["daily_logs"]
+	var day_key := str(day)
+	var entry: Dictionary = logs.get(day_key, {}) if logs.get(day_key) is Dictionary else {}
+	for key in DAILY_LOG_FIELDS:
+		var delta := int(gains.get(key, 0))
+		if delta > 0:
+			entry[key] = int(entry.get(key, 0)) + delta
+	logs[day_key] = entry
+	_prune_daily_logs()
+
+
+## 将离线挂机期间（至多 8 小时 / 24 日）产生的资源按每个 20 分钟营历日覆盖时长精准分摊入账。
+func _record_offline_daily_gains(start_game_s: float, end_game_s: float, totals: Dictionary) -> void:
+	if test_mode or end_game_s <= start_game_s:
+		return
+	var start_day := day_at_game_seconds(start_game_s)
+	var end_day := day_at_game_seconds(end_game_s - 0.0001)
+	var spans: Array[Dictionary] = []
+	var total_span := 0.0
+	for day in range(start_day, end_day + 1):
+		var seg_start := maxf(start_game_s, float((day - 1) * CAMP_DAY_SECONDS))
+		var seg_end := minf(end_game_s, float(day * CAMP_DAY_SECONDS))
+		var overlap := maxf(0.0, seg_end - seg_start)
+		if overlap > 0.0001:
+			spans.append({"day": day, "seconds": overlap})
+			total_span += overlap
+	if spans.is_empty() or total_span <= 0.0:
+		return
+	var per_day: Array[Dictionary] = []
+	for span in spans:
+		per_day.append({"offline_s": maxi(1, roundi(float(span.seconds)))})
+	for key in totals:
+		var total_amount := int(totals[key])
+		if total_amount <= 0 or not DAILY_LOG_FIELDS.has(String(key)):
+			continue
+		var assigned := 0
+		var remainders: Array[Dictionary] = []
+		for i in spans.size():
+			var exact := float(total_amount) * float(spans[i].seconds) / total_span
+			var whole := floori(exact)
+			if whole > 0:
+				per_day[i][key] = whole
+				assigned += whole
+			remainders.append({"index": i, "frac": exact - float(whole)})
+		var leftover := total_amount - assigned
+		if leftover > 0:
+			remainders.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				if not is_equal_approx(float(a.frac), float(b.frac)):
+					return float(a.frac) > float(b.frac)
+				return int(a.index) > int(b.index))
+			for j in mini(leftover, remainders.size()):
+				var idx := int(remainders[j].index)
+				per_day[idx][key] = int(per_day[idx].get(key, 0)) + 1
+	for i in spans.size():
+		_record_daily_gain_for_day(int(spans[i].day), per_day[i])
+
+
+func _prune_daily_logs() -> void:
+	var logs: Variant = state.get("daily_logs")
+	if not logs is Dictionary or logs.size() <= MAX_DAILY_LOGS:
+		return
+	var days: Array[int] = []
+	for key in logs:
+		if String(key).is_valid_int():
+			days.append(int(key))
+	days.sort()
+	var remove_count := days.size() - MAX_DAILY_LOGS
+	for i in range(maxi(0, remove_count)):
+		logs.erase(str(days[i]))

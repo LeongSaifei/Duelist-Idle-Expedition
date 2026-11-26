@@ -9,15 +9,18 @@ const KINDS=["outpost","pass","supply","camp","duel"]
 const METADATA := "res://assets/ui/icons/frames/expedition/landmarks.json"
 const CELL_SIZE := 192.0
 const NATIVE_FOOT := Vector2(96, 176)
+signal double_clicked
 static var hit_image: Image
 static var definitions: Dictionary = {}
 static var stage_landmarks: Dictionary = {}
 static var regional_landmarks: Dictionary = {}
 var entry: Dictionary={}
 var selected:=false
+var frontier:=false
 var ordinal:=1
 var illustration: TextureRect
 var cast_shadow: TextureRect
+var stamp_overlay: Control
 var shadow_material := ShaderMaterial.new()
 var motion_enabled := true
 var environment_clock := 0.0
@@ -40,6 +43,12 @@ var ink_material:=ShaderMaterial.new()
 var art_rect:=Rect2()
 var interaction_held:=false
 func _get_minimum_size() -> Vector2:return Vector2.ZERO
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
+		if not disabled and selected:
+			double_clicked.emit()
+			accept_event()
 func _ready() -> void:
 	set_meta("ui_custom_feedback",true)
 	toggle_mode=true
@@ -76,6 +85,12 @@ func _ready() -> void:
 	ink_material.shader=INK;illustration.material=ink_material
 	ink_material.set_shader_parameter("normal_texture",NORMAL)
 	add_child(illustration)
+	stamp_overlay = Control.new()
+	stamp_overlay.name = "StampOverlay"
+	stamp_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stamp_overlay.draw.connect(_draw_stamp_overlay)
+	add_child(stamp_overlay)
 	for event in [mouse_entered,mouse_exited,focus_entered,focus_exited]:event.connect(refresh_art)
 	resized.connect(refresh_art)
 	visibility_changed.connect(_sync_feedback)
@@ -144,10 +159,14 @@ func refresh_art() -> void:
 	ink_material.set_shader_parameter("foliage", landmark_id() == "expedition_duel")
 	_sync_feedback()
 	queue_redraw()
+	if stamp_overlay != null:
+		stamp_overlay.queue_redraw()
 func set_environment_time(value: float) -> void:
 	environment_clock = value
 	ink_material.set_shader_parameter("clock_seconds", value)
 	queue_redraw()
+	if stamp_overlay != null:
+		stamp_overlay.queue_redraw()
 
 func set_motion_enabled(value: bool) -> void:
 	if motion_enabled == value:return
@@ -190,28 +209,120 @@ func caption_position() -> Vector2:
 func _draw_floating_caption(active: bool) -> void:
 	var font: Font = UI.Typography.HEADING
 	var title := str(entry.get("label", ""))
+	var is_duel := landmark_kind() == "duel"
 	var font_size := 15 if active else 12
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var at := caption_position() + Vector2((size.x - width) * .5, 0)
-	var ink := Color("fff1c6") if active else Color("e8e7d7")
-	if disabled:ink = Color("bac2b4")
-	# Depth belongs to the letterforms: distant shadow, short extrusion, light face.
-	draw_string_outline(font, at + Vector2(1, 3), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color(.08, .14, .15, .12))
-	draw_string_outline(font, at + Vector2(0, 1.5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 1, Color(.13, .20, .20, .58))
-	draw_string(font, at + Vector2(0, 1.5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("665c3c"))
+	# Sumi-ink calligraphy inked directly onto the bright warm washi lower scroll:
+	# rich dark espresso/cinnabar letterforms with a soft antique-washi halo for crisp legibility.
+	var ink := Color("8b2519") if is_duel and active else (Color("241a12") if active else (Color("6f2b1f") if is_duel else Color("3b2f24")))
+	if disabled:
+		ink = Color("766e60")
+	var halo := Color("f7efda", 0.94 if active else 0.88)
+	draw_string_outline(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4 if active else 3, halo)
+	draw_string(font, at + Vector2(0, 1.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.18, 0.12, 0.07, 0.16))
 	draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+	if bool(entry.get("cleared", false)) and not disabled:
+		var seal_center := Vector2(roundf(at.x - (9.0 if active else 8.0)), roundf(at.y - (5.5 if active else 4.5)))
+		_draw_caption_cleared_seal(seal_center, halo)
 	if has_focus():
 		var center := Vector2(size.x * .5, at.y + 7)
-		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -2), center + Vector2(2, 0), center + Vector2(0, 2), center + Vector2(-2, 0)]), Color("f5dba3"))
+		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -2), center + Vector2(2, 0), center + Vector2(0, 2), center + Vector2(-2, 0)]), Color("a83426"))
+
+func _draw_caption_cleared_seal(center: Vector2, halo: Color) -> void:
+	# Minimalist 7x7 pixel-native vermilion round scroll dot (丸朱印) beside the stage name,
+	# keeping all 50 miniature pixel landmarks 100% unobstructed and visually airy.
+	var cx := roundf(center.x)
+	var cy := roundf(center.y)
+	# Soft antique-washi halo matching the calligraphy text halo.
+	draw_rect(Rect2(cx - 4.0, cy - 2.0, 9.0, 5.0), halo)
+	draw_rect(Rect2(cx - 2.0, cy - 4.0, 5.0, 9.0), halo)
+	draw_rect(Rect2(cx - 3.0, cy - 3.0, 7.0, 7.0), halo)
+	# Subtle 1px drop shadow.
+	draw_rect(Rect2(cx - 2.0, cy - 1.0, 5.0, 5.0), Color(0.18, 0.12, 0.07, 0.16))
+	# Crisp 7x7 pixel bevelled cinnabar seal.
+	var cinnabar := Color("b43726", 0.94)
+	draw_rect(Rect2(cx - 3.0, cy - 1.0, 7.0, 3.0), cinnabar)
+	draw_rect(Rect2(cx - 1.0, cy - 3.0, 3.0, 7.0), cinnabar)
+	draw_rect(Rect2(cx - 2.0, cy - 2.0, 5.0, 5.0), cinnabar)
+	# Deeper lacquer rim along lower-right edge + tiny carved antique-ivory core dot.
+	var deep := Color("8d2719", 0.88)
+	draw_rect(Rect2(cx - 1.0, cy + 2.0, 3.0, 1.0), deep)
+	draw_rect(Rect2(cx + 2.0, cy - 1.0, 1.0, 3.0), deep)
+	draw_rect(Rect2(cx, cy, 1.0, 1.0), Color("f6ead0", 0.92))
+
+
+func _draw_hemp_seal_on(canvas: CanvasItem, at: Vector2, width: float) -> void:
+	# Crossed hemp-cord lashing + small dark-iron wax tag sealing a locked wooden shogi piece.
+	var half := roundf(width * 0.30)
+	var cy := roundf(at.y - 24.0)
+	var rope := Color("bfa77e", 0.90)
+	var rope_dark := Color("4f3e2b", 0.92)
+	canvas.draw_line(Vector2(at.x - half, cy - 9.0), Vector2(at.x + half, cy + 7.0), rope_dark, 3.0)
+	canvas.draw_line(Vector2(at.x - half, cy - 9.0), Vector2(at.x + half, cy + 7.0), rope, 1.4)
+	canvas.draw_line(Vector2(at.x + half, cy - 9.0), Vector2(at.x - half, cy + 7.0), rope_dark, 3.0)
+	canvas.draw_line(Vector2(at.x + half, cy - 9.0), Vector2(at.x - half, cy + 7.0), rope, 1.4)
+	canvas.draw_rect(Rect2(at.x - 4.0, cy - 5.0, 8.0, 9.0), Color("3c3026"))
+	canvas.draw_rect(Rect2(at.x - 3.0, cy - 4.0, 6.0, 7.0), Color("6e5d4a"))
+	canvas.draw_rect(Rect2(at.x - 1.0, cy - 2.0, 2.0, 3.0), Color("d9c294"))
+
+func _draw_stamp_overlay() -> void:
+	if illustration == null or stamp_overlay == null:
+		return
+	var at := foot()
+	var scale := artwork_scale(size.x)
+	var contact_width := CELL_SIZE * scale * 0.64
+	var bob := sin(environment_clock * 2.4 + world_x * 0.01) * 1.2 if motion_enabled else 0.0
+	if frontier and not disabled and not bool(entry.get("cleared", false)):
+		# Planted fluttering vermilion campaign flag beside the active frontier piece!
+		var flag_x := roundf(at.x + contact_width * 0.42)
+		var flag_y := roundf(at.y - 54.0 + bob)
+		stamp_overlay.draw_rect(Rect2(flag_x, flag_y, 2, 22), Color("3c2b1d"))
+		stamp_overlay.draw_rect(Rect2(flag_x - 1, flag_y - 2, 4, 2), Color("f2cf7e"))
+		stamp_overlay.draw_colored_polygon(PackedVector2Array([
+			Vector2(flag_x + 2, flag_y),
+			Vector2(flag_x + 15, flag_y + 4),
+			Vector2(flag_x + 2, flag_y + 10)
+		]), Color("b83b2a"))
+		stamp_overlay.draw_rect(Rect2(flag_x + 2, flag_y + 3, 5, 2), Color("f7d990"))
+	if not bool(entry.get("available", false)):
+		_draw_hemp_seal_on(stamp_overlay, at, contact_width)
+
+func _draw_duel_crest(center: Vector2) -> void:
+	var ink := Color("2e231b")
+	var gold := Color("f0cb75") if not disabled else Color("b4ad99")
+	draw_rect(Rect2(center + Vector2(-4, 2), Vector2(9, 3)), ink)
+	draw_rect(Rect2(center + Vector2(-3, 3), Vector2(7, 1)), gold)
+	for dx in [-3, 0, 3]:
+		var tip_h := 3 if dx == 0 else 2
+		draw_rect(Rect2(center + Vector2(dx - 1, -tip_h + 1), Vector2(3, tip_h + 1)), ink)
+		draw_rect(Rect2(center + Vector2(dx, -tip_h + 2), Vector2(1, tip_h)), gold)
+
+func _draw_ground_seat(at: Vector2, width: float, active: bool) -> void:
+	var half_w := roundf(width * 0.52)
+	var base_y := roundf(at.y)
+	# Natural soft layered earth contact shadow hugging the architectural base (no hard rectangular plinth!).
+	draw_rect(Rect2(at.x - half_w - 3.0, base_y - 1.0, (half_w + 3.0) * 2.0, 4.0), Color(0.16, 0.12, 0.08, 0.14 if disabled else 0.22))
+	draw_rect(Rect2(at.x - half_w + 2.0, base_y, (half_w - 2.0) * 2.0, 2.0), Color(0.12, 0.09, 0.06, 0.18 if disabled else 0.28))
+	if selected:
+		# Subtle cinnabar-gold ground glow ring beneath the chosen landmark destination.
+		var glow_w := half_w + 5.0
+		draw_rect(Rect2(at.x - glow_w, base_y - 2.0, glow_w * 2.0, 5.0), Color("b84432", 0.26))
+		draw_rect(Rect2(at.x - half_w + 1.0, base_y + 1.0, (half_w - 1.0) * 2.0, 2.0), Color("b84432", 0.85))
+		draw_rect(Rect2(at.x - half_w + 5.0, base_y + 1.0, (half_w - 5.0) * 2.0, 1.0), Color("f4d48c", 0.78))
+	elif active and not disabled:
+		var hover_w := half_w + 3.0
+		draw_rect(Rect2(at.x - hover_w, base_y - 1.0, hover_w * 2.0, 4.0), Color("e5be6e", 0.24))
+		draw_rect(Rect2(at.x - half_w + 4.0, base_y + 1.0, (half_w - 4.0) * 2.0, 1.5), Color("e5be6e", 0.75))
 
 func _draw() -> void:
 	if illustration==null:return
 	var at := foot()
 	var scale := artwork_scale(size.x)
 	var contact_width:=CELL_SIZE*scale*.64
-	draw_rect(Rect2(at-Vector2(contact_width*.5,0),Vector2(contact_width,2)),Color(.23,.25,.19,.12))
-	draw_rect(Rect2(at+Vector2(-contact_width*.6,1),Vector2(contact_width*1.2,1)),Color(.23,.25,.19,.06))
 	var active := selected or (not disabled and (is_hovered() or has_focus()))
+	if frontier and not disabled and not bool(entry.get("cleared", false)):
+		var pulse := 0.18 + (0.12 * (0.5 + 0.5 * sin(environment_clock * 3.0)) if motion_enabled else 0.06)
+		draw_rect(Rect2(at - Vector2(contact_width * .62, 2), Vector2(contact_width * 1.24, 5)), Color(.92, .68, .34, pulse))
+	_draw_ground_seat(at, contact_width, active)
 	_draw_floating_caption(active)
-	if not bool(entry.get("available", false)):
-		draw_texture_rect(UI.icon("lock"), Rect2(at + Vector2(-4, 4), Vector2(9, 9)), false, Color("81765f"))

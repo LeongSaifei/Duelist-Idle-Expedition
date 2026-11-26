@@ -119,6 +119,7 @@ static func station(canvas: CanvasItem, center: Vector2, cell: float) -> void:
 			canvas.draw_rect(Rect2(x,y,5,5),Color("5f5c50"))
 			canvas.draw_rect(Rect2(x+1,y,2,1),Color("d3bf96"))
 	canvas.draw_polyline(PackedVector2Array([Vector2(-5,1),Vector2(0,-4),Vector2(5,1)]),Color("5a5546"),2)
+	canvas.draw_rect(Rect2(-1,-5,2,2),Color("e7cb8a"))
 	canvas.draw_set_transform(Vector2.ZERO)
 
 static func reeds(canvas: CanvasItem, at: Vector2, cell: float, seed_value: int, wind: bool) -> void:

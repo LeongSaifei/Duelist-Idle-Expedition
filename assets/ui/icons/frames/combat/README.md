@@ -15,4 +15,4 @@
 | `speed` | 攻击间隔 | [speed.png](speed.png) |
 | `pvp` | 切磋 | [pvp.png](pvp.png) |
 | `monster` | 魔物 | [monster.png](monster.png) |
-| `familiar` | 灵宠 | [familiar.png](familiar.png) |
+| `familiar` | 灵宠（历史兼容；灵宠玩法与图鉴已归档） | [familiar.png](familiar.png) |

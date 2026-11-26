@@ -17,4 +17,6 @@
 
 运行图在 `assets/backgrounds/frames/expedition/biomes/`，远景与岩土均为768×384，使用近邻采样并配套生成法线。编译脚本为 `tools/backgrounds/build_expedition_biomes.py`；元数据在 `assets/backgrounds/metadata/expedition/biomes.json`。
 
+2026-11-27 升级：十组远景、岩土剖面及 `sunlit_valley.png` 已改由 `tools/backgrounds/generate_pixel_expedition_biomes.py` 在 `384×192` 精细像素网格（2× 近邻放大至 `768×384`）上生成兵法沙盘等高像素版本，以统一全站暖和纸矿彩与像素建筑质感；升级前原图保留于 `archive/backgrounds/expedition_biomes_before_pixel_20261127/`，原有 `prompts.json` 与 `expansion.prompts.json` 作为历史制作来源保留。
+
 地表网格跟随关卡脚底高度，纹理沿固定世界坐标展开。章节边界从关卡数据推导，在两侧各180逻辑像素内混合地表、天空、远景及物件调色；拖动不会重置地形或溪流位置。前3组复用营地原动画，后7组使用独立透明前景和像素Shader风摆；花丛、粉色树和重复神龛已从当前组合中移除。

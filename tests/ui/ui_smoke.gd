@@ -83,9 +83,7 @@ func _test_unbound_previews() -> void:
 	check(ui.selected_visual == ART.knight and ui.roster_cards[ART.knight].preview.modulate == Color.WHITE and ui.roster_cards[ART.knight].status.text.begins_with("Lv."), "clicking a card selects it, keeps full saturation and shows the level badge")
 	ui.refs.roster_browser.journal_scroll.scroll_vertical = 0
 	await capture("ui-roster-integrated.png")
-	check(ui.refs.roster_browser.lineup.members.size() == 2, "deployed lineup shows two current members without a duplicate page")
-	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
-	check(ui.roster_filter == 1 and app.controller.model.state.party.has(str(ui.visual_members[ui.selected_visual])), "lineup shortcut selects an owned deployed character")
+	check(ui.refs.roster_browser.find_child("PartyLineup", true, false) == null and ui.refs.roster_browser.find_child("QuickPartyToggle", true, false) == null, "residence drawer stays completely decoupled from party lineup and quick deploy toggles")
 	_choose_roster_filter(1)
 	check(ui.roster_filter == 1 and ui.refs.roster_count.text == "3 人", "owned filter narrows the single roster list")
 	_choose_roster_filter(0)
@@ -96,7 +94,7 @@ func _test_unbound_previews() -> void:
 	await click(ui.refs.upgrade)
 	await capture("ui-recruit-preview.png")
 	var original_size: Vector2i = ui.management_window.size
-	ui.management_window.size = ui.management_window.min_size
+	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
 	ui._select_visual(preview_id)
 	await frame()
@@ -113,7 +111,7 @@ func _test_unbound_previews() -> void:
 	await frame()
 	var gallery = ui.refs.enemy_gallery
 	check(ui.active_page == "roster" and gallery.cards.size() == gallery.library.roles("Monsters").size() and gallery.library.roles("Familiars").is_empty(), "residence monster tab contains the complete monster catalogue")
-	check(not gallery.search.is_visible_in_tree() and not gallery.index_view.filters.is_visible_in_tree() and not gallery.action_picker.is_visible_in_tree() and not gallery.playback.is_visible_in_tree(), "monster cards lead directly to stats without filters or player controls")
+	check(gallery.search.is_visible_in_tree() and not gallery.index_view.filters.is_visible_in_tree() and not gallery.action_picker.is_visible_in_tree() and not gallery.playback.is_visible_in_tree(), "monster cards expose search directly without filters or player controls")
 	var covers := {}
 	for id in gallery.cards:
 		await click(gallery.cards[id])
@@ -123,7 +121,7 @@ func _test_unbound_previews() -> void:
 	await click(gallery.cards["Monsters/Swamp/FungalGiant"])
 	check(gallery.portrait_view.stage.light_material.shader == browser.portrait_view.stage.light_material.shader and gallery.get_node("%Basis").text.contains("首次遭遇"), "expedition boss uses the residence stage and its encounter stats")
 	await capture("ui-enemy-gallery.png")
-	ui.management_window.size = ui.management_window.min_size
+	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
 	await click(gallery.cards["Monsters/Void/VoidMage"])
 	check(gallery.selected == "Monsters/Void/VoidMage", "small gallery scroll reaches the last enemy")
@@ -147,15 +145,14 @@ func _test_unbound_previews() -> void:
 ## 于是"出阵 2/2 但只有一个人能点 / 大厅三张卡全是未解锁"这种逻辑错误
 ## 一路活到玩家手里。这里补三个纯视图断言（不改存档、不真打一场）。
 func _test_recruit_surface() -> void:
-	# 1) 出阵条：成员个数和"真正可点的个数"是两件事。
-	var lineup = ui.refs.roster_browser.lineup
-	var slots: Array = lineup.slots.get_children()
+	# 1) 远征出征位：成员个数和"真正可点的个数"是两件事（编队在远征页管理）。
+	var slots: Array = ui.expedition.party_cards
 	var clickable := 0
 	for slot in slots:
 		if not slot.disabled and not str(slot.member_id).is_empty():
 			clickable += 1
-	check(clickable == lineup.members.size(),
-		"every deployed member has a clickable deployment card (%d of %d)" % [clickable, lineup.members.size()])
+	check(clickable == ui.expedition.party_entries.size(),
+		"every deployed member has a clickable expedition party card (%d of %d)" % [clickable, ui.expedition.party_entries.size()])
 
 	# 2) 大厅：候选职业应已解锁；金币和容量是否允许招募，以模型为准。
 	var cards: Array = ui.lobby_rows.get_children()
@@ -205,8 +202,8 @@ func _test_recruit_surface() -> void:
 		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
 		"cleared_before": true, "delay": 4.0}})
 	await frame()
-	check(layer.settle_retry_button.text == "重玩 · 刷关",
-		"replaying a cleared stage is labelled as farming")
+	check(layer.settle_retry_button.text == "再战本关" and layer.settle_note.text.contains("55%"),
+		"the repeat action and its reduced payout are independently legible")
 	layer.clear()
 
 	# 4) 地图钉子：已通关打勾、当前关高亮、没解锁的灰掉。
@@ -276,7 +273,7 @@ func _first_button(node: Node) -> Control:
 func _test_window_usability() -> void:
 	ui._navigate("roster")
 	await click(ui.pages.roster.monster_tab)
-	ui.management_window.size = ui.management_window.min_size
+	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
 	var gallery = ui.refs.enemy_gallery
 	var viewport: Rect2 = ui.management_window.get_visible_rect()
@@ -299,19 +296,13 @@ func _test_window_usability() -> void:
 	await key(KEY_ESCAPE)
 	check(ui.management_window.visible and ui.refs.roster_browser.is_visible_in_tree() and ui.pages.roster.people_tab.has_focus(), "Escape returns from monsters to the people tab")
 	ui._navigate("expedition")
-	ui.management_window.size = ui.management_window.min_size
+	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
 	check(ui.management_window.get_visible_rect().encloses(ui.refs.management.get_global_rect()), "unavailable expedition fits minimum height without stretching the panel")
 	check_layout("minimum unavailable expedition")
 	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible, "a second Escape closes the map")
 	ui.window_mode.reset_layout()
-	await frame()
-
-func _drop_selected_into_lineup() -> void:
-	var card = ui.roster_cards[ui.selected_visual]
-	var data := {"kind":"roster_member", "id":card.member_id, "visual":ui.selected_visual, "source":"roster"}
-	ui.refs.roster_browser.lineup._drop_data(Vector2.ZERO, data)
 	await frame()
 
 func _preview_preserves_proportions(preview: Control) -> bool:
@@ -338,7 +329,7 @@ func _test_unbound_equipment() -> void:
 	await click(ui.nav.roster)
 	ui._select_hero("knight")
 	await frame()
-	ui.refs.roster_browser.journal_tabs.current_tab=2
+	ui.refs.roster_browser.journal_tabs.current_tab=1
 	await frame()
 	check(ui.refs.roster_browser.journal_view.actions.get_global_rect().encloses(ui.refs.forge.get_global_rect()), "residence equipment action stays in the fixed footer")
 	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
@@ -346,7 +337,7 @@ func _test_unbound_equipment() -> void:
 	check(ui.refs.forge_preview.text.contains(str(data.material_name)) and ui.refs.forge_preview.text.contains("金币"), "equipment shows the character's actual material and gold costs")
 	await capture("ui-integrated-equipment.png")
 	var original_size: Vector2i = ui.management_window.size
-	ui.management_window.size = ui.management_window.min_size
+	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
 	await frame()
 	check(ui.management_window.get_visible_rect().encloses(ui.refs.forge.get_global_rect()), "small roster keeps its integrated forge action on screen")
@@ -570,12 +561,12 @@ func run(shell: Control) -> void:
 	await frame()
 	check(ui.get_window().position == dock_position and ui.get_window().size == dock_size, "moving management leaves dock position and size unchanged")
 	ui.management_window.position = management_position
-	await click(ui.refs.roster_browser.lineup.slots.get_child(0))
-	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible, "deployed shortcut narrows the roster to owned members")
+	_choose_roster_filter(1)
+	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible, "owned filter narrows the roster to owned members")
 	_choose_roster_filter(0)
 	check(ui.roster_filter == 0 and ui.roster_cards[ART.mage].visible, "all-members toggle reveals available members")
 	_choose_roster_filter(0)
-	await click(ui.refs.close_window)
+	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible and ui.refs.dock.visible, "close removes native residence window and leaves only dock")
 	if DisplayServer.get_name() != "headless":
 		check(ui.management_window.get_window_id() == DisplayServer.INVALID_WINDOW_ID, "closed management window no longer owns a native drawing surface")
@@ -631,25 +622,27 @@ func run(shell: Control) -> void:
 	await click(ui.roster_cards[ART.mage])
 	await click(ui.refs.upgrade)
 	check(not app.controller.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
-	await _drop_selected_into_lineup()
-	check(not ui.modal.visible and app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "drag deployment takes effect immediately without a modal")
-	check(idle(), "immediate deployment does not initialize battle")
 	await click(ui.roster_cards[ART.rogue])
 	await click(ui.refs.upgrade)
-	await _drop_selected_into_lineup()
+	check(not app.controller.model.member_by_id("rogue").is_empty(), "recruiting fourth member updates roster")
+	ui.expedition.party_slot_requested.emit("mage", 2)
+	await frame()
+	check(not ui.modal.visible and app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "expedition slot deployment takes effect immediately without a modal")
+	check(idle(), "immediate deployment does not initialize battle")
+	ui.expedition.party_slot_requested.emit("rogue", 3)
+	await frame()
 	check(not ui.modal.visible and app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
 	check(idle(), "a fourth deployment still does not start a battle")
-	await click(ui.roster_cards[ART.cleric])
-	check(not ui.refs.roster_browser.lineup.can_deploy({"kind":"roster_member", "id":ui.selected_hero, "source":"roster"}) and ui.refs.roster_browser.lineup.summary.tooltip_text.contains("最多派出"), "full team prevents another deployment and explains capacity at the lineup")
 	await click(ui.nav.roster)
 	await click(ui.roster_cards[ART.ranger])
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
-	ui.refs.roster_browser.journal_tabs.current_tab=2
+	ui.refs.roster_browser.journal_tabs.current_tab=1
 	await frame()
 	await click(ui.refs.forge)
 	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - Data.forge_cost({"id": "ranger", "gear": 0}) and app.controller.model.state.gold == gold_before_forge - Data.forge_gold_cost({"id": "ranger", "gear": 0}), "forge charges material and gold once")
 	await click(ui.nav.camp)
+	await click(ui.pages.camp.expand_tab)
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 9, "camp button expands camp")
 	ui.show_offline()
@@ -800,7 +793,7 @@ func run(shell: Control) -> void:
 	check_layout("help dialog")
 	ui._close_modal()
 	ui._navigate("roster")
-	await click(ui.refs.close_window)
+	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible and ui.refs.dock.visible, "close button hides only management native window")
 	await capture("prototype-desktop.png")
 	check_layout("desktop")
@@ -816,8 +809,8 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	ui._select_hero("knight")
 	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "residence reopens with the member's integrated equipment")
-	await click(ui.refs.home)
-	check(not ui.management_window.visible, "camp button closes management native window")
+	await click(ui.nav.roster)
+	check(not ui.management_window.visible, "re-clicking active facility closes management native window")
 	if ui.get_window().size != dock_size or ui.get_window().position != dock_position:
 		print("DOCK GEOMETRY expected=",Rect2i(dock_position,dock_size)," actual=",Rect2i(ui.get_window().position,ui.get_window().size))
 	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "dock remains unchanged through all open and close operations")
@@ -863,12 +856,12 @@ func _test_floating() -> void:
 	await click(ui.nav.roster)
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
-	check(window.get_window_id() == root_id and window.content_scale_size == Vector2i(360, 160), "floating mode shrinks the native root surface, leaving no invisible strip")
+	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
 	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.text.contains("编队"), "idle floating view shows camp and party status")
 	check_layout("floating idle")
 	await capture("ui-floating-idle.png")
-	await click(ui.floating_status.drag_handle)
-	check(drag_targets.size() == 2 and drag_targets[1] == window and ui.floating_status.drag_handle.tooltip_text.is_empty(), "floating right-side move button routes drag without instructional tooltips")
+	await click(ui.floating_status)
+	check(drag_targets.size() == 2 and drag_targets[1] == window, "floating card background routes whole-card drag smoothly")
 	await _test_exit_failure(ui.floating_status.quit_button)
 	window.position = ui.WindowMode.Layout.clamp_position(window.position + Vector2i(-70, -50), window.size, usable)
 	var moved_floating := window.position
@@ -929,8 +922,8 @@ func _test_concealed() -> void:
 	var window := ui.get_window()
 	var original_size := window.size
 	var original_position := window.position
-	var middle: float = (ui.refs.home.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
-	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.refs.home.position.y == 0.0, "CAMP and BATTLE attach to the top centre of the scene")
+	var middle: float = (ui.nav.codex.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
+	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.nav.codex.position.y == 0.0, "CODEX and BATTLE attach to the top centre of the scene")
 	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
 	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
 	if DisplayServer.get_name() != "headless":
@@ -1057,7 +1050,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 		ui.window_mode.screen_metrics = func(_screen): return {"usable": usable, "scale": profile[2]}
 		ui.window_mode.set_scale(0.0)
 		if profile[0] == "minimum":
-			ui.management_window.size = Vector2i(760, 300)
+			ui.management_window.size = Vector2i(1120, 700)
 		await frame()
 		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
 		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0] + " actual=" + str(Rect2i(ui.get_window().position, ui.get_window().size)) + " usable=" + str(usable))
@@ -1092,7 +1085,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 			before = 1
 			app.controller.refresh()
 			ui._select_hero("knight")
-			ui.refs.roster_browser.journal_tabs.current_tab=1
+			ui.refs.roster_browser.journal_tabs.current_tab=0
 			await frame()
 			await click(ui.refs.upgrade)
 			check(app.controller.model.member_by_id("knight").level == before + 1, "fixed growth action remains reachable at " + profile[0])
@@ -1189,7 +1182,7 @@ func _test_pinned_input() -> void:
 	ui.refs.pinned.button_pressed = true
 	await click(ui.nav.settings)
 	await _check_native_panel_input("after reopening a pinned panel")
-	await click(ui.refs.close_window)
+	await key(KEY_ESCAPE)
 	check(not window.visible, "pinned panel remains closable")
 	await click(ui.nav.settings)
 	ui.refs.motion.button_pressed = original_motion
@@ -1205,7 +1198,7 @@ func _check_native_panel_input(context: String) -> void:
 	window.grab_focus()
 	await ui.get_tree().create_timer(0.2).timeout
 	var scale := Vector2(window.size) / Vector2(window.content_scale_size)
-	for control in [ui.refs.pinned, ui.refs.close_window]:
+	for control in [ui.refs.pinned]:
 		var point := window.position + Vector2i(control.get_global_rect().get_center() * scale)
 		check(DisplayServer.get_window_at_screen_position(point) == window.get_window_id(), "native mouse targets management " + context)
 

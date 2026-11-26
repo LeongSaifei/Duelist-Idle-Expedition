@@ -14,6 +14,30 @@ global uniform vec2 camp_precipitation;
 global uniform vec2 camp_snow_depth;
 // Frozen puddle volume and the frozen fraction of the snow surface.
 global uniform vec2 camp_ice;
+// Standing rain/melt surface wetness.
+global uniform float camp_wetness;
+// Active lightning bolt age (x >= 0 during storm) and strike index (y).
+global uniform vec2 camp_lightning;
+// Night & late-night lighting schedule: x=default window_lit, y=plaque_lamp, z=street_lamp, w=forge_hearth.
+global uniform vec4 camp_night_schedule;
+// Lunar phase (x in 0..1: 0=New, 0.25=First Quarter, 0.5=Full, 0.75=Last Quarter) and illumination (y in 0..1).
+global uniform vec2 camp_moon;
+// Live phenomena intensities: x=rainbow, y=meteors, z=blood_moon, w=fireflies.
+global uniform vec4 camp_phenomena;
+// Strict astronomical positions: x=sun_x(0..1 E->W), y=sun_alt(-0.5..1), z=moon_x(0..1 E->W), w=moon_alt(-0.5..1).
+global uniform vec4 camp_celestial;
+// Surface & airborne crystalline hoarfrost intensity (0..1).
+global uniform float camp_frost;
+
+float camp_lightning_flash() {
+	if (camp_storm.z <= 0.0 || camp_lightning.x < 0.0) {
+		return 0.0;
+	}
+	float age = camp_lightning.x;
+	float main_pulse = smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.08, 0.42, age));
+	float restrike = smoothstep(0.18, 0.24, age) * (1.0 - smoothstep(0.26, 0.62, age)) * 0.55;
+	return clamp(main_pulse + restrike, 0.0, 1.0) * camp_storm.z;
+}
 
 float camp_rain_rate(float t) {
 	float rate = camp_precipitation.x;
@@ -22,11 +46,24 @@ float camp_rain_rate(float t) {
 }
 
 vec3 camp_ambient(vec3 color) {
-	vec3 moonlit = color * vec3(0.29, 0.39, 0.58) + vec3(0.014, 0.026, 0.055);
+	float moon_lum = clamp(camp_moon.y, 0.0, 1.0);
+	float blood = clamp(camp_phenomena.z, 0.0, 1.0);
+	float moon_boost = mix(0.87, 1.13, moon_lum);
+	vec3 moon_tint = mix(vec3(0.27, 0.37, 0.56), vec3(0.40, 0.26, 0.34), blood * 0.65);
+	vec3 moon_floor = mix(vec3(0.010, 0.021, 0.046), vec3(0.032, 0.014, 0.018), blood * 0.75);
+	vec3 moonlit = color * moon_tint * moon_boost + moon_floor * mix(0.75, 1.25, moon_lum);
 	vec3 ambient = mix(color, moonlit, camp_daylight.x);
 	ambient *= mix(vec3(1.0), vec3(0.75, 0.81, 0.89), camp_climate.y * (1.0 - 0.55 * camp_daylight.x));
 	ambient *= 1.0 - 0.14 * max(camp_storm.x, camp_storm.z);
-	return ambient * mix(vec3(1.0), vec3(1.10, 0.84, 0.73), camp_daylight.y);
+	ambient *= mix(vec3(1.0), vec3(1.10, 0.84, 0.73), camp_daylight.y);
+	if (camp_frost > 0.01) {
+		ambient = mix(ambient, ambient * vec3(0.95, 0.99, 1.06) + vec3(0.012, 0.018, 0.026) * (1.0 - camp_daylight.x * 0.55), clamp(camp_frost, 0.0, 1.0) * 0.40);
+	}
+	float flash = camp_lightning_flash();
+	if (flash > 0.001) {
+		ambient += color * vec3(0.58, 0.68, 0.88) * flash + vec3(0.06, 0.09, 0.15) * flash;
+	}
+	return ambient;
 }
 
 float camp_lamps() {
@@ -55,19 +92,24 @@ float camp_cloud_shadow(vec2 p, float t) {
 	return smoothstep(0.38, 0.83, clouds);
 }
 float camp_sunbeams(vec2 p, float t) {
-	float axis = p.x - p.y * (0.065 + 0.18 * camp_daylight.z) + sin(t * 0.07) * 0.004;
-	float a = (axis - 0.245) / 0.032;
-	float b = (axis - 0.405) / 0.060;
-	float c = (axis - 0.690) / 0.042;
+	float sun_above = smoothstep(-0.02, 0.14, camp_celestial.y);
+	float slant = clamp((camp_celestial.x - 0.5) * 1.45 / max(0.32, max(camp_celestial.y, 0.0) + 0.16), -1.35, 1.35);
+	float axis = p.x + p.y * slant * 0.24 + sin(t * 0.07) * 0.004;
+	float a = (axis - (0.20 + camp_celestial.x * 0.14)) / 0.036;
+	float b = (axis - (0.36 + camp_celestial.x * 0.14)) / 0.064;
+	float c = (axis - (0.64 + camp_celestial.x * 0.14)) / 0.044;
+	float fog_damp = 1.0 - clamp((camp_climate.w - 0.75) * 0.65, 0.0, 0.75);
 	return (exp(-a * a) + exp(-b * b) * 0.68 + exp(-c * c) * 0.55)
-		* (1.0 - camp_cloud_shadow(p, t) * 0.55) * (1.0 - camp_daylight.x) * (1.0 - camp_climate.y);
+		* (1.0 - camp_cloud_shadow(p, t) * 0.55) * sun_above * (1.0 - camp_daylight.x) * (1.0 - camp_climate.y * 0.82) * fog_damp;
 }
 vec3 camp_surface_light(vec3 color, vec2 p, float t, float facing) {
 	float shade = camp_cloud_shadow(p, t);
 	float shaft = camp_sunbeams(p, t);
+	float low_sun = 1.0 - smoothstep(0.08, 0.58, max(camp_celestial.y, 0.0));
+	vec3 sun_tint = mix(vec3(1.0, 0.88, 0.64), vec3(1.0, 0.68, 0.36), low_sun * 0.78);
 	vec3 shadow_color = vec3(0.78, 0.85, 0.89);
 	color *= mix(vec3(1.0), shadow_color, shade * lighting_strength * 0.65);
-	color += vec3(1.0, 0.78, 0.43) * lighting_strength
-		* (shaft * 0.09 + facing * (1.0 - shade * 0.6) * 0.055);
+	color += sun_tint * lighting_strength
+		* (shaft * (0.095 + 0.045 * low_sun) + facing * (1.0 - shade * 0.6) * (0.055 + 0.025 * low_sun));
 	return camp_ambient(color);
 }

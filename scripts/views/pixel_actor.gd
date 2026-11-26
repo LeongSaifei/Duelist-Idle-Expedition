@@ -10,6 +10,7 @@ var visible_bounds := Rect2()
 @export var ground_ratio := 0.0
 @export var zoom_ratio := 1.0
 @export var lock_action_scale := false
+@export var keep_idle_scale := false
 ## Hero displays can use finer camera steps without fitting individual actors.
 @export var scale_step := 1.0
 @export var focus_idle_camera := false
@@ -67,22 +68,30 @@ func arrange() -> void:
 	var density := library.pixel_density(visual_id) if library != null else 1.0
 	var reference := visible_bounds.size / density
 	if preserve_relative_size and library != null:
-		reference = library.animation_extent(visual_id.get_slice("/",0)) if lock_action_scale else library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
-		# The resting portrait has a closer category-wide camera; action demos
-		# reserve the complete shared animation envelope for weapons and effects.
-		if focus_idle_camera and action == library.default_action(visual_id):
-			reference = library.preview_extent(visual_id.get_slice("/",0))
+		if keep_idle_scale:
+			reference = library.preview_extent(visual_id.get_slice("/", 0))
+		else:
+			reference = library.animation_extent(visual_id.get_slice("/",0)) if lock_action_scale else library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
+			# The resting portrait has a closer category-wide camera; action demos
+			# reserve the complete shared animation envelope for weapons and effects.
+			if focus_idle_camera and action == library.default_action(visual_id):
+				reference = library.preview_extent(visual_id.get_slice("/",0))
 	var fit := minf(room.x / reference.x, room.y / reference.y) * zoom_ratio
 	# A viewer camera may zoom toward small characters, but never crop the full
 	# animation or change its aspect ratio/native pixel step.
 	var actual := visible_bounds.size / density
-	if not lock_action_scale:
+	if not lock_action_scale and not keep_idle_scale:
 		fit = minf(fit,minf(room.x/actual.x,room.y/actual.y))
 	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
 	if scale_step < 1.0:
 		factor = maxf(scale_step, floorf(fit / scale_step) * scale_step) if fit >= scale_step else fit
 	actor.scale = Vector2.ONE * factor / density
-	actor.offset = -Vector2(floorf(visible_bounds.get_center().x), visible_bounds.end.y)
+	var anchor_bounds := visible_bounds
+	if keep_idle_scale and library != null:
+		var idle_bounds := library.bounds(visual_id, library.default_action(visual_id))
+		if idle_bounds.has_area():
+			anchor_bounds = idle_bounds
+	actor.offset = -Vector2(floorf(anchor_bounds.get_center().x), anchor_bounds.end.y)
 	actor.position = Vector2(floorf(size.x / 2), floorf(size.y * ground_ratio) if ground_ratio > 0 else floorf((size.y + reference.y * factor) / 2))
 
 func set_motion_enabled(enabled: bool) -> void:

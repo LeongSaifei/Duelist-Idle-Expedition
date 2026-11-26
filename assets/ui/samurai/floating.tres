@@ -6,8 +6,8 @@
 script = ExtResource("style")
 kind = "window"
 content_margin_left = 12.0
-content_margin_top = 12.0
+content_margin_top = 20.0
 content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.949, 0.925, 0.859, 1)
+content_margin_bottom = 11.0
+bg_color = Color(0.953, 0.925, 0.855, 1)
 border_color = Color(0.57254902, 0.46274510, 0.32549020, 1)

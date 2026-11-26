@@ -104,7 +104,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  camp.present_materials(model.snapshot())
  for tile in camp.materials.get_children():
   if tile.tooltip_text.begins_with("晶尘"):
-   check.call(tile.get_node("Body/Rate").text=="未开启产出" and tile.get_node("Body/Rate").tooltip_text.contains("招募"),"resource: inactive production explains how to enable it while retaining stock")
+   check.call(tile.get_node("Body/Rate").text=="—" and tile.get_node("Body/Rate").tooltip_text.contains("招募"),"resource: inactive production uses quiet dash while tooltip explains how to enable it")
  var book=game.pages.achievements
  var public_rewards:=true;var secret_rewards:=true
  for card in book.cards.values():
@@ -119,7 +119,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0}})
  check.call(not expedition.battle_layer.settle_note.text.contains("秘银"),"resource: ordinary first clears never promise a mithril reward")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":1}})
- check.call(expedition.battle_layer.settle_note.text.contains("额外秘银") and expedition.battle_layer.settle_loot.text.count("[img ")==3,"resource: a paid duel bounty shows the received mithril")
+ check.call(expedition.battle_layer.settle_note.text=="首次通关" and expedition.battle_layer.settle_loot.source_text.contains("秘银 +1") and expedition.battle_layer.settle_loot.text.count("[img ")==3,"resource: first clear status and its credited mithril are shown separately")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":0,"metals_overflow":1}})
  check.call(expedition.battle_layer.settle_note.text.contains("已达上限") and expedition.battle_layer.settle_note.tooltip_text.contains("1 枚") and expedition.battle_layer.settle_loot.text.count("[img ")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
  var before:=model.export_state()

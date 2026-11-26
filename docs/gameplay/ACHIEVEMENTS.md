@@ -1,135 +1,74 @@
 # 成就系统
 
----
+[玩法导航](README.md) · [设计理念与视觉规范](../UI/design-principles.md) · [历史调整](../releases/2026-10-28.md)
 
-## 定位
+## 定位与领取流程
 
-[玩法导航](README.md) · [历史调整](../releases/2026-10-28.md)
+成就标记玩家在旅团成长与远征中的决策里程碑，本身不制造额外决策。成就首次达成后记为**待领取**，营地条「功绩阁」牌匾文字右侧亮起红点；进入功绩阁在对应绘马牌上点击「领取」后，金币、木材或秘银随即入账（秘银满仓时保留奖励，腾出空间后再领）。打开功绩阁自动定位至待领取条目，领完最后一项后红点消失。
 
-成就首次达成时记为待领取。玩家进入功绩阁，在对应卡片上点击「领取」，金币、木材或秘银随即入账。秘银库存已满时会保留奖励，腾出空间后可领取。条件与奖励见 `scripts/models/game_data.gd::ACHIEVEMENTS`。
-
-设计原则来自游戏设计师的基本要求：每个系统都要回答"玩家在做什么决定"。
-成就的回答是**它不制造决定，它标记决策的结果**——让玩家知道自己走到哪一步了。
-
----
+成就定义与奖励以 `scripts/models/game_data.gd::ACHIEVEMENTS` 为唯一真相源；已解锁记录永久保留在存档中，资源花掉不回退，同一 ID 奖励只发一次。
 
 ## 判定口径
 
-全量重算，不做事件订阅。原因：成就数量在两位数，重算成本可以忽略；
-事件订阅一旦漏接就会永久漏发，而重算不会出错。
+每次状态刷新全量重算，不做易漏接的事件订阅；展示进度截断至 `min(progress, goal)`。
 
-| kind | 口径 | 例子 |
+| `kind` | 口径 | 代表成就 |
 | --- | --- | --- |
-| `roster` | 已招募人数 | 初结旅团（4 人） |
-| `any_level` | 所有成员里的最高等级 | 独当一面（Lv.10） |
-| `any_gear` | 所有成员里的最高强化 | 百炼成钢（+10） |
-| `all_level` | 所有成员里的最低等级，队伍为空时不算 | 齐头并进（全员 Lv.10） |
-| `camp` | 营地等级 | 灯火通明（Lv.20） |
+| `roster` | 已招募人数 | 初结旅团（4 人）/ 群英荟萃（6 人） |
+| `party` | 当前上阵人数 | 五骑齐发（5 人） |
+| `cleared` | 首通远征关卡数 | 初踏征途（1 关） |
+| `duels` | 首通区域决斗数 | 初克强敌（1 处）/ 五境扬名（5 处） |
+| `any_level` | 所有成员最高等级 | 小有所成 / 独当一面 / 登峰造极（Lv.5 / 10 / 20） |
+| `all_level` | 全部已招募成员最低等级（空队不算） | 齐头并进（全员 Lv.10） |
+| `any_gear` | 所有成员最高强化等级 | 开炉淬火 / 初试锋芒 / 百炼成钢（+1 / +5 / +10） |
+| `broken` | 已完成突破的成员数 | 初破桎梏（1 人） |
+| `spec` | 已选定专精种类数 | 道有专攻（1 种）/ 博采众长（8 种） |
+| `camp` | 营火等级 | 薪火渐旺 / 灯火可亲 / 灯火通明（Lv.5 / 10 / 20） |
 | `gold` | 当前金币余额 | 小有积蓄（10,000） |
+| `weather_types` | 截至当前营历日历经的自然天气种类数（1–17） | 观云识天（6 种）/ 风云变幻（12 种） |
+| `seasons` | 截至当前营历日历经的季节数（1–4） | 四时更迭（春夏秋冬四季） |
+| `solar_terms` | 截至当前营历日历经的二十四节气数（1–24） | 初识节候（6 节气）/ 二十四番（24 节气） |
+| `camp_days` | 当前营地历日（第 N 天） | 岁华一轮（迈入第 2 年 / 第 121 日） |
+| `festivals` | 截至当前营历日历经的营地大节假日数（1–8） | 佳节频逢（2 节）/ 岁时同欢（全部 8 节） |
+| `special_events` | 截至当前营历日历经的营地特殊事件类数（0–4） | 四方雅集（全部 4 类事件） |
+| `festival_battles` | 是否在节假日或特殊事件当日赢得过战斗 | 佳节挥锋（节庆或事件日获胜） |
+| `codex_monsters` | 图鉴已击败收录或历史通关涵盖的独特远征敌兵种数（最多 14 种） | 初识百怪（7 种）/ 群魔尽录（14 种） |
+| `npc_met` | 已结识的营地邻里与灵伴人数（最多 10 位，见 [营地邻里与活态小人](CAMP_NPCS.md)） | 初闻烟火（1 位）/ 满城故交（10 位） |
+| `npc_max_bond` | 所有营地邻里中的最高情谊等级（Lv.0–Lv.5） | 莫逆之交（Lv.5 营地挚友） |
 
-进度值在展示时截断到目标值（`min(progress, goal)`），避免出现"12000/10000"这种读数。
+## 成就目录（35 条公开 + 19 条秘闻）
 
----
+- **公开成就（35 条）**：分四类展示——**扎下营盘**（5 条，含初闻烟火）、**磨砺自身**（10 条，含满城故交）、**远行千里**（10 条，含莫逆之交）以及独立专类 **岁时风物（10 条）**：覆盖营地天气（观云识天 / 风云变幻）、二十四节气（初识节候 / 二十四番）、四季与历年（四时更迭 / 岁华一轮）、节假日与特殊事件（佳节频逢 / 岁时同欢 / 四方雅集 / 佳节挥锋）。阈值对齐现有系统成长、营历与邻里节点。
+- **隐藏秘闻（19 条）**：由 `Achievements._condition()` 判定复合条件——`lone_wolf`（独行客）、`bare_hands`（赤手空拳）、`even_keel`（步调一致）、`carry`（一人成军）、`hoarder`（仓廪实）、`gambler`（手气不错）、`awakened`（破茧）、`mutual`（同归于尽）、`all_clear`（走遍三境）、`peerless`（天选之人）、`minimalist`（精兵简政）、`hearth_keeper`（安土重迁）、`storm_battle`（风雨无阻：恶劣天气日获胜）、`moonlit_battle`（月下试剑：每季十五望夜获胜）、`codex_boss_hunter`（四脉伏首）、`all_weathers`（阅尽晴雪：历经营地全部 17 种天气）、`christmas_battle`（雪夜赠礼：圣夜圣诞或除夜岁末获胜）、`solstice_battle`（二至论剑：夏至或冬至当日获胜）与 `npc_pet_whisperer`（猫狗双全：将橘猫蜜柑与柴犬琥珀情谊均提升至 Lv.3 知交）。
+- **遮蔽口径**：未解锁秘闻在判定层即遮蔽名称、描述与奖励，卡片显示暗木 `?` 盲牌；公开总进度（`0/35`）不计入秘闻，秘闻分类仅展示已发现数，不泄露隐藏总数。
 
-## 公开成就（15 条）
+## 存档结构
 
-| 成就 | 条件 |
-| --- | --- |
-| 初结旅团 | 招募第 4 名成员 |
-| 群英荟萃 | 集齐全部 6 名成员 |
-| 小有所成 / 独当一面 / 登峰造极 | 任意成员 Lv.5 / 10 / 20 |
-| 初破桎梏 | 首次完成突破 |
-| 道有专攻 / 博采众长 | 首次选定专精 / 集齐 8 种专精 |
-| 初试锋芒 / 百炼成钢 | 任意成员强化 +5 / +10 |
-| 薪火渐旺 / 灯火可亲 / 灯火通明 | 营地 Lv.5 / 10 / 20 |
-| 小有积蓄 | 同时持有 10,000 金币 |
-| 齐头并进 | 所有已招募成员 Lv.10 |
+- `achievements: [成就 ID]`：永久已解锁列表，旧档缺省按空数组处理。
+- `pending_achievement_rewards: [成就 ID]`（v6 起引入，现行存档 `SaveStore.CURRENT_VERSION = 10`）：已解锁、尚待领取的列表，白名单校验要求每项属于已解锁列表且不重复；v5 及更早旧档迁移时按空数组初始化。
 
-阈值刻意对齐**现有的成长节点**（等级上限、强化上限、营地等级），
-所以玩家看到的不是一堆随机数字，而是"系统允许我到的位置"。
+## 界面、像素图标与动效
 
-成就条件的运行定义以 `scripts/models/game_data.gd` 的 `ACHIEVEMENTS` 为准。
+- **入口与画布**：营地条「功绩阁」建筑或快捷键 `6` 打开（`Esc` 返回），运行于 `1120 × 700` 无顶栏固定画布（`scripts/views/achievement_page.gd`、`achievement_card.gd`、`achievement_badge.gd`）。
+- **神社绘马挂架**：暖杉木绘马架（笠木贯木、立柱榫卯、横挂木与黄铜挂钉）承托最多 5 列挂绳桧木绘马牌，左上角雕刻「功绩录」木牌展示公开进度；六枚像素分类图标（全部 / 扎下营盘 / 磨砺自身 / 远行千里 / 岁时风物 / 秘闻）负责筛选。
+- **54 枚像素图标**：`assets/ui/icons/source/achievements/` 保存全部 35 条公开成就与 19 条秘闻的 96×96 运行图及 `originals/` 原图，绘马牌按 `TEXTURE_FILTER_NEAREST` 近邻采样展示；分类图标位于 `assets/ui/icons/{source,frames}/achievement_categories/`。旧版复杂勋章归档于 `archive/achievement_art/ornate/`。
+- **克制动效与音效**：静置沉静，悬停时绘马牌绕顶部挂绳孔轻摆并播放木碰音效，领奖时伴随短暂光芒与五音递进轻铃（`ui_audio.gd::CLAIM_PITCHES`）；「减少动态效果」与窗口隐藏会暂停动画。
 
-## 秘闻与奖励
-
-另有 9 条隐藏秘闻，未解锁时遮蔽名字、描述与奖励文案；复合条件由 `Achievements._condition()` 判定。公开成就的完成率不把未发现的秘闻计入分母，秘闻单独显示已发现数量。
-
-解锁列表保存在存档中，同一 ID 的奖励只发一次。数值进度不能代替历史解锁记录：金币花掉后，“曾攒到一万”仍算完成。具体条件、资源奖励与当次设计理由见 [2026-10-28 记录](../releases/2026-10-28.md)。
-
----
-
-## 存档
-
-新增字段 `achievements: [成就 id]`，**旧存档没有这个字段也能读**——
-校验时缺失按空数组处理，不判损坏。这一点必须在 `save_store.validate()` 里显式写，
-因为它是白名单校验，漏写就会把老存档判成损坏。
-
-v6 存档用 `pending_achievement_rewards` 保存已解锁、尚待领取的 ID。校验要求每项都属于已解锁列表且只出现一次。v5 及更早版本已在解锁时发奖，迁移时待领取列表从空开始。
-
----
-
-## 界面与动效
-
-营地通过「功绩阁」建筑打开成就册，复用背景素材中的金阁与绘马架，悬停显示已解锁数量，整备窗口标题栏不再保留重复的成就入口；快捷键 `6` 打开独立成就册，`Esc` 返回营地。设置页不再承载成就列表。五组建筑通过缩小横向间距排布，原有四组建筑保持原绘制尺寸；透明背景和牌匾图标动画保持一致。建筑和花草已拆为 `.tscn` 中的独立节点，可在 2D 编辑器拖动；详见 [场景编辑说明](../UI/scene-editing.md)。
-
-成就册使用统一的紧凑网格，按窗口宽度排列 1–5 列；标准桌面宽度下为四列，一屏可完整显示约 16 张卡片。阶段使用五枚专属像素图标：功绩家纹、营建殿门、交叉练剑、远行山径和封缄密函，分别代表全部、扎下营盘、磨砺自身、远行千里和秘闻。分类名与分类进度保留在悬浮说明中；已删除右侧分类文字、重复短条和全部/已解锁/未解锁下拉框。选中分类使用朱红底、金色下沿及原生按下状态；键盘聚焦有独立轮廓。公开成就总进度集中在左侧，以进度条和紧凑的「0/15」数字表示，条件、奖励和逐项进度在卡片中展示，较长条件可悬浮查看全文。当前使用 15 枚简约日本武士像素图标：军旗、木刀、武士兜、破锁环、卷轴、战扇、太刀、锻锤、火焰、纸灯笼、营门、金币与齐列刀锋。每枚只有一个主题符号，取消复杂的勋章边框和背景场景。
-
-`assets/ui/icons/source/achievements/originals/` 保留内置 `image_gen` 原图；正式运行图为上一层的 96×96 PNG。编译器将主体最长边统一为 80 像素、居中留白至少 8 像素，继续使用同一 11 色色板与清晰透明边缘。紧凑成就卡使用 48×48 区域并采用线性过滤；原有向下取整到 32px 的显示规则已删除。未解锁图案保持可辨识并配合锁标记，不再压成难认的灰色块。奖励通过公共资源组件显示「图标 × 数量」，悬浮说明保留资源全称。提示词和原图 / 运行图哈希仍在原位置。
-
-未解锁图标压暗并显示锁，已解锁图标只有轻微 1 像素浮动，解锁时短暂散发光芒；取消常驻环绕星芒。窗口隐藏、卡片筛掉和「减少动态效果」会暂停动画。旧复杂勋章保存在 `archive/achievement_art/ornate/`。
-
-重建图标与预览（不加载玩家存档）：
+## 重建与验证
 
 ```sh
+# 重建成就图标 / 分类图标（不读写玩家存档）
 Godot --headless --path . --script tools/icons/build_achievement_icons.gd
-Godot --headless --path . --editor --import --quit
-Godot --path . --script tools/icons/preview_achievement_icons.gd
-```
-
-预览保存为 `artifacts/achievement-icons-simple.png`。
-
-有待领取奖励时，营地建筑下方「功绩阁」牌匾的文字右侧亮起红点。打开成就册会定位到待领取卡片，领完最后一项后红点消失。
-
-已写入存档的成就永久保留，金币花掉也不会重新变为未解锁；重复检查不会重复发放资源奖励。
-
-## 卡片悬浮与材质
-
-`achievement_page.gd` 负责统一网格、专属分类、公开总进度和实时数据。`achievement_card.gd` 提供独立的纸面与软阴影，复用 `floating_card_stock.gdshader` 和 `floating_card_shadow.gdshader`。指针进入卡片时抬升纸面，移开后回落；键盘焦点以描边显示，输入矩形不变；指针影响光照和背板的轻微透视，文字与徽记不缩放、不扭曲。
-
-减少动态效果会停止抬升过渡、指针跟随、Shader 时间变化和徽章动画，保留静态明暗。隐藏窗口不运行卡片反馈。未发现秘闻的名称、条件、奖励和进度在卡片及悬浮说明中继续遮蔽，顶部仍只统计公开成就，秘闻标签只显示已发现数量。
-
-原生预览使用隔离存档：
-
-```sh
-Godot --path . --script tools/ui/preview_achievement_page.gd -- --smoke-test
-```
-
-截图位于 `.local/artifacts/achievements-redesign/`，包含桌面、悬浮与小窗口。`tests/ui/test_achievement_layout.gd` 检查同屏密度、分类筛选、头部精简、选中对比、专属图标、秘闻遮蔽、固定命中范围、减少动态效果与窄窗口换列，已纳入主测试入口。
-
-## 验证
-
-```sh
+uv run --with pillow python tools/icons/build_achievement_categories.py
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
+
+# 回归测试与预览
 Godot --headless --path . --script tests/test_runner.gd
-Godot --path . -- --smoke-test --keyboard-smoke
-# 仅运行成就交互回归与截图，使用隔离存档
+Godot --headless --path . --script tests/ui/test_achievement_layout.gd
+Godot --headless --path . --script tests/ui/test_achievement_art.gd
+Godot --path . --script tools/ui/preview_achievement_page.gd -- --smoke-test
 Godot --path . -- --smoke-test --keyboard-smoke --achievements-only
 ```
 
-成就专项检查包括全部徽章覆盖、常驻入口、筛选、手动领取、红点状态、防重复、永久解锁、减少动态效果、窗口隐藏暂停及会话切换。截图输出到 `artifacts/ui-achievements.png` 与 `artifacts/ui-achievement-unlock.png`。
-
-## 专属分类图标与当前头部
-
-2026-11-09 新分类图标使用内置 image_gen 分别生成，原图在 `assets/ui/icons/source/achievement_{all,camp,training,journey,secret}.png`，完整提示词与参考路径在同目录 `achievement_categories.prompts.json`。编译结果在 `assets/ui/icons/frames/` 对应同名 PNG，清单为 `achievement_categories.json`。每张为 96×96 RGBA，按同一 48px 设计网格归一化，以 26px 图标显示在 40px 分类按钮中。没有改变原有 15 枚成就徽记，也没有给分类图标新增动画。
-
-```sh
-# 需要 Pillow，仅裁去透明留白、最近邻归一化与打包元数据
-python3 tools/icons/build_achievement_categories.py
-python3 tools/check_asset_layout.py
-Godot --headless --path . --editor --import --quit
-```
-
-左右分组在标准和 760×300 逻辑窗口中保持一行。左侧数字与进度条始终读取公开成就的实际 unlocked/total，切换秘闻不泄露隐藏总数。右侧五枚图标保留分类切换和键盘操作，成就卡片布局、解锁条件与奖励不变。原生实机截图在 `.local/artifacts/achievement-header-20261109/`（`overview.png`、`training.png`、`secrets.png`、`minimum.png`、`progress.png`）。
-
-本轮验收：1280 项全量检查、42 项原生鼠标成就交互、14 项紧凑布局检查通过；素材目录检查与 Godot 导入通过。完整原生冒烟 538 项仍有与修改前相同的 11 项失败，无新增，详情在上述截图目录的 `verification.json` 和 `native-smoke.log`。
+预览与测试截图均写入 `.local/artifacts/`，不读取或覆盖玩家存档。

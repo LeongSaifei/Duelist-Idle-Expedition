@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 #include "res://assets/ui/shaders/camp_lighting.gdshaderinc"
+#include "res://assets/ui/shaders/camp_ground_light.gdshaderinc"
 uniform float motion_enabled = 1.0;
 uniform float canopy_bend_pixels = 2.0;
 uniform bool spring_blossoms = false;
@@ -32,6 +33,8 @@ void fragment() {
 		leaves = vec3(0.61, 0.70, 0.77) * luma + vec3(0.29, 0.30, 0.29);
 	}
 	color = mix(color, leaves, leaf * 0.83);
+	vec3 base_albedo = color;
 	color = camp_surface_light(color, camp_coordinates(camp_position), t, weight * 0.8);
+	color += camp_ground_spill_rgb(camp_position) * vec3(0.38, 0.28, 0.18) * (0.18 + 0.82 * base_albedo);
 	COLOR = vec4(color, tex.a) * vertex_tint;
 }

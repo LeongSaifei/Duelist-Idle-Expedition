@@ -94,3 +94,23 @@ camp_daylight={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+camp_night_schedule={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+camp_moon={
+"type": "vec2",
+"value": Vector2(0.5, 1)
+}
+camp_phenomena={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+camp_celestial={
+"type": "vec4",
+"value": Vector4(0.5, 0.72, 0.25, -0.5)
+}
+camp_frost={
+"type": "float",
+"value": 0.0
+}

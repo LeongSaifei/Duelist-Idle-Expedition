@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/views/camp_thunder.gd" id="thunder_sound"]
 [ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp_dock.gd" id="1_hy3a6"]
 [ext_resource type="Script" path="res://scripts/views/level_badge.gd" id="level_badge"]
+[ext_resource type="Script" path="res://scripts/views/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/camp_frame_shadow.gd" id="frame_shadow"]
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
 [ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="19_cnwr6"]
 [ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp_facility.gd" id="24_0buih"]
@@ -32,6 +35,7 @@
 [ext_resource type="Theme" uid="uid://be2e33xkxrds6" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Texture2D" uid="uid://c7a7un3gaatfh" path="res://assets/ui/icons/source/camp/home.svg" id="shared_7"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/expedition/start.svg" id="shared_8"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/book.svg" id="shared_book"]
 [ext_resource type="Texture2D" uid="uid://bfufp757syuwj" path="res://assets/ui/icons/source/resources/coin.svg" id="shared_9"]
 [ext_resource type="Texture2D" uid="uid://comheiv84415x" path="res://assets/ui/icons/source/resources/wood.svg" id="shared_10"]
 [ext_resource type="Texture2D" uid="uid://ci2p7imu1bco1" path="res://assets/ui/icons/source/system/compact.svg" id="shared_14"]
@@ -83,44 +87,44 @@ resource_local_to_scene = true
 shader = ExtResource("air_shader")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cwjsx"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xtypw"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86ign"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_66dp2"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sa4p"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7laq"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5w43g"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1sqko"]
-content_margin_left = 10.0
-content_margin_right = 10.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [node name="CampDock" type="Control" unique_id=841014373]
 material = SubResource("chrome_material")
@@ -141,23 +145,26 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 37.0
-offset_top = 34.0
-offset_right = -37.0
-offset_bottom = -2.0
+offset_left = 30.0
+offset_top = 32.0
+offset_right = -30.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Home" type="Button" parent="." unique_id=402003009]
+visible = false
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -104.0
+offset_left = -98.0
+offset_right = -98.0
 offset_bottom = 32.0
+focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/icon_max_width = 20
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 18
 theme_override_styles/normal = SubResource("StyleBoxEmpty_nerfn")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_cwjsx")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_xtypw")
@@ -172,16 +179,54 @@ expand_icon = true
 metadata/game_ref = "home"
 metadata/dock_ref = "home"
 
+[node name="Codex" type="Button" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -98.0
+offset_right = 0.0
+offset_bottom = 32.0
+tooltip_text = "异闻图鉴 · 快捷键 8"
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 18
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
+toggle_mode = true
+text = "图鉴"
+icon = ExtResource("shared_book")
+expand_icon = true
+metadata/dock_nav = "codex"
+
+[node name="PendingDot" type="Panel" parent="Codex"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -9.0
+offset_right = -10.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pending_dot")
+
 [node name="Expedition" type="Button" parent="." unique_id=455443918]
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_right = 104.0
+offset_left = 0.0
+offset_right = 98.0
 offset_bottom = 32.0
 mouse_default_cursor_shape = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/icon_max_width = 20
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 18
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
@@ -192,6 +237,18 @@ text = "战斗"
 icon = ExtResource("shared_8")
 expand_icon = true
 metadata/dock_nav = "expedition"
+
+[node name="CampShortcut" type="Button" parent="."]
+offset_left = 3.0
+offset_right = 81.0
+offset_top = 2.0
+offset_bottom = 30.0
+flat = true
+mouse_default_cursor_shape = 2
+tooltip_text = "打开本阵"
+accessibility_name = "营地等级，打开本阵"
+metadata/game_ref = "camp_shortcut"
+metadata/dock_ref = "camp_shortcut"
 
 [node name="CampBadge" type="HBoxContainer" parent="." unique_id=1940238818]
 layout_mode = 0
@@ -213,6 +270,45 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("level_badge")
+
+[node name="Almanac" type="Button" parent="."]
+offset_left = 88.0
+offset_top = 2.0
+offset_right = 312.0
+offset_bottom = 30.0
+toggle_mode = true
+flat = true
+mouse_default_cursor_shape = 2
+tooltip_text = "打开营地历书"
+accessibility_name = "营地历书"
+metadata/dock_nav = "almanac"
+
+[node name="Summary" type="HBoxContainer" parent="Almanac"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="SeasonIcon" type="Control" parent="Almanac/Summary"]
+custom_minimum_size = Vector2(16, 16)
+mouse_filter = 2
+script = ExtResource("season_icon")
+
+[node name="Temperature" type="Label" parent="Almanac/Summary"]
+theme_type_variation = "CaptionLabel"
+theme_override_colors/font_color = Color(0.28,0.30,0.25,1)
+mouse_filter = 2
+
+[node name="WeatherIcon" type="Control" parent="Almanac/Summary"]
+custom_minimum_size = Vector2(17,17)
+mouse_filter = 2
+script = ExtResource("weather_icon")
+
+[node name="Forecast" type="Label" parent="Almanac/Summary"]
+theme_type_variation = "CaptionLabel"
+theme_override_colors/font_color = Color(0.28,0.30,0.25,1)
+mouse_filter = 2
 
 [node name="Gold" type="Label" parent="." unique_id=147467276]
 layout_mode = 0
@@ -284,11 +380,11 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 0.2
 anchor_bottom = 1.0
-offset_left = 37.0
+offset_left = 31.0
 offset_top = 35.0
-offset_right = 22.2
+offset_right = 18.6
 offset_bottom = -3.0
-tooltip_text = "居所 · 成员管理、编队与兵装强化"
+tooltip_text = "居所 · 成员档案、修习与兵装强化"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
@@ -468,9 +564,9 @@ anchors_preset = -1
 anchor_left = 0.2
 anchor_right = 0.4
 anchor_bottom = 1.0
-offset_left = 22.2
+offset_left = 18.6
 offset_top = 35.0
-offset_right = 7.4
+offset_right = 6.2
 offset_bottom = -3.0
 tooltip_text = "兵装暂未开放"
 focus_mode = 0
@@ -696,9 +792,9 @@ layout_mode = 0
 anchor_left = 0.4
 anchor_right = 0.6
 anchor_bottom = 1.0
-offset_left = 7.4
+offset_left = 6.2
 offset_top = 35.0
-offset_right = -7.4
+offset_right = -6.2
 offset_bottom = -3.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
@@ -885,9 +981,9 @@ anchors_preset = -1
 anchor_left = 0.6
 anchor_right = 0.8
 anchor_bottom = 1.0
-offset_left = -7.4
+offset_left = -6.2
 offset_top = 35.0
-offset_right = -22.2
+offset_right = -18.6
 offset_bottom = -3.0
 tooltip_text = "功绩阁 · 成就册 · 6"
 mouse_default_cursor_shape = 2
@@ -1041,9 +1137,9 @@ layout_mode = 0
 anchor_left = 0.8
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -22.2
+offset_left = -18.6
 offset_top = 35.0
-offset_right = -37.0
+offset_right = -31.0
 offset_bottom = -3.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
@@ -1252,9 +1348,9 @@ metadata/facility_ref = "caption"
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 37.0
-offset_top = 34.0
-offset_right = -37.0
+offset_left = 30.0
+offset_top = 32.0
+offset_right = -30.0
 offset_bottom = -24.0
 mouse_filter = 2
 material = SubResource("air_material")
@@ -1265,10 +1361,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 37.0
-offset_top = 34.0
-offset_right = -37.0
-offset_bottom = -2.0
+offset_left = 30.0
+offset_top = 32.0
+offset_right = -30.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -1282,9 +1378,9 @@ anchor_top = 1.0
 anchor_right = 0.7
 anchor_bottom = 1.0
 offset_left = -70.0
-offset_top = -49.0
+offset_top = -50.0
 offset_right = -56.0
-offset_bottom = -19.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -1312,19 +1408,34 @@ offset_bottom = 32.0
 mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
+[node name="FrameShadow" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 32.0
+offset_right = -30.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("frame_shadow")
+
 [node name="CompactDock" type="Button" parent="." unique_id=12255588]
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 32)
 layout_mode = 0
-anchor_bottom = 0.33333334
+anchor_top = 0.25
+anchor_bottom = 0.25
 offset_left = 2.0
-offset_top = 34.0
-offset_right = 34.0
-offset_bottom = 22.0
-tooltip_text = "悬浮窗"
+offset_top = 8.0
+offset_right = 28.0
+offset_bottom = 40.0
+tooltip_text = "切换悬浮窗"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 icon = ExtResource("shared_14")
 icon_alignment = 1
 expand_icon = true
@@ -1332,19 +1443,21 @@ metadata/game_ref = "compact_dock"
 metadata/dock_ref = "compact_dock"
 
 [node name="Save" type="Button" parent="." unique_id=1329943181]
+visible = false
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 0
 anchor_top = 0.33333334
 anchor_bottom = 0.6666667
 offset_left = 2.0
 offset_top = 22.0
-offset_right = 34.0
-offset_bottom = 10.0
+offset_right = 28.0
+offset_bottom = 9.0
+focus_mode = 0
 tooltip_text = "保存"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 icon = ExtResource("shared_15")
 icon_alignment = 1
 expand_icon = true
@@ -1353,17 +1466,18 @@ metadata/dock_ref = "save"
 
 [node name="HideDock" type="Button" parent="." unique_id=1104287823]
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 32)
 layout_mode = 0
-anchor_top = 0.6666667
-anchor_bottom = 1.0
+anchor_top = 0.75
+anchor_bottom = 0.75
 offset_left = 2.0
-offset_top = 10.0
-offset_right = 34.0
-offset_bottom = -2.0
+offset_top = -8.0
+offset_right = 28.0
+offset_bottom = 24.0
+tooltip_text = "隐藏至系统托盘"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 icon = ExtResource("shared_16")
 icon_alignment = 1
 expand_icon = true
@@ -1371,19 +1485,21 @@ metadata/game_ref = "hide_dock"
 metadata/dock_ref = "hide_dock"
 
 [node name="DockDrag" type="Button" parent="." unique_id=910450213]
+visible = false
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 26)
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 0.33333334
-offset_left = -34.0
-offset_top = 34.0
+offset_left = -28.0
+offset_top = 33.0
 offset_right = -2.0
-offset_bottom = 22.0
+offset_bottom = 20.0
+focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 icon = ExtResource("shared_17")
 icon_alignment = 1
 expand_icon = true
@@ -1392,20 +1508,20 @@ metadata/dock_ref = "dock_drag"
 
 [node name="Settings" type="Button" parent="." unique_id=1053695795]
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 32)
 layout_mode = 0
 anchor_left = 1.0
-anchor_top = 0.33333334
+anchor_top = 0.25
 anchor_right = 1.0
-anchor_bottom = 0.6666667
-offset_left = -34.0
-offset_top = 22.0
+anchor_bottom = 0.25
+offset_left = -28.0
+offset_top = 8.0
 offset_right = -2.0
-offset_bottom = 10.0
-tooltip_text = "设置"
+offset_bottom = 40.0
+tooltip_text = "设置与存档"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 toggle_mode = true
 icon = ExtResource("shared_18")
 icon_alignment = 1
@@ -1414,19 +1530,20 @@ metadata/dock_nav = "settings"
 
 [node name="Quit" type="Button" parent="." unique_id=245157130]
 texture_filter = 1
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(26, 32)
 layout_mode = 0
 anchor_left = 1.0
-anchor_top = 0.6666667
+anchor_top = 0.75
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -34.0
-offset_top = 10.0
+anchor_bottom = 0.75
+offset_left = -28.0
+offset_top = -8.0
 offset_right = -2.0
-offset_bottom = -2.0
+offset_bottom = 24.0
+tooltip_text = "保存并退出"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 icon = ExtResource("shared_19")
 icon_alignment = 1
 expand_icon = true

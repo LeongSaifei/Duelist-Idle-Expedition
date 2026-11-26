@@ -1,5 +1,7 @@
 # 远征50关美术库
 
+[界面文档](README.md) · [远征整备](expedition-preparation.md) · [远征布局与美术手册](../battle/MAP_THEMES.md)
+
 10 组路线地貌各覆盖 5 个正式关卡。50 个地标分别绑定 `stage_001` 至 `stage_050`，从主界面进入远征后可以逐区解锁、出战。独立美术预览使用 `preview_` ID，便于直接查看任意地标。
 
 | 美术编号 | 场景 | 地形与氛围 |
@@ -46,3 +48,10 @@ Godot --path . scenes/dev/previews/expedition_art_gallery.tscn
 ```
 
 预览支持左右拖动、分组选择、逐关点击和暂停动态，不读取玩家存档，也没有开始战斗操作。录制全部场景与交界使用`tools/ui/record_expedition_art_catalog.gd`，检查输出保存在`.local/artifacts/expedition-50/`。
+
+## 2026-11-27 兵法沙盘像素与浮世绘微缩地标升级
+
+为与本阵、居所、历书及全站无描边像素规范保持同一精细像素质感，50 枚远征地标与 10 组路线地貌已升级为程序化精绘像素版本（沿用既有路径、尺寸、脚底锚点 `(96,176)` 与 Godot 导入身份）：
+
+- **浮世绘和风微缩建筑地标**：`tools/icons/generate_shogi_landmarks.py` 在 `96×96` 逻辑网格（2× 近邻放大至 `192×192`）上按 10 个章节各自的矿彩色板与地貌特征，为 5 类关卡分别绘制轮廓鲜明的和风微缩建筑（`outpost` 瞭望哨塔/石灯笼、`pass` 鸟居/拱桥/关隘、`supply` 栈仓/补给棚、`camp` 阵幕营帐与篝火、`duel` 多层神社大殿/城楼天守），再经 `tools/icons/build_expedition_landmarks.py` 打包至 `expedition_landmarks.png`。升级前旧版地标归档于 `archive/icons/expedition_landmarks_before_shogi_20261127/`。
+- **兵法沙盘等高像素地貌**：`tools/backgrounds/generate_pixel_expedition_biomes.py` 在 `384×192` 精细像素网格（2× 近邻放大至 `768×384`）上重绘 10 组远景、岩土剖面与 `sunlit_valley.png`，采用暖和纸矿彩色阶与等高台地浮雕。升级前地貌源图归档于 `archive/backgrounds/expedition_biomes_before_pixel_20261127/`。

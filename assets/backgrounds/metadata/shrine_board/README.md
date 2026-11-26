@@ -1,17 +1,8 @@
 # 战斗棋盘 · 浮世绘卷和纸场景包
 
-当前程序地图默认采用暖和纸、富士淡墨远景、桧木/枯山水/焦木区域铺地、青磁灵泉、注连绳与纸垂。岛底现为青墨整体斧劈石体与祥云托底，已撤掉浮石和尖牙；砂地带景石和汀步。最新增加北侧石塔、左阵幕枪架与右石垣瞭望橹，以及真实飘叶粒子和灯光节点。运行 `scenes/dev/battle/map_art_editor.tscn` 按 F6 即可查看。精确色表位于 `manifest.json` 的 `palette`；材质和背景重建入口为统一 `build_shrine_board.py`，新增导出器 `washi_material_builder.py`。
+[背景素材目录](../../README.md) · [关卡美术编辑器](../../../../docs/battle/MAP_ART_EDITOR.md) · [验收记录](VALIDATION.md)
 
-新增母版 `washi_floor.png`、`fuji_wash.png` 与各自提示词保存在 authoring/source/shrine_board。具体操作见 [当前默认美术](../../../../docs/battle/MAP_ART_EDITOR.md#当前默认浮世绘卷与和纸墨彩)。下文保留固定画幅与此前素材版本的说明，不代表当前程序地图仍使用黑色背景。
-
-
-新增可变尺寸版本已接入地图编辑器与正式战斗，操作见 [地图美术编辑说明](../../../../docs/battle/MAP_ART_EDITOR.md)。打开 `scenes/dev/battle/map_art_editor.tscn` 后按 F6；下文的固定画幅场景继续保留为美术参考。
-
-第三版已组合成完整场景：灰石、板岩、砂石、破损铺地和苔藓形成区域变化；河面由跨格河岸衔接；石桥和木桥有桥台、侧壁与阴影；外围包含神社门、树林、断墙、战旗、悬崖、雾和河流出口。
-
-`assembled_0.png` / `assembled.gif` 由实际素材生成，固定画幅组合场景已进行原生渲染检查。正式远征使用上方说明中的动态版本，不拉伸这张固定围框；寻路、碰撞仍由战斗核心决定。
-
-[验收记录](VALIDATION.md)
+本包提供基础战斗棋盘的暖和纸地砖、富士淡墨远景、浮世绘卷云、石桥、空岛模块与外围建筑素材，由 `tools/backgrounds/build_shrine_board.py` 统一构建；精确色表保存在 `manifest.json` 的 `palette`。可变尺寸程序地图已接入正式远征战斗与 `scenes/dev/battle/map_art_editor.tscn`（按 F6 运行），详见 [浮世绘卷默认渲染](../../../../docs/battle/MAP_ART_EDITOR.md#浮世绘卷默认渲染空岛与动态光影)；`scenes/dev/previews/shrine_board.tscn`（`assembled_0.png` / `assembled.gif`）保留为固定画幅美术参考，不拉伸作正式战斗棋盘。
 
 ## 文件位置
 
@@ -100,7 +91,7 @@ python3 tools/check_asset_layout.py
 
 验证包括图片尺寸、RGBA、图集区域一致性、透明边界、连续材质接缝、94 组兼容小地图河岸连接、母版哈希、文件清单完整性、桥梁连通性，以及 Godot 场景加载和真实渲染。瀑布、旗帜、树林当前静态；动态水面为 4 帧，未模拟水动力。
 
-程序地图材质与古根修订详见 [地图编辑器说明](../../../../docs/battle/MAP_ART_EDITOR.md#神社板岩与古根渲染修订)，新增导出器 `tools/backgrounds/temple_material_builder.py` 由统一构建入口调用。
+程序地图的整体渲染与架构分工见 [关卡美术编辑器](../../../../docs/battle/MAP_ART_EDITOR.md#架构与素材构建)，子导出器 `temple_material_builder.py`、`washi_material_builder.py`、`precinct_builder.py` 等均由统一 `build_shrine_board.py` 调用。
 
 ## 精修石桥
 

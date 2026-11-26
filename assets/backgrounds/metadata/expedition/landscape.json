@@ -1,7 +1,7 @@
 {
   "source": "assets/backgrounds/authoring/source/expedition/sunlit_valley.png",
   "texture": "assets/backgrounds/frames/expedition/mountain_valley.png",
-  "source_sha256": "a59736f7ea9922d114ae31384f53190947c62e739859828087defb4871eda5a7",
+  "source_sha256": "8ae255acd8da201e967e8f404119f4309b94061b68feda6424b298b20b3c4f06",
   "projection": "sunlit pixel valley with cool overlapping mountain shadows and an open route clearing",
   "native_size": [
     640,

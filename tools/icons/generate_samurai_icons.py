@@ -11,24 +11,24 @@ from icon_paths import source_file, source_uri
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets/ui/icons/source'
-INK = '#514539'
-SOFT = '#82705a'
-LIGHT = '#f5e8cc'
-GOLD = '#c5a36b'
-RED = '#9b5547'
-STEEL = '#8da29a'
+INK = '#2f241c'
+SOFT = '#6e5a44'
+LIGHT = '#faf1d8'
+GOLD = '#d4a652'
+RED = '#a84232'
+STEEL = '#8aa39b'
 
 PALETTES = {
- 'brass': ('#efda9e', '#c4a16a', '#917044'),
- 'paper': ('#f6ebd2', '#e2d1ae', '#b9a581'),
- 'iron': ('#d1dcd5', '#94a69c', '#61736b'),
- 'wood': ('#c7a078', '#9e7652', '#6d4c37'),
- 'lacquer': ('#c5826b', '#a25b4c', '#713f36'),
- 'leather': ('#d9bc8c', '#b39365', '#876648'),
- 'jade': ('#bdcab4', '#8b9c7d', '#586d58'),
- 'crystal': ('#dcebe0', '#a4c2b6', '#6b958a'),
- 'amethyst': ('#d5c9dc', '#a493b2', '#796a89'),
- 'amber': ('#f0d18b', '#cf9c50', '#976335'),
+ 'brass': ('#f5df96', '#cfa456', '#8f6934'),
+ 'paper': ('#fbf3de', '#e6d6b5', '#bda680'),
+ 'iron': ('#d4e0da', '#91a59d', '#586b64'),
+ 'wood': ('#ce9f72', '#9c6e46', '#69462b'),
+ 'lacquer': ('#cc634f', '#a64333', '#6e2a20'),
+ 'leather': ('#deb982', '#b38954', '#7e5a36'),
+ 'jade': ('#b8ccb0', '#7c9970', '#4d6947'),
+ 'crystal': ('#d6f0ea', '#8ec2b8', '#52877f'),
+ 'amethyst': ('#d6c4e3', '#9d84b3', '#6d5782'),
+ 'amber': ('#f5d27a', '#d49a3d', '#945f26'),
 }
 DEFS = '<defs>' + ''.join(
  f'<linearGradient id="{key}" x1="0" y1="0" x2="0.75" y2="1">'
@@ -279,9 +279,9 @@ add('retreat','撤离战斗',
  banner=path('M9.3 4.4 L20.3 6.1 L17.3 9.2 L19.3 13.2 L9.3 11.8 Z','paper')+line('M12 6.9 L16.5 7.7',SOFT,.65),
  arrow=path('M8.5 13.6 L2.8 17.8 L8.5 21.1 V18.9 H14.3 V16.3 H8.5 Z','lacquer'))
 add('display','显示设置',
- frame=rect(2.8,3.8,18.4,13.9,'wood',1)+rect(4.7,5.7,14.6,9.8,'iron',.4),
- scene=path('M5.1 14.9 L9.4 9.5 L12.5 13 L15.7 8.5 L19 14.9 Z','jade',SOFT,.5)+dot(8,8.1,1.1,LIGHT),
- stand=path('M10 17.8 H14 V20.1 H17.1 V21.6 H6.9 V20.1 H10 Z','brass'))
+ frame=rect(3.0,3.8,18.0,14.2,'wood',.4)+rect(4.8,5.4,14.4,10.8,'paper',.2)+line('M12 5.4 V16.2',SOFT,.7),
+ scene=path('M5.2 15.6 L9.2 10.2 L12.2 13.4 L15.5 9.0 L18.8 15.6 Z','jade',INK,.55)+dot(8.2,8.2,1.2,GOLD),
+ stand=path('M5.0 18.0 H7.8 V21.2 H4.4 V19.6 H5.0 Z','wood')+path('M16.2 18.0 H19.0 V19.6 H19.6 V21.2 H16.2 Z','wood')+line('M7.8 19.2 H16.2',INK,.9))
 add('pin','窗口置顶',
  point=path('M10.3 14 L12.4 16 L5.2 22 Z','iron'),
  head=path('M14.4 3 L21.1 9.2 L19.4 11 L17.2 10.4 L13.6 14.5 L14.6 16.7 L12.9 18.4 L5.8 11.8 L7.6 10 L9.8 10.8 L13.3 6.8 L12.5 4.9 Z','brass')+line('M14.5 5.4 L18.7 9.4',LIGHT,.8))

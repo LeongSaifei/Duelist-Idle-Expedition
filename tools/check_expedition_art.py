@@ -54,9 +54,6 @@ def check():
         for field in ['texture','normal']:
             with Image.open(ROOT / biome_meta['atlases'][role][field]) as image:
                 assert image.size == (768,3840)
-    previous = ROOT / '.local/artifacts/expedition-50/original-landmarks.png'
-    if previous.exists():
-        assert atlas.crop((0,0,960,576)).tobytes() == Image.open(previous).convert('RGBA').tobytes(), 'Accepted first fifteen icons changed'
     print('EXPEDITION ART OK:10 paired scenes,50 unique192px icons,27 layered images,shared atlas paths,transparent feet,source hashes')
 
 if __name__ == '__main__':

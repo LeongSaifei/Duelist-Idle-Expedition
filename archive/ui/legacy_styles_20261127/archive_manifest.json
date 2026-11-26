@@ -1,0 +1,419 @@
+{
+  "archive_date": "2026-11-27",
+  "archive_dir": "archive/ui/legacy_styles_20261127",
+  "title": "早期界面样式与烘培贴图归档（dark / skin / 旧 codex 与 utility 样式）",
+  "reason": "旧暗色主题 StyleBox（`assets/ui/dark/`）、早期程序烘培像素图标与面板（`assets/ui/skin/`）、独立旧图鉴主题（`assets/ui/codex/{frame,theme}.tres`）及已被统一主题收编的武士风样式（`assets/ui/samurai/{paper_18,utility_*}.tres`）在全仓运行脚本、场景、测试、UID 与主题生成器中均已零引用。",
+  "replacement": "统一无描边和纸设计系统 `assets/ui/game_theme.tres`（由 `tools/ui/build_codex_theme.gd` 生成）、`scripts/views/ui_theme.gd`、`assets/ui/samurai/`（现役材质与纸面）及 `assets/ui/icons/`。",
+  "file_count": 68,
+  "total_bytes": 484210,
+  "files": [
+    {
+      "original_path": "assets/ui/dark/disabled.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/disabled.tres",
+      "bytes": 392,
+      "sha256": "19f104f5fc5e8ecb1764150312d3df08219063a344daa50c0e5217d142b50027"
+    },
+    {
+      "original_path": "assets/ui/dark/field.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/field.tres",
+      "bytes": 393,
+      "sha256": "44b980c1164b9e0e3d6b44f381177ed31771bb1cf4e1811bf228d140b4569d42"
+    },
+    {
+      "original_path": "assets/ui/dark/frame.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/frame.tres",
+      "bytes": 392,
+      "sha256": "c1484a3e84df8ce52817dd0acf6244164f8a152c8076664e76c2bc91d01e6e14"
+    },
+    {
+      "original_path": "assets/ui/dark/hover.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/hover.tres",
+      "bytes": 384,
+      "sha256": "4df6daca3dc7650def8aba046e667c89adfcaaebee67555020f737831d8943a7"
+    },
+    {
+      "original_path": "assets/ui/dark/normal.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/normal.tres",
+      "bytes": 391,
+      "sha256": "7ecf03178a0c2ca669dffd7e4e560b72d70717687bf897d6b3bf34603e498cbd"
+    },
+    {
+      "original_path": "assets/ui/dark/plain.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/plain.tres",
+      "bytes": 245,
+      "sha256": "17dea4b05f5048edaad7fd870a0c4d9a74e77410aaa313e2ae4d3748ad05fdb4"
+    },
+    {
+      "original_path": "assets/ui/dark/portrait.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/portrait.tres",
+      "bytes": 389,
+      "sha256": "84fe64ae932848ba647a0a083bbd2264be339605e502fc31e6de3948c5e423e1"
+    },
+    {
+      "original_path": "assets/ui/dark/pressed.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/pressed.tres",
+      "bytes": 391,
+      "sha256": "6852aabeef45b63b5b19f4b4ad9c8ebd55bbadfb14e57c5134954aa8d354698c"
+    },
+    {
+      "original_path": "assets/ui/dark/primary.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/primary.tres",
+      "bytes": 383,
+      "sha256": "f00391d53c516f4033322348fccfb4ed4e08afcccf1992995df25b8fbfcf1941"
+    },
+    {
+      "original_path": "assets/ui/dark/primary_hover.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/primary_hover.tres",
+      "bytes": 391,
+      "sha256": "d2916b03c2995bf3bf2238c1bc59f0c9dcfa9a06bbf155b4470bb9470fba4500"
+    },
+    {
+      "original_path": "assets/ui/dark/quiet.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/quiet.tres",
+      "bytes": 245,
+      "sha256": "170c9ec01cb9bb6e096fa981769706ad965dd92cf998e570e3b554d8755d0c64"
+    },
+    {
+      "original_path": "assets/ui/dark/surface.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/surface.tres",
+      "bytes": 303,
+      "sha256": "5897b6f0f0e3f5c2586f37545197ed8255fab733ebe2f8fff4433c7a615a7bab"
+    },
+    {
+      "original_path": "assets/ui/dark/tab.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/tab.tres",
+      "bytes": 298,
+      "sha256": "799e1097c2b5bae1afec637419950d5893a14b113364dd2eb725ddf94bc5b695"
+    },
+    {
+      "original_path": "assets/ui/dark/tab_selected.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/dark/tab_selected.tres",
+      "bytes": 323,
+      "sha256": "73f4e440d189f99682518ff1555bdf29e243fb76cf7378761bd807651fe5e756"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_accessory.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_accessory.tres",
+      "bytes": 4834,
+      "sha256": "6ee44e8cc708e903a28c99176be5f5d05684a5fbb25989ba4f223da2b88b6678"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_armor.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_armor.tres",
+      "bytes": 4926,
+      "sha256": "50ee675b494d28306b73cdc8c40bb2f9072adb0e6bbd48989d263f5e13fd30c5"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_bag.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_bag.tres",
+      "bytes": 4912,
+      "sha256": "2817e3d9d57b97b8e6e7de43b1c0c2045d1cd19e68ac3d605853bb2e6ca944f5"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_book.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_book.tres",
+      "bytes": 4899,
+      "sha256": "2958f00f9b3f347eafa707710c8924efaa4e2f198c3feeebdf19d4acdf90d3b8"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_coin.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_coin.tres",
+      "bytes": 4939,
+      "sha256": "8544e1bdf4835ee77529ff4ccc861979e132a82dd1f8ae6f540e78179f3476bb"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_compact.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_compact.tres",
+      "bytes": 4804,
+      "sha256": "044b87c8752755bba55c7a94a565ee9f5bec77a1531aa06932678b133c2f6c86"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_exit.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_exit.tres",
+      "bytes": 4781,
+      "sha256": "e0a445cce00bbe014495b73751dfde142c9f8ed11489105ee8116f60188d177f"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_eye.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_eye.tres",
+      "bytes": 4799,
+      "sha256": "56b715f927419ce9df725e884f95aa07dfc0247b5aee58bd0490f43ad0562543"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_home.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_home.tres",
+      "bytes": 4887,
+      "sha256": "8b9773b77cf231bd0a776b85d3c3bdc6dc5cae29d8f780ed2c3adfabfe7e87db"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_member.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_member.tres",
+      "bytes": 4845,
+      "sha256": "7e1a32c68cc37a1de8583a20f3ee0f42cfa7569c980e373193f1d4e34d79060a"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_move.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_move.tres",
+      "bytes": 4794,
+      "sha256": "724d510ff7ce592db8e8904375adeec4c56acd9586d5cc438e506749dfef667a"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_party.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_party.tres",
+      "bytes": 4853,
+      "sha256": "944cc7fa73f4a5576c79508079d2cf28c13eb8bf49b5053da39ce058c415e9d7"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_recruit.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_recruit.tres",
+      "bytes": 4853,
+      "sha256": "e3e7a50a34a576f103bdf8d72a16ccad3c818e2594d4df16a25933b11cff408a"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_save.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_save.tres",
+      "bytes": 4859,
+      "sha256": "545ce651252b862f18301f23d1d332caa6aab45de9f912db37a34c00a5cec454"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_settings.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_settings.tres",
+      "bytes": 4919,
+      "sha256": "c56fdfc60a09af8191c269704c5028e9be326b23082994f37d894b5353257383"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_skill.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_skill.tres",
+      "bytes": 4848,
+      "sha256": "83f7ace6d778c07d2e9d233b1135c63b11f5036e142ccd9803cddbb6dc000502"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_weapon.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_weapon.tres",
+      "bytes": 4835,
+      "sha256": "130713e06855d20f2c6ed6e6f7b865d05f198b5556a3b976e0ebecbb040b9537"
+    },
+    {
+      "original_path": "assets/ui/skin/icon_wood.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/icon_wood.tres",
+      "bytes": 4865,
+      "sha256": "ba0a65f19c1c70c040cb581321567ad24005fc97abd881d5a8411142a87224d3"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_39654f2b4f3f.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_39654f2b4f3f.tres",
+      "bytes": 10527,
+      "sha256": "6befdb1bcade85dadda5da13301cd282760b40dc4521ff5ea0d3611eb716f85d"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_54866c3c6752.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_54866c3c6752.tres",
+      "bytes": 10919,
+      "sha256": "522bdad6ac54508a8522245d860900aa6d48e00e42e5fbe3e03a8ea80202ef25"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_649b7d3c6752.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_649b7d3c6752.tres",
+      "bytes": 11239,
+      "sha256": "3c3bfb06ada991b9633d4558e8c0dafec350c58287b5e949487db0dd3a786df5"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_bfb58c695d47.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_bfb58c695d47.tres",
+      "bytes": 11303,
+      "sha256": "48c8126485ee0edcc44d156572df9dc250250ec4b7ce3ca7aea9f5d68a86255e"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_cbdcb559775b.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_cbdcb559775b.tres",
+      "bytes": 11303,
+      "sha256": "f2d6de9eee3bd42953b68a062600b79f73f9053372e0edd0388d5167e5bbd9a2"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_d6e4c7547758.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_d6e4c7547758.tres",
+      "bytes": 11303,
+      "sha256": "6057847fb97ce3d3a16366ea5b8d630cdf129c263223229db63c80e15a6df10f"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_d7cb9d695d47.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_d7cb9d695d47.tres",
+      "bytes": 11303,
+      "sha256": "c93d9c6add58d23d07a894bcd7296db67d6b10cd84c28fdf447775be819ce10a"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_d7ccb2958370.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_d7ccb2958370.tres",
+      "bytes": 11599,
+      "sha256": "2a526c47bcad34ef6ed9191c47fbf7cc542fe4126b7e85aed8317c606ee7407b"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_d8c9a996806a.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_d8c9a996806a.tres",
+      "bytes": 11523,
+      "sha256": "4efb9f81a2cc9ec85c468fe8cc0fd4f60dcae43912533f734c3bbdaf0819d2cf"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_dce3cf9a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_dce3cf9a8b76.tres",
+      "bytes": 11599,
+      "sha256": "6eebe5171045939a78ddd95c5cb83140d083f958f005219d3c82d1ae539c5d02"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_dcebc959775b.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_dcebc959775b.tres",
+      "bytes": 11303,
+      "sha256": "ef8c2e12f44a53990c440c44be9c0e1035ff130d046f3593cebcd6c5f81e7bdb"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_ddc6998c7359.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_ddc6998c7359.tres",
+      "bytes": 11451,
+      "sha256": "247d28d23758e0f4d77dadce301fa8372a0641ba561789b0f89f3c8a0bd7f890"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_ddd9c9a7a393.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_ddd9c9a7a393.tres",
+      "bytes": 11675,
+      "sha256": "93a14af4146bfaebf3703170356985c8bfa0da4b9814debcca107daa1972c2f4"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e3dac59a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e3dac59a8b76.tres",
+      "bytes": 11599,
+      "sha256": "6041b9a856348fd06fc8f4c68974688c7460e4a8947d73d667f3f10d5270277f"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e3dac5a3947d.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e3dac5a3947d.tres",
+      "bytes": 11599,
+      "sha256": "19720b48ee4836ba40237d4b864eddbdf94114908254efb2853090d8caf2e553"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e4d8b88b7765.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e4d8b88b7765.tres",
+      "bytes": 11523,
+      "sha256": "2e565fd1e8a76e9c1882da353a5c5bbfa9eec4532ba98915b942d104a4435347"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e6dfc9968779.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e6dfc9968779.tres",
+      "bytes": 11599,
+      "sha256": "1508613a0eb0df2e77610b1db98feaaf2837ad7733a5a5af3bb3b8e6743da8b1"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e8e1cc9a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e8e1cc9a8b76.tres",
+      "bytes": 11599,
+      "sha256": "ecd84e1b2d09ad3a6de6374624225f65b34ea17661c9a0985bc3605ed68f2071"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e9d7ae95856a.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e9d7ae95856a.tres",
+      "bytes": 11599,
+      "sha256": "573fdae9255925f89e4b9ceeb36200b1caa95ebde676e3e355121965f3acf3cf"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_e9dfc875665c.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_e9dfc875665c.tres",
+      "bytes": 11375,
+      "sha256": "603f6528ac2c1cc6633a9c7b164530389a9c0dd19189637ce1ce4570594b0ad4"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_edf4ea9a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_edf4ea9a8b76.tres",
+      "bytes": 11599,
+      "sha256": "8337c40c6bc9b29f106021e806d31096c497d10d0b0b3e3342a95cc9d2d0d8ef"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_edf5e99a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_edf5e99a8b76.tres",
+      "bytes": 11599,
+      "sha256": "cadf7d2c4490c5a5f83690567d30d2da2841c6356267b613a058b0af6a7b0a10"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_f1ead79a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_f1ead79a8b76.tres",
+      "bytes": 11599,
+      "sha256": "c90c744f1b42b2442d583f630b1a7d9321e057c2e86bba8771715bdf8adaae05"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_f2ead478685e.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_f2ead478685e.tres",
+      "bytes": 11375,
+      "sha256": "ca15e2944354791f6a863920a0c5e24d585cc37ccbb2a2642a6248b371167adf"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_f6f2e39a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_f6f2e39a8b76.tres",
+      "bytes": 11599,
+      "sha256": "587da09c99d2fc6fc0d45f82d9e90b21581754ed4b9383212d6b8a99fbcf4e44"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_fff0c9a27a40.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_fff0c9a27a40.tres",
+      "bytes": 11451,
+      "sha256": "61ba3ca6a31ae5386dcbbd7dde9b3527cf69affd71846b8b3cee99869d1a5bdd"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_fff0c9b48a42.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_fff0c9b48a42.tres",
+      "bytes": 11527,
+      "sha256": "29f2ac2ec5daf1fd3a124455b0b7bab27af872e7eda5938ef0d32e5ae4418695"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_fff1dc9a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_fff1dc9a8b76.tres",
+      "bytes": 11599,
+      "sha256": "6a8d5eea107408bd812dc2c85897029897cd277032619c3b4eecde97780b2228"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_fffbf09a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_fffbf09a8b76.tres",
+      "bytes": 11599,
+      "sha256": "e40af6b4a95f6b4a6062858883d0383fdabfa8555d4c071cb3e2608fa55f2900"
+    },
+    {
+      "original_path": "assets/ui/skin/panel_ffffff9a8b76.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/skin/panel_ffffff9a8b76.tres",
+      "bytes": 11599,
+      "sha256": "f60388adc1d072c422d44d3c251ea6fe048c500a498f7d277080c2937abd0301"
+    },
+    {
+      "original_path": "assets/ui/codex/frame.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/codex/frame.tres",
+      "bytes": 421,
+      "sha256": "166bff8d76ddc6051e5278dbc4eddadfa5149418feeaf3a5e3cb73a33deae2fd"
+    },
+    {
+      "original_path": "assets/ui/codex/theme.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/codex/theme.tres",
+      "bytes": 46229,
+      "sha256": "389a16617df1e01c48be4cfd58114508d3a141dd276a61147e170fe2e0a32b57"
+    },
+    {
+      "original_path": "assets/ui/samurai/paper_18.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/samurai/paper_18.tres",
+      "bytes": 425,
+      "sha256": "463a6bf5d0599affbc0fec876ab089f75fa9fc8fde78eea95f0805dfdd7a8494"
+    },
+    {
+      "original_path": "assets/ui/samurai/utility_hover.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/samurai/utility_hover.tres",
+      "bytes": 421,
+      "sha256": "0019750ebe7c21452be30ec3e6ac624240cd8765f97a0288535d33ec6c721b6d"
+    },
+    {
+      "original_path": "assets/ui/samurai/utility_normal.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/samurai/utility_normal.tres",
+      "bytes": 421,
+      "sha256": "b539c30eac08c5460d93a93cea8b25ddc1dc2f89fda460704a4c73aa48a4533d"
+    },
+    {
+      "original_path": "assets/ui/samurai/utility_pressed.tres",
+      "archived_path": "archive/ui/legacy_styles_20261127/assets/ui/samurai/utility_pressed.tres",
+      "bytes": 435,
+      "sha256": "4cf8c293da19c2aa0d51c4e3c1b206e547a600fd1cfd0d03be998df2e900834b"
+    }
+  ]
+}

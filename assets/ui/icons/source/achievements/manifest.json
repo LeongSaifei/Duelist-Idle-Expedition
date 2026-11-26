@@ -1,278 +1,941 @@
 {
-	"canvas_size": 96,
-	"display_size": 48,
-	"entries": {
-		"all_level_10": {
-			"content_rect": [
-				15,
-				8,
-				65,
-				80
-			],
-			"file": "all_level_10.png",
-			"height": 96,
-			"name": "齐头并进",
-			"original": "originals/all_level_10.png",
-			"original_height": 1254,
-			"original_sha256": "325dddce1595552e9d5804fa77baecfbbc56c37256db081b755e1f8c945b3ee2",
-			"original_width": 1254,
-			"sha256": "05acb90d2ed718ad307090687a4c3f168900d846a9eaba4c49ac4b0f3f18c983",
-			"width": 96
-		},
-		"break_first": {
-			"content_rect": [
-				8,
-				8,
-				80,
-				80
-			],
-			"file": "break_first.png",
-			"height": 96,
-			"name": "初破桎梏",
-			"original": "originals/break_first.png",
-			"original_height": 1254,
-			"original_sha256": "22d78b4094e102c1c91c8171eee28df38b127190a409aeb0f0ab3a3bb4f98e5d",
-			"original_width": 1254,
-			"sha256": "bc1c9e1f8573e1b78c769da1278cce65f96de45dd0af6b34d949601e2464936e",
-			"width": 96
-		},
-		"camp_10": {
-			"content_rect": [
-				20,
-				8,
-				56,
-				80
-			],
-			"file": "camp_10.png",
-			"height": 96,
-			"name": "灯火可亲",
-			"original": "originals/camp_10.png",
-			"original_height": 1254,
-			"original_sha256": "4f3c79c4198cf8206abdf61fc6ca76afea37e10a32e252562afb10ac125617b3",
-			"original_width": 1254,
-			"sha256": "bf1223a3c96e637791e4ec7664c7739aa860c34249669895500a87a6722d28a4",
-			"width": 96
-		},
-		"camp_20": {
-			"content_rect": [
-				8,
-				15,
-				80,
-				65
-			],
-			"file": "camp_20.png",
-			"height": 96,
-			"name": "灯火通明",
-			"original": "originals/camp_20.png",
-			"original_height": 1254,
-			"original_sha256": "07256e477db08454a8e1cc5062e735be251a0933e696f3f09447d5a2cc3c2a5e",
-			"original_width": 1254,
-			"sha256": "f31e72a545845adacb437458cb7399f6ee70e16c54d0e72de5d83c553e22141b",
-			"width": 96
-		},
-		"camp_5": {
-			"content_rect": [
-				17,
-				8,
-				61,
-				80
-			],
-			"file": "camp_5.png",
-			"height": 96,
-			"name": "薪火渐旺",
-			"original": "originals/camp_5.png",
-			"original_height": 1254,
-			"original_sha256": "17d49a2da9c0a46550f4f9ef44b5624bcb9c3c5247dba5c0735ff842c6f1e188",
-			"original_width": 1254,
-			"sha256": "1e4ac20f34329dd6b3ef20baf7876f1326b40382d342120453f9a120580fd0ec",
-			"width": 96
-		},
-		"first_party": {
-			"content_rect": [
-				27,
-				8,
-				41,
-				80
-			],
-			"file": "first_party.png",
-			"height": 96,
-			"name": "初结旅团",
-			"original": "originals/first_party.png",
-			"original_height": 1254,
-			"original_sha256": "041f2bd433ad76bccd590a06efcdbf5396c9914a0a5f0716aea4aecb88df62f1",
-			"original_width": 1254,
-			"sha256": "38b805aa4a984bd92962cbc0bd9845832af635b742ab18c088f8c80c8e007fae",
-			"width": 96
-		},
-		"full_roster": {
-			"content_rect": [
-				26,
-				8,
-				43,
-				80
-			],
-			"file": "full_roster.png",
-			"height": 96,
-			"name": "群英荟萃",
-			"original": "originals/full_roster.png",
-			"original_height": 1254,
-			"original_sha256": "cab0e314bc1addb0609de9877d59282d9fca6e6bb80aad0a7f822aa330a4a857",
-			"original_width": 1254,
-			"sha256": "eb478a8153204b90298ddb0e454c8bacbe69102bc5f3b324a7ee552faddef248",
-			"width": 96
-		},
-		"gear_10": {
-			"content_rect": [
-				8,
-				8,
-				79,
-				80
-			],
-			"file": "gear_10.png",
-			"height": 96,
-			"name": "百炼成钢",
-			"original": "originals/gear_10.png",
-			"original_height": 1254,
-			"original_sha256": "066d0865ad3c10b060360379f12b1810a82f9712514c306f4a769efa017ebda2",
-			"original_width": 1254,
-			"sha256": "583877bb992d3b835bfd38c41e9e5930232c6ad1aa55f846d9a9862b05c96d6c",
-			"width": 96
-		},
-		"gear_5": {
-			"content_rect": [
-				8,
-				8,
-				79,
-				80
-			],
-			"file": "gear_5.png",
-			"height": 96,
-			"name": "初试锋芒",
-			"original": "originals/gear_5.png",
-			"original_height": 1254,
-			"original_sha256": "fd8247063296ac29ce4b3cca68069c4bf71611e60d3052a30973f9e149ceb12b",
-			"original_width": 1254,
-			"sha256": "39b57b4f16809898ecd6c2273ddbbcc69fa24cd40a9f33ac3c308fcfbb2dcf97",
-			"width": 96
-		},
-		"gold_10000": {
-			"content_rect": [
-				21,
-				8,
-				53,
-				80
-			],
-			"file": "gold_10000.png",
-			"height": 96,
-			"name": "小有积蓄",
-			"original": "originals/gold_10000.png",
-			"original_height": 1254,
-			"original_sha256": "c3591fcf1817f2e13ac2e7fa26421acc9200057442d79d22a5fcdc03affef3f3",
-			"original_width": 1254,
-			"sha256": "9994da5f9c29d0a2d0159c9361fbbab2c2f20e18809e2f0c0d2ad3a96bd30ef7",
-			"width": 96
-		},
-		"level_10": {
-			"content_rect": [
-				8,
-				10,
-				80,
-				76
-			],
-			"file": "level_10.png",
-			"height": 96,
-			"name": "独当一面",
-			"original": "originals/level_10.png",
-			"original_height": 1254,
-			"original_sha256": "8d11e0477a1fe9a9685e4e25f7483c84982e79f89a42ac254d29cc95a7437149",
-			"original_width": 1254,
-			"sha256": "2b5769afb35cdd23779a503952c5200bb903cd38effc36673dbabe5ff0fbd678",
-			"width": 96
-		},
-		"level_20": {
-			"content_rect": [
-				8,
-				14,
-				80,
-				67
-			],
-			"file": "level_20.png",
-			"height": 96,
-			"name": "登峰造极",
-			"original": "originals/level_20.png",
-			"original_height": 1254,
-			"original_sha256": "c400fbf5e8029bb48e4715df018ba47b66e11bdc87b9763d08512eca5ba0eefb",
-			"original_width": 1254,
-			"sha256": "fc124a2d8ee7b24d2654574662ae4a74c831109b8e6c549ae7f1bdd23bae8381",
-			"width": 96
-		},
-		"level_5": {
-			"content_rect": [
-				8,
-				8,
-				79,
-				80
-			],
-			"file": "level_5.png",
-			"height": 96,
-			"name": "小有所成",
-			"original": "originals/level_5.png",
-			"original_height": 1254,
-			"original_sha256": "008c23764cbdd1ed9232ffe255a8170b8a0fcc2c4c3fccebdc93274615512310",
-			"original_width": 1254,
-			"sha256": "6b58fe40b54a922a5494937424f90764ebc06c82e3bad765ffe068252d4a3f42",
-			"width": 96
-		},
-		"spec_all": {
-			"content_rect": [
-				8,
-				20,
-				80,
-				56
-			],
-			"file": "spec_all.png",
-			"height": 96,
-			"name": "博采众长",
-			"original": "originals/spec_all.png",
-			"original_height": 1254,
-			"original_sha256": "7a94bf2dd59123859295b486f407970a90565390e6637a0e11f17924610ed0ad",
-			"original_width": 1254,
-			"sha256": "3a37a105522b7c83441f278acc62788dfd2930b7324a7a16c55e2e3c4ec82afb",
-			"width": 96
-		},
-		"spec_first": {
-			"content_rect": [
-				8,
-				17,
-				80,
-				61
-			],
-			"file": "spec_first.png",
-			"height": 96,
-			"name": "道有专攻",
-			"original": "originals/spec_first.png",
-			"original_height": 1254,
-			"original_sha256": "4b87cd674c0626587d79be033aff8eabcbc932adc91b80cc92333c11ef26f3bf",
-			"original_width": 1254,
-			"sha256": "7834d01027a599b72aa26eff727124ade32f405fb5cb8783647d8c618bc04d72",
-			"width": 96
-		}
-	},
-	"generator": "built-in image_gen",
-	"palette": [
-		"202a2e",
-		"393c39",
-		"42616a",
-		"799695",
-		"ad853c",
-		"d4ad61",
-		"f1e3bb",
-		"a94c3d",
-		"d26947",
-		"76513b",
-		"ae7c52"
-	],
-	"pipeline": "tools/icons/build_achievement_icons.gd",
-	"subject_extent": 80,
-	"transparent_background": true
+  "canvas_size": 96,
+  "display_size": 48,
+  "entries": {
+    "all_clear": {
+      "content_rect": [
+        12,
+        8,
+        71,
+        80
+      ],
+      "file": "all_clear.png",
+      "height": 96,
+      "name": "走遍三境",
+      "original": "originals/all_clear.png",
+      "original_height": 1024,
+      "original_sha256": "8923e390aaa56189cd9cff5448c61fecd28d4c288f83f8b71df42a5a58840daa",
+      "original_width": 1024,
+      "sha256": "facfdc5ae736b87aea2a721bd6402fd7527a866589c3c9af9fd0cf7d28aa9f0f",
+      "width": 96
+    },
+    "all_level_10": {
+      "content_rect": [
+        15,
+        8,
+        65,
+        80
+      ],
+      "file": "all_level_10.png",
+      "height": 96,
+      "name": "齐头并进",
+      "original": "originals/all_level_10.png",
+      "original_height": 1254,
+      "original_sha256": "325dddce1595552e9d5804fa77baecfbbc56c37256db081b755e1f8c945b3ee2",
+      "original_width": 1254,
+      "sha256": "05acb90d2ed718ad307090687a4c3f168900d846a9eaba4c49ac4b0f3f18c983",
+      "width": 96
+    },
+    "all_weathers": {
+      "content_rect": [
+        12,
+        8,
+        71,
+        80
+      ],
+      "file": "all_weathers.png",
+      "height": 96,
+      "name": "阅尽晴雪",
+      "original": "originals/all_weathers.png",
+      "original_height": 1024,
+      "original_sha256": "10d00307d3e92505e926a4498985474fc4b95840da7090af36f99cb88ee58fb5",
+      "original_width": 1024,
+      "sha256": "8131b37902ebce3ce3e3f636c5ec9b323506b6134b8a12721507d1599b6fc8b4",
+      "width": 96
+    },
+    "awakened": {
+      "content_rect": [
+        8,
+        14,
+        80,
+        67
+      ],
+      "file": "awakened.png",
+      "height": 96,
+      "name": "破茧",
+      "original": "originals/awakened.png",
+      "original_height": 1024,
+      "original_sha256": "cb5018992717b8645a0e70d5e785eb23eeccb06326a298f719c33232fe7bfc6c",
+      "original_width": 1024,
+      "sha256": "bbb695a20f10231422f2b1129eab297fd78492d122d25b41c085cf49832896b2",
+      "width": 96
+    },
+    "bare_hands": {
+      "content_rect": [
+        18,
+        8,
+        59,
+        80
+      ],
+      "file": "bare_hands.png",
+      "height": 96,
+      "name": "赤手空拳",
+      "original": "originals/bare_hands.png",
+      "original_height": 1024,
+      "original_sha256": "e04148376b2217dd1e043ccf05b0e6383194480b6b678c50a545c833b0e93473",
+      "original_width": 1024,
+      "sha256": "004d023f1bb15a224b53d872baf0783694016f8b8dbc7969452f926a13839916",
+      "width": 96
+    },
+    "break_first": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "break_first.png",
+      "height": 96,
+      "name": "初破桎梏",
+      "original": "originals/break_first.png",
+      "original_height": 1254,
+      "original_sha256": "22d78b4094e102c1c91c8171eee28df38b127190a409aeb0f0ab3a3bb4f98e5d",
+      "original_width": 1254,
+      "sha256": "bc1c9e1f8573e1b78c769da1278cce65f96de45dd0af6b34d949601e2464936e",
+      "width": 96
+    },
+    "camp_10": {
+      "content_rect": [
+        20,
+        8,
+        56,
+        80
+      ],
+      "file": "camp_10.png",
+      "height": 96,
+      "name": "灯火可亲",
+      "original": "originals/camp_10.png",
+      "original_height": 1254,
+      "original_sha256": "4f3c79c4198cf8206abdf61fc6ca76afea37e10a32e252562afb10ac125617b3",
+      "original_width": 1254,
+      "sha256": "bf1223a3c96e637791e4ec7664c7739aa860c34249669895500a87a6722d28a4",
+      "width": 96
+    },
+    "camp_20": {
+      "content_rect": [
+        8,
+        15,
+        80,
+        65
+      ],
+      "file": "camp_20.png",
+      "height": 96,
+      "name": "灯火通明",
+      "original": "originals/camp_20.png",
+      "original_height": 1254,
+      "original_sha256": "07256e477db08454a8e1cc5062e735be251a0933e696f3f09447d5a2cc3c2a5e",
+      "original_width": 1254,
+      "sha256": "f31e72a545845adacb437458cb7399f6ee70e16c54d0e72de5d83c553e22141b",
+      "width": 96
+    },
+    "camp_5": {
+      "content_rect": [
+        17,
+        8,
+        61,
+        80
+      ],
+      "file": "camp_5.png",
+      "height": 96,
+      "name": "薪火渐旺",
+      "original": "originals/camp_5.png",
+      "original_height": 1254,
+      "original_sha256": "17d49a2da9c0a46550f4f9ef44b5624bcb9c3c5247dba5c0735ff842c6f1e188",
+      "original_width": 1254,
+      "sha256": "1e4ac20f34329dd6b3ef20baf7876f1326b40382d342120453f9a120580fd0ec",
+      "width": 96
+    },
+    "carry": {
+      "content_rect": [
+        28,
+        8,
+        39,
+        80
+      ],
+      "file": "carry.png",
+      "height": 96,
+      "name": "一人成军",
+      "original": "originals/carry.png",
+      "original_height": 1024,
+      "original_sha256": "2f63611a49fc9a12ee76affd99eccfee1b184e22cc3c4d27cc53288bbc2de104",
+      "original_width": 1024,
+      "sha256": "9a248aa8c30041f38341b18933b8ef7dbdfa7df693dd076d8be0847cf479153e",
+      "width": 96
+    },
+    "christmas_battle": {
+      "content_rect": [
+        11,
+        8,
+        74,
+        80
+      ],
+      "file": "christmas_battle.png",
+      "height": 96,
+      "name": "雪夜赠礼",
+      "original": "originals/christmas_battle.png",
+      "original_height": 512,
+      "original_sha256": "0966935f1ae8f0c6a148ad412b8aabbdb28cafc856c7e65304568f9805d1bdf3",
+      "original_width": 512,
+      "sha256": "416cafae8eda3ef607b99884d498a99a7fd363ff2bcd2d8b318a1cf2154407cf",
+      "width": 96
+    },
+    "codex_boss_hunter": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "codex_boss_hunter.png",
+      "height": 96,
+      "name": "四脉伏首",
+      "original": "originals/codex_boss_hunter.png",
+      "original_height": 1024,
+      "original_sha256": "a912b80ef6158da2fe28d79a6d46198d1c44f1435c73a461ebf9689e2b4c3de4",
+      "original_width": 1024,
+      "sha256": "8a336c6aeabbc0870dc2215750643ecc7444bdfaa0c89c10c1c552765b17f550",
+      "width": 96
+    },
+    "codex_complete": {
+      "content_rect": [
+        19,
+        8,
+        57,
+        80
+      ],
+      "file": "codex_complete.png",
+      "height": 96,
+      "name": "群魔尽录",
+      "original": "originals/codex_complete.png",
+      "original_height": 1024,
+      "original_sha256": "5827b23813ac38fce71466394ee2517c6a908d647fdb3547a29218f5db6f3ded",
+      "original_width": 1024,
+      "sha256": "a1e8460ac44fd8bb5152cb4b96842d5b484ee01111f3fc18876219778523d847",
+      "width": 96
+    },
+    "codex_half": {
+      "content_rect": [
+        19,
+        8,
+        58,
+        80
+      ],
+      "file": "codex_half.png",
+      "height": 96,
+      "name": "初识百怪",
+      "original": "originals/codex_half.png",
+      "original_height": 1024,
+      "original_sha256": "25a852042d51946fecca3277fdd480e5e7c12e3374c81362d1c63c1ce8bcf3c6",
+      "original_width": 1024,
+      "sha256": "ad36857d5694fdda60f92f862b25ea673d8872fcf9957c5883dc10098b76debf",
+      "width": 96
+    },
+    "duels_5": {
+      "content_rect": [
+        14,
+        8,
+        68,
+        80
+      ],
+      "file": "duels_5.png",
+      "height": 96,
+      "name": "五境扬名",
+      "original": "originals/duels_5.png",
+      "original_height": 1024,
+      "original_sha256": "6280bd6bc131764a01ef71980a06e8ced01085623e2adec338d9b89ad162bdd1",
+      "original_width": 1024,
+      "sha256": "9cd99499445870a2801626571b71850f59a564ec7208aefd9dee187e71899bf6",
+      "width": 96
+    },
+    "even_keel": {
+      "content_rect": [
+        8,
+        25,
+        80,
+        46
+      ],
+      "file": "even_keel.png",
+      "height": 96,
+      "name": "步调一致",
+      "original": "originals/even_keel.png",
+      "original_height": 1024,
+      "original_sha256": "23c0a70a003047196d040d99985cef2d27c3d4e43b1bfcfd0b17b6e0e910ef93",
+      "original_width": 1024,
+      "sha256": "0ca1fac2e78f06ff9c2dc6c449063d50e8c49f78928b11767a09313af0e7a710",
+      "width": 96
+    },
+    "event_all": {
+      "content_rect": [
+        17,
+        8,
+        62,
+        80
+      ],
+      "file": "event_all.png",
+      "height": 96,
+      "name": "四方雅集",
+      "original": "originals/event_all.png",
+      "original_height": 512,
+      "original_sha256": "e6416456e593a7c62a9f73dfd307b92980a8d5658aa42cd899f6b48ce1c79c85",
+      "original_width": 512,
+      "sha256": "909c18babe841a008ef259a4e680b906df1ff5d4d32bd341c89da2c87c24a3de",
+      "width": 96
+    },
+    "festival_2": {
+      "content_rect": [
+        22,
+        8,
+        51,
+        80
+      ],
+      "file": "festival_2.png",
+      "height": 96,
+      "name": "佳节频逢",
+      "original": "originals/festival_2.png",
+      "original_height": 512,
+      "original_sha256": "6dd32f77395e92f4e357294500f54742b51eb1a8aa2fd241196637938aadc95a",
+      "original_width": 512,
+      "sha256": "769f7b6a19f4fff4b0449fc8e079776b397ff1b61da899580974f502f5d36378",
+      "width": 96
+    },
+    "festival_all": {
+      "content_rect": [
+        18,
+        8,
+        60,
+        80
+      ],
+      "file": "festival_all.png",
+      "height": 96,
+      "name": "岁时同欢",
+      "original": "originals/festival_all.png",
+      "original_height": 512,
+      "original_sha256": "722ef0908bf18f66ffc91bb4083ee0c9443b87fbdd291cb09f068c18daf13ec6",
+      "original_width": 512,
+      "sha256": "1060c750533c46d5e049fdb97885c1f303ca9cbadef10453b39d6483ed64ebb0",
+      "width": 96
+    },
+    "festival_battle": {
+      "content_rect": [
+        8,
+        12,
+        80,
+        72
+      ],
+      "file": "festival_battle.png",
+      "height": 96,
+      "name": "佳节挥锋",
+      "original": "originals/festival_battle.png",
+      "original_height": 512,
+      "original_sha256": "bb4fdcc14017fb5c84d834b4ac8b0b4f918809954953424cdcf026a422a289bb",
+      "original_width": 512,
+      "sha256": "d1bf1b661f5d69f35ddab768d5c99666f3de05b2e3c7321fd7bc043d1748cbcd",
+      "width": 96
+    },
+    "first_clear": {
+      "content_rect": [
+        8,
+        13,
+        80,
+        70
+      ],
+      "file": "first_clear.png",
+      "height": 96,
+      "name": "初踏征途",
+      "original": "originals/first_clear.png",
+      "original_height": 1024,
+      "original_sha256": "a84be482132e166e3b680d89b4817f08ee74e5691a06fa859f1af0089c051eaf",
+      "original_width": 1024,
+      "sha256": "d8add2a5232fd5b0c166aab2e505e01982223c6ca9c01cf681758a931903937b",
+      "width": 96
+    },
+    "first_duel": {
+      "content_rect": [
+        10,
+        8,
+        75,
+        80
+      ],
+      "file": "first_duel.png",
+      "height": 96,
+      "name": "初克强敌",
+      "original": "originals/first_duel.png",
+      "original_height": 1024,
+      "original_sha256": "f3527a61fdb9b4500ccf1d60967eb7faeda02e46d6e9c7b45367dd1b67049168",
+      "original_width": 1024,
+      "sha256": "6750af38b7bc1ac9ed205798cb6dc520d7e48672cfe4081ac576453181d90e3a",
+      "width": 96
+    },
+    "first_party": {
+      "content_rect": [
+        27,
+        8,
+        41,
+        80
+      ],
+      "file": "first_party.png",
+      "height": 96,
+      "name": "初结旅团",
+      "original": "originals/first_party.png",
+      "original_height": 1254,
+      "original_sha256": "041f2bd433ad76bccd590a06efcdbf5396c9914a0a5f0716aea4aecb88df62f1",
+      "original_width": 1254,
+      "sha256": "38b805aa4a984bd92962cbc0bd9845832af635b742ab18c088f8c80c8e007fae",
+      "width": 96
+    },
+    "forge_first": {
+      "content_rect": [
+        8,
+        17,
+        80,
+        62
+      ],
+      "file": "forge_first.png",
+      "height": 96,
+      "name": "开炉淬火",
+      "original": "originals/forge_first.png",
+      "original_height": 1024,
+      "original_sha256": "1f46d3ea380a8d31b1d737688548f08fe38b2498040769e3770ee327eab8a8bb",
+      "original_width": 1024,
+      "sha256": "3cb7de9c791c736b3ea2ababf05f16ebbcb7d10d4c6c8ccc6e8797889caf2e01",
+      "width": 96
+    },
+    "four_seasons": {
+      "content_rect": [
+        14,
+        8,
+        68,
+        80
+      ],
+      "file": "four_seasons.png",
+      "height": 96,
+      "name": "四时更迭",
+      "original": "originals/four_seasons.png",
+      "original_height": 1024,
+      "original_sha256": "083164f72bd21c0110e3ff632a2c1dd698c8ca13ad3f132c8d43ba9029b33fd3",
+      "original_width": 1024,
+      "sha256": "da542f0705e140be0e910665919e9557d537718a4afd24c2aac2f090fb0f13eb",
+      "width": 96
+    },
+    "full_party": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "full_party.png",
+      "height": 96,
+      "name": "五骑齐发",
+      "original": "originals/full_party.png",
+      "original_height": 1024,
+      "original_sha256": "46210c28f9e84f8dbc7ca29399416bf09d74c6b670c40e6c5360214d81dfef4b",
+      "original_width": 1024,
+      "sha256": "9b3e7ffbadfeff86adfaefc59a4e708e706067a7da8da6f479d7db59bdbd655a",
+      "width": 96
+    },
+    "full_roster": {
+      "content_rect": [
+        26,
+        8,
+        43,
+        80
+      ],
+      "file": "full_roster.png",
+      "height": 96,
+      "name": "群英荟萃",
+      "original": "originals/full_roster.png",
+      "original_height": 1254,
+      "original_sha256": "cab0e314bc1addb0609de9877d59282d9fca6e6bb80aad0a7f822aa330a4a857",
+      "original_width": 1254,
+      "sha256": "eb478a8153204b90298ddb0e454c8bacbe69102bc5f3b324a7ee552faddef248",
+      "width": 96
+    },
+    "full_year": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "full_year.png",
+      "height": 96,
+      "name": "岁华一轮",
+      "original": "originals/full_year.png",
+      "original_height": 512,
+      "original_sha256": "c05146f9183732575b84622b227b448218a3bb6cf9205d07caf53c3741fb2b7f",
+      "original_width": 512,
+      "sha256": "ae57ae7e958c81b7b7cec523af131f9d94ee619e807f87f108f3cd5fa80ed19a",
+      "width": 96
+    },
+    "gambler": {
+      "content_rect": [
+        9,
+        8,
+        78,
+        80
+      ],
+      "file": "gambler.png",
+      "height": 96,
+      "name": "手气不错",
+      "original": "originals/gambler.png",
+      "original_height": 1024,
+      "original_sha256": "c22b68c1c90d440ec6081c50de7a5e108db3af0d62c1d48d7d31fbfbf7d8f3d7",
+      "original_width": 1024,
+      "sha256": "734c63e70e097c77326869b7706efb3d296cf3507b124831e160399d90a21353",
+      "width": 96
+    },
+    "gear_10": {
+      "content_rect": [
+        8,
+        8,
+        79,
+        80
+      ],
+      "file": "gear_10.png",
+      "height": 96,
+      "name": "百炼成钢",
+      "original": "originals/gear_10.png",
+      "original_height": 1254,
+      "original_sha256": "066d0865ad3c10b060360379f12b1810a82f9712514c306f4a769efa017ebda2",
+      "original_width": 1254,
+      "sha256": "583877bb992d3b835bfd38c41e9e5930232c6ad1aa55f846d9a9862b05c96d6c",
+      "width": 96
+    },
+    "gear_5": {
+      "content_rect": [
+        8,
+        8,
+        79,
+        80
+      ],
+      "file": "gear_5.png",
+      "height": 96,
+      "name": "初试锋芒",
+      "original": "originals/gear_5.png",
+      "original_height": 1254,
+      "original_sha256": "fd8247063296ac29ce4b3cca68069c4bf71611e60d3052a30973f9e149ceb12b",
+      "original_width": 1254,
+      "sha256": "39b57b4f16809898ecd6c2273ddbbcc69fa24cd40a9f33ac3c308fcfbb2dcf97",
+      "width": 96
+    },
+    "gold_10000": {
+      "content_rect": [
+        21,
+        8,
+        53,
+        80
+      ],
+      "file": "gold_10000.png",
+      "height": 96,
+      "name": "小有积蓄",
+      "original": "originals/gold_10000.png",
+      "original_height": 1254,
+      "original_sha256": "c3591fcf1817f2e13ac2e7fa26421acc9200057442d79d22a5fcdc03affef3f3",
+      "original_width": 1254,
+      "sha256": "9994da5f9c29d0a2d0159c9361fbbab2c2f20e18809e2f0c0d2ad3a96bd30ef7",
+      "width": 96
+    },
+    "hearth_keeper": {
+      "content_rect": [
+        10,
+        8,
+        76,
+        80
+      ],
+      "file": "hearth_keeper.png",
+      "height": 96,
+      "name": "安土重迁",
+      "original": "originals/hearth_keeper.png",
+      "original_height": 1024,
+      "original_sha256": "25efc9c1f30314fb523f289ac915f3178b554e6095d0fa825ea0fba86ffb31da",
+      "original_width": 1024,
+      "sha256": "b099b34dac4340f3ab81f4623903bc45a947708cee09807b417d87b813f9ace5",
+      "width": 96
+    },
+    "hoarder": {
+      "content_rect": [
+        8,
+        21,
+        80,
+        54
+      ],
+      "file": "hoarder.png",
+      "height": 96,
+      "name": "仓廪实",
+      "original": "originals/hoarder.png",
+      "original_height": 1024,
+      "original_sha256": "293821c397f36c21a6a19268f1a7d68999fae45d1b4aa3bc9c942908402defbb",
+      "original_width": 1024,
+      "sha256": "f8e93f78771ce8a3932f3e345cd2fb90b8955152d166e8265703af11c32b8c48",
+      "width": 96
+    },
+    "level_10": {
+      "content_rect": [
+        8,
+        10,
+        80,
+        76
+      ],
+      "file": "level_10.png",
+      "height": 96,
+      "name": "独当一面",
+      "original": "originals/level_10.png",
+      "original_height": 1254,
+      "original_sha256": "8d11e0477a1fe9a9685e4e25f7483c84982e79f89a42ac254d29cc95a7437149",
+      "original_width": 1254,
+      "sha256": "2b5769afb35cdd23779a503952c5200bb903cd38effc36673dbabe5ff0fbd678",
+      "width": 96
+    },
+    "level_20": {
+      "content_rect": [
+        8,
+        14,
+        80,
+        67
+      ],
+      "file": "level_20.png",
+      "height": 96,
+      "name": "登峰造极",
+      "original": "originals/level_20.png",
+      "original_height": 1254,
+      "original_sha256": "c400fbf5e8029bb48e4715df018ba47b66e11bdc87b9763d08512eca5ba0eefb",
+      "original_width": 1254,
+      "sha256": "fc124a2d8ee7b24d2654574662ae4a74c831109b8e6c549ae7f1bdd23bae8381",
+      "width": 96
+    },
+    "level_5": {
+      "content_rect": [
+        8,
+        8,
+        79,
+        80
+      ],
+      "file": "level_5.png",
+      "height": 96,
+      "name": "小有所成",
+      "original": "originals/level_5.png",
+      "original_height": 1254,
+      "original_sha256": "008c23764cbdd1ed9232ffe255a8170b8a0fcc2c4c3fccebdc93274615512310",
+      "original_width": 1254,
+      "sha256": "6b58fe40b54a922a5494937424f90764ebc06c82e3bad765ffe068252d4a3f42",
+      "width": 96
+    },
+    "lone_wolf": {
+      "content_rect": [
+        8,
+        22,
+        80,
+        51
+      ],
+      "file": "lone_wolf.png",
+      "height": 96,
+      "name": "独行客",
+      "original": "originals/lone_wolf.png",
+      "original_height": 1024,
+      "original_sha256": "10a0557129f99e3ce9b9c897abcba2d64fcb0a5652fcd198d82e4f7a5108453f",
+      "original_width": 1024,
+      "sha256": "02f1c0ad32a9055243e2dd5786490fd96c4a58b30fa2a54c48cce1b8333bf844",
+      "width": 96
+    },
+    "minimalist": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        79
+      ],
+      "file": "minimalist.png",
+      "height": 96,
+      "name": "精兵简政",
+      "original": "originals/minimalist.png",
+      "original_height": 1024,
+      "original_sha256": "b81c775bb998c39c806b91652cd61f77f522a34b5f65a0f1a263c93b2a365ee0",
+      "original_width": 1024,
+      "sha256": "8e06033139219db2f4b44c12454ddc03890206b753d85fd2a61e0c1293150be6",
+      "width": 96
+    },
+    "moonlit_battle": {
+      "content_rect": [
+        8,
+        14,
+        80,
+        67
+      ],
+      "file": "moonlit_battle.png",
+      "height": 96,
+      "name": "月下试剑",
+      "original": "originals/moonlit_battle.png",
+      "original_height": 1024,
+      "original_sha256": "baeaf1e567a15009dcee003ab8738a67d880ec161279c1490818d3ef3fd19740",
+      "original_width": 1024,
+      "sha256": "c76dc49bca937a6e64bc165b77d06cca333287ceeb3c518fb11548b13dd350b9",
+      "width": 96
+    },
+    "mutual": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "mutual.png",
+      "height": 96,
+      "name": "同归于尽",
+      "original": "originals/mutual.png",
+      "original_height": 1024,
+      "original_sha256": "1e3dde2e0655b2be88467075227495bef05df3980256992eb0b978b350dab4ea",
+      "original_width": 1024,
+      "sha256": "8220ae643c0ad8e12841d8fe228590a4bf7eadd9c64a8709d94f5bcf82bec6df",
+      "width": 96
+    },
+    "peerless": {
+      "content_rect": [
+        20,
+        8,
+        55,
+        80
+      ],
+      "file": "peerless.png",
+      "height": 96,
+      "name": "天选之人",
+      "original": "originals/peerless.png",
+      "original_height": 1024,
+      "original_sha256": "926ce9a089d632dc56f99d5d81102275d25c31edabbbc001c0fd6e3d2abac881",
+      "original_width": 1024,
+      "sha256": "e8d782d9da6b03671e9ac272d36f2f7050e8e12c09225f44dea7e28052b1762c",
+      "width": 96
+    },
+    "solar_terms_24": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "solar_terms_24.png",
+      "height": 96,
+      "name": "二十四番",
+      "original": "originals/solar_terms_24.png",
+      "original_height": 512,
+      "original_sha256": "6e5e20e46a5d9730a56936c445a11df922decb290daab53bb29af0f494bc6864",
+      "original_width": 512,
+      "sha256": "8e5125a212d158e0ce52deaf8ced58c1f0f31a9e5625befba027733930e0bb2e",
+      "width": 96
+    },
+    "solar_terms_6": {
+      "content_rect": [
+        15,
+        8,
+        65,
+        80
+      ],
+      "file": "solar_terms_6.png",
+      "height": 96,
+      "name": "初识节候",
+      "original": "originals/solar_terms_6.png",
+      "original_height": 512,
+      "original_sha256": "57ad7ee5197a659ce0f981979453864ebba9fff24e5425493d337ca0ba5a3e15",
+      "original_width": 512,
+      "sha256": "2fd4d4d001e58194a7bafcd175fef3e360eb7da0f77b21b827da429bdc6d8e0f",
+      "width": 96
+    },
+    "solstice_battle": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "solstice_battle.png",
+      "height": 96,
+      "name": "二至论剑",
+      "original": "originals/solstice_battle.png",
+      "original_height": 512,
+      "original_sha256": "e8ebc1f5d47ddb71f95cac31cefbd925a6ddfbe612217b700ebdc1ca3de638cc",
+      "original_width": 512,
+      "sha256": "5d72322d36d77bb8b1c864e8ae1ad4e5cd9fec8cdbc0a96d1a0661baf6a4b118",
+      "width": 96
+    },
+    "spec_all": {
+      "content_rect": [
+        8,
+        20,
+        80,
+        56
+      ],
+      "file": "spec_all.png",
+      "height": 96,
+      "name": "博采众长",
+      "original": "originals/spec_all.png",
+      "original_height": 1254,
+      "original_sha256": "7a94bf2dd59123859295b486f407970a90565390e6637a0e11f17924610ed0ad",
+      "original_width": 1254,
+      "sha256": "3a37a105522b7c83441f278acc62788dfd2930b7324a7a16c55e2e3c4ec82afb",
+      "width": 96
+    },
+    "spec_first": {
+      "content_rect": [
+        8,
+        17,
+        80,
+        61
+      ],
+      "file": "spec_first.png",
+      "height": 96,
+      "name": "道有专攻",
+      "original": "originals/spec_first.png",
+      "original_height": 1254,
+      "original_sha256": "4b87cd674c0626587d79be033aff8eabcbc932adc91b80cc92333c11ef26f3bf",
+      "original_width": 1254,
+      "sha256": "7834d01027a599b72aa26eff727124ade32f405fb5cb8783647d8c618bc04d72",
+      "width": 96
+    },
+    "storm_battle": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "storm_battle.png",
+      "height": 96,
+      "name": "风雨无阻",
+      "original": "originals/storm_battle.png",
+      "original_height": 1024,
+      "original_sha256": "9749f8bf33fbb7b71f0805b1104b13aa09bfa348b23992e4b5666ea6a7663dd2",
+      "original_width": 1024,
+      "sha256": "6ace999dbeec2e9a9ac6c9009332a350ff032074be52df938adc65fbee9d41b4",
+      "width": 96
+    },
+    "weather_12": {
+      "content_rect": [
+        25,
+        8,
+        46,
+        80
+      ],
+      "file": "weather_12.png",
+      "height": 96,
+      "name": "风云变幻",
+      "original": "originals/weather_12.png",
+      "original_height": 512,
+      "original_sha256": "3988f23ac7aa5771ebc08a03109c0e23182efde32f29a9ca06bfd7dd23dfe43a",
+      "original_width": 512,
+      "sha256": "f9e2ec42bce06970c6aaed659bda8e8d3fa4677d80fd66726ebda19a95a9a354",
+      "width": 96
+    },
+    "weather_6": {
+      "content_rect": [
+        21,
+        8,
+        54,
+        80
+      ],
+      "file": "weather_6.png",
+      "height": 96,
+      "name": "观云识天",
+      "original": "originals/weather_6.png",
+      "original_height": 1024,
+      "original_sha256": "151df9fd770c6b8883e21fd32933aafd93ab80b0ba1b2e846308ead88db43efe",
+      "original_width": 1024,
+      "sha256": "7d82b1034ef574c497ec2215c7426254c7f20ce02381e3da12c76a9e21a3cbe7",
+      "width": 96
+    },
+    "npc_first_greet": {
+      "content_rect": [
+        11,
+        8,
+        74,
+        80
+      ],
+      "file": "npc_first_greet.png",
+      "height": 96,
+      "name": "初闻烟火",
+      "original": "originals/npc_first_greet.png",
+      "original_height": 512,
+      "original_sha256": "1618f4226f72253e3ecb1f251356316c83d7669ffdc833b7617510a5826a895f",
+      "original_width": 512,
+      "sha256": "3b9f597331d81ff9d8f6594d2f5113b212b3573c2b9c868b7fbeb742927423f9",
+      "width": 96
+    },
+    "npc_meet_all": {
+      "content_rect": [
+        20,
+        8,
+        55,
+        80
+      ],
+      "file": "npc_meet_all.png",
+      "height": 96,
+      "name": "满城故交",
+      "original": "originals/npc_meet_all.png",
+      "original_height": 512,
+      "original_sha256": "f7c1c5c081d1e2a762d95f1eb631ac05bd31d12e2863b7aefd76942b14bd083a",
+      "original_width": 512,
+      "sha256": "985d880fbac45a4c1c2b6a92d64af12a8662f9f4f9098c61464726ef62472897",
+      "width": 96
+    },
+    "npc_best_friend": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "npc_best_friend.png",
+      "height": 96,
+      "name": "莫逆之交",
+      "original": "originals/npc_best_friend.png",
+      "original_height": 512,
+      "original_sha256": "2e02c96137961c8091e64599f7de8dab778a98e0a1bf6ba5882ff665856c813a",
+      "original_width": 512,
+      "sha256": "ef0c111981a8183ff39b389ae1fad3d71e5f5deddb20f02633ae643c7d2a6f54",
+      "width": 96
+    },
+    "npc_pet_whisperer": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "npc_pet_whisperer.png",
+      "height": 96,
+      "name": "猫狗双全",
+      "original": "originals/npc_pet_whisperer.png",
+      "original_height": 512,
+      "original_sha256": "622af9239575e8cc07b537289f914d035d4ccc7ad06969f435dd5df807aad6bb",
+      "original_width": 512,
+      "sha256": "ed975146412ada88177493efdb3ac1c93ce6ec38dcb3a90524ff7dd86d1affcf",
+      "width": 96
+    }
+  },
+  "generator": "built-in image_gen",
+  "palette": [
+    "202a2e",
+    "393c39",
+    "42616a",
+    "799695",
+    "ad853c",
+    "d4ad61",
+    "f1e3bb",
+    "a94c3d",
+    "d26947",
+    "76513b",
+    "ae7c52"
+  ],
+  "pipeline": "tools/icons/build_achievement_icons.gd",
+  "subject_extent": 80,
+  "transparent_background": true
 }

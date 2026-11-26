@@ -375,6 +375,11 @@
       "source": "achievement_categories/achievement_secret.png",
       "frames": "achievement_categories/achievement_secret.png"
     },
+    "achievement_almanac": {
+      "category": "achievement_categories",
+      "source": "achievement_categories/achievement_almanac.png",
+      "frames": "achievement_categories/achievement_almanac.png"
+    },
     "expedition_landmark_sheet": {
       "category": "expedition",
       "source": "expedition/expedition_landmark_sheet.png",

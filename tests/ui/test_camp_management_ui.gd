@@ -58,42 +58,48 @@ func run() -> void:
   intents.append([action,id])
   if action=="camp":model.upgrade_camp()
   elif action=="lobby":model.refresh_lobby()
+  elif action=="recruit":model.recruit(id)
   game.render(model.snapshot()))
  game.render(model.snapshot());game._navigate("camp")
- game.management_window.size=Vector2i(2240,1112);await settle()
+ game.management_window.size=Vector2i(2240,1400);await settle()
  var page=game.pages.camp
- check(page.visitor_status.visible and page.visitor_status.text.contains("4/4") and page.visitor_status.text.contains("6"),"full roster explains its capacity and next expansion milestone beside the visitors")
- check(game.refs.camp_upgrade.disabled and game.refs.camp_reason.source_text.contains("55") and game.refs.camp_reason.source_text.contains("铁锭"),"expansion exposes actual shortages without changing availability")
+ page.open_drawer("visitors");await settle()
+ check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.contains("6"),"full roster shows concise 4/4 plaque and next expansion milestone tooltip in tea house")
+ check(page.swap.text.contains("换批") and page.swap.tooltip_text.contains("不增加招募名额"),"tea house refresh plaque uses concise wording and retains full-roster limitation tooltip")
+ check(not page.recruit_drawer_open and page.selected_candidate_id.is_empty() and page.teahouse_stage.candidate_count()>0,"tea house opens panoramically with standing candidates and no pre-selected drawer")
+ var close_hidden: bool=(not game.refs.has("close_window")) or (not game.refs.close_window.visible)
+ check(not page.veranda_dock.visible and close_hidden and page.room_top_bar.visible,"sub-views hide veranda dock and close button while showing minimalist top plaques")
+ page.open_drawer("expansion");await settle()
+ check(page.last_transition_kind=="room_slide_left","switching right-to-left from tea house to main hall records directional horizontal slide")
+ check(game.refs.camp_upgrade.disabled and game.refs.camp_reason.source_text.contains("55") and game.refs.camp_reason.source_text.contains("铁锭") and page.expansion.get_node("Costs/gold").get_child(1).text.contains("/"),"expansion exposes actual inline stock/cost shortages without duplicating a second shortage row")
  check(not page.result_label.visible,"initial presentation never announces a purchase")
- check(page.swap.text.contains("刷新天赋") and page.swap.tooltip_text.contains("不增加招募名额"),"refresh describes talents and the full-roster limitation")
  await capture(game,"01-shortage")
+ page.open_drawer("store");await settle()
+ check(page.last_transition_kind=="room_slide_left" and page.gold_plaque.is_visible_in_tree(),"switching to storehouse records directional slide and mounts diegetic gold plaque")
  var tile: Control=page.materials.get_node("wood")
  tile.grab_focus();await settle()
  model.state.wood+=1
  game.render(model.snapshot());await settle()
- check(page.materials.get_node("wood")==tile and game.management_window.gui_get_focus_owner()==tile,"income updates preserve the focused inventory tile")
+ check(page.materials.get_node("wood")==tile and game.management_window.gui_get_focus_owner()==tile,"income updates preserve the focused inventory plaque")
  var large:=model.snapshot()
  for entry in large.material_rows:entry.amount=999999999
  page.present_materials(large);await settle()
- check(tile.get_node("Body/Heading/Amount").text=="999M" and tile.tooltip_text.contains("999,999,999"),"compact material rows preserve precise holdings behind abbreviated stock")
- for extent in [Vector2i(2240,1112),game.management_window.min_size]:
+ check(tile.get_node("Body/Heading/Amount").text=="999M" and tile.tooltip_text.contains("999,999,999"),"diegetic bay wooden plaques preserve precise holdings behind abbreviated stock")
+ page.open_drawer("expansion");await settle()
+ for extent in [Vector2i(1120,700)]:
   game.management_window.size=extent
   for level in [1,3,7,11,29]:
    model.state.camp=level;model.state.unlocked=0 if level<12 else 2
    model.state.gold=0;model.state.wood=0;model.state.materials.iron=0
    game.render(model.snapshot());await settle()
    var viewport: Rect2=game.management_window.get_visible_rect()
-   check(viewport.encloses(game.refs.camp_upgrade.get_global_rect()) and viewport.encloses(game.refs.camp_reason.get_global_rect()),"%s level%d keeps expansion and shortage visible"%[extent,level])
-   check(page.get_node("Scroll").size.y>=48,"%s level%d leaves usable space for the lower management area"%[extent,level])
-   var fixed: Rect2=game.refs.camp_upgrade.get_global_rect()
-   page.get_node("Scroll").scroll_vertical=99999;await settle()
-   check(game.refs.camp_upgrade.get_global_rect()==fixed,"scrolling inventory cannot move the expansion action")
-   page.get_node("Scroll").scroll_vertical=0
+   check(viewport.encloses(game.refs.camp_upgrade.get_global_rect()) and viewport.encloses(page.expansion.get_node("Costs").get_global_rect()),"%s level%d keeps expansion seal and inline costs visible"%[extent,level])
+   check(page.drawer.size.y>=180,"%s level%d leaves usable space for the focused scroll"%[extent,level])
  model.state.camp=3;model.state.unlocked=0
  model.state.gold=100000;model.state.wood=100000;model.state.materials.iron=100000
  game.render(model.snapshot());await settle()
- check(page.expansion.get_node("Benefit").text.contains("出征席位 2→3") and page.expansion.get_node("Benefit").text.contains("职业种类 4→5"),"milestone expansion discloses the actual capacity changes before purchase")
- check(not page.expansion.get_node("Benefit").text.contains("时产"),"unchanged production is not presented as an increase")
+ check(page.capacity_grid.get_node("Party/Body/Value").text.contains("→3") and page.capacity_grid.get_node("Jobs/Body/Value").text.contains("→5"),"milestone expansion discloses actual capacity deltas in-place inside scale tiles without repeating a top summary")
+ check(not page.expansion.get_node("Benefit").visible and not page.expansion.get_node("Benefit").text.contains("时产"),"unchanged production is not presented as an increase and Benefit stays hidden when uncapped")
  page.result_label.hide()
  await capture(game,"02-small-milestone")
  var before:=model.export_state()
@@ -106,13 +112,14 @@ func run() -> void:
  await capture(game,"03-small-expanded")
  var recruit_state:=model.export_state()
  var offered_id: String=game.presentation.lobby[0].id
- await activate(game.lobby_rows.get_child(0).get_node("Inspect"),native)
- check(game.active_page=="roster" and game.selected_hero==offered_id and game.roster_filter==0 and game.refs.search.text.is_empty(),"visitor portrait opens the exact offered member's dossier")
- check(model.export_state()==recruit_state and intents.size()==1,"reading a visitor dossier cannot recruit or spend resources")
- game._navigate("camp");await settle()
+ page.open_drawer("visitors");await settle()
+ page.select_candidate(offered_id,false);await settle()
+ check(page.recruit_drawer_open and page.recruit_dossier.is_visible_in_tree() and page.recruit_dossier.current_id==offered_id,"selecting a standing tea house candidate slides out their 招贤帖 drawer without spending resources")
+ check(model.export_state()==recruit_state and intents.size()==1,"inspecting a candidate in 招贤帖 cannot recruit or spend resources")
+ check(page.handle_escape() and not page.recruit_drawer_open and page.active_drawer=="visitors","first Esc closes only 招贤帖 drawer")
  await activate(page.swap,false)
  check(intents.size()==2 and intents[1][0]=="lobby" and model.state.lobby_rolled==recruit_state.lobby_rolled+1,"keyboard refresh uses the original lobby command once")
- check(page.visitor_status.visible and game.lobby_header.text.contains("300"),"capacity explanation survives refresh and the next original price is visible")
+ check(page.roster_cap_plaque.is_visible_in_tree() and game.lobby_header.text.contains("300"),"capacity plaque survives refresh and the next original price is visible on 换批 button")
  var after_refresh:=model.export_state()
  await create_timer(2.7).timeout
  var cleared:=true
@@ -120,21 +127,247 @@ func run() -> void:
  check(cleared,"temporary talent highlights clear after the feedback interval")
  check(model.export_state()==after_refresh,"clearing presentation feedback cannot alter talents, stock or progression")
  var inventory_before:=model.export_state()
- game.management_window.size=Vector2i(2240,1112);await settle()
+ game.management_window.size=Vector2i(1120,700);await settle()
  page.result_label.hide()
  await capture(game,"04-normal-expanded")
- game.management_window.size=game.management_window.min_size;await settle()
- page.get_node("Scroll").scroll_vertical=99999;await settle()
+ page.open_drawer("store");await settle()
+ page.store_scroll.scroll_vertical=99999;await settle()
  await capture(game,"05-small-scrolled")
  check(model.export_state()==inventory_before,"presentation, scrolling and resizing never change economic state")
+ page.open_drawer("expansion")
  model.state.camp=Data.camp_cap(0);game.render(model.snapshot());await settle()
  check(page.expansion.get_node("NextLevel").text=="本境已筑成" and not game.refs.camp_upgrade.visible,"regional ceiling retains its existing gate presentation")
  await activate(page.expansion.get_node("Expedition"),false)
  check(game.active_page=="expedition","regional gate navigates to the expedition with the keyboard")
- model.state.unlocked=2;model.state.camp=Data.camp_cap(2)
- game.render(model.snapshot());game._navigate("camp");await settle()
+ model.state.unlocked=Data.REGIONS.size()-1;model.state.camp=Data.camp_cap(model.state.unlocked)
+ game.render(model.snapshot());game._navigate("camp");page.open_drawer("expansion");await settle()
  check(page.expansion.get_node("NextLevel").text.contains("全部完成") and not page.expansion.get_node("Costs").visible,"final construction never offers an impossible purchase")
  await capture(game,"06-completed")
+ # Edge-case regression checks: mid-transition Esc/cancel, staggered curfew, 2-row tea house, final recruit celebration, delivery popups & tooltips
+ page.set_motion_enabled(true)
+ page.open_drawer("");await settle()
+ # 1) Staggered curfew lights-out: at 23:06 (1386 min), storehouse is dimming/out while HQ is still lit
+ page.art.set_environment(Vector3(0.92,0.0,0.0),0,0.0,1386.0)
+ var curfew_st: float=page.art.storehouse_sprite.material.get_shader_parameter("window_lit")
+ var curfew_hq: float=page.art.get_node("House").material.get_shader_parameter("window_lit")
+ check(curfew_st<curfew_hq,"curfew staggered lights-out dims storehouse before main hall")
+ # 2) Mid-transition Esc cancels cleanly back to Courtyard without leaving veil or scale stuck
+ page.open_drawer("store")
+ check(page.transition_active,"animated courtyard-to-interior transition starts cleanly when motion is enabled")
+ check(page.handle_escape() and not page.transition_active and page.active_drawer.is_empty() and not page.transition_veil.visible and page.stage.scale.is_equal_approx(Vector2.ONE),"pressing Esc mid-transition cancels cleanly back to Courtyard")
+ # 3) Rapid room-switch cancellation back to current room settles cleanly without bogus slide
+ page.set_motion_enabled(false);page.open_drawer("store");page.set_motion_enabled(true)
+ page.open_drawer("visitors")
+ check(page.transition_active,"room-to-room switch begins shoji slide")
+ page.open_drawer("store")
+ check(not page.transition_active and page.active_drawer=="store" and page.last_transition_kind=="instant","clicking current room mid-transition cancels cleanly without a bogus slide")
+ # 4) Storehouse alcove hover tooltip + live delivery popup + zero-item offline ledger fallback
+ var gold_center: Vector2=page.storehouse_stage.bay_rect("gold").get_center()
+ check(page.storehouse_stage._get_tooltip(gold_center).contains("金币"),"hovering the stacked goods alcove exposes the matching bay tooltip")
+ model.state.gold+=120;model.state.wood+=60;game.render(model.snapshot());await process_frame
+ check(page.storehouse_stage._popups.size()>=2,"live resource delivery spawns floating +N popups above receiving bay plaques")
+ page.set_offline_reward({"seconds":10,"gold":0,"wood":0});page.set_ledger_open(true);await process_frame
+ check(page.ledger_entries_box.get_child_count()>=2,"ledger popover falls back to hourly efficiency instead of blank sheet when offline duration yielded zero ticks")
+ page.set_ledger_open(false)
+ # 5) 2-row Tea House layout (6 candidates) non-overlapping back/front hitboxes
+ var six_snap:=model.snapshot().duplicate(true)
+ var six_lobby: Array=[]
+ for hero_spec in Data.HEROES:
+  six_lobby.append({"id":hero_spec.id,"hero":hero_spec})
+ six_snap.lobby=six_lobby
+ page.set_motion_enabled(false);page.open_drawer("visitors");await settle()
+ page.teahouse_stage.present_candidates(six_snap,"")
+ var row_overlap:=false
+ for bi in range(3):
+  var br: Rect2=page.teahouse_stage.candidate_hit_rect(String(six_lobby[bi].id))
+  for fi in range(3,6):
+   var fr: Rect2=page.teahouse_stage.candidate_hit_rect(String(six_lobby[fi].id))
+   if br.intersects(fr):row_overlap=true
+ check(page.teahouse_stage.candidate_count()==6 and not row_overlap,"2-row Tea House layout places 6 candidates with zero hitbox overlap between back and front rows")
+ # 6) Live recruitment to empty Tea House keeps vermilion celebration active and never mutates shared SpriteFrames loops
+ page.set_motion_enabled(true)
+ model.state.gold=500000
+ game.render(model.snapshot());await settle()
+ var remaining: Array=model.snapshot().lobby
+ check(remaining.size()>0,"campaign still has unrecruited candidates before final-recruit test")
+ var sample_vid:=String(remaining[0].hero.visual_id)
+ var sample_frames: SpriteFrames=game.character_library.frames(sample_vid)
+ var loop_before: Dictionary={}
+ if sample_frames!=null:
+  for aname in sample_frames.get_animation_names():loop_before[String(aname)]=sample_frames.get_animation_loop(aname)
+ page.select_candidate(String(remaining[0].id),true);await process_frame
+ var loop_unchanged:=true
+ if sample_frames!=null:
+  for aname in loop_before:
+   if sample_frames.get_animation_loop(aname)!=loop_before[aname]:loop_unchanged=false
+ check(loop_unchanged,"selecting a Tea House candidate never mutates shared SpriteFrames animation loop flags")
+ for entry in remaining:
+  var cid:=String(entry.id)
+  page.select_candidate(cid,false)
+  page.recruit_dossier._recruit_btn.pressed.emit()
+  await process_frame
+ check(page.teahouse_stage.candidate_count()==0 and not page.recruit_drawer_open and page.teahouse_stage.has_active_celebration(),"recruiting the final Tea House candidate closes 招贤帖, transitions to empty hall, and keeps celebration VFX active")
+ # 7) Refined interaction & restraint checks: vermilion expand dot, single flip-tag + click-hall blueprint flip, doorway exits, empty-bay -> teahouse, click-selected close, keyboard flip, exact shortfall, full-roster -> main hall, right-click back & Q/E slide
+ page.set_motion_enabled(false)
+ var fresh_model:=Model.new()
+ fresh_model.state.camp=3;fresh_model.state.unlocked=0;fresh_model.state.gold=5000;fresh_model.state.wood=5000;fresh_model.state.materials.iron=500;fresh_model.state.materials.amber=0
+ game.render(fresh_model.snapshot());await settle()
+ page.open_drawer("");await settle()
+ check(page._courtyard_expand_dot.visible and page._switcher_expand_dot.visible,"expandable camp surfaces subtle vermilion wax-dot on Courtyard Main Hall plaque and room switcher")
+ var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
+ page._input(key_q);await settle()
+ check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
+ check(page.storehouse_stage._get_tooltip(page.storehouse_stage.doorway_rect().get_center()).contains("步出庭院"),"hovering open Kura vault doorway exposes Courtyard exit hint")
+ page.storehouse_stage.doorway_exit_requested.emit();await settle()
+ check(page.active_drawer.is_empty(),"clicking open Kura vault doorway returns cleanly to Courtyard")
+ page.open_drawer("store");await settle()
+ page._on_shelf_selected("gold");await process_frame
+ check(page.active_drawer=="store","clicking a stocked bay keeps player in Storehouse with tactile feedback")
+ page._on_shelf_selected("amber");await settle()
+ check(page.active_drawer=="visitors","clicking an empty unproduced bay routes smoothly into Tea House")
+ page.open_drawer("expansion");await settle()
+ check(absf(page.backdrop.horizon_y - page.art.floor_y())<=4.0,"Main Hall locks courtyard ground horizon strictly to building foundation so it never floats above the wall")
+ check(not page.preview_current_btn.visible and page.preview_next_btn.visible and page.preview_next_btn.text=="蓝图","Main Hall collapses dual toggle into a single restrained flip-tag")
+ var hall_click:=InputEventMouseButton.new();hall_click.button_index=MOUSE_BUTTON_LEFT;hall_click.pressed=true;hall_click.position=page._main_hall_interactive_rect().get_center()
+ page._on_stage_gui_input(hall_click);await process_frame
+ check(page.active_drawer=="expansion" and page.art.blueprint_active and page.preview_next_btn.text=="现貌","clicking Main Hall building flips into blueprint mode instead of accidentally closing")
+ var rclick_hall:=InputEventMouseButton.new();rclick_hall.button_index=MOUSE_BUTTON_RIGHT;rclick_hall.pressed=true
+ page._input(rclick_hall);await settle()
+ check(page.active_drawer.is_empty(),"right-clicking inside Main Hall returns smoothly to Courtyard")
+ fresh_model.state.camp=30;fresh_model.state.unlocked=4;game.render(fresh_model.snapshot());page.open_drawer("expansion");await settle()
+ check(not page.preview_bar.visible,"Main Hall auto-hides blueprint flip-tag at maximum architectural tier")
+ var tea_model:=Model.new()
+ tea_model.state.camp=1;tea_model.state.gold=55
+ game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
+ var first_tea_id:=String(page.teahouse_stage.candidates[0].id)
+ page._on_teahouse_candidate_clicked(first_tea_id);await settle()
+ check(page.recruit_drawer_open and page.recruit_dossier._recruit_btn.text.contains("缺"),"insufficient gold shows exact shortfall directly on Tea House seal stamp")
+ var key_right:=InputEventKey.new();key_right.keycode=KEY_RIGHT;key_right.pressed=true
+ page._input(key_right);await process_frame
+ check(page.selected_candidate_id!=first_tea_id and page.recruit_drawer_open,"pressing Right arrow inside Tea House flips smoothly to next standing candidate")
+ var flipped_id: String=String(page.selected_candidate_id)
+ page._on_teahouse_candidate_clicked(flipped_id);await settle()
+ check(not page.recruit_drawer_open and page.active_drawer=="visitors","clicking the already-selected Tea House candidate toggles 招贤帖 closed")
+ page.teahouse_stage.doorway_exit_requested.emit();await settle()
+ check(page.active_drawer.is_empty(),"clicking Tea House noren doorway exits back to Courtyard")
+ tea_model.state.gold=10000;tea_model.recruit("rogue");tea_model.recruit("mage")
+ game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
+ var cap_click:=InputEventMouseButton.new();cap_click.button_index=MOUSE_BUTTON_LEFT;cap_click.pressed=true
+ page.roster_cap_plaque.gui_input.emit(cap_click);await settle()
+ check(page.active_drawer=="expansion","clicking full 4/4 roster plaque in Tea House glides directly to Main Hall to expand")
+ # 8) Deep bug-hunt & smooth-loop checks: active room-tab toggle back, blueprint auto-exit + centered walnut toast + Tab/Enter shortcuts, Storehouse empty-bay hover cue & handcart tap, Tea House R reroll + full-roster dossier redirect + empty auto-hide swap, hidden-window _input guard
+ page.open_drawer("store");await settle()
+ page.room_switch_buttons["store"].pressed.emit();await settle()
+ check(page.active_drawer.is_empty(),"clicking the currently active top-right room tab toggles cleanly back to Courtyard")
+ page.open_drawer("store");await settle()
+ var amber_tile: PanelContainer=page.materials.get_node("amber")
+ page.storehouse_stage.set_focused_resource("amber")
+ check(amber_tile.get_node("Body/Rate").text=="去招贤 ›","hovering an empty unproduced bay plaque morphs — into amber 去招贤 › cue")
+ page.storehouse_stage.set_focused_resource("")
+ check(amber_tile.get_node("Body/Rate").text=="—","leaving empty unproduced bay restores quiet — resting readout")
+ var cart_hits:=[0]
+ page.storehouse_stage.cart_interacted.connect(func(): cart_hits[0]+=1)
+ var cart_click:=InputEventMouseButton.new();cart_click.button_index=MOUSE_BUTTON_LEFT;cart_click.pressed=true;cart_click.position=page.storehouse_stage.handcart_rect().get_center()
+ page.storehouse_stage._gui_input(cart_click)
+ check(cart_hits[0]==1,"clicking Storehouse rolling supply handcart triggers tactile courier interaction")
+ # Main Hall: Tab flips blueprint, exact blueprint_mat_rect click stays in hall, Enter upgrades & auto-exits blueprint with centered dark-walnut toast
+ model.state.camp=3;model.state.unlocked=0;model.state.gold=50000;model.state.wood=50000;model.state.materials.iron=5000
+ game.render(model.snapshot());page.open_drawer("expansion");await settle()
+ var key_tab:=InputEventKey.new();key_tab.keycode=KEY_TAB;key_tab.pressed=true
+ page._input(key_tab);await process_frame
+ check(page.art.blueprint_active and page._main_hall_interactive_rect()==page.art.blueprint_mat_rect(),"pressing Tab in Main Hall flips into blueprint mode with exact cyanotype hitbox")
+ var key_enter:=InputEventKey.new();key_enter.keycode=KEY_ENTER;key_enter.pressed=true
+ page._input(key_enter);await settle()
+ check(int(model.state.camp)==4 and not page.art.blueprint_active and page.result_toast.visible and page.result_toast.get_global_rect().end.x<page.drawer.get_global_rect().position.x,"pressing Enter in Main Hall blueprint upgrades, auto-exits to live hall celebration, and centers walnut toast left of scroll")
+ # Tea House: full-roster dossier bottom button becomes clickable wooden 去扩建 › redirecting to Main Hall; empty Tea House hides swap button
+ page.open_drawer("visitors");await settle()
+ var full_snap:=tea_model.snapshot()
+ game.render(full_snap);await settle()
+ var full_cid:=String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(full_cid,false);await process_frame
+ check(page.recruit_dossier.is_full_redirect() and not page.recruit_dossier._recruit_btn.disabled and page.recruit_dossier._recruit_btn.text=="去扩建 ›","full-roster Tea House dossier turns bottom button into clickable 去扩建 › wood plaque")
+ page.recruit_dossier._recruit_btn.pressed.emit();await settle()
+ check(page.active_drawer=="expansion","clicking 去扩建 › inside full-roster dossier glides directly to Main Hall")
+ page.open_drawer("visitors");await settle()
+ var r_intents_before:=intents.size()
+ var key_r:=InputEventKey.new();key_r.keycode=KEY_R;key_r.pressed=true
+ page._input(key_r);await process_frame
+ check(intents.size()==r_intents_before+1 and intents[-1][0]=="lobby","pressing R inside Tea House triggers quick batch refresh")
+ var empty_snap:=full_snap.duplicate(true)
+ empty_snap.lobby=[]
+ page.present(empty_snap);await process_frame
+ check(not page.swap.visible,"empty Tea House automatically hides the unused 换批 button")
+ # Hidden window _input guard: hiding management_window blocks stray CampPage keyboard shortcuts
+ page.open_drawer("store");await settle()
+ game.management_window.visible=false
+ var hidden_e:=InputEventKey.new();hidden_e.keycode=KEY_E;hidden_e.pressed=true
+ page._input(hidden_e);await process_frame
+ check(page.active_drawer=="store","hidden management window blocks stray CampPage keyboard shortcuts")
+ game.management_window.visible=true
+ # 9) Bespoke Japanese pixel-craft button identity checks across all 4 rooms (zero generic flat-rectangle buttons!)
+ check(String(game.refs.camp_upgrade.get_meta("camp_button_kind",""))=="hanko_seal" and game.refs.camp_upgrade.icon==null,"Main Hall expansion uses bespoke hand-carved cinnabar hanko seal without mismatched generic house icon")
+ check(String(page.expansion.get_node("Expedition").get_meta("camp_button_kind",""))=="expedition_edict","Main Hall capped expedition action uses bespoke sumi-ink military edict plaque")
+ check(String(page.back_to_courtyard_btn.get_meta("camp_button_kind",""))=="return_pass" and page.back_to_courtyard_btn.icon==null and String(page.ledger_btn.get_meta("camp_button_kind",""))=="ledger_tag" and page.ledger_btn.icon==null and String(page.swap.get_meta("camp_button_kind",""))=="refresh_tag","top-left room controls keep one pure craft signifier each with zero redundant icons")
+ check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="eave_tag" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar eave tags and blueprint toggle uses miniature indigo scroll tag")
+ check(String(page.recruit_dossier._recruit_btn.get_meta("camp_button_kind","")) in ["teahouse_seal","wood_redirect"] and page.recruit_dossier._recruit_btn.icon==null,"Tea House dossier action uses pure centered Mizuhiki cinnabar seal or chamfered cedar redirect tally")
+ # 10) Leaving Main Hall immediately clears upgrade toast so it never lingers floating over Courtyard
+ page.set_motion_enabled(false)
+ page.open_drawer("expansion");await process_frame
+ page.result_label.show();await process_frame
+ page.open_drawer("");await process_frame
+ check(not page.result_toast.visible and not page.result_label.visible,"returning to Courtyard clears Main Hall expansion toast instead of leaving it floating")
+ # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard live tooltips, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
+ model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
+ game.render(model.snapshot());page.open_drawer("");await settle()
+ check(page._courtyard_mithril_dot.visible and page._switcher_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque and room switcher")
+ check(page._hotspot_buttons["store"].tooltip_text.contains("秘银已凝满") and page._hotspot_buttons["visitors"].tooltip_text.contains("招贤茶寮"),"Courtyard building plaques expose live single-line status whispers on hover")
+ check(page.art.stone_lantern_rects().size()==2 and page.art.hit_courtyard_prop(page.art.tsukubai_rect().get_center())=="tsukubai","Courtyard stone lanterns and mossy tsukubai basin expose silent interactive hitboxes")
+ page.open_drawer("expansion");await settle()
+ var iron_chip: Control=page.expansion.get_node("Costs/iron")
+ var chip_click:=InputEventMouseButton.new();chip_click.button_index=MOUSE_BUTTON_LEFT;chip_click.pressed=true
+ iron_chip.gui_input.emit(chip_click);await settle()
+ check(page.active_drawer=="store" and page.storehouse_stage.focused_id=="iron","clicking a Main Hall cost chip jumps directly to Storehouse and highlights that exact shelf")
+ var metal_rate: Label=page.materials.get_node("metal/Body/Rate")
+ check(metal_rate.text=="已凝满" and metal_rate.get_theme_color("font_color").is_equal_approx(Color("9fd8f5")),"capped Mithril bay tints 已凝满 in calm celestial ice-blue")
+ game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
+ var tea_c0:=String(page.teahouse_stage.candidates[0].id)
+ var c0_center: Vector2=page.teahouse_stage.candidate_hit_rect(tea_c0).get_center()
+ check(page.teahouse_stage._get_tooltip(c0_center).contains("产出"),"hovering a standing Tea House candidate whispers concise job and material output")
+ page.select_candidate(tea_c0,false);await process_frame
+ var wheel_down:=InputEventMouseButton.new();wheel_down.button_index=MOUSE_BUTTON_WHEEL_DOWN;wheel_down.pressed=true
+ page.recruit_dossier._gui_input(wheel_down);await process_frame
+ check(page.selected_candidate_id!=tea_c0 and page.recruit_drawer_open,"scrolling mouse wheel over 漆木折帖 smoothly cycles to the next standing candidate")
+ # 12) Complete spatial flow & muscle-memory checks: Courtyard W -> Main Hall, Courtyard Identity click -> Main Hall, Storehouse Tab -> Ledger toggle, stocked-bay plaque hover unity, Main Hall Roster tile -> Tea House, Tea House material strip 新产 + click -> Storehouse focus
+ page.open_drawer("");await process_frame
+ var key_w:=InputEventKey.new();key_w.keycode=KEY_W;key_w.pressed=true
+ page._input(key_w);await process_frame
+ check(page.active_drawer=="expansion","pressing W in Courtyard steps straight into center Main Hall")
+ page.open_drawer("");await process_frame
+ var id_click:=InputEventMouseButton.new();id_click.button_index=MOUSE_BUTTON_LEFT;id_click.pressed=true
+ page.overview.get_node("Identity").gui_input.emit(id_click);await process_frame
+ check(page.active_drawer=="expansion","clicking Courtyard top-left title plaque steps smoothly into Main Hall")
+ page.open_drawer("store");await process_frame
+ var store_tab_key:=InputEventKey.new();store_tab_key.keycode=KEY_TAB;store_tab_key.pressed=true
+ page._input(store_tab_key);await process_frame
+ check(page.ledger_open,"pressing Tab inside Storehouse opens the ledger popover")
+ page._input(store_tab_key);await process_frame
+ check(not page.ledger_open,"pressing Tab again inside Storehouse closes the ledger popover")
+ page.storehouse_stage.set_focused_resource("gold")
+ check(bool(page.gold_plaque.get_meta("hovered",false)),"hovering a stocked bay warms its wooden tally plaque in sync with the alcove")
+ page.storehouse_stage.set_focused_resource("")
+ var open_slot_model:=Model.new()
+ open_slot_model.state.camp=1;open_slot_model.state.gold=500
+ game.render(open_slot_model.snapshot());page.open_drawer("expansion");await settle()
+ var roster_click:=InputEventMouseButton.new();roster_click.button_index=MOUSE_BUTTON_LEFT;roster_click.pressed=true
+ page.capacity_grid.get_node("Roster").gui_input.emit(roster_click);await settle()
+ check(page.active_drawer=="visitors","clicking Main Hall Roster tile with open slots glides into Tea House")
+ var unprod_cid:=String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(unprod_cid,false);await process_frame
+ check(page.recruit_dossier._mat_new_badge.visible,"Tea House dossier surfaces subtle 新产 cue when candidate unlocks an unproduced material")
+ var expected_mat: String=String(page.recruit_dossier._current_material_id)
+ var mat_click:=InputEventMouseButton.new();mat_click.button_index=MOUSE_BUTTON_LEFT;mat_click.pressed=true
+ page.recruit_dossier._mat_pill.gui_input.emit(mat_click);await settle()
+ check(page.active_drawer=="store" and page.storehouse_stage.focused_id==expected_mat,"clicking Tea House material strip jumps directly to Storehouse focusing that exact shelf")
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

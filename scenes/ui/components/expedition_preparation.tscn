@@ -7,8 +7,10 @@
 
 [sub_resource type="StyleBoxFlat" id="footer_paper"]
 bg_color = Color(0.938, 0.912, 0.844, 1)
-border_width_top = 1
-border_color = Color(0.74, 0.68, 0.56, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
 content_margin_left = 12.0
 content_margin_right = 12.0
 content_margin_top = 6.0
@@ -89,6 +91,13 @@ size_flags_horizontal = 3
 theme_type_variation = "CaptionLabel"
 text_overrun_behavior = 3
 metadata/expedition_ref = "stage_seal"
+
+[node name="WaveCount" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination"]
+layout_mode = 2
+visible = false
+mouse_filter = 1
+theme_type_variation = "CaptionLabel"
+metadata/expedition_ref = "wave_count"
 
 [node name="RewardLabel" type="RichTextLabel" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails"]
 visible = false

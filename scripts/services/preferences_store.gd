@@ -10,7 +10,12 @@ func read() -> Dictionary:
 	if config.load(path) != OK:
 		return {}
 	var values := {}
-	for key in ["pinned", "reduce_motion", "thunder_enabled", "dock_scale", "dock", "camp_clock_offset", "camp_environment"]:
+	for key in [
+		"pinned", "dock_pinned", "reduce_motion", "thunder_enabled",
+		"ambient_audio_enabled", "climate_chronicle",
+		"dock_scale", "fps_cap", "master_volume", "ui_sfx_enabled",
+		"dock", "camp_clock_offset", "camp_environment",
+	]:
 		if config.has_section_key("display", key):
 			values[key] = config.get_value("display", key)
 	return values

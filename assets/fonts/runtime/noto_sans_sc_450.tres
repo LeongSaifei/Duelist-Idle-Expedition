@@ -1,0 +1,13 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/noto_sans_sc.res" id="1_n7w4p"]
+
+[resource]
+resource_name = "CJK Fallback / Noto Sans SC 450"
+base_font = ExtResource("1_n7w4p")
+variation_opentype = {
+2003265652: 450.0
+}
+opentype_features = {
+1953396077: 1
+}

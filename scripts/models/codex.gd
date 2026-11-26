@@ -1,0 +1,465 @@
+extends RefCounted
+## 图鉴系统纯数据模型：管理魔物/人物分卷、三级探索态、出没线索与收集里程碑。
+## 不依赖场景树或渲染；视图只读 snapshot() 投影，修改一律走 GameModel。
+
+const Data = preload("res://scripts/models/game_data.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const Names = preload("res://scripts/models/character_names.gd")
+const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+
+## 可扩展分卷注册表：魔物卷 / 人物卷 / 邻里卷。
+const VOLUMES := [
+	{"id": "monsters", "name": "魔物卷", "category": "Monsters", "icon": "monster"},
+	{"id": "humans", "name": "人物卷", "category": "Humans", "icon": "member"},
+	{"id": "neighbors", "name": "邻里卷", "category": "Neighbors", "icon": "home"},
+]
+
+## 图鉴收集里程碑奖励（手动领取，不破坏战斗数值校准）。
+const MILESTONES := [
+	{"id": "codex_m_1", "volume": "monsters", "name": "初绘异兽", "desc": "击败并收录 1 种远征魔物",
+		"kind": "monsters_defeated", "goal": 1, "reward": {"gold": 60}},
+	{"id": "codex_m_4", "volume": "monsters", "name": "荒野识途", "desc": "击败并收录 4 种远征魔物",
+		"kind": "monsters_defeated", "goal": 4, "reward": {"wood": 60}},
+	{"id": "codex_m_8", "volume": "monsters", "name": "异闻渐丰", "desc": "击败并收录 8 种远征魔物",
+		"kind": "monsters_defeated", "goal": 8, "reward": {"gold": 400}},
+	{"id": "codex_m_14", "volume": "monsters", "name": "万妖入卷", "desc": "击败并收录全部 14 种远征魔物",
+		"kind": "monsters_defeated", "goal": 14, "reward": {"metals": 1}},
+	{"id": "codex_h_6", "volume": "humans", "name": "群侠留影", "desc": "收录全部 6 位实装武者",
+		"kind": "humans_recruited", "goal": 6, "reward": {"gold": 300, "wood": 150}},
+	{"id": "codex_n_4", "volume": "neighbors", "name": "初闻烟火", "desc": "结识并收录 4 位营地邻里与灵伴",
+		"kind": "neighbors_met", "goal": 4, "reward": {"gold": 80}},
+	{"id": "codex_n_10", "volume": "neighbors", "name": "十里芳邻", "desc": "结识并收录全部 10 位营地邻里与灵伴",
+		"kind": "neighbors_met", "goal": 10, "reward": {"gold": 240, "wood": 160}},
+]
+
+static var _encounter_cache: Dictionary = {}
+static var _playable_monsters_cache: Array[String] = []
+static var _boss_monsters_cache: Array[String] = []
+
+
+static func _ensure_catalog() -> void:
+	if not _encounter_cache.is_empty():
+		return
+	var ordered: Array[String] = []
+	var bosses: Array[String] = []
+	for stage in Expedition.total_stages():
+		var template := Expedition.template_of(stage)
+		var region := Expedition.region_of(stage)
+		var waves: Array = template.get("waves", [])
+		for wave_index in waves.size():
+			for enemy in waves[wave_index].get("enemies", []):
+				var is_boss := bool(enemy.get("boss", false))
+				var id := Expedition.boss_visual(stage) if is_boss else String(Expedition.ENEMY_VISUALS.get(String(enemy.get("class_id", "")), ""))
+				if id.is_empty():
+					continue
+				if not _encounter_cache.has(id):
+					ordered.append(id)
+					_encounter_cache[id] = {
+						"first_stage": stage,
+						"first_wave": wave_index,
+						"first_enemy": enemy.duplicate(true),
+						"boss": is_boss,
+						"boss_title": Expedition.boss_title(stage) if is_boss else "",
+						"regions": [region],
+						"stages": [stage],
+					}
+				else:
+					var entry: Dictionary = _encounter_cache[id]
+					if is_boss and not bool(entry.boss):
+						entry["boss"] = true
+						entry["boss_title"] = Expedition.boss_title(stage)
+					if not (entry.regions as Array).has(region):
+						(entry.regions as Array).append(region)
+					if not (entry.stages as Array).has(stage):
+						(entry.stages as Array).append(stage)
+				if is_boss and not bosses.has(id):
+					bosses.append(id)
+	for id in _encounter_cache:
+		var entry: Dictionary = _encounter_cache[id]
+		var first_region := int((entry.regions as Array)[0])
+		var region_name := String(Data.REGIONS[first_region].name)
+		var stage_name := Expedition.stage_name_at(int(entry.first_stage))
+		if bool(entry.boss):
+			entry["clue"] = "镇守「%s」· %s（区域决斗）" % [region_name, stage_name]
+		elif (entry.regions as Array).size() > 1:
+			entry["clue"] = "常见于「%s」等 %d 处远征区域，首现于%s" % [region_name, (entry.regions as Array).size(), stage_name]
+		else:
+			entry["clue"] = "出没于「%s」· %s" % [region_name, stage_name]
+	_playable_monsters_cache = ordered
+	_boss_monsters_cache = bosses
+
+
+static func encounter_catalog() -> Dictionary:
+	_ensure_catalog()
+	return _encounter_cache
+
+
+static func playable_monster_ids() -> Array[String]:
+	_ensure_catalog()
+	return _playable_monsters_cache
+
+
+static func boss_monster_ids() -> Array[String]:
+	_ensure_catalog()
+	return _boss_monsters_cache
+
+
+static func playable_human_ids() -> Array[String]:
+	var result: Array[String] = []
+	for hero in Data.HEROES:
+		var visual := String(hero.get("visual_id", ""))
+		if not visual.is_empty() and not result.has(visual):
+			result.append(visual)
+	return result
+
+
+static func stage_monster_entries(stage_index: int) -> Array:
+	var result: Array = []
+	var seen := {}
+	if stage_index < 0 or stage_index >= Expedition.total_stages():
+		return result
+	var waves: Array = Expedition.template_of(stage_index).get("waves", [])
+	for wave in waves:
+		for enemy in wave.get("enemies", []):
+			var is_boss := bool(enemy.get("boss", false))
+			var visual := Expedition.boss_visual(stage_index) if is_boss else String(Expedition.ENEMY_VISUALS.get(String(enemy.get("class_id", "")), ""))
+			if visual.is_empty() or seen.has(visual):
+				continue
+			seen[visual] = true
+			result.append({
+				"visual": visual,
+				"boss": is_boss,
+				"name": Names.title(visual),
+			})
+	# 首领置前，方便战前一眼辨认区域守关强敌。
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return bool(a.boss) and not bool(b.boss))
+	return result
+
+
+static func default_state() -> Dictionary:
+	return {"monsters": {}, "humans": {}, "neighbors": {}, "claimed_milestones": []}
+
+
+static func ensure_state(state: Dictionary) -> Dictionary:
+	if not state.get("codex", null) is Dictionary:
+		state["codex"] = default_state()
+	var codex: Dictionary = state["codex"]
+	if not codex.get("monsters", null) is Dictionary:
+		codex["monsters"] = {}
+	if not codex.get("humans", null) is Dictionary:
+		codex["humans"] = {}
+	if not codex.get("neighbors", null) is Dictionary:
+		codex["neighbors"] = {}
+	if not codex.get("claimed_milestones", null) is Array:
+		codex["claimed_milestones"] = []
+	return codex
+
+
+static func playable_neighbor_ids() -> Array[String]:
+	return CampNpcs.all_ids()
+
+
+## 从已通关关卡与旅团名册补齐图鉴记录（用于旧档迁移与读档纠偏）。
+static func sync_from_progress(state: Dictionary, mark_unread := false) -> void:
+	var codex := ensure_state(state)
+	var monsters: Dictionary = codex.monsters
+	for stage_id in state.get("cleared", []):
+		var index := Expedition.index_of_id(String(stage_id))
+		if index < 0:
+			continue
+		for item in stage_monster_entries(index):
+			var visual := String(item.visual)
+			var row: Dictionary = monsters.get(visual, {"seen": false, "defeated": false, "kills": 0, "unread": false})
+			var was_defeated := bool(row.get("defeated", false))
+			row["seen"] = true
+			row["defeated"] = true
+			row["kills"] = maxi(1, int(row.get("kills", 0)))
+			if not was_defeated and mark_unread:
+				row["unread"] = true
+			monsters[visual] = row
+	var humans: Dictionary = codex.humans
+	for member in state.get("roster", []):
+		if not member is Dictionary:
+			continue
+		var archetype := Data.archetype_of_member(member)
+		var visual := Data.visual_of(archetype)
+		if visual.is_empty():
+			continue
+		var row: Dictionary = humans.get(visual, {"recruited": false, "unread": false})
+		var was_recruited := bool(row.get("recruited", false))
+		row["recruited"] = true
+		if not was_recruited and mark_unread:
+			row["unread"] = true
+		humans[visual] = row
+	var neighbors: Dictionary = codex.neighbors
+	var bonds := CampNpcs.ensure_state(state)
+	for npc_id in CampNpcs.all_ids():
+		if bool(bonds.entries.get(npc_id, {}).get("met", false)):
+			var nrow: Dictionary = neighbors.get(npc_id, {"met": false, "unread": false})
+			var was_met := bool(nrow.get("met", false))
+			nrow["met"] = true
+			if not was_met and mark_unread:
+				nrow["unread"] = true
+			neighbors[npc_id] = nrow
+
+
+static func record_monster_seen(state: Dictionary, visual_id: String) -> bool:
+	if visual_id.is_empty():
+		return false
+	var codex := ensure_state(state)
+	var row: Dictionary = codex.monsters.get(visual_id, {"seen": false, "defeated": false, "kills": 0, "unread": false})
+	var newly_seen := not bool(row.get("seen", false))
+	if newly_seen:
+		row["seen"] = true
+		row["unread"] = true
+		codex.monsters[visual_id] = row
+	return newly_seen
+
+
+static func record_monster_defeated(state: Dictionary, visual_id: String, count := 1) -> bool:
+	if visual_id.is_empty() or count <= 0:
+		return false
+	var codex := ensure_state(state)
+	var row: Dictionary = codex.monsters.get(visual_id, {"seen": false, "defeated": false, "kills": 0, "unread": false})
+	var newly_defeated := not bool(row.get("defeated", false))
+	row["seen"] = true
+	row["defeated"] = true
+	row["kills"] = int(row.get("kills", 0)) + count
+	if newly_defeated:
+		row["unread"] = true
+	codex.monsters[visual_id] = row
+	return newly_defeated
+
+
+static func record_human_recruited(state: Dictionary, visual_id: String, mark_unread := true) -> bool:
+	if visual_id.is_empty():
+		return false
+	var codex := ensure_state(state)
+	var row: Dictionary = codex.humans.get(visual_id, {"recruited": false, "unread": false})
+	var newly_recruited := not bool(row.get("recruited", false))
+	if newly_recruited:
+		row["recruited"] = true
+		row["unread"] = mark_unread
+		codex.humans[visual_id] = row
+	return newly_recruited
+
+
+static func record_neighbor_met(state: Dictionary, npc_id: String, mark_unread := true) -> bool:
+	if npc_id.is_empty() or not CampNpcs.is_known(npc_id):
+		return false
+	var codex := ensure_state(state)
+	var row: Dictionary = codex.neighbors.get(npc_id, {"met": false, "unread": false})
+	var newly_met := not bool(row.get("met", false))
+	if newly_met:
+		row["met"] = true
+		row["unread"] = mark_unread
+		codex.neighbors[npc_id] = row
+	return newly_met
+
+
+static func mark_read(state: Dictionary, volume: String, visual_id: String) -> bool:
+	var codex := ensure_state(state)
+	var bucket_key := "humans" if volume == "humans" else ("neighbors" if volume == "neighbors" else "monsters")
+	var bucket: Dictionary = codex[bucket_key]
+	if not bucket.has(visual_id):
+		return false
+	var row: Dictionary = bucket[visual_id]
+	if not bool(row.get("unread", false)):
+		return false
+	row["unread"] = false
+	bucket[visual_id] = row
+	return true
+
+
+static func defeated_monster_count(state: Dictionary) -> int:
+	var codex := ensure_state(state)
+	var count := 0
+	for id in playable_monster_ids():
+		if bool(codex.monsters.get(id, {}).get("defeated", false)):
+			count += 1
+	return count
+
+
+static func seen_monster_count(state: Dictionary) -> int:
+	var codex := ensure_state(state)
+	var count := 0
+	for id in playable_monster_ids():
+		if bool(codex.monsters.get(id, {}).get("seen", false)):
+			count += 1
+	return count
+
+
+static func defeated_boss_count(state: Dictionary) -> int:
+	var codex := ensure_state(state)
+	var count := 0
+	for id in boss_monster_ids():
+		if bool(codex.monsters.get(id, {}).get("defeated", false)):
+			count += 1
+	return count
+
+
+static func recruited_human_count(state: Dictionary) -> int:
+	var codex := ensure_state(state)
+	var count := 0
+	for id in playable_human_ids():
+		if bool(codex.humans.get(id, {}).get("recruited", false)):
+			count += 1
+	return count
+
+
+static func met_neighbor_count(state: Dictionary) -> int:
+	var codex := ensure_state(state)
+	var count := 0
+	for id in playable_neighbor_ids():
+		if bool(codex.neighbors.get(id, {}).get("met", false)):
+			count += 1
+	return count
+
+
+static func milestone_of(id: String) -> Dictionary:
+	for entry in MILESTONES:
+		if String(entry.id) == id:
+			return entry
+	return {}
+
+
+static func is_known_milestone(id: String) -> bool:
+	return not milestone_of(id).is_empty()
+
+
+static func reward_label(reward: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key in ["gold", "wood", "metals"]:
+		var amount := int(reward.get(key, 0))
+		if amount <= 0:
+			continue
+		var label := "金币" if key == "gold" else "木材" if key == "wood" else "秘银"
+		parts.append("%s ×%d" % [label, amount])
+	return "、".join(parts)
+
+
+static func evaluate_milestones(state: Dictionary) -> Array:
+	var codex := ensure_state(state)
+	var claimed_list: Array = codex.claimed_milestones
+	var monsters_done := defeated_monster_count(state)
+	var humans_done := recruited_human_count(state)
+	var neighbors_done := met_neighbor_count(state)
+	var rows: Array = []
+	for entry in MILESTONES:
+		var id := String(entry.id)
+		var goal := int(entry.goal)
+		var kind := String(entry.kind)
+		var raw := monsters_done if kind == "monsters_defeated" else (neighbors_done if kind == "neighbors_met" else humans_done)
+		var claimed := claimed_list.has(id)
+		var done := claimed or raw >= goal
+		var progress := goal if done else mini(raw, goal)
+		rows.append({
+			"id": id,
+			"volume": String(entry.volume),
+			"name": String(entry.name),
+			"desc": String(entry.desc),
+			"progress": progress,
+			"goal": goal,
+			"done": done,
+			"claimed": claimed,
+			"pending": done and not claimed,
+			"reward": entry.reward.duplicate(true),
+			"reward_text": reward_label(entry.reward),
+		})
+	return rows
+
+
+static func snapshot(state: Dictionary) -> Dictionary:
+	var codex := ensure_state(state)
+	var catalog := encounter_catalog()
+	var monsters_out := {}
+	var unread_monsters := 0
+	for id in playable_monster_ids():
+		var saved: Dictionary = codex.monsters.get(id, {})
+		var meta: Dictionary = catalog[id]
+		var seen := bool(saved.get("seen", false))
+		var defeated := bool(saved.get("defeated", false))
+		var unread := bool(saved.get("unread", false)) and (seen or defeated)
+		if unread:
+			unread_monsters += 1
+		monsters_out[id] = {
+			"seen": seen,
+			"defeated": defeated,
+			"kills": int(saved.get("kills", 0)),
+			"unread": unread,
+			"playable": true,
+			"boss": bool(meta.boss),
+			"boss_title": String(meta.boss_title),
+			"clue": String(meta.clue),
+			"first_stage": int(meta.first_stage),
+			"first_wave": int(meta.first_wave),
+			"regions": (meta.regions as Array).duplicate(),
+		}
+	var humans_out := {}
+	var unread_humans := 0
+	for id in playable_human_ids():
+		var saved: Dictionary = codex.humans.get(id, {})
+		var recruited := bool(saved.get("recruited", false))
+		var unread := bool(saved.get("unread", false)) and recruited
+		if unread:
+			unread_humans += 1
+		humans_out[id] = {
+			"recruited": recruited,
+			"unread": unread,
+			"playable": true,
+		}
+	var neighbors_out := {}
+	var unread_neighbors := 0
+	var camp_lvl := int(state.get("camp", 1))
+	for entry in CampNpcs.NPCS:
+		var id := String(entry.id)
+		var saved: Dictionary = codex.neighbors.get(id, {})
+		var bond_row := CampNpcs.entry_row(state, id)
+		var met := bool(saved.get("met", false)) or bool(bond_row.get("met", false))
+		var unread := bool(saved.get("unread", false)) and met
+		if unread:
+			unread_neighbors += 1
+		var pts := int(bond_row.get("bond", 0))
+		var lvl := CampNpcs.bond_level_for(pts)
+		neighbors_out[id] = {
+			"met": met,
+			"unread": unread,
+			"playable": true,
+			"unlocked": camp_lvl >= int(entry.unlock_camp),
+			"unlock_camp": int(entry.unlock_camp),
+			"bond": pts,
+			"bond_level": lvl,
+			"bond_title": CampNpcs.bond_title(lvl),
+			"talks": int(bond_row.get("talks", 0)),
+			"gifts": int(bond_row.get("gifts", 0)),
+			"stories": int(bond_row.get("stories", 0)),
+		}
+	var milestones := evaluate_milestones(state)
+	var pending_milestones := 0
+	for row in milestones:
+		if bool(row.pending):
+			pending_milestones += 1
+	var unread_total := unread_monsters + unread_humans + unread_neighbors
+	return {
+		"volumes": VOLUMES.duplicate(true),
+		"monsters": monsters_out,
+		"humans": humans_out,
+		"neighbors": neighbors_out,
+		"monsters_seen": seen_monster_count(state),
+		"monsters_defeated": defeated_monster_count(state),
+		"monsters_total": playable_monster_ids().size(),
+		"bosses_defeated": defeated_boss_count(state),
+		"bosses_total": boss_monster_ids().size(),
+		"humans_recruited": recruited_human_count(state),
+		"humans_total": playable_human_ids().size(),
+		"neighbors_met": met_neighbor_count(state),
+		"neighbors_total": playable_neighbor_ids().size(),
+		"unread_monsters": unread_monsters,
+		"unread_humans": unread_humans,
+		"unread_neighbors": unread_neighbors,
+		"unread_count": unread_total,
+		"milestones": milestones,
+		"pending_milestones": pending_milestones,
+		"attention_count": unread_total,
+	}

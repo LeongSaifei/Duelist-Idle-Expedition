@@ -1,75 +1,43 @@
-# 旅团整备
+# 旅团整备与居所大厅
 
-角色正式名与类别统一取自 `docs/animation/sprite/sprite_list.xlsx`，通过 `scripts/models/character_names.gd` 与图鉴、玩法模板共用。例如铁卫属于骑士，神射手属于射手；旧存档随机人名只保留在昵称字段，不替换界面正式名。修改名称表后运行 `python3 tools/sprite_cleanup/sync_character_names.py`；CI 通过 `--check` 防止名称漂移。
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [角色图鉴](character-codex.md) · [场景编辑](scene-editing.md)
 
-更新：2026-11-11。[界面文档](README.md) · [场景编辑](scene-editing.md)
+角色正式名与类别统一取自 `docs/animation/sprite/sprite_list.xlsx`，通过 `scripts/models/character_names.gd` 与图鉴、玩法模板共用（旧存档随机人名仅保留在昵称字段）。修改名称表后运行 `python3 tools/sprite_cleanup/sync_character_names.py`；CI 通过 `--check` 防止名称漂移。
 
-## 布局与操作
+## 居所室内大厅与整备
 
-- 左侧是武者名录，搜索框与「已招募 / 全部」两态按钮保持同排，默认已招募，不再提供待招募选项。包含当前显示人数和插画卡片。图录总数放在人数提示中；卡片显示等级、明确的「出战」状态与正式名称，名称后不追加类别；尚未绑定玩法数据的角色仍可查看。
-- 中间上方集中显示名字、类别与定位、LV 等级章和编队状态；下方展示待机角色、木质廊下地面与柔和暖光。
-- 中间下半区是横排上阵卡片。编队最多 5 人，营火 Lv.1/4/8/12 分别开放 2/3/4/5 席；上限同时约束界面、模型、存档与远征出场。名录和上阵封面共用 3:4 图框，保留图片纵横比例并采用相同裁切方式；横排卡片不随容器拉宽。卡片不常驻显示名字，悬浮提示展示名字、职业和等级；点击已上阵卡片选中对应成员。
-- 将已拥有角色从名录拖入空位上阵，拖回名录撤下。调整立即执行并保存，无二次确认；仍检查容量、成员资格和当前状态，不会开始远征。
-- 居所只播放待机动画，不提供右键动作菜单、重播、倍速和翻页按钮；图鉴保留自己的播放控制。编队继续使用拖拽，不增加上阵/撤下按钮，常驻拖拽提示已移除。
-- 右侧用「概览 / 成长 / 兵装」页签组织资料。概览显示属性、天赋和固有战技；成长与兵装以表格比较当前值、升级后数值和实际增量，未变化项保留最终数值并标记「不变」，攻击间隔缩短明确标记「快」。成长和兵装的费用靠近收益表，主操作固定在底部，缺料时在相应价格旁显示缺口；完整库存放入对应费用的悬浮说明，滚动资料不会带走按钮。编队满员的提示只在上阵栏说明，不混入升级可用性原因。小窗口改为两栏：左侧紧凑名录及拖拽上阵区，右侧角色身份、属性和操作，收起大幅舞台并隐藏次要标题。缺料时提供查看营地产出的跳转。未实装角色不虚构玩法属性，未拥有成员禁用兵装页签。
+居所运行于 `1120 × 700` 无顶栏固定画布，由 `scenes/ui/pages/residence_page.tscn` 承载多楼层町家大厅与旅团整备（旧版居所内「人物 / 怪物」切签已隐藏，魔物与人物图鉴统一归口独立 [异闻图鉴](codex-system-design.md)）：
 
-管理窗口顶部为紧凑的“居所”栏，保留拖动与关闭入口，移除重复的营地等级与帮助按钮，收回大标题与分隔线占用的空间。
+- **多楼层町家室内舞台（`scripts/views/residence_hall_stage.gd`）**：基于 `560 × 350`（2× 近邻像素）三层和风町家室内图集（`壹楼·大堂` / `贰楼·雅阁` / `叁楼·阁楼` / `肆楼·望星轩`）与 `residence_interior.gdshader`，随营地昼夜、晴雨实时呈现窗光、灯晕与空气层次。
+- **站立交互与楼层切换**：每层以 5×2 错列排布最多 10 名活态像素角色，已招募成员优先居于下层并立于丝锦坐垫（`zabuton_owned.png`），其余图录角色立于草编坐垫（`zabuton_guest.png`）。点击角色触发原地反应动作并展开档案抽屉；点击右侧箱阶梯（`room_stair_up.png`）平滑切换楼层；升级或兵装强化时在站立角色原地播放 `LV UP!` / 锻造特效与 `ui_audio.gd` 微音效。
+- **编队与养成档案**：编队最多 5 席（营火 Lv.1/4/8/12 分别开放 2/3/4/5 席），拖放调整即时校验并保存，无二次确认、不触发战斗。右侧档案分「概览 / 成长 / 兵装」页签：概览展示完整战技、属性与带符号百分比天赋，并提供「查看异闻传记」直达 [异闻图鉴](codex-system-design.md) 对应人物卷条目；成长与兵装以表格对比当前值与正式取整后的下一级属性增量，兵装页接入 8 职业 × 4 档像素锻造图集（`weapon_forge_art.gd`、`weapons_atlas.png`）；费用与缺口紧邻收益表，主操作固定于底部，缺料提供跳转营地产出的入口。未实装角色仅可查看，不虚构属性或养成按钮。
+- **营地入口边界**：成员管理、编队、养成与兵装强化统一从「居所」进入；营地条上的「兵装」建筑与牌匾保留但暂未开放。
 
-成员管理、编队、养成与兵装强化统一从「居所」进入，选中成员后在右侧档案中操作装备。营地的「兵装」建筑和牌匾保留，但暂时禁用，提示“兵装暂未开放”，不再打开居所或改变筛选、选中成员。没有独立锻造页。窗口变小时切换两栏紧凑布局，上阵区移至名录下方，保留原有拖拽验证和命中区域。
+## 封面材质与动画比例
 
-## 插画与卡片材质
+- **插画封面**：`assets/ui/cards/humans/` 覆盖全部 50 位 Humans 本体角色（已依据正式精灵完成身份校正，来源与提示词见 [卡片素材说明](../../assets/ui/cards/README.md)）。浮纸卡片输入矩形固定，视觉纸面由 `floating_card_stock.gdshader` / `floating_card_shadow.gdshader` 呈现纸纤维、微倾与柔和投影。
+- **共用像素比例尺**：角色展示按 `pixel_density` 归一化并保留角色间的原始体型与脚底基线，纹理保持近邻采样；居所舞台仅播放待机与交互反应动作，完整动作演示在独立预览场景或图鉴提供。开启「减少动态效果」时暂停装饰过渡与背景动态，保留静态层次。
 
-封面位于 `assets/ui/cards/humans/`，覆盖当前 50 个 Humans 本体角色。每张插画按稳定 ID 对应，名字、等级和边框由界面叠加，不烘焙到图中。原始 PNG 与 Godot `.import` 一并保留；来源、提示词和维护步骤见 [卡片素材说明](../../assets/ui/cards/README.md)。
-
-卡片输入矩形固定，视觉纸面独立抬升、倾斜，避免移动命中区域。选中以稳定的细纸签和较轻的悬浮阴影共同表达，悬停的位移弱于选中。Shader 提供纸纤维、细颗粒、定向光照和柔和投影；减少动态效果关闭倾斜、过渡与随时间变化的光照，保留静态层次。
-
-## 动画比例
-
-居所待机展示按全部本体的默认动作范围使用类别共用镜头；动作演示只在图鉴提供。所有角色共用倍率，不逐角色放大填满，保持原始体型关系和脚底基线。倍率按像素密度归一化，以四分之一级步进利用展示空间，纹理继续最近邻采样；完整动作仍落在展示区内。
-
-`portrait_stage_light.gdshader` 用程序生成远山、薄雾、水纹和岸草。两侧山体向中央淡出，脚底阴影跟随展示区的角色基线。人物与怪物共用这层背景，前景精灵独立受光。开启「减少动态效果」后，背景停在静态画面。
-
-升级或强化后，名录等级章立即同步；实际变化显示短暂文字反馈、轻音效与局部高亮。减少动态效果关闭过渡，不改变数值、页签、角色选择或滚动位置。
-
-## 编辑入口
+## 编辑入口与素材生成
 
 | 文件 | 职责 |
 | --- | --- |
-| `scenes/ui/pages/roster_page.tscn` | 整备页继承场景、数据绑定与养成区 |
-| `scripts/views/roster_page.gd` | 身份区、舞台、两栏响应式布局及成长反馈 |
-| `scenes/ui/components/character_index.tscn`、`scripts/views/character_index.gd` | 名录、筛选与撤下拖放目标 |
-| `scripts/views/character_card.gd` | 名录卡片、悬浮反馈与材质 |
-| `scripts/views/character_card_cover.gd` | 插画裁切，保留头部构图 |
-| `scenes/ui/components/party_lineup.tscn`、`scripts/views/party_lineup.gd` | 上阵栏、容量和成员条目 |
-| `scripts/views/party_drag_slot.gd` | 无常驻名字的上阵卡片与拖放信号 |
-| `scripts/views/pixel_actor.gd`、`scripts/views/character_library.gd` | 像素密度、动画边界与两组共用镜头 |
-| `scripts/views/codex_stage.gd`、`assets/ui/shaders/portrait_*.gdshader` | 舞台背景光影与角色受光 |
-| `scripts/views/game_view.gd`、`scripts/controllers/game_controller.gd` | 数据投影、命令校验、执行与保存 |
+| `scenes/ui/pages/residence_page.tscn`、`scripts/views/residence_page.gd` | 居所多楼层町家大厅壳层（已隐藏旧版怪物切签） |
+| `scenes/ui/pages/roster_page.tscn`、`scripts/views/roster_page.gd` | 整备页数据绑定、室内舞台联动与成长/兵装面板 |
+| `scripts/views/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd` | 多楼层町家大厅、箱阶梯、坐垫站位、原地升级特效与兵装锻造图集 |
+| `assets/ui/samurai/residence/`、`assets/ui/samurai/textures/`、`tools/ui/generate_residence_art.py` | 室内楼层、坐垫、兵装图集、无缝材质贴图与离线像素生成器 |
+| `scenes/ui/components/character_index.tscn`、`party_lineup.tscn`、`scripts/views/character_card*.gd`、`party_drag_slot.gd` | 名录检索、浮纸卡片与拖放编队槽 |
+| `scripts/views/pixel_actor.gd`、`character_library.gd`、`codex_stage.gd` | 像素密度、共用镜头与山水舞台 |
 
-部分节点在 `_ready()` 中创建或重新挂接，编辑器 Local 树的排列不是最终运行布局。Training / Equipment 原始操作节点在运行时移入 Journal/Body/Actions，保留 game_ref 与控制器命令绑定；概览的 Attributes / TalentBlock 路径不变。不要在旧滚动区复制另一套按钮。
+注意：部分养成操作节点在 `_ready()` 运行时移入 `Journal/Body/Actions` 以复用原有 `game_ref` 绑定，编辑时请结合脚本检查最终节点层级。
 
 ## 验证
 
 ```sh
+Godot --headless --path . --script tests/ui/test_roster_drag.gd
+Godot --headless --path . --script tests/ui/test_ui_polish.gd
 Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke
 Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test
 ```
 
-使用隔离存档，截图写入 `.local/artifacts/`。专项自动检查为 `tests/ui/test_roster_drag.gd`，已纳入主测试入口；覆盖拖放资格、即时命令、紧凑布局与各角色/动作的共同比例。完整流程见 [检查与验收](../development/testing.md)。
-
-固定操作区、原生页签点击、键盘升级与强化、最小窗口回归：`Godot --path . --script tests/ui/test_ui_polish.gd`；无窗口几何与模型校验可加 `--headless`。
-
-## 2026-11-08 精修
-
-全部 50 位 Humans 角色卡面均已依据正式精灵校正服装、发色、面部、武器和轮廓：2026-11-08 完成六位已实装成员，2026-11-09 完成其余 44 位图录角色。源图及精确提示词见卡片素材说明；卡面更新不改变成员实装或招募状态。卡片名称去除多余间隔，按实际槽宽在 10–12px 间适配，完整身份仍保留在提示中。像素动画继续使用原始资源与共同比例尺。缩小上阵栏的最低高度，将空间归还中间展示台；成长与兵装页不再在固定操作区重复等级。
-
-## 2026-11-09 克制整备
-
-- 概览战技使用随文本高度增长的 RichTextLabel；详情区负责唯一一层滚动，不再截断战技或增加嵌套阅读操作。资料列获得更多宽度，属性短标签始终可见，属性网格依据资料列的实际宽度重排。
-- 成长页始终显示实际升级费用；各页共用原有绑定按钮，按钮直接说明「升至 Lv.N / 强化至 +N」。库存、费用和缺口不再重复铺三行，资源不足就在对应价格旁显示「缺N」。价格使用精确整数，悬浮说明保留需要与持有的完整数值。
-- 属性预测用快照中的 display_member 副本调用正式 Data.stats，显示实际取整后的升级属性与差值；不把精确增量先取整再相加。满级时不展示无法购买的价格与增量。
-- 成长只保留等级目标和当前上限，战技详情集中在概览；兵装用既有护甲图标和职业名称表达成员绑定的强化，不虚构可更换装备系统。未招募 / 未实装成员只能从概览招募或查看，不展示不可用的养成页签。
-- 天赋常驻值改为相对标准的带符号百分比，标准值写「标准」；倍率与档位保留在悬浮说明中。轻微负向天赋降低视觉强调。
-- 中央展示保留最近邻、动作和各角色共同的比例尺；标准窗口限制展示包络为 240×260，减少过度放大的像素颗粒。没有生成或修改角色图片、动画帧、锚点或像素密度。
-
-本轮专项使用隔离模型：`Godot --path . --script tests/ui/test_ui_polish.gd`（可加 `--headless`）。覆盖全部页签、完整战技、真实下一等级预览、费用显示、单次扣费、缺料、满级、未实装切换和最小窗口。实际截图与日志在 `.local/artifacts/residence-refinement-20261109/`。
+均使用隔离存档，截图写入 `.local/artifacts/`；完整验收流程见 [检查与验收](../development/testing.md)。

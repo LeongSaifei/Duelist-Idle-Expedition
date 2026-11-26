@@ -25,31 +25,37 @@ card_height = 128.0
 
 [node name="Tabs" type="HBoxContainer" parent="."]
 size_flags_horizontal = 3
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
 
 [node name="People" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(34, 32)
+texture_filter = 1
+custom_minimum_size = Vector2(68, 32)
 theme_type_variation = "TabButton"
-tooltip_text = "人物"
+tooltip_text = "武者名录"
 accessibility_name = "人物"
 mouse_default_cursor_shape = 2
 toggle_mode = true
 button_group = SubResource("tabs")
 button_pressed = true
+text = "人物"
 icon = ExtResource("member")
 expand_icon = true
-icon_alignment = 1
-theme_override_constants/icon_max_width = 20
+icon_alignment = 0
+theme_override_constants/h_separation = 5
+theme_override_constants/icon_max_width = 16
 
 [node name="Monsters" type="Button" parent="Tabs"]
-custom_minimum_size = Vector2(34, 32)
+texture_filter = 1
+custom_minimum_size = Vector2(68, 32)
 theme_type_variation = "TabButton"
-tooltip_text = "怪物"
+tooltip_text = "敌兵图录"
 accessibility_name = "怪物"
 mouse_default_cursor_shape = 2
 toggle_mode = true
 button_group = SubResource("tabs")
+text = "敌兵"
 icon = ExtResource("monster")
 expand_icon = true
-icon_alignment = 1
-theme_override_constants/icon_max_width = 20
+icon_alignment = 0
+theme_override_constants/h_separation = 5
+theme_override_constants/icon_max_width = 16

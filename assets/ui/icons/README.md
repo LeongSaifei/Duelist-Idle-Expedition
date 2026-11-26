@@ -1,5 +1,7 @@
 # 图标目录与扩展指南
 
+[素材整理规范](../../../docs/ASSET_ORGANIZATION.md) · [资源图标说明](../../../docs/UI/resource-icons.md) · [设计理念与视觉规范](../../../docs/UI/design-principles.md)
+
 按“制作阶段 → 用途”组织。`source/` 保存原图，`frames/` 保存游戏使用的帧图集 / 标准化静态图片；同一图标在两边使用相同的分类与 ID。Godot 动画定义放在 `assets/animations/icons/`。
 
 ```text
@@ -9,7 +11,7 @@ icons/
 │   ├── catalog.json               ID、分类、原图与帧图路径索引
 │   ├── manifest.json              ID → 中文名称
 │   ├── resources/                 金币、材料、收获行囊
-│   ├── combat/                    战斗属性、兵装、魔物与灵宠
+│   ├── combat/                    战斗属性、兵装与魔物（保留历史 familiar 兼容）
 │   ├── camp/                      营地、成员、招募与成长
 │   ├── controls/                  搜索、翻页、播放、确认等操作
 │   ├── system/                    设置、窗口、存档与记录
@@ -29,7 +31,7 @@ icons/
 | 目录 | 用途 | 选择原则 |
 | --- | --- | --- |
 | [resources](source/resources/README.md) | 8 种货币 / 材料与收获行囊 | 资源本体与收益展示 |
-| [combat](source/combat/README.md) | 属性、装备、战技、切磋、魔物、灵宠 | 表示战斗概念 |
+| [combat](source/combat/README.md) | 属性、装备、战技、切磋、魔物（含历史 `familiar` 兼容） | 表示战斗概念 |
 | [camp](source/camp/README.md) | 本阵、营火、锻造、成员、编队、招募、成长 | 营地与成员管理 |
 | [controls](source/controls/README.md) | 查询、导航、确认、关闭、播放、房间操作 | 多界面共用的操作 |
 | [system](source/system/README.md) | 设置、窗口、存档、指南、目录、记录 | 应用 / 窗口与档案管理 |
@@ -42,7 +44,7 @@ icons/
 
 ## 路径和清单约定
 
-- [source/catalog.json](source/catalog.json) 是通用 SVG、成就分类和远征地标的路径索引，当前登记 83 个 ID，其中 62 个是按钮 / 资源 SVG。`category` 指定分类；`source` 相对 `source/`，`frames` 相对 `frames/`，都写成 `分类/文件名`。
+- [source/catalog.json](source/catalog.json) 是通用 SVG、成就分类和远征地标的路径索引，当前登记 118 个 ID，包括 62 个按钮 / 资源 SVG、5 个成就分类、50 个逐关远征地标与 1 张地标接触表。`category` 指定分类；`source` 相对 `source/`，`frames` 相对 `frames/`，都写成 `分类/文件名`。
 - [source/manifest.json](source/manifest.json) 保留相同 ID 的中文名称。[frames/manifest.json](frames/manifest.json) 的 `atlas` 与 `source` 也分别相对这两个根目录，不能按 JSON 所在子目录再次拼接。
 - `achievements/` 与 `application/` 是显式登记的独立素材包，各自维护现有 `manifest.json`；不把徽章 / 应用图片混入按钮动画库。
 - 成就分类补充元数据在 [frames/achievement_categories/manifest.json](frames/achievement_categories/manifest.json)；地标区域、锚点及原图哈希在 [frames/expedition/landmarks.json](frames/expedition/landmarks.json)。
@@ -71,7 +73,7 @@ icons/
 ```sh
 python3 tools/icons/generate_samurai_icons.py
 python3 tools/icons/build_samurai_icon_animations.py
-Godot --headless --path . --script tools/icons/rasterize_samurai_icon_animations.gd
+Godot --headless --path . --script tools/icons/compile_pixel_icons.gd
 python3 tools/test_asset_layout.py
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
@@ -79,7 +81,7 @@ Godot --headless --path . --script tests/test_runner.gd
 Godot --path . -- --smoke-test --keyboard-smoke
 ```
 
-独立静态图片编译器需要 Pillow，可使用 `uv run --with pillow python tools/icons/build_achievement_categories.py` 或 `uv run --with pillow python tools/icons/build_expedition_landmarks.py`。不要为目录整理重画原图。
+全站通用图标、成就徽章与气象/季节图标统一使用 `TEXTURE_FILTER_NEAREST` 近邻像素采样（见 [设计理念与视觉规范](../../../docs/UI/design-principles.md)）；旧栅格化脚本 `tools/icons/rasterize_samurai_icon_animations.gd` 保留兼容。独立静态图片编译器需要 Pillow，可使用 `uv run --with pillow python tools/icons/build_achievement_categories.py`、`uv run --with pillow python tools/icons/generate_shogi_landmarks.py` 或 `uv run --with pillow python tools/icons/build_expedition_landmarks.py`。不要为目录整理重画原图。
 
 原生静态图表：`Godot --path . --script tools/icons/preview_samurai_icons.gd`。原生动画预览：`Godot --path . --script tools/icons/preview_samurai_icon_animations.gd`，追加 `-- --focus` 查看资源与常用按钮。预览输出位于 `.local/artifacts/icon-redesign/`。
 

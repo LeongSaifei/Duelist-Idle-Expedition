@@ -1,5 +1,7 @@
 # Original camp headquarters · Lv.1–39
 
+[Backgrounds Index](../../README.md) · [Camp Headquarters UI](../../../../docs/UI/camp-headquarters.md)
+
 Each level is a separate original image generated with the built-in `image_gen` tool. All 39 levels use front-facing 2D pixel art matching the adjacent town buildings: only front walls, horizontal eaves, flat shading, natural timber colors and transparent backgrounds. The progression retains thatched huts at Lv.1–5, tiled lodges at Lv.6–11, two-storey residences at Lv.12–20, three-storey keeps at Lv.21–29 and taller keeps at Lv.30–39. All generation and material-correction prompts are preserved in `../../authoring/source/camp_levels/prompts.json`.
 
 - Original transparent cutouts: `assets/backgrounds/authoring/source/camp_levels/level_01.png` through `level_39.png`.
@@ -18,7 +20,7 @@ python3 tools/check_asset_layout.py
 
 The runtime `camp_overview_art.gd` keeps the house rigid and grounded while animating independent smoke, windborne leaves, cloud lighting and amber light flicker. Settings freeze the illustration's own clock and shader; hidden pages stop processing. No gameplay economy values or unlock conditions are changed. Upgrades swap to the next artwork immediately and use a brief light transition.
 
-The current three regions permit camp levels through 39. Additional regions need new per-level images and corresponding extensions to the compiler/renderer range; economy rules are not capped by this artwork set.
+The 10 expedition regions cap camp level at 37 (with artwork prepared through Lv.39). Extending camp progression beyond Lv.39 requires additional per-level images and compiler/renderer range extensions; economy rules are not capped by this artwork set.
 
 2026-11-08 continuity pass: levels 11, 24 and 31 were regenerated using the immediately preceding level as the structural reference. The existing core, upper roof massing and side tower remain, with incremental extensions. Exact prompts replace the corresponding entries in `prompts.json`; previous source PNGs and prompt records are archived at `archive/backgrounds/camp_levels/pre_refinement_20261108/`. The camp dock now shares these same per-level runtime sprites with the headquarters page.
 

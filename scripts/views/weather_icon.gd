@@ -1,0 +1,220 @@
+@tool
+extends Control
+## Crisp 16x16 pixel-art Almanac weather icons matching the unified Japanese pixel icon palette.
+
+var weather := 0:
+	set(value):
+		if weather != value:
+			weather = value
+			queue_redraw()
+
+var night := false:
+	set(value):
+		if night != value:
+			night = value
+			queue_redraw()
+
+var bright := false:
+	set(value):
+		if bright != value:
+			bright = value
+			queue_redraw()
+
+const INK := Color("2e231b")
+const GOLD := Color("d9a84a")
+const GOLD_HI := Color("f3d886")
+const MOON := Color("8ca0b5")
+const MOON_HI := Color("d2dee8")
+const CLOUD := Color("8aa1a0")
+const CLOUD_HI := Color("cddad6")
+const STORM := Color("556773")
+const STORM_HI := Color("8295a3")
+const RAIN := Color("4b8ca3")
+const ICE := Color("76b5c2")
+const ICE_HI := Color("d8f0f2")
+
+func _px(x: int, y: int, w: int, h: int, col: Color, u: float, o: Vector2) -> void:
+	draw_rect(Rect2(o.x + float(x) * u, o.y + float(y) * u, float(w) * u, float(h) * u), _ink(col))
+
+func _ink(color: Color) -> Color:
+	if not bright:
+		return color
+	if color == INK:
+		return Color("522017")
+	return color.lightened(0.55)
+
+func _draw() -> void:
+	var side := minf(size.x, size.y)
+	var u := maxf(1.0, floorf(side / 16.0))
+	if side < 16.0:
+		u = side / 16.0
+	var o := ((size - Vector2.ONE * (16.0 * u)) * 0.5).floor()
+	match weather:
+		0:
+			_sky_body(4, 4, true, u, o)
+		1:
+			_sky_body(1, 1, false, u, o)
+			_cloud(3, 5, false, u, o)
+		3:
+			# Layered pixel light-mist bands
+			for row in [[2, 3, 10], [4, 6, 10], [1, 9, 11], [3, 12, 10]]:
+				_px(row[0], row[1], row[2], 2, INK, u, o)
+				_px(row[0] + 1, row[1], row[2] - 2, 1, CLOUD_HI, u, o)
+				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, CLOUD, u, o)
+		13:
+			# Dense Fog (浓雾): fuller layered cloud-bank veil spanning width
+			for row in [[1, 2, 14], [2, 5, 13], [1, 8, 14], [2, 11, 13]]:
+				_px(row[0], row[1], row[2], 3, INK, u, o)
+				_px(row[0] + 1, row[1], row[2] - 2, 1, ICE_HI, u, o)
+				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, CLOUD_HI, u, o)
+				_px(row[0] + 1, row[1] + 2, row[2] - 2, 1, CLOUD, u, o)
+		14:
+			# Hoarfrost (寒霜): crisp 6-point crystalline frost star with distinct inner facets on both light paper & dark lacquer
+			var facet_dark := Color("3b6376") if bright else INK
+			var facet_mid := Color("88c9dc") if bright else ICE
+			var facet_hi := Color("f2fbff") if bright else ICE_HI
+			_px(7, 1, 2, 14, facet_dark, u, o)
+			_px(1, 7, 14, 2, facet_dark, u, o)
+			_px(7, 2, 2, 12, facet_hi, u, o)
+			_px(2, 7, 12, 2, facet_hi, u, o)
+			_px(4, 4, 8, 8, facet_mid, u, o)
+			_px(5, 5, 6, 6, facet_dark, u, o)
+			_px(6, 6, 4, 4, facet_hi, u, o)
+			_px(7, 7, 2, 2, Color("ffffff"), u, o)
+			for pt in [[3, 3], [12, 3], [3, 12], [12, 12], [6, 2], [9, 2], [6, 13], [9, 13], [2, 6], [13, 6], [2, 9], [13, 9]]:
+				_px(pt[0], pt[1], 1, 1, facet_mid, u, o)
+		15:
+			# Sunshower (太阳雨 / 狐嫁雨): bright golden sun peeking above light cloud + sunlit drops
+			_sky_body(1, 1, false, u, o)
+			_cloud(3, 4, false, u, o)
+			_drop(6, 12, u, o)
+			_px(11, 12, 1, 2, GOLD_HI, u, o)
+			_px(10, 13, 1, 1, GOLD, u, o)
+		9:
+			# Pixel swirling gale / typhoon
+			_px(4, 2, 8, 2, STORM, u, o)
+			_px(2, 4, 3, 2, STORM, u, o)
+			_px(11, 4, 3, 2, STORM, u, o)
+			_px(5, 5, 6, 2, STORM_HI, u, o)
+			_px(3, 7, 3, 2, STORM_HI, u, o)
+			_px(10, 7, 3, 2, STORM_HI, u, o)
+			_px(7, 7, 2, 2, RAIN, u, o)
+			_px(5, 9, 6, 2, STORM, u, o)
+			_px(2, 10, 3, 2, STORM, u, o)
+			_px(11, 10, 3, 2, STORM, u, o)
+			_px(4, 12, 8, 2, STORM, u, o)
+		12:
+			# Overcast stacked pixel clouds
+			_cloud(3, 1, false, u, o)
+			_cloud(1, 5, true, u, o)
+		_:
+			var dark_cloud := not (weather in [2, 4])
+			_cloud(2, 1, dark_cloud, u, o)
+			match weather:
+				2:
+					# Light rain (1 drop)
+					_drop(7, 11, u, o)
+				7:
+					# Moderate rain (2 drops)
+					_drop(5, 11, u, o)
+					_drop(10, 11, u, o)
+				6:
+					# Heavy rain (3 drops)
+					_drop(4, 11, u, o)
+					_drop(8, 11, u, o)
+					_drop(12, 11, u, o)
+				5:
+					# Thunderstorm (rain + bolt)
+					_drop(4, 11, u, o)
+					_bolt(9, 9, u, o)
+				10:
+					# Lightning
+					_bolt(6, 9, u, o)
+				4:
+					# Light snow
+					_flake(7, 11, u, o)
+				11:
+					# Heavy snow
+					_flake(4, 11, u, o)
+					_flake(10, 11, u, o)
+				16:
+					# Sleet (雨夹雪): raindrop + snowflake falling side by side
+					_drop(4, 11, u, o)
+					_flake(10, 11, u, o)
+				8:
+					# Hailstones
+					for pt in [[4, 11], [8, 13], [11, 11]]:
+						_px(pt[0], pt[1], 2, 2, ICE, u, o)
+						_px(pt[0], pt[1], 1, 1, ICE_HI, u, o)
+
+func _sky_body(x: int, y: int, full: bool, u: float, o: Vector2) -> void:
+	if night:
+		if full:
+			_px(x + 2, y, 4, 1, INK, u, o)
+			_px(x + 1, y + 1, 3, 1, INK, u, o)
+			_px(x, y + 2, 3, 4, INK, u, o)
+			_px(x + 1, y + 6, 3, 1, INK, u, o)
+			_px(x + 2, y + 7, 4, 1, INK, u, o)
+			_px(x + 2, y + 1, 3, 1, MOON_HI, u, o)
+			_px(x + 1, y + 2, 2, 4, MOON_HI, u, o)
+			_px(x + 2, y + 6, 3, 1, MOON, u, o)
+			_px(x + 1, y + 4, 2, 2, MOON, u, o)
+			_px(x + 6, y + 2, 1, 1, GOLD_HI, u, o)
+		else:
+			_px(x + 2, y + 1, 3, 1, MOON_HI, u, o)
+			_px(x + 1, y + 2, 2, 3, MOON_HI, u, o)
+			_px(x + 2, y + 5, 3, 1, MOON, u, o)
+		return
+	if full:
+		# Rays
+		_px(x + 3, y - 3, 2, 2, GOLD, u, o)
+		_px(x + 3, y + 9, 2, 2, GOLD, u, o)
+		_px(x - 3, y + 3, 2, 2, GOLD, u, o)
+		_px(x + 9, y + 3, 2, 2, GOLD, u, o)
+		_px(x - 1, y - 1, 1, 1, GOLD, u, o)
+		_px(x + 8, y - 1, 1, 1, GOLD, u, o)
+		_px(x - 1, y + 8, 1, 1, GOLD, u, o)
+		_px(x + 8, y + 8, 1, 1, GOLD, u, o)
+		# Sun disc with crisp ink outline
+		_px(x + 2, y, 4, 8, INK, u, o)
+		_px(x, y + 2, 8, 4, INK, u, o)
+		_px(x + 1, y + 1, 6, 6, GOLD, u, o)
+		_px(x + 2, y + 2, 3, 2, GOLD_HI, u, o)
+	else:
+		_px(x + 3, y, 1, 1, GOLD, u, o)
+		_px(x, y + 3, 1, 1, GOLD, u, o)
+		_px(x + 6, y + 3, 1, 1, GOLD, u, o)
+		_px(x + 2, y + 1, 3, 5, INK, u, o)
+		_px(x + 1, y + 2, 5, 3, INK, u, o)
+		_px(x + 2, y + 2, 3, 3, GOLD, u, o)
+		_px(x + 2, y + 2, 2, 1, GOLD_HI, u, o)
+
+func _cloud(x: int, y: int, stormy: bool, u: float, o: Vector2) -> void:
+	var fill := STORM if stormy else CLOUD
+	var hi := STORM_HI if stormy else CLOUD_HI
+	# Pixel cloud outline
+	_px(x + 3, y, 5, 1, INK, u, o)
+	_px(x + 1, y + 1, 9, 1, INK, u, o)
+	_px(x, y + 2, 12, 5, INK, u, o)
+	_px(x + 1, y + 7, 10, 1, INK, u, o)
+	# Interior fill + top highlight
+	_px(x + 3, y + 1, 5, 1, hi, u, o)
+	_px(x + 2, y + 2, 8, 2, hi, u, o)
+	_px(x + 1, y + 3, 10, 4, fill, u, o)
+	_px(x + 2, y + 2, 6, 2, hi, u, o)
+
+func _drop(x: int, y: int, u: float, o: Vector2) -> void:
+	_px(x + 1, y, 1, 2, RAIN, u, o)
+	_px(x, y + 2, 2, 2, RAIN, u, o)
+	_px(x, y + 2, 1, 1, ICE_HI, u, o)
+
+func _bolt(x: int, y: int, u: float, o: Vector2) -> void:
+	_px(x + 1, y, 3, 2, GOLD_HI, u, o)
+	_px(x, y + 2, 4, 2, GOLD, u, o)
+	_px(x + 2, y + 4, 2, 2, GOLD_HI, u, o)
+	_px(x + 1, y + 5, 1, 2, GOLD, u, o)
+
+func _flake(x: int, y: int, u: float, o: Vector2) -> void:
+	_px(x + 1, y, 1, 5, ICE, u, o)
+	_px(x - 1, y + 2, 5, 1, ICE, u, o)
+	_px(x + 1, y + 2, 1, 1, ICE_HI, u, o)

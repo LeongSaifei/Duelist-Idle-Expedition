@@ -13,13 +13,15 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var dawn: Vector3 = dock.daylight_at(900.0)
 	check.call(day.is_equal_approx(Vector3.ZERO) and night.is_equal_approx(Vector3(1, 0, 0)) and dock.daylight_at(1200.0).is_equal_approx(day), "camp reaches midnight at ten minutes and returns to daytime at twenty")
 	check.call(is_equal_approx(dusk.x, dawn.x) and dusk.y > 0.9 and dawn.y > 0.9 and dusk.z > 0.99 and dawn.z < -0.99, "twilight changes the direction of light between dusk and dawn")
-	var now := Time.get_unix_time_from_system()
-	check.call(not dock.get_node("DaylightTimer").is_stopped() and dock.daylight.distance_to(dock.daylight_at(now)) < 0.02, "newly opened camp starts in the current wall-clock phase")
-	check.call(dock.daylight_at(now + 600.0 + 7 * dock.DAY_CYCLE_SECONDS).is_equal_approx(dock.daylight_at(now + 600.0)), "offline time advances the camp through complete cycles")
+	var now: float = dock.game_seconds
+	check.call(not dock.get_node("DaylightTimer").is_stopped() and dock.conditions.day == 1 and dock.conditions.date == "1-1-01", "newly opened camp starts on Year 1 Spring Day 1 in morning daylight")
+	check.call(dock.daylight_at(now + 600.0 + 7 * dock.DAY_CYCLE_SECONDS).is_equal_approx(dock.daylight_at(now + 600.0)), "earned play time advances the camp through complete cycles")
 	var calendar = dock.calendar
-	var first: int = calendar.date_number(calendar.parse_date("2028-02-29"))
-	check.call(calendar.conditions(first).season == 3 and calendar.conditions(first + 1).season == 0 and calendar.conditions(first + 1).date == "2028-03-01", "camp leap day advances into spring")
-	check.call(calendar.cycle_day(599.9) == 0 and calendar.cycle_day(600) == 1 and calendar.cycle_day(600 + 1200 * 21) == 22, "camp dates advance at midnight including complete offline days")
+	var winter_end: int = calendar.date_number(calendar.parse_date("1-4-30"))
+	check.call(winter_end == 120 and calendar.conditions(winter_end).season == 3 and calendar.conditions(winter_end + 1).season == 0 and calendar.conditions(winter_end + 1).date == "2-1-01", "year 1 winter day 30 advances directly into year 2 spring day 1")
+	check.call(calendar.parse_date("1-1-31").is_empty() and calendar.parse_date("1-5-01").is_empty(), "calendar enforces exactly 4 seasons of 30 days each")
+	check.call(calendar.game_day(0.0) == 1 and calendar.game_day(1199.9) == 1 and calendar.game_day(1200.0) == 2 and calendar.game_day(1200.0 * 24) == 25, "game days advance every 20 minutes and 8h idle adds exactly 24 days")
+	var first := 1
 	check.call(calendar.conditions(first) == CalendarForTest.new().conditions(first), "daily weather is reproducible after restarting")
 	var forecasts := CalendarForTest.WEATHERS
 	var total := Vector4i.ZERO
@@ -56,27 +58,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(dock.conditions == initial_conditions and dock.daylight.x > 0.99, "holding the time slider preserves the selected date even across midnight")
 	dock.resume_clock()
 	check.call(dock.conditions == initial_conditions, "setting midnight edits the time without skipping a calendar date")
+	dock.set_headquarters_level(1)
 	var inn: ShaderMaterial = dock.get_node("Roster/Inn").material
-	var atlas: Image = inn.get_shader_parameter("window_atlas").get_image()
-	var inn_tile: int = inn.get_shader_parameter("window_tile")
-	var roofs: Image = inn.get_shader_parameter("roof_atlas").get_image()
-	var tile: int = inn.get_shader_parameter("roof_tile")
-	var origin := Vector2i(tile % 8 * 320, tile / 8 * 240)
-	var upper_roof := roofs.get_pixelv(origin + Vector2i(160, 30))
-	var below_eave := roofs.get_pixelv(origin + Vector2i(160, 60))
-	check.call(upper_roof.r > 0.9 and upper_roof.g < 0.5 and below_eave.r < 0.01 and below_eave.g > 0.5, "inn roof snow stays above the windows and runoff starts below the eave")
-	check.call(dock.get_node("Pvp/PalisadeGate").material.get_shader_parameter("roof_tile") == 48 and dock.get_node("Forge/Cart").material.get_shader_parameter("roof_tile") == -1, "weather masks distinguish roofs from uncovered props")
-	var all_lanterns_lit := true
-	for uv in [Vector2(0.20, 0.30), Vector2(0.78, 0.30), Vector2(0.13, 0.69), Vector2(0.85, 0.69)]:
-		all_lanterns_lit = all_lanterns_lit and _mask_at(atlas, inn_tile, uv).r > 0.8
-	check.call(all_lanterns_lit, "the inn light mask covers all four hanging lanterns")
-	var near_wall := _mask_at(atlas, inn_tile, Vector2(0.20, 0.36))
-	var farther_wall := _mask_at(atlas, inn_tile, Vector2(0.20, 0.42))
-	check.call(near_wall.r < 0.01 and near_wall.g > farther_wall.g and farther_wall.g > 0.06, "lantern spill fades across the wall while the wall remains outside the emitting pane")
+	check.call(inn.get_shader_parameter("use_procedural_roof") == true and inn.get_shader_parameter("use_procedural_light") == true, "procedural buildings bind aligned roof and light masks instead of legacy atlases")
+	var inn_roof: Image = inn.get_shader_parameter("roof_mask").get_image()
+	var inn_light_img: Image = inn.get_shader_parameter("light_mask").get_image()
+	check.call(inn_roof.get_size() == dock.get_node("Roster/Inn").texture.get_image().get_size() and inn_light_img.get_size() == inn_roof.get_size(), "procedural roof and light masks match the building sprite pixel dimensions exactly")
+	var roof_counts := _channel_counts(inn_roof)
+	var light_counts := _channel_counts(inn_light_img)
+	check.call(roof_counts.r > 50 and roof_counts.b > 10, "procedural roof mask marks roof surfaces and eave icicle zones")
+	check.call(light_counts.r > 40 and light_counts.g > 15, "inn light mask separates interior windows (R) from doorway plaque and entry lanterns (G)")
+	var forge_light_counts := _channel_counts(dock.get_node("Forge/Forge").material.get_shader_parameter("light_mask").get_image())
+	check.call(forge_light_counts.b > 30 and forge_light_counts.g > 10, "forge light mask separates roaring hearth fire (B) from doorway plaque (G)")
+	check.call(dock.get_node("Pvp/PalisadeGate").material.get_shader_parameter("use_procedural_roof") == true and dock.get_node("Forge/Cart").material.get_shader_parameter("use_procedural_roof") == false, "weather masks distinguish roofs from uncovered props")
 	dock.set_headquarters_level(39)
-	check.call(dock.get_node("Camp/ThatchHouse").material.get_shader_parameter("roof_tile") == 38, "upgrading the headquarters switches its weather surfaces with its artwork")
-	var tower_tile: int = dock.get_node("Camp/ThatchHouse").material.get_shader_parameter("window_tile")
-	check.call(_mask_at(atlas, tower_tile, Vector2(0.5, 0.45)).r > 0.8 and _mask_at(atlas, tower_tile, Vector2(0.5, 0.80)).r > 0.8 and _mask_at(atlas, tower_tile, Vector2(0.3, 0.3)).r < 0.01, "the upgraded headquarters lights upper and lower windows and keeps exterior pixels clear")
+	var hq_mat: ShaderMaterial = dock.get_node("Camp/ThatchHouse").material
+	check.call(hq_mat.get_shader_parameter("roof_tile") == 38 and hq_mat.get_shader_parameter("use_procedural_roof") == true and hq_mat.get_shader_parameter("use_procedural_light") == true, "upgrading the headquarters switches its procedural weather and light masks with its artwork")
+	var hq_light_counts := _channel_counts(hq_mat.get_shader_parameter("light_mask").get_image())
+	check.call(hq_light_counts.r > 80 and hq_light_counts.g > 12, "upgraded headquarters lights windows across tiers (R) and doorway plaque (G)")
+	_test_night_schedule_and_streetlamps(dock, check)
+	_test_villager_weather_and_night_ai(dock, check)
+	await _test_camp_page_sync(tree, check)
+	_test_calendar_climate_upgrade(dock, check)
+	dock.set_headquarters_level(1)
 	# Facility lighting changes material state, never building geometry or input.
 	var facility: Button = dock.nav.roster
 	var art: TextureRect = facility.art_nodes()[0]
@@ -117,7 +121,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var motion := preload("res://scripts/views/ui_motion.gd").new()
 	dock.add_child(motion)
 	motion.configure(dock, func(): return false)
-	for tab in [dock.refs.home, dock.nav.expedition]:
+	for tab in [dock.nav.codex, dock.nav.expedition]:
 		tab.grab_focus()
 		motion._hover(tab)
 		motion._press(tab)
@@ -373,7 +377,354 @@ func _test_leaf_pile_weather(dock: Control, emitter: Node2D, check: Callable) ->
 	check.call(emitter.leaves.size() == 1 and emitter.leaves[0].pigment == 2, "a thawed autumn leaf retains its colour in spring, including in an older save")
 	dock.weather = previous
 
-func _mask_at(atlas: Image, tile: int, uv: Vector2) -> Color:
-	var extent := Vector2i(256, 224)
-	var origin := Vector2i(tile % 8, tile / 8) * extent
-	return atlas.get_pixelv(origin + Vector2i(uv * Vector2(extent)))
+func _channel_counts(img: Image) -> Dictionary:
+	var r := 0
+	var g := 0
+	var b := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.r > 0.5:
+				r += 1
+			if c.g > 0.5:
+				g += 1
+			if c.b > 0.5:
+				b += 1
+	return {"r": r, "g": g, "b": b}
+
+
+func _test_night_schedule_and_streetlamps(dock: Control, check: Callable) -> void:
+	check.call(dock.streetlamps.size() == 5 and not dock.foreground_scenery.get_node("TownLantern").visible, "five procedural nearest-neighbor streetlamps replace the single legacy TownLantern")
+	check.call(dock.streetlamps_layer.get_index() < dock.get_node("Atmosphere").get_index(), "streetlamps layer sits behind Atmosphere so rain and snow fall naturally in front of them")
+	check.call(dock.ground_light_receivers.has(dock.scenery.get_node("LeafPiles")), "fallen leaf piles receive warm night ground light pools")
+	check.call(dock.ground_light_receivers.has(dock.foreground_scenery.get_node("MossRock01")), "foreground moss rock receives warm night ground light pools")
+	for lamp in dock.streetlamps:
+		check.call(lamp.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and dock.ground_light_sources.has(lamp), "each streetlamp uses nearest filtering and projects a ground light pool")
+		break
+	# Verify StreetLamp0 never overlaps Roster/Inn facade at 1280px!
+	var inn_global: Rect2 = dock.get_node("Roster/Inn").get_global_rect()
+	var inn_vis: Rect2 = dock.get_node("Roster/Inn").get_meta("camp_visible_rect", Rect2(Vector2.ZERO, inn_global.size))
+	var inn_left := inn_global.position.x + inn_vis.position.x
+	var lamp0_right: float = dock.streetlamps[0].get_global_rect().end.x
+	check.call(lamp0_right <= inn_left + 4.0, "leftmost streetlamp clears the Roster Inn facade without overlapping it (lamp0_end=%.1f inn_left=%.1f)" % [lamp0_right, inn_left])
+	# Verify Roster/Inn indigo noren clears light_mask.r so it never glows solid yellow at night, and HQ plaques clear roof_mask.r across tiers!
+	var inn_pack: Dictionary = dock.facility_packs["Roster/Inn"]
+	var inn_lm: Image = inn_pack.light_mask.get_image()
+	var noren_px := inn_lm.get_pixel(int(inn_pack.canvas_size.x / 2), int(inn_pack.ground_y) - 29)
+	check.call(noren_px.r < 0.05, "Roster Inn cloth noren clears light_mask.r so it stays crisp over the lit doorway at night")
+	var plaques_snow_free := true
+	for lvl in [1, 6, 9, 12, 21, 30]:
+		var hp: Dictionary = preload("res://scripts/views/camp_buildings_procedural.gd").headquarters_pack(lvl)
+		var rm: Image = hp.roof_mask.get_image()
+		var pp: Vector2i = hp.plaque_pos
+		if rm.get_pixel(pp.x, pp.y + 2).r > 0.5:
+			plaques_snow_free = false
+	check.call(plaques_snow_free, "HQ doorway plaques clear roof_mask across all 5 tiers so winter snow never obscures them")
+
+	# Evening 20:30 (minute 1230): all building windows, plaques, streetlamps & forge lit.
+	dock.preview_clock(20 * 60 + 30)
+	var all_evening_lit := true
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fac: Button = dock.nav[key]
+		all_evening_lit = all_evening_lit and fac.env_window_lit > 0.95 and fac.env_plaque_lamp > 0.95
+	check.call(all_evening_lit and dock.nav.forge.env_hearth_lit > 0.95 and float(dock.streetlamps[0].material.get_shader_parameter("plaque_lit")) > 0.95, "at 20:30 evening all building windows, plaques, streetlamps and forge fire are warmly lit")
+
+	# Staggered lights-out 22:55 (minute 1375): earlier buildings dark, later buildings still lit!
+	dock.preview_clock(22 * 60 + 55)
+	check.call(dock.nav.pvp.env_window_lit < 0.05 and dock.nav.camp.env_window_lit > 0.90, "between 22:30 and 23:30 buildings extinguish their windows in a staggered sequence")
+
+	# Late Night 01:30 (minute 90): ALL building windows completely dark; doorway plaques & streetlamps STAY LIT; forge banked!
+	dock.preview_clock(1 * 60 + 30)
+	var all_windows_dark := true
+	var all_plaques_lit := true
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fac: Button = dock.nav[key]
+		all_windows_dark = all_windows_dark and fac.env_window_lit < 0.01
+		all_plaques_lit = all_plaques_lit and fac.env_plaque_lamp > 0.85
+	var street_lit := float(dock.streetlamps[0].material.get_shader_parameter("plaque_lit"))
+	check.call(all_windows_dark and all_plaques_lit and street_lit > 0.95, "at 01:30 late night all building windows are dark while doorway plaques and streetlamps remain lit")
+	check.call(dock.nav.forge.env_hearth_lit > 0.05 and dock.nav.forge.env_hearth_lit <= 0.20, "at 01:30 late night the forge hearth dies down to faint banked crimson embers")
+
+	# Dawn wake-up 05:45 (minute 345): buildings gently stir/relight.
+	dock.preview_clock(5 * 60 + 45)
+	check.call(dock.nav.camp.env_window_lit > 0.25 and dock.nav.roster.env_window_lit > 0.20, "after 05:30 dawn buildings gently stir and relight before sunrise")
+
+	# Morning daytime 09:00 (minute 540): lamps and windows off.
+	dock.preview_clock(9 * 60)
+	check.call(dock.nav.camp.env_window_lit < 0.01 and dock.nav.camp.env_plaque_lamp < 0.01 and dock.nav.forge.env_hearth_lit > 0.95, "in morning daylight windows and lamps are off while forge stays active")
+	dock.resume_clock()
+
+
+func _test_villager_weather_and_night_ai(dock: Control, check: Callable) -> void:
+	var v: Control = dock.villagers
+	check.call(is_instance_valid(v), "CampDock mounts CampVillagers layer")
+	# 1. Lv.1 daytime clear: all 4 demographics (men, women, elders, children) appear outdoors.
+	var prev_level: int = dock.headquarters_level
+	dock.set_headquarters_level(1)
+	dock.arrange()
+	dock.calendar.season_override = 0
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 15, "direction": 1, "temperature": 15}
+	dock.preview_clock(10 * 60)
+	dock.weather.settle(0, Vector2.ZERO)
+	dock._sync_facility_lighting()
+	v.snap_to_environment()
+	var arch_lv1: Dictionary = v.archetype_counts(true)
+	var count_lv1: int = v.visible_outdoor_count()
+	var styles_lv1: Array[String] = v.garment_styles_in_use()
+	check.call(count_lv1 >= 20 and arch_lv1.man > 0 and arch_lv1.woman > 0 and arch_lv1.elder > 0 and arch_lv1.child > 0, "camp villagers start bustling at Lv.1 (%d) with men, women, elders and children (%s)" % [count_lv1, str(arch_lv1)])
+	check.call(styles_lv1.size() >= 8, "camp villagers wear rich multi-style Japanese garments from Lv.1 (%d styles: %s)" % [styles_lv1.size(), str(styles_lv1)])
+	check.call(v.pet_outdoor_count() == 2 and v.active_pair_count() >= 2, "Lv.1 clear daytime features village pets (%d) and companion scenes (%d)" % [v.pet_outdoor_count(), v.active_pair_count()])
+	# Restrained hover micro-response: reacts near an outdoor villager/pet and respects cooldown & reduced motion
+	v.set_motion_enabled(true)
+	var probe_pos: Vector2 = Vector2(v.residents[0].pos)
+	var triggered_first: int = v.trigger_hover_probe(probe_pos)
+	var triggered_cooldown: int = v.trigger_hover_probe(probe_pos)
+	check.call(triggered_first >= 1 and v.hover_reacting_count() >= 1 and triggered_cooldown == 0, "cursor-proximity probe triggers restrained micro-reactions with cooldown without blocking clicks")
+	v.set_motion_enabled(false)
+	check.call(v.trigger_hover_probe(Vector2(v.pets[0].pos)) == 0, "reduced motion suppresses villager hover micro-reactions")
+
+	# 2. Camp level scaling: higher camp level steadily brings more residents and commuters outdoors.
+	var tier_counts: Array[int] = [count_lv1]
+	for lvl in [6, 12, 21, 30, 39]:
+		dock.set_headquarters_level(lvl)
+		dock.arrange()
+		v.snap_to_environment()
+		tier_counts.append(v.visible_outdoor_count())
+	check.call(tier_counts[0] < tier_counts[1] and tier_counts[1] < tier_counts[2] and tier_counts[2] < tier_counts[3] and tier_counts[3] < tier_counts[4] and tier_counts[4] <= tier_counts[5] and tier_counts[5] >= tier_counts[0] * 2, "upgrading camp level steadily increases outdoor villager population across tiers (%s)" % str(tier_counts))
+	dock.set_headquarters_level(30)
+	dock.arrange()
+	v.snap_to_environment()
+	var day_count: int = v.visible_outdoor_count()
+	check.call(day_count >= 12, "daytime clear weather has rich outdoor villager activity (%d)" % day_count)
+
+	# 3. Summer hot sunny day: women and elders carry pastel sun parasols (太阳伞); gusts fold them.
+	dock.calendar.season_override = 1
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 12, "direction": 1, "temperature": 30}
+	dock.preview_clock(13 * 60)
+	dock.refresh_environment()
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.is_summer_sun() and v.parasol_bearer_count() >= 5 and v.umbrella_bearer_count() == 0 and v.garment_styles_in_use().has("jinbei"), "hot sunny summer daytime brings out sun parasols and breezy summer jinbei without rain umbrellas (%d parasols)" % v.parasol_bearer_count())
+	dock.calendar.overrides = {"wind": 62, "direction": 1, "temperature": 30}
+	dock._sync_daylight()
+	v.snap_to_environment()
+	var gusty_arch: Dictionary = v.archetype_counts(true)
+	check.call(v.parasol_bearer_count() == 0 and gusty_arch.elder == 0 and gusty_arch.child == 0, "strong gusts fold summer parasols and shelter elders and children (%s)" % str(gusty_arch))
+
+	# 4. Rain onset transition (live motion): outdoor residents hurry home!
+	dock.calendar.season_override = 0
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 15, "direction": 1, "temperature": 14}
+	dock.preview_clock(10 * 60)
+	dock.weather.settle(0, Vector2.ZERO, 500.0)
+	dock._sync_facility_lighting()
+	v.set_motion_enabled(true)
+	v.snap_to_environment()
+	dock.calendar.weather_override = 2 # 小雨
+	dock.weather.change_to(2, 500.0)
+	dock.weather.sample(502.0) # cloud-gathering before first drops
+	dock.conditions.weather = 2
+	dock._sync_facility_lighting()
+	var hurrying := 0
+	for r in v.residents:
+		if String(r.state) == "hurry_home":
+			hurrying += 1
+	check.call(hurrying >= 3, "when rain begins gathering, outdoor workers hurry home toward doorways (%d hurrying)" % hurrying)
+
+	# 5. Light rain settled: elders/children sheltered; adult commuters carry oil-paper umbrellas
+	dock.weather.settle(2)
+	dock._sync_facility_lighting()
+	v.snap_to_environment()
+	var rain_arch: Dictionary = v.archetype_counts(true)
+	check.call(v.umbrella_bearer_count() >= 2 and v.umbrella_bearer_count() <= 6 and v.active_pair_count() >= 1 and rain_arch.elder == 0 and rain_arch.child == 0 and v.pet_outdoor_count() == 0, "light rain shelters elders, children and pets while adults and a shared-umbrella couple carry oil-paper umbrellas (%d umbrellas)" % v.umbrella_bearer_count())
+
+	# 6. Post-rain rainbow reaction: clearing with damp ground shows rainbow and admiring crowd!
+	dock.calendar.weather_override = 0
+	dock.preview_clock(14 * 60)
+	var past := Time.get_unix_time_from_system() - 25.0
+	dock.weather.settle(6, Vector2(-1, -1), past)
+	dock.weather.change_to(0, past + 10.0)
+	dock.weather.sample(past + 25.0)
+	dock.conditions.weather = 0
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(dock.phenomena_vec.x > 0.5 and v.active_phenomenon() == "rainbow" and v.reacting_count("rainbow") >= 5, "post-rain clearing creates a rainbow that villagers stop, point and cheer at (%d reacting)" % v.reacting_count("rainbow"))
+
+	# 7. Light snow settled: umbrella/kasa adults + playful children outdoors, elders indoors
+	dock.calendar.season_override = 3
+	dock.calendar.weather_override = 4 # 小雪
+	dock.calendar.overrides = {"wind": 10, "direction": 1, "temperature": -1}
+	dock.preview_clock(12 * 60)
+	dock.refresh_environment()
+	dock.weather.settle(4)
+	dock._sync_facility_lighting()
+	v.snap_to_environment()
+	var snow_arch: Dictionary = v.archetype_counts(true)
+	var snow_styles: Array[String] = v.garment_styles_in_use()
+	check.call(v.umbrella_bearer_count() >= 2 and snow_arch.child >= 1 and snow_arch.elder == 0 and snow_styles.has("winter_coat") and snow_styles.has("mino"), "light snow outfits children in winter coats and uncovered porters in straw mino while elders stay warm indoors (%s)" % str(snow_arch))
+
+	# 8. Autumn daytime: seasonal leaf-sweeper chore activates!
+	dock.calendar.season_override = 2
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 12, "direction": 1, "temperature": 11}
+	dock.preview_clock(14 * 60)
+	dock.refresh_environment()
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v._is_resident_working("leaf_sweeper"), "autumn daytime activates the seasonal leaf-sweeping chore")
+
+	# 9. Severe weather: 大雨(6), 大雪(11), 冰雹(8), 雷阵雨(5), 飓风(9) -> 0 villagers outdoors!
+	for severe_id in [6, 11, 8, 5, 9]:
+		dock.calendar.weather_override = severe_id
+		dock.refresh_environment()
+		dock.weather.settle(severe_id)
+		dock._sync_facility_lighting()
+		v.snap_to_environment()
+		check.call(v.visible_outdoor_count() == 0 and v.pet_outdoor_count() == 0, "severe weather (%s) sends every villager and pet indoors leaving 0 outdoors" % CalendarForTest.WEATHERS[severe_id].name)
+
+	# 10. Live rapid toggle: 晴天 -> 大雨 (hurry_home) -> 晴天 (resume without getting stuck!)
+	dock.calendar.season_override = 0
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 12, "direction": 1, "temperature": 16}
+	dock.preview_clock(11 * 60)
+	dock.refresh_environment()
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.set_motion_enabled(true)
+	v.snap_to_environment()
+	dock.calendar.weather_override = 6
+	dock.refresh_environment()
+	dock.weather.settle(6)
+	dock._sync_daylight()
+	v._process(0.1)
+	dock.calendar.weather_override = 0
+	dock.refresh_environment()
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	for _step in 40:
+		v._process(0.05)
+	check.call(v.visible_outdoor_count() >= 10, "rapid storm-to-clear toggle resumes outdoor villagers smoothly without stuck hurry_home states (%d)" % v.visible_outdoor_count())
+
+	# 11. Pre-wake dawn (05:10): still asleep (0 outdoors); Dawn stirring (05:45): small early-riser crowd!
+	dock.preview_clock(5 * 60 + 10)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.visible_outdoor_count() == 0, "at 05:10 before buildings wake, villagers remain indoors (%d)" % v.visible_outdoor_count())
+	dock.preview_clock(5 * 60 + 45)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	var dawn_count: int = v.visible_outdoor_count()
+	check.call(dawn_count >= 3 and dawn_count <= int(ceilf(float(day_count) * 0.48)), "at 05:45 dawn only a small early-riser subset emerges before full daytime (%d/%d)" % [dawn_count, day_count])
+
+	# 12. Extreme wind (>= 75%) even on a clear day -> 0 villagers outdoors!
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 82, "direction": 1, "temperature": 18}
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.visible_outdoor_count() == 0, "extreme wind (>=75%%) clears all villagers indoors leaving 0 outdoors")
+
+	# 13. Summer early evening fireflies (20:10): children chase fireflies outdoors!
+	dock.calendar.season_override = 1
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 8, "direction": 1, "temperature": 24}
+	dock.preview_clock(20 * 60 + 10)
+	dock.refresh_environment()
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	var ff_arch: Dictionary = v.archetype_counts(true)
+	check.call(v.active_phenomenon() == "fireflies" and ff_arch.child >= 1 and v.reacting_count("fireflies") >= 2, "calm summer evening fireflies keep children out chasing fireflies (%d reacting)" % v.reacting_count("fireflies"))
+
+	# 14. Evening clear (20:30): headcount drops to ~30%-40% of daytime and EVERYONE carries a glowing lantern!
+	dock.preview_clock(20 * 60 + 30)
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	var eve_count: int = v.visible_outdoor_count()
+	check.call(eve_count >= 3 and eve_count <= int(ceilf(float(day_count) * 0.48)) and v.lantern_bearer_count() == eve_count, "evening reduces headcount to ~30-40%% of daytime and every outdoor villager carries a lantern (%d/%d)" % [eve_count, day_count])
+
+	# 15. Late night clear (01:30): empty street except 1 patrolling night watchman with lantern!
+	dock.preview_clock(1 * 60 + 30)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.visible_outdoor_count() == 1 and v.lantern_bearer_count() == 1, "late night leaves only 1 patrolling night watchman carrying a glowing lantern (%d)" % v.visible_outdoor_count())
+
+	# 16. Late night + severe storm: even the watchman retreats indoors (0 outdoors)!
+	dock.calendar.weather_override = 6 # 大雨
+	dock.weather.settle(6)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.visible_outdoor_count() == 0, "late night severe weather leaves 0 villagers outdoors including watchman")
+
+	# 17. Festivals & Special Events NPC linkage (Christmas Santa hats/gifts, Halloween pumpkin buckets & festive evening curfew)
+	dock.calendar.weather_override = 0
+	dock.calendar.overrides = {"wind": 10, "direction": 1, "temperature": 14}
+	dock.set_occasion_override("christmas", "")
+	dock.preview_clock(14 * 60)
+	dock.weather.settle(0)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	check.call(v.active_occasion() == "christmas" and v.festive_villager_count() >= 4, "Christmas occasion equips outdoor villagers with Santa hats and gifts (%d festive)" % v.festive_villager_count())
+	dock.set_occasion_override("halloween", "")
+	dock.preview_clock(20 * 60 + 20)
+	dock._sync_daylight()
+	v.snap_to_environment()
+	var hw_arch: Dictionary = v.archetype_counts(true)
+	check.call(v.active_occasion() == "halloween" and hw_arch.child >= 1 and v.festive_villager_count() >= 2, "Halloween evening extends child curfew with witch hats and glowing pumpkin buckets (%d festive)" % v.festive_villager_count())
+	dock.set_occasion_override("", "")
+
+	# Restore clean defaults
+	dock.calendar.season_override = -1
+	dock.calendar.weather_override = -1
+	dock.calendar.overrides.clear()
+	if prev_level > 0:
+		dock.set_headquarters_level(prev_level)
+	dock.resume_clock()
+	dock.refresh_environment()
+
+
+func _test_camp_page_sync(tree: SceneTree, check: Callable) -> void:
+	var page: Control = preload("res://scenes/ui/pages/camp_page.tscn").instantiate()
+	tree.root.add_child(page)
+	page.size = Vector2(1120, 700)
+	page.art.set_level(21)
+	page.set_environment(Vector3(0.92, 0.0, 0.0), 3, 0.2, 0.3, 1 * 60 + 30, 4, 0.0, 1.0, 0.6, 0.1, Vector3.ZERO)
+	var hq_mat: ShaderMaterial = page.art.get_node("House").material
+	var rec_mat: ShaderMaterial = page.art.recruit_sprite.material
+	check.call(hq_mat.get_shader_parameter("use_procedural_roof") == true and hq_mat.get_shader_parameter("use_procedural_light") == true, "CampPage HQ uses procedural roof and light masks")
+	check.call(float(hq_mat.get_shader_parameter("window_lit")) < 0.01 and float(hq_mat.get_shader_parameter("plaque_lit")) > 0.85, "CampPage HQ extinguishes windows at 01:30 late night while keeping doorway plaque lit")
+	check.call(float(rec_mat.get_shader_parameter("window_lit")) < 0.01 and float(rec_mat.get_shader_parameter("plaque_lit")) > 0.85, "CampPage RecruitHall syncs late-night lights-out with CampDock")
+	check.call(is_instance_valid(page.art.foreground_overlay) and page.art.foreground_overlay.get_index() > page.art.recruit_sprite.get_index(), "CampPage ForegroundOverlay draws hanging lanterns and noren above the building sprites")
+	page.queue_free()
+	await tree.process_frame
+
+
+func _test_calendar_climate_upgrade(dock: Control, check: Callable) -> void:
+	# 1) All 24 solar terms appear across the 120-day year (5 days per solar term).
+	var seen_terms := {}
+	for step in 24:
+		var term := CalendarForTest.solar_term_at(1 + step * 5)
+		seen_terms[String(term.name)] = true
+	check.call(seen_terms.size() == 24 and CalendarForTest.solar_term_at(1).name == "立春" and CalendarForTest.solar_term_at(120).name == "大寒", "annual calendar spans all 24 solar terms from 立春 to 大寒")
+	# 2) Daylight duration varies seasonally cleanly between summer solstice and winter solstice.
+	var summer_sun := CalendarForTest.sun_window_at(48)
+	var winter_sun := CalendarForTest.sun_window_at(108)
+	check.call(float(summer_sun.daylight_hours) > float(winter_sun.daylight_hours) + 2.0 and float(summer_sun.sunrise) < float(winter_sun.sunrise), "summer solstice provides longer daylight and earlier sunrise than winter solstice")
+	# 3) Continuous annual temperature eliminates sudden cross-season cliff jumps and models rain/wind cooling.
+	var spring_end := CalendarForTest.temperature_at(0, 1439, 30, 0, 0.0)
+	var summer_start := CalendarForTest.temperature_at(1, 0, 31, 0, 0.0)
+	check.call(absf(summer_start - spring_end) < 4.5, "annual temperature transitions smoothly across seasonal boundaries without cliff jumps")
+	var sunny_peak := CalendarForTest.temperature_at(1, 960, 45, 0, 0.1)
+	var storm_peak := CalendarForTest.temperature_at(1, 960, 45, 6, 0.1)
+	check.call(storm_peak < sunny_peak - 2.0, "heavy rain cools afternoon temperature compared with clear sunshine on the same day")
+	var cold_windy := CalendarForTest.feels_like_at(2.0, 0.85, 0)
+	check.call(cold_windy < 0.0, "wind chill makes cold gusty days feel noticeably colder than still air")
+	# 4) Legacy Unix-epoch negative origin (e.g. -1475082) must heal instead of pinning camp day to 1 forever.
+	dock.restore_environment({"camp_environment": {"developer": true, "origin": -1475082}, "camp_clock_offset": 0.0})
+	dock.set_game_clock(69.4 * CalendarForTest.CYCLE)
+	check.call(dock.calendar.origin == 0 and dock.conditions.day == 70, "legacy negative epoch origin heals automatically instead of sticking on Day 1 forever")

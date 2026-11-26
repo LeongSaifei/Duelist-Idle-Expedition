@@ -8,7 +8,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `monsters/*.png` | 居所怪物图鉴的 50 张 3:4 独立封面，以正式怪物像素造型为参考，使用内置 ImageGen 绘制。背景统一为浅米色纸面，便于在名录小卡上辨认轮廓。 |
+| `monsters/*.png` | 异闻图鉴（魔物卷）的 50 张 3:4 独立封面，以正式怪物像素造型为参考，使用内置 ImageGen 绘制。背景统一为浅米色纸面，便于在画册小卡上辨认轮廓。 |
 | `monsters/manifest.json` | 怪物完整 ID、角色参考、初绘提示词、统一的背景修改提示词及当前成图 SHA-256。 |
 | `humans/*.png` | 当前 50 个 Humans 本体角色各一张正式插画，使用稳定文件名 |
 | `humans/*.png.import` | Godot 导入身份与设置；运行纹理长边限制为 512，原始 PNG 保留 |
@@ -46,7 +46,7 @@ Godot --path . --script tools/ui/prepare_human_card_references.gd
 
 `character_card.gd` 保持固定输入矩形，使用独立视觉纸面与软阴影。材质位于 `assets/ui/shaders/floating_card_stock.gdshader` 和 `floating_card_shadow.gdshader`；选中抬升、指针倾斜与减少动态效果由表现脚本控制，不画进 PNG。
 
-名录布局、悬浮信息、即时拖放编队、动画右键菜单与共同比例尺统一说明在 [旅团整备](../../../docs/UI/roster-preparation.md)，避免在素材文档重复维护操作规则。
+名录布局、悬浮信息、即时拖放编队与共同比例尺统一说明在 [旅团整备](../../../docs/UI/roster-preparation.md)，图鉴画册墙与沉浸详情页见 [异闻图鉴](../../../docs/UI/codex-system-design.md) 与 [角色图鉴数据说明](../../../docs/UI/character-codex.md)，避免在素材文档重复维护操作规则。
 
 ## 验证与预览
 

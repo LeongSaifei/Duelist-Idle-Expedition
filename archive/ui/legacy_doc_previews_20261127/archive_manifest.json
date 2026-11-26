@@ -1,0 +1,131 @@
+{
+  "archive_date": "2026-11-27",
+  "archive_dir": "archive/ui/legacy_doc_previews_20261127",
+  "title": "旧版界面视觉预览截图与录屏归档（docs/UI/）",
+  "reason": "记录暗色/边框铆钉旧主题、旧像素字体（Ronin/方正）、旧列表式居所与旧本阵布局的历史预览图与 GIF（连同因 `docs/.gdignore` 已失效的 9 个 `.import` 遗留文件），不再代表当前无描边拟物界面与 `1120 × 700` 标准实机画面。",
+  "replacement": "当前界面规范见 `docs/UI/design-principles.md`；实机视觉复核可通过 `tools/ui/preview_*.gd`、`tools/ui/record_ui_motion.gd` 按需截取最新运行画面。",
+  "file_count": 20,
+  "total_bytes": 7804460,
+  "files": [
+    {
+      "original_path": "docs/UI/camp-transparent-preview.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/camp-transparent-preview.png",
+      "bytes": 183956,
+      "sha256": "272f671fd0c1c04b8c0cd520da0880d95d178cceb6f655b9801e114d5bf8c731"
+    },
+    {
+      "original_path": "docs/UI/camp-transparent-preview.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/camp-transparent-preview.png.import",
+      "bytes": 984,
+      "sha256": "55e425a51938166cc2784674fd7282a56ee4fba5f697c06e8f7141929c1f0f93"
+    },
+    {
+      "original_path": "docs/UI/character-codex-preview.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/character-codex-preview.png",
+      "bytes": 66770,
+      "sha256": "d9a0e98b4ce98890452eaa672e9fbef6c905a492f187ded95c54548b458ee240"
+    },
+    {
+      "original_path": "docs/UI/character-codex-preview.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/character-codex-preview.png.import",
+      "bytes": 981,
+      "sha256": "34432cabb1a9a26c8d72db01234a0f23e838d048dd01c69b909ec955a097dae7"
+    },
+    {
+      "original_path": "docs/UI/icon-animation-preview.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/icon-animation-preview.png",
+      "bytes": 71328,
+      "sha256": "47f2447c058f19fe0d100c3add95356af52b6c79c3ebe3498945d510106b5cbc"
+    },
+    {
+      "original_path": "docs/UI/icon-animation-preview.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/icon-animation-preview.png.import",
+      "bytes": 978,
+      "sha256": "b97a26a43b431ac784482c398517a8fb8ee2e3d9ecdf39ebdcd4b80bc5398f47"
+    },
+    {
+      "original_path": "docs/UI/icon-animations-preview.gif",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/icon-animations-preview.gif",
+      "bytes": 2670576,
+      "sha256": "c69903aff964340d5529b91126a504603e1566b0d0e88bd76ff2504d8132599e"
+    },
+    {
+      "original_path": "docs/UI/ronin-latin-specimen.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/ronin-latin-specimen.png",
+      "bytes": 33266,
+      "sha256": "af4114e6a688bbe4d4870fcf41d07d2a46682cc61f970a02cd55bb3b2c6f1f8b"
+    },
+    {
+      "original_path": "docs/UI/ronin-latin-specimen.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/ronin-latin-specimen.png.import",
+      "bytes": 972,
+      "sha256": "432eece40c3861303e61190a0d6c478fa6c655a3bf2ebb22595f2a4707f65c47"
+    },
+    {
+      "original_path": "docs/UI/roster-preparation.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/roster-preparation.png",
+      "bytes": 131082,
+      "sha256": "785ef89df8721b15eb0cbccbd62355f970f4e8185a3a85ddec083a695ca96d4d"
+    },
+    {
+      "original_path": "docs/UI/roster-preparation.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/roster-preparation.png.import",
+      "bytes": 966,
+      "sha256": "15dd7aaf332eba8896e8daa5520a0c39b17e3a15149a8451caa9d5da21e61b4f"
+    },
+    {
+      "original_path": "docs/UI/samurai-icons-preview.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-icons-preview.png",
+      "bytes": 56902,
+      "sha256": "82d774896e2e5552dc10ad95aae572c85a0fac5e600c1d649daf089c8a792588"
+    },
+    {
+      "original_path": "docs/UI/samurai-icons-preview.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-icons-preview.png.import",
+      "bytes": 975,
+      "sha256": "b2938148798d4fac78915105a5e8e6a06100414ef731f68072fceda9f8e1c9db"
+    },
+    {
+      "original_path": "docs/UI/samurai-ornament-detail.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-ornament-detail.png",
+      "bytes": 72787,
+      "sha256": "81c3e6a89f4997003ea0278d8869962949c76bb4e8c5fbd796c82ccefd2f4fe7"
+    },
+    {
+      "original_path": "docs/UI/samurai-ornament-detail.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-ornament-detail.png.import",
+      "bytes": 981,
+      "sha256": "0cf12869e9fdb5da608090f5b3d66e5212aed72af6f766c0c01cb232675e3f86"
+    },
+    {
+      "original_path": "docs/UI/samurai-theme-preview.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-theme-preview.png",
+      "bytes": 240241,
+      "sha256": "e6a14d3d63fc41d1327b4cb5090e525d967c1a41619fff575b35c0734d9d0069"
+    },
+    {
+      "original_path": "docs/UI/samurai-theme-preview.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/samurai-theme-preview.png.import",
+      "bytes": 975,
+      "sha256": "f202f2360701a760acb55fcc9cd5cc94bdad99bff0e1efdc5a29bae52a5b51d6"
+    },
+    {
+      "original_path": "docs/UI/typography-specimen.png",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/typography-specimen.png",
+      "bytes": 17329,
+      "sha256": "c0996352ccf8b84621b45a09063ab59dff41ce7c7704b1b0d3e6c6e53e05f774"
+    },
+    {
+      "original_path": "docs/UI/typography-specimen.png.import",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/typography-specimen.png.import",
+      "bytes": 968,
+      "sha256": "72f980245cbc1b77b61f25c55c7845c71fe47a312fbb4beb1081d7aab66ce1ab"
+    },
+    {
+      "original_path": "docs/UI/ui-motion-preview.gif",
+      "archived_path": "archive/ui/legacy_doc_previews_20261127/docs/UI/ui-motion-preview.gif",
+      "bytes": 4251443,
+      "sha256": "b2689358df359b781a95f63f9dc930bf504d8dd83ffd95275f54f0475ec45d02"
+    }
+  ]
+}

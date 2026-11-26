@@ -10,5 +10,3 @@ content_margin_top = 12.0
 content_margin_right = 12.0
 content_margin_bottom = 12.0
 script = ExtResource("1_cvceh")
-bg_color = Color(0.9529412, 0.92941177, 0.8627451, 1)
-border_color = Color(0.7529412, 0.7137255, 0.62352943, 1)

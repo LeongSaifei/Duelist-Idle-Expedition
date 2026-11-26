@@ -1,5 +1,7 @@
 # 后续魔物简约像素重绘
 
+[角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](sprite_list.xlsx)
+
 本轮41只魔物及其43套附属特效已全部接入游戏，过时的正式素材及制作输入已归档。
 正式PNG位于`assets/sprites/Monsters/`，SpriteFrames与角色场景位于`assets/animations/characters/Monsters/`。
 素材表已同步全部41只的正式帧数、动作、FPS、循环及资源位置。
@@ -58,13 +60,13 @@
 ## 查看已完成素材
 
 [游戏动画预览场景](../../../scenes/dev/previews/sprite_animation_preview.tscn)：在主项目中打开后按F6，可切换所有角色、动作及附属特效。角色图鉴也使用同一套正式资源。
-[独立Godot预览工程](../../../.local/artifacts/monsters-simple-20261110/review_project/project.godot)：用Godot打开后按F5，可选角色、本体/附属特效与动作，支持暂停和逐帧查看。该工程不读取游戏存档。
+本地验收时生成的独立预览工程位于 `.local/artifacts/monsters-simple-20261110/review_project/project.godot`（属 `.local/` 本地产物，不随仓库提交）；用 Godot 打开后按 F5 可选角色、本体/附属特效与动作，支持暂停和逐帧查看，不读取游戏存档。
 预览工程的`assets/sprites/Monsters/`保存已完成角色的C方案透明PNG，`assets/animations/characters/Monsters/`保存对应SpriteFrames与角色场景。
 各角色链接内保存母图、提示词、源锚点、导出清单与动态动作预览。预览GIF为了逐姿势审阅而减速；Godot资源保留实际播放速度。
 
 战斗层读取标定的逻辑身体高度和脚底锚点，保留巨兽的既有显示系数；小型魔物不会被统一放大，悬浮单位保留离地间距，血条位于可见轮廓上方。
 
-[素材像素标尺总览](../../../.local/artifacts/monsters-simple-20261110/ready_monsters_idle.png) · [待机动态总览](../../../.local/artifacts/monsters-simple-20261110/ready_monsters_idle.gif)；均从主项目正式资源采样，按统一3×像素标尺展示。
+本地审阅导出的像素标尺与待机总览路径为 `.local/artifacts/monsters-simple-20261110/ready_monsters_idle.png` 与 `.local/artifacts/monsters-simple-20261110/ready_monsters_idle.gif`（不提交）；均从主项目正式资源采样，按统一 3× 像素标尺展示。
 
 原版备份：`archive/character_revisions/monsters_simple_20261110/`。
 原始只读归档：`archive/character_assets_20261026/`。前38号、人类、灵宠不在本轮重绘范围内。

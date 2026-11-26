@@ -8,8 +8,22 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/camp_page.tscn" id="camp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/almanac_page.tscn" id="almanac"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="samurai_close"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_sky.gdshader" id="sky"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air"]
+[ext_resource type="Script" path="res://scripts/views/almanac_rain.gd" id="rain"]
+[ext_resource type="Script" path="res://scripts/views/camp_estate_backdrop.gd" id="camp_backdrop"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+resource_local_to_scene = true
+shader = ExtResource("sky")
+shader_parameter/weather_window = true
+
+[sub_resource type="ShaderMaterial" id="air_mat"]
+resource_local_to_scene = true
+shader = ExtResource("air")
+shader_parameter/opacity = 0.7
 
 [node name="ManagementPanel" type="Control"]
 layout_mode = 3
@@ -21,64 +35,42 @@ theme = ExtResource("theme")
 script = ExtResource("input")
 metadata/game_ref = "management_surface"
 
-[node name="Management" type="PanelContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("frame")
+[node name="WeatherSky" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("sky_mat")
+
+[node name="Air" type="ColorRect" parent="WeatherSky"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("air_mat")
+
+[node name="CampBackdrop" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("camp_backdrop")
+metadata/game_ref = "camp_backdrop"
+
+[node name="Management" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("frame")
 metadata/game_ref = "management"
 theme = ExtResource("theme")
 
 [node name="Layout" type="VBoxContainer" parent="Management"]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="HBoxContainer" parent="Management/Layout"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="WindowTitle" type="Label" parent="Management/Layout/Header"]
-theme_type_variation = "DisplayLabel"
-layout_mode = 2
-text = "旅团名录"
-size_flags_horizontal = 3
-mouse_filter = 0
-mouse_default_cursor_shape = 6
-metadata/game_ref = "window_title"
-
-[node name="Toast" type="Label" parent="Management/Layout/Header"]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"CaptionLabel"
-horizontal_alignment = 2
-text_overrun_behavior = 3
-mouse_filter = 1
-metadata/game_ref = "toast"
-
-[node name="MessageTimer" type="Timer" parent="Management/Layout/Header/Toast"]
-wait_time = 4.0
-one_shot = true
-
-[node name="CloseWindow" type="Button" parent="Management/Layout/Header"]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(32, 32)
-size_flags_vertical = 4
-tooltip_text = "关闭窗口 · Esc"
-metadata/game_ref = "close_window"
-icon = ExtResource("samurai_close")
-theme_override_constants/icon_max_width = 16
-
-icon_alignment = 1
-expand_icon = true
-
-[node name="HeaderDivider" type="HSeparator" parent="Management/Layout"]
-layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="Pages" type="MarginContainer" parent="Management/Layout"]
 layout_mode = 2
@@ -104,13 +96,56 @@ visible = false
 layout_mode = 2
 visible = false
 
+[node name="AlmanacPage" parent="Management/Layout/Pages" instance=ExtResource("almanac")]
+layout_mode = 2
+visible = false
+
+[node name="WindowDragStrip" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 16.0
+mouse_filter = 1
+mouse_default_cursor_shape = 6
+metadata/game_ref = "window_drag_strip"
+
+[node name="Toast" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 10.0
+offset_right = 280.0
+offset_bottom = 38.0
+theme_type_variation = &"CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 0
+mouse_filter = 2
+metadata/game_ref = "toast"
+
+[node name="MessageTimer" type="Timer" parent="Toast"]
+wait_time = 4.0
+one_shot = true
+
+[node name="CardRain" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+clip_contents = true
+script = ExtResource("rain")
+
 [node name="ManagementBlocker" type="ColorRect" parent="."]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.02, 0.025, 0.03, 0.78)
+color = Color(0.08, 0.06, 0.04, 0.56)
 metadata/game_ref = "management_blocker"
 
-[connection signal="timeout" from="Management/Layout/Header/Toast/MessageTimer" to="Management/Layout/Header/Toast" method="hide"]
+[connection signal="timeout" from="Toast/MessageTimer" to="Toast" method="hide"]

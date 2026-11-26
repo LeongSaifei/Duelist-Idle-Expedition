@@ -12,8 +12,7 @@
 
 | 目录 | 内容 | 使用方式 |
 | --- | --- | --- |
-| `originals/` | 18张原始透明 PNG 图集，如 `deco_01.png` | 保留原图，不覆盖 |
-| `originals/raw/` | 原有 JPEG 参考图 | 制作参考 |
+| `originals/` | 18张原始透明 PNG 图集，如 `deco_01.png`（早期 JPEG 参考图已归档至 `archive/backgrounds/legacy_sources_20261127/`） | 保留原图，不覆盖 |
 | `frames/<分类>/<物件>/` | 每个物件的循环 PNG 帧 | 游戏实际加载的图片 |
 | `atlases/<图集名>/` | 与对应原图严格同尺寸的完整动画图集 | 完整图集导出 |
 | `authoring/source/` | AI生成源图、居民姿势源图和实际提示词 | 离线制作输入 |

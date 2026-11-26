@@ -58,11 +58,24 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.preferences_changed.connect(save_preferences)
 	view.economy_test_requested.connect(set_economy_test)
 	view.economy_repair_requested.connect(repair_test_pollution)
+	if view.has_signal("export_save_requested"):
+		view.export_save_requested.connect(export_save_to_path)
+	if view.has_signal("import_save_requested"):
+		view.import_save_requested.connect(import_save_from_path)
+	if view.get("camp_dock") != null and model.has_method("set_climate_blessing"):
+		var sync_blessing := func(_arg = null):
+			if is_instance_valid(view) and view.get("camp_dock") != null:
+				model.set_climate_blessing(view.camp_dock.climate_blessing)
+		view.camp_dock.environment_changed.connect(sync_blessing)
+		view.camp_dock.clock_updated.connect(sync_blessing)
+		sync_blessing.call()
 	model.changed.connect(refresh)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
 	# 只有真的存在重置备份时才让"恢复"按钮亮起来，免得玩家点了才被告知没有备份。
 	view.restore_available = not saves.latest_reset_backup().is_empty()
+	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
+		view.backup_info = saves.latest_reset_backup_info()
 	if load_preferences:
 		restoring_preferences = true
 		var stored: Dictionary = preferences.read()
@@ -107,6 +120,8 @@ func perform(action: String, id: String) -> Dictionary:
 	else:
 		view.show_message(result.reason)
 	refresh()
+	if result.ok and action == "npc_interact" and is_instance_valid(view) and view.has_method("show_npc_interaction_result"):
+		view.show_npc_interaction_result(result)
 	return result
 
 func tick(delta: float) -> void:
@@ -174,6 +189,8 @@ func new_game() -> void:
 	offline_reward = {}
 	session_reset.emit()
 	view.restore_available = true
+	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
+		view.backup_info = saves.latest_reset_backup_info()
 	refresh()
 	view.reset_session()
 	view.show_message("新旅团已建立，等待远征准备。旧进度已独立备份，可从设置里的「恢复重置前的进度」取回。")
@@ -189,9 +206,50 @@ func restore_backup() -> void:
 	offline_reward = {}
 	session_reset.emit()
 	view.restore_available = not saves.latest_reset_backup().is_empty()
+	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
+		view.backup_info = saves.latest_reset_backup_info()
 	refresh()
 	view.reset_session()
 	view.show_message("已恢复重置前的进度（备份 %s）。" % String(result.file).get_file())
+
+
+## 导出当前正式进度为独立 JSON 文件（测试模式下阻止导出，避免导出污染数据）。
+func export_save_to_path(dest_path: String) -> bool:
+	if "test_mode" in model and bool(model.test_mode):
+		view.show_message("经济测试期间不导出存档；请先关闭经济测试再导出正式进度。")
+		return false
+	if not saves.has_method("export_to_file"):
+		view.show_message("当前存储后端不支持导出存档。")
+		return false
+	var err: Error = saves.export_to_file(model.export_state(), dest_path)
+	if err == OK:
+		view.show_message("已导出旅团存档至 %s。" % dest_path.get_file())
+		return true
+	view.show_message("导出存档失败（错误码 %d），请检查目标路径权限。" % err)
+	return false
+
+
+## 从外部 JSON 文件导入存档：覆盖前自动将当前进度留存为重置备份，校验失败则完全不动当前进度。
+func import_save_from_path(src_path: String) -> bool:
+	if not saves.has_method("import_from_file"):
+		view.show_message("当前存储后端不支持导入存档。")
+		return false
+	if "test_mode" in model and bool(model.test_mode):
+		set_economy_test(false)
+	var result: Dictionary = saves.import_from_file(src_path, model.export_state())
+	if not bool(result.ok):
+		view.show_message(String(result.reason))
+		return false
+	model.restore_state(result.state)
+	offline_reward = {}
+	session_reset.emit()
+	view.restore_available = not saves.latest_reset_backup().is_empty()
+	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
+		view.backup_info = saves.latest_reset_backup_info()
+	refresh()
+	view.reset_session()
+	view.show_message("已导入旅团存档（%s），原进度已自动留存为旧档备份。" % src_path.get_file())
+	return true
 
 func save_preferences(values: Dictionary) -> void:
 	if not restoring_preferences and preferences.write(values) != OK:
@@ -221,4 +279,8 @@ func dispose() -> void:
 			[view.economy_repair_requested, repair_test_pollution]]:
 			if pair[0].is_connected(pair[1]):
 				pair[0].disconnect(pair[1])
+		if view.has_signal("export_save_requested") and view.export_save_requested.is_connected(export_save_to_path):
+			view.export_save_requested.disconnect(export_save_to_path)
+		if view.has_signal("import_save_requested") and view.import_save_requested.is_connected(import_save_from_path):
+			view.import_save_requested.disconnect(import_save_from_path)
 	view = null

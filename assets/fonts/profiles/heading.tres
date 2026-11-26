@@ -1,10 +1,16 @@
 [gd_resource type="FontVariation" format=3 uid="uid://rb4diagagxgx"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/runtime/noto_sans_sc.res" id="latin"]
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/crimson_pro.res" id="1_dsvc6"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/noto_serif_sc_550.tres" id="2_to4qd"]
 
 [resource]
-resource_name = "UI Heading / Noto Sans SC"
-base_font = ExtResource("latin")
+resource_name = "UI Heading / Crimson Pro + Noto Serif SC"
+fallbacks = Array[Font]([ExtResource("2_to4qd")])
+base_font = ExtResource("1_dsvc6")
 variation_opentype = {
-2003265652: 550.0
+2003265652: 580.0
+}
+opentype_features = {
+1819178349: 1,
+1953396077: 1
 }

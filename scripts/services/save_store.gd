@@ -2,12 +2,17 @@ extends RefCounted
 ## Versioned JSON saves. A validated prior save is kept as a recovery copy.
 const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
+const Codex = preload("res://scripts/models/codex.gd")
+const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 ## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
 const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-const CURRENT_VERSION := 6
+##   v5 槽位身份 / v6 待领成就 / v7 建营时间戳 / v8 建营首日日期与营历每日产出账本 / v9 异闻图鉴 / v10 营地邻里情谊
+const CURRENT_VERSION := 10
+const MAX_DAILY_LOGS := 400
+const DAILY_LOG_KEYS := ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metals", "offline_s", "battles"]
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
 ## 1.22^199 已经远超任何人类能刷到的量，写坏到超过它也说明文件被动过了。
 const MAX_CAMP_SAVED := 200
@@ -51,6 +56,55 @@ func restore_latest() -> Dictionary:
 	if error != OK:
 		return {"ok": false, "reason": "恢复写入失败（错误码 %d），当前进度未变。" % error, "state": {}}
 	return {"ok": true, "reason": "", "state": data, "file": file}
+
+
+## 返回最近一次重置/导入前备份的元信息（路径与 unix 秒级时间戳），供档案页展示。
+func latest_reset_backup_info() -> Dictionary:
+	var file := latest_reset_backup()
+	if file.is_empty():
+		return {}
+	var prefix := path.get_file() + RESET_PREFIX
+	var tail := file.get_file().trim_prefix(prefix)
+	var parts := String(tail).split(".")[0].split("-")
+	var unix_ts := int(parts[0]) if parts.size() >= 1 and parts[0].is_valid_int() else 0
+	return {"path": file, "name": file.get_file(), "unix": unix_ts}
+
+
+## 导出当前有效存档到指定路径（原子写入，不改动主存档）。
+func export_to_file(state: Dictionary, dest_path: String) -> Error:
+	if dest_path.strip_edges().is_empty() or validate(state).is_empty():
+		return ERR_INVALID_DATA
+	var saved := state.duplicate(true)
+	saved.last_seen = maxi(int(saved.last_seen), int(Time.get_unix_time_from_system()))
+	var tmp := dest_path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(saved, "\t"))
+	file.flush()
+	var err := file.get_error()
+	file.close()
+	if err != OK:
+		return err
+	return DirAccess.rename_absolute(tmp, dest_path)
+
+
+## 从外部 JSON 文件导入存档：严格校验并自动迁移旧版本，覆盖前先把当前进度备份为 .before-reset。
+func import_from_file(src_path: String, current_state: Dictionary) -> Dictionary:
+	if not writable:
+		return {"ok": false, "reason": "当前存档受到版本保护，无法导入。", "state": {}}
+	if src_path.strip_edges().is_empty() or not FileAccess.file_exists(src_path):
+		return {"ok": false, "reason": "找不到指定的存档文件。", "state": {}}
+	var raw: Variant = _decode(src_path)
+	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
+		return {"ok": false, "reason": "该存档来自更新版本，无法导入。", "state": {}}
+	var data := validate(raw)
+	if data.is_empty():
+		return {"ok": false, "reason": "所选文件不是有效的远征旅团存档，当前进度未受影响。", "state": {}}
+	var err := replace_with_backup(current_state, data)
+	if err != OK:
+		return {"ok": false, "reason": warning if not warning.is_empty() else ("导入写入失败（错误码 %d）。" % err), "state": {}}
+	return {"ok": true, "reason": "", "state": data, "file": src_path}
 
 
 ## 重置前备份是 `<存档名>.before-reset-<unix>-<usec>.json`，这里取最近的一份。
@@ -152,7 +206,7 @@ static func validate(raw: Variant) -> Dictionary:
 		"metals": [0, Data.METAL_CAP], "camp": [1, MAX_CAMP_SAVED],
 		"region": [0, Data.REGIONS.size() - 1], "unlocked": [0, Data.REGIONS.size() - 1],
 		"stage": [1, Data.STAGES_PER_REGION], "wins": [0, 1000000000],
-		"last_seen": [0, 4102444800]}
+		"last_seen": [0, 4102444800], "created_at": [1, 4102444800]}
 	var result := Data.starting_state()
 	for key in bounds:
 		if not _whole(source.get(key), bounds[key][0], bounds[key][1]):
@@ -304,6 +358,62 @@ static func validate(raw: Variant) -> Dictionary:
 			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
 			talents[key] = block
 	result.talents = talents
+	# 建营首日日期（YYYY-MM-DD）：记录玩家第一天玩的真实日期。缺省时由 created_at 推算。
+	var first_date_raw: Variant = source.get("first_play_date", "")
+	if first_date_raw is String and Data.is_valid_date_string(String(first_date_raw)):
+		result["first_play_date"] = String(first_date_raw)
+	elif source.has("first_play_date") and not (first_date_raw is String and String(first_date_raw).is_empty()):
+		return {}
+	else:
+		result["first_play_date"] = Data.date_string_from_unix(int(result.created_at))
+	# 营历累计有效时长（在线 + 有收益挂机秒数）：驱动游戏年/季/日与昼夜时刻。
+	if source.has("game_seconds"):
+		var raw_gs: Variant = source.get("game_seconds")
+		if not (raw_gs is int or raw_gs is float) or not is_finite(float(raw_gs)) or float(raw_gs) < 0.0 or float(raw_gs) > 1000000000000.0:
+			return {}
+		result["game_seconds"] = float(raw_gs)
+	else:
+		result["game_seconds"] = Data.STARTING_DAY_SECONDS + float(clampi(int(result.last_seen) - int(result.created_at), 0, Data.OFFLINE_CAP_SECONDS))
+	# 营历每日产出记录（按建营第 N 天索引）：挂机与在线产出均按营历日（20 分钟/天）累计。
+	var daily_logs: Dictionary = {}
+	if source.has("daily_logs"):
+		var raw_logs: Variant = source.get("daily_logs")
+		if not raw_logs is Dictionary or raw_logs.size() > MAX_DAILY_LOGS:
+			return {}
+		for day_key in raw_logs:
+			if not day_key is String or not String(day_key).is_valid_int() or int(day_key) < 1 or int(day_key) > 10000000:
+				return {}
+			var entry: Variant = raw_logs[day_key]
+			if not entry is Dictionary:
+				return {}
+			var cleaned := {}
+			for field in DAILY_LOG_KEYS:
+				if entry.has(field):
+					if not _whole(entry[field], 0, 1000000000000):
+						return {}
+					var amount := int(entry[field])
+					if amount > 0:
+						cleaned[field] = amount
+			if not cleaned.is_empty():
+				daily_logs[String(day_key)] = cleaned
+	result["daily_logs"] = daily_logs
+	# 营地邻里情谊（v10）：旧档省略时初始化为空记录，存在时按白名单校验形状。
+	if source.has("npc_bonds"):
+		var bonds_data := _npc_bonds_block(source.get("npc_bonds", null))
+		if bonds_data.is_empty():
+			return {}
+		result["npc_bonds"] = bonds_data
+	else:
+		result["npc_bonds"] = CampNpcs.default_state()
+	# 异闻图鉴（v9/v10）：旧档或省略字段时从 cleared/roster/npc_bonds 补齐；存在时按白名单校验形状。
+	if source.has("codex"):
+		var codex_data := _codex_block(source.get("codex", null))
+		if codex_data.is_empty():
+			return {}
+		result.codex = codex_data
+	else:
+		result.codex = Codex.default_state()
+	Codex.sync_from_progress(result, false)
 	# 营火天花板（camp_cap）与等级硬墙（level_cap）都**不在这里夹紧**。
 	# 理由：它们是"还能不能继续涨"的闸门，不是"已经涨到多少"的合法性判据。
 	# 老存档本来就可能有比新规则更高的营火/等级，夹一刀等于白送一次数据丢失；
@@ -365,7 +475,122 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		# Older versions paid every recorded unlock immediately.
 		migrated.version = 6
 		migrated.pending_achievement_rewards = []
+	if int(migrated.version) == 6:
+		migrated.version = 7
+		var last: Variant = migrated.get("last_seen")
+		migrated.created_at = int(last) if _whole(last, 1, 4102444800) else int(Time.get_unix_time_from_system())
+	if int(migrated.version) == 7:
+		migrated.version = 8
+		var created: int = int(migrated.get("created_at", int(Time.get_unix_time_from_system())))
+		var seen: int = int(migrated.get("last_seen", created))
+		if not (migrated.get("first_play_date") is String and Data.is_valid_date_string(String(migrated.get("first_play_date")))):
+			migrated["first_play_date"] = Data.date_string_from_unix(created)
+		if not (migrated.get("game_seconds") is int or migrated.get("game_seconds") is float):
+			migrated["game_seconds"] = Data.STARTING_DAY_SECONDS + float(clampi(seen - created, 0, Data.OFFLINE_CAP_SECONDS))
+		if not migrated.get("daily_logs") is Dictionary:
+			migrated["daily_logs"] = {}
+	if int(migrated.version) == 8:
+		migrated.version = 9
+		Codex.sync_from_progress(migrated, false)
+	if int(migrated.version) == 9:
+		migrated.version = 10
+		if not migrated.get("npc_bonds") is Dictionary:
+			migrated["npc_bonds"] = CampNpcs.default_state()
+		Codex.sync_from_progress(migrated, false)
 	return migrated
+
+
+static func _npc_bonds_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var entries_raw: Variant = source.get("entries", {})
+	if not entries_raw is Dictionary or (entries_raw as Dictionary).size() > 64:
+		return {}
+	if not _whole(source.get("daily_tokens_day", 1), 1, 10000000):
+		return {}
+	if not _whole(source.get("daily_tokens_used", 0), 0, 100):
+		return {}
+	var entries := {}
+	for key in entries_raw:
+		if not key is String or not CampNpcs.is_known(String(key)) or not entries_raw[key] is Dictionary:
+			return {}
+		var row: Dictionary = entries_raw[key]
+		if not row.get("met", false) is bool:
+			return {}
+		if not _whole(row.get("bond", 0), 0, 999999):
+			return {}
+		if not _whole(row.get("talks", 0), 0, 1000000) or not _whole(row.get("gifts", 0), 0, 1000000) or not _whole(row.get("stories", 0), 0, 1000000):
+			return {}
+		var bond := int(row.get("bond", 0))
+		entries[String(key)] = {
+			"met": bool(row.get("met", false)) or bond > 0,
+			"bond": bond,
+			"talks": int(row.get("talks", 0)),
+			"gifts": int(row.get("gifts", 0)),
+			"stories": int(row.get("stories", 0)),
+		}
+	return {
+		"entries": entries,
+		"daily_tokens_day": int(source.get("daily_tokens_day", 1)),
+		"daily_tokens_used": int(source.get("daily_tokens_used", 0)),
+	}
+
+
+static func _codex_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var monsters_raw: Variant = source.get("monsters", {})
+	var humans_raw: Variant = source.get("humans", {})
+	var neighbors_raw: Variant = source.get("neighbors", {})
+	var claimed_raw: Variant = source.get("claimed_milestones", [])
+	if not monsters_raw is Dictionary or not humans_raw is Dictionary or not neighbors_raw is Dictionary or not claimed_raw is Array:
+		return {}
+	if monsters_raw.size() > 256 or humans_raw.size() > 256 or neighbors_raw.size() > 64 or claimed_raw.size() > 64:
+		return {}
+	var monsters := {}
+	for key in monsters_raw:
+		if not key is String or key.is_empty() or not monsters_raw[key] is Dictionary:
+			return {}
+		var row: Dictionary = monsters_raw[key]
+		if not row.get("seen", false) is bool or not row.get("defeated", false) is bool or not row.get("unread", false) is bool:
+			return {}
+		if not _whole(row.get("kills", 0), 0, 1000000000):
+			return {}
+		var defeated := bool(row.get("defeated", false))
+		monsters[key] = {
+			"seen": bool(row.get("seen", false)) or defeated,
+			"defeated": defeated,
+			"kills": int(row.get("kills", 0)),
+			"unread": bool(row.get("unread", false)),
+		}
+	var humans := {}
+	for key in humans_raw:
+		if not key is String or key.is_empty() or not humans_raw[key] is Dictionary:
+			return {}
+		var row: Dictionary = humans_raw[key]
+		if not row.get("recruited", false) is bool or not row.get("unread", false) is bool:
+			return {}
+		humans[key] = {
+			"recruited": bool(row.get("recruited", false)),
+			"unread": bool(row.get("unread", false)),
+		}
+	var neighbors := {}
+	for key in neighbors_raw:
+		if not key is String or not CampNpcs.is_known(String(key)) or not neighbors_raw[key] is Dictionary:
+			return {}
+		var row: Dictionary = neighbors_raw[key]
+		if not row.get("met", false) is bool or not row.get("unread", false) is bool:
+			return {}
+		neighbors[String(key)] = {
+			"met": bool(row.get("met", false)),
+			"unread": bool(row.get("unread", false)),
+		}
+	var claimed: Array = []
+	for id in claimed_raw:
+		if not id is String or not Codex.is_known_milestone(id) or claimed.has(id):
+			return {}
+		claimed.append(id)
+	return {"monsters": monsters, "humans": humans, "neighbors": neighbors, "claimed_milestones": claimed}
 
 
 ## v1→v2：50 级压到 20 级（按 2.5 折算），补上秘银与专精字段。

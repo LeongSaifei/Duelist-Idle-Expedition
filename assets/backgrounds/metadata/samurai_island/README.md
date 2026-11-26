@@ -1,5 +1,7 @@
 # 武士空岛 · 2.5D 完整场景参考
 
+[背景素材目录](../../README.md) · [地图美术编辑器](../../../../docs/battle/MAP_ART_EDITOR.md)
+
 本包依据用户的 Japanese Floating Island Arena 规格，以内置 imagegen 生成完整 RGBA 场景。1536×1024，透明背景；包括斜俯视木地板与白砂、自然溪流、木桥和瀑布、注连绳石柱、鸟居、枫松、石灯、断崖、古根和云雾。
 
 - 运行图片：`assets/backgrounds/frames/samurai_island/arena.png`

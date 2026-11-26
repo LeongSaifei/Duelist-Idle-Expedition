@@ -25,6 +25,8 @@ const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
 const OverlayScrollTests = preload("res://tests/ui/test_overlay_scroll.gd")
 const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
+const CodexTests = preload("res://tests/ui/test_codex.gd")
+const CampNpcTests = preload("res://tests/ui/test_camp_npcs.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
 var failures := 0
 var checks := 0
@@ -86,6 +88,8 @@ func _run() -> void:
 	await RosterDragTests.new().run(self, check)
 	await OverlayScrollTests.new().run(self, check)
 	await AchievementLayoutTests.new().run(self, check)
+	await CodexTests.new().run(self, check)
+	await CampNpcTests.new().run(self, check)
 	await CampDockTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	AchievementArtTests.new().run(self, check)
@@ -107,8 +111,8 @@ func _test_window_layout() -> void:
 		for scale in [1.0, 1.25, 1.5, 2.0]:
 			var plan := WindowLayout.plan(usable, scale)
 			var fits: bool = usable.encloses(plan.dock) and usable.encloses(plan.management) and usable.encloses(plan.map) and usable.encloses(plan.dialog) and usable.encloses(plan.floating) and usable.encloses(plan.concealed)
-			var accessible: bool = plan.management.size.x / plan.scale >= 759 and plan.management.size.y / plan.scale >= 299
-			check(fits and accessible and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% without overlapping dock" % [usable, scale * 100])
+			var fixed_canvas: bool = plan.management_canvas == Vector2i(1120, 700) and plan.management.size.x > 0 and plan.management.size.y > 0 and absf(float(plan.management.size.x) / float(plan.management.size.y) - 1.6) <= 0.03
+			check(fits and fixed_canvas and plan.management.end.y < plan.dock.position.y, "window layout fits %s at %d%% with fixed 1120x700 canvas without overlapping dock" % [usable, scale * 100])
 			check(plan.dock.position.x == usable.position.x and plan.dock.end == usable.end, "camp spans the full usable width and touches the bottom at %s / %d%%" % [usable, scale * 100])
 			check(plan.dock_canvas == Vector2i(1280, 160) and absf(float(plan.dock.size.x) / 8.0 - plan.dock.size.y) <= 0.5, "camp retains its fixed 8:1 ratio across displays and DPI at %s / %d%%" % [usable, scale * 100])
 			var uniform := true
@@ -991,6 +995,113 @@ func _test_achievements() -> void:
 	check(secret_done.call(swept, "all_clear"), "achievement: the first three completed regions unlock 走遍三境")
 	swept.cleared.pop_back()
 	check(not secret_done.call(swept, "all_clear"), "achievement: one missing stage keeps 走遍三境 locked")
+
+	# 新增公开成就（远征推图、首锻、满编出战、五境决斗）
+	var clear_state: Dictionary = secret_state.call()
+	check(not secret_done.call(clear_state, "first_clear"), "achievement: 初踏征途 stays locked before any clear")
+	clear_state.cleared = [Data.stage_id(0, 1)]
+	check(secret_done.call(clear_state, "first_clear"), "achievement: clearing any first stage unlocks 初踏征途")
+	check(not secret_done.call(clear_state, "first_duel"), "achievement: a normal stage does not unlock 初克强敌")
+	clear_state.cleared.append(Data.stage_id(0, Data.DUEL_STAGE))
+	check(secret_done.call(clear_state, "first_duel"), "achievement: clearing a region duel unlocks 初克强敌")
+	for r in range(1, 4):
+		clear_state.cleared.append(Data.stage_id(r, Data.DUEL_STAGE))
+	check(not secret_done.call(clear_state, "duels_5"), "achievement: four region duels keep 五境扬名 locked")
+	clear_state.cleared.append(Data.stage_id(4, Data.DUEL_STAGE))
+	check(secret_done.call(clear_state, "duels_5"), "achievement: five region duels unlock 五境扬名")
+
+	var forge_state: Dictionary = secret_state.call()
+	check(not secret_done.call(forge_state, "forge_first"), "achievement: 开炉淬火 stays locked at +0 gear")
+	forge_state.roster[0].gear = 1
+	check(secret_done.call(forge_state, "forge_first"), "achievement: forging any gear to +1 unlocks 开炉淬火")
+
+	var party_state: Dictionary = secret_state.call()
+	party_state.party = ["knight", "ranger", "cleric", "mage"]
+	check(not secret_done.call(party_state, "full_party"), "achievement: four deployed members keep 五骑齐发 locked")
+	party_state.party.append("rogue")
+	check(secret_done.call(party_state, "full_party"), "achievement: deploying five members unlocks 五骑齐发")
+
+	# 新增秘闻：天选之人 / 精兵简政 / 安土重迁
+	var chosen: Dictionary = secret_state.call()
+	chosen.roster[0].talent = {"hp": 1.12, "atk": 1.00, "spd": 1.05}
+	check(not secret_done.call(chosen, "peerless"), "achievement: great talent alone does not unlock 天选之人")
+	chosen.roster[0].talent = {"hp": 1.18, "atk": 1.00, "spd": 1.00}
+	check(secret_done.call(chosen, "peerless"), "achievement: a peerless talent member unlocks 天选之人")
+
+	var trio: Dictionary = secret_state.call()
+	trio.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
+	check(secret_done.call(trio, "minimalist"), "achievement: clearing a duel with only the initial 3 members unlocks 精兵简政")
+	trio.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
+	check(not secret_done.call(trio, "minimalist"), "achievement: recruiting a 4th member breaks 精兵简政")
+
+	var homebody: Dictionary = secret_state.call()
+	homebody.camp = Data.CAMP_CAP_BASE - 1
+	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.11 keeps 安土重迁 locked")
+	homebody.camp = Data.CAMP_CAP_BASE
+	check(secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.12 with zero cleared stages unlocks 安土重迁")
+	homebody.cleared = [Data.stage_id(0, 1)]
+	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: clearing any stage breaks 安土重迁")
+
+	# 天气与四季成就（观云识天 / 四时更迭 / 阅尽晴雪 / 风雨无阻 / 月下试剑）
+	var climate_state: Dictionary = secret_state.call()
+	climate_state.game_seconds = 400.0
+	check(not secret_done.call(climate_state, "weather_6"), "achievement: day 1 keeps 观云识天 locked")
+	check(not secret_done.call(climate_state, "four_seasons"), "achievement: spring keeps 四时更迭 locked")
+	check(not secret_done.call(climate_state, "all_weathers"), "achievement: day 1 keeps 阅尽晴雪 locked")
+	climate_state.game_seconds = 14.5 * float(Data.CAMP_DAY_SECONDS) # Day 15 (6 distinct weathers)
+	check(secret_done.call(climate_state, "weather_6"), "achievement: experiencing 6 weather types unlocks 观云识天")
+	check(not secret_done.call(climate_state, "four_seasons"), "achievement: day 15 keeps 四时更迭 locked")
+	climate_state.game_seconds = 90.5 * float(Data.CAMP_DAY_SECONDS) # Day 91 (Winter Day 1 -> all 4 seasons)
+	check(secret_done.call(climate_state, "four_seasons"), "achievement: reaching winter after spring/summer/autumn unlocks 四时更迭")
+	climate_state.game_seconds = 239.5 * float(Data.CAMP_DAY_SECONDS) # Day 240 (all 17 weathers incl. hail/hurricane/fog/frost/sunshower/sleet)
+	check(secret_done.call(climate_state, "all_weathers"), "achievement: experiencing all 17 camp weathers unlocks 阅尽晴雪")
+
+	# 岁时风物专类（天气/节气/历年/节假日/特殊事件成就与节气冬节秘闻）
+	var almanac_ach: Dictionary = secret_state.call()
+	almanac_ach.game_seconds = 400.0 # Day 1: 立春 + 元日新年 (1 festival, 0 events, 1 solar term)
+	check(not secret_done.call(almanac_ach, "weather_12") and not secret_done.call(almanac_ach, "solar_terms_6") and not secret_done.call(almanac_ach, "solar_terms_24") and not secret_done.call(almanac_ach, "full_year") and not secret_done.call(almanac_ach, "festival_2") and not secret_done.call(almanac_ach, "festival_all") and not secret_done.call(almanac_ach, "event_all") and not secret_done.call(almanac_ach, "festival_battle"), "achievement: day 1 keeps all 岁时风物 category achievements locked")
+	almanac_ach.game_seconds = 14.5 * float(Data.CAMP_DAY_SECONDS) # Day 15 (Spring Day 15 = 花见樱祭 -> 2 festivals)
+	check(secret_done.call(almanac_ach, "festival_2"), "achievement: experiencing 2 camp festivals unlocks 佳节频逢")
+	almanac_ach.game_seconds = 25.5 * float(Data.CAMP_DAY_SECONDS) # Day 26 (6th solar term 谷雨)
+	check(secret_done.call(almanac_ach, "solar_terms_6") and not secret_done.call(almanac_ach, "solar_terms_24"), "achievement: experiencing 6 solar terms unlocks 初识节候")
+	almanac_ach.game_seconds = 119.5 * float(Data.CAMP_DAY_SECONDS) # Day 120 (Year 1 Winter Day 30 = 除夜岁末 -> 24 terms, 8 festivals, 4 events, >=12 weathers, but still Year 1)
+	check(secret_done.call(almanac_ach, "weather_12") and secret_done.call(almanac_ach, "solar_terms_24") and secret_done.call(almanac_ach, "festival_all") and secret_done.call(almanac_ach, "event_all") and not secret_done.call(almanac_ach, "full_year"), "achievement: completing Year 1 Winter Day 30 unlocks 风云变幻, 二十四番, 岁时同欢, 四方雅集 while keeping 岁华一轮 locked until Year 2")
+	almanac_ach.game_seconds = 120.5 * float(Data.CAMP_DAY_SECONDS) # Day 121 (Year 2 Spring Day 1)
+	check(secret_done.call(almanac_ach, "full_year"), "achievement: entering Year 2 (Day 121) unlocks 岁华一轮")
+
+	var holiday_fight: Dictionary = secret_state.call()
+	holiday_fight.daily_logs = {"2": {"battles": 1}} # Day 2 is ordinary spring day (numeric save key)
+	check(not secret_done.call(holiday_fight, "festival_battle") and not secret_done.call(holiday_fight, "christmas_battle") and not secret_done.call(holiday_fight, "solstice_battle"), "achievement: fighting on an ordinary day keeps festival and solstice battle achievements locked")
+	holiday_fight.daily_logs = {"115": {"battles": 1}} # Day 115 = Year 1 Winter Day 25 (圣夜圣诞, numeric save key!)
+	check(secret_done.call(holiday_fight, "festival_battle") and secret_done.call(holiday_fight, "christmas_battle") and not secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Christmas (numeric daily_logs key 115) unlocks 佳节挥锋 and 雪夜赠礼")
+	holiday_fight.daily_logs = {"1-4-16": {"battles": 1}} # Year 1 Winter Day 16 = 冬至
+	check(secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Winter Solstice unlocks 二至论剑")
+
+	var weather_fight: Dictionary = secret_state.call()
+	weather_fight.daily_logs = {"1-1-01": {"battles": 1}} # Day 1 is calm spring day, not full moon
+	check(not secret_done.call(weather_fight, "storm_battle"), "achievement: fighting on a calm day keeps 风雨无阻 locked")
+	check(not secret_done.call(weather_fight, "moonlit_battle"), "achievement: fighting on day 1 keeps 月下试剑 locked")
+	weather_fight.daily_logs = {"1-1-15": {"battles": 0}} # zero battles on day 15 should not trigger
+	check(not secret_done.call(weather_fight, "storm_battle") and not secret_done.call(weather_fight, "moonlit_battle"),
+		"achievement: zero battles on a storm or full-moon day keeps battle secrets locked")
+	weather_fight.daily_logs = {"1-1-15": {"battles": 1}} # Day 15 is both severe weather and full moon (望月)
+	check(secret_done.call(weather_fight, "storm_battle"), "achievement: winning a battle on a severe weather day unlocks 风雨无阻")
+	check(secret_done.call(weather_fight, "moonlit_battle"), "achievement: winning a battle on a full moon day unlocks 月下试剑")
+
+	# 图鉴成就（初识百怪 / 群魔尽录 / 四脉伏首）
+	var codex_state: Dictionary = secret_state.call()
+	codex_state.cleared = [Data.stage_id(0, 1), Data.stage_id(0, 2), Data.stage_id(0, 3)] # 4 regular enemies
+	check(not secret_done.call(codex_state, "codex_half"), "achievement: 4 regular enemies keep 初识百怪 locked")
+	codex_state.cleared.append_array([Data.stage_id(0, 5), Data.stage_id(1, 5), Data.stage_id(2, 5)]) # +3 bosses = 7
+	check(secret_done.call(codex_state, "codex_half"), "achievement: recording 7 distinct expedition enemies unlocks 初识百怪")
+	check(not secret_done.call(codex_state, "codex_boss_hunter"), "achievement: missing undead and inferno bosses keeps 四脉伏首 locked")
+	codex_state.cleared.append_array([Data.stage_id(6, 5), Data.stage_id(8, 5)]) # +Undead & Inferno bosses
+	check(secret_done.call(codex_state, "codex_boss_hunter"), "achievement: defeating bosses of all 4 factions unlocks 四脉伏首")
+	check(not secret_done.call(codex_state, "codex_complete"), "achievement: partial boss roster keeps 群魔尽录 locked")
+	for r in Data.REGIONS.size():
+		if not codex_state.cleared.has(Data.stage_id(r, Data.DUEL_STAGE)):
+			codex_state.cleared.append(Data.stage_id(r, Data.DUEL_STAGE))
+	check(secret_done.call(codex_state, "codex_complete"), "achievement: recording all 14 expedition enemies unlocks 群魔尽录")
 
 	# 同归于尽：判定只看存档里有没有"换家"记录，记录本身由远征结算写。
 	var mutual_state: Dictionary = secret_state.call()

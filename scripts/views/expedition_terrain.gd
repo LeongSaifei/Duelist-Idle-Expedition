@@ -44,13 +44,15 @@ func _draw() -> void:
 	var start:=floori((view.scroll_offset-8)/4.0)*4
 	var finish:=ceili((view.scroll_offset+view.size.x+12)/4.0)*4
 	for world_x in range(start,finish+1,4):
-		profile.append(Vector2(world_x-view.scroll_offset,roundf(surface_y(world_x))))
+		profile.append(Vector2(world_x-view.scroll_offset,floorf(surface_y(world_x)*0.5)*2.0))
 	_band(profile,0,1000)
-	var first:=floori((view.scroll_offset-20)/32.0)
-	var last:=ceili((view.scroll_offset+view.size.x+20)/32.0)
+	var first:=floori((view.scroll_offset-20)/36.0)
+	var last:=ceili((view.scroll_offset+view.size.x+20)/36.0)
 	for index in range(first,last+1):
-		var world_x:=index*32.0
-		var x: float=world_x-view.scroll_offset
-		var y:=surface_y(world_x)
-		if index%3==0:
-			draw_line(Vector2(x,y+2),Vector2(x+7,y+2),_color(world_x,1).lightened(.15)*Color(1,1,1,.45),1)
+		var world_x:=index*36.0
+		var x: float=floorf((world_x-view.scroll_offset)*0.5)*2.0
+		var y:=floorf(surface_y(world_x)*0.5)*2.0
+		if index%2==0:
+			draw_rect(Rect2(Vector2(x,y+2),Vector2(6,2)),_color(world_x,1).lightened(.16)*Color(1,1,1,.55))
+		elif index%5==0:
+			draw_rect(Rect2(Vector2(x,y+4),Vector2(4,2)),_color(world_x,2).darkened(.15)*Color(1,1,1,.45))

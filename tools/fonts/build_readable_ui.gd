@@ -1,41 +1,86 @@
 extends SceneTree
-## Embed the licensed SC font for clean-start/export loads, preserving profile UIDs.
+## Embed licensed dual numeral/Latin fonts + Noto SC CJK fallbacks for clean-start/export loads,
+## preserving all six profile UIDs:
+## - Serif / Ritual roles (display/heading/section): Crimson Pro (wght=580, tnum=1, lnum=1) -> Noto Serif SC (wght=550)
+## - Sans / Utility roles (body/action/caption):     IBM Plex Sans (wght=480, tnum=1)       -> Noto Sans SC (wght=450)
+
+func _save_runtime(source: String, target: String) -> void:
+	var font := FontFile.new()
+	font.data = FileAccess.get_file_as_bytes(source)
+	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	font.hinting = TextServer.HINTING_LIGHT
+	font.set_meta("source_file", source)
+	var previous := ResourceLoader.get_resource_uid(target) if FileAccess.file_exists(target) else ResourceUID.INVALID_ID
+	assert(ResourceSaver.save(font, target, ResourceSaver.FLAG_COMPRESS) == OK)
+	if previous != ResourceUID.INVALID_ID:
+		ResourceSaver.set_uid(target, previous)
+
+func _save_cjk_fallback(runtime_path: String, target: String, weight: float, label: String) -> FontVariation:
+	var ts := TextServerManager.get_primary_interface()
+	var weight_tag := ts.name_to_tag("wght")
+	var tnum_tag := ts.name_to_tag("tnum")
+	var base: FontFile = ResourceLoader.load(runtime_path, "FontFile", ResourceLoader.CACHE_MODE_IGNORE)
+	var variation := FontVariation.new()
+	variation.resource_name = label
+	variation.base_font = base
+	variation.variation_opentype = {weight_tag: weight}
+	variation.opentype_features = {tnum_tag: 1}
+	var previous := ResourceLoader.get_resource_uid(target) if FileAccess.file_exists(target) else ResourceUID.INVALID_ID
+	assert(ResourceSaver.save(variation, target) == OK)
+	if previous != ResourceUID.INVALID_ID:
+		ResourceSaver.set_uid(target, previous)
+	return ResourceLoader.load(target, "FontVariation", ResourceLoader.CACHE_MODE_IGNORE)
+
 func _initialize() -> void:
-	var font:=FontFile.new()
-	var source:="res://assets/fonts/noto/NotoSansSC-VF.ttf"
-	font.data=FileAccess.get_file_as_bytes(source)
-	font.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-	font.hinting=TextServer.HINTING_LIGHT
-	font.set_meta("source_file",source)
-	var target:="res://assets/fonts/runtime/noto_sans_sc.res"
-	var previous:=ResourceLoader.get_resource_uid(target) if FileAccess.file_exists(target) else ResourceUID.INVALID_ID
-	assert(ResourceSaver.save(font,target,ResourceSaver.FLAG_COMPRESS)==OK)
-	if previous!=ResourceUID.INVALID_ID:ResourceSaver.set_uid(target,previous)
-	for role in ["caption","body","action","section","heading","display"]:
-		var path: String="res://assets/fonts/profiles/"+role+".tres"
-		var text:=FileAccess.get_file_as_string(path)
-		var identity:=RegEx.new();identity.compile('uid="(uid://[^"]+)"')
-		var match_uid:=identity.search(text.get_slice("\n",0))
-		var profile_uid: String=match_uid.get_string(1) if match_uid else ""
-		var lines:=text.split("\n")
-		for i in lines.size():
-			if lines[i].contains("id=\"latin\""):
-				lines[i]="[ext_resource type=\"FontFile\" path=\""+target+"\" id=\"latin\"]"
-			elif lines[i].begins_with("resource_name ="):
-				lines[i]="resource_name = \"UI "+role.capitalize()+" / Noto Sans SC\""
-		var file:=FileAccess.open(path,FileAccess.WRITE);file.store_string("\n".join(lines));file.close()
-		var profile: FontVariation=ResourceLoader.load(path,"FontVariation",ResourceLoader.CACHE_MODE_IGNORE)
-		# Noto includes the Chinese UI glyphs. Do not retain the retired pixel
-		# fallback whose source TTF is no longer part of the project.
-		profile.fallbacks = []
-		var weight_tag:=TextServerManager.get_primary_interface().name_to_tag("wght")
-		profile.variation_opentype={weight_tag:550.0 if role in ["heading","display","section"] else 450.0}
-		assert(ResourceSaver.save(profile,path)==OK)
+	var sans_cjk := "res://assets/fonts/runtime/noto_sans_sc.res"
+	var serif_cjk := "res://assets/fonts/runtime/noto_serif_sc.res"
+	var sans_num := "res://assets/fonts/runtime/ibm_plex_sans.res"
+	var serif_num := "res://assets/fonts/runtime/crimson_pro.res"
+
+	_save_runtime("res://assets/fonts/noto/NotoSansSC-VF.ttf", sans_cjk)
+	_save_runtime("res://assets/fonts/noto/NotoSerifSC-VF.ttf", serif_cjk)
+	_save_runtime("res://assets/fonts/numerals/IBMPlexSans-VF.ttf", sans_num)
+	_save_runtime("res://assets/fonts/numerals/CrimsonPro-VF.ttf", serif_num)
+
+	var serif_cjk_var := _save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550")
+	var sans_cjk_var := _save_cjk_fallback(sans_cjk, "res://assets/fonts/runtime/noto_sans_sc_450.tres", 450.0, "CJK Fallback / Noto Sans SC 450")
+
+	var serif_base: FontFile = ResourceLoader.load(serif_num, "FontFile", ResourceLoader.CACHE_MODE_IGNORE)
+	var sans_base: FontFile = ResourceLoader.load(sans_num, "FontFile", ResourceLoader.CACHE_MODE_IGNORE)
+	var ts := TextServerManager.get_primary_interface()
+	var weight_tag := ts.name_to_tag("wght")
+	var tnum_tag := ts.name_to_tag("tnum")
+	var lnum_tag := ts.name_to_tag("lnum")
+
+	var serif_roles := ["section", "heading", "display"]
+	for role in ["caption", "body", "action", "section", "heading", "display"]:
+		var is_serif: bool = role in serif_roles
+		var path: String = "res://assets/fonts/profiles/" + role + ".tres"
+		var text := FileAccess.get_file_as_string(path)
+		var identity := RegEx.new()
+		identity.compile('uid="(uid://[^"]+)"')
+		var match_uid := identity.search(text.get_slice("\n", 0))
+		var profile_uid: String = match_uid.get_string(1) if match_uid else ""
+
+		var profile := FontVariation.new()
+		profile.resource_name = "UI %s / %s" % [
+			role.capitalize(),
+			"Crimson Pro + Noto Serif SC" if is_serif else "IBM Plex Sans + Noto Sans SC"
+		]
+		profile.base_font = serif_base if is_serif else sans_base
+		profile.fallbacks = [serif_cjk_var] if is_serif else [sans_cjk_var]
+		profile.variation_opentype = {weight_tag: 580.0 if is_serif else 480.0}
+		profile.opentype_features = {tnum_tag: 1, lnum_tag: 1} if is_serif else {tnum_tag: 1}
+		# Match IBM Plex Sans line height to Noto Sans SC exact pixel metrics (0px layout drift!)
+		if not is_serif:
+			profile.spacing_top = -1
+			profile.spacing_bottom = -2 if role == "action" else -1
+		assert(ResourceSaver.save(profile, path) == OK)
 		if not profile_uid.is_empty():
-			var saved:=FileAccess.get_file_as_string(path)
-			var header:=saved.get_slice("\n",0)
-			file=FileAccess.open(path,FileAccess.WRITE)
-			file.store_string(saved.replace(header,'[gd_resource type="FontVariation" format=3 uid="'+profile_uid+'"]'))
+			var saved := FileAccess.get_file_as_string(path)
+			var header := saved.get_slice("\n", 0)
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			file.store_string(saved.replace(header, '[gd_resource type="FontVariation" format=3 uid="' + profile_uid + '"]'))
 			file.close()
-	print("Built readable UI runtime and retained all six profile identities")
+	print("Built Crimson Pro + IBM Plex Sans numeral/Latin fonts with weighted Noto SC fallbacks and retained all six profile UIDs")
 	quit()

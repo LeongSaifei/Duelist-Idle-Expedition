@@ -128,6 +128,6 @@ func set_motion_enabled(enabled: bool) -> void:
 func adapt_layout() -> void:
 	if not is_node_ready():
 		return
-	index_view.adapt(size.x < 900)
-	portrait_view.adapt(size.y < 320, size.x < 900)
-	index_title.visible = not index_caption.is_empty() and size.y >= 240
+	index_view.adapt(false)
+	portrait_view.adapt(false, false)
+	index_title.visible = not index_caption.is_empty()

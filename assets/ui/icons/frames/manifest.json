@@ -428,7 +428,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_outpost.png",
-    "source_sha256": "ce1e1976948b875f5336b5e37c85b1544e2f125547e71e337ab22c87632b982a",
+    "source_sha256": "b007eac684afcba768f30973d6cb56044f8f0dfca029fcb376ea26ce71b539d2",
     "master_region": [
       0,
       0,
@@ -463,7 +463,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_pass.png",
-    "source_sha256": "03f0a9be47a5326c545a4b24c1e1eb0322f7f878be6b8278fa17cf3b8b170050",
+    "source_sha256": "a961ec5194a958a82a5e4430202f91e307476f90e2c503efd4b4aba3464b1058",
     "master_region": [
       192,
       0,
@@ -498,7 +498,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_supply.png",
-    "source_sha256": "2cdefb9ab1da604529b42b57656d14fc84a9b6cca45607d1447dd7afb459fa7f",
+    "source_sha256": "c4589cface9582066105029d5737fbe9e2f401d536ed69045f8ef6b041a5a5f7",
     "master_region": [
       384,
       0,
@@ -533,7 +533,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_camp.png",
-    "source_sha256": "e3f9d26fee8fbbd7cc6f6637e157c9c938fd5d282586f3556690723533984522",
+    "source_sha256": "c9910464d3a0f9d6e0c3f3ce7ce5a20a650f1859e2d01beefd0a75e63fb1c77f",
     "master_region": [
       576,
       0,
@@ -568,7 +568,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_duel.png",
-    "source_sha256": "1d3b2407d8f7ca2dc23d391229105c81ebf043ede4389015a1d3fc31866f54b5",
+    "source_sha256": "6a0cc6fee4a9bd14cfd5a56d7e15999e3d29333c9692b97e09194ca12ad729d4",
     "master_region": [
       768,
       0,
@@ -881,7 +881,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_highland_outpost.png",
-    "source_sha256": "1afb588c2b43753f4ea98fc551427c54dc4c900333f25d38e78b0716b0b33339",
+    "source_sha256": "5dfbf5b1a4ba3d5697e6bca4d38518001b6f43d2346c1bdc089a9a35152625d9",
     "master_region": [
       0,
       192,
@@ -916,7 +916,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_highland_pass.png",
-    "source_sha256": "2aeb4e343ce3d22d60d0dc42d2010871f631ed84de53233eab4b889be0a46bec",
+    "source_sha256": "ba8ab8ece843f51789a66757c7c4f6cfd405294c5897834e66a1b9e5f9728297",
     "master_region": [
       192,
       192,
@@ -951,7 +951,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_highland_supply.png",
-    "source_sha256": "c4a5e7e5f20f8d5c3ed55ca9162a09d185d779b658c52e64002c1fac0136d5f6",
+    "source_sha256": "f1a92fc6010856732b4cfe8cd298e8b1a8e59edf47f014f0cbd9f9fe74b1ee9c",
     "master_region": [
       384,
       192,
@@ -986,7 +986,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_highland_camp.png",
-    "source_sha256": "52ffd651856c1f692cd1c57c7b0b511d3d529ab49039ef1d8aed2ca81506848f",
+    "source_sha256": "b22ab4c4a68caaef6e93f1d303bcf024aff289dd1d2537788c8ddb7c8edee22c",
     "master_region": [
       576,
       192,
@@ -1021,7 +1021,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_highland_duel.png",
-    "source_sha256": "ab9795b3d495da9535667efb291e84eef2a0d3fd134c9db107bb89448d31e1be",
+    "source_sha256": "d14ebfca44ace62bcb3959f6e1dc8673a843fca6398a1d0786e3eb234716fc1e",
     "master_region": [
       768,
       192,
@@ -1056,7 +1056,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ruins_outpost.png",
-    "source_sha256": "48a32a74d45166d873c70d82073c18a16e159c0b3439152bfd112b7d5a1d06ee",
+    "source_sha256": "c60cce659c5708f2a76e9c00d0d466a39ed8c0be7469a04d2292e081878b1ac1",
     "master_region": [
       0,
       384,
@@ -1091,7 +1091,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ruins_pass.png",
-    "source_sha256": "a67fccfc14a45c87223c88d05cb14c1bbdcad94dcbadd9508081db8ae06df949",
+    "source_sha256": "bcfc63222feb698c7a883bbc7595f512291a04628776d40f5638ebcd0f755816",
     "master_region": [
       192,
       384,
@@ -1126,7 +1126,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ruins_supply.png",
-    "source_sha256": "96592318cd40083c170a38ce2a866c530f51d4db03bbe5286c63801a86bb78cb",
+    "source_sha256": "99ecbb3df277c7e41f66369a5e78b33de5f1baecbd1d3db0a5d5a6cbb0db60ea",
     "master_region": [
       384,
       384,
@@ -1161,7 +1161,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ruins_camp.png",
-    "source_sha256": "359598e68aa9dd4a832b98be0b61102f846b4834bf8816ebea55267bd01b0b27",
+    "source_sha256": "1151333ebc83ac335faeea87180e59bc01646956b575db84f1f4560c1254b8b3",
     "master_region": [
       576,
       384,
@@ -1196,7 +1196,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ruins_duel.png",
-    "source_sha256": "9441dd560827facc4d61cfaea5974ca77972d7d135642812101b83e8eb9edd96",
+    "source_sha256": "dfe524788e9ab58e1ec6aaa5ca4b9d4121ab7029442a77f3f9f9be883d49f7f8",
     "master_region": [
       768,
       384,
@@ -1212,7 +1212,7 @@
     "kind": "static_sheet",
     "atlas": "expedition/expedition_landmarks.png",
     "source": "expedition/expedition_landmark_sheet.png",
-    "source_sha256": "cb63853768470d48a4942ab6776b692619da5703ecd7e8287827e6f63053d853",
+    "source_sha256": "7eb5ab0a229471b0feb355f256044105ebf993dbd60623ac8fa7acb49c221731",
     "region": [
       0,
       0,
@@ -1244,7 +1244,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_marsh_outpost.png",
-    "source_sha256": "5307ba0ff3093f4559a56f37aea703465cbfaf212e234369f7c62d0a10423512",
+    "source_sha256": "988bce99db29c3bc6268d9816c37bf4ec5f4efa90ffba46c074743f805668fe5",
     "master_region": [
       0,
       576,
@@ -1279,7 +1279,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_marsh_pass.png",
-    "source_sha256": "645bebd5b6f86444da8a9668df7eeadfe65de316022522212cc76aba89769d85",
+    "source_sha256": "3f30902ab7c4142c8ce81cd1caaddb0f10ae8372c2eba63c77806b801a3f91e4",
     "master_region": [
       192,
       576,
@@ -1314,7 +1314,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_marsh_supply.png",
-    "source_sha256": "e4fa555a3bd8bbb4dbe1e704008d0256fce882475cf6e164cec75d9bc92a841e",
+    "source_sha256": "fe8b31dd7b280aac47dfd13ae8b82097f72104332ccae86d581b0f80c05bfce0",
     "master_region": [
       384,
       576,
@@ -1349,7 +1349,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_marsh_camp.png",
-    "source_sha256": "98706b5b8c2df18033df5d80a2379cf3cad1fd5587617267c03021fc34c9c9f3",
+    "source_sha256": "b8e39a67cd5412d608637ee6400492001c623477a8bd0c9dad27eef60701eda7",
     "master_region": [
       576,
       576,
@@ -1384,7 +1384,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_marsh_duel.png",
-    "source_sha256": "de1814223ff6b3639ebce8a8117233b05536bc3f92dc1596e189676657680c4a",
+    "source_sha256": "32b496063a22b22208cc942e29f2692f4496da84855da6e5466d5c13eaacb33c",
     "master_region": [
       768,
       576,
@@ -1419,7 +1419,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_fungal_outpost.png",
-    "source_sha256": "fb53fddedf9239960da9e6050f30daff7d240bc55fc50bb33dda2bb5f21c8854",
+    "source_sha256": "12958b7343ad6240c9e2538b2e532a88696c0f9751e818ecfd85830fd4859e36",
     "master_region": [
       0,
       768,
@@ -1454,7 +1454,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_fungal_pass.png",
-    "source_sha256": "59240207c7c9ddce46e673792e6471adbe86da80c56a018e1fb675198a8ca214",
+    "source_sha256": "976b0349a2f9248623202b4fc553c422967edc1dd0da390294e6cc086c9df76d",
     "master_region": [
       192,
       768,
@@ -1489,7 +1489,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_fungal_supply.png",
-    "source_sha256": "e22de85d6d41bbb4f7da0f5b751ee74f2a49c4c2a3780d2db6a184dc8edf18ab",
+    "source_sha256": "b81eafd74570f27d85f3e21f7c1f767e939ff20e1b123286ec59db723fce33a9",
     "master_region": [
       384,
       768,
@@ -1524,7 +1524,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_fungal_camp.png",
-    "source_sha256": "0fc9ad84eea9ec2ffb773e6e7bd6109bd03e08e1b3ab64319a3a5ecfcc4dba2a",
+    "source_sha256": "f1333b1fc2f4dcd6a78b94dd8d8c906845e3d0172c9f1617c5e59dcc8bb938ec",
     "master_region": [
       576,
       768,
@@ -1559,7 +1559,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_fungal_duel.png",
-    "source_sha256": "01955db40c42d01e24c7157b6a83c93ff5407daae5a85c9b826af4f8c9e119db",
+    "source_sha256": "6262af44075486d3b0857ca1ea40fd6c5bb5b680e9af8d97bd6ff8e6f2dbdbf6",
     "master_region": [
       768,
       768,
@@ -1594,7 +1594,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_crystal_outpost.png",
-    "source_sha256": "c5626417557925a0d8de963be9dbcb715468b6ef0b678d282fc1a8edc6784925",
+    "source_sha256": "cb032d9120cc0614dec79da106dd446cabbd0496365e599a3aece62abbee7ab6",
     "master_region": [
       0,
       960,
@@ -1629,7 +1629,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_crystal_pass.png",
-    "source_sha256": "93c27ec98975e3f5961828e440102b7be5a2c9cb5413f0dead97b9521ebd3320",
+    "source_sha256": "7b180dee1aff3b2c3add9f1c92b7e142fbf98d15c2ce80c0ec7b8f7e566cd33c",
     "master_region": [
       192,
       960,
@@ -1664,7 +1664,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_crystal_supply.png",
-    "source_sha256": "2c1af67906e4545cc9ca47944edff58475d236ddb3f914636895830a30255fe8",
+    "source_sha256": "36951f6c038aac46390b532c5963355259ce5272b66dd9a6eee3eaf4b6e6279e",
     "master_region": [
       384,
       960,
@@ -1699,7 +1699,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_crystal_camp.png",
-    "source_sha256": "42c8f133d117cc9d5d77fd943e68e6318ff9d7cb248945fe27e267625bf26812",
+    "source_sha256": "9df693502f123456e473d80fcdc435462f01530fd31e6004c7854d000a06b515",
     "master_region": [
       576,
       960,
@@ -1734,7 +1734,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_crystal_duel.png",
-    "source_sha256": "6e811bc3600673bada22665dd1f7b4ac4ce48c479b000b668226de5da99dc04f",
+    "source_sha256": "201ad096448b5a9f52d1c3709595ca25b4a04bbeb27554b423d726c2e8acee0f",
     "master_region": [
       768,
       960,
@@ -1769,7 +1769,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_frostwood_outpost.png",
-    "source_sha256": "b3ca3253299a36d58f599d966db9e4a615cff3c64758df00fe80f6938791d207",
+    "source_sha256": "db74be86b18b4380a2d1d50fc1ea01b8b136b774e6552743520267707b07c827",
     "master_region": [
       0,
       1152,
@@ -1804,7 +1804,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_frostwood_pass.png",
-    "source_sha256": "e15f9a7e4a16b3e6f7fbccb839929fe867bf71327454be17f3c84f63f3ad03f2",
+    "source_sha256": "159dd76692b96ad6181e895a23d0e759e88d127d083cc8e4136cef19616b2ae6",
     "master_region": [
       192,
       1152,
@@ -1839,7 +1839,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_frostwood_supply.png",
-    "source_sha256": "f0edf19f8e52781c8c353194070197558451a892b563e65935c29f52e3ac80e6",
+    "source_sha256": "88583c06e3690ab5b783f49db2b2da7393ef2f7917fd642a40dd9d88d3834af9",
     "master_region": [
       384,
       1152,
@@ -1874,7 +1874,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_frostwood_camp.png",
-    "source_sha256": "6ad1761eb362aefb2a1f8de43f9097fd2a2a19d2a88edd6bef91ddbf5c862649",
+    "source_sha256": "afd1ed32a999e511d6c6088e70e388dcae2acfaaf44ee9d32c47fbe60b8f878a",
     "master_region": [
       576,
       1152,
@@ -1909,7 +1909,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_frostwood_duel.png",
-    "source_sha256": "b4d5daf2760ca7dc8d8b5e62191e7163eb0a2279fe3a26a5ff9f78db34ef03c2",
+    "source_sha256": "f730b965523715a56ddbd9305bb180b58d094429af8dac5a1f9e747e813897ec",
     "master_region": [
       768,
       1152,
@@ -1944,7 +1944,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_snow_outpost.png",
-    "source_sha256": "29f18363dbd705d5e472fdaf84d8b7ec6e170625b57474e0f058b1ca40687142",
+    "source_sha256": "25f74015171bbc9cbfa0551ebfc11c5c65921d45659930fbfd281837660abd04",
     "master_region": [
       0,
       1344,
@@ -1979,7 +1979,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_snow_pass.png",
-    "source_sha256": "408fdff4c243bc20ae208e9251751d2bcca60345390f61967effa12e72e125c1",
+    "source_sha256": "f45e2e669c3255d3255338fcd31e0dfe81effe8d3878cd615f06b0e8deadc93c",
     "master_region": [
       192,
       1344,
@@ -2014,7 +2014,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_snow_supply.png",
-    "source_sha256": "b37e71b6835b3772910f04296b879134931826b5391485c5578c5398991dd494",
+    "source_sha256": "375d69bf5facb157d6940e3709822191356ca8ba390868a63d2c529a0bcd5228",
     "master_region": [
       384,
       1344,
@@ -2049,7 +2049,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_snow_camp.png",
-    "source_sha256": "b0c6090c380014004faf88ff7633bf7eb1bc7fca408924d7fffb8eee02e4de2f",
+    "source_sha256": "fdf8227f2b14cfc023f8fc8218c0c96c3f94575d5b67beff2c849e12eadee016",
     "master_region": [
       576,
       1344,
@@ -2084,7 +2084,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_snow_duel.png",
-    "source_sha256": "da6fef44efa7f564a19f6df1092fb4e3b936708fdc270ed63c46854a874281d9",
+    "source_sha256": "6e4ed429d61791fc35d8cae609a3c1ef3fdb87ba854bcfe5f86a403685f15dd3",
     "master_region": [
       768,
       1344,
@@ -2119,7 +2119,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_basalt_outpost.png",
-    "source_sha256": "8147a0aacd135a3685e0e71e0350964b331c29fcd81e67c326856bbff1f63d4f",
+    "source_sha256": "8a3cc6cd3afb1fe9d3a7d9afca632613478ce2949995caeab9d2b18d4ee84660",
     "master_region": [
       0,
       1536,
@@ -2154,7 +2154,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_basalt_pass.png",
-    "source_sha256": "3791e5b09e0d6a15c8c9b1b4f7bfad22c6ccf34ce086da9de90af03c3624a52b",
+    "source_sha256": "0f4ad4d594d837d69b13a44fde231f6b805c5783233d1deda98188ed02f03f78",
     "master_region": [
       192,
       1536,
@@ -2189,7 +2189,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_basalt_supply.png",
-    "source_sha256": "f678839b9171bdb7c5a1e33d66e70997558e87dd68c4509505e89ce886e192af",
+    "source_sha256": "76369495e009db0576da68389ed0513a0ea529cd3f1bd447484e3f159482ab73",
     "master_region": [
       384,
       1536,
@@ -2224,7 +2224,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_basalt_camp.png",
-    "source_sha256": "5926f4649fd788472ce846f52b06b4895b0a7bc42a09b3808ae82b9c962284a6",
+    "source_sha256": "8de5339de255592ef8e3103a424c1334056e9985925243b8603e29197f11ddbd",
     "master_region": [
       576,
       1536,
@@ -2259,7 +2259,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_basalt_duel.png",
-    "source_sha256": "00499b30ea180a921edc35264bf45535425287a6e550ab62ebecbf579f1caeb2",
+    "source_sha256": "2a117ee58111f502bfa389f5191c83b78ee5bbc427490902312b159c1816aa94",
     "master_region": [
       768,
       1536,
@@ -2294,7 +2294,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ashen_outpost.png",
-    "source_sha256": "7913e6cb7bf1791196db9f16fe995dff7412a0cd2d2371875dee996811e7fc7c",
+    "source_sha256": "4f04034331c1cb5680ddbf2d848cd43ec1fedf35cb00f1d9c57afaebe13bf327",
     "master_region": [
       0,
       1728,
@@ -2329,7 +2329,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ashen_pass.png",
-    "source_sha256": "ba6516b7d5deb47d3e0fa57974a5a9f272006835f1bd33cb3ece6d199a57e901",
+    "source_sha256": "0bab422df0e286930c173ad0d684f1837f3ea0c0137210519b948d355b114fe3",
     "master_region": [
       192,
       1728,
@@ -2364,7 +2364,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ashen_supply.png",
-    "source_sha256": "071662a84c02b501d137dd8d270ee8bbfe75c3aabba3e153b4d72c330f6b2530",
+    "source_sha256": "d9fbafdf0ac184bd78c2cef9051442cd24f691caf4e6ed3fcd1170376931f881",
     "master_region": [
       384,
       1728,
@@ -2399,7 +2399,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ashen_camp.png",
-    "source_sha256": "b631319d5f0e7a6fe976c658b460f7650f75c5aa8bd498ef05035a1561683e44",
+    "source_sha256": "648c0a1fe58e4b42aa8652f7acfb197bb28646469651858e438702baf38970e6",
     "master_region": [
       576,
       1728,
@@ -2434,7 +2434,7 @@
     ],
     "kind": "static_landmark",
     "source": "expedition/expedition_ashen_duel.png",
-    "source_sha256": "534629f647fd8240da38cd25b75b2542af90a1eab7404d4d648cb05f37115591",
+    "source_sha256": "f4e44e86d4847d8af837e09d0e6d132886c162b873da107bc30dc17419f87552",
     "master_region": [
       768,
       1728,
@@ -2444,5 +2444,30 @@
     "sampling": "nearest",
     "palette": "authored camp colors preserved",
     "extraction": "full authored cutout with separate detail pieces"
+  },
+  "achievement_almanac": {
+    "caption": "岁时风物",
+    "kind": "static_category",
+    "atlas": "achievement_categories/achievement_almanac.png",
+    "region": [
+      0,
+      0,
+      96,
+      96
+    ],
+    "source": "achievement_categories/achievement_almanac.png",
+    "source_crop": [
+      53,
+      53,
+      469,
+      469
+    ],
+    "design_grid": [
+      48,
+      48
+    ],
+    "logical_size": 26,
+    "source_sha256": "dbf22b608e588092243b7c56b90ac8a0d2d1f5845013737d064ebcc79e24afa9",
+    "sha256": "3a9f7e9059f7cc21f976fea362d5a004c993ddc6d4b6f887394e865b1025ee38"
   }
 }

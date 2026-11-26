@@ -4,34 +4,18 @@
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/offline_receipt.tscn" id="offline_receipt"]
 
-[ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="1_d0y11"]
+[ext_resource type="Script" path="res://scripts/views/confirmation_dialog.gd" id="1_d0y11"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="samurai_close"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/confirm.svg" id="samurai_confirm"]
 
-[sub_resource type="StyleBoxFlat" id="dialog_paper"]
-bg_color = Color(0.933333, 0.894118, 0.8, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.64, 0.56, 0.43, 0.5)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-shadow_color = Color(0.22, 0.18, 0.12, 0.13)
-shadow_size = 6
-shadow_offset = Vector2(0, 1)
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 24.0
-content_margin_bottom = 24.0
+[sub_resource type="StyleBoxEmpty" id="dialog_paper"]
 
 [node name="ConfirmationDialog" type="Control" unique_id=2018712687]
 visible = false
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://assets/ui/shaders/camp_lighting.gdshaderinc"
 uniform float motion_enabled = 1.0;
+uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform vec2 extent = vec2(1206.0, 124.0);
 // One small precipitation cell in logical camp pixels keeps drops crisp at every window size.
 float precipitation(vec2 p, float t, float strength, bool snow, bool hail) {
@@ -39,12 +40,21 @@ float falling_layer(vec2 p, float t, float strength, bool snow) {
 }
 void fragment() {
 	float t = TIME * motion_enabled;
-	vec3 light_color = vec3(1.0, 0.88, 0.63);
+	float low_sun = 1.0 - smoothstep(0.06, 0.56, max(camp_celestial.y, 0.0));
+	vec3 light_color = mix(vec3(1.0, 0.90, 0.68), vec3(1.0, 0.72, 0.40), low_sun * 0.8);
 	vec2 scene_uv = UV * extent / vec2(1206.0, 124.0);
-	float rays = camp_sunbeams(scene_uv, t) * lighting_strength * 0.28 * (1.0 - UV.y * 0.55);
+	float rays = camp_sunbeams(scene_uv, t) * lighting_strength * (0.28 + 0.10 * low_sun) * (1.0 - UV.y * 0.52);
 	float alpha = rays;
-	float mist = camp_climate.w * (0.08 + 0.29 * exp(-12.25 * (UV.y - 0.68) * (UV.y - 0.68)))
+	float mist_base = clamp(camp_climate.w, 0.0, 1.0);
+	float dense_fog = clamp(camp_climate.w - 1.0, 0.0, 1.0);
+	float mist = mist_base * (0.08 + 0.29 * exp(-12.25 * (UV.y - 0.68) * (UV.y - 0.68)))
 		* (0.7 + 0.3 * camp_noise(scene_uv * vec2(6.0, 2.0) - vec2(t * 0.025, 0.0)));
+	if (dense_fog > 0.01) {
+		float bank_hi = camp_noise(scene_uv * vec2(3.8, 1.8) - vec2(t * 0.016, 0.0));
+		float bank_lo = camp_noise(scene_uv * vec2(7.2, 2.6) + vec2(t * 0.022, 0.0));
+		float veil = (0.24 + 0.34 * smoothstep(0.22, 0.95, UV.y)) * (0.62 + 0.38 * mix(bank_hi, bank_lo, UV.y));
+		mist += dense_fog * veil * 0.68;
+	}
 	vec2 p = UV * extent;
 	float drops = 0.52 * falling_layer(p, t, camp_rain_rate(t), false);
 	float flakes = 0.85 * falling_layer(p + vec2(11.0, 23.0), t, camp_precipitation.y, true);
@@ -52,8 +62,19 @@ void fragment() {
 	if (camp_storm.y > 0.0) {
 		ice = 0.85 * precipitation(p + vec2(17.0, 9.0), t, camp_storm.y * 1.5, false, true);
 	}
-	vec3 mist_color = mix(vec3(0.82, 0.84, 0.81), vec3(0.31, 0.36, 0.43), camp_daylight.x);
-	vec3 water_color = vec3(0.65, 0.76, 0.83) * drops + vec3(0.91, 0.93, 0.92) * flakes;
-	float coverage = alpha + mist + drops + flakes + ice;
-	COLOR = vec4((light_color * alpha + mist_color * mist + water_color + vec3(0.78, 0.91, 0.99) * ice) / max(coverage, 0.0001), min(coverage, 0.85));
+	// Sparkling hoarfrost diamond-dust ice motes drifting gently in freezing clear air!
+	float frost_glint = 0.0;
+	if (camp_frost > 0.05) {
+		vec2 f_cell = floor((p + vec2(sin(t * 0.5 + p.y * 0.04) * 4.0, -t * 4.5)) / vec2(16.0, 14.0));
+		float f_seed = camp_hash(f_cell + vec2(91.0, 17.0));
+		float twk = 0.5 + 0.5 * sin(t * (2.6 + f_seed * 3.0) + f_seed * 19.0);
+		vec2 f_delta = fract((p + vec2(sin(t * 0.5 + p.y * 0.04) * 4.0, -t * 4.5)) / vec2(16.0, 14.0)) - vec2(0.5);
+		frost_glint = step(0.86, f_seed) * (1.0 - smoothstep(0.06, 0.14, length(f_delta))) * twk * clamp(camp_frost, 0.0, 1.0) * 0.65;
+	}
+	vec3 mist_color = mix(vec3(0.84, 0.86, 0.84), vec3(0.32, 0.38, 0.45), camp_daylight.x);
+	float sunshower_mix = (1.0 - camp_daylight.x) * (1.0 - smoothstep(0.30, 0.65, camp_climate.y)) * smoothstep(0.02, 0.25, camp_precipitation.x);
+	vec3 rain_col = mix(vec3(0.65, 0.76, 0.83), vec3(0.98, 0.90, 0.68), sunshower_mix * 0.75);
+	vec3 water_color = rain_col * drops + vec3(0.91, 0.93, 0.92) * flakes + vec3(0.86, 0.96, 1.0) * frost_glint;
+	float coverage = alpha + mist + drops + flakes + ice + frost_glint;
+	COLOR = vec4((light_color * alpha + mist_color * mist + water_color + vec3(0.78, 0.91, 0.99) * ice) / max(coverage, 0.0001), min(coverage, 0.88) * opacity);
 }

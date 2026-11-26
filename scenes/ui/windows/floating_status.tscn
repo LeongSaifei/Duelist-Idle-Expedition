@@ -2,68 +2,192 @@
 
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/floating_status.gd" id="1_vtilk"]
+[ext_resource type="Script" path="res://scripts/views/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather_icon"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/move.svg" id="shared_10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/eye.svg" id="shared_eye"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/settings.svg" id="shared_11"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/exit.svg" id="shared_12"]
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/floating.tres" id="samurai_floating"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
+
+[sub_resource type="ShaderMaterial" id="chrome_material"]
+shader = ExtResource("chrome_shader")
+
+[sub_resource type="StyleBoxFlat" id="card_surface"]
+bg_color = Color(0.964706, 0.941176, 0.886275, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(0.8157, 0.7843, 0.7059, 1)
+bg_color = Color(0.878, 0.839, 0.753, 1)
+border_width_top = 1
+border_color = Color(0.24, 0.17, 0.1, 0.14)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_left = 2
 corner_radius_bottom_right = 2
 
 [sub_resource type="StyleBoxFlat" id="fill"]
-bg_color = Color(0.3569, 0.4235, 0.3216, 1)
+bg_color = Color(0.322, 0.427, 0.29, 1)
+border_width_top = 1
+border_color = Color(0.56, 0.69, 0.51, 0.65)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_left = 2
 corner_radius_bottom_right = 2
 
+[sub_resource type="StyleBoxEmpty" id="empty_box"]
+
 [node name="FloatingStatus" type="PanelContainer" unique_id=1773293419]
 visible = false
+material = SubResource("chrome_material")
+texture_filter = 1
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_default_cursor_shape = 13
 theme = ExtResource("shared_6")
-theme_override_styles/panel = ExtResource("samurai_floating")
+theme_override_styles/panel = SubResource("card_surface")
 script = ExtResource("1_vtilk")
 
-[node name="Body" type="VBoxContainer" parent="." unique_id=1118785278]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Status" type="VBoxContainer" parent="Body"]
+[node name="Root" type="VBoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="HBoxContainer" parent="Body/Status" unique_id=486157410]
+[node name="Banner" type="MarginContainer" parent="Root"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="BannerRow" type="HBoxContainer" parent="Root/Banner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="CampButton" type="Button" parent="Root/Banner/BannerRow"]
+custom_minimum_size = Vector2(56, 22)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "打开本阵"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+flat = true
+metadata/floating_ref = "camp_button"
+
+[node name="CampLevel" type="Label" parent="Root/Banner/BannerRow/CampButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -13.0
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.243, 0.2, 0.157, 1)
+text = "Lv.1"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+metadata/floating_ref = "level_label"
+
+[node name="AlmanacButton" type="Button" parent="Root/Banner/BannerRow"]
+custom_minimum_size = Vector2(54, 22)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "打开营地历书"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+flat = true
+metadata/floating_ref = "almanac_button"
+
+[node name="WeatherRow" type="HBoxContainer" parent="Root/Banner/BannerRow/AlmanacButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_right = -14.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="SeasonIcon" type="Control" parent="Root/Banner/BannerRow/AlmanacButton/WeatherRow"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("season_icon")
+metadata/floating_ref = "season_icon"
+
+[node name="WeatherIcon" type="Control" parent="Root/Banner/BannerRow/AlmanacButton/WeatherRow"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("weather_icon")
+metadata/floating_ref = "weather_icon"
+
+[node name="BannerSpacer" type="Control" parent="Root/Banner/BannerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="UtilityStrip" type="PanelContainer" parent="Root/Banner/BannerRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("empty_box")
+metadata/floating_ref = "utility_strip"
+
+[node name="UtilityRow" type="HBoxContainer" parent="Root/Banner/BannerRow/UtilityStrip"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Heading" type="Label" parent="Body/Status/Header" unique_id=1119130257]
+[node name="DragHandle" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=900523948]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HeadingLabel"
-text = "营地休整"
-text_overrun_behavior = 3
-metadata/floating_ref = "heading"
-
-[node name="DragHandle" type="Button" parent="Body/Status/Header" unique_id=900523948]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"QuietButton"
-theme_override_constants/icon_max_width = 14
+theme_override_constants/icon_max_width = 13
 icon = ExtResource("shared_10")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "drag_handle"
 
-[node name="SettingsButton" type="Button" parent="Body/Status/Header" unique_id=1178123821]
-custom_minimum_size = Vector2(26, 26)
+[node name="HideButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+tooltip_text = "隐藏至系统托盘"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"QuietButton"
+theme_override_constants/icon_max_width = 14
+icon = ExtResource("shared_eye")
+icon_alignment = 1
+expand_icon = true
+metadata/floating_ref = "hide_button"
+
+[node name="SettingsButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1178123821]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 tooltip_text = "设置"
 mouse_default_cursor_shape = 2
@@ -74,10 +198,11 @@ icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "settings_button"
 
-[node name="QuitButton" type="Button" parent="Body/Status/Header" unique_id=1902137727]
-custom_minimum_size = Vector2(26, 26)
+[node name="QuitButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1902137727]
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
-tooltip_text = "退出游戏"
+tooltip_text = "保存并退出"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
@@ -86,78 +211,123 @@ icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "quit_button"
 
-[node name="Detail" type="RichTextLabel" parent="Body/Status" unique_id=2143554608]
-layout_mode = 2
-theme_override_colors/default_color = Color(0.37, 0.37, 0.32, 1)
-text = "编队 2/2    费用 8/9"
-script = ExtResource("resource_text")
-max_lines_visible = 2
-metadata/floating_ref = "detail"
-
-[node name="Timing" type="VBoxContainer" parent="Body"]
+[node name="ContentMargin" type="MarginContainer" parent="Root"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 9
+
+[node name="Body" type="VBoxContainer" parent="Root/ContentMargin" unique_id=1118785278]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Status" type="VBoxContainer" parent="Root/ContentMargin/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Header" type="HBoxContainer" parent="Root/ContentMargin/Body/Status" unique_id=486157410]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Root/ContentMargin/Body/Status/Header" unique_id=1119130257]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 16
+text = "营地休整"
+text_overrun_behavior = 3
+metadata/floating_ref = "heading"
+
+[node name="Detail" type="RichTextLabel" parent="Root/ContentMargin/Body/Status" unique_id=2143554608]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.451, 0.408, 0.345, 1)
+text = "编队 2/2    费用 8/9"
+script = ExtResource("resource_text")
+max_lines_visible = 1
+metadata/floating_ref = "detail"
+
+[node name="Timing" type="VBoxContainer" parent="Root/ContentMargin/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 4
 
-[node name="Readout" type="HBoxContainer" parent="Body/Timing" unique_id=493165123]
+[node name="Readout" type="HBoxContainer" parent="Root/ContentMargin/Body/Timing" unique_id=493165123]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="ProgressLabel" type="Label" parent="Body/Timing/Readout" unique_id=1833256446]
+[node name="ProgressLabel" type="Label" parent="Root/ContentMargin/Body/Timing/Readout" unique_id=1833256446]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BodyLabel"
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
 text = "下次产出 16 秒"
 text_overrun_behavior = 3
 metadata/floating_ref = "progress_label"
 
-[node name="Yield" type="RichTextLabel" parent="Body/Timing/Readout"]
+[node name="Yield" type="RichTextLabel" parent="Root/ContentMargin/Body/Timing/Readout"]
 layout_mode = 2
+mouse_filter = 2
 horizontal_alignment = 2
 vertical_alignment = 1
 script = ExtResource("resource_text")
-icon_extent = 14
+icon_extent = 13
 metadata/floating_ref = "yield_amounts"
 
-[node name="Progress" type="ProgressBar" parent="Body/Timing" unique_id=1098192570]
+[node name="Progress" type="ProgressBar" parent="Root/ContentMargin/Body/Timing" unique_id=1098192570]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/background = SubResource("track")
 theme_override_styles/fill = SubResource("fill")
 show_percentage = false
 metadata/floating_ref = "progress"
 
-[node name="Footer" type="HBoxContainer" parent="Body" unique_id=779166367]
+[node name="Footer" type="HBoxContainer" parent="Root/ContentMargin/Body" unique_id=779166367]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="StockLabel" type="Label" parent="Body/Footer"]
+[node name="StockLabel" type="Label" parent="Root/ContentMargin/Body/Footer"]
+visible = false
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
-theme_override_colors/font_color = Color(0.37, 0.37, 0.32, 1)
+theme_override_colors/font_color = Color(0.451, 0.408, 0.345, 1)
 text = "库存"
 
-[node name="Resources" type="RichTextLabel" parent="Body/Footer" unique_id=1598994768]
+[node name="Resources" type="RichTextLabel" parent="Root/ContentMargin/Body/Footer" unique_id=1598994768]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
 vertical_alignment = 1
 script = ExtResource("resource_text")
 icon_extent = 14
 metadata/floating_ref = "resources"
 
-[node name="ExpeditionButton" type="Button" parent="Body/Footer" unique_id=937511542]
-custom_minimum_size = Vector2(48, 30)
+[node name="ExpeditionButton" type="Button" parent="Root/ContentMargin/Body/Footer" unique_id=937511542]
+custom_minimum_size = Vector2(52, 26)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_default_cursor_shape = 2
-theme_type_variation = &"QuietButton"
+theme_override_font_sizes/font_size = 12
 text = "远征"
 metadata/floating_ref = "expedition_button"
 
-[node name="ExpandButton" type="Button" parent="Body/Footer" unique_id=1225862165]
-custom_minimum_size = Vector2(82, 30)
+[node name="ExpandButton" type="Button" parent="Root/ContentMargin/Body/Footer" unique_id=1225862165]
+custom_minimum_size = Vector2(54, 26)
 layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "展开完整营地"
 mouse_default_cursor_shape = 2
-theme_type_variation = &"PrimaryButton"
-text = "展开营地"
+theme_override_font_sizes/font_size = 12
+text = "展开"
 metadata/floating_ref = "expand_button"

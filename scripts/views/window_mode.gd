@@ -8,6 +8,7 @@ signal preferences_changed
 signal restore_requested
 signal menu_action_requested(action: String)
 var pinned := false
+var dock_pinned := true
 var compact := false
 var concealed := false
 ## 真隐藏时用的托盘图标；null 表示还没建 / 这个平台建不出来。
@@ -41,7 +42,7 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	management.title = "远征旅团 · 旅团整备"
 	dialog.title = "远征旅团 · 确认"
 	dock.unresizable = true
-	dock.always_on_top = true
+	dock.always_on_top = dock_pinned
 	dock.transparent = true
 	dock.transparent_bg = true
 	# The boot window starts tiny and unfocusable; restore input with the real UI.
@@ -54,7 +55,7 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	management.gui_embed_subwindows = true
 	management.transparent = true
 	management.transparent_bg = true
-	management.unresizable = false
+	management.unresizable = true
 	dialog.gui_embed_subwindows = true
 	dialog.transparent = true
 	dialog.transparent_bg = true
@@ -112,12 +113,13 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	var manager_plan := _plan(management_screen, management_screen == dock_screen and dock_anchored and not compact and not concealed)
 	var resident_rect: Rect2i = dock_plan.concealed if concealed else (dock_plan.floating if compact else dock_plan.dock)
 	var full_camp := not compact and not concealed
-	_update_window(dock, resident_rect, _usable(dock_screen), dock_plan.dock_scale if full_camp else dock_plan.scale, reset, dock_screen, dock_plan.dock_canvas if full_camp else Vector2i.ZERO)
+	var resident_canvas: Vector2i = dock_plan.dock_canvas if full_camp else (dock_plan.floating_canvas if (compact and not concealed) else Vector2i.ZERO)
+	_update_window(dock, resident_rect, _usable(dock_screen), dock_plan.dock_scale if full_camp else dock_plan.scale, reset, dock_screen, resident_canvas)
 	if not compact and not concealed:
 		# Keep the bottom anchor until the player moves the camp.
 		var origin: Vector2i = _dock_anchor(_usable(dock_screen)) if dock_anchored else dock.position
 		dock.position = Layout.clamp_position(origin, dock.size, _usable(dock_screen))
-	_update_window(management, manager_plan.map if management_layout == "map" else manager_plan.management, manager_plan.management_bounds, manager_plan.scale, reset, management_screen)
+	_update_window(management, manager_plan.management, manager_plan.management_bounds, manager_plan.management_scale, reset, management_screen, manager_plan.management_canvas)
 	var dialog_screen := management_screen if management.visible else dock_screen
 	var dialog_plan := _plan(dialog_screen, false)
 	var dialog_rect: Rect2i = dialog_plan.dialog
@@ -135,17 +137,9 @@ func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: floa
 	applying = true
 	scales[window] = scale
 	canvas_sizes[window] = canvas_size
-	# The previous monitor's minimum must not prevent fitting a smaller monitor.
 	window.min_size = Vector2i.ZERO
 	window.max_size = Vector2i.ZERO
-	var target_size := desired.size
-	if window == management:
-		var minimum := Vector2i(Layout.MIN_MANAGEMENT * scale).min(bounds.size)
-		if not first and not reset:
-			target_size = Vector2i(window.content_scale_size * scale).clamp(minimum, bounds.size)
-		window.min_size = minimum
-		window.max_size = bounds.size
-	window.size = target_size
+	window.size = desired.size
 	var origin := desired.position if first or reset or (window == dock and dock_anchored and not compact and not concealed) else window.position
 	window.position = Layout.clamp_position(origin, window.size, bounds)
 	applying = false
@@ -175,13 +169,12 @@ func set_scale(value: float) -> void:
 func set_management_layout(value: String) -> void:
 	if management_layout == value:
 		return
-	management_layouts[management_layout] = {"size": management.content_scale_size, "position": management.position}
+	management_layouts[management_layout] = {"position": management.position}
 	management_layout = value
 	signatures.erase(management)
 	refresh()
 	if management_layouts.has(value):
 		var saved: Dictionary = management_layouts[value]
-		management.size = Vector2i(saved.size * scales[management]).clamp(management.min_size, management.max_size)
 		var bounds: Rect2i = signatures[management][0]
 		management.position = Layout.clamp_position(saved.position, management.size, bounds)
 		_sync_canvas(management)
@@ -190,6 +183,15 @@ func reset_layout() -> void:
 	dock_positions.clear()
 	management_layouts.clear()
 	dock_anchored = true
+	refresh(true, _screen(dock))
+	preferences_changed.emit()
+
+func snap_dock_to_bottom() -> void:
+	if compact or concealed:
+		return
+	dock_positions.erase("camp")
+	dock_anchored = true
+	signatures.erase(dock)
 	refresh(true, _screen(dock))
 	preferences_changed.emit()
 
@@ -391,6 +393,17 @@ func open_dialog(_dock: Window, _management: Window, _dialog: Window, logical_si
 	dialog.position = Layout.clamp_position(origin, dialog.size, usable)
 	dialog.show()
 	dialog.call_deferred("grab_focus")
+
+func set_dock_pinned(enabled: bool) -> void:
+	dock_pinned = enabled
+	if dock == null or dock.always_on_top == enabled:
+		return
+	var reopen := DisplayServer.get_name() == "Windows" and dock.visible and not dock.is_embedded()
+	if reopen:
+		dock.hide()
+	dock.always_on_top = enabled
+	if reopen:
+		dock.show()
 
 func set_pinned(window: Window, enabled: bool) -> void:
 	pinned = enabled

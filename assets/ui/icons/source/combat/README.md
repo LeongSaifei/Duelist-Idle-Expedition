@@ -15,4 +15,4 @@ SVG 的生成源在 `tools/icons/generate_samurai_icons.py`，动作在 `tools/i
 | `speed` | 攻击间隔 | [speed.svg](speed.svg) |
 | `pvp` | 切磋 | [pvp.svg](pvp.svg) |
 | `monster` | 魔物 | [monster.svg](monster.svg) |
-| `familiar` | 灵宠 | [familiar.svg](familiar.svg) |
+| `familiar` | 灵宠（历史兼容；灵宠玩法与图鉴已归档） | [familiar.svg](familiar.svg) |

@@ -18,6 +18,59 @@ func button(at: Vector2,which: int,pressed: bool=true) -> void:
 func motion(at: Vector2,delta: Vector2=Vector2.ZERO,mask: int=0) -> void:
 	var e:=InputEventMouseMotion.new();e.position=at;e.global_position=at;e.relative=delta;e.button_mask=mask
 	root.push_input(e,true)
+
+func check_endings(layer: Layer, state: Dictionary) -> void:
+	var live := state.duplicate(true)
+	var front: Dictionary = live.units[0].duplicate(true)
+	front.id = "front"
+	front.position += Vector2(0, .08)
+	live.units.append(front)
+	var victory_delay := 0.0
+	for won: bool in [true, false]:
+		layer.clear()
+		live.units[0].team = "blue" if won else "red"
+		front.team = "red" if won else "blue"
+		layer.set_snapshot(live)
+		var terminal := live.duplicate(true)
+		terminal.finished = true
+		terminal.units[0].hp = 0
+		terminal.settlement = {"won": won}
+		layer.set_snapshot(terminal)
+		var tween := layer._ending_tween
+		check(tween != null and not layer.settle_panel.visible and layer.settle_map_button.disabled, "the fatal blow has the battlefield to itself")
+		if tween == null:
+			continue
+		tween.pause()
+		var battle := layer.battle_view
+		battle._process(.12)
+		check(battle._sprites.front.modulate.a < .6 and battle._sprites.r.modulate.a > .9, "only the foreground occluder fades while the casualty falls")
+		layer.set_snapshot(terminal)
+		check(layer._ending_tween == tween and is_equal_approx(battle._snapshot_age, .12), "duplicate end snapshots preserve the reveal and hit clocks")
+		var delay := 0.0
+		while not layer.settle_panel.visible and delay < 5.0:
+			tween.custom_step(.02)
+			delay += .02
+		check(delay >= battle._final_falls.r and layer.settle_map_button.disabled, "the authored fall completes before the report and controls")
+		if won:
+			victory_delay = delay
+		else:
+			check(delay > victory_delay + .22, "defeat leaves a longer beat after the same fall")
+		battle._process(delay + .50)
+		check(battle._final_falls.is_empty() and is_equal_approx(battle._sprites.front.modulate.a, 1.), "foreground opacity returns after the fall")
+		tween.custom_step(2.)
+		check(layer.settle_panel.visible and not layer.settle_map_button.disabled, "controls activate after the result appears")
+
+	layer.clear()
+	layer.set_snapshot(live)
+	var timeout := live.duplicate(true)
+	timeout.finished = true
+	timeout.settlement = {"won": false, "defeat_reason": "timeout"}
+	layer.set_snapshot(timeout)
+	check(layer.battle_view._final_falls.is_empty(), "a timeout never highlights a living actor as a casualty")
+	layer.hide()
+	check(layer._ending_tween == null and not layer.settle_map_button.disabled, "returning from a hidden window can use the finished report immediately")
+	layer.clear()
+
 func run() -> void:
 	root.size=Vector2i(1200,960);root.content_scale_size=root.size
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -93,18 +146,55 @@ func run() -> void:
 	battle.zoom_at(2,Vector2(600,500))
 	check(battle.view_zoom==stopped and layer.settle_panel.visible,"settlement disables camera input behind its buttons")
 	layer.clear();check(battle.view_pan==Vector2.ZERO and battle.view_zoom==battle.HOME_ZOOM,"leaving combat resets transient camera state")
+	layer.set_motion_enabled(true)
+	check_endings(layer, state)
 	host.queue_free();await frame()
 	var game:=Game.instantiate();root.add_child(game);game.render(Model.new().snapshot());game._navigate("expedition")
 	game.management_window.size=Vector2i(1200,800);game.management_window.content_scale_size=Vector2i(1200,800)
 	await frame()
 	game.expedition.set_battle(state);await frame()
-	var header: Control=game.refs.window_title.get_parent()
-	check(header.size.y<=32 and game.refs.window_title.theme_type_variation=="CaptionLabel","expedition uses a small header rather than a display title")
-	check(not header.get_parent().get_node("HeaderDivider").visible,"expedition removes the redundant header gap and divider")
+	check(not game.refs.has("close_window"),"live combat keeps management corner free of close chrome")
+	check(not game.refs.has("window_title"),"management window stays headerless without a redundant title bar")
 	check(not game.expedition.status.visible and not game.expedition.team_button.is_visible_in_tree() and not game.expedition.preparation_row.is_visible_in_tree(),"combat hides preparation and duplicate status chrome")
 	var actual=game.expedition.battle_layer.battle_view
-	check(actual.size.y>=game.management_window.content_scale_size.y*.88,"battlefield occupies nearly the entire management window height")
+	check(actual.get_global_rect().is_equal_approx(game.management_window.get_visible_rect()),"the live battlefield reaches every edge of the management viewport")
+	game.show_message("旅团进度已保存。")
+	var notice: Label = game.expedition.battle_layer.battle_notice
+	check(notice.is_visible_in_tree() and notice.text == game.refs.toast.text, "temporary notices remain visible without the title row")
+	game.refs.toast.get_node("MessageTimer").timeout.emit()
+	check(not notice.visible, "the existing timer clears the temporary combat notice")
+	var dragged: Array = []
+	game.window_mode.drag_handler = func(window): dragged.append(window)
+	var flag: Vector2 = game.expedition.battle_layer.hud.global_position + Vector2(8, 12)
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = flag
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		game.management_window.push_input(click, true)
+	check(dragged == [game.management_window], "the campaign flag takes over window dragging during combat")
+	var live_layer: Layer = game.expedition.battle_layer
+	var duel_state := state.duplicate(true)
+	duel_state.waves = 1
+	duel_state.duel = true
+	duel_state.boss_title = "古树守望者"
+	duel_state.units.append({"id":"boss","visual":"Monsters/Swamp/FungalGiant","team":"blue","boss":true,"position":Vector2(7,4),"hp":120.0,"max_hp":200.0})
+	duel_state.damage_popups = [{"serial": 901, "target_id": "boss", "source_id": "r", "position": Vector2(7, 4), "amount": 42.0, "kind": "melee", "life": 0.5, "duration": 0.58}]
+	duel_state.wave_pause = true
+	duel_state.wave_pause_remaining = 0.8
+	duel_state.playback_speed = 2.0
+	duel_state.paused = true
+	game.expedition.set_battle(duel_state);await frame()
+	check(live_layer.tug_of_war_bar != null and is_equal_approx(live_layer.tug_of_war_bar.ally_share, 80.0 / 200.0), "tug-of-war momentum bar reflects live ally vs enemy HP balance")
+	check(live_layer.wave_label.text.contains("古树守望者") and live_layer.wave_pause_banner.visible, "duel header shows boss title once and wave-pause whisper renders during rest")
+	check(live_layer.speed_button.text == "2×" and live_layer.pause_button.text == "继续" and live_layer.battle_view._popups.size() == 1, "playback controls and restrained pixel damage popups reflect live combat state")
+	var settled_state := state.duplicate(true)
+	settled_state.finished = true
+	settled_state.settlement = {"won": true, "gold": 12, "wood": 8, "metals": 1, "first_clear": true, "unlock_notice": "已解锁新章节「风啸高地」", "unit_stats": [{"name": "莱恩", "damage_dealt": 240.0, "damage_taken": 90.0, "fallen_wave": -1}]}
+	game.expedition.set_battle(settled_state);await frame()
+	live_layer._finish_ending();await frame()
+	check(live_layer.settle_seal != null and live_layer.settle_seal.glyph == "胜" and live_layer.settle_unlock.visible and live_layer.settle_stats_row.visible and live_layer.settle_stats_row.get_child_count() == 1, "folded settlement shows cinnabar seal, unlock banner and per-hero telemetry summary")
 	game.expedition.set_battle({});await frame()
-	check(game.expedition.dashboard.visible and game.expedition.team_button.is_visible_in_tree() and game.expedition.preparation_row.is_visible_in_tree(),"returning to the map restores preparation controls")
+	check(not game.refs.has("close_window") and game.active_page=="expedition" and game.expedition.dashboard.visible and game.expedition.preparation_row.is_visible_in_tree(),"returning to the map restores the preparation controls cleanly without close chrome")
 	game.free();await process_frame
 	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)

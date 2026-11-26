@@ -2,6 +2,12 @@ extends RefCounted
 ## 计算成就进度和奖励。解锁与领取由 GameModel 分别记录。
 
 const Data = preload("res://scripts/models/game_data.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const Codex = preload("res://scripts/models/codex.gd")
+const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampCalendar = preload("res://scripts/views/camp_calendar.gd")
+const SEVERE_WEATHERS := [5, 6, 8, 9, 11]
+const BOSS_FACTIONS := ["Swamp", "Void", "Undead", "Inferno"]
 
 
 ## 返回全部成就的当前进度，顺序与 Data.ACHIEVEMENTS 一致。
@@ -171,22 +177,214 @@ static func _condition(state: Dictionary, name: String) -> bool:
 				for slot in range(1, Data.STAGES_PER_REGION + 1):
 					if not cleared.has(Data.stage_id(region, slot)): return false
 			return true
+		"peerless":
+			# 旅团中任意成员至少一项天赋落在「绝世」档。
+			for member in state.get("roster", []):
+				var talent: Dictionary = member.get("talent", {})
+				for key in Data.TALENT_KEYS:
+					if Data.talent_tier_id(float(talent.get(key, 1.0))) == "peerless":
+						return true
+			return false
+		"minimalist":
+			# 保持开局 3 人旅团不扩编，却已打穿任意区域的决斗关。
+			return (state.get("roster", []) as Array).size() == 3 and _cleared_duel(state)
+		"hearth_keeper":
+			# 营火升到 Lv.12（无远征上限），却一关远征也没打过 —— 纯靠营地挂机把灯火养到顶。
+			return int(state.get("camp", 1)) >= Data.CAMP_CAP_BASE and (state.get("cleared", []) as Array).is_empty()
+		"storm_battle":
+			# 在暴雨、雷暴、冰雹、飓风或大雪等恶劣天气日赢得过战斗（读 daily_logs 胜场记录）。
+			return _battled_on_matching_day(state, func(cal: RefCounted, day_num: int) -> bool:
+				return SEVERE_WEATHERS.has(int(cal.conditions(day_num, false).weather)))
+		"moonlit_battle":
+			# 在每季十五满月日（望夜）赢得过战斗。
+			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+				return int(CampCalendar.moon_phase_at(day_num).id) == 4)
+		"codex_factions":
+			# 图鉴中已击败沼泽、虚空、亡灵与炼狱四系区域首领（兼容已通关与实时图鉴记录）。
+			var cleared: Array = state.get("cleared", [])
+			var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
+			var factions := {}
+			for region in Data.REGIONS.size():
+				if region >= Expedition.BOSS_VISUALS.size():
+					continue
+				var boss_id := String(Expedition.BOSS_VISUALS[region])
+				var beat := cleared.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
+				if not beat:
+					continue
+				var faction := boss_id.get_slice("/", 1)
+				if BOSS_FACTIONS.has(faction):
+					factions[faction] = true
+			return factions.size() >= BOSS_FACTIONS.size()
+		"all_weathers":
+			# 历经营地全部自然天气（含雾霜晴雪等全部 17 种）。
+			return _experienced_weather_count(state) >= CampCalendar.WEATHERS.size()
+		"holiday_winter_battle":
+			# 在圣夜圣诞（冬 25）或除夜岁末（冬 30）赢得战斗。
+			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+				return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"])
+		"solstice_battle":
+			# 在夏至或冬至当日赢得战斗。
+			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in ["夏至", "冬至"])
+		"npc_pet_whisperer":
+			# 同时将橘猫「蜜柑」与柴犬「琥珀」情谊提升至 Lv.3 知交。
+			return CampNpcs.pets_bond_reached(state, 3)
 	return false
 
 
-## 是否打通过任意一个区域的决斗关（`r?_s5`）。
-static func _cleared_duel(state: Dictionary) -> bool:
-	var cleared: Array = state.get("cleared", [])
-	for region in Data.REGIONS.size():
-		if cleared.has(Data.stage_id(region, Data.DUEL_STAGE)):
+## 某个符合条件的营历日里是否记录了胜场（daily_logs[key].battles > 0）。
+## 兼容运行期存档的整数营历日键（"15"）与日期串键（"1-1-15"）。
+static func _battled_on_matching_day(state: Dictionary, predicate: Callable) -> bool:
+	var logs: Variant = state.get("daily_logs", {})
+	if not logs is Dictionary or (logs as Dictionary).is_empty():
+		return false
+	var cal := CampCalendar.new()
+	for key in (logs as Dictionary).keys():
+		var entry: Variant = (logs as Dictionary)[key]
+		if not entry is Dictionary or int((entry as Dictionary).get("battles", 0)) <= 0:
+			continue
+		var day_str := String(key)
+		var day_num := 0
+		if day_str.is_valid_int():
+			day_num = maxi(1, int(day_str))
+		else:
+			var parsed := CampCalendar.parse_date(day_str)
+			if parsed.is_empty():
+				continue
+			day_num = CampCalendar.date_number(parsed)
+		if bool(predicate.call(cal, day_num)):
 			return true
 	return false
+
+
+## 截至当前营历日共历经了多少种不同的自然天气（1..WEATHERS.size()）。
+static func _experienced_weather_count(state: Dictionary) -> int:
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR * 3)
+	var cal := CampCalendar.new()
+	var seen := {}
+	for day_num in range(1, scan_days + 1):
+		seen[int(cal.conditions(day_num, false).weather)] = true
+		if seen.size() >= CampCalendar.WEATHERS.size():
+			break
+	return seen.size()
+
+
+## 截至当前营历日共历经了几个季节（1..4：春/夏/秋/冬）。
+static func _experienced_seasons(state: Dictionary) -> int:
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	return clampi(1 + (maxi(1, current_day) - 1) / CampCalendar.DAYS_PER_SEASON, 1, CampCalendar.SEASONS_PER_YEAR)
+
+
+## 截至当前营历日共历经了多少个二十四节气（每 5 营历日一节气，1..24）。
+static func _experienced_solar_terms(state: Dictionary) -> int:
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	return clampi(1 + (maxi(1, current_day) - 1) / 5, 1, CampCalendar.SOLAR_TERMS.size())
+
+
+## 截至当前营历日共历经了多少个营地大节假日（1..8）。
+static func _experienced_festival_count(state: Dictionary) -> int:
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR)
+	var seen := {}
+	for day_num in range(1, scan_days + 1):
+		var fid := String(CampCalendar.camp_festival_at(day_num).get("id", ""))
+		if not fid.is_empty():
+			seen[fid] = true
+			if seen.size() >= CampCalendar.FESTIVALS.size():
+				break
+	return seen.size()
+
+
+## 截至当前营历日共历经了多少类营地周期特殊事件（0..4）。
+static func _experienced_event_count(state: Dictionary) -> int:
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR)
+	var seen := {}
+	for day_num in range(1, scan_days + 1):
+		var eid := String(CampCalendar.camp_special_event_at(day_num, -1, 0).get("id", ""))
+		if not eid.is_empty():
+			seen[eid] = true
+			if seen.size() >= CampCalendar.SPECIAL_EVENTS.size():
+				break
+	return seen.size()
+
+
+## 是否在任意节假日或特殊事件当日赢得过战斗。
+static func _battled_on_occasion_day(state: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+		return not CampCalendar.camp_festival_at(day_num).is_empty() \
+			or not CampCalendar.camp_special_event_at(day_num, -1, 0).is_empty())
+
+
+## 根据已首通的远征关卡与实时图鉴记录，统计敌兵图鉴中已击败的独特敌兵种数（最多 14 种）。
+static func _codex_monster_count(state: Dictionary) -> int:
+	var monsters := {}
+	var cleared: Array = state.get("cleared", [])
+	var cleared_set := {}
+	for mark in cleared:
+		cleared_set[Data.canonical_stage_id(String(mark))] = true
+	for stage_idx in Expedition.total_stages():
+		if not cleared_set.has(Expedition.stage_id_at(stage_idx)):
+			continue
+		var waves: Array = Expedition.template_of(stage_idx).waves
+		for wave in waves:
+			for enemy in wave.enemies:
+				var id := Expedition.boss_visual(stage_idx) if bool(enemy.get("boss", false)) else String(Expedition.ENEMY_VISUALS.get(enemy.class_id, ""))
+				if not id.is_empty():
+					monsters[id] = true
+	var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
+	for id in Codex.playable_monster_ids():
+		if bool(codex_monsters.get(id, {}).get("defeated", false)):
+			monsters[id] = true
+	return monsters.size()
+
+
+## 是否打通过任意一个区域的决斗关（`stage_005` / `stage_010` 等）。
+static func _cleared_duel(state: Dictionary) -> bool:
+	return _cleared_duel_count(state) > 0
+
+
+## 首通了多少处区域决斗关。
+static func _cleared_duel_count(state: Dictionary) -> int:
+	var cleared: Array = state.get("cleared", [])
+	var count := 0
+	for region in Data.REGIONS.size():
+		if cleared.has(Data.stage_id(region, Data.DUEL_STAGE)):
+			count += 1
+	return count
 
 
 static func _progress(state: Dictionary, kind: String) -> int:
 	match kind:
 		"roster":
 			return state.roster.size()
+		"party":
+			return (state.get("party", []) as Array).size()
+		"cleared":
+			return (state.get("cleared", []) as Array).size()
+		"duels":
+			return _cleared_duel_count(state)
+		"weather_types":
+			return _experienced_weather_count(state)
+		"seasons":
+			return _experienced_seasons(state)
+		"solar_terms":
+			return _experienced_solar_terms(state)
+		"camp_days":
+			return maxi(1, CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))))
+		"festivals":
+			return _experienced_festival_count(state)
+		"special_events":
+			return _experienced_event_count(state)
+		"festival_battles":
+			return 1 if _battled_on_occasion_day(state) else 0
+		"codex_monsters":
+			return _codex_monster_count(state)
+		"npc_met":
+			return CampNpcs.met_count(state)
+		"npc_max_bond":
+			return CampNpcs.max_bond_level(state)
 		"any_level":
 			return _extreme(state, "level", true)
 		"any_gear":

@@ -1,15 +1,29 @@
 extends SceneTree
-## Rebuild the shared samurai theme; all pages use game_theme.tres.
+## Rebuild the single-source-of-truth unified samurai Design System theme (game_theme.tres).
+## All 5 button tiers, borderless shoji CheckButton, recessed LineEdit, HSlider, OptionButton, ScrollBar, and ProgressBar live here.
+const UI = preload("res://scripts/views/ui_theme.gd")
 
-func box(bg: String, border: String, padding := 6) -> StyleBox:
+func box(bg: String, border: String, padding := 6, kind := "panel", sunken := false, selected := false, variant := "") -> StyleBox:
 	var style := preload("res://scripts/views/samurai_style_box.gd").new()
+	style.kind = kind
 	style.bg_color = Color(bg)
 	style.border_color = Color(border)
+	style.accent_color = UI.SEAL
+	style.sunken = sunken
+	style.selected = selected
+	style.style_variant = variant
 	style.set_content_margin_all(padding)
 	return style
 
+func pad_box(bg: String, border: String, px: float, py: float, kind := "button", sunken := false, selected := false, variant := "") -> StyleBox:
+	var style := box(bg, border, 0, kind, sunken, selected, variant)
+	style.content_margin_left = px
+	style.content_margin_right = px
+	style.content_margin_top = py + (1.5 if sunken else 0.0)
+	style.content_margin_bottom = maxf(1.0, py - (1.0 if sunken else 0.0))
+	return style
+
 func save_resource(style: Resource, path: String) -> void:
-	# Regeneration must preserve scene references through the existing resource UID.
 	var header := FileAccess.get_file_as_string(path).get_slice("\n", 0)
 	var marker := header.find('uid="')
 	var uid := ResourceUID.INVALID_ID
@@ -21,64 +35,151 @@ func save_resource(style: Resource, path: String) -> void:
 
 func _initialize() -> void:
 	var theme: Theme = load("res://assets/ui/game_theme.tres").duplicate(true)
-	var ink := Color("353b34")
-	var muted := Color("746c5c")
+	var ink := UI.INK
+	var muted := UI.MUTED
+	var faint := UI.FAINT
+	var ivory := UI.IVORY
+
 	for type in theme.get_type_list():
 		for name in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color", "font_placeholder_color", "font_disabled_color"]:
 			theme.set_color(name, type, muted if name in ["font_disabled_color", "font_placeholder_color"] else ink)
-	for type in ["Button", "QuietButton", "CaptionQuietButton", "PrimaryButton", "TabButton", "OptionButton"]:
-		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-			var style: StyleBox
-			if state in ["pressed", "hover_pressed"]:
-				style = box("914b3c", "783e32")
-			elif state == "hover":
-				style = box("fbf5e5", "b9ac91")
-			elif state == "focus":
-				style = box("00000000", "a34e39")
-			else:
-				style = box("e9e2d0", "b8ad94")
-			style.kind = "focus" if state == "focus" else ("primary" if state in ["pressed", "hover_pressed"] else "button")
-			theme.set_stylebox(state, type, style)
-		for color in ["font_pressed_color", "font_hover_pressed_color"]:
-			theme.set_color(color, type, Color("fff0d3"))
+
+	# 1. Secondary Washi Tablet Button (Button / OptionButton / CaptionButton)
+	for type in ["Button", "OptionButton", "CaptionButton"]:
+		theme.set_stylebox("normal", type, pad_box("f2ead7", "8b6b49", 10.0, 5.0, "button", false))
+		theme.set_stylebox("hover", type, pad_box("faf4e6", "8b6b49", 10.0, 5.0, "button", false))
+		theme.set_stylebox("pressed", type, pad_box("e2d7be", "5e4530", 10.0, 5.0, "button", true))
+		theme.set_stylebox("hover_pressed", type, pad_box("e2d7be", "5e4530", 10.0, 5.0, "button", true))
+		theme.set_stylebox("disabled", type, pad_box("e2d7be", "c5b99f", 10.0, 5.0, "panel", false, false, "disabled"))
+		theme.set_stylebox("focus", type, box("00000000", "9e4232", 6, "focus"))
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			theme.set_color(c, type, ink)
+		theme.set_color("font_disabled_color", type, faint)
 		theme.set_color("arrow_color", type, ink)
-	# Primary commands share the codex seal color; disabled actions remain paper gray.
-	theme.set_stylebox("normal", "PrimaryButton", box("914b3c", "783e32"))
-	theme.set_stylebox("hover", "PrimaryButton", box("a95742", "783e32"))
-	for color in ["font_color", "font_hover_color", "font_focus_color"]:
-		theme.set_color(color, "PrimaryButton", Color("fff0d3"))
-	for state in ["normal", "focus", "read_only"]:
-		theme.set_stylebox(state, "LineEdit", box("f3ead4", "b9ac91"))
-	theme.set_color("caret_color", "LineEdit", ink)
+
+	# 2. Primary Vermilion Seal Button (PrimaryButton)
+	theme.set_stylebox("normal", "PrimaryButton", pad_box("9e4232", "823325", 14.0, 5.0, "primary", false))
+	theme.set_stylebox("hover", "PrimaryButton", pad_box("b44e3c", "823325", 14.0, 5.0, "primary", false))
+	theme.set_stylebox("pressed", "PrimaryButton", pad_box("823325", "5e2218", 14.0, 5.0, "primary", true))
+	theme.set_stylebox("hover_pressed", "PrimaryButton", pad_box("823325", "5e2218", 14.0, 5.0, "primary", true))
+	theme.set_stylebox("disabled", "PrimaryButton", pad_box("e2d7be", "c5b99f", 14.0, 5.0, "panel", false, false, "disabled"))
+	theme.set_stylebox("focus", "PrimaryButton", box("00000000", "9e4232", 6, "focus"))
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(c, "PrimaryButton", ivory)
+	theme.set_color("font_disabled_color", "PrimaryButton", faint)
+
+	# 3. Quiet & Utility Icon Buttons (transparent at rest, soft washi lift on hover)
+	var clear := StyleBoxEmpty.new()
+	for type in ["QuietButton", "CaptionQuietButton", "UtilityButton"]:
+		theme.set_stylebox("normal", type, clear)
+		theme.set_stylebox("disabled", type, clear)
+		theme.set_stylebox("hover", type, pad_box("faf4e6", "8b6b49", 6.0, 4.0, "button", false))
+		theme.set_stylebox("pressed", type, pad_box("e2d7be", "5e4530", 6.0, 4.0, "button", true))
+		theme.set_stylebox("hover_pressed", type, pad_box("e2d7be", "5e4530", 6.0, 4.0, "button", true))
+		theme.set_stylebox("focus", type, box("00000000", "9e4232", 4, "focus"))
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			theme.set_color(c, type, ink)
+		theme.set_color("font_disabled_color", type, faint)
+
+	# 4. TabButton (Zhu-pen bookmark underline — zero bulky raised chrome)
+	theme.set_stylebox("normal", "TabButton", pad_box("00000000", "00000000", 10.0, 5.0, "tab", false, false))
+	theme.set_stylebox("hover", "TabButton", pad_box("f2ead780", "8b6b49", 10.0, 5.0, "tab", false, false))
+	theme.set_stylebox("pressed", "TabButton", pad_box("faf4e6", "9e4232", 10.0, 5.0, "tab", false, true))
+	theme.set_stylebox("hover_pressed", "TabButton", pad_box("faf4e6", "9e4232", 10.0, 5.0, "tab", false, true))
+	theme.set_stylebox("disabled", "TabButton", pad_box("00000000", "00000000", 10.0, 5.0, "tab", false, false))
+	theme.set_stylebox("focus", "TabButton", box("00000000", "9e4232", 4, "focus"))
+	theme.set_color("font_color", "TabButton", muted)
+	theme.set_color("font_hover_color", "TabButton", ink)
+	theme.set_color("font_focus_color", "TabButton", ink)
+	theme.set_color("font_pressed_color", "TabButton", UI.SEAL)
+	theme.set_color("font_hover_pressed_color", "TabButton", UI.SEAL)
+	theme.set_color("font_disabled_color", "TabButton", faint)
+
+	# 5. DangerButton (Soft rose-washi at rest, vermilion seal on press)
+	theme.set_type_variation("DangerButton", "Button")
+	theme.set_font("font", "DangerButton", UI.Typography.ACTION)
+	theme.set_font_size("font_size", "DangerButton", 15)
+	theme.set_stylebox("normal", "DangerButton", pad_box("f5e7e1", "9e4232", 12.0, 5.0, "button", false))
+	theme.set_stylebox("hover", "DangerButton", pad_box("fbeee8", "9e4232", 12.0, 5.0, "button", false))
+	theme.set_stylebox("pressed", "DangerButton", pad_box("9e4232", "823325", 12.0, 5.0, "primary", true))
+	theme.set_stylebox("hover_pressed", "DangerButton", pad_box("9e4232", "823325", 12.0, 5.0, "primary", true))
+	theme.set_stylebox("disabled", "DangerButton", pad_box("e2d7be", "c5b99f", 12.0, 5.0, "panel", false, false, "disabled"))
+	theme.set_stylebox("focus", "DangerButton", box("00000000", "9e4232", 6, "focus"))
+	theme.set_color("font_color", "DangerButton", UI.SEAL)
+	theme.set_color("font_hover_color", "DangerButton", UI.SEAL_PRESSED)
+	theme.set_color("font_focus_color", "DangerButton", UI.SEAL)
+	theme.set_color("font_pressed_color", "DangerButton", ivory)
+	theme.set_color("font_hover_pressed_color", "DangerButton", ivory)
+	theme.set_color("font_disabled_color", "DangerButton", faint)
+
+	# 6. Recessed LineEdit (clearly distinct from raised buttons!)
+	theme.set_stylebox("normal", "LineEdit", pad_box("e2d7be", "8b6b49", 8.0, 5.0, "field", false, false))
+	theme.set_stylebox("focus", "LineEdit", pad_box("e8dec7", "9e4232", 8.0, 5.0, "field", false, true))
+	theme.set_stylebox("read_only", "LineEdit", pad_box("ebe2cc", "8b6b49", 8.0, 5.0, "field", false, false))
+	theme.set_color("caret_color", "LineEdit", UI.SEAL)
+	theme.set_color("font_placeholder_color", "LineEdit", muted)
+
+	# 7. Global Borderless Wooden Shoji CheckButton
+	var sw_on: Texture2D = load("res://assets/ui/samurai/switch_on.svg")
+	var sw_off: Texture2D = load("res://assets/ui/samurai/switch_off.svg")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		theme.set_stylebox(state, "CheckButton", clear)
+	theme.set_stylebox("focus", "CheckButton", box("00000000", "9e4232", 4, "focus"))
+	for key in ["checked", "checked_disabled", "checked_mirrored", "checked_disabled_mirrored"]:
+		theme.set_icon(key, "CheckButton", sw_on)
+	for key in ["unchecked", "unchecked_disabled", "unchecked_mirrored", "unchecked_disabled_mirrored"]:
+		theme.set_icon(key, "CheckButton", sw_off)
+	theme.set_constant("h_separation", "CheckButton", 8)
+
+	# 8. Global Borderless HSlider (recessed sand-wood track + sculpted bead grabber)
+	var slider_track := UI.box("d5c7aa", "d5c7aa", 3, 0)
+	slider_track.content_margin_top = 3
+	slider_track.content_margin_bottom = 3
+	var slider_fill := UI.box("9e4232", "9e4232", 3, 0)
+	slider_fill.content_margin_top = 3
+	slider_fill.content_margin_bottom = 3
+	theme.set_stylebox("slider", "HSlider", slider_track)
+	theme.set_stylebox("grabber_area", "HSlider", slider_fill)
+	theme.set_stylebox("grabber_area_highlight", "HSlider", slider_fill)
+	theme.set_icon("grabber", "HSlider", load("res://assets/ui/samurai/slider_grabber.svg"))
+	theme.set_icon("grabber_highlight", "HSlider", load("res://assets/ui/samurai/slider_grabber_hover.svg"))
+
+	# 9. OptionButton, PopupMenu, PanelContainer, TooltipPanel, ScrollBars, Separators
 	theme.set_icon("arrow", "OptionButton", load("res://assets/ui/codex/chevron.svg"))
-	theme.set_stylebox("panel", "PopupMenu", box("f0e4c9", "a58b68", 8))
-	theme.set_stylebox("hover", "PopupMenu", box("d4bca0", "d4bca0", 3))
-	theme.set_stylebox("panel", "PanelContainer", box("f3eddc", "b9ac91", 10))
-	theme.set_stylebox("panel", "TooltipPanel", box("f4e8ce", "9c805e", 8))
+	theme.set_stylebox("panel", "PopupMenu", box("f6efde", "8b6b49", 6, "panel", false, false, "folio"))
+	theme.set_stylebox("hover", "PopupMenu", pad_box("e4d8be", "8b6b49", 8.0, 4.0, "panel", false, false, "cubby"))
+	theme.set_color("font_hover_color", "PopupMenu", UI.SEAL)
+	theme.set_constant("v_separation", "PopupMenu", 5)
+	theme.set_stylebox("panel", "PanelContainer", box("f2ead7", "8b6b49", 10, "panel"))
+	var tooltip_box := StyleBoxFlat.new()
+	tooltip_box.bg_color = Color("faf4e6")
+	tooltip_box.set_border_width_all(0)
+	tooltip_box.border_width_top = 1
+	tooltip_box.border_color = Color(1.0, 0.99, 0.96, 0.92)
+	tooltip_box.set_corner_radius_all(3)
+	tooltip_box.shadow_color = Color(0.14, 0.10, 0.06, 0.22)
+	tooltip_box.shadow_size = 8
+	tooltip_box.shadow_offset = Vector2(0, 3)
+	tooltip_box.content_margin_left = 10.0
+	tooltip_box.content_margin_right = 10.0
+	tooltip_box.content_margin_top = 6.0
+	tooltip_box.content_margin_bottom = 6.0
+	theme.set_stylebox("panel", "TooltipPanel", tooltip_box)
 	theme.set_color("font_color", "TooltipLabel", ink)
-	preload("res://scripts/views/ui_theme.gd").configure_scrollbars(theme)
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		theme.get_stylebox(state, "PrimaryButton").kind = "primary"
-	# Quiet commands stay visually secondary; focus and pressed states remain explicit.
-	for type in ["QuietButton", "CaptionQuietButton"]:
-		var quiet := box("00000000", "00000000")
-		theme.set_stylebox("normal", type, quiet)
-		theme.set_stylebox("disabled", type, quiet)
-	for type in ["Button", "OptionButton", "TabButton", "PrimaryButton"]:
-		theme.set_stylebox("disabled", type, box("e2ded2", "c4bead"))
-		theme.set_color("font_disabled_color", type, Color("807d70"))
-	# Separators should not acquire panel ornamentation.
+	UI.configure_scrollbars(theme)
+
 	var divider := StyleBoxLine.new()
-	divider.color = Color("c5baa2")
+	divider.color = Color("d5c7aa")
 	divider.thickness = 1
 	theme.set_stylebox("separator", "HSeparator", divider)
+
 	save_resource(theme, "res://assets/ui/game_theme.tres")
-	var frame := box("e5decb", "927653", 20)
-	frame.kind = "window"
+	var frame := box("ebe2cc", "8b6b49", 16, "window")
 	save_resource(frame, "res://assets/ui/samurai/frame.tres")
-	save_resource(box("e4ddca", "b6a17c", 8), "res://assets/ui/codex/index.tres")
-	save_resource(box("f5efdf", "b6a17c", 12), "res://assets/ui/codex/paper.tres")
-	save_resource(box("e8e4d5", "b6a17c", 8), "res://assets/ui/codex/stage.tres")
+	save_resource(box("e5dcc6", "8b6b49", 8, "panel", false, false, "spine"), "res://assets/ui/codex/index.tres")
+	save_resource(box("f4ecda", "8b6b49", 12, "panel", false, false, "folio"), "res://assets/ui/codex/paper.tres")
+	save_resource(box("e8e0cc", "8b6b49", 8, "panel", false, false, "cubby"), "res://assets/ui/codex/stage.tres")
 	for padding in [8, 12]:
-		save_resource(box("f3eddc", "c0b69f", padding), "res://assets/ui/samurai/paper_%d.tres" % padding)
+		save_resource(box("f2ead7", "8b6b49", padding, "panel"), "res://assets/ui/samurai/paper_%d.tres" % padding)
+	print("Rebuilt unified samurai Design System theme (game_theme.tres)")
 	quit()

@@ -1,5 +1,7 @@
 extends PanelContainer
 ## The character and its procedural landscape occupy the same panel content rect.
+const FrameShadow = preload("res://scripts/views/camp_frame_shadow.gd")
+
 @export_range(0.0, 1.0) var ground_ratio := 0.80:
 	set(value):
 		ground_ratio = value
@@ -7,6 +9,7 @@ extends PanelContainer
 			light_material.set_shader_parameter("ground_ratio", value)
 
 var light_material := ShaderMaterial.new()
+var inset_shadow: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -19,6 +22,10 @@ func _ready() -> void:
 	add_child(backdrop)
 	move_child(backdrop, 0)
 	backdrop.resized.connect(func(): light_material.set_shader_parameter("extent", backdrop.size))
+	inset_shadow = FrameShadow.new()
+	inset_shadow.name = "InsetShadow"
+	inset_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(inset_shadow)
 
 func set_motion_enabled(enabled: bool) -> void:
 	light_material.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)

@@ -88,6 +88,10 @@ var _source_cells_enabled := true
 var _source_blocker_enabled := true
 var _source_cell_divisions := 1
 
+# Expedition requests projectile origins, impact directions, and per-blast damage
+# recipients. Deterministic replays keep the standard snapshot and event format.
+var include_impact_directions := false
+
 func configure_source_visibility(cells: bool, blocker: bool, divisions: int = 1) -> void:
 	_source_cells_enabled = cells
 	_source_blocker_enabled = blocker
@@ -329,6 +333,9 @@ func snapshot() -> Dictionary:
 			"target_id": String(projectile["target_id"]),
 			"aoe_radius": float(projectile["aoe_radius"])
 		})
+		if projectile.has("launch_position"):
+			projectiles_out.back()["launch_position"]=projectile.launch_position
+			projectiles_out.back()["source_id"]=projectile.source_id
 	return {
 		"random_seed": _random_seed,
 		"target_epsilon": _target_epsilon,
@@ -607,13 +614,13 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"position": target_position,
 			"kind": kind
 		})
-		_emit(tick, "hit", {
+		_emit_contact(tick, {
 			"source_id": source_id,
 			"target_id": target_id,
 			"position": target_position,
 			"kind": kind,
 			"aoe_radius": 0.0
-		})
+		}, target_position-origin)
 	else:
 		var aoe_radius := float(unit["aoe_radius"]) if kind == "fireball" else 0.0
 		var projectile_id := "proj_%d" % _next_projectile_number
@@ -631,6 +638,8 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"source_id": source_id,
 			"spawn_tick": tick
 		})
+		if include_impact_directions:
+			_projectiles.back()["launch_position"]=origin
 		_emit(tick, "projectile_spawn", {
 			"projectile_id": projectile_id,
 			"source_id": source_id,
@@ -695,13 +704,13 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"position": contact,
 						"kind": kind
 					})
-					_emit(tick, "hit", {
+					_emit_contact(tick, {
 						"source_id": String(projectile["source_id"]),
 						"target_id": String(target["id"]),
 						"position": contact,
 						"kind": kind,
 						"aoe_radius": 0.0
-					})
+					}, delta)
 					settled = true
 		else:
 			var destination: Vector2 = projectile["destination"]
@@ -722,13 +731,18 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 ## 范围圆与目标受击圆/矩形相交即命中，边界含相切。
 func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage: Array) -> void:
 	var aoe_radius := float(projectile["aoe_radius"])
-	_emit(tick, "hit", {
+	var impact := {
 		"source_id": String(projectile["source_id"]),
 		"target_id": "",
 		"position": center,
 		"kind": "fireball",
 		"aoe_radius": aoe_radius
-	})
+	}
+	# The event and its pending damage entries share this list until the tick ends.
+	# Only applied damage can add a recipient, including when two blasts land together.
+	if include_impact_directions:
+		impact["recipients"] = []
+	_emit(tick, "hit", impact)
 	for unit in _units:
 		if float(unit["hp"]) <= 0.0:
 			continue
@@ -736,13 +750,16 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 			continue
 		var unit_position: Vector2 = unit["position"]
 		if Hurt.area_hits(center, aoe_radius, unit):
-			pending_damage.append({
+			var damage := {
 				"source_id": String(projectile["source_id"]),
 				"target_id": String(unit["id"]),
 				"amount": float(projectile["damage"]),
 				"position": unit_position,
 				"kind": "fireball"
-			})
+			}
+			if include_impact_directions:
+				damage["recipients"] = impact.recipients
+			pending_damage.append(damage)
 
 
 ## 同刻伤害一起施加，之后统一标记死亡并发布死亡事件。
@@ -755,6 +772,8 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 			continue
 		var amount := float(entry["amount"])
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
+		if entry.has("recipients") and amount > 0.0:
+			entry.recipients.append(String(entry.target_id))
 		_emit(tick, "damage", {
 			"source_id": String(entry["source_id"]),
 			"target_id": String(entry["target_id"]),
@@ -1400,6 +1419,11 @@ static func _ticks_for_seconds(seconds: float) -> int:
 		return 0
 	return int(ceil(seconds / STEP - 1e-6))
 
+
+func _emit_contact(tick: int, hit: Dictionary, approach: Vector2) -> void:
+	if include_impact_directions:
+		hit["incoming"] = approach.normalized()
+	_emit(tick,"hit",hit)
 
 func _emit(tick: int, event_type: String, data: Dictionary) -> void:
 	var event := {

@@ -5,6 +5,7 @@ const UI=preload("res://scripts/views/ui_theme.gd")
 const NAMES={"gold":"金币","wood":"木材","iron":"铁锭","hide":"兽皮","dust":"晶尘","ash":"圣灰","amber":"琥珀脂","metals":"秘银"}
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
+@export var show_resource_names:=false
 var source_text: String=""
 var max_lines_visible:=0:
  set(value):
@@ -16,7 +17,7 @@ func _init() -> void:
  selection_enabled=false;context_menu_enabled=false
  hint_underlined=false;focus_mode=Control.FOCUS_NONE
  mouse_filter=Control.MOUSE_FILTER_PASS
- texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+ texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
  size_flags_horizontal=Control.SIZE_EXPAND_FILL
  autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 func _ready() -> void:
@@ -33,7 +34,7 @@ func apply_role(value: StringName) -> void:
   add_theme_color_override("default_color",get_theme_color("font_color","Label"))
 func set_value(value: String) -> void:
  source_text=value;tooltip_text=value
- text=format_resources(value,icon_extent)
+ text=format_resources(value,icon_extent,show_resource_names)
  if is_inside_tree():_measure.call_deferred()
 func set_description(value: String) -> void:
  source_text=value;tooltip_text=value
@@ -58,7 +59,7 @@ func set_costs(costs: Dictionary,stock: Dictionary) -> void:
   if need>have:part+="（缺%s）"%_exact_amount(need-have)
   parts.append(part)
   hints.append("%s：需要 %s，持有 %s"%[NAMES[key],_exact_amount(need),_exact_amount(have)])
- var caption: String="费用  "+"   ".join(parts) if not parts.is_empty() else "无需费用"
+ var caption: String="   ".join(parts) if not parts.is_empty() else "无需消耗"
  if source_text!=caption:set_value(caption)
  tooltip_text="\n".join(hints)
 static func _exact_amount(value: int) -> String:
@@ -75,7 +76,7 @@ func _measure() -> void:
  var required:=minf(maxf(height,get_content_height()),limit)
  if not is_equal_approx(custom_minimum_size.y,ceilf(required)):
   custom_minimum_size.y=ceilf(required)
-static func format_resources(value: String,extent: int=18) -> String:
+static func format_resources(value: String,extent: int=18,show_names:=false) -> String:
  # Escape author-provided BBCode before inserting trusted local texture paths.
  var escaped:=value.replace("[","[lb]")
  var pattern:=RegEx.new();pattern.compile("琥珀脂|金币|木材|铁锭|兽皮|晶尘|圣灰|秘银")
@@ -86,6 +87,7 @@ static func format_resources(value: String,extent: int=18) -> String:
   var key: String=NAMES.find_key(caption)
   var path: String=UI.icon(UI.resource_symbol(key)).resource_path
   var markup: String='[hint='+caption+'][img width='+str(extent)+' height='+str(extent)+']'+path+'[/img][/hint]'
+  if show_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
  return escaped
 

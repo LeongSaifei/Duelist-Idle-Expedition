@@ -23,7 +23,7 @@ func _ready() -> void:
 	heading=Label.new();heading.text="风语林地";heading.add_theme_font_size_override("font_size",24)
 	heading.size_flags_horizontal=SIZE_EXPAND_FILL;top.add_child(heading)
 	regions=OptionButton.new();regions.custom_minimum_size=Vector2(225,36)
-	for item in Biomes.catalogue():regions.add_item("%d–%d · %s"%[item.stage_range[0],item.stage_range[1],item.name])
+	for item in Biomes.catalogue():regions.add_item("%s（第%d至%d关）"%[item.name,item.stage_range[0],item.stage_range[1]])
 	top.add_child(regions);regions.item_selected.connect(show_region)
 	map_view=Map.new();map_view.name="MapView";map_view.size_flags_vertical=SIZE_EXPAND_FILL
 	var empty:=Label.new();empty.name="EmptyState";map_view.add_child(empty);column.add_child(map_view)

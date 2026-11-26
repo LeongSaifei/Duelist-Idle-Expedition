@@ -5,10 +5,10 @@
 [resource]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 20.0
-content_margin_top = 20.0
-content_margin_right = 20.0
-content_margin_bottom = 20.0
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
 script = ExtResource("1_61dyr")
 kind = "window"
-bg_color = Color(0.8980392, 0.87058824, 0.79607844, 1)
+bg_color = Color(0.92156863, 0.8862745, 0.8, 1)

@@ -16,6 +16,8 @@ static func apply(root: Node, enabled: bool) -> void:
 			configure_texture(node, enabled)
 
 	for node in root.find_children("*", "CanvasItem", true, false):
+		if node.get_meta("camp_fx_motion", false) and node.has_method("set_motion_enabled"):
+			node.set_motion_enabled(enabled)
 		if node.get_meta("camp_shader_motion", false) and node.material is ShaderMaterial:
 			if not node.has_meta("camp_private_material"):
 				node.material = node.material.duplicate()

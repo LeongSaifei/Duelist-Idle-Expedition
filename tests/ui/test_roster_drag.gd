@@ -4,6 +4,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	tree.root.add_child(game)
+	check.call(game.management_window.unresizable and game.management_window.content_scale_size == Vector2i(1120, 700) and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
 	var model := Model.new()
 	model.state.camp = 12
 	var snapshot := model.snapshot()
@@ -15,64 +16,103 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game._navigate("roster")
 	await tree.process_frame
 	await tree.process_frame
-	var lineup = game.refs.roster_browser.lineup
-	var index = game.refs.roster_browser.index_view
-	var requests: Array = []
-	game.action_requested.connect(func(action, id): requests.append([action,id]))
-	var deploy := {"kind":"roster_member","id":"cleric","visual":bindings.cleric,"source":"roster"}
-	check.call(lineup.can_deploy(deploy), "drag: owned reserve member is accepted by an available deployment slot")
-	lineup._drop_data(Vector2.ZERO, deploy)
-	check.call(requests == [["party","cleric"]] and not model.state.party.has("cleric"), "drag: dropping delegates the validated command without mutating the model in the view")
-	requests.clear()
-	var recall := {"kind":"roster_member","id":"knight","visual":bindings.knight,"source":"lineup"}
-	check.call(index.can_recall(recall), "drag: deployed member can return to the roster")
-	index._drop_data(Vector2.ZERO, recall)
-	check.call(requests == [["party","knight"]], "drag: returning a deployed card emits one recall request")
-	requests.clear()
-	check.call(not lineup.can_deploy(recall) and not index.can_recall(deploy), "drag: same-area drops cannot accidentally toggle membership")
-	var invalid := {"kind":"roster_member","id":"mage","source":"roster"}
-	check.call(not lineup.can_deploy(invalid) and not lineup.can_deploy({"kind":"foreign","id":"cleric"}) and not lineup.can_deploy(null), "drag: unowned, foreign and malformed data are rejected")
-	lineup.capacity = lineup.members.size()
-	check.call(not lineup.can_deploy(deploy), "drag: a full lineup refuses deployment before a command is emitted")
-	lineup.capacity = 5
-	check.call(lineup.slots.get_child_count() == 5, "roster: five unlocked deployment cards are shown")
-	game._request_party_drop("knight",true)
-	game._request_party_drop("mage",true)
-	check.call(requests.is_empty(), "drag: redundant deployment and unowned members cannot request changes")
-	check.call(not game.refs.has("party") and lineup.get_parent() == game.refs.roster_browser.portrait_view.get_node("Content"), "roster: deployment cards stay below the display at every window size")
+	var browser = game.refs.roster_browser
+	var hall = game.pages.roster.hall_stage
+	# R1: Residence Hall is completely decoupled from party formation, while Expedition retains it.
+	check.call(browser.find_child("PartyLineup", true, false) == null and browser.find_child("QuickPartyToggle", true, false) == null and not browser.index_view.roster_drag_enabled, "residence: party lineup, quick toggle and recall drag are absent from residence hall")
+	check.call(not game.refs.member_status.visible, "residence: owned hero omits redundant recruited badge in drawer header")
+	check.call(not game.roster_cards[bindings.knight].status.text.contains("出战"), "residence: roster cards show level without deployed badge")
+	check.call(not hall.has_method("_get_drag_data"), "residence: hall stage does not initiate party drag")
+	check.call(game.roster_cards[bindings.knight]._get_drag_data(Vector2.ZERO) == null, "residence: hidden index cards do not return roster_member drag payloads when roster_drag_enabled is false")
+	check.call(game.expedition.party_cards.size() == model.party_cap(), "expedition: party formation remains intact independently of residence hall")
+	check.call(not game.refs.has("party"), "roster: no standalone party panel reference exists")
 	check.call(not game.refs.roster_browser.portrait_view.navigation.visible and not game.refs.roster_browser.portrait_view.get_node("Content/ActionRow").visible, "roster: animation buttons do not clutter the display")
 	check.call(game.refs.hero_name.get_parent() == game.refs.roster_browser.info_rail and game.refs.hero_name.size.y > 1 and game.refs.hero_role.size.y > 1, "roster: name and level rail remains visible beside the animation")
-	var first_slot = lineup.slots.get_child(0)
-	check.call(first_slot.text.is_empty() and not first_slot.caption.visible and first_slot.tooltip_text.contains(str(lineup.members[0].name)), "roster: deployment cards hide names while preserving hover details")
 	var card = game.roster_cards[bindings.knight]
-	check.call(is_equal_approx(first_slot.cover.size.x/first_slot.cover.size.y,card.cover.size.x/card.cover.size.y), "roster: deployment and roster cover frames share the same portrait aspect ratio")
-	check.call(game.refs.window_title.text == "居所" and game.refs.window_title.get_parent().size.y <= 32, "roster: a compact residence header leaves the vertical space for character presentation")
+	check.call(not game.refs.has("window_title") and game.active_page == "roster", "roster: headerless window leaves maximum vertical space for character presentation")
 	check.call(not game.management_window.title.is_valid_int(), "roster: native window has a readable title instead of an autogenerated numeric identifier")
 	var cover_count := 0
 	for id in game.roster_cards:
 		if game.roster_cards[id].cover.texture != null:
 			cover_count += 1
 	check.call(cover_count == game.character_library.roles("Humans").size(), "roster: every Humans character has a dedicated cover image")
-	var browser = game.refs.roster_browser
 	check.call(game.refs.filter is Button and not game.refs.filter is OptionButton and game.refs.filter.item_count==2 and game.refs.search.get_parent()==game.refs.filter.get_parent(), "roster: one search row owns the two-state recruited/all button")
 	game.refs.filter.pressed.emit()
 	check.call(game.roster_filter==0 and game.refs.filter.text=="全部", "roster: clicking the toggle reveals all characters")
 	game.refs.filter.pressed.emit()
 	check.call(game.roster_filter==1 and game.refs.filter.text=="已招募", "roster: clicking again restores the recruited members")
-	check.call(not lineup.get_node("Header/Hint").visible, "roster: drag deployment has no permanent instruction line")
 	model.member_by_id("knight").level=4
 	game.render(model.snapshot())
 	model.member_by_id("knight").level=5
 	game.render(model.snapshot())
 	check.call(card.status.text.begins_with("Lv.5") and card.level_badge.number.text=="5", "roster: same-width level updates immediately refresh the visible card badge")
-	check.call(browser.feedback_label.visible and browser.feedback_label.text.contains("5"), "roster: an actual level increase produces a short growth result")
-	browser.journal_tabs.current_tab=2
+	check.call(not browser.feedback_label.visible and browser.feedback_label.tooltip_text.contains("5") and hall.has_active_celebration(), "roster: an actual level increase triggers celebration VFX while hiding duplicate text feedback")
+	# R2 & R4: Click reaction scale consistency across wide-attack heroes & Marksman, plus 5x2 layout & transition settle.
+	game._filter_roster(0)
+	game._select_hero("ranger")
+	hall.size = Vector2(1120, 700)
+	hall._layout_floor_actors()
+	await tree.process_frame
+	var marksman_node: Control = hall._actor_for_visual(bindings.ranger)
+	var marksman_idle_scale: Vector2 = marksman_node.actor.scale if marksman_node != null else Vector2.ZERO
+	var marksman_action: String = hall.choose_reaction_action(bindings.ranger)
+	check.call(marksman_node != null and marksman_action == "attack", "residence R2: Marksman chooses body attack animation instead of projectile arrow_move")
+	hall.play_reaction(bindings.ranger)
+	check.call(marksman_node != null and String(marksman_node.action) == "attack" and marksman_node.actor.scale == marksman_idle_scale, "residence R2: Marksman reaction keeps exact idle pixel scale")
+	hall._on_slot_animation_finished(marksman_node)
+	check.call(String(marksman_node.action) == "idle", "residence R2: Marksman cleanly returns to idle after reaction finishes")
+	var all_actions_valid := true
+	var wide_scales_locked := true
+	for role in game.character_library.roles("Humans"):
+		var rid := str(role.id)
+		var ract: String = hall.choose_reaction_action(rid)
+		var frames: SpriteFrames = game.character_library.frames(rid)
+		all_actions_valid = all_actions_valid and not ract.is_empty() and ract not in hall.REACTION_EXCLUDED and (frames == null or not frames.get_animation_loop(ract))
+	hall.go_to_floor(1, false)
+	await tree.process_frame
+	var floor1_entries: Array = hall.floor_info(1).entries
+	check.call(floor1_entries.size() == 10 and hall._actor_hit_rects.size() == 10, "residence R4: upper floor arranges 10 heroes in 5x2 layout")
+	var hit_rects_disjoint := true
+	var rect_list: Array = hall._actor_hit_rects.values()
+	for i in range(rect_list.size()):
+		var ri: Rect2 = rect_list[i]
+		if hall._stair_up_rect.has_area() and ri.intersects(hall._stair_up_rect):
+			hit_rects_disjoint = false
+		if hall._stair_down_rect.has_area() and ri.intersects(hall._stair_down_rect):
+			hit_rects_disjoint = false
+		for j in range(i + 1, rect_list.size()):
+			var rj: Rect2 = rect_list[j]
+			if ri.intersects(rj):
+				hit_rects_disjoint = false
+	check.call(hit_rects_disjoint, "residence R4: all 10 hitboxes are strictly disjoint from each other and staircases")
+	for wide_vid in ["Humans/Warlock/Sorcerer", "Humans/Warlock/Necromancer", "Humans/Knight/Commander", "Humans/Samurai/Warlord"]:
+		var f_idx: int = hall.floor_of_visual(wide_vid)
+		if f_idx >= 0:
+			hall.go_to_floor(f_idx, false)
+			var wnode: Control = hall._actor_for_visual(wide_vid)
+			if wnode != null:
+				var idle_s: Vector2 = wnode.actor.scale
+				hall.play_reaction(wide_vid)
+				wide_scales_locked = wide_scales_locked and wnode.actor.scale == idle_s and not wnode.clip_contents
+				hall._on_slot_animation_finished(wnode)
+	check.call(all_actions_valid and wide_scales_locked, "residence R2: all 50 Humans select valid non-looping body actions and wide-attack heroes never shrink")
+	# R4: Reduced motion cleanly snaps drawer & camera transitions without hanging.
+	game._select_hero("knight")
+	browser.set_drawer_open(true, true)
+	browser.set_motion_enabled(false)
+	check.call(browser.is_drawer_open() and browser.details.visible and is_equal_approx(hall.drawer_width, hall._target_drawer_width), "residence R4: reduced motion settles drawer open transition cleanly without hanging")
+	browser.set_drawer_open(false, true)
+	check.call(not browser.is_drawer_open() and not browser.details.visible and is_zero_approx(hall.drawer_width), "residence R4: closing drawer in reduced motion returns to panoramic state cleanly")
+	browser.set_motion_enabled(true)
+	game._select_hero("knight")
+	game._filter_roster(1)
+	browser.journal_tabs.current_tab=1
 	var predicted: Dictionary=game.presentation.members.knight.display_member.duplicate(true)
 	predicted.gear+=1
 	var expected: Dictionary=preload("res://scripts/models/game_data.gd").stats(predicted)
-	check.call(browser.equipment_stats.get_child_count()==15 and browser.equipment_stats.get_child(14).text.begins_with("%.2f"%float(expected.interval)), "roster: equipment previews the actual next attack interval")
-	check.call(browser.equipment_stats.get_child(11).text.contains("不变"), "roster: unchanged defense retains its final value")
-	check.call(browser.equipment_cost.get_parent()==browser.equipment_scroll.get_child(0), "roster: material cost lives beside the benefit preview")
+	check.call(browser.weapon_forge.visible and browser.equip_tile_rows.interval.val.text.begins_with("%.2f"%float(game.presentation.members.knight.stats.interval)), "roster: equipment tab displays procedural weapon forge and attack interval")
+	check.call(not browser.equip_tile_rows.def.delta.visible, "roster: unchanged defense hides superfluous delta badge")
+	check.call(browser.equipment_cost.get_parent()==browser.equipment_footer.get_child(0), "roster: material cost lives inside the fixed forge footer")
 	var state_before_source := model.export_state()
 	check.call(browser.material_source.visible, "roster: insufficient material exposes its source")
 	browser.material_source.pressed.emit()
@@ -107,5 +147,135 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.refs.roster_browser.set_motion_enabled(false)
 	check.call(game.refs.roster_browser.portrait_view.stage.light_material.get_shader_parameter("motion_enabled") == 0.0, "roster: reduced motion freezes the stage light without removing static depth")
 	check.call(fits,"roster: every residence portrait fits and action changes preserve its idle camera")
+	game.free()
+	await tree.process_frame
+	await _test_residence_iteration2_fixes(tree, check)
+
+
+func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
+	var game := Game.instantiate()
+	tree.root.add_child(game)
+	check.call(game.management_window.unresizable and game.management_window.content_scale_size == Vector2i(1120, 700) and game.management_window.min_size == Vector2i.ZERO, "management window is locked to the single fixed 1120x700 canvas size")
+	var model := Model.new()
+	model.state.camp = 12
+	var snapshot := model.snapshot()
+	game.render(snapshot)
+	game._navigate("roster")
+	game._filter_roster(0)
+	await tree.process_frame
+	await tree.process_frame
+
+	var res_page = game.pages.roster
+	var browser = game.refs.roster_browser
+	var hall = res_page.hall_stage
+	var win: Window = game.management_window
+	win.content_scale_size = Vector2i(1120, 700)
+	win.size = Vector2i(1120, 700)
+	await tree.process_frame
+	await tree.process_frame
+
+	# 1. Real _gui_input click on 10-character Floor 1 (front-row & back-row heroes) must NOT reset reaction back to idle.
+	check.call(res_page.hall_host.find_child("HallBottomHint", true, false) == null, "residence UI: bottom hint bar is completely removed from Residence Hall")
+	var plaque_clean: bool = String(hall.floor_plaque_text(0)) == "壹楼·大堂" and String(hall.floor_plaque_text(1)) == "贰楼·雅阁 名录"
+	if hall.floor_count() >= 6:
+		plaque_clean = plaque_clean and String(hall.floor_plaque_text(5)) == "陆楼·别馆 名录"
+	for fi in range(hall.floor_count()):
+		var pt: String = hall.floor_plaque_text(fi)
+		plaque_clean = plaque_clean and not pt.contains("/")
+	check.call(plaque_clean, "residence UI: back-wall floor plaques use clean capital Chinese numerals without fraction suffixes (%s / %s)" % [hall.floor_plaque_text(0), hall.floor_plaque_text(hall.floor_count() - 1)])
+	hall.go_to_floor(1, false)
+	await tree.process_frame
+	var f1_entries: Array = hall.floor_info(1).entries
+	check.call(f1_entries.size() == 10, "residence M1.2: Floor 1 has 10 characters for click-reaction regression")
+	if f1_entries.size() == 10:
+		var front_vid := String(f1_entries[0].visual_id)
+		var back_vid := String(f1_entries[9].visual_id)
+		# Open drawer first so hall_w remains constant across front & back clicks (also tests panoramic->open below)
+		browser.set_drawer_open(true, false)
+		await tree.process_frame
+		for vid in [front_vid, back_vid]:
+			var node: Control = hall._actor_for_visual(vid)
+			var idle_scale: Vector2 = node.actor.scale if node != null else Vector2.ZERO
+			var rect: Rect2 = hall._actor_hit_rects.get(vid, Rect2())
+			var mb := InputEventMouseButton.new()
+			mb.button_index = MOUSE_BUTTON_LEFT
+			mb.pressed = true
+			mb.position = rect.get_center()
+			hall._gui_input(mb)
+			await tree.process_frame
+			await tree.process_frame
+			var expected_act: String = hall.choose_reaction_action(vid)
+			check.call(
+				node != null and node.action != &"idle" and String(node.action) == expected_act and node.actor.scale == idle_scale,
+				"residence M1.2: real click on 10-char floor (%s) keeps reaction '%s' at exact idle scale" % [vid, expected_act]
+			)
+			if node != null:
+				hall._on_slot_animation_finished(node)
+
+	# 2. Verify single fixed 1120x700 management window & strict 10-char hitbox disjointness.
+	check.call(win.content_scale_size == Vector2i(1120, 700) and (DisplayServer.get_name() == "headless" or win.unresizable), "management window keeps the single fixed 1120x700 canvas size after opening")
+	var all_hitboxes_clean := true
+	for open_drawer in [false, true]:
+		browser.set_drawer_open(open_drawer, false)
+		await tree.process_frame
+		await tree.process_frame
+		var rects: Array = hall._actor_hit_rects.values()
+		if rects.size() != 10:
+			all_hitboxes_clean = false
+		for i in range(rects.size()):
+			var ri: Rect2 = rects[i]
+			if hall._stair_up_rect.has_area() and ri.intersects(hall._stair_up_rect):
+				all_hitboxes_clean = false
+			if hall._stair_down_rect.has_area() and ri.intersects(hall._stair_down_rect):
+				all_hitboxes_clean = false
+			for j in range(i + 1, rects.size()):
+				if ri.intersects(rects[j]):
+					all_hitboxes_clean = false
+	check.call(all_hitboxes_clean, "residence M1.2: 10-char hitboxes are strictly disjoint from each other and staircases at 1120x700 (panoramic & drawer-open)")
+
+	# 3. Check FloorSwitcher, wall plaque, wooden drawer & 10-owned-hero nameplate clearance at 1120x700.
+	var owned_10: Array = []
+	var roles: Array = game.character_library.roles("Humans")
+	for i in range(mini(10, roles.size())):
+		var rid := String(roles[i].id)
+		owned_10.append({
+			"visual_id": rid,
+			"member_id": "m_%d" % i,
+			"name": game.character_library.title(rid),
+			"owned": true,
+			"level": 5 + i,
+			"state": "",
+			"status": "Lv.%d" % (5 + i),
+		})
+	hall.present_roster(game.character_library, owned_10, [], owned_10[0].visual_id)
+	hall.go_to_floor(0, false)
+	browser.set_drawer_open(true, false)
+	await tree.process_frame
+	await tree.process_frame
+	var drawer_r: Rect2 = browser.drawer_panel.get_global_rect()
+	var hall_origin: Vector2 = hall.get_global_rect().position
+	var plaque_global: Rect2 = Rect2(hall_origin + hall.wall_plaque_rect().position, hall.wall_plaque_rect().size)
+	check.call(plaque_global.end.x <= drawer_r.position.x and not res_page.floor_pill.visible, "residence UI (1120x700): back-wall floor plaque clears ResidenceDrawer without top-right FloorSwitcher clutter")
+	check.call(not res_page.top_left_pill.visible and not game.refs.search.is_visible_in_tree() and not res_page.monster_tab.is_visible_in_tree() and not game.refs.filter.is_visible_in_tree(), "residence UI: top-left search, enemy tab, and owned filter button are removed from Residence Hall")
+	check.call(not game.refs.toast.visible, "residence UI: no unsolicited top-of-page toast banner appears after member upgrade")
+	var drawer_sb = browser.drawer_panel.get_theme_stylebox("panel")
+	var header_sb = browser.portrait_view.get_theme_stylebox("panel")
+	var ledger_sb = browser.ledger_sheet.get_theme_stylebox("panel")
+	var ledge_sb = browser.action_ledge.get_theme_stylebox("panel")
+	var upgrade_sb = game.refs.upgrade.get_theme_stylebox("normal")
+	var wood_ok: bool = drawer_sb != null and drawer_sb.style_variant == "wood_drawer" and header_sb is StyleBoxEmpty and ledger_sb != null and ledger_sb.style_variant == "washi_inlay" and ledge_sb is StyleBoxEmpty and upgrade_sb != null and upgrade_sb.style_variant == "wood_seal_ledge"
+	check.call(wood_ok, "residence UI: right character dossier drawer integrates unified walnut board, washi ledger, flush header/ledge, and carved urushi seal upgrade button")
+	var pill_rects: Array = hall.actor_nameplate_rects().values()
+	var pill_overlaps := 0
+	var pill_clipped := false
+	for i in range(pill_rects.size()):
+		var pi: Rect2 = pill_rects[i]
+		if pi.position.x < 4.0:
+			pill_clipped = true
+		for j in range(i + 1, pill_rects.size()):
+			if pi.intersects(pill_rects[j]):
+				pill_overlaps += 1
+	check.call(pill_rects.size() == 10 and pill_overlaps == 0 and not pill_clipped, "residence M1.2 (1120x700): 10 owned hero nameplates have 0 overlaps and no left clipping")
+
 	game.free()
 	await tree.process_frame

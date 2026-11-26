@@ -1,0 +1,263 @@
+{
+  "archive_date": "2026-11-27",
+  "archive_dir": "archive/backgrounds/legacy_sources_20261127",
+  "title": "早期背景原始参考图与远征旧版山谷草图归档",
+  "reason": "`assets/backgrounds/originals/raw/`（18 张早期 JPEG 参考图及 `.import`）已被透明 PNG 主图集 `assets/backgrounds/originals/*.png` 完全取代；`assets/backgrounds/authoring/source/expedition/{mountain_trail,mountain_valley}.png` 及其 `.prompt.json` 为远征绘卷早期构图稿，`tools/backgrounds/build_expedition_landscape.py` 与 `metadata/expedition/landscape.json` 实际以 `sunlit_valley.png` 作为输入源。",
+  "replacement": "横版环境原图 `assets/backgrounds/originals/*.png`；远征绘卷现行母版 `assets/backgrounds/authoring/source/expedition/sunlit_valley.png` 与十生态兵法沙盘像素原图 `biomes/`。",
+  "file_count": 42,
+  "total_bytes": 9319428,
+  "files": [
+    {
+      "original_path": "assets/backgrounds/originals/raw/deco_01.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/deco_01.jpeg",
+      "bytes": 110929,
+      "sha256": "c7d7c99725d116d0e8344565638aa4d36a2f03f7ceb0488db5d0e24821b347e8"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/deco_01.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/deco_01.jpeg.import",
+      "bytes": 961,
+      "sha256": "edae83748ca7503f3ffdfb8cdabe16f8abed615c714710fa9e36ca17ef496f63"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_01.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_01.jpeg",
+      "bytes": 82739,
+      "sha256": "d0c2cf090a496baf041d37d608dfb71129b869e042254489ba6218627849f14b"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_01.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_01.jpeg.import",
+      "bytes": 958,
+      "sha256": "6dcecf65b711723074212f70f26ab2a6d17e309f578b62b377e9008b88dab1f4"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_02.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_02.jpeg",
+      "bytes": 153162,
+      "sha256": "8ea494ded3b8686fcb436584e0439d68d7dae466e7aec48883a134e6208b3efb"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_02.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_02.jpeg.import",
+      "bytes": 958,
+      "sha256": "d0ec1e85accb28e150ab12985f8d0c228fbf87bd3df997a836237466ba54061e"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_03.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_03.jpeg",
+      "bytes": 126711,
+      "sha256": "4f6de8d79a03adb9390e88dc3d9c0bf3e99861b8201446dce220c0d5799ba774"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_03.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_03.jpeg.import",
+      "bytes": 958,
+      "sha256": "5ff945b383e175ca102f12f0a81e9cd1b88a9ad2f099ece712cd8d6387d4694b"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_04.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_04.jpeg",
+      "bytes": 147607,
+      "sha256": "18d309df5b0dfef1f77303e8c625aaf59323eaf14010b17a5edf171a46f73cfe"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/far_04.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/far_04.jpeg.import",
+      "bytes": 957,
+      "sha256": "877fe9f08606cd71ba13e4dd8c0879600b50c37222497aaf53268d40c92b9e86"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_01.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_01.jpeg",
+      "bytes": 150470,
+      "sha256": "262a7a27b3c33811cdfc30f4e81197e5be4f704fc1bdbd294f9a2f11d72493b3"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_01.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_01.jpeg.import",
+      "bytes": 958,
+      "sha256": "5bfce0d91f8cc9fe64b360fec7a3546445b6ea56c9bfad5c373ffc932e320619"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_02.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_02.jpeg",
+      "bytes": 283193,
+      "sha256": "74bd66eb8aea03f5ad2a8b99cb7bfb3e1a1bcbd11c53828ad13f7905a466d47d"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_02.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_02.jpeg.import",
+      "bytes": 958,
+      "sha256": "99c0a88d588c35328a26424d3d58ea1e8125e7138ed684b562147f1176003b87"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_03.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_03.jpeg",
+      "bytes": 266539,
+      "sha256": "57ddda0569ff38ed2ada3550f464d905e3bcc493a1d81a795ba32313e1105d37"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_03.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_03.jpeg.import",
+      "bytes": 957,
+      "sha256": "2860a8ee6ac6d0e0ccd7a84f852bc21d2894dae0081f2ca89b1abe01ed1d6ac4"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_04.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_04.jpeg",
+      "bytes": 236152,
+      "sha256": "93eb5bd1bbb6033bb8f86d4735c3d4690ec58a8efd0f02fd762200dc184153b0"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_04.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_04.jpeg.import",
+      "bytes": 958,
+      "sha256": "6d22a4be58e8e32b7f79ee59f5b742ae9164b84a90475c28bdf70ed8f11d073c"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_05.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_05.jpeg",
+      "bytes": 215371,
+      "sha256": "86579bfe8fb8beb4107a7cd67ee1c441003206d3402212efbb51d93a1e412fb6"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_05.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_05.jpeg.import",
+      "bytes": 957,
+      "sha256": "927a452b58987c371cbc5508bf997506f9859c241c93ad0d9f50381b403586ec"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_06.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_06.jpeg",
+      "bytes": 215083,
+      "sha256": "c910acdda96e22242759f3884d6560a298c2d421d7da75be0eee9e45e7fa322d"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_06.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_06.jpeg.import",
+      "bytes": 958,
+      "sha256": "5f378899f730ce3ceb3250bd554ebaccbd9134496129ce396841bf8a54ebc638"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_07.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_07.jpeg",
+      "bytes": 277333,
+      "sha256": "7699a5f14f9eb363c9d1252e65a2679af1dd1dcd8e566e5f8196ed2dea09c5b4"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/mid_07.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/mid_07.jpeg.import",
+      "bytes": 958,
+      "sha256": "a93fdb07536176f65eec482aa196a2a081fad03b24ae6089f7f998d051d3dfc8"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_01.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_01.jpeg",
+      "bytes": 188246,
+      "sha256": "c67ab0d820516d9b5f6d43364853f263be82bb86c104fd49b897089dcb4dbd66"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_01.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_01.jpeg.import",
+      "bytes": 960,
+      "sha256": "0763859ece0c11c78268ff5fcc2d309ebe5f63118a7c543840a2493dc5a958de"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_02.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_02.jpeg",
+      "bytes": 167663,
+      "sha256": "b97f15997ce5ec02c968f5eec6bfbe0315e33eb656cc157d199e3b3bd2b1820c"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_02.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_02.jpeg.import",
+      "bytes": 960,
+      "sha256": "8531e902463111d3ecc9271be21988fb4dbccbcd35a54fc961ac6b1aba9deac5"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_03.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_03.jpeg",
+      "bytes": 161417,
+      "sha256": "a68f366b7e06716ffd1c5bf21bf4b6aa903552f97dd0c77d9d116dac9785d807"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/near_03.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/near_03.jpeg.import",
+      "bytes": 960,
+      "sha256": "6d924d6f376ada8c3bfee9732ba8fbaaa859df7629be09ea9811c98d66b532d4"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_01.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_01.jpeg",
+      "bytes": 168427,
+      "sha256": "bb08cff7971f7f15872715cdc50e9d799592b2eaa363dfb4a2401a59652e1b5b"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_01.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_01.jpeg.import",
+      "bytes": 961,
+      "sha256": "03ca5281a01b3588feded08dce16559c001141283929600873b86b185db6b13f"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_02.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_02.jpeg",
+      "bytes": 185493,
+      "sha256": "de4bbf1aca550cc5d47eae789fac985aedb0734fa18d497b630118ea777641a6"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_02.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_02.jpeg.import",
+      "bytes": 961,
+      "sha256": "86924b8df82139d637b37d151a0c3889c2b9ab3f9a83fcadee8d0fddc460ef52"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_03.jpeg",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_03.jpeg",
+      "bytes": 219915,
+      "sha256": "8e8b4f74d2fc7a3c485b625eca61699adb92ebc1f7f74a3d243ab8224b7d1ff6"
+    },
+    {
+      "original_path": "assets/backgrounds/originals/raw/town_03.jpeg.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/originals/raw/town_03.jpeg.import",
+      "bytes": 960,
+      "sha256": "18e232a0030f9bde36dfa2d3889c054f6302d9e2bda3dbe3408b62f174546fbd"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_trail.png",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_trail.png",
+      "bytes": 2409041,
+      "sha256": "2643d331435e439fa0d49f89e60fe6b0fd5d2aeaa7a942e28780a9cdecec6326"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_trail.png.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_trail.png.import",
+      "bytes": 992,
+      "sha256": "961c4e85cba2128cbd5f81505515c6be8e78728e429777550fc0869396c40d49"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_trail.prompt.json",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_trail.prompt.json",
+      "bytes": 2231,
+      "sha256": "3da8636dd91c43a243847e59b8f1d75fe4f1b90a728f4b9d43658e774c38dd76"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_valley.png",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_valley.png",
+      "bytes": 3530560,
+      "sha256": "3ecca1d677dc565361edc9d21ffb1d8cc2d471b1a3b70831c445f826e652323e"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_valley.png.import",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_valley.png.import",
+      "bytes": 996,
+      "sha256": "9995b1c560cb8c7d36dff78fbf85eb1f5839b28bb2421741340b4914a7c319cb"
+    },
+    {
+      "original_path": "assets/backgrounds/authoring/source/expedition/mountain_valley.prompt.json",
+      "archived_path": "archive/backgrounds/legacy_sources_20261127/assets/backgrounds/authoring/source/expedition/mountain_valley.prompt.json",
+      "bytes": 1900,
+      "sha256": "8f1cb2767701c4972b97ee4ae321b3ca7f4ef14914d361a8aa16243a6e148c44"
+    }
+  ]
+}

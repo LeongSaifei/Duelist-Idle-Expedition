@@ -31,8 +31,8 @@ func click() -> void:
 	if click_tween != null:
 		click_tween.kill()
 	click_amount = 1.0
-	click_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	click_tween.tween_property(self, "click_amount", 0.0, 0.18)
+	click_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	click_tween.tween_property(self, "click_amount", 0.0, 0.15)
 
 func reset() -> void:
 	if hover_tween != null:
@@ -56,11 +56,13 @@ func _draw() -> void:
 	var rect := target_rect()
 	if rect.size.x < 6 or rect.size.y < 6:
 		return
+	var is_seal := button.theme_type_variation == &"PrimaryButton" or button.name == "ClaimReward"
 	material.set_shader_parameter("extent", rect.size)
 	material.set_shader_parameter("origin", rect.position)
 	material.set_shader_parameter("hover_amount", hover_amount)
 	material.set_shader_parameter("click_amount", click_amount)
 	material.set_shader_parameter("sweep", sweep)
+	material.set_shader_parameter("seal_mode", 1.0 if is_seal else 0.0)
 	draw_rect(rect, Color.WHITE)
 
 
@@ -69,4 +71,4 @@ func target_rect() -> Rect2:
 		var plaque: Control = Bindings.collect(button, "facility_ref").get("plaque")
 		if plaque != null:
 			return (button.get_global_transform().affine_inverse() * plaque.get_global_transform() * Rect2(Vector2.ZERO, plaque.size)).grow(-2)
-	return Rect2(Vector2.ONE * 2.5, button.size - Vector2.ONE * 5)
+	return Rect2(Vector2.ONE, button.size - Vector2(2.0, 2.0))

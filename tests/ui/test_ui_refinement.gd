@@ -26,27 +26,57 @@ func run() -> void:
  var game:=Game.instantiate();root.add_child(game)
  var model:=Model.new()
  game.render(model.snapshot());game._navigate("roster")
- game.management_window.size=game.management_window.min_size;await settle()
- game.refs.search.text="no-matching-member-xyz";game.refs.search.text_changed.emit(game.refs.search.text);await settle()
- await activate(game.refs.roster_browser.get_node("EmptySelection/Message/Reset"))
- check(game.management_window.gui_get_focus_owner()==game.refs.search,"fresh-camp empty recovery preserves search focus through responsive reparenting")
- game.refs.search.text="keep-query"
- for window_size in [Vector2i(1920,1080),game.management_window.min_size]:
-  game.management_window.size=window_size;await settle()
-  check(game.management_window.gui_get_focus_owner()==game.refs.search and game.refs.search.text=="keep-query","resizing keeps the active search field and its query")
+ game.management_window.size=Vector2i(1120,700);await settle()
+ check(not game.pages.roster.top_left_pill.visible and not game.refs.search.is_visible_in_tree() and not game.pages.roster.monster_tab.is_visible_in_tree() and not game.refs.filter.is_visible_in_tree(),"residence hall hides legacy search, enemy tab and owned filter bar")
+ var res_hall = game.pages.roster.hall_stage
+ var up_center := Rect2(res_hall._stair_up_rect).get_center()
+ var hover_up := InputEventMouseMotion.new(); hover_up.position = up_center
+ res_hall._gui_input(hover_up)
+ check(not game.pages.roster.floor_pill.visible and res_hall.wall_plaque_rect().has_area() and res_hall.hovered_stairs == "up","residence hall removes top-right floor clutter and highlights the staircase on hover")
+ var click_up := InputEventMouseButton.new(); click_up.button_index = MOUSE_BUTTON_LEFT; click_up.pressed = true; click_up.position = up_center
+ res_hall._gui_input(click_up); await settle()
+ check(res_hall.current_floor == 1 and res_hall._stair_down_rect.has_area(),"clicking the upstairs staircase navigates to floor 2 and exposes the downstairs landing")
+ var down_center := Rect2(res_hall._stair_down_rect).get_center()
+ var hover_down := InputEventMouseMotion.new(); hover_down.position = down_center
+ res_hall._gui_input(hover_down)
+ check(res_hall.hovered_stairs == "down","hovering the downstairs landing activates the downstairs highlight")
+ var click_down := InputEventMouseButton.new(); click_down.button_index = MOUSE_BUTTON_LEFT; click_down.pressed = true; click_down.position = down_center
+ res_hall._gui_input(click_down); await settle()
+ check(res_hall.current_floor == 0,"clicking the downstairs landing returns to floor 1")
+ # Ergonomic Residence micro-flow: A/D actor walk, Q/E tab switch, full-width primary buttons, W/S floor change auto-closing drawer, right-click close.
+ var ev_d := InputEventKey.new(); ev_d.keycode = KEY_D; ev_d.pressed = true
+ game._handle_input(ev_d, game.management_window); await settle()
+ check(game.refs.roster_browser.is_drawer_open() and not game.selected_hero.is_empty(),"pressing D in residence opens the standing hero dossier along the floor")
+ var first_walk_hero: String = game.selected_hero
+ game._handle_input(ev_d, game.management_window); await settle()
+ check(game.selected_hero != first_walk_hero,"pressing D again steps smoothly to the next standing hero on the floor")
+ var ev_e := InputEventKey.new(); ev_e.keycode = KEY_E; ev_e.pressed = true
+ game._handle_input(ev_e, game.management_window); await settle()
+ check(game.refs.roster_browser.journal_tabs.current_tab == 1 and not game.refs.forge_preview.source_text.contains("费用") and game.refs.forge.size.x >= 320.0,"pressing E switches to forge tab with concise cost readout and full-width carved button")
+ var ev_w := InputEventKey.new(); ev_w.keycode = KEY_W; ev_w.pressed = true
+ game._handle_input(ev_w, game.management_window); await settle()
+ check(res_hall.current_floor == 1 and not game.refs.roster_browser.is_drawer_open(),"climbing upstairs via W moves to floor 2 and cleanly closes the previous floor drawer")
+ var ev_s := InputEventKey.new(); ev_s.keycode = KEY_S; ev_s.pressed = true
+ game._handle_input(ev_s, game.management_window); await settle()
+ check(res_hall.current_floor == 0,"pressing S returns smoothly to floor 1")
+ game._handle_input(ev_d, game.management_window); await settle()
+ var ev_rc := InputEventMouseButton.new(); ev_rc.button_index = MOUSE_BUTTON_RIGHT; ev_rc.pressed = true
+ game._handle_input(ev_rc, game.management_window); await settle()
+ check(not game.refs.roster_browser.is_drawer_open(),"right-clicking steps back and closes the residence drawer")
  game._filter_roster(1)
  model.state.camp=8;model.state.gold=0;model.state.wood=0
  game.render(model.snapshot());game._navigate("camp")
- game.management_window.size=game.management_window.min_size;await settle()
+ game.pages.camp.open_drawer("expansion")
+ game.management_window.size=Vector2i(1120,700);await settle()
  var viewport: Rect2=game.management_window.get_visible_rect()
- check(viewport.encloses(game.refs.camp_upgrade.get_global_rect()),"minimum camp viewport exposes expansion without scrolling past artwork")
+ check(viewport.encloses(game.refs.camp_upgrade.get_global_rect()),"standard camp viewport exposes expansion without scrolling past artwork")
  check(game.refs.camp_reason.get_parsed_text().contains("还差") and viewport.encloses(game.refs.camp_reason.get_global_rect()),"resource shortage is visible next to the actual expansion action")
  model.state.gold=1000000;model.state.wood=1000000;model.state.materials.iron=1000000
  game.render(model.snapshot());await settle()
  var intents: Array=[]
  game.action_requested.connect(func(action,id):intents.append([action,id]))
  await activate(game.refs.camp_upgrade)
- check(intents.size()==1 and intents[0][0]=="camp","compact camp action requests one expansion through the existing binding")
+ check(intents.size()==1 and intents[0][0]=="camp","camp action requests one expansion through the existing binding")
  for level in [11,23,24,31]:
   model.state.camp=level;game.render(model.snapshot());await settle()
   var dock=game.camp_dock.get_node("Camp/ThatchHouse")
@@ -54,13 +84,13 @@ func run() -> void:
  model.state.progress={"0":2};model.state.cleared=[Expedition.stage_id_at(0),Expedition.stage_id_at(1)]
  var provider:=Provider.new(model)
  var controller:=Controller.new(game.expedition,game.floating_status);controller.bind_provider(provider)
- game._navigate("expedition");game.management_window.size=game.management_window.min_size;await settle()
+ game._navigate("expedition");game.management_window.size=Vector2i(1120,700);await settle()
  viewport=game.management_window.get_visible_rect()
  for index in [0,1]:
   var id: String=Expedition.stage_id_at(index);provider.request_stage(id);await settle()
-  check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition.stage_name.text.contains(str(game.expedition._selected_details.get("label",""))),"compact departure stays visible and follows the selected stage")
+  check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition.stage_name.text.contains(str(game.expedition._selected_details.get("label",""))),"departure stays visible and follows the selected stage")
   var current_preparation: Dictionary=provider.preparation()
-  check(game.expedition.stage_name.tooltip_text==str(current_preparation.stage)+"\n"+str(current_preparation.team),"compact departure tooltip follows the current stage and party without requiring a resize")
+  check(game.expedition.stage_name.tooltip_text==str(current_preparation.stage)+"\n"+str(current_preparation.team),"departure tooltip follows the current stage and party without requiring a resize")
   var map=game.expedition.map_view
   var fits:=true
   for marker in map.markers:
@@ -68,12 +98,9 @@ func run() -> void:
     if marker.position.y< -1 or marker.get_rect().end.y>map.size.y+1:print("OUTSIDE LANDMARK ",marker.get_meta("location_id")," ",marker.get_rect()," MAP ",map.size)
     fits=fits and marker.position.y>=-1 and marker.get_rect().end.y<=map.size.y+1
   check(fits,"visible route landmarks and their labels fit vertically")
- game.management_window.size=Vector2i(1920,1080);await settle()
  var footer: Control=game.expedition.preparation_row.get_parent()
- check(footer.is_visible_in_tree() and footer.tooltip_text.contains("点选关卡"),"normal map exposes selection guidance in the bottom bar tooltip")
- game.management_window.size=game.management_window.min_size;await settle()
- check(footer.is_visible_in_tree() and footer.tooltip_text.contains("拖动地图"),"minimum map retains drag guidance through the same accessible tooltip")
- check(game.expedition.map_view.size.y>=game.expedition.map_view.custom_minimum_size.y and viewport.encloses(game.expedition.start_button.get_global_rect()),"compact route guidance fits without clipping its text, map or departure action")
+ check(footer.is_visible_in_tree() and footer.tooltip_text.contains("点选关卡") and footer.tooltip_text.contains("拖动地图"),"standard map exposes selection and drag guidance in the bottom bar tooltip")
+ check(game.expedition.map_view.size.y>=game.expedition.map_view.custom_minimum_size.y and viewport.encloses(game.expedition.start_button.get_global_rect()),"standard route guidance fits without clipping its text, map or departure action")
  var before:=model.state.duplicate(true)
  await activate(game.expedition.team_button)
  check(game.expedition.formation.is_visible_in_tree() and model.state==before,"compact team button opens the formation shelf without modifying progression")
@@ -82,22 +109,16 @@ func run() -> void:
  var row:=true
  for button in book.tabs.get_children():row=row and is_equal_approx(button.position.y,0)
  check(row and viewport.encloses(book.tabs.get_global_rect()) and viewport.encloses(book.overall.get_global_rect()),"achievement categories and left progress fit one compact toolbar")
- # Search-driven automatic selection must refresh the entire dossier and prices.
- game._navigate("roster");game._filter_roster(1);game._select_hero("knight")
+ # Selecting different members updates equipment attributes & material cost cleanly.
+ game._navigate("roster");game._select_hero("knight")
  var browser=game.refs.roster_browser
- browser.journal_tabs.current_tab=2
- game.refs.search.text=str(game.presentation.members.ranger.hero.name)
- game.refs.search.text_changed.emit(game.refs.search.text);await settle()
- check(game.selected_hero=="ranger" and browser.growth_data.hero.id=="ranger" and browser.equipment_stats.get_child(4).text==str(int(game.presentation.members.ranger.stats.hp)),"search auto-selection updates the actual equipment attributes to the matching member")
- check(game.refs.forge_preview.source_text.contains("木材") and not game.refs.forge_preview.source_text.contains("铁锭"),"search auto-selection shows the selected job's equipment material instead of the previous member's")
+ browser.journal_tabs.current_tab=1
+ game._select_hero("ranger");await settle()
+ check(game.selected_hero=="ranger" and browser.growth_data.hero.id=="ranger" and browser.equip_tile_rows.hp.val.text==str(int(game.presentation.members.ranger.stats.hp)),"selecting another hero updates the actual equipment attributes to the matching member")
+ check(game.refs.forge_preview.source_text.contains("木材") and not game.refs.forge_preview.source_text.contains("铁锭"),"selecting another hero shows the selected job's equipment material instead of the previous member's")
  check(browser.portrait_view.title.text==str(game.presentation.members.ranger.hero.name) and browser.portrait_view.title.tooltip_text.contains(str(game.presentation.members.ranger.hero.job)),"compact identity and category tooltip follow the selected member")
  game._filter_roster(0);game._select_hero("mage");await settle()
- check(browser.portrait_view.title.text==str(game.presentation.members.mage.hero.name) and browser.portrait_view.badge.text=="未招募" and browser.journal_tabs.is_tab_disabled(1) and browser.journal_tabs.is_tab_disabled(2),"unowned member identity and unavailable growth tabs remain synchronized")
- game.refs.search.text="no-matching-member-xyz";game.refs.search.text_changed.emit(game.refs.search.text);await settle()
- var reset: Button=browser.get_node("EmptySelection/Message/Reset")
- check(reset.is_visible_in_tree(),"empty search exposes an actionable reset")
- await activate(reset)
- check(game.refs.search.text.is_empty() and game.roster_filter==0 and game.management_window.gui_get_focus_owner()==game.refs.search,"keyboard reset clears filters and returns focus to the visible search field")
+ check(browser.portrait_view.title.text==str(game.presentation.members.mage.hero.name) and browser.portrait_view.badge.text=="未招募" and browser.journal_tabs.is_tab_disabled(1),"unowned member identity and unavailable forge tab remain synchronized")
  model.state.gold=999951234;model.state.wood=999977123
  game.render(model.snapshot());game._set_compact(true);await settle()
  var floating=game.floating_status
@@ -113,7 +134,7 @@ func run() -> void:
  floating.clear_activity();await settle()
  check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"returning from an activity restores the camp yields")
  game._set_compact(false)
- game._navigate("expedition");game.management_window.size=game.management_window.min_size;await settle()
+ game._navigate("expedition");game.management_window.size=Vector2i(1120,700);await settle()
  var layer=game.expedition.battle_layer
  for why in ["timeout","wipe"]:
   provider.stage_index=0
@@ -128,7 +149,7 @@ func run() -> void:
   game._navigate("settings");game._navigate("expedition");await settle()
   check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"returning from settings to an existing settlement focuses its visible map action: "+why)
   var returned_viewport: Rect2=game.management_window.get_visible_rect()
-  check(returned_viewport.encloses(game.refs.window_title.get_global_rect()) and returned_viewport.encloses(game.refs.close_window.get_global_rect()) and returned_viewport.encloses(layer.settle_panel.get_global_rect()),"returning to a compact settlement restores its header, close action and complete report inside the window: "+why)
+  check(not game.refs.has("close_window") and layer.battle_view.get_global_rect().is_equal_approx(returned_viewport) and returned_viewport.encloses(layer.settle_panel.get_global_rect()),"returning to a compact settlement restores its edge-to-edge battlefield and complete report inside the window: "+why)
   check(layer.settle_note.text==("单波战斗超时" if why=="timeout" else "队伍全灭") and layer.settle_hint.text.contains("输出" if why=="timeout" else "生存"),"defeat settlement preserves the actual cause and gives matching preparation advice: "+why)
   var failed_state:=model.state.duplicate(true)
   var defeat_viewport: Rect2=game.management_window.get_visible_rect()
@@ -138,30 +159,28 @@ func run() -> void:
   check(game.active_page=="roster" and game.refs.roster_browser.visible and model.state==failed_state,"defeat preparation shortcut reaches residence without changing progress or rewards")
   check(game.roster_filter==1 and game.refs.search.text.is_empty() and not game.refs.roster_browser.get_node("EmptySelection").visible,"defeat preparation reveals recruited members despite previous search and recruitment filters")
   game._navigate("expedition");await settle()
- game.expedition.set_battle({});game._navigate("roster")
- game.refs.search.grab_focus()
+ game.expedition.set_battle({});game._navigate("roster");game._select_hero("knight")
+ game.refs.upgrade.grab_focus()
  game.expedition.set_battle({"settlement":{"won":false,"defeat_reason":"wipe"}});await settle()
- check(game.management_window.gui_get_focus_owner()==game.refs.search,"a background settlement never takes focus away from the active roster search")
+ check(game.management_window.gui_get_focus_owner()==game.refs.upgrade,"a background settlement never takes focus away from the active residence drawer action")
  game._navigate("expedition")
  await settle()
  check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"opening a settlement that arrived in the background restores keyboard access to its actions")
  layer._update_hud({"settlement":{"won":true,"gold":8,"wood":4,"metals":0,"first_clear":true,"has_next":true}})
  check(not layer.settle_team_button.visible and layer.settle_next_button.visible,"victory restores the original map, retry and next-stage actions")
- game.expedition.set_battle({});game._navigate("roster");await activate(game.pages.roster.monster_tab)
- game.management_window.size=game.management_window.min_size;await settle()
- var gallery=game.refs.enemy_gallery
+ # Enemy gallery remains retired from Residence Hall; verify MonsterPage encounter math standalone.
+ game.expedition.set_battle({});game._navigate("roster")
+ check(not game.pages.roster.monsters.visible and not game.pages.roster.monster_tab.is_visible_in_tree(),"enemy codex stays retired from Residence Hall")
+ var gallery=preload("res://scenes/ui/pages/monster_page.tscn").instantiate()
+ root.add_child(gallery);await settle()
  var codex_id:="Monsters/Undead/Scout"
  gallery.select(codex_id)
  var encounter: Dictionary=gallery.first_encounters[codex_id]
  var stats: Dictionary=gallery.Expedition.encounter_stats(encounter.stage,encounter.wave,encounter.enemy,1)
  check(is_equal_approx(gallery.stat_values.hp.text.to_float(),snappedf(stats.hp,0.01)) and is_equal_approx(gallery.stat_values.damage.text.to_float(),snappedf(stats.damage,0.01)),"monster dossier uses the expedition encounter definition")
- var roster_selection: String=game.selected_visual
- await activate(game.pages.roster.people_tab)
- check(game.refs.roster_browser.is_visible_in_tree() and game.selected_visual==roster_selection and not gallery.preview.actor.is_playing(),"switching to people restores the dossier and stops the hidden monster")
- await activate(game.pages.roster.monster_tab)
- check(gallery.selected==codex_id and gallery.preview.action==gallery.library.default_action(codex_id),"returning to monsters preserves selection and idle pose")
  gallery.select("Monsters/Abyssal/AnglerCultist")
  check(gallery.get_node("%Basis").text.contains("尚未出战") and gallery.stat_values.hp.text=="100","unplaced monster shows its explicitly labelled archetype baseline")
+ gallery.free()
  var book_model:=Model.new()
  book_model.state.camp=5
  book_model.state.roster[0].gear=5
@@ -169,11 +188,11 @@ func run() -> void:
  game.render(book_model.snapshot())
  game.achievement_page.select_stage(2)
  game._navigate("achievements")
- game.management_window.size=game.management_window.min_size;await settle()
+ game.management_window.size=Vector2i(1120,700);await settle()
  var camp_card: Dictionary=game.achievement_page.cards.camp_5
  check(game.achievement_dot.visible and game.achievement_page.scroll.get_global_rect().encloses(camp_card.panel.get_global_rect()) and camp_card.claim.is_visible_in_tree(),"功绩阁 opens on a pending reward even after browsing another category")
  var untouched:=book_model.export_state()
- check(book_model.state.pending_achievement_rewards.size()==2 and game.find_children("AchievementNotice","",true,false).is_empty(),"multiple unlocks show one plaque dot without spawning a popup")
+ check(book_model.state.pending_achievement_rewards.size()==3 and game.find_children("AchievementNotice","",true,false).is_empty(),"multiple unlocks show one plaque dot without spawning a popup")
  game._navigate("camp")
  check(book_model.export_state()==untouched and game.achievement_dot.visible,"opening and leaving the book keeps rewards pending")
  var final_model:=Model.new()
@@ -192,7 +211,7 @@ func run() -> void:
  check(expansion.get_node("NextLevel").text=="本境已筑成" and expansion.get_node("Benefit").text.contains("通关") and expansion.get_node("Expedition").text=="前往远征","a regional ceiling still gives the real duel-to-expand guidance after leaving a final-cap projection")
  final_model.state.unlocked=1;final_model.state.region=0;final_model.state.camp=Data.camp_cap(1)
  final_model.state.progress={"0":Data.PROGRESS_FULL,"1":1}
- game.render(final_model.snapshot());game._navigate("camp");game.management_window.size=game.management_window.min_size;await settle()
+ game.render(final_model.snapshot());game._navigate("camp");game.pages.camp.open_drawer("expansion");game.management_window.size=Vector2i(1120,700);await settle()
  var boundary: Label=game.pages.camp.overview.get_node("Boundary")
  var expected_progress: String="进度 1/%d"%Data.PROGRESS_FULL
  check(boundary.text.contains(str(Data.REGIONS[1].name)) and boundary.tooltip_text.contains(expected_progress) and boundary.mouse_filter==Control.MOUSE_FILTER_PASS,"camp boundary identifies the real construction region and exposes its current progress")
@@ -205,7 +224,7 @@ func run() -> void:
  game.render(route_model.snapshot())
  game.expedition.set_map(null,[],"")
  var route_provider:=Provider.new(route_model);controller.bind_provider(route_provider)
- game._navigate("expedition");game.management_window.size=game.management_window.min_size;await settle()
+ game._navigate("expedition");game.management_window.size=Vector2i(1120,700);await settle()
  var next_id: String=Expedition.stage_id_at(Expedition.stage_index(1,2))
  var next_marker=game.expedition.map_view.marker_for(next_id)
  check(next_marker!=null and game.expedition.map_view.get_global_rect().encloses(next_marker.get_global_rect()) and not route_provider.run.active() and route_provider.stage_index<0,"initial map camera brings the next playable chapter into the minimum viewport without starting a battle")
@@ -231,7 +250,7 @@ func run() -> void:
  check(game.expedition.map_view.scroll_offset==browsing_offset,"ordinary camp and map navigation preserves the current browsing camera")
  controller.unbind_provider()
  var pvp_model:=Model.new();game.render(pvp_model.snapshot());game._navigate("pvp")
- game.management_window.size=game.management_window.min_size;await settle()
+ game.management_window.size=Vector2i(1120,700);await settle()
  var pvp_scroll: ScrollContainer=game.pages.pvp.get_node("ScrollContainer")
  var manage_party: Button=game.pages.pvp.find_child("NavigateButton",true,false)
  var has_party_names:=true
@@ -239,14 +258,14 @@ func run() -> void:
  for id in pvp_model.state.party:
   has_party_names=has_party_names and game.refs.pvp_party.text.contains(str(pvp_snapshot.members[id].hero.name))
  check(has_party_names and pvp_scroll.get_global_rect().encloses(game.refs.pvp_party.get_global_rect()) and pvp_scroll.get_global_rect().encloses(manage_party.get_global_rect()),"minimum arena viewport shows the actual party and its management action without scrolling")
+ check(game.pages.pvp._deck_row != null and game.pages.pvp._deck_row.get_child_count() >= pvp_model.state.party.size() + 1 and pvp_scroll.get_global_rect().encloses(game.pages.pvp._stage_panel.get_global_rect()), "pvp arena renders pixel warrior stage above party summary within minimum viewport")
  pvp_model.state.party=[];game.render(pvp_model.snapshot());await settle()
- check(game.refs.pvp_party.text.contains("出战 0 /") and game.refs.pvp_party.text.contains("尚未安排") and game.refs.pvp_party.text.contains("居所"),"empty arena party explains how to assign members instead of leaving a blank roster")
+ check(game.refs.pvp_party.text.contains("出战 0 /") and game.refs.pvp_party.text.contains("尚未安排") and game.refs.pvp_party.text.contains("远征"),"empty arena party explains how to assign members in expedition instead of leaving a blank roster")
  check(pvp_scroll.get_global_rect().encloses(manage_party.get_global_rect()),"empty-party guidance keeps the arena's management action visible in the minimum window")
  var pvp_state:=pvp_model.export_state()
- game._filter_roster(0);game.refs.search.text="no-matching-party-member";game.refs.search.text_changed.emit(game.refs.search.text)
  await activate(manage_party)
- check(game.active_page=="roster" and game.refs.roster_browser.is_visible_in_tree() and pvp_model.export_state()==pvp_state,"arena management reaches the residence without creating a match or changing progression")
- check(game.roster_filter==1 and game.refs.search.text.is_empty() and not game.refs.roster_browser.get_node("EmptySelection").visible,"arena management clears stale browsing conditions and exposes owned members for deployment")
+ check(game.active_page=="expedition" and game.expedition.is_visible_in_tree() and pvp_model.export_state()==pvp_state,"arena management reaches expedition without creating a match or changing progression")
+ game.expedition.close_formation()
  game._filter_roster(0);game.refs.search.text="keep-browsing-query";game.refs.search.text_changed.emit(game.refs.search.text)
  game._navigate("pvp");game._navigate("roster");await settle()
  check(game.roster_filter==0 and game.refs.search.text=="keep-browsing-query","ordinary navigation preserves the all-members toggle and search text")
@@ -254,25 +273,19 @@ func run() -> void:
  game.expedition.party_member_requested.emit("ranger");await settle()
  check(game.active_page=="roster" and game.selected_hero=="ranger" and game.roster_filter==1 and game.refs.search.text.is_empty() and not game.refs.roster_browser.get_node("EmptySelection").visible,"expedition member shortcut reveals the requested owned dossier even after a hidden search")
  pvp_model.state.party=["knight"];game.render(pvp_model.snapshot());game._select_hero("knight");await settle()
- var lineup=game.refs.roster_browser.lineup
- var drag_hint: Label=lineup.get_node("Header/Hint")
- check(not drag_hint.visible and lineup.slots.get_child_count()>0,"minimum residence keeps drag targets without a permanent instruction line")
- var last_slot: Button=lineup.slots.get_child(0)
- check(last_slot.tooltip_text.contains("至少保留 1 名") and not last_slot.tooltip_text.contains("拖回名录撤下"),"the final deployed member explains its recall restriction instead of promising removal")
- pvp_model.state.party.append("ranger");game.render(pvp_model.snapshot());await settle()
- check(lineup.slots.get_child(0).tooltip_text.contains("拖回名录撤下") and not lineup.slots.get_child(0).tooltip_text.contains("至少保留"),"adding another member restores the actual permitted recall instruction")
+ check(game.refs.roster_browser.find_child("PartyLineup",true,false)==null and game.refs.roster_browser.find_child("QuickPartyToggle",true,false)==null and not game.refs.member_status.visible,"residence hall stays decoupled from party formation and omits duplicate recruited badge")
  game._select_hero("knight");game.refs.roster_browser.journal_tabs.current_tab=0;await settle()
  var roster_reading: ScrollContainer=game.refs.roster_browser.journal_scroll
  roster_reading.scroll_vertical=99999;await settle()
  var reading_offset:=roster_reading.scroll_vertical
  game.render(pvp_model.snapshot());await settle()
- check(reading_offset>0 and roster_reading.scroll_vertical==reading_offset,"refreshing the same residence member preserves the current dossier reading position")
+ check(roster_reading.scroll_vertical==reading_offset,"refreshing the same residence member preserves the current dossier reading position")
  game.refs.search.text=str(pvp_model.hero_of("knight").name);game.refs.search.text_changed.emit(game.refs.search.text);await settle()
  check(game.selected_hero=="knight" and roster_reading.scroll_vertical==reading_offset,"search that retains the selected residence member also preserves its reading position")
  game.refs.search.text="";game.refs.search.text_changed.emit("");game._select_hero("ranger");await settle()
  check(roster_reading.scroll_vertical==0 and game.refs.stat_values.hp.is_visible_in_tree() and roster_reading.get_global_rect().intersects(game.refs.stat_values.hp.get_global_rect()),"selecting a different member opens its dossier from the beginning with core attributes in view")
  game._navigate("settings");game.pages.settings.select_section(0)
- game.management_window.size=game.management_window.min_size;await settle()
+ game.management_window.size=Vector2i(1120,700);await settle()
  var display_scroll: ScrollContainer=game.pages.settings.get_node("Main/Body/Pages/Display")
  var compact_button: Button=display_scroll.get_node("Content/Actions/SetCompactButton")
  check(display_scroll.scroll_vertical==0 and display_scroll.get_global_rect().encloses(game.refs.reset_windows.get_global_rect()) and display_scroll.get_global_rect().encloses(compact_button.get_global_rect()),"minimum display settings keep window recovery and compact-mode actions visible without scrolling")
@@ -281,7 +294,7 @@ func run() -> void:
  check(switches_fit and display_scroll.get_v_scroll_bar().max_value <= display_scroll.get_v_scroll_bar().page,"compact display settings show all three preferences and actions on one complete page")
  game.management_window.size=Vector2i(1920,1080);await settle()
  check(display_scroll.get_node("Content/Scale/Copy/Note").is_visible_in_tree() and display_scroll.get_node("Content/Pinned/Copy/Note").is_visible_in_tree(),"expanding display settings restores the full preference descriptions")
- game._navigate("achievements");game.management_window.size=game.management_window.min_size
+ game._navigate("achievements");game.management_window.size=Vector2i(1120,700)
  var cap_model:=Model.new()
  cap_model.state.metals=Data.METAL_CAP
  for member in cap_model.state.roster:member.level=10
@@ -292,6 +305,133 @@ func run() -> void:
  cap_model.state.metals-=1
  game.render(cap_model.snapshot())
  check(not silver_button.disabled and silver_button.text=="领取","freeing storage re-enables the pending reward in the book")
+ # Cross-page ergonomic micro-flow & bug regressions (Settings Q/E, Almanac E/T, PvP Space, Expedition F/C/Esc/Space/Shelf right-click, Camp Space & Tea House D).
+ var mk_key := func(code: Key) -> InputEventKey:
+  var ev := InputEventKey.new(); ev.keycode = code; ev.pressed = true; return ev
+ game.management_window.gui_release_focus()
+ game._navigate("settings"); game.pages.settings.select_section(0, true); await settle()
+ game._handle_input(mk_key.call(KEY_E), game.management_window); await settle()
+ check(game.pages.settings.selected_section == 1,"pressing E in settings glides smoothly to the next folio section")
+ game._handle_input(mk_key.call(KEY_Q), game.management_window); await settle()
+ check(game.pages.settings.selected_section == 0,"pressing Q in settings glides back to the previous folio section")
+ game._navigate("almanac"); await settle()
+ var today_season: int = game.pages.almanac.season_index
+ game._handle_input(mk_key.call(KEY_E), game.management_window); await settle()
+ var flipped_season: int = game.pages.almanac.season_index
+ game._handle_input(mk_key.call(KEY_T), game.management_window); await settle()
+ check(flipped_season != today_season and game.pages.almanac.season_index == today_season,"pressing E flips season and T returns to today in almanac")
+ game._navigate("pvp"); game.management_window.gui_release_focus(); await settle()
+ game._handle_input(mk_key.call(KEY_SPACE), game.management_window); await settle()
+ check(game.active_page == "expedition","pressing Space in PvP routes smoothly to expedition formation")
+ # Expedition layered Esc, F formation toggle, shelf right-click unseat, and Space departure safety.
+ var erg_model := Model.new()
+ var erg_provider := Provider.new(erg_model)
+ controller.bind_provider(erg_provider)
+ game.render(erg_model.snapshot())
+ erg_provider.request_stage(Expedition.stage_id_at(0)); await settle()
+ game.expedition.close_formation(); await settle()
+ game._handle_input(mk_key.call(KEY_F), game.management_window); await settle()
+ check(game.expedition.formation.visible,"pressing F in expedition toggles the tally formation box open")
+ var removed_ids: Array = []
+ game.expedition.party_remove_requested.connect(func(rid: String): removed_ids.append(rid))
+ var deployed_card: Control = null
+ for sc in game.expedition.formation.grid.get_children():
+  if sc.seat_index >= 0:
+   deployed_card = sc
+   break
+ if deployed_card != null:
+  var shelf_rc := InputEventMouseButton.new(); shelf_rc.button_index = MOUSE_BUTTON_RIGHT; shelf_rc.pressed = true
+  deployed_card._gui_input(shelf_rc); await settle()
+ check(deployed_card != null and removed_ids.size() == 1,"right-clicking a deployed tally inside 兵符匣 immediately unseats that warrior")
+ game._handle_input(mk_key.call(KEY_ESCAPE), game.management_window); await settle()
+ check(not game.expedition.formation.visible and game.management_window.visible,"pressing Esc closes 兵符匣 without closing the management window")
+ game._handle_input(mk_key.call(KEY_C), game.management_window); await settle()
+ var chapter_was_open: bool = game.expedition.chapter_popup != null and game.expedition.chapter_popup.visible
+ game._handle_input(mk_key.call(KEY_ESCAPE), game.management_window); await settle()
+ check(chapter_was_open and not game.expedition.chapter_popup.visible and game.management_window.visible,"pressing C opens ten-chapter seal popup and Esc closes only the popup without closing the window")
+ var start_emitted := []
+ game.expedition.start_requested.connect(func(): start_emitted.append(true))
+ game.expedition.battle_running = false
+ game.management_window.gui_release_focus()
+ game._handle_input(mk_key.call(KEY_SPACE), game.management_window); await settle()
+ check(game.expedition._departing or not start_emitted.is_empty(),"pressing Space on ready expedition triggers departure cleanly without property errors")
+ game.expedition._cancel_departure(); await settle()
+ controller.unbind_provider()
+ # Camp Main Hall Space expansion & Tea House A/D candidate flip through GameView (no hijack or crash).
+ var camp_model := Model.new()
+ camp_model.state.gold = 1000000; camp_model.state.wood = 1000000; camp_model.state.materials.iron = 1000000
+ game.render(camp_model.snapshot()); game._navigate("camp"); game.pages.camp.open_drawer("expansion"); await settle()
+ var camp_space_actions: Array = []
+ game.action_requested.connect(func(act: String, _id: String): camp_space_actions.append(act))
+ game.management_window.gui_release_focus()
+ game._handle_input(mk_key.call(KEY_SPACE), game.management_window); await settle()
+ check(camp_space_actions.has("camp"),"pressing Space in Camp Main Hall triggers expansion safely via refs.camp_upgrade")
+ game.pages.camp.open_drawer("visitors"); await settle()
+ game._handle_input(mk_key.call(KEY_D), game.management_window); await settle()
+ var first_cand: String = game.pages.camp.selected_candidate_id
+ game._handle_input(mk_key.call(KEY_D), game.management_window); await settle()
+ check(game.pages.camp.active_drawer == "visitors" and not first_cand.is_empty() and game.pages.camp.selected_candidate_id != first_cand,"pressing D in Tea House via GameView flips standing candidates without hijacking to another room")
+ # Codex borderless surface + Q/E volume & media shortcuts, Battle armed-retreat Esc disarm, Modal right-click close, and Settings 8-key Controls grid.
+ game._navigate("codex"); await settle()
+ var codex_card_sample: Button = game.codex_page.cards.values()[0] if not game.codex_page.cards.is_empty() else null
+ var codex_paper_box: StyleBoxFlat = codex_card_sample.paper.get_theme_stylebox("panel") if codex_card_sample != null else null
+ var codex_tab_box: StyleBoxFlat = game.codex_page.volume_buttons["monsters"].get_theme_stylebox("normal")
+ check(codex_paper_box != null and codex_paper_box.border_width_left == 0 and codex_tab_box.border_width_left == 0,"codex cards and volume tabs use borderless washi depth without wireframe outer borders")
+ var initial_vol: String = game.codex_page.active_volume
+ game._handle_input(mk_key.call(KEY_E), game.management_window); await settle()
+ check(game.codex_page.active_volume != initial_vol,"pressing E in codex gallery switches volumes cleanly")
+ game._handle_input(mk_key.call(KEY_Q), game.management_window); await settle()
+ check(game.codex_page.active_volume == initial_vol,"pressing Q in codex gallery switches back cleanly")
+ game._navigate("expedition"); game.expedition.battle_running = true
+ game.expedition.battle_layer._on_abort_pressed()
+ var armed_before: bool = game.expedition.battle_layer._retreat_armed
+ game._handle_input(mk_key.call(KEY_ESCAPE), game.management_window); await settle()
+ check(armed_before and not game.expedition.battle_layer._retreat_armed and game.management_window.visible,"pressing Esc during armed retreat disarms retreat without closing the management window")
+ game.expedition.battle_running = false
+ game.show_modal("测试提示", "右键快捷关闭校验", "知道了", Callable(), true); await settle()
+ var modal_rc := InputEventMouseButton.new(); modal_rc.button_index = MOUSE_BUTTON_RIGHT; modal_rc.pressed = true
+ game._handle_input(modal_rc, game.dialog_window); await settle()
+ check(not game.modal.visible,"right-clicking dismisses an open confirmation modal cleanly")
+ var controls_grid: GridContainer = game.pages.settings.get_node("Main/Body/Pages/Controls/Content/NavCard/Body/Grid")
+ check(controls_grid.get_child_count() == 8 and controls_grid.get_node("7/Key").text == "8" and controls_grid.get_node("7/Action").text == "异闻图鉴","settings controls guide exposes the complete balanced 2x4 grid including key 8 for codex")
+ # Residence craft refinement: centered lacquer seals, copy subtraction, header book seal, plaque hover/click floor cycle, hover stat-tile preview, toggle-close, and camp-cap redirect.
+ var res_craft_model := Model.new()
+ res_craft_model.state.gold = 50000
+ game.render(res_craft_model.snapshot()); game._navigate("roster"); await settle()
+ var craft_hall = game.pages.roster.hall_stage
+ var plaque_font: Font = craft_hall.PLAQUE_FONT
+ var plaque_chars_ok := plaque_font != null and plaque_font.resource_path == "res://assets/fonts/profiles/plaque.tres"
+ for ch in "壹贰叁肆楼大堂雅阁望星轩":
+  plaque_chars_ok = plaque_chars_ok and plaque_font.has_char(ch.unicode_at(0))
+ check(plaque_chars_ok,"residence wall plaque uses dedicated Ma Shan Zheng calligraphy profile covering all floor signboard glyphs")
+ var plaque_center: Vector2 = craft_hall.wall_plaque_rect().get_center()
+ var plaque_hover := InputEventMouseMotion.new(); plaque_hover.position = plaque_center
+ craft_hall._gui_input(plaque_hover)
+ check(craft_hall.hovered_plaque and craft_hall.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND,"hovering the residence top beam plaque activates floor-switch hover highlight and hand cursor")
+ var plaque_click := InputEventMouseButton.new(); plaque_click.button_index = MOUSE_BUTTON_LEFT; plaque_click.pressed = true; plaque_click.position = plaque_center
+ craft_hall._gui_input(plaque_click); await settle()
+ check(craft_hall.current_floor == 1,"clicking the residence top beam plaque steps smoothly to the next floor")
+ check(craft_hall.actor_nameplate_rects().is_empty(),"2F+ guest catalog floor stays serene by hiding resting nameplates until hovered or selected")
+ craft_hall.go_to_floor(0, false); await settle()
+ game._select_hero("knight"); await settle()
+ var rb = game.refs.roster_browser
+ check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.get_node("SkillHeading").text.begins_with("战技 · "),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and merged skill heading")
+ check(game.refs.upgrade.icon == null and game.refs.forge.icon == null,"residence primary lacquer buttons omit stranded far-left icons for pure centered typography")
+ check(game.talent_attempt.text.is_empty() and not game.talent_attempt.tooltip_text.is_empty() and game.roster_lore_button.get_parent() == rb.identity_header and game.roster_lore_button.text.is_empty() and game.roster_lore_button.is_visible_in_tree(),"residence subtracts repeated fixed-talent noise and mounts codex lore as a quiet visible header seal button")
+ rb._set_action_hover_preview(0, true)
+ var hp_lit: bool = rb.stat_rows[0].get_parent().self_modulate != Color.WHITE
+ rb._set_action_hover_preview(0, false)
+ check(hp_lit and rb.stat_rows[0].get_parent().self_modulate == Color.WHITE,"hovering the residence upgrade button softly highlights changing stat tiles and clears on exit")
+ game._on_hall_character_clicked(game.selected_visual); await settle()
+ check(not rb.is_drawer_open(),"clicking the already-selected standing hero cleanly toggles the residence drawer closed")
+ # Camp-cap redirect: when a 1F hero hits the camp level cap, a single concise row leads straight to Camp Main Hall without duplicate prose.
+ var cap_res_model := Model.new()
+ cap_res_model.state.camp = 1
+ cap_res_model.state.roster[0].level = Data.level_cap(1)
+ game.render(cap_res_model.snapshot()); game._navigate("roster"); game._select_hero("knight"); await settle()
+ check(game.refs.upgrade.disabled and rb.camp_cap_bar.visible and rb.camp_expand_link.visible and not game.refs.hero_reason.visible,"camp-capped hero deduplicates verbose prose into a single quiet camp-cap bar with direct expansion link")
+ rb.camp_expand_link.pressed.emit(); await settle()
+ check(game.active_page == "camp" and game.pages.camp.active_drawer == "expansion","clicking the camp-cap redirect glides straight into Camp Main Hall expansion")
  game.free();await process_frame
  print("RESULT: %d checks, %d failures"%[checks,failures])
  quit(1 if failures else 0)

@@ -2,74 +2,58 @@
 
 [ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/settings_page.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/settings_folio_art.gd" id="folio_art"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/settings.svg" id="settings"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/restore.svg" id="restore"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/compact.svg" id="compact"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/save.svg" id="save"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/exit.svg" id="exit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/book.svg" id="book"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/forge.svg" id="forge"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/display.svg" id="display"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/pin.svg" id="pin"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/motion.svg" id="motion"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/reset.svg" id="reset"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/tools.svg" id="tools"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/folder.svg" id="folder"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/history.svg" id="clock"]
-
-[sub_resource type="StyleBoxFlat" id="time_track"]
-bg_color = Color(0.78, 0.73, 0.64, 1)
-content_margin_top = 2.0
-content_margin_bottom = 2.0
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-
-[sub_resource type="StyleBoxFlat" id="time_fill"]
-bg_color = Color(0.59, 0.33, 0.25, 1)
-content_margin_top = 2.0
-content_margin_bottom = 2.0
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-
-[sub_resource type="Gradient" id="time_knob_colors"]
-offsets = PackedFloat32Array(0, 0.62, 0.72, 0.86, 1)
-colors = PackedColorArray(0.98, 0.93, 0.8, 1, 0.95, 0.85, 0.66, 1, 0.48, 0.34, 0.23, 1, 0.48, 0.34, 0.23, 1, 0.48, 0.34, 0.23, 0)
-
-[sub_resource type="GradientTexture2D" id="time_knob"]
-gradient = SubResource("time_knob_colors")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/move.svg" id="move"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/eye.svg" id="eye"]
+[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather_icon"]
 
 [node name="SettingsPage" type="BoxContainer" unique_id=1207242942]
 script = ExtResource("script")
 theme = ExtResource("theme")
 size_flags_horizontal = 3
+size_flags_vertical = 3
+texture_filter = 1
+theme_override_constants/separation = 0
 metadata/game_page = "settings"
 
 [node name="Navigation" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
+texture_filter = 1
 
 [node name="Body" type="BoxContainer" parent="Navigation"]
 layout_mode = 2
 vertical = true
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="Brand" type="Label" parent="Navigation/Body"]
+[node name="BrandHeader" type="VBoxContainer" parent="Navigation/Body"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Brand" type="Label" parent="Navigation/Body/BrandHeader"]
 layout_mode = 2
 text = "旅途设置"
-theme_type_variation = "SectionLabel"
+theme_type_variation = "HeadingLabel"
+horizontal_alignment = 1
 autowrap_mode = 3
+mouse_filter = 2
+
+[node name="BrandRule" type="Control" parent="Navigation/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
 mouse_filter = 2
 
 [node name="Categories" type="BoxContainer" parent="Navigation/Body"]
@@ -79,115 +63,99 @@ theme_override_constants/separation = 4
 
 [node name="Display" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
-text = "显示与体验"
+text = "显示偏好"
 theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
-icon = ExtResource("settings")
+texture_filter = 1
+icon = ExtResource("display")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 
 [node name="Almanac" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
-text = "营地历书"
+text = "天象气候"
 theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0, 36)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("clock")
+expand_icon = true
+theme_override_constants/icon_max_width = 18
 
 [node name="Progress" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
 text = "旅团档案"
 theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("save")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 
 [node name="Controls" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
 text = "操作指南"
 theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("book")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 
 [node name="Developer" type="Button" parent="Navigation/Body/Categories"]
 layout_mode = 2
 text = "开发工具"
 theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
-icon = ExtResource("forge")
+texture_filter = 1
+icon = ExtResource("tools")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 18
 
-[node name="Spacer" type="Control" parent="Navigation/Body"]
+[node name="FolioPlate" type="Control" parent="Navigation/Body"]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
+custom_minimum_size = Vector2(220, 178)
+mouse_filter = 2
+script = ExtResource("folio_art")
+
+[node name="SpineRule" type="Control" parent="Navigation/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
 mouse_filter = 2
 
 [node name="AdvancedToggle" type="Button" parent="Navigation/Body"]
 layout_mode = 2
-theme_type_variation = "CaptionQuietButton"
+theme_type_variation = "CaptionButton"
 text = "开发者模式"
 toggle_mode = true
-tooltip_text = "允许手动调整历书并显示开发工具"
+custom_minimum_size = Vector2(0, 34)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+tooltip_text = "启封后可校准历书天象与调试经济"
 
 [node name="Version" type="Label" parent="Navigation/Body"]
 layout_mode = 2
 text = ""
 theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
 [node name="Main" type="PanelContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+texture_filter = 1
 
 [node name="Body" type="VBoxContainer" parent="Main"]
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Header" type="HBoxContainer" parent="Main/Body"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Main/Body/Header"]
-layout_mode = 2
-texture = ExtResource("settings")
-texture_filter = 2
-expand_mode = 1
-stretch_mode = 5
-custom_minimum_size = Vector2(24,24)
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="Copy" type="VBoxContainer" parent="Main/Body/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
-
-[node name="Title" type="Label" parent="Main/Body/Header/Copy"]
-layout_mode = 2
-text = "显示与体验"
-theme_type_variation = "HeadingLabel"
-autowrap_mode = 3
-mouse_filter = 2
-
-[node name="Note" type="Label" parent="Main/Body/Header/Copy"]
-layout_mode = 2
-text = "调整桌面上的营地，让旅途更舒适。"
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
-
-[node name="HeaderRule" type="HSeparator" parent="Main/Body"]
-layout_mode = 2
-mouse_filter = 2
+theme_override_constants/separation = 0
 
 [node name="Pages" type="VBoxContainer" parent="Main/Body"]
 layout_mode = 2
@@ -204,20 +172,26 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Display"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 7
+
+[node name="VisualHeading" type="Label" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+text = "画面与常驻"
+theme_type_variation = "SectionLabel"
+mouse_filter = 2
 
 [node name="Scale" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,68)
-theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 50)
+theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Scale"]
 layout_mode = 2
 texture = ExtResource("display")
-texture_filter = 2
+texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
-custom_minimum_size = Vector2(20,20)
+custom_minimum_size = Vector2(20, 20)
 size_flags_vertical = 4
 mouse_filter = 2
 
@@ -225,7 +199,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Scale/Copy"]
 layout_mode = 2
@@ -236,20 +210,21 @@ mouse_filter = 2
 
 [node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Scale/Copy"]
 layout_mode = 2
-text = "按屏幕宽度等比调整营地，不改变界面字号。"
+text = "按屏宽等比缩放，不改字号"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
 [node name="UiScale" type="OptionButton" parent="Main/Body/Pages/Display/Content/Scale" unique_id=1905621689]
 layout_mode = 2
-custom_minimum_size = Vector2(148,34)
+custom_minimum_size = Vector2(96, 32)
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 selected = 0
 item_count = 4
 metadata/game_ref = "ui_scale"
-popup/item_0/text = "100% · 全宽"
+popup/item_0/text = "100%"
 popup/item_0/id = 0
 popup/item_1/text = "85%"
 popup/item_1/id = 1
@@ -258,22 +233,57 @@ popup/item_2/id = 2
 popup/item_3/text = "50%"
 popup/item_3/id = 3
 
-[node name="ScaleRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
+[node name="FpsLabel" type="Label" parent="Main/Body/Pages/Display/Content/Scale"]
 layout_mode = 2
+text = "帧率"
+theme_type_variation = "CaptionLabel"
+vertical_alignment = 1
 mouse_filter = 2
+
+[node name="FpsTray" type="PanelContainer" parent="Main/Body/Pages/Display/Content/Scale"]
+layout_mode = 2
+size_flags_vertical = 4
+texture_filter = 1
+
+[node name="Segment" type="HBoxContainer" parent="Main/Body/Pages/Display/Content/Scale/FpsTray"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Fps60" type="Button" parent="Main/Body/Pages/Display/Content/Scale/FpsTray/Segment"]
+layout_mode = 2
+text = "60"
+toggle_mode = true
+button_pressed = true
+custom_minimum_size = Vector2(40, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+theme_type_variation = "CaptionButton"
+tooltip_text = "流畅模式（60 FPS）"
+metadata/game_ref = "fps_60"
+
+[node name="Fps30" type="Button" parent="Main/Body/Pages/Display/Content/Scale/FpsTray/Segment"]
+layout_mode = 2
+text = "30 节能"
+toggle_mode = true
+custom_minimum_size = Vector2(62, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+theme_type_variation = "CaptionButton"
+tooltip_text = "桌面节能模式（30 FPS）"
+metadata/game_ref = "fps_30"
 
 [node name="Pinned" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,68)
-theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 50)
+theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Pinned"]
 layout_mode = 2
 texture = ExtResource("pin")
-texture_filter = 2
+texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
-custom_minimum_size = Vector2(20,20)
+custom_minimum_size = Vector2(20, 20)
 size_flags_vertical = 4
 mouse_filter = 2
 
@@ -281,46 +291,57 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Pinned/Copy"]
 layout_mode = 2
-text = "管理窗口置顶"
+text = "窗口置顶"
 theme_type_variation = "BodyLabel"
 autowrap_mode = 3
 mouse_filter = 2
 
 [node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Pinned/Copy"]
 layout_mode = 2
-text = "营地和悬浮窗始终置顶，此项只调整管理窗口。"
+text = "底部营地与管理窗独立控制"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+
+[node name="DockPinned" type="CheckButton" parent="Main/Body/Pages/Display/Content/Pinned"]
+layout_mode = 2
+text = "营地"
+custom_minimum_size = Vector2(76, 32)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+button_pressed = true
+accessibility_name = "营地条置顶"
+tooltip_text = "保持桌面底部营地条与悬浮窗置顶"
+metadata/game_ref = "dock_pinned"
 
 [node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/Pinned" unique_id=120977085]
 layout_mode = 2
-custom_minimum_size = Vector2(48,32)
+text = "管理窗"
+custom_minimum_size = Vector2(88, 32)
 size_flags_vertical = 4
-tooltip_text = "让管理窗口保持在其他窗口之上。"
+mouse_default_cursor_shape = 2
+texture_filter = 1
+accessibility_name = "管理窗口置顶"
+tooltip_text = "保持管理窗口置顶显示"
 metadata/game_ref = "pinned"
-
-[node name="PinnedRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
-layout_mode = 2
-mouse_filter = 2
 
 [node name="Motion" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,68)
-theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 50)
+theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Motion"]
 layout_mode = 2
 texture = ExtResource("motion")
-texture_filter = 2
+texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
-custom_minimum_size = Vector2(20,20)
+custom_minimum_size = Vector2(20, 20)
 size_flags_vertical = 4
 mouse_filter = 2
 
@@ -328,7 +349,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Motion/Copy"]
 layout_mode = 2
@@ -339,49 +360,211 @@ mouse_filter = 2
 
 [node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Motion/Copy"]
 layout_mode = 2
-text = "减少场景与界面动画，保留静态光影与层次。"
+text = "停用飘叶、雨雪与界面动效"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
 [node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/Motion" unique_id=1030318134]
 layout_mode = 2
-custom_minimum_size = Vector2(48,32)
+custom_minimum_size = Vector2(90, 32)
 size_flags_vertical = 4
-tooltip_text = "减少飘叶、场景光影及界面交互动效。"
+mouse_default_cursor_shape = 2
+texture_filter = 1
+tooltip_text = "停用场景飘叶、雨雪溅水与界面动画"
 metadata/game_ref = "motion"
 
-[node name="MotionRule" type="HSeparator" parent="Main/Body/Pages/Display/Content"]
+[node name="AudioGap" type="Control" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 4)
 mouse_filter = 2
+
+[node name="AudioHeading" type="Label" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+text = "声响与微音"
+theme_type_variation = "SectionLabel"
+mouse_filter = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 8
+
+[node name="MuteButton" type="Button" parent="Main/Body/Pages/Display/Content/VolumeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 24)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon_alignment = 1
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+accessibility_name = "一键静音"
+tooltip_text = "点击一键静音或恢复上次音量"
+metadata/game_ref = "volume_mute"
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/VolumeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 0)
+text = "主音量"
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Slider" type="HSlider" parent="Main/Body/Pages/Display/Content/VolumeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 26)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+accessibility_name = "主音量"
+tooltip_text = "拖动调节全局音量，松手自动轻鸣试音"
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+scrollable = false
+metadata/game_ref = "master_volume"
+
+[node name="Amount" type="Label" parent="Main/Body/Pages/Display/Content/VolumeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+text = "100%"
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+mouse_filter = 2
+metadata/game_ref = "master_volume_label"
+
+[node name="UiSfxRow" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+theme_override_constants/separation = 10
+
+[node name="Pad" type="Control" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(20, 0)
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/UiSfxRow/Copy"]
+layout_mode = 2
+text = "音效通道"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/UiSfxRow/Copy"]
+layout_mode = 2
+text = "界面反馈与四季风声、雨雪虫鸣"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
+layout_mode = 2
+text = "微音效"
+custom_minimum_size = Vector2(88, 32)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+button_pressed = true
+accessibility_name = "界面微音效"
+tooltip_text = "开关按键木击、翻页、落章与成就铃音"
+metadata/game_ref = "ui_sfx"
+
+[node name="AmbientAudio" type="CheckButton" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
+layout_mode = 2
+text = "环境声"
+custom_minimum_size = Vector2(88, 32)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+button_pressed = true
+accessibility_name = "四季环境声"
+tooltip_text = "开关四季风声、雨雪与夜虫环境声景"
+metadata/game_ref = "ambient_audio"
+
+[node name="LayoutGap" type="Control" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+
+[node name="LayoutHeader" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LayoutHeading" type="Label" parent="Main/Body/Pages/Display/Content/LayoutHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "窗口收纳"
+theme_type_variation = "SectionLabel"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="ResetDefaultsButton" type="Button" parent="Main/Body/Pages/Display/Content/LayoutHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "恢复默认偏好"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("reset")
+expand_icon = true
+theme_override_constants/icon_max_width = 14
+theme_override_constants/h_separation = 5
+tooltip_text = "重置显示、帧率、声响与雷声偏好，不影响旅团存档"
+metadata/game_ref = "reset_defaults"
 
 [node name="Actions" type="HFlowContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 
 [node name="ResetWindows" type="Button" parent="Main/Body/Pages/Display/Content/Actions" unique_id=1585183396]
 layout_mode = 2
 text = "恢复窗口布局"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("restore")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "reset_windows"
 
 [node name="SetCompactButton" type="Button" parent="Main/Body/Pages/Display/Content/Actions" unique_id=839963408]
 layout_mode = 2
 text = "收为小悬浮窗"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("compact")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_action = {"method": "_set_compact", "arguments": [true]}
+
+[node name="HideToTrayButton" type="Button" parent="Main/Body/Pages/Display/Content/Actions"]
+layout_mode = 2
+text = "隐藏到托盘"
+custom_minimum_size = Vector2(0, 36)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("eye")
+expand_icon = true
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
+tooltip_text = "将营地最小化并驻留系统托盘，点击托盘图标可随时恢复"
+metadata/game_ref = "hide_to_tray"
+metadata/game_action = {"method": "_set_concealed", "arguments": [true]}
 
 [node name="Almanac" type="ScrollContainer" parent="Main/Body/Pages"]
 script = ExtResource("overlay_scroll")
@@ -396,99 +579,275 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
+[node name="SummaryHeader" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SummaryHeading" type="Label" parent="Main/Body/Pages/Almanac/Content/SummaryHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "今日历候"
+theme_type_variation = "SectionLabel"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="OpenAlmanacButton" type="Button" parent="Main/Body/Pages/Almanac/Content/SummaryHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "完整历书"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("clock")
+expand_icon = true
+theme_override_constants/icon_max_width = 14
+theme_override_constants/h_separation = 5
+tooltip_text = "打开完整营地历书（快捷键 7）"
+metadata/game_action = {"method": "_navigate", "arguments": ["almanac"]}
+
 [node name="Summary" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Calendar" type="PanelContainer" parent="Main/Body/Pages/Almanac/Content/Summary"]
-custom_minimum_size = Vector2(88, 64)
+layout_mode = 2
+custom_minimum_size = Vector2(132, 82)
+texture_filter = 1
 
 [node name="Date" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar"]
-alignment = 1
-theme_override_constants/separation = 1
+layout_mode = 2
+alignment = 0
+theme_override_constants/separation = 0
 
 [node name="Month" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar/Date"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Day" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Calendar/Date"]
-theme_type_variation = "HeadingLabel"
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = "DisplayLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Report" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Summary"]
+layout_mode = 2
 alignment = 1
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="Conditions" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
-theme_type_variation = "HeadingLabel"
+layout_mode = 2
+theme_type_variation = "SectionLabel"
 
 [node name="DateTime" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
+layout_mode = 2
 theme_type_variation = "CaptionLabel"
 
 [node name="Wind" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/Report"]
+layout_mode = 2
 theme_type_variation = "CaptionLabel"
 
-[node name="Thunder" type="CheckButton" parent="Main/Body/Pages/Almanac/Content"]
+[node name="WeatherBadge" type="PanelContainer" parent="Main/Body/Pages/Almanac/Content/Summary"]
+layout_mode = 2
+custom_minimum_size = Vector2(78, 82)
+size_flags_vertical = 4
+texture_filter = 1
+
+[node name="Box" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Summary/WeatherBadge"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Icon" type="Control" parent="Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(32, 32)
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("weather_icon")
+
+[node name="Cadence" type="Label" parent="Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box"]
+layout_mode = 2
+text = "20 分/日"
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="ThunderRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+theme_override_constants/separation = 14
+
+[node name="Icon" type="Control" parent="Main/Body/Pages/Almanac/Content/ThunderRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("weather_icon")
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/ThunderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/ThunderRow/Copy"]
+layout_mode = 2
 text = "雷声与闪电"
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/ThunderRow/Copy"]
+layout_mode = 2
+text = "雷雨天伴随电光与远雷"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Almanac/Content/ThunderRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 34)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "雷声与闪电"
-tooltip_text = "雷阵雨和闪电天气中显示闪电，并播放随后传来的雷声。"
+tooltip_text = "雷雨天显示闪电与雷声"
 button_pressed = true
 metadata/game_ref = "thunder"
 
 [node name="Editor" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
 visible = false
+theme_override_constants/separation = 7
+
+[node name="EditorHeader" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Divider" type="HSeparator" parent="Main/Body/Pages/Almanac/Content/Editor"]
+[node name="Heading" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/EditorHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "天象校准"
+theme_type_variation = "SectionLabel"
+
+[node name="ResetClimateAuto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/EditorHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "全部恢复自动"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("restore")
+expand_icon = true
+theme_override_constants/icon_max_width = 14
+theme_override_constants/h_separation = 5
+tooltip_text = "将季节、天气、风向、风力、雨量、雪量与气温全部恢复自动"
+metadata/game_ref = "reset_climate_auto"
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/EditorHeader"]
+layout_mode = 2
+custom_minimum_size = Vector2(6, 0)
+mouse_filter = 2
 
 [node name="DateRow" type="HFlowContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
-text = "营地日期"
-custom_minimum_size = Vector2(78, 32)
+layout_mode = 2
+text = "日期"
+custom_minimum_size = Vector2(40, 30)
+vertical_alignment = 1
 
 [node name="Input" type="LineEdit" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
-custom_minimum_size = Vector2(142, 32)
-placeholder_text = "YYYY-MM-DD"
-accessibility_name = "营地日期，年-月-日"
+layout_mode = 2
+custom_minimum_size = Vector2(138, 30)
+placeholder_text = "1-1-01（年-季-日）"
+accessibility_name = "营地日期，年-季-日"
 max_length = 10
 
 [node name="Apply" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
-theme_type_variation = "QuietButton"
-text = "应用日期"
+layout_mode = 2
+text = "应用"
+custom_minimum_size = Vector2(60, 30)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 
 [node name="Error" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 visible = false
 theme_type_variation = "CaptionLabel"
-text = "请输入有效日期，例如 2028-02-29。"
+text = "格式：年-季-日（季 1~4，日 1~30）"
 
 [node name="Choices" type="HFlowContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
-theme_override_constants/h_separation = 12
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 6
+
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+mouse_filter = 2
 
 [node name="Season" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Season"]
+layout_mode = 2
 text = "季节"
+custom_minimum_size = Vector2(40, 30)
+vertical_alignment = 1
 
 [node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Season"]
-custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 30)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "季节"
 
 [node name="Weather" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Weather"]
+layout_mode = 2
 text = "天气"
+vertical_alignment = 1
 
 [node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Weather"]
-custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(106, 30)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "天气"
 
 [node name="Direction" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Direction"]
+layout_mode = 2
 text = "风向"
+vertical_alignment = 1
 
 [node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/Editor/Choices/Direction"]
-custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 30)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "风向"
 item_count = 3
 selected = 0
@@ -497,194 +856,265 @@ popup/item_1/text = "向左吹"
 popup/item_2/text = "向右吹"
 
 [node name="Wind" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
-custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(40, 28)
+vertical_alignment = 1
 text = "风力"
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
-custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 26)
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "风力"
 max_value = 100.0
 step = 1.0
 scrollable = false
-theme_override_icons/grabber = SubResource("time_knob")
-theme_override_icons/grabber_highlight = SubResource("time_knob")
-theme_override_styles/slider = SubResource("time_track")
-theme_override_styles/grabber_area = SubResource("time_fill")
-theme_override_styles/grabber_area_highlight = SubResource("time_fill")
 
 [node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
-custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+layout_mode = 2
 text = "自动"
 toggle_mode = true
+custom_minimum_size = Vector2(54, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "风力自动调节"
-theme_type_variation = "CaptionQuietButton"
+theme_type_variation = "CaptionButton"
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Wind"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
 
 [node name="Rain" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
-custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(40, 28)
+vertical_alignment = 1
 text = "雨量"
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
-custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 26)
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "雨量"
 max_value = 100.0
 step = 1.0
 scrollable = false
-theme_override_icons/grabber = SubResource("time_knob")
-theme_override_icons/grabber_highlight = SubResource("time_knob")
-theme_override_styles/slider = SubResource("time_track")
-theme_override_styles/grabber_area = SubResource("time_fill")
-theme_override_styles/grabber_area_highlight = SubResource("time_fill")
 
 [node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
-custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+layout_mode = 2
 text = "自动"
 toggle_mode = true
+custom_minimum_size = Vector2(54, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "雨量自动调节"
-theme_type_variation = "CaptionQuietButton"
+theme_type_variation = "CaptionButton"
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Rain"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
 
 [node name="Snow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
-custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(40, 28)
+vertical_alignment = 1
 text = "雪量"
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
-custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 26)
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "雪量"
 max_value = 100.0
 step = 1.0
 scrollable = false
-theme_override_icons/grabber = SubResource("time_knob")
-theme_override_icons/grabber_highlight = SubResource("time_knob")
-theme_override_styles/slider = SubResource("time_track")
-theme_override_styles/grabber_area = SubResource("time_fill")
-theme_override_styles/grabber_area_highlight = SubResource("time_fill")
 
 [node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
-custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+layout_mode = 2
 text = "自动"
 toggle_mode = true
+custom_minimum_size = Vector2(54, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "雪量自动调节"
-theme_type_variation = "CaptionQuietButton"
+theme_type_variation = "CaptionButton"
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Snow"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
 
 [node name="Temperature" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
 [node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
-custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(40, 28)
+vertical_alignment = 1
 text = "气温"
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
-custom_minimum_size = Vector2(100, 32)
+layout_mode = 2
+custom_minimum_size = Vector2(100, 26)
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "气温"
 min_value = -20.0
 max_value = 40.0
 step = 1.0
 scrollable = false
-theme_override_icons/grabber = SubResource("time_knob")
-theme_override_icons/grabber_highlight = SubResource("time_knob")
-theme_override_styles/slider = SubResource("time_track")
-theme_override_styles/grabber_area = SubResource("time_fill")
-theme_override_styles/grabber_area_highlight = SubResource("time_fill")
 
 [node name="Amount" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
-custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Auto" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+layout_mode = 2
 text = "自动"
 toggle_mode = true
+custom_minimum_size = Vector2(54, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "气温自动调节"
-theme_type_variation = "CaptionQuietButton"
+theme_type_variation = "CaptionButton"
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/Temperature"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
 
 [node name="CampTime" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,68)
-theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 28)
+theme_override_constants/separation = 10
 
-[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+[node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-texture = ExtResource("clock")
-texture_filter = 2
-expand_mode = 1
-stretch_mode = 5
-custom_minimum_size = Vector2(20,20)
-size_flags_vertical = 4
+custom_minimum_size = Vector2(4, 0)
 mouse_filter = 2
 
 [node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(40, 0)
 size_flags_vertical = 4
-theme_override_constants/separation = 4
+theme_override_constants/separation = 1
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime/Copy"]
 layout_mode = 2
-text = "营地时间"
+text = "时刻"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
 mouse_filter = 2
-
-[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime/Copy"]
-layout_mode = 2
-text = "拖动预览天色，松开后时间继续流逝。"
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-custom_minimum_size = Vector2(115, 32)
+custom_minimum_size = Vector2(100, 26)
 size_flags_horizontal = 3
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 accessibility_name = "营地时间"
-tooltip_text = "调整营地时间，也可用左右方向键微调。"
+tooltip_text = "拖动预览天色，松手恢复走时（支持方向键）"
 max_value = 1439.0
 step = 1.0
 scrollable = false
-theme_override_icons/grabber = SubResource("time_knob")
-theme_override_icons/grabber_highlight = SubResource("time_knob")
-theme_override_styles/slider = SubResource("time_track")
-theme_override_styles/grabber_area = SubResource("time_fill")
-theme_override_styles/grabber_area_highlight = SubResource("time_fill")
 metadata/game_ref = "camp_time"
 
 [node name="Time" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-custom_minimum_size = Vector2(44, 0)
+custom_minimum_size = Vector2(52, 0)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 2
+vertical_alignment = 1
 text = "12:00"
 metadata/game_ref = "camp_time_label"
+
+[node name="TimeTag" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+custom_minimum_size = Vector2(54, 26)
+text = "实时"
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
+layout_mode = 2
+custom_minimum_size = Vector2(4, 0)
+mouse_filter = 2
+
+[node name="EditorEnd" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 8)
+mouse_filter = 2
 
 [node name="Progress" type="ScrollContainer" parent="Main/Body/Pages"]
 script = ExtResource("overlay_scroll")
@@ -697,114 +1127,214 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Progress"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
-[node name="SaveHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="SaveHeader" type="HBoxContainer" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SaveHeading" type="Label" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "当前进度"
 theme_type_variation = "SectionLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 
-[node name="SettingsSave" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="ExportSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
 layout_mode = 2
-text = "每 10 秒及正常退出时自动保存。"
+size_flags_vertical = 4
+text = "导出"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+tooltip_text = "将当前旅团进度导出为独立 JSON 文件备份"
+metadata/game_ref = "export_save"
+metadata/game_action = {"method": "_prompt_export_save"}
+
+[node name="Sep1" type="Label" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+text = "·"
+theme_type_variation = "CaptionLabel"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="ImportSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "导入"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+tooltip_text = "从 JSON 文件导入存档（覆盖前自动留存旧档备份）"
+metadata/game_ref = "import_save"
+metadata/game_action = {"method": "_prompt_import_save"}
+
+[node name="Sep2" type="Label" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+text = "·"
+theme_type_variation = "CaptionLabel"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="OpenSaveDirButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "目录"
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon = ExtResource("folder")
+expand_icon = true
+theme_override_constants/icon_max_width = 14
+theme_override_constants/h_separation = 4
+tooltip_text = "在系统中打开旅团存档与备份所在文件夹"
+metadata/game_ref = "open_save_dir"
+metadata/game_action = {"method": "_open_economy_log"}
+
+[node name="ArchiveMeta" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "营火 Lv.1 · 旅团 1 人 · 第 1-1 关"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
+metadata/game_ref = "archive_meta"
+
+[node name="SettingsSave" type="Label" parent="Main/Body/Pages/Progress/Content"]
+layout_mode = 2
+text = "每 10 秒及退出时自动保存"
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
 metadata/game_ref = "settings_save"
 
 [node name="SaveActions" type="HFlowContainer" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 
 [node name="EmitSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveActions" unique_id=2003283188]
 layout_mode = 2
 text = "立即保存"
 theme_type_variation = "PrimaryButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("save")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_action = {"method": "_emit_save"}
 
 [node name="RequestQuitButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveActions" unique_id=1984698682]
 layout_mode = 2
 text = "保存并退出"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("exit")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_action = {"method": "_request_quit"}
 
-[node name="SaveRule" type="HSeparator" parent="Main/Body/Pages/Progress/Content"]
+[node name="ArchiveGap" type="Control" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 12)
 mouse_filter = 2
 
-[node name="BackupHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="ArchiveCards" type="HBoxContainer" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2
-text = "备份与恢复"
+theme_override_constants/separation = 20
+
+[node name="BackupCard" type="PanelContainer" parent="Main/Body/Pages/Progress/Content/ArchiveCards"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 1
+
+[node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BackupHeading" type="Label" parent="Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body"]
+layout_mode = 2
+text = "旧档回溯"
 theme_type_variation = "SectionLabel"
 autowrap_mode = 3
 mouse_filter = 2
 
-[node name="RestoreHint" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="RestoreHint" type="Label" parent="Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body"]
 layout_mode = 2
-text = "还没有重置备份。"
+text = "暂无备份，重开旅团时自动留存"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 metadata/game_ref = "restore_hint"
 
-[node name="RestoreProgress" type="Button" parent="Main/Body/Pages/Progress/Content"]
+[node name="Spacer" type="Control" parent="Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 10)
+mouse_filter = 2
+
+[node name="RestoreProgress" type="Button" parent="Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body"]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "恢复上次旅团…"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+text = "恢复上次旅团"
+custom_minimum_size = Vector2(0, 38)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("restore")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "restore_progress"
 metadata/game_action = {"method": "_confirm_restore"}
 
-[node name="BackupRule" type="HSeparator" parent="Main/Body/Pages/Progress/Content"]
+[node name="NewCard" type="PanelContainer" parent="Main/Body/Pages/Progress/Content/ArchiveCards"]
 layout_mode = 2
-mouse_filter = 2
+size_flags_horizontal = 3
+texture_filter = 1
 
-[node name="NewHeading" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Progress/Content/ArchiveCards/NewCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NewHeading" type="Label" parent="Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body"]
 layout_mode = 2
 text = "重新启程"
 theme_type_variation = "SectionLabel"
 autowrap_mode = 3
 mouse_filter = 2
 
-[node name="NewNote" type="Label" parent="Main/Body/Pages/Progress/Content"]
+[node name="NewNote" type="Label" parent="Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body"]
 layout_mode = 2
-text = "从开局组建新旅团。当前角色与远征进度将重置，确认前可取消；旧进度会自动备份。"
+text = "重置当前进度，旧档自动留存"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
-[node name="ConfirmNewGameButton" type="Button" parent="Main/Body/Pages/Progress/Content" unique_id=1658776050]
+[node name="Spacer" type="Control" parent="Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 10)
+mouse_filter = 2
+
+[node name="ConfirmNewGameButton" type="Button" parent="Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body" unique_id=181398757]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "开始新旅团…"
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+text = "开始新旅团"
+theme_type_variation = "DangerButton"
+custom_minimum_size = Vector2(0, 38)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("reset")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "reset_progress"
 metadata/game_action = {"method": "_confirm_new_game"}
 
@@ -819,304 +1349,389 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Controls"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 16
 
-[node name="界面导航Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+[node name="NavCard" type="PanelContainer" parent="Main/Body/Pages/Controls/Content"]
 layout_mode = 2
-text = "界面导航"
-theme_type_variation = "SectionLabel"
-autowrap_mode = 3
-mouse_filter = 2
+texture_filter = 1
 
-[node name="界面导航" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/0"]
+[node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body"]
+layout_mode = 2
+text = "界面切换"
+theme_type_variation = "SectionLabel"
+mouse_filter = 2
+
+[node name="Grid" type="GridContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 12
+
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/0"]
 layout_mode = 2
 text = "1"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/0"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/0"]
 layout_mode = 2
 text = "远征地图"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/1"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1"]
 layout_mode = 2
 text = "2"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/1"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1"]
 layout_mode = 2
 text = "居所与旅团"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/2"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2"]
 layout_mode = 2
 text = "3"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/2"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2"]
 layout_mode = 2
-text = "营地管理"
+text = "本阵管理"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="3" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="3" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/3"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3"]
 layout_mode = 2
 text = "4"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/3"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3"]
 layout_mode = 2
-text = "竞技场"
+text = "演武沙盘"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="4" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="4" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/4"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4"]
 layout_mode = 2
 text = "5"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/4"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4"]
 layout_mode = 2
-text = "设置"
+text = "旅途设置"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="5" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/界面导航"]
+[node name="5" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/5"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5"]
 layout_mode = 2
 text = "6"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/界面导航/5"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5"]
 layout_mode = 2
 text = "功绩阁"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="界面导航Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
+[node name="6" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
-mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
 
-[node name="战斗镜头Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6"]
 layout_mode = 2
-text = "战斗镜头"
+text = "7"
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(30, 28)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6"]
+layout_mode = 2
+text = "营地历书"
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="7" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7"]
+layout_mode = 2
+text = "8"
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(30, 28)
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7"]
+layout_mode = 2
+text = "异闻图鉴"
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="ActionCards" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="CameraCard" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards"]
+layout_mode = 2
+size_flags_horizontal = 3
+texture_filter = 1
+
+[node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
+layout_mode = 2
+text = "战场镜头"
 theme_type_variation = "SectionLabel"
-autowrap_mode = 3
 mouse_filter = 2
 
-[node name="战斗镜头" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/0"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/0"]
 layout_mode = 2
 text = "滚轮"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(52, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/0"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/0"]
 layout_mode = 2
-text = "围绕光标缩放战场"
+text = "缩放战场"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/1"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/1"]
 layout_mode = 2
-text = "鼠标中键"
+text = "中键"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(52, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/1"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/1"]
 layout_mode = 2
-text = "按住并拖动战场"
+text = "拖移战场"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/战斗镜头"]
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/2"]
+[node name="KeySlot" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 28)
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2/KeySlot"]
 layout_mode = 2
 text = "F"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(30, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/战斗镜头/2"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2"]
 layout_mode = 2
-text = "重新聚焦交战区域"
+text = "聚焦交战区"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="战斗镜头Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
+[node name="WindowCard" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards"]
 layout_mode = 2
-mouse_filter = 2
+size_flags_horizontal = 3
+texture_filter = 1
 
-[node name="通用操作Heading" type="Label" parent="Main/Body/Pages/Controls/Content"]
+[node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard"]
 layout_mode = 2
-text = "通用操作"
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
+layout_mode = 2
+text = "窗口操作"
 theme_type_variation = "SectionLabel"
-autowrap_mode = 3
 mouse_filter = 2
 
-[node name="通用操作" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+[node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/0"]
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/0"]
 layout_mode = 2
 text = "Esc"
 theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(52, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/0"]
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/0"]
 layout_mode = 2
-text = "关闭弹窗、返回上一层或收起管理窗口"
+text = "逐层返回或收起（支持右键）"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+[node name="1" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/1"]
+[node name="KeySlot" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1"]
 layout_mode = 2
-text = "四向箭头"
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
-mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(52, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/1"]
+[node name="KeyIcon" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1/KeySlot"]
+layout_mode = 2
+custom_minimum_size = Vector2(34, 28)
+texture_filter = 1
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1/KeySlot/KeyIcon"]
+layout_mode = 2
+texture = ExtResource("move")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(16, 16)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1"]
 layout_mode = 2
 text = "拖动桌面窗口"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
 
-[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/通用操作"]
+[node name="2" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/2"]
+[node name="KeySlot" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2"]
 layout_mode = 2
-text = "悬浮窗图标"
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
-mouse_filter = 2
-custom_minimum_size = Vector2(84,0)
-theme_override_colors/font_color = Color(0.57,0.29,0.22,1)
+custom_minimum_size = Vector2(52, 28)
 
-[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/通用操作/2"]
+[node name="KeyIcon" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2/KeySlot"]
 layout_mode = 2
-text = "在完整营地与小悬浮窗之间切换"
+custom_minimum_size = Vector2(34, 28)
+texture_filter = 1
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2/KeySlot/KeyIcon"]
+layout_mode = 2
+texture = ExtResource("compact")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(16, 16)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2"]
+layout_mode = 2
+text = "切换小悬浮窗"
 theme_type_variation = "BodyLabel"
-autowrap_mode = 3
+vertical_alignment = 1
 mouse_filter = 2
 size_flags_horizontal = 3
-
-[node name="通用操作Rule" type="HSeparator" parent="Main/Body/Pages/Controls/Content"]
-layout_mode = 2
-mouse_filter = 2
 
 [node name="Developer" type="ScrollContainer" parent="Main/Body/Pages"]
 script = ExtResource("overlay_scroll")
@@ -1129,88 +1744,83 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Developer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="TestHeading" type="Label" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-text = "经济测试"
+text = "经济模拟"
 theme_type_variation = "SectionLabel"
 autowrap_mode = 3
 mouse_filter = 2
 
 [node name="TestNote" type="Label" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-text = "开启后补足测试资源并记录收支。测试期间暂停写入进度存档；关闭后恢复资源，已完成的购买与升级保留。"
+text = "补满测试资源并暂停存档，关闭后还原"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 
 [node name="TestActions" type="HFlowContainer" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 8
 
 [node name="EconomyToggle" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
 layout_mode = 2
 text = "经济测试：关闭"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 38)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("tools")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "economy_toggle"
 metadata/game_action = {"method": "_toggle_economy_test"}
 
 [node name="EconomyLog" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
 layout_mode = 2
 text = "打开账单目录"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 38)
 mouse_default_cursor_shape = 2
+texture_filter = 1
 icon = ExtResource("folder")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "economy_log"
 metadata/game_action = {"method": "_open_economy_log"}
 
 [node name="EconomyRepair" type="Button" parent="Main/Body/Pages/Developer/Content/TestActions"]
 layout_mode = 2
 text = "清理测试补给"
-theme_type_variation = "QuietButton"
-custom_minimum_size = Vector2(0,34)
+custom_minimum_size = Vector2(0, 38)
 mouse_default_cursor_shape = 2
-icon = ExtResource("tools")
+texture_filter = 1
+icon = ExtResource("restore")
 expand_icon = true
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
+theme_override_constants/h_separation = 7
 metadata/game_ref = "economy_repair"
 metadata/game_action = {"method": "_repair_economy"}
 
-[node name="RepairNote" type="Label" parent="Main/Body/Pages/Developer/Content"]
+[node name="SummaryGap" type="Control" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-text = "仅在检测到残留测试补给时可清理。"
-theme_type_variation = "CaptionLabel"
-autowrap_mode = 3
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
-
-[node name="TestRule" type="HSeparator" parent="Main/Body/Pages/Developer/Content"]
-layout_mode = 2
+custom_minimum_size = Vector2(0, 10)
 mouse_filter = 2
 
 [node name="SummaryHeading" type="Label" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-text = "收支记录"
+text = "账目流水"
 theme_type_variation = "SectionLabel"
 autowrap_mode = 3
 mouse_filter = 2
 
 [node name="EconomySummary" type="Label" parent="Main/Body/Pages/Developer/Content"]
 layout_mode = 2
-text = "经济测试未开启。"
+custom_minimum_size = Vector2(0, 178)
+text = "经济测试未开启"
 theme_type_variation = "CaptionLabel"
 autowrap_mode = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.46,0.42,0.35,1)
 metadata/game_ref = "economy_summary"

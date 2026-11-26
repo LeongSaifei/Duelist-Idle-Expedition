@@ -7,6 +7,7 @@
 | 角色策划、技能与实际交付状态 | [角色素材表](sprite/sprite_list.xlsx) |
 | 角色资料结构与维护方式 | [角色资料说明](sprite/README.md) |
 | 角色生产记录与母图 | [制作资料索引](sprite/concepts/README.md) |
+| 人类简约像素重绘与旧版归档 | [31位人类交付索引](sprite/HUMAN_PIXEL_REVISION.md) |
 | 魔物简约像素重绘与旧版归档 | [41只魔物交付索引](sprite/MONSTER_PIXEL_REVISION.md) |
 | 最近两批交付 | [98–113](sprite/records/98-113/README.md)、[114–128](sprite/records/114-128/README.md) |
 | 旧版表格预览与脑图 | [历史参考](sprite/reference/README.md) |

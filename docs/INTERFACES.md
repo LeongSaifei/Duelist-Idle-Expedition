@@ -1,5 +1,7 @@
 # 成员对接接口清单
 
+[文档首页](README.md) · [工程目录](development/project-structure.md) · [战斗接入](battle/integration.md)
+
 下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。只列已有接口和待提供内容。
 
 ## MVC 模块接入
@@ -50,8 +52,11 @@
 | --- | --- |
 | `is_available()` / `availability_changed(available)` | 初始可用状态／运行期间开放或关闭入口 |
 | `preparation()` | 当前摘要 `{stage: String, team: String, valid: bool, reason: String}` |
-| `request_stage_selection()` / `request_team_selection()` / `request_start()` | 响应玩家操作；具体流程由 PvE 实现 |
+| `map_presentation()` / `map_changed(texture, locations, selected_id)` | 返回或推送地图纹理、关卡列表与选中 ID |
+| `request_stage_selection()` / `request_stage(id)` / `request_team_selection()` / `request_start()` | 响应玩家选关、编队与显式出发操作；具体流程由 PvE 实现 |
 | `preparation_changed(stage, team, valid, reason)` | 更新选择结果和开始条件 |
+| `battle_changed(snapshot)` | 推送当前战斗帧快照；空字典表示回到准备地图 |
+| `abort_run()` / `settle_map()` / `settle_retry()` / `settle_next()` | 中止远征并返回地图／结算面板的返回、重玩、下一关出口 |
 | `activity_changed(title, description, fraction)` / `activity_cleared` | 更新／清除悬浮窗活动 |
 | `reset_session()` | 新旅团时清理旧关卡、任务和活动，取消旧的异步回调 |
 
@@ -91,7 +96,7 @@
 | `scenes/camp/camp_dock.tscn` | 各建筑的独立透明贴图、影子、牌匾与入口范围；在场景中编辑 |
 | `scenes/camp/camp_scenery.tscn`、`camp_foreground.tscn` | 远景、树木、地面与前景景物 |
 | 角色像素动画 | `CharacterLibrary` 读取 `assets/animations/characters/gallery_catalog.json`，图片在 `assets/sprites/` |
-| 插画封面 | `assets/ui/cards/humans/`；角色对应关系与来源见同目录 manifest |
+| 插画封面 | `assets/ui/cards/humans/` 与 `assets/ui/cards/monsters/`；角色对应关系与来源见各自 manifest |
 | 材质与交互 | `scripts/views/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
 
 新增或移动素材前阅读 [素材整理规范](ASSET_ORGANIZATION.md)。运行图片和 Godot 动画定义分目录，建筑保持透明，图标动画不作用于建筑主体。
@@ -104,20 +109,22 @@
 | --- | --- |
 | `availability(action: String, id := "") -> Dictionary` | `{ok: bool, reason: String, cost: int}`，查询当前能否执行 |
 | `perform(action: String, id := "") -> Dictionary` | 重新校验并调用模型，返回同一结构 |
-| `action` | `upgrade` 升级、`recruit` 招募、`party` 上下阵、`forge` 强化、`camp` 扩建 |
-| `id` | 当前为职业 ID：`knight / ranger / cleric / mage / rogue / warden`；`camp` 不需要 ID |
+| `action` | `upgrade` 升级、`recruit` 招募、`party` / `party_slot` 上下阵与调整站位、`forge` 强化、`camp` 扩建、`breakthrough` 突破、`awaken` 觉醒、`spec` 专精、`talent` 天赋刷新、`lobby` 刷新来访者、`npc_interact` 营地邻里互动、`claim_achievement` 领取成就奖励、`claim_codex_milestone` 领取图鉴里程碑奖励、`codex_read` 标记图鉴条目已读 |
+| `id` | 成员操作使用槽位 ID（`knight / ranger / cleric / mage / rogue / warden`，实际职业由槽位 `archetype` 决定）；`spec` 为 `槽位ID@专精ID`；`npc_interact` 为 `邻里ID@动作`（`talk / gift / story`，规则见 [营地邻里与活态小人](gameplay/CAMP_NPCS.md)）；`claim_achievement` 为成就 ID；`claim_codex_milestone` 为里程碑 ID；`codex_read` 为 `分卷@视觉ID`；`camp` 与 `lobby` 不需要 ID |
 | 配置与计算 | 原型数值在 `scripts/models/game_data.gd`；规则在 `scripts/models/game_model.gd` |
 
-`cost` 是主要资源费用；营地同时消耗金币和木材，完整条件由模型校验。界面不能直接改余额；模型通过 `changed` 刷新显示、通过 `message(text)` 发送反馈。
+`cost` 是主要资源费用；营地同时消耗金币、木材和铁锭，完整条件由模型校验。界面不能直接改余额；模型通过 `changed` 刷新显示、通过 `message(text)` 发送反馈。
 
 ## 存档
 
 | 接口／文件 | 约定 |
 | --- | --- |
-| `SaveStore.read() -> Dictionary` | 读取并校验；必要时恢复备份 |
+| `SaveStore.read() -> Dictionary` | 读取并校验；必要时恢复 `.bak` 备份 |
 | `SaveStore.write(state: Dictionary) -> Error` | 写入前校验；调用方检查是否返回 `OK` |
-| `user://expedition_v1.json` | 游戏进度，当前保持 v0.0 格式兼容 |
-| `user://interface_settings.cfg` | 窗口形态、位置、缩放等显示偏好 |
+| `SaveStore.replace_with_backup(prev, init)` / `restore_latest()` | 新旅团前自动留存 `.before-reset-*` 备份；支持回溯最近一份重置备份 |
+| `SaveStore.export_to_file(state, dest_path)` / `import_from_file(src_path, current)` | 导出当前进度到外部文件；导入外部存档时严格校验/迁移，覆盖前自动留存旧档备份（由 `GameController.export_save_to_path` / `import_save_from_path` 驱动） |
+| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v10（`SaveStore.CURRENT_VERSION = 10`，含待领成就、建营时间戳、营历每日产出账本、异闻图鉴 `codex` 与营地邻里情谊 `npc_bonds`），支持从 v1–v9 自动迁移 |
+| `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore`）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态 |
 
 新增角色实例、装备、关卡进度等持久字段，需同步修改 `save_store.gd` 的校验与迁移。当前校验不会自动保留任意新增字段。
 

@@ -1,5 +1,7 @@
 # 游戏素材处理与发布
 
+[素材整理规范](../../docs/ASSET_ORGANIZATION.md) · [动画与美术资料](../../docs/animation/README.md)
+
 当前运行类别仅为Humans、Monsters，由asset_paths.ACTIVE_CATEGORIES统一限制。Familiars已完整归档到`archive/retired_familiars_20261111/`；包含旧表在内的历史输入不得恢复灵宠。扫描、C导出、发布、名称生成和旧表同步均跳过停用类别；同步素材表时保留归档行及稳定编号。`verify_retired_familiars.py`核验1345个归档文件、8050个未改动正式文件和当前目录统计；`retire_familiars.py`只用于首次迁移，已完成后不能重复应用。
 
 游戏只使用两个正式目录：
@@ -116,7 +118,6 @@ Godot --headless --path . --script tests/sprites/test_gallery.gd
 `cleanup.py --all` 仍能从归档制作源生成基础像素清理结果到 `.local/outputs/sprite_cleanup/v1/`；`promote.py` 只更新工作目录中的 V1，不覆盖归档或当前游戏素材。`tools/sprite_cleanup/generate_sprite_animations.py` 仅处理原制作源的横向图集，结果写入 `.tools/sprite_cleanup/legacy_generated/`。不要用其输出覆盖高精度正式资源。
 
 参考滤镜：[Apple Core Image Filter Reference](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/index.html)。
-
 
 ## 技能流程的独立验证
 

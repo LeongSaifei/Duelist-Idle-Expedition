@@ -54,6 +54,17 @@ func _add_bar(bar: ScrollBar, source: ScrollBar, vertical: bool) -> void:
 	source.changed.connect(_sync_bars)
 	bar.gui_input.connect(_bar_input.bind(bar))
 
+
+func set_grabber_tint(color: Color, idle_alpha := 0.48, active_alpha := 0.72) -> void:
+	for bar in bars:
+		for state in [&"grabber", &"grabber_highlight", &"grabber_pressed"]:
+			var style := StyleBoxFlat.new()
+			style.bg_color = color
+			style.bg_color.a = idle_alpha if state == &"grabber" else active_alpha
+			style.set_corner_radius_all(3)
+			style.set_content_margin_all(9)
+			bar.add_theme_stylebox_override(state, style)
+
 func _sync_bars() -> void:
 	var both := bars.size() == 2 and _overflows(bars[0]) and _overflows(bars[1])
 	var end_margin := HIT_WIDTH if both else INSET

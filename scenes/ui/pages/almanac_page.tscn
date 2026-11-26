@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/views/almanac_page.gd" id="page"]
+[ext_resource type="Script" path="res://scripts/views/season_icon.gd" id="icon"]
+[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather"]
+
+[node name="AlmanacPage" type="ScrollContainer"]
+theme = ExtResource("theme")
+script = ExtResource("page")
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
+metadata/game_page = "almanac"
+
+[node name="Body" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 5
+
+[node name="Hero" type="VBoxContainer" parent="Body"]
+size_flags_vertical = 0
+custom_minimum_size = Vector2(0, 112)
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Temperature" type="Label" parent="Body/Hero"]
+horizontal_alignment = 1
+theme_type_variation = "DisplayLabel"
+theme_override_colors/font_color = Color(0.984, 0.953, 0.886, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Weather" type="HBoxContainer" parent="Body/Hero"]
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Icon" type="Control" parent="Body/Hero/Weather"]
+custom_minimum_size = Vector2(20, 20)
+mouse_filter = 2
+script = ExtResource("weather")
+
+[node name="Conditions" type="Label" parent="Body/Hero/Weather"]
+theme_type_variation = "HeadingLabel"
+theme_override_colors/font_color = Color(0.957, 0.918, 0.831, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Date" type="HBoxContainer" parent="Body/Hero"]
+alignment = 1
+theme_override_constants/separation = 5
+
+[node name="SeasonIcon" type="Control" parent="Body/Hero/Date"]
+custom_minimum_size = Vector2(14, 14)
+mouse_filter = 2
+script = ExtResource("icon")
+
+[node name="DateTime" type="Label" parent="Body/Hero/Date"]
+theme_type_variation = "CaptionLabel"
+theme_override_colors/font_color = Color(0.875, 0.827, 0.722, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="Cards" type="HBoxContainer" parent="Body"]
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="Details" type="VBoxContainer" parent="Body/Cards"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.70
+theme_override_constants/separation = 7
+
+[node name="DaySheet" type="PanelContainer" parent="Body/Cards/Details"]
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="Body/Cards/Details/DaySheet"]
+theme_override_constants/separation = 5
+
+[node name="Wind" type="PanelContainer" parent="Body/Cards/Details"]
+custom_minimum_size = Vector2(0, 96)
+
+[node name="Content" type="VBoxContainer" parent="Body/Cards/Details/Wind"]
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="Body/Cards/Details/Wind/Content"]
+text = "风况"
+theme_type_variation = "CaptionLabel"
+theme_override_font_sizes/font_size = 12
+
+[node name="Value" type="Label" parent="Body/Cards/Details/Wind/Content"]
+theme_type_variation = "DisplayLabel"
+theme_override_font_sizes/font_size = 19
+
+[node name="Strength" type="ProgressBar" parent="Body/Cards/Details/Wind/Content"]
+custom_minimum_size = Vector2(132, 4)
+size_flags_horizontal = 0
+show_percentage = false
+mouse_filter = 2
+
+[node name="Report" type="PanelContainer" parent="Body/Cards/Details"]
+custom_minimum_size = Vector2(0, 108)
+
+[node name="Content" type="VBoxContainer" parent="Body/Cards/Details/Report"]
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Heading" type="Label" parent="Body/Cards/Details/Report/Content"]
+text = "营地时刻"
+theme_type_variation = "CaptionLabel"
+theme_override_font_sizes/font_size = 12
+
+[node name="Clock" type="Label" parent="Body/Cards/Details/Report/Content"]
+theme_type_variation = "DisplayLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="Age" type="Label" parent="Body/Cards/Details/Report/Content"]
+theme_type_variation = "BodyLabel"
+theme_override_font_sizes/font_size = 12
+
+[node name="Month" type="PanelContainer" parent="Body/Cards"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.30
+
+[node name="Content" type="VBoxContainer" parent="Body/Cards/Month"]
+theme_override_constants/separation = 6
+
+[node name="Nav" type="HBoxContainer" parent="Body/Cards/Month/Content"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Body/Cards/Month/Content/Nav"]
+size_flags_horizontal = 3
+theme_type_variation = "DisplayLabel"
+theme_override_font_sizes/font_size = 21
+
+[node name="Prev" type="Button" parent="Body/Cards/Month/Content/Nav"]
+text = "‹"
+tooltip_text = "上一季"
+accessibility_name = "上一季"
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(30, 28)
+
+[node name="Today" type="Button" parent="Body/Cards/Month/Content/Nav"]
+text = "今天"
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(52, 28)
+
+[node name="Next" type="Button" parent="Body/Cards/Month/Content/Nav"]
+text = "›"
+tooltip_text = "下一季"
+accessibility_name = "下一季"
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(30, 28)
+
+[node name="Seasons" type="HBoxContainer" parent="Body/Cards/Month/Content"]
+theme_override_constants/separation = 6
+
+[node name="Grid" type="GridContainer" parent="Body/Cards/Month/Content"]
+columns = 6
+size_flags_vertical = 3
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+
+[node name="Footer" type="Label" parent="Body/Cards/Month/Content"]
+theme_type_variation = "CaptionLabel"
+theme_override_font_sizes/font_size = 11
+text = "四季各 30 日 · 20 分一日"

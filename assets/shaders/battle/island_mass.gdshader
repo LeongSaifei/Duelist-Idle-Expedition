@@ -12,7 +12,7 @@ void vertex() {
 void fragment() {
 	float depth=1.0-primitive_tint.a;
 	float vein_light=0.0;
-	float opacity=1.0-smoothstep(.40,.94,depth);
+	float opacity=1.0-smoothstep(.28,.86,depth);
 	// Broad chiseled planes and a shaded shelf, with gentle aerial perspective below.
 	float plane=board_noise(vec2(board_position.x*1.1,depth*.28));
 	float shelf=exp(-pow((depth-.11)*13.0,2.0));
@@ -30,8 +30,8 @@ void fragment() {
 			vein_light=smoothstep(.09,.19,cut.g-cut.r)*smoothstep(.48,.76,cut.g);
 		}
 		stone=cut*primitive_tint.rgb*mix(1.04,.82,smoothstep(.22,.9,depth));
-		stone=mix(stone,vec3(.54,.59,.58),smoothstep(.6,1.,depth)*.18);
-		opacity=1.0-smoothstep(.77,1.0,depth);
+		stone=mix(stone,vec3(.58,.62,.59),smoothstep(.45,.96,depth)*.26);
+		opacity=1.0-smoothstep(.58,.96,depth);
 	}
 	float rim=exp(-depth*5.0)*(.54+.46*plane);
 	stone*=ambient_color+key_color*key_strength*rim;

@@ -228,6 +228,8 @@ func set_cover(id: String) -> bool:
 func _get_drag_data(_position: Vector2) -> Variant:
 	if disabled or not owned or member_id.is_empty():
 		return null
+	if recall_target != null and not bool(recall_target.get("roster_drag_enabled")):
+		return null
 	var image := TextureRect.new()
 	image.texture = cover.texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -51,3 +51,9 @@ func settle_next() -> void:
 
 func reset_session() -> void:
 	pass
+
+func toggle_pause() -> void:
+	pass
+
+func set_playback_speed(_speed: float) -> void:
+	pass

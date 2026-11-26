@@ -3,7 +3,8 @@ extends "res://scripts/views/character_browser.gd"
 const Library = preload("res://scripts/views/character_library.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
-const STAT_LABELS := {"hp": "生命", "damage": "攻击", "attack_interval": "攻击间隔", "range": "射程"}
+const STAT_LABELS := {"hp": "生命", "damage": "攻击", "attack_interval": "间隔", "range": "射程"}
+const STAT_ICONS := {"hp": "health", "damage": "weapon", "attack_interval": "speed", "range": "skill"}
 const CLASS_NAMES := {"tank": "重卫", "warrior": "战士", "archer": "射手", "mage": "术士"}
 
 var library := Library.new(true)
@@ -15,7 +16,11 @@ var selected := ""
 func _ready() -> void:
 	super._ready()
 	index_view.filters.hide()
-	search.hide()
+	search.show()
+	search.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	search.placeholder_text = "搜索敌兵 / 地域"
+	search.tooltip_text = "搜索敌兵名称、地域或定位"
+	search.text_changed.connect(_filter_monsters)
 	portrait_view.use_residence_stage()
 	_build_stat_grid()
 	character_selected.connect(select)
@@ -43,24 +48,56 @@ func _open_catalog() -> void:
 	count.text = "%d 种" % cards.size()
 	select(ids.front())
 
+func _filter_monsters(_text := "") -> void:
+	var query := search.text.strip_edges().to_lower()
+	var visible_count := 0
+	var first_visible := ""
+	for id in cards:
+		var profile: Dictionary = profiles.get(id, {})
+		var haystack := "%s %s %s %s" % [library.title(id), library.group_title(id), str(profile.get("role", "")), str(id)]
+		var shown := query.is_empty() or haystack.to_lower().contains(query)
+		cards[id].visible = shown
+		if shown:
+			visible_count += 1
+			if first_visible.is_empty():
+				first_visible = id
+	count.text = "%d 种" % visible_count
+	index_view.empty.text = "没有匹配的敌兵。"
+	index_view.empty.visible = visible_count == 0
+	set_has_results(visible_count > 0)
+	if visible_count > 0 and (not cards.has(selected) or not cards[selected].visible):
+		select(first_visible)
+
 func _build_stat_grid() -> void:
-	var style := UI.ornament("ebe6d7", "d4cbb6", 7)
+	var style := UI.ornament("ebe6d7", "d4cbb6", 6)
 	for key in STAT_LABELS:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.add_theme_stylebox_override("panel", style)
 		%Stats.add_child(tile)
-		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", 0)
-		tile.add_child(column)
+		var row := HBoxContainer.new()
+		row.custom_minimum_size.y = 28
+		row.add_theme_constant_override("separation", 4)
+		tile.add_child(row)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(18, 18)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.texture = UI.icon(STAT_ICONS[key])
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
 		var caption := Label.new()
 		caption.theme_type_variation = "CaptionLabel"
 		caption.add_theme_color_override("font_color", UI.MUTED)
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		caption.text = STAT_LABELS[key]
-		column.add_child(caption)
+		row.add_child(caption)
 		var number := Label.new()
 		number.theme_type_variation = "SectionLabel"
-		column.add_child(number)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(number)
 		stat_values[key] = number
 
 func select(id: String) -> void:
@@ -94,5 +131,5 @@ func adapt_layout() -> void:
 	if is_node_ready():
 		role_badge.hide()
 		title.theme_type_variation = "SectionLabel"
-		preview.max_display_size = Vector2(240, 260) if size.y >= 340 else Vector2(128, 100)
+		preview.max_display_size = Vector2(300, 300)
 		preview.arrange()

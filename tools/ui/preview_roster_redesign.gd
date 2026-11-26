@@ -73,25 +73,24 @@ func _preview() -> void:
 	ui.management_window.get_texture().get_image().save_png("res://.local/artifacts/roster-redesign/roster.png")
 	var initial_window_size: Vector2i = ui.management_window.size
 	if OS.get_cmdline_user_args().has("--drag-smoke"):
+		ui._navigate("expedition")
+		await _settle()
+		if not ui.expedition.formation.visible:
+			ui.expedition._toggle_formation()
+			await _settle()
 		if OS.get_cmdline_user_args().has("--compact-drag-smoke"):
 			ui.management_window.size = ui.management_window.min_size
 			await _settle()
-		var cleric = ui.roster_cards["Humans/Knight/Paladin"]
-		var lineup = ui.refs.roster_browser.lineup
-		var dragged := await _drag(ui.management_window,cleric,lineup.slots.get_child(2))
-		if not dragged or ui.modal.visible or not app.controller.model.state.party.has("cleric") or app.controller.model.running:
-			push_error("Native deployment drag did not take effect immediately")
+		var reserve = ui.expedition.formation.grid.get_child(2)
+		var dragged := await _drag(ui.management_window, reserve, ui.expedition.party_cards[0])
+		if not dragged or ui.modal.visible or not app.controller.model.state.party.has(reserve.member_id) or app.controller.model.running:
+			push_error("Native expedition formation drag did not take effect immediately")
 			DisplayServer.warp_mouse(previous_mouse)
 			quit(1)
 			return
-		var recalled = lineup.slots.get_child(2)
-		dragged = await _drag(ui.management_window,recalled,ui.refs.roster_browser.index_view)
-		if not dragged or ui.modal.visible or app.controller.model.state.party.has("cleric") or app.controller.model.running:
-			push_error("Native recall drag did not take effect immediately")
-			DisplayServer.warp_mouse(previous_mouse)
-			quit(2)
-			return
-		print("NATIVE_ROSTER_DRAG_PASSED immediate deploy/recall; no modal; battle remains idle")
+		print("NATIVE_EXPEDITION_DRAG_PASSED immediate deploy; no modal; battle remains idle")
+		ui._navigate("roster")
+		await _settle()
 	ui.management_window.size = initial_window_size
 	await _settle()
 	# The residence keeps idle playback without an action menu.

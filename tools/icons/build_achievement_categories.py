@@ -48,7 +48,7 @@ def main():
     for path, data in [(SOURCE/'manifest.json', originals), (FRAMES/'manifest.json', frames),
                        (FRAMES/'achievement_categories/manifest.json', entries)]:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
-    print('ACHIEVEMENT CATEGORIES COMPILED: 5 transparent 96px icons, shared 48px design grid')
+    print(f'ACHIEVEMENT CATEGORIES COMPILED: {len(entries)} transparent 96px icons, shared 48px design grid')
 
 if __name__ == '__main__':
     main()

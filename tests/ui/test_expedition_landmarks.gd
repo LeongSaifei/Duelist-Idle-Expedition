@@ -191,7 +191,7 @@ func run() -> void:
 	await click(page.loading_cancel,false);await create_timer(.25).timeout
 	check(not page._departing and starts.is_empty() and not provider.run.active(),"real pointer cancel prevents a delayed battle start")
 	check(model.export_state()==before,"pointer preparation, map refresh and cancellation do not mutate gameplay state")
-	window.size=window.min_size;await frames(10)
+	window.size=Vector2i(1120,700);await frames(10)
 	check(window.get_visible_rect().encloses(page.start_button.get_global_rect()),"minimum window keeps the primary button inside the visible viewport")
 	await click(destination(map,5));await frames()
 	check(provider.stage_index==5,"minimum scrolled layout still selects a landmark with real input")

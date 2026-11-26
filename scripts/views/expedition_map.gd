@@ -15,7 +15,11 @@ const MARGIN:=86.0
 const DRAG_THRESHOLD:=7.0
 const FOLDS:=[.64,.52,.36,.47,.60,.38,.20,.30,.51,.43,.31,.50,.64,.49,.36]
 signal location_requested(id: String)
+signal quick_launch_requested(id: String)
+signal locked_preview_requested(entry: Dictionary)
 signal chapter_changed(chapter: String)
+signal frontier_centered_changed(centered: bool)
+signal blank_clicked
 var background: Texture2D
 var locations: Array=[]
 var selected_id:=""
@@ -31,6 +35,7 @@ var _clock:=0.0
 var _backdrop: TextureRect
 var _landscape:=ShaderMaterial.new()
 var chapter_name := ""
+var _frontier_id := ""
 var _foreground: ColorRect
 var _mist:=ShaderMaterial.new()
 var _ground_scenery: Node2D
@@ -51,6 +56,13 @@ var _pointer_origin:=Vector2.ZERO
 var _origin_scroll:=0.0
 var _focus_id:=""
 var _center_focus:=false
+var _scroll_velocity := 0.0
+var _last_drag_x := 0.0
+var _last_drag_msec := 0
+var _smooth_scroll_tween: Tween
+var _last_click_id := ""
+var _last_click_msec := 0
+var _last_frontier_centered := false
 @onready var empty: Label=$EmptyState
 
 func _ready() -> void:
@@ -92,11 +104,39 @@ func _ready() -> void:
 
 func set_motion_enabled(value: bool) -> void:
 	motion_enabled=value
+	if not value:
+		_scroll_velocity = 0.0
+		_cancel_smooth_scroll()
 	for marker in markers:marker.set_motion_enabled(value)
 	for marker in _spares:marker.set_motion_enabled(value)
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not motion_enabled:return
-	set_environment_time(_clock+minf(delta,.1))
+	var dt := minf(delta, 0.1)
+	if not _pointer_down and absf(_scroll_velocity) > 6.0:
+		var prev := scroll_offset
+		set_scroll_offset(scroll_offset + _scroll_velocity * dt)
+		if is_equal_approx(prev, scroll_offset):
+			_scroll_velocity = 0.0
+		else:
+			_scroll_velocity *= exp(-7.5 * dt)
+			if absf(_scroll_velocity) <= 6.0:
+				_scroll_velocity = 0.0
+	set_environment_time(_clock + dt)
+
+func _cancel_smooth_scroll() -> void:
+	if _smooth_scroll_tween != null:
+		_smooth_scroll_tween.kill()
+		_smooth_scroll_tween = null
+
+func glide_scroll_to(target: float, duration: float = 0.34) -> void:
+	_scroll_velocity = 0.0
+	_cancel_smooth_scroll()
+	var clamped := clampf(target, 0.0, max_scroll())
+	if not motion_enabled or not is_visible_in_tree() or absf(clamped - scroll_offset) < 2.0:
+		set_scroll_offset(clamped)
+		return
+	_smooth_scroll_tween = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_smooth_scroll_tween.tween_method(set_scroll_offset, scroll_offset, clamped, duration)
 
 func set_environment_time(value: float) -> void:
 	_clock=value
@@ -205,16 +245,76 @@ func marker_for(id: String) -> Button:
 	for marker in markers:
 		if str(marker.get_meta("location_id",""))==id:return marker
 	return null
-func ensure_location_visible(id: String,center:=false) -> void:
+func ensure_location_visible(id: String,center:=false, smooth:=false) -> void:
 	if not scrolling_route or not _indices.has(id):return
 	var index:=int(_indices[id]);var x:=route_point(index).x
 	var width:=marker_size().x
-	if center:set_scroll_offset(x-size.x*.5)
-	elif x-width*.5<scroll_offset+12:set_scroll_offset(x-width*.5-12)
-	elif x+width*.5>scroll_offset+size.x-12:set_scroll_offset(x+width*.5-size.x+12)
+	var target := scroll_offset
+	if center:target = x-size.x*.5
+	elif x-width*.5<scroll_offset+12:target = x-width*.5-12
+	elif x+width*.5>scroll_offset+size.x-12:target = x+width*.5-size.x+12
+	else:return
+	if smooth:
+		glide_scroll_to(target, 0.36)
+	else:
+		_scroll_velocity = 0.0
+		_cancel_smooth_scroll()
+		set_scroll_offset(target)
+
+func frontier_id() -> String:
+	return _frontier_id
+
+func is_location_centered(id: String) -> bool:
+	if not scrolling_route or not _indices.has(id):
+		return false
+	var sx := screen_point(int(_indices[id])).x
+	return sx >= size.x * 0.16 and sx <= size.x * 0.84
+
+func regions_summary() -> Array[Dictionary]:
+	var summary: Array[Dictionary] = []
+	var by_region := {}
+	for entry in locations:
+		var r := int(entry.get("region_index", 0))
+		if not by_region.has(r):
+			var info := {
+				"region_index": r,
+				"region_name": str(entry.get("region_name", "")),
+				"total": 0,
+				"cleared": 0,
+				"unlocked": false,
+				"first_id": str(entry.get("id", "")),
+			}
+			by_region[r] = info
+			summary.append(info)
+		var item: Dictionary = by_region[r]
+		item["total"] = int(item["total"]) + 1
+		if bool(entry.get("cleared", false)):
+			item["cleared"] = int(item["cleared"]) + 1
+		if bool(entry.get("available", false)):
+			item["unlocked"] = true
+	return summary
+
+func scroll_to_region(region_index: int, smooth: bool = false) -> void:
+	if not scrolling_route or locations.is_empty():
+		return
+	for i in locations.size():
+		if int(locations[i].get("region_index", -1)) == region_index:
+			var target := route_point(i).x - MARGIN * 0.85
+			if smooth:
+				glide_scroll_to(target, 0.38)
+			else:
+				_scroll_velocity = 0.0
+				_cancel_smooth_scroll()
+				set_scroll_offset(target)
+			return
 
 func _sync_visible() -> void:
 	if _backdrop==null:return
+	_frontier_id = ""
+	for loc in locations:
+		if bool(loc.get("available", false)) and not bool(loc.get("cleared", false)):
+			_frontier_id = str(loc.get("id", ""))
+			break
 	var focus_index := int(_indices.get(selected_id, -1))
 	_landscape.set_shader_parameter("focus_active", 1.0 if focus_index >= 0 else 0.0)
 	if focus_index >= 0:
@@ -228,6 +328,10 @@ func _sync_visible() -> void:
 		if chapter != chapter_name:
 			chapter_name = chapter
 			chapter_changed.emit(chapter_name)
+		var centered := is_location_centered(_frontier_id)
+		if centered != _last_frontier_centered:
+			_last_frontier_centered = centered
+			frontier_centered_changed.emit(centered)
 	var range_indices:=visible_indices()
 	var wanted: Array[int]=[]
 	for i in range(range_indices.x,range_indices.y+1):wanted.append(i)
@@ -256,10 +360,12 @@ func _sync_visible() -> void:
 				marker.set_meta("ui_allow_caption_trim",true)
 				marker.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 				marker.pressed.connect(_select_marker.bind(marker))
+				marker.double_clicked.connect(_quick_launch_marker.bind(marker))
 				marker.focus_entered.connect(_focus_marker.bind(marker))
 				add_child(marker)
 		marker.set_meta("location_id",id);marker.set_meta("route_index",i)
 		marker.entry=entry;marker.selected=id==selected_id;marker.ordinal=i+1
+		marker.frontier = (id == _frontier_id and not bool(entry.get("cleared", false)))
 		marker.text=("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id))
 		marker.disabled=not available or not bool(entry.get("available",false))
 		marker.tooltip_text=str(entry.get("reason", "尚未解锁")) if marker.disabled else ""
@@ -290,41 +396,64 @@ func _sync_visible() -> void:
 func _select_marker(marker: Button) -> void:
 	if _dragged:return
 	location_requested.emit(str(marker.get_meta("location_id","")))
+
+func _quick_launch_marker(marker: Button) -> void:
+	if _dragged or marker.disabled:
+		return
+	quick_launch_requested.emit(str(marker.get_meta("location_id","")))
 func _focus_marker(marker: Button) -> void:
 	if not _pointer_down:ensure_location_visible(str(marker.get_meta("location_id","")))
 func _visibility_changed() -> void:
 	if not is_visible_in_tree():_finish_gesture()
 
 func _pointer_over_map(at: Vector2) -> bool:
-	if not get_global_rect().has_point(at):return false
-	var hovered:=get_viewport().gui_get_hovered_control()
-	return hovered==self or (hovered!=null and is_ancestor_of(hovered))
+	if not get_global_rect().has_point(at):
+		return false
+	var hovered := get_viewport().gui_get_hovered_control()
+	if hovered == null or hovered == self:
+		return true
+	return hovered is Button and markers.has(hovered)
 func _input(event: InputEvent) -> void:
 	if not scrolling_route or not is_visible_in_tree():return
 	if event is InputEventMouseButton:
 		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE]:
 			if event.pressed:
 				if not _pointer_over_map(event.position):return
+				_scroll_velocity = 0.0
+				_cancel_smooth_scroll()
 				_pointer_down=true;_dragged=false;_pointer_button=event.button_index
 				_pointer_origin=event.position;_origin_scroll=scroll_offset
+				_last_drag_x = event.position.x
+				_last_drag_msec = Time.get_ticks_msec()
 			elif _pointer_down and event.button_index==_pointer_button:
 				_pointer_down=false
+				_scroll_velocity = 0.0
+				if not _dragged and _pointer_button == MOUSE_BUTTON_LEFT:
+					if not _check_locked_marker_click(event.position):
+						if not _point_hits_any_marker(event.position):
+							blank_clicked.emit()
 				# Leave mouse-up to the original button; suppress only its click.
 				# Clearing after GUI dispatch prevents a drag from choosing a stage.
 				_finish_gesture.call_deferred()
 		elif event.pressed and _pointer_over_map(event.position):
 			var direction:=0
-			if event.button_index==MOUSE_BUTTON_WHEEL_LEFT:direction=-1
-			elif event.button_index==MOUSE_BUTTON_WHEEL_RIGHT:direction=1
-			elif event.shift_pressed and event.button_index==MOUSE_BUTTON_WHEEL_UP:direction=-1
-			elif event.shift_pressed and event.button_index==MOUSE_BUTTON_WHEEL_DOWN:direction=1
+			if event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_UP]:direction=-1
+			elif event.button_index in [MOUSE_BUTTON_WHEEL_RIGHT, MOUSE_BUTTON_WHEEL_DOWN]:direction=1
 			if direction!=0:
+				_scroll_velocity = 0.0
+				_cancel_smooth_scroll()
 				set_scroll_offset(scroll_offset+direction*STEP*.6*event.factor)
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _pointer_down:
 		var distance: Vector2=event.position-_pointer_origin
 		if absf(distance.x)>DRAG_THRESHOLD:_dragged=true
 		if _dragged:
+			var now := Time.get_ticks_msec()
+			var dt := maxf(0.008, float(now - _last_drag_msec) / 1000.0)
+			var inst_vel: float = (_last_drag_x - float(event.position.x)) / dt
+			_scroll_velocity = lerpf(_scroll_velocity, clampf(inst_vel, -2200.0, 2200.0), 0.45)
+			_last_drag_x = float(event.position.x)
+			_last_drag_msec = now
 			set_scroll_offset(_origin_scroll-distance.x)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventPanGesture and _pointer_over_map(event.position):
@@ -338,6 +467,27 @@ func _finish_gesture() -> void:
 		marker.interaction_held=false
 		marker.set_pressed_no_signal(marker.selected)
 	_sync_visible()
+
+func _point_hits_any_marker(global_pos: Vector2) -> bool:
+	for marker in markers:
+		if not marker.visible:
+			continue
+		var local: Vector2 = marker.get_global_transform_with_canvas().affine_inverse() * global_pos
+		if marker._has_point(local):
+			return true
+	return false
+
+func _check_locked_marker_click(global_pos: Vector2) -> bool:
+	if not available:
+		return false
+	for marker in markers:
+		if not marker.visible or not marker.disabled:
+			continue
+		var local: Vector2 = marker.get_global_transform_with_canvas().affine_inverse() * global_pos
+		if marker._has_point(local):
+			locked_preview_requested.emit(marker.entry.duplicate(true))
+			return true
+	return false
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not scrolling_route or not is_visible_in_tree() or not event is InputEventKey or not event.pressed:return
 	var focus:=get_viewport().gui_get_focus_owner()
@@ -372,17 +522,18 @@ func _draw() -> void:
 		var active := str(destination.id) == selected_id
 		var underside := PackedVector2Array()
 		for point in points:underside.append(point + Vector2(0, 1.5))
-		draw_polyline(underside, Color(.18,.22,.21,.12), 4.0, false)
-		draw_polyline(points, Color("b3ac9666"), 2.5, false)
-		if active or cleared:
-			var pigment := Color("e9d4a499") if active else Color("d7c6a366")
-			draw_polyline(points, pigment, .9, true)
+		draw_polyline(underside, Color(.22, .16, .11, .20), 4.0, false)
+		draw_polyline(points, Color("d4c4a288"), 2.5, false)
 		if active:
+			for step in range(0, points.size() - 2, 2):
+				draw_polyline(points.slice(step, step + 2), Color("b04635cc"), 2.0, false)
 			for particle in range(3):
-				var progress := fmod(_clock * .16 + float(particle) / 3.0, 1.0) * (points.size() - 1)
+				var progress := fmod(_clock * .18 + float(particle) / 3.0, 1.0) * (points.size() - 1)
 				var start := mini(int(progress), points.size() - 2)
 				var at := points[start].lerp(points[start + 1], fmod(progress, 1.0)).round()
-				draw_rect(Rect2(at - Vector2(1, 1), Vector2(2, 2)), Color(1.0, .86, .52, .82))
-		if not active and not cleared:
+				draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), Color("f6d282"))
+		elif cleared:
+			draw_polyline(points, Color("b8986280"), 1.2, false)
+		else:
 			for step in range(0, points.size() - 2, 3):
-				draw_polyline(points.slice(step, step + 3), Color("e2d1a777"), .9, true)
+				draw_polyline(points.slice(step, step + 2), Color("8e7e6466"), 1.0, false)

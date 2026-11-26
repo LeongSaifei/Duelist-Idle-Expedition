@@ -1,0 +1,16 @@
+{
+  "crimson_pro": {
+    "repository": "https://github.com/google/fonts",
+    "license": "SIL OFL 1.1",
+    "font_path": "ofl/crimsonpro/CrimsonPro[wght].ttf",
+    "local_file": "assets/fonts/numerals/CrimsonPro-VF.ttf",
+    "sha256": "16aa9fb7300a93637da51fac03a071b2ff08b6bbf65f99c794c25f040b58af6a"
+  },
+  "ibm_plex_sans": {
+    "repository": "https://github.com/google/fonts",
+    "license": "SIL OFL 1.1",
+    "font_path": "ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+    "local_file": "assets/fonts/numerals/IBMPlexSans-VF.ttf",
+    "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+  }
+}

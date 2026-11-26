@@ -2,183 +2,333 @@
 
 [ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
-
 [ext_resource type="Script" path="res://scripts/views/camp_management.gd" id="page"]
 [ext_resource type="Script" path="res://scripts/views/camp_overview_art.gd" id="art"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/expand.svg" id="expand"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/history.svg" id="reward"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/training.svg" id="capacity_Training"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="capacity_Party"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/member.svg" id="capacity_Roster"]
-
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/classes.svg" id="capacity_Jobs"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/recruit.svg" id="recruit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/wood.svg" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/close.svg" id="close_icon"]
 
-[node name="CampPage" type="VBoxContainer" unique_id=770041894]
+[node name="CampPage" type="Control" unique_id=770041894]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("page")
 theme = ExtResource("theme")
 metadata/game_page = "camp"
-theme_override_constants/separation = 8
 
-[node name="Top" type="HFlowContainer" parent="."]
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Art" type="Control" parent="Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("art")
+
+[node name="House" type="TextureRect" parent="Stage/Art"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+
+[node name="CourtyardVisitors" type="Control" parent="Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Hotspots" type="Control" parent="Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VerandaDock" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -66.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Bar" type="HBoxContainer" parent="VerandaDock"]
 layout_mode = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
+theme_override_constants/separation = 14
 
-[node name="Overview" type="PanelContainer" parent="Top"]
+[node name="IncomeSpacer" type="Control" parent="VerandaDock/Bar"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(470, 0)
-size_flags_stretch_ratio = 1.8
-theme_override_styles/panel = ExtResource("paper")
+mouse_filter = 2
 
-[node name="Body" type="HBoxContainer" parent="Top/Overview"]
+[node name="DockActions" type="HBoxContainer" parent="VerandaDock/Bar"]
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_vertical = 4
+theme_override_constants/separation = 10
 
-[node name="Info" type="VBoxContainer" parent="Top/Overview/Body"]
+[node name="ExpandTab" type="Button" parent="VerandaDock/Bar/DockActions"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
+custom_minimum_size = Vector2(104, 36)
+toggle_mode = true
+mouse_default_cursor_shape = 2
+text = "营建"
+icon = ExtResource("expand")
+expand_icon = true
+theme_override_constants/icon_max_width = 18
 
-[node name="Eyebrow" type="Label" parent="Top/Overview/Body/Info"]
+[node name="VisitorsTab" type="Button" parent="VerandaDock/Bar/DockActions"]
 layout_mode = 2
+custom_minimum_size = Vector2(104, 36)
+toggle_mode = true
+mouse_default_cursor_shape = 2
+text = "招贤"
+icon = ExtResource("recruit")
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+
+[node name="StoreTab" type="Button" parent="VerandaDock/Bar/DockActions"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 36)
+toggle_mode = true
+mouse_default_cursor_shape = 2
+text = "库房"
+icon = ExtResource("bag")
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+
+[node name="Overview" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Eyebrow" type="Label" parent="Overview"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 8.0
+offset_right = 280.0
+offset_bottom = 26.0
 text = "草创营舍"
 theme_type_variation = "CaptionLabel"
 
-[node name="Identity" type="HBoxContainer" parent="Top/Overview/Body/Info"]
-layout_mode = 2
-theme_override_constants/separation = 8
+[node name="Identity" type="HBoxContainer" parent="Overview"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 26.0
+offset_right = 320.0
+offset_bottom = 60.0
+theme_override_constants/separation = 10
 
-[node name="CampTitle" type="Label" parent="Top/Overview/Body/Info/Identity" unique_id=725823036]
+[node name="CampTitle" type="Label" parent="Overview/Identity" unique_id=725823036]
 layout_mode = 2
 text = "本阵"
-theme_type_variation = "HeadingLabel"
+theme_type_variation = "DisplayLabel"
 metadata/game_ref = "camp_title"
 
-[node name="Boundary" type="Label" parent="Top/Overview/Body/Info"]
-layout_mode = 2
+[node name="Boundary" type="Label" parent="Overview"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 60.0
+offset_right = 360.0
+offset_bottom = 80.0
 text = "本境可筑至 Lv.12"
 theme_type_variation = "CaptionLabel"
 
-[node name="Income" type="HBoxContainer" parent="Top/Overview/Body/Info"]
-layout_mode = 2
+[node name="Income" type="HBoxContainer" parent="Overview"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -58.0
+offset_right = 380.0
+offset_bottom = -30.0
 theme_override_constants/separation = 20
 
-[node name="Gold" type="BoxContainer" parent="Top/Overview/Body/Info/Income"]
+[node name="Gold" type="BoxContainer" parent="Overview/Income"]
 layout_mode = 2
-vertical = true
-size_flags_horizontal = 3
-theme_override_constants/separation = 2
+theme_override_constants/separation = 5
 
-[node name="Amount" type="Label" parent="Top/Overview/Body/Info/Income/Gold"]
+[node name="Amount" type="Label" parent="Overview/Income/Gold"]
 layout_mode = 2
+size_flags_vertical = 4
 text = "+120"
-theme_type_variation = "DisplayLabel"
+theme_type_variation = "SectionLabel"
 
-[node name="Caption" type="RichTextLabel" parent="Top/Overview/Body/Info/Income/Gold"]
+[node name="Caption" type="RichTextLabel" parent="Overview/Income/Gold"]
 script = ExtResource("resource_text")
 layout_mode = 2
-text = "金币 / 小时"
+size_flags_vertical = 4
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+text = "金币 / 时"
 theme_type_variation = "CaptionLabel"
 
-[node name="Wood" type="BoxContainer" parent="Top/Overview/Body/Info/Income"]
+[node name="Wood" type="BoxContainer" parent="Overview/Income"]
 layout_mode = 2
-vertical = true
-size_flags_horizontal = 3
-theme_override_constants/separation = 2
+theme_override_constants/separation = 5
 
-[node name="Amount" type="Label" parent="Top/Overview/Body/Info/Income/Wood"]
+[node name="Amount" type="Label" parent="Overview/Income/Wood"]
 layout_mode = 2
+size_flags_vertical = 4
 text = "+120"
-theme_type_variation = "DisplayLabel"
+theme_type_variation = "SectionLabel"
 
-[node name="Caption" type="RichTextLabel" parent="Top/Overview/Body/Info/Income/Wood"]
+[node name="Caption" type="RichTextLabel" parent="Overview/Income/Wood"]
 script = ExtResource("resource_text")
 layout_mode = 2
-text = "木材 / 小时"
+size_flags_vertical = 4
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+text = "木材 / 时"
 theme_type_variation = "CaptionLabel"
 
-[node name="CampIncome" type="Label" parent="Top/Overview/Body/Info" unique_id=1391660872]
+[node name="CampIncome" type="Label" parent="Overview" unique_id=1391660872]
 visible = false
-layout_mode = 2
+layout_mode = 0
 text = "自动入库"
 theme_type_variation = "CaptionLabel"
 metadata/game_ref = "camp_income"
 
-[node name="CampProgress" type="ProgressBar" parent="Top/Overview/Body/Info" unique_id=770633816]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 6)
+[node name="CampProgress" type="ProgressBar" parent="Overview" unique_id=770633816]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -19.0
+offset_right = 188.0
+offset_bottom = -13.0
+custom_minimum_size = Vector2(170, 5)
 show_percentage = false
 metadata/game_ref = "camp_progress"
 
-[node name="CampTimer" type="Label" parent="Top/Overview/Body/Info" unique_id=1328593490]
-layout_mode = 2
+[node name="CampTimer" type="Label" parent="Overview" unique_id=1328593490]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 198.0
+offset_top = -25.0
+offset_right = 384.0
+offset_bottom = -7.0
 text = "自动入库 · 30 秒后"
 theme_type_variation = "CaptionLabel"
 metadata/game_ref = "camp_timer"
 
-[node name="Art" type="Control" parent="Top/Overview/Body"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.1
-custom_minimum_size = Vector2(240, 210)
-mouse_filter = 2
-script = ExtResource("art")
-
-[node name="House" type="TextureRect" parent="Top/Overview/Body/Art"]
-layout_mode = 0
+[node name="Drawer" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = -4.0
-offset_right = 0.0
-offset_bottom = -2.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture_filter = 2
+offset_left = -418.0
+offset_top = 6.0
+offset_right = -2.0
+offset_bottom = -74.0
+grow_horizontal = 0
+grow_vertical = 2
 
-[node name="Expansion" type="PanelContainer" parent="Top"]
+[node name="Body" type="VBoxContainer" parent="Drawer"]
 layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(270, 0)
-theme_override_styles/panel = ExtResource("paper")
+theme_override_constants/separation = 10
 
-[node name="Body" type="VBoxContainer" parent="Top/Expansion"]
+[node name="DrawerHeader" type="HBoxContainer" parent="Drawer/Body"]
 layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Top/Expansion/Body"]
+[node name="DrawerTitle" type="Label" parent="Drawer/Body/DrawerHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "营建"
+theme_type_variation = "HeadingLabel"
+
+[node name="DrawerClose" type="Button" parent="Drawer/Body/DrawerHeader"]
+layout_mode = 2
+custom_minimum_size = Vector2(26, 26)
+mouse_default_cursor_shape = 2
+tooltip_text = "收起面板 · Esc"
+icon = ExtResource("close_icon")
+icon_alignment = 1
+expand_icon = true
+theme_override_constants/icon_max_width = 12
+
+[node name="ExpansionScroll" type="ScrollContainer" parent="Drawer/Body"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("overlay_scroll")
+
+[node name="Expansion" type="VBoxContainer" parent="Drawer/Body/ExpansionScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
+visible = false
 layout_mode = 2
 text = "营建"
 theme_type_variation = "SectionLabel"
 
-[node name="NextLevel" type="Label" parent="Top/Expansion/Body"]
+[node name="NextLevel" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
 text = "Lv.1 → 2"
 theme_type_variation = "HeadingLabel"
 
-[node name="Benefit" type="Label" parent="Top/Expansion/Body"]
+[node name="Benefit" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
 text = "修习上限 Lv.6 → 7"
-theme_type_variation = "CaptionLabel"
+theme_type_variation = "BodyLabel"
 autowrap_mode = 3
 
-[node name="Costs" type="HFlowContainer" parent="Top/Expansion/Body"]
+[node name="CostHeading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 4
+text = "所需资材"
+theme_type_variation = "CaptionLabel"
 
-[node name="CampReason" type="RichTextLabel" parent="Top/Expansion/Body" unique_id=2025552563]
+[node name="Costs" type="HFlowContainer" parent="Drawer/Body/ExpansionScroll/Expansion"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+
+[node name="CampReason" type="RichTextLabel" parent="Drawer/Body/ExpansionScroll/Expansion" unique_id=2025552563]
 layout_mode = 2
 text = ""
 theme_type_variation = "CaptionLabel"
@@ -187,9 +337,10 @@ script = ExtResource("resource_text")
 role = &"caption"
 metadata/game_ref = "camp_reason"
 
-[node name="CampUpgrade" type="Button" parent="Top/Expansion/Body" unique_id=2045033983]
+[node name="CampUpgrade" type="Button" parent="Drawer/Body/ExpansionScroll/Expansion" unique_id=2045033983]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(168, 42)
+size_flags_horizontal = 3
 text = "扩建本阵"
 theme_type_variation = "PrimaryButton"
 icon = ExtResource("expand")
@@ -197,182 +348,193 @@ expand_icon = true
 theme_override_constants/icon_max_width = 18
 metadata/game_ref = "camp_upgrade"
 
-[node name="Expedition" type="Button" parent="Top/Expansion/Body"]
+[node name="Expedition" type="Button" parent="Drawer/Body/ExpansionScroll/Expansion"]
 visible = false
 layout_mode = 2
-custom_minimum_size = Vector2(0,32)
+custom_minimum_size = Vector2(154, 42)
+size_flags_horizontal = 3
 text = "前往远征"
 theme_type_variation = "QuietButton"
-metadata/game_action = {"method":"_navigate","arguments":["expedition"]}
+metadata/game_action = {"method": "_navigate", "arguments": ["expedition"]}
 
-[node name="Capacity" type="HFlowContainer" parent="."]
+[node name="CapacityHeading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-theme_override_constants/h_separation = 10
+text = "营地规模"
+theme_type_variation = "CaptionLabel"
+
+[node name="Capacity" type="GridContainer" parent="Drawer/Body/ExpansionScroll/Expansion"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 
-[node name="Training" type="PanelContainer" parent="Capacity"]
+[node name="Training" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 28)
-theme_override_styles/panel = ExtResource("paper")
 
-[node name="Body" type="HBoxContainer" parent="Capacity/Training"]
+[node name="Body" type="HBoxContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Capacity/Training/Body"]
+[node name="Icon" type="TextureRect" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(18,18)
+custom_minimum_size = Vector2(18, 18)
 texture = ExtResource("capacity_Training")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 2
+texture_filter = 1
 mouse_filter = 2
 
-[node name="Caption" type="RichTextLabel" parent="Capacity/Training/Body"]
+[node name="Caption" type="RichTextLabel" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body"]
 script = ExtResource("resource_text")
 layout_mode = 2
 text = "修习上限"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="Capacity/Training/Body"]
+[node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body"]
 layout_mode = 2
 text = "—"
 theme_type_variation = "SectionLabel"
 
-[node name="Party" type="PanelContainer" parent="Capacity"]
+[node name="Party" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 28)
-theme_override_styles/panel = ExtResource("paper")
 
-[node name="Body" type="HBoxContainer" parent="Capacity/Party"]
+[node name="Body" type="HBoxContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Capacity/Party/Body"]
+[node name="Icon" type="TextureRect" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(18,18)
+custom_minimum_size = Vector2(18, 18)
 texture = ExtResource("capacity_Party")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 2
+texture_filter = 1
 mouse_filter = 2
 
-[node name="Caption" type="RichTextLabel" parent="Capacity/Party/Body"]
+[node name="Caption" type="RichTextLabel" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body"]
 script = ExtResource("resource_text")
 layout_mode = 2
 text = "出征席位"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="Capacity/Party/Body"]
+[node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body"]
 layout_mode = 2
 text = "—"
 theme_type_variation = "SectionLabel"
 
-[node name="Roster" type="PanelContainer" parent="Capacity"]
+[node name="Roster" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 28)
-theme_override_styles/panel = ExtResource("paper")
 
-[node name="Body" type="HBoxContainer" parent="Capacity/Roster"]
+[node name="Body" type="HBoxContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Capacity/Roster/Body"]
+[node name="Icon" type="TextureRect" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(18,18)
+custom_minimum_size = Vector2(18, 18)
 texture = ExtResource("capacity_Roster")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 2
+texture_filter = 1
 mouse_filter = 2
 
-[node name="Caption" type="RichTextLabel" parent="Capacity/Roster/Body"]
+[node name="Caption" type="RichTextLabel" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body"]
 script = ExtResource("resource_text")
 layout_mode = 2
 text = "旅团名额"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="Capacity/Roster/Body"]
+[node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body"]
 layout_mode = 2
 text = "—"
 theme_type_variation = "SectionLabel"
 
-[node name="Jobs" type="PanelContainer" parent="Capacity"]
+[node name="Jobs" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 28)
-theme_override_styles/panel = ExtResource("paper")
 
-[node name="Body" type="HBoxContainer" parent="Capacity/Jobs"]
+[node name="Body" type="HBoxContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Capacity/Jobs/Body"]
+[node name="Icon" type="TextureRect" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(18,18)
+custom_minimum_size = Vector2(18, 18)
 texture = ExtResource("capacity_Jobs")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 2
+texture_filter = 1
 mouse_filter = 2
 
-[node name="Caption" type="RichTextLabel" parent="Capacity/Jobs/Body"]
+[node name="Caption" type="RichTextLabel" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body"]
 script = ExtResource("resource_text")
 layout_mode = 2
 text = "职业种类"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="Capacity/Jobs/Body"]
+[node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body"]
 layout_mode = 2
 text = "—"
 theme_type_variation = "SectionLabel"
 
-[node name="Scroll" type="ScrollContainer" parent="." unique_id=1960566314]
-script = ExtResource("overlay_scroll")
+[node name="VisitorsPanel" type="VBoxContainer" parent="Drawer/Body"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="HBoxContainer" parent="Drawer/Body/VisitorsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Status" type="Label" parent="Drawer/Body/VisitorsPanel/TopBar"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
+text = ""
+autowrap_mode = 3
+theme_type_variation = "CaptionLabel"
+
+[node name="Swap" type="Button" parent="Drawer/Body/VisitorsPanel/TopBar"]
+layout_mode = 2
+text = "刷新天赋"
+theme_type_variation = "CaptionQuietButton"
+
+[node name="VisitorsScroll" type="ScrollContainer" parent="Drawer/Body/VisitorsPanel"]
+layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+script = ExtResource("overlay_scroll")
 
-[node name="Content" type="VBoxContainer" parent="Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
-
-[node name="Lower" type="HFlowContainer" parent="Scroll/Content"]
-layout_mode = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-
-[node name="Store" type="PanelContainer" parent="Scroll/Content/Lower"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.3
-custom_minimum_size = Vector2(360, 0)
-theme_override_styles/panel = ExtResource("paper")
-
-[node name="Body" type="VBoxContainer" parent="Scroll/Content/Lower/Store"]
+[node name="Rows" type="VBoxContainer" parent="Drawer/Body/VisitorsPanel/VisitorsScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="Scroll/Content/Lower/Store/Body"]
+[node name="StorePanel" type="VBoxContainer" parent="Drawer/Body"]
+visible = false
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Label" parent="Scroll/Content/Lower/Store/Body/Header"]
+[node name="TopBar" type="HBoxContainer" parent="Drawer/Body/StorePanel"]
 layout_mode = 2
-text = "行囊"
-theme_type_variation = "SectionLabel"
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Drawer/Body/StorePanel/TopBar"]
+layout_mode = 2
 size_flags_horizontal = 3
+text = "离线累积 · 最多 8 小时"
+theme_type_variation = "CaptionLabel"
 
-[node name="ShowOfflineButton" type="Button" parent="Scroll/Content/Lower/Store/Body/Header" unique_id=947188141]
+[node name="ShowOfflineButton" type="Button" parent="Drawer/Body/StorePanel/TopBar" unique_id=947188141]
 layout_mode = 2
 text = "结算记录"
 theme_type_variation = "CaptionQuietButton"
@@ -381,53 +543,14 @@ expand_icon = true
 theme_override_constants/icon_max_width = 16
 metadata/game_action = {"method": "show_offline"}
 
-[node name="Materials" type="HFlowContainer" parent="Scroll/Content/Lower/Store/Body"]
+[node name="Scroll" type="ScrollContainer" parent="Drawer/Body/StorePanel" unique_id=1960566314]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("overlay_scroll")
+
+[node name="Materials" type="HFlowContainer" parent="Drawer/Body/StorePanel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
-
-[node name="Offline" type="HBoxContainer" parent="Scroll/Content/Lower/Store/Body"]
-layout_mode = 2
-
-[node name="Hint" type="Label" parent="Scroll/Content/Lower/Store/Body/Offline"]
-layout_mode = 2
-text = "离线累积 · 最多 8 小时"
-theme_type_variation = "CaptionLabel"
-size_flags_horizontal = 3
-
-[node name="Visitors" type="PanelContainer" parent="Scroll/Content/Lower"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(300, 0)
-theme_override_styles/panel = ExtResource("paper")
-
-[node name="Body" type="VBoxContainer" parent="Scroll/Content/Lower/Visitors"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="Header" type="HBoxContainer" parent="Scroll/Content/Lower/Visitors/Body"]
-layout_mode = 2
-
-[node name="Heading" type="Label" parent="Scroll/Content/Lower/Visitors/Body/Header"]
-layout_mode = 2
-text = "来访者"
-theme_type_variation = "SectionLabel"
-size_flags_horizontal = 3
-
-[node name="Swap" type="Button" parent="Scroll/Content/Lower/Visitors/Body/Header"]
-layout_mode = 2
-text = "刷新天赋"
-theme_type_variation = "CaptionQuietButton"
-
-[node name="Status" type="Label" parent="Scroll/Content/Lower/Visitors/Body"]
-visible = false
-layout_mode = 2
-text = ""
-autowrap_mode = 3
-theme_type_variation = "CaptionLabel"
-
-[node name="Rows" type="VBoxContainer" parent="Scroll/Content/Lower/Visitors/Body"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8

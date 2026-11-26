@@ -11,6 +11,8 @@ extends "res://scripts/contracts/expedition_module.gd"
 
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const Codex = preload("res://scripts/models/codex.gd")
+const Names = preload("res://scripts/models/character_names.gd")
 
 const LANDMARKS := ["outpost", "pass", "supply", "camp"]
 
@@ -25,10 +27,14 @@ var stage_index := -1
 ## 结算后自动开下一轮。**默认关闭**：结算面板改成三按钮（返回地图 / 重玩 / 下一关）之后，
 ## 自动重开会把玩家的选择权抢走，而且 4 秒根本不够读战报。
 var auto_repeat := false
+var paused := false
+var playback_speed := 1.0
 var _push_clock := 0.0
 var _repeat_clock := 0.0
 var _result_text := ""
 var _seed := 1
+var _run_codex_seen: Array[String] = []
+var _run_codex_defeated: Array[String] = []
 
 
 func _init(game_model: RefCounted) -> void:
@@ -52,9 +58,9 @@ func preparation() -> Dictionary:
 		reward_text += " + %d 秘银" % int(payout.metals)
 	if cleared:
 		# 已经通关过：首通那一档已经领走了，这里只说"再打能给多少"，免得和结算面板打架。
-		reward_text = "已通关 · 再战 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
-	var stage_text := "%s · %s · %d 波 · %s" % [
-		String(Data.REGIONS[region].name), Expedition.stage_name_at(stage_index),
+		reward_text = "已通关，再战可得 %d 金币和 %d 木材" % [int(payout.gold), int(payout.wood)]
+	var stage_text := "%s（%s）\n本关共 %d 波敌人\n%s" % [
+		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
 	if run.active():
 		return {"stage": stage_text, "team": team, "valid": false, "reason": "远征进行中……"}
@@ -68,7 +74,7 @@ func preparation() -> Dictionary:
 		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
 	if _result_text.is_empty():
 		return {"stage": stage_text, "team": team, "valid": not _party_ids().is_empty(),
-			"reason": "确认后点「出发」。" if not _party_ids().is_empty() else "编队里没有人，先去居所安排成员。"}
+			"reason": "确认后点「出发」。" if not _party_ids().is_empty() else "编队里没有人，请先点「编队」安排成员。"}
 	return {"stage": stage_text, "team": team, "valid": not _party_ids().is_empty(),
 		"reason": _result_text}
 
@@ -116,7 +122,7 @@ func map_presentation() -> Dictionary:
 		var gate := _stage_gate(i)
 		var note := String(Expedition.template_of(i).get("desc", ""))
 		if cleared:
-			note += " · 已通关"
+			note += "\n已通关"
 		if not bool(gate.ok):
 			note = String(gate.reason)
 		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
@@ -137,8 +143,7 @@ func map_presentation() -> Dictionary:
 				var visual: String=Expedition.boss_visual(i) if enemy.get("boss",false) else str(Expedition.ENEMY_VISUALS.get(str(enemy.get("class_id","")),""))
 				if not visual.is_empty() and not enemy_visuals.has(visual):enemy_visuals.append(visual)
 		entry["enemy_visuals"]=enemy_visuals
-		if i == stage_index:
-			entry["reason"] = note + " · 已选中"
+		entry["enemy_entries"]=Codex.stage_monster_entries(i)
 		entries.append(entry)
 	return {"texture": null, "locations": entries,
 		"selected_id": Expedition.stage_id_at(stage_index) if stage_index >= 0 else "",
@@ -220,12 +225,50 @@ func request_start() -> void:
 		_emit_preparation()
 		return
 	_result_text = ""
+	paused = false
 	_push_clock = 0.0
 	_repeat_clock = 0.0
-	activity_changed.emit(_stage_name() + " · 第 1/%d 波" % Expedition.wave_count(stage_index), "远征进行中", 0.0)
-	battle_changed.emit(run.snapshot())
+	_run_codex_seen.clear()
+	_run_codex_defeated.clear()
+	_sync_codex_events()
+	activity_changed.emit(_stage_name(), "第 1/%d 波" % Expedition.wave_count(stage_index), 0.0)
+	battle_changed.emit(_decorate_snapshot(run.snapshot()))
 	_emit_preparation()
 
+func set_paused(value: bool) -> void:
+	if paused == value:
+		return
+	paused = value
+	if run.active():
+		battle_changed.emit(_decorate_snapshot(run.snapshot()))
+
+func toggle_pause() -> void:
+	set_paused(not paused)
+
+func set_playback_speed(speed: float) -> void:
+	var clamped := 2.0 if speed >= 1.5 else 1.0
+	if is_equal_approx(playback_speed, clamped):
+		return
+	playback_speed = clamped
+	if run.active():
+		battle_changed.emit(_decorate_snapshot(run.snapshot()))
+
+func _decorate_snapshot(snap: Dictionary) -> Dictionary:
+	if snap.is_empty():
+		return snap
+	snap["progress"] = _fraction(snap)
+	snap["paused"] = paused
+	snap["playback_speed"] = playback_speed
+	var names := {}
+	var stats: Dictionary = snap.get("unit_stats", {})
+	for unit_id in stats:
+		var entry: Dictionary = stats[unit_id]
+		var hero_id := String(entry.get("hero_id", ""))
+		if not hero_id.is_empty():
+			names[String(unit_id)] = String(model.hero_of(hero_id).get("name", hero_id))
+	if not names.is_empty():
+		snap["ally_names"] = names
+	return snap
 
 ## 由 main 每帧调用。
 func tick(delta: float) -> void:
@@ -238,12 +281,14 @@ func tick(delta: float) -> void:
 				else:
 					return_to_map()
 		return
-	run.tick(delta)
-	var snap := run.snapshot()
-	var progress := _fraction(snap)
-	snap["progress"] = progress
-	activity_changed.emit(_stage_name() + " · 第 %d/%d 波" % [int(snap.wave) + 1, int(snap.waves)],
-		"远征进行中", progress)
+	if paused:
+		return
+	var scaled := delta * clampf(playback_speed, 1.0, 2.0)
+	run.tick(scaled)
+	_sync_codex_events()
+	var snap := _decorate_snapshot(run.snapshot())
+	var progress := float(snap.progress)
+	activity_changed.emit(_stage_name(), "第 %d/%d 波" % [int(snap.wave) + 1, int(snap.waves)], progress)
 	_push_clock += delta
 	if _push_clock >= PUSH_INTERVAL:
 		_push_clock = 0.0
@@ -271,6 +316,7 @@ func abort_run() -> bool:
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
 	run = Expedition.new()
+	paused = false
 	_repeat_clock = 0.0
 
 
@@ -315,6 +361,8 @@ func settle_next() -> void:
 func reset_session() -> void:
 	run = Expedition.new()
 	stage_index = -1
+	paused = false
+	playback_speed = 1.0
 	_result_text = ""
 	_repeat_clock = 0.0
 	activity_cleared.emit()
@@ -334,15 +382,24 @@ func _settle(snap: Dictionary) -> void:
 	var payout: Dictionary = Expedition.reward_for(stage_index, first)
 	# 同归于尽也算赢（对面清空了），但要把代价带到结算文案里。
 	var mutual := won and bool(snap.get("mutual", false))
+	var unlocked_before := int(model.state.unlocked)
+	var followers_before := int(model.followers())
+	var unlock_notice := ""
 	if won:
 		var credited: Dictionary = model.grant_expedition_reward(int(payout.gold), int(payout.wood),
 			int(payout.metals), region, stage, mutual)
 		payout.merge(credited, true)
+		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
+			unlock_notice = "已解锁新章节「%s」" % String(Data.REGIONS[int(model.state.unlocked)].name)
+		elif int(model.followers()) > followers_before:
+			unlock_notice = "旅团追随者 +%d" % (int(model.followers()) - followers_before)
+		elif first and stage_index + 1 < Expedition.total_stages() and bool(_stage_gate(stage_index + 1).get("ok", false)):
+			unlock_notice = "已开启「%s」" % Expedition.stage_name_at(stage_index + 1)
 		var loot := "+%d 金币 +%d 木材" % [int(payout.gold), int(payout.wood)]
 		if int(payout.metals) > 0:
 			loot += " +%d 秘银" % int(payout.metals)
 		if int(payout.get("metals_overflow", 0)) > 0:
-			loot += " · 秘银已满，超出部分未入账"
+			loot += "（秘银已满，超出部分未入账）"
 		if mutual:
 			_result_text = "惨胜！双方同归于尽，这一关还是被拿下来了。%s  （%d 秒）%s" % [
 				loot, int(round(seconds)),
@@ -362,20 +419,37 @@ func _settle(snap: Dictionary) -> void:
 			advice = "队伍被打光了 —— 补生命（等级 / 防具强化）或换个前排，或多带一个人。"
 		_result_text = "未能通过 %s（%d 秒）。%s" % [_stage_name(), int(round(seconds)), advice]
 	# 结算面板的数据：界面只负责显示，奖励口径全在这一层算完。
+	var raw_stats: Dictionary = snap.get("unit_stats", {})
+	var keys := raw_stats.keys()
+	keys.sort()
+	var unit_stats: Array[Dictionary] = []
+	for key in keys:
+		var entry: Dictionary = raw_stats[key].duplicate()
+		var hero_id := String(entry.get("hero_id", ""))
+		entry["name"] = String(model.hero_of(hero_id).get("name", hero_id))
+		unit_stats.append(entry)
 	var next_index := stage_index + 1
 	var has_next := next_index < Expedition.total_stages() and bool(_stage_gate(next_index).get("ok", false))
+	var codex_updates: Array = []
+	for visual in _run_codex_defeated:
+		codex_updates.append({"id": visual, "name": Names.title(visual), "kind": "defeated"})
+	for visual in _run_codex_seen:
+		if not _run_codex_defeated.has(visual):
+			codex_updates.append({"id": visual, "name": Names.title(visual), "kind": "seen"})
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
 		"mutual": mutual, "defeat_reason": str(snap.get("defeat_reason", "")),
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
 		"first_clear": first, "auto": auto_repeat,
+		"unlock_notice": unlock_notice, "unit_stats": unit_stats,
 		# 「重玩」在已经通关的关卡上就是刷关，按钮文案要跟着变。
 		"cleared_before": (not first) if won else model.expedition_cleared(stage_id),
 		"duel": stage == Data.DUEL_STAGE, "rate": Data.REPEAT_RATE,
 		# 「下一关」只在打赢、且下面那关真的打得开时才给。
 		"has_next": won and has_next,
 		"next_label": Expedition.stage_name_at(next_index) if has_next else "",
+		"codex_new": codex_updates,
 		"delay": REPEAT_DELAY, "reason": _result_text}
 	activity_cleared.emit()
 	battle_changed.emit(snap)
@@ -400,8 +474,7 @@ func _fraction(snap: Dictionary) -> float:
 func _stage_name() -> String:
 	if stage_index < 0:
 		return "远征"
-	return "%s · %s" % [String(Data.REGIONS[Expedition.region_of(stage_index)].name),
-		Expedition.stage_name_at(stage_index)]
+	return Expedition.stage_name_at(stage_index)
 
 
 func _party_ids() -> Array:
@@ -432,3 +505,19 @@ func _emit_map() -> void:
 func _emit_preparation() -> void:
 	var data := preparation()
 	preparation_changed.emit(str(data.stage), str(data.team), bool(data.valid), str(data.reason))
+
+
+func _sync_codex_events() -> void:
+	if model == null or not model.has_method("record_codex_encounter"):
+		return
+	var batch: Dictionary = run.drain_codex_events()
+	var seen: Array = batch.get("seen", [])
+	var defeated: Array = batch.get("defeated", [])
+	if not seen.is_empty():
+		for id in model.record_codex_encounter(seen):
+			if not _run_codex_seen.has(id):
+				_run_codex_seen.append(id)
+	if not defeated.is_empty():
+		for id in model.record_codex_defeat(defeated):
+			if not _run_codex_defeated.has(id):
+				_run_codex_defeated.append(id)

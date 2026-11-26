@@ -19,7 +19,11 @@ var active := false
 
 var ice := 0.0
 var crust := 0.0
+var frost := 0.0
 var season := -1
+var day := -1
+var weather_id := -1
+var wind_strength := 0.0
 var clock_offset := 0.0
 var held_minute := -1
 var held_temperature := NAN
@@ -42,6 +46,9 @@ func temperature_at(now: float) -> float:
 	if season < 0:
 		return 8.0
 	var minute := float(held_minute) if held_minute >= 0 else fposmod((now + clock_offset) / Calendar.CYCLE + 0.5, 1.0) * 1440.0
+	if day >= 1:
+		var w := weather_id if weather_id >= 0 else target
+		return Calendar.temperature_at(season, minute, day, w, wind_strength)
 	return Calendar.temperature_at(season, minute)
 
 # Integrate on whole real seconds so reopening or rendering at a different FPS
@@ -88,6 +95,12 @@ func _advance_surfaces(second: int) -> void:
 	var frozen := minf(wetness, cold / 180.0) - minf(ice, heat / 35.0)
 	ice += frozen
 	wetness -= frozen
+	var weather_frost := float((Calendar.WEATHERS[target] as Dictionary).get("frost", 0.0)) if target >= 0 and target < Calendar.WEATHERS.size() else 0.0
+	var frost_goal := maxf(weather_frost, clampf((1.0 - t) / 4.5, 0.0, 0.65) if (t <= 1.0 and target_rates == Vector2.ZERO and weather_frost <= 0.0) else 0.0)
+	if frost_goal > frost:
+		frost = move_toward(frost, frost_goal, 1.0 / 24.0)
+	else:
+		frost = move_toward(frost, frost_goal, maxf(0.02, heat / 26.0))
 
 func settle(weather: int, amounts := Vector2(-1, -1), now := -1.0) -> void:
 	target_rates = Calendar.default_rates(weather) if amounts.x < 0 else amounts
@@ -103,6 +116,7 @@ func settle(weather: int, amounts := Vector2(-1, -1), now := -1.0) -> void:
 	_surface_tick = floori(now)
 	ice = 0.0
 	crust = 0.0
+	frost = float((Calendar.WEATHERS[target] as Dictionary).get("frost", 0.0))
 	wetness = _wet_target()
 	roof_drip = 0.0
 	snow_depth = Vector2.ONE * _snow_target(rates.y)
@@ -113,6 +127,8 @@ func settle(weather: int, amounts := Vector2(-1, -1), now := -1.0) -> void:
 			ice = wetness
 			wetness = 0.0
 			crust = 1.0 if snow_depth.y > 0.0 else 0.0
+			if frost <= 0.0 and target_rates == Vector2.ZERO:
+				frost = clampf((1.0 - temp) / 4.5, 0.0, 0.55)
 	active = false
 
 func change_to(weather: int, now: float, amounts := Vector2(-1, -1)) -> void:

@@ -85,7 +85,7 @@ static func layout_id_at(index: int) -> String:
 ## 区域之间的强弱由 `_region_factor()` 从 Data.REGIONS 的表里推出来，不在这里写死。
 ## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
 const STAGE_TEMPLATES := [
-	{"desc": "三波散兵 · 约 45 秒", "scale": 1.0,
+	{"desc": "迎击三波散兵，约需 45 秒。", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.0, "dmg": 0.22},
 				{"class_id": "warrior", "cell": [8, 5], "hp": 2.0, "dmg": 0.22}]},
@@ -93,7 +93,7 @@ const STAGE_TEMPLATES := [
 				{"class_id": "archer", "cell": [9, 6], "hp": 2.2, "dmg": 0.20}]},
 			{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.8, "dmg": 0.26},
 				{"class_id": "archer", "cell": [9, 2], "hp": 2.6, "dmg": 0.22}]}]},
-	{"desc": "三波混编 · 墙后对射", "scale": 1.0,
+	{"desc": "三波混编部队将隔墙对射。", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.2, "dmg": 0.28},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.8, "dmg": 0.30}]},
@@ -102,7 +102,7 @@ const STAGE_TEMPLATES := [
 			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.6, "dmg": 0.32},
 				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.34},
 				{"class_id": "archer", "cell": [9, 1], "hp": 3.2, "dmg": 0.30}]}]},
-	{"desc": "三波重编 · 约 55 秒", "scale": 1.0,
+	{"desc": "迎战三波重编部队，约需 55 秒。", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.4, "dmg": 0.34},
 				{"class_id": "mage", "cell": [9, 2], "hp": 2.6, "dmg": 0.28},
@@ -114,7 +114,7 @@ const STAGE_TEMPLATES := [
 				{"class_id": "mage", "cell": [9, 3], "hp": 2.8, "dmg": 0.28},
 				{"class_id": "archer", "cell": [9, 5], "hp": 2.9, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 2.9, "dmg": 0.38}]}]},
-	{"desc": "四波前锋营 · 约 70 秒", "scale": 1.0,
+	{"desc": "抵挡前锋营的四波攻势，约需 70 秒。", "scale": 1.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.36},
 				{"class_id": "warrior", "cell": [8, 1], "hp": 3.0, "dmg": 0.38},
@@ -140,7 +140,7 @@ const STAGE_TEMPLATES := [
 	# 卡死在第 5 关就是这么来的（满编制打赢只要 13 秒，2 人满级也差一大截）。
 	# 45 秒不是把难度抹掉：首领血量仍然是杂兵的 3 倍以上，只是不再被秒表判负。
 	# 首领本人由 `boss: true` 标记，造型走 BOSS_VISUALS，和杂兵长得不一样。
-	{"desc": "首领决战 · 单波 · 需追随者 3 名", "scale": 1.0, "duel": true,
+	{"desc": "首领决战只有一波，需要 3 名追随者。", "scale": 1.0, "duel": true,
 		"seconds": 45.0,
 		"waves": [
 			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 11.0, "dmg": 0.72, "boss": true},
@@ -210,6 +210,11 @@ var _events: Array = []
 var _hits: Array = []
 ## 命中反馈在界面上停留多久（真实秒）。
 const HIT_LIFE := 0.26
+const SPELL_HIT_LIFE := 0.50
+## 伤害跳字（克制像素数字）在界面上停留多久（真实秒）。
+const DAMAGE_POPUP_LIFE := 0.58
+var _damage_popups: Array = []
+var _damage_serial := 0
 ## 每个人出手了多少次（单调递增的流水号），界面靠它判断"这是新的一刀"。
 ##
 ## 为什么不让界面自己看 phase：近战职业（tank/warrior）的 windup 是 0、后摇只有 0.15 秒，
@@ -218,7 +223,12 @@ const HIT_LIFE := 0.26
 ## 改成由内核的 attack 事件打一个递增的号，界面看到号变了就整段播完，与快照频率无关。
 ## 计数器**不随 begin() 归零**：同一次会话里号只会变大，界面就不会把旧号误判成新的一刀。
 var _swings: Dictionary = {}
+var _stats: Dictionary = {}
+var _impact_serial := 0
 var _swing_count: int = 0
+## 本次战斗新遭遇/新击败的敌方造型队列，由 ExpeditionProvider 排空写入图鉴模型。
+var _codex_seen: Array[String] = []
+var _codex_defeated: Array[String] = []
 ## 敌人整体强度（不含关卡模板系数）。
 ## 波次改成"每波满血"之后，一关是一次 2~4 场独立的小战斗，而不是一条血打到底。
 ## 这两条常量把波次叠加的体量压回可打的范围，数值由标定矩阵反推。
@@ -385,8 +395,12 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_visuals.clear()
 	_bosses.clear()
 	_hits.clear()
+	_damage_popups.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
+	_stats.clear()
+	_codex_seen.clear()
+	_codex_defeated.clear()
 	var started := _start_wave(0, random_seed)
 	if not started.is_empty():
 		_stage = -1
@@ -395,6 +409,14 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 
 func active() -> bool:
 	return _stage >= 0 and not _finished and (_sim != null or _pause > 0.0)
+
+
+func drain_codex_events() -> Dictionary:
+	var seen := _codex_seen.duplicate()
+	var defeated := _codex_defeated.duplicate()
+	_codex_seen.clear()
+	_codex_defeated.clear()
+	return {"seen": seen, "defeated": defeated}
 
 
 func tick(delta: float) -> void:
@@ -410,6 +432,10 @@ func tick(delta: float) -> void:
 		_hits[i]["life"] = float(_hits[i]["life"]) - budget
 		if float(_hits[i]["life"]) <= 0.0:
 			_hits.remove_at(i)
+	for i in range(_damage_popups.size() - 1, -1, -1):
+		_damage_popups[i]["life"] = float(_damage_popups[i]["life"]) - budget
+		if float(_damage_popups[i]["life"]) <= 0.0:
+			_damage_popups.remove_at(i)
 	if _finished:
 		return
 	_elapsed += budget
@@ -507,7 +533,17 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
 		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
 		# 不再靠惩罚玩家的血量来制造推进感。
-		_visuals["p%d" % i] = Data.visual_of(Data.archetype_of_member(member)) if not member.is_empty() else Data.visual_of(hero_id)
+		var visual := Data.visual_of(Data.archetype_of_member(member)) if not member.is_empty() else Data.visual_of(hero_id)
+		_visuals["p%d" % i] = visual
+		if not _stats.has("p%d" % i):
+			_stats["p%d" % i] = {
+				"unit_id": "p%d" % i,
+				"hero_id": hero_id,
+				"visual": visual,
+				"damage_dealt": 0.0,
+				"damage_taken": 0.0,
+				"fallen_wave": -1,
+			}
 		placements.append(unit)
 	var order := 0
 	var average_level := _average_level()
@@ -524,8 +560,12 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 			_visuals[unit_id] = boss_visual(_stage)
 		else:
 			_visuals[unit_id] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
+		var visual_id := String(_visuals.get(unit_id, ""))
+		if not visual_id.is_empty():
+			_codex_seen.append(visual_id)
 		order += 1
 	var sim: RefCounted = Sim.new()
+	sim.include_impact_directions = true
 	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": SLOTS.size(),
 			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
@@ -537,20 +577,57 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 func _drain() -> void:
 	for event in _sim.drain_events():
 		var kind := String(event.get("type", event.get("kind", "")))
-		if kind in ["death", "result"]:
+		if kind == "damage":
+			var amount := maxf(0.0, float(event.get("amount", 0.0)))
+			var src := String(event.get("source_id", ""))
+			var dst := String(event.get("target_id", ""))
+			if _stats.has(src):
+				_stats[src]["damage_dealt"] = float(_stats[src]["damage_dealt"]) + amount
+			if _stats.has(dst):
+				_stats[dst]["damage_taken"] = float(_stats[dst]["damage_taken"]) + amount
+			if amount >= 0.5:
+				_damage_serial += 1
+				_damage_popups.append({
+					"serial": _damage_serial,
+					"target_id": dst,
+					"source_id": src,
+					"position": event.get("position", Vector2.ZERO),
+					"amount": amount,
+					"kind": String(event.get("kind", "melee")),
+					"life": DAMAGE_POPUP_LIFE,
+					"duration": DAMAGE_POPUP_LIFE,
+				})
+				if _damage_popups.size() > 20:
+					_damage_popups.remove_at(0)
+		elif kind in ["death", "result"]:
 			_events.append(event)
+			if kind == "death":
+				var victim := String(event.get("unit_id", event.get("id", "")))
+				if _stats.has(victim) and int(_stats[victim]["fallen_wave"]) < 0:
+					_stats[victim]["fallen_wave"] = _wave + 1
+				if victim.begins_with("e"):
+					var dead_visual := String(_visuals.get(victim, ""))
+					if not dead_visual.is_empty():
+						_codex_defeated.append(dead_visual)
 		elif kind == "attack":
 			# 出手了。记一个递增的号，界面据此整段播放攻击动作。
 			_swing_count += 1
 			_swings[String(event.get("source_id", ""))] = _swing_count
 		elif kind == "hit":
 			# 命中：位置是受击点，界面据此闪一下并画一个小火花。
-			_hits.append({"position": event.get("position", Vector2.ZERO),
+			_impact_serial += 1
+			var hit := {"serial":_impact_serial,"incoming":event.get("incoming",Vector2.ZERO),
+				"position": event.get("position", Vector2.ZERO),
 				"target_id": String(event.get("target_id", "")),
 				"source_id": String(event.get("source_id", "")),
 				"kind": String(event.get("kind", "melee")),
 				"aoe_radius": float(event.get("aoe_radius", 0.0)),
-				"life": HIT_LIFE})
+				"life": HIT_LIFE}
+			if hit.kind == "fireball":
+				hit["recipients"] = event.get("recipients", [])
+				hit["duration"] = SPELL_HIT_LIFE
+				hit.life = SPELL_HIT_LIFE
+			_hits.append(hit)
 
 
 func snapshot() -> Dictionary:
@@ -572,8 +649,13 @@ func snapshot() -> Dictionary:
 		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。
 		# 时限走 wave_limit()：首领波比普通波长，进度条的分母必须跟着变。
 		"wave_elapsed": _wave_elapsed, "wave_seconds": wave_limit(_stage),
+		"wave_pause": _pause > 0.0,
+		"wave_pause_remaining": maxf(0.0, _pause),
+		"wave_pause_total": WAVE_PAUSE,
+		"unit_stats": _stats.duplicate(true),
 		# 命中反馈：带剩余寿命，界面按它做闪白与火花，不需要自己算时间。
 		"hits": _hits.duplicate(true), "hit_life": HIT_LIFE,
+		"damage_popups": _damage_popups.duplicate(true),
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
 		"swings": _swings.duplicate()}
 	if _sim == null:
