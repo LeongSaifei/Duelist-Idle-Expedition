@@ -39,13 +39,6 @@
         ]
       ]
     },
-    "far/fuji": {
-      "effects": [
-        "mist"
-      ],
-      "fps": 4.0,
-      "description": "远景薄雾流动；山体与建筑固定"
-    },
     "far/castle_city": {
       "effects": [
         "mist"
@@ -60,13 +53,6 @@
       "fps": 4.0,
       "description": "远景薄雾流动；山体与建筑固定"
     },
-    "far/cliff_temple": {
-      "effects": [
-        "mist"
-      ],
-      "fps": 4.0,
-      "description": "远景薄雾流动；山体与建筑固定"
-    },
     "far/cloud_fuji": {
       "effects": [
         "mist"
@@ -74,30 +60,7 @@
       "fps": 4.0,
       "description": "远景薄雾流动；山体与建筑固定"
     },
-    "far/pagoda_waterfall": {
-      "effects": [
-        "water",
-        "mist"
-      ],
-      "fps": 8.0,
-      "description": "瀑布水流循环，底部薄雾变化；崖壁与佛塔固定",
-      "water_regions": [
-        [
-          0.23,
-          0.11,
-          0.2,
-          0.89
-        ]
-      ]
-    },
     "far/bonsai_islands": {
-      "effects": [
-        "mist"
-      ],
-      "fps": 4.0,
-      "description": "远景薄雾流动；山体与建筑固定"
-    },
-    "far/terrace_slope": {
       "effects": [
         "mist"
       ],
@@ -127,26 +90,12 @@
         ]
       ]
     },
-    "far/terrace_hills": {
-      "effects": [
-        "mist"
-      ],
-      "fps": 4.0,
-      "description": "远景薄雾流动；山体与建筑固定"
-    },
     "far/golden_hall": {
       "effects": [
         "mist"
       ],
       "fps": 4.0,
       "description": "远景薄雾流动；山体与建筑固定"
-    },
-    "mid/torii": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
     },
     "mid/stone_lantern": {
       "effects": [
@@ -198,22 +147,6 @@
       "fps": 4.0,
       "description": "局部斑驳光影掠过表面；结构固定"
     },
-    "mid/shrine_well": {
-      "effects": [
-        "swing",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "悬挂物轻摆；井架、钟亭与支座固定",
-      "regions": [
-        [
-          0.78,
-          0.23,
-          0.13,
-          0.23
-        ]
-      ]
-    },
     "mid/boulder": {
       "effects": [
         "dapple"
@@ -221,77 +154,7 @@
       "fps": 4.0,
       "description": "局部斑驳光影掠过表面；结构固定"
     },
-    "mid/white_castle": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
     "mid/golden_pavilion": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/hillside_temple": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/ceremonial_torii": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/torii_corridor": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/stone_bridge": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/buddha": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/temple_gate": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/five_pagoda": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/black_castle": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/steep_roof_house": {
       "effects": [
         "dapple"
       ],
@@ -329,40 +192,6 @@
       "description": "上部枝叶随风轻摆；根部固定",
       "amplitude": 3.0
     },
-    "mid/snow_pine": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
-    },
-    "mid/wisteria": {
-      "effects": [
-        "cloth",
-        "dapple"
-      ],
-      "fps": 6.0,
-      "description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
-      "regions": [
-        [
-          0.03,
-          0.08,
-          0.94,
-          0.36
-        ]
-      ]
-    },
-    "mid/plum_tree": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
-    },
     "mid/ginkgo": {
       "effects": [
         "sway",
@@ -372,66 +201,7 @@
       "description": "上部枝叶随风轻摆；根部固定",
       "amplitude": 3.0
     },
-    "mid/guardian_lion": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/purification_pavilion": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/bell_pavilion": {
-      "effects": [
-        "swing",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "悬挂物轻摆；井架、钟亭与支座固定",
-      "regions": [
-        [
-          0.43,
-          0.32,
-          0.12,
-          0.19
-        ],
-        [
-          0.49,
-          0.43,
-          0.09,
-          0.4
-        ]
-      ]
-    },
     "mid/votive_board": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/lantern_rack": {
-      "effects": [
-        "glow",
-        "dapple"
-      ],
-      "fps": 6.0,
-      "description": "灯室光亮缓慢变化；石座与外框固定",
-      "glow_regions": [
-        [
-          0.48,
-          0.1,
-          0.46,
-          0.58
-        ]
-      ]
-    },
-    "mid/wooden_bridge": {
       "effects": [
         "dapple"
       ],
@@ -461,79 +231,7 @@
       "fps": 4.0,
       "description": "局部斑驳光影掠过表面；结构固定"
     },
-    "mid/wooden_well": {
-      "effects": [
-        "swing",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "悬挂物轻摆；井架、钟亭与支座固定",
-      "regions": [
-        [
-          0.42,
-          0.48,
-          0.17,
-          0.2
-        ]
-      ]
-    },
     "mid/cart": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/storehouse": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/village_gate": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/temple_complex": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/silver_pavilion": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/white_keep": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/ornate_gate": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/black_keep": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "mid/raised_walkway": {
       "effects": [
         "dapple"
       ],
@@ -561,29 +259,6 @@
       "fps": 4.0,
       "description": "局部斑驳光影掠过表面；结构固定"
     },
-    "near/well_silhouette": {
-      "effects": [
-        "swing",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "悬挂物轻摆；井架、钟亭与支座固定",
-      "regions": [
-        [
-          0.36,
-          0.33,
-          0.2,
-          0.24
-        ]
-      ]
-    },
-    "near/broken_wheel": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
     "near/bamboo": {
       "effects": [
         "sway",
@@ -592,22 +267,6 @@
       "fps": 4.0,
       "description": "上部枝叶随风轻摆；根部固定",
       "amplitude": 3.0
-    },
-    "near/shimenawa": {
-      "effects": [
-        "cloth",
-        "dapple"
-      ],
-      "fps": 6.0,
-      "description": "局部门帘、旗面、纸垂或紫藤摆动；支架固定",
-      "regions": [
-        [
-          0.21,
-          0.43,
-          0.57,
-          0.38
-        ]
-      ]
     },
     "near/banner": {
       "effects": [
@@ -625,13 +284,6 @@
         ]
       ]
     },
-    "near/stakes": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
     "near/curtain": {
       "effects": [
         "cloth",
@@ -647,257 +299,6 @@
           0.69
         ]
       ]
-    },
-    "near/small_barricade": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "near/dead_tree": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
-    },
-    "near/torii_silhouette": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "near/lantern_silhouette": {
-      "effects": [
-        "glow",
-        "dapple"
-      ],
-      "fps": 6.0,
-      "description": "灯室光亮缓慢变化；石座与外框固定",
-      "glow_regions": [
-        [
-          0.12,
-          0.22,
-          0.76,
-          0.38
-        ]
-      ]
-    },
-    "near/bell_silhouette": {
-      "effects": [
-        "swing",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "悬挂物轻摆；井架、钟亭与支座固定",
-      "regions": [
-        [
-          0.33,
-          0.25,
-          0.34,
-          0.43
-        ]
-      ]
-    },
-    "near/roof_right": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "near/roof_left": {
-      "effects": [
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "near/pine_silhouette": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
-    },
-    "near/cherry_silhouette": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
-    },
-    "town/row_house": {
-      "effects": [
-        "seed",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "住户拉门、走出停留、返回屋内",
-      "frames": 48,
-      "life": {
-        "actor": "traveler",
-        "mode": "doorway",
-        "height": 84,
-        "foot": [
-          216,
-          410
-        ],
-        "destination": [
-          148,
-          410
-        ],
-        "door": [
-          183,
-          283,
-          65,
-          122
-        ],
-        "activity": "住户拉门、走出停留、返回屋内",
-        "allowed_regions": [
-          [
-            98,
-            274,
-            172,
-            142
-          ]
-        ],
-        "phase_offset": 0
-      }
-    },
-    "town/cloth_shop": {
-      "effects": [
-        "seed",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "客人掀帘出店、停步、返回",
-      "frames": 48,
-      "life": {
-        "actor": "traveler",
-        "mode": "doorway",
-        "height": 84,
-        "foot": [
-          134,
-          335
-        ],
-        "destination": [
-          73,
-          335
-        ],
-        "activity": "客人掀帘出店、停步、返回",
-        "occluders": [
-          [
-            73,
-            204,
-            124,
-            60
-          ]
-        ],
-        "activity_mask": [
-          74,
-          255,
-          123,
-          82
-        ],
-        "allowed_regions": [
-          [
-            26,
-            204,
-            182,
-            136
-          ]
-        ],
-        "phase_offset": 7,
-        "curtain": [
-          73,
-          204,
-          124,
-          60
-        ]
-      }
-    },
-    "town/tea_shop": {
-      "effects": [
-        "seed",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "茶铺店主递茶、收盘、致意",
-      "frames": 48,
-      "life": {
-        "actor": "merchant",
-        "mode": "serve",
-        "height": 100,
-        "foot": [
-          165,
-          311
-        ],
-        "occluders": [
-          [
-            62,
-            285,
-            227,
-            44
-          ]
-        ],
-        "activity": "茶铺店主递茶、收盘、致意",
-        "allowed_regions": [
-          [
-            100,
-            204,
-            120,
-            126
-          ]
-        ],
-        "phase_offset": 14
-      }
-    },
-    "town/plaster_storehouse": {
-      "effects": [
-        "seed",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "仓房伙计开门、提桶出入",
-      "frames": 48,
-      "life": {
-        "actor": "worker",
-        "mode": "doorway",
-        "height": 84,
-        "foot": [
-          159,
-          415
-        ],
-        "destination": [
-          99,
-          415
-        ],
-        "door": [
-          128,
-          307,
-          61,
-          108
-        ],
-        "activity": "仓房伙计开门、提桶出入",
-        "allowed_regions": [
-          [
-            42,
-            293,
-            157,
-            127
-          ]
-        ],
-        "phase_offset": 21
-      }
     },
     "town/barracks": {
       "effects": [
@@ -1020,63 +421,6 @@
           ]
         ],
         "phase_offset": 42
-      }
-    },
-    "town/mini_shrine": {
-      "effects": [
-        "dapple",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "小祠前合掌、鞠躬、收手",
-      "frames": 48,
-      "life": {
-        "actor": "visitor",
-        "mode": "pray",
-        "height": 82,
-        "foot": [
-          74,
-          178
-        ],
-        "activity": "小祠前合掌、鞠躬、收手",
-        "allowed_regions": [
-          [
-            37,
-            87,
-            86,
-            94
-          ]
-        ],
-        "phase_offset": 1
-      }
-    },
-    "town/wayside_shrine": {
-      "effects": [
-        "dapple",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "路边神社前参拜致意",
-      "frames": 48,
-      "life": {
-        "actor": "visitor",
-        "mode": "pray",
-        "height": 80,
-        "foot": [
-          66,
-          175
-        ],
-        "flip": true,
-        "activity": "路边神社前参拜致意",
-        "allowed_regions": [
-          [
-            24,
-            85,
-            86,
-            92
-          ]
-        ],
-        "phase_offset": 8
       }
     },
     "town/palisade_gate": {
@@ -1288,42 +632,6 @@
         "phase_offset": 36
       }
     },
-    "town/market_stall": {
-      "effects": [
-        "dapple",
-        "town_life"
-      ],
-      "fps": 8.0,
-      "description": "摊主在柜台后摆盘、递茶、招呼",
-      "frames": 48,
-      "life": {
-        "actor": "merchant",
-        "mode": "serve",
-        "height": 116,
-        "foot": [
-          127,
-          190
-        ],
-        "occluders": [
-          [
-            20,
-            154,
-            202,
-            80
-          ]
-        ],
-        "activity": "摊主在柜台后摆盘、递茶、招呼",
-        "allowed_regions": [
-          [
-            54,
-            69,
-            140,
-            165
-          ]
-        ],
-        "phase_offset": 43
-      }
-    },
     "town/town_lantern": {
       "effects": [
         "glow",
@@ -1387,15 +695,6 @@
       ],
       "fps": 4.0,
       "description": "局部斑驳光影掠过表面；结构固定"
-    },
-    "deco/bamboo_shoots": {
-      "effects": [
-        "sway",
-        "dapple"
-      ],
-      "fps": 4.0,
-      "description": "上部枝叶随风轻摆；根部固定",
-      "amplitude": 3.0
     },
     "deco/moss_rock": {
       "effects": [

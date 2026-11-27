@@ -10,7 +10,7 @@ func _ready() -> void:
 	caption.hide()
 	status.hide()
 	empty_icon.texture = UI.icon("party")
-	empty_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	empty_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	empty_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	empty_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	empty_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -38,22 +38,28 @@ static func baseline(class_id: String) -> Dictionary:
 
 
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
-## 专精也在这里生效：射程/溅射/后摇/移速都是内核已有的字段。
-static func definition(hero_id: String, member: Dictionary) -> Dictionary:
+## 专精与兵装锻坊（刀铭 / 研造 / 战备油膏）均落到内核已有的 8 项原生字段，零侵入战斗内核。
+static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -> Dictionary:
 	var base_hero: Dictionary = Data.hero(hero_id)
 	var result := baseline(battle_class(hero_id)).duplicate(true)
 	if base_hero.is_empty():
 		return result
-	var mult: Dictionary = Data.growth_multipliers(member)
+	var mult: Dictionary = Data.growth_multipliers(member, combat_mods)
 	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
-	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0))
+	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)) + float(combat_mods.get("armor", 0.0))
 	if spec.has("backswing"):
 		result["backswing"] = float(spec.backswing)
+	if float(combat_mods.get("backswing_sub", 0.0)) > 0.0:
+		result["backswing"] = snappedf(maxf(0.05, float(result.backswing) - float(combat_mods.backswing_sub)), 0.01)
 	if spec.has("move_speed"):
 		result["move_speed"] = float(spec.move_speed)
+	if float(combat_mods.get("move_speed_add", 0.0)) > 0.0:
+		result["move_speed"] = snappedf(float(result.move_speed) + float(combat_mods.move_speed_add), 0.01)
 	if spec.has("aoe_radius"):
 		result["aoe_radius"] = float(spec.aoe_radius)
-	result["range"] = snappedf(float(Data.stats_precise(member).range) + HURT_RADIUS, 0.01)
+	if float(result.aoe_radius) > 0.0 and float(combat_mods.get("aoe_radius_add", 0.0)) > 0.0:
+		result["aoe_radius"] = snappedf(float(result.aoe_radius) + float(combat_mods.aoe_radius_add), 0.01)
+	result["range"] = snappedf(float(Data.stats_precise(member, combat_mods).range) + HURT_RADIUS, 0.01)
 	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
 	result["damage"] = snappedf(float(result.damage) * float(mult.damage), 0.01)
 	var interval: float = float(result.attack_interval) * float(mult.interval)
@@ -63,6 +69,6 @@ static func definition(hero_id: String, member: Dictionary) -> Dictionary:
 
 
 ## 战力粗估：攻击 × 生命，用于界面显示成长幅度（同归于尽时两者相等）。
-static func power(hero_id: String, member: Dictionary) -> int:
-	var definition_row := definition(hero_id, member)
+static func power(hero_id: String, member: Dictionary, combat_mods := {}) -> int:
+	var definition_row := definition(hero_id, member, combat_mods)
 	return int(round(float(definition_row.damage) * float(definition_row.hp) / maxf(0.01, float(definition_row.attack_interval))))

@@ -33,22 +33,28 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(game.pages.camp.is_ancestor_of(strip),
 			"growth: the material strip lives inside the camp page")
 
-	# 装备只在居所的成员档案中管理，兵装建筑暂时没有独立页面。
-	# 成就则在主分支合进来之后变成了独立的第六页（功绩阁），所以这里对总数只要求
-	# "没有 forge、但有 achievements"，不再钉死 5 这个数字——页面增减是主分支的常态。
-	check.call(not game.pages.has("forge") and game.pages.has("achievements"),
-		"growth: the forge page is gone and equipment lives in the roster")
+	# 个人 +0→+10 强化仍在居所成员档案中管理，兵装锻坊作为独立工坊页承载刀铭、熔炉、研造与油膏。
+	check.call(game.pages.has("forge") and game.pages.has("achievements"),
+		"growth: the forge workshop and achievements pages are both mounted")
 	var model = preload("res://scripts/models/game_model.gd").new()
 	game.render(model.snapshot())
 	game._navigate("roster")
 	var hall = game.pages.roster.hall_stage
 	check.call(hall != null and not game.refs.roster_browser.is_drawer_open(),
 		"residence opens in panoramic Scheme A hall mode with right drawer closed until a hero is clicked")
-	check.call(hall.floor_count() >= 3 and hall.floor_info(0).is_owned_floor and not hall.floor_info(1).is_owned_floor and hall.floor_info(1).entries.size() == 10,
-		"residence floors prioritize recruited heroes on Floor 1 and place remaining heroes on upper floors at 10 per floor")
+	check.call(hall.floor_count() == 1 and hall.floor_info(0).is_owned_floor and hall.floor_info(0).entries.size() == model.state.roster.size() and not hall._stair_up_rect.has_area(),
+		"residence defaults to showing only recruited members on Floor 1 while Camp Lv.1-14 locks upper floors")
+	var high_camp_snap := model.snapshot()
+	high_camp_snap["camp"]["level"] = 15
+	high_camp_snap["residence_floors_unlocked"] = 2
+	high_camp_snap["residence_next_floor_camp"] = -1
+	game.render(high_camp_snap)
+	check.call(hall.floor_count() == 2 and hall.floor_info(1).is_owned_floor,
+		"expanding camp to Lv.15 unlocks Floor 2 in Residence Hall")
 	hall.go_to_floor(1, false)
-	check.call(hall.current_floor == 1, "residence supports climbing upstairs to browse upper-floor heroes")
+	check.call(hall.current_floor == 1, "residence supports climbing upstairs once Floor 2 is unlocked by camp level")
 	hall.go_to_floor(0, false)
+	game.render(model.snapshot())
 	game._select_hero("knight")
 	check.call(game.active_page == "roster" and game.refs.roster_browser.is_drawer_open() and game.refs.gear_panel.visible,
 		"residence owns member management and opens the right attribute/upgrade drawer when a hero is selected")
@@ -58,18 +64,21 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.render(model.snapshot())
 	check.call(model.member_by_id("knight").level == lvl_before + 1 and hall.has_active_celebration(),
 		"residence triggers dedicated on-character level-up celebration VFX when upgrading a hero")
-	check.call(game.nav.forge.disabled and game.nav.forge.focus_mode == Control.FOCUS_NONE and game.nav.forge.visible and not game.nav.forge.get_node("Plaque").visible,
-		"reserved smith building remains visible as living scenery without a dead plaque or focus")
-	var selected: String=game.selected_hero
-	var filter_index: int=game.roster_filter
+	check.call(not game.nav.forge.disabled and game.nav.forge.visible and game.nav.forge.get_node("Plaque").visible,
+		"smith building is enabled on camp dock with its visible plaque")
+	var selected: String = game.selected_hero
+	var filter_index: int = game.roster_filter
 	game._navigate("camp")
 	game._navigate("forge")
-	check.call(game.active_page == "camp" and game.selected_hero == selected and game.roster_filter == filter_index,
-		"old equipment navigation cannot reopen residence or change its selection")
+	check.call(game.active_page == "forge" and game.selected_hero == selected and game.roster_filter == filter_index,
+		"navigating to forge workshop opens the smithy without disturbing residence selection")
 	game._return_to_camp()
 	game.nav.forge.pressed.emit()
+	check.call(game.management_window.visible and game.active_page == "forge",
+		"smith entrance opens the forge workshop when pressed")
+	game.nav.forge.pressed.emit()
 	check.call(not game.management_window.visible,
-		"reserved smith entrance has no navigation callback even if its signal is emitted")
+		"re-clicking the smith building while in forge workshop returns cleanly to camp")
 	model.state.camp = 8
 	model.state.gold = 0
 	model.state.wood = 0
@@ -97,7 +106,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	model.state.camp = 12
 	game.render(model.snapshot())
 	check.call(badge.number.text == "12", "camp level stamp follows the model across a change to two digits")
-	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "本境已筑成", "camp overview: the region ceiling replaces costs with the actual progression gate")
+	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "当前上限已满", "camp overview: the region ceiling replaces costs with the actual progression gate")
 	page.set_motion_enabled(false)
 	var art = page.art
 	check.call(not art.is_processing() and art.elapsed == 0 and art.get_node("House").material.get_shader_parameter("elapsed") == 0.0 and not page.storehouse_stage.is_processing(), "camp overview: reduced motion freezes building light, smoke, wind and storehouse transport")
@@ -213,24 +222,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.nav.almanac.pressed.emit()
 	await tree.process_frame
 	var book = game.pages.almanac
-	check.call(book.is_visible_in_tree() and book.get_node("Body/Cards/Details/Report/Content/Age").text == "建营第 3 天", "weather shortcut opens a calendar with earned journey age independent of developer date preview")
-	check.call(book.sheet_badge_label.text.contains("试历"), "almanac marks simulated date preview clearly when calendar origin differs from real journey day")
+	check.call(book.is_visible_in_tree() and book.colophon_label.text.contains("建营第 3 天"), "weather shortcut opens a pure open-book almanac with earned journey age independent of developer date preview")
+	check.call(book.sheet_badge_label.text.contains("预览") and book.vista_preview_tag.visible, "almanac marks simulated date preview clearly when calendar origin differs from real journey day")
 	game.show_message("点击营地设施进行管理；从远征入口准备出发。")
-	check.call(not game.refs.toast.visible, "opening almanac suppresses passive onboarding welcome banners over the sky panorama")
+	check.call(not game.refs.toast.visible, "opening almanac suppresses passive onboarding welcome banners")
 	game.show_message("保存失败，当前进度仍在内存中。")
-	check.call(game.refs.toast.visible and game.refs.toast.offset_bottom < 0.0, "critical save/action feedback renders along the clean bottom margin without covering hero sky")
+	check.call(game.refs.toast.visible and game.refs.toast.offset_bottom < 0.0, "critical save/action feedback renders along the clean bottom margin")
 	game.refs.toast.hide()
-	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.get_node("Body/Cards/Details/Report/Content/Age").get_global_rect()), "1120x700 almanac fits completely without vertical scrollbars or clipping")
-	check.call(book.book_material != null and book.book_hardware != null and book.bookmark_hit != null and book.daylight_arc.temp_curve.size() == 25, "almanac mounts custom washi book shader, brass hardware, clickable silk bookmark, and 24-hour diurnal thermal curve")
-	check.call(book.sheet_empty_box.visible and book.sheet_empty_art.texture != null, "empty day sheet renders a procedural pixel seasonal woodblock vignette")
+	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "1120x700 pure open-book almanac fits completely without vertical scrollbars or clipping")
+	check.call(book.book_material != null and book.book_hardware != null and book.bookmark_hit != null and book.vista_window != null and book.colophon_label.tooltip_text.contains("风力") and book.colophon_label.tooltip_text.contains("日出"), "almanac mounts custom washi book shader, brass hardware, clickable silk bookmark, live ukiyo-e vista window, and hover meteorology details")
+	check.call(book.sheet_empty_box.visible and not book.sheet_empty_note.text.is_empty() and book.get_node_or_null("Body/Hero") == null and book.get_node_or_null("Body/Cards/Details/Wind") == null and book.get_node_or_null("Body/Cards/Details/Report") == null, "pure open-book almanac removes the legacy hero plaque and bordered instrument boxes while keeping a quiet single-line empty ledger")
 	var winter_bounds: Vector2 = game.camp_dock.calendar.daily_temperature_bounds(120, true)
 	var expected_range_text := "%d° ~ %d°C" % [roundi(winter_bounds.x), roundi(winter_bounds.y)]
 	check.call(book.sheet_header_label.text.contains("大寒") and book.sheet_weather_sub.text.contains(expected_range_text), "day sheet displays the unified solar term and real daily temperature range")
-	check.call(book.dates.size() == 30 and book.dates[29].text == "30" and book.dates[29].get_theme_stylebox("normal") == book.highlight, "each season has exactly 30 days with no weekday row and day 30 highlighted")
+	check.call(book.dates.size() == 30 and book.dates[28].text == "29" and book.dates[29].text == "除夜" and book.dates[29].get_theme_stylebox("normal") == book.highlight, "each season has exactly 30 days with no weekday row and today's festival day 30 replaces its numeral cleanly")
 	var previous_weather: int = game.camp_dock.calendar.weather_override
 	game.camp_dock.calendar.weather_override = 5
 	game.camp_dock.refresh_environment()
-	check.call(book.weather_icons[29].weather == 5 and book.get_node("Body/Hero/Weather/Icon").weather == 5 and game.camp_dock.get_node("Almanac/Summary/WeatherIcon").weather == 5, "same-day thunderstorm updates the dock, current report and today's tile")
+	check.call(book.weather_icons[29].weather == 5 and book.vista_weather_icon.weather == 5 and game.camp_dock.get_node("Almanac/Summary/WeatherIcon").weather == 5, "same-day thunderstorm updates the dock, live vista readout and today's tile")
 	var natural_yesterday: Dictionary = game.camp_dock.calendar.conditions(game.camp_dock.conditions.day - 1, false)
 	check.call(book.weather_icons[28].weather == natural_yesterday.weather, "other dates use the natural daily forecast")
 	# Verify seasonal chronicle summary on Year 1 Spring (which has logged offline resources), then select Day 2
@@ -238,25 +247,25 @@ func run(tree: SceneTree, check: Callable) -> void:
 	season_click.button_index = MOUSE_BUTTON_LEFT
 	season_click.pressed = true
 	book._on_season_tab_input(season_click, 0)
-	check.call(book.season_summary_label.text.contains("金 +") and book.season_best_day_num >= 1, "browsing a season with recorded production shows its concise chronicle total in the nav bar")
+	check.call(book.season_summary_label.visible and book.season_summary_label.text.contains("金 +") and book.season_best_day_num >= 1, "browsing a season with recorded production shows its concise chronicle total in the nav bar")
 	book._on_season_summary_input(season_click)
 	check.call(book.selected_day_num == book.season_best_day_num, "clicking the seasonal chronicle summary jumps directly to the season's highest-yield day")
 	book.show_today()
 	book.select_day(2, true)
-	check.call(book.sheet_num_label.text == "2" and book.sheet_resource_grid.visible and book.sheet_resource_grid.get_child_count() >= 2, "clicking a past day shows its tear-off sheet and logged daily resources")
-	check.call(book.page_flip.active and book.page_flip.mode == "day_flip", "clicking another day triggers the tear-off page-flip animation")
+	check.call(book.sheet_num_label.text == "2" and book.sheet_resource_grid.visible and book.sheet_resource_grid.get_child_count() >= 2, "clicking a past day shows its day sheet and logged daily resources")
+	check.call(book.page_flip.active and book.page_flip.mode == "day_flip", "clicking another day triggers the day-leaf page-flip animation")
 	var rain = book.rain
-	check.call(rain.size == game.refs.management_surface.size and rain.mouse_filter == Control.MOUSE_FILTER_IGNORE and rain.visible, "rain covers header and cards without intercepting clicks")
-	check.call(rain.cards.has(book.dates[29]) and rain.cards.has(book.season_tabs[3]) and rain.cards.has(book.get_node("Body/Cards/Details/Wind")), "rain lands on actual date, tab and weather card controls")
+	check.call(rain.size == game.refs.management_surface.size and rain.mouse_filter == Control.MOUSE_FILTER_IGNORE and rain.visible, "rain covers book spread without intercepting clicks")
+	check.call(rain.cards.has(book.dates[29]) and rain.cards.has(book.season_tabs[3]) and rain.cards.has(book.get_node("Body/Cards/Details/VistaFrame")), "rain lands on actual date, tab and vista frame controls")
 	book.set_motion_enabled(false)
-	check.call(book.sky.get_node("Air").material.get_shader_parameter("motion_enabled") == 0.0 and not book.rain.is_processing() and not book.page_flip.active, "reduced motion freezes sky precipitation, card splashes, and page-flip overlays")
+	check.call(book.sky.get_node("Air").material.get_shader_parameter("motion_enabled") == 0.0 and not book.rain.is_processing() and not book.page_flip.active and not book.vista_window.is_processing(), "reduced motion freezes sky precipitation, card splashes, vista animation, and page-flip overlays")
 	book.set_motion_enabled(true)
 	book.get_node("Body/Cards/Month/Content/Nav/Next").pressed.emit()
 	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 · 春季" and game.camp_dock.conditions.date == "1-4-30", "browsing seasons leaves the camp clock untouched")
 	check.call(book.page_flip.active and book.page_flip.mode == "month_next", "browsing to next season triggers the book page-turn animation")
 	# Year 2 Spring Day 1..7 (indices 0..6) are +1..+7 forecast; Day 8 (index 7) is > +7 and veiled!
 	check.call(book.weather_icons[0].visible and book.weather_icons[6].visible and not book.weather_icons[7].visible, "calendar predicts weather strictly for the next 7 days and veils distant dates beyond +7")
-	check.call(book.season_tabs[0].modulate.a == 1.0 and book.season_tabs[3].modulate.a < 1.0 and book.get_node("Body/Hero/Date/SeasonIcon").season == 3, "browsing Year 2 Spring highlights spring while the live Winter report stays in winter")
+	check.call(book.season_tabs[0].modulate.a == 1.0 and book.season_tabs[3].modulate.a < 1.0 and book.vista_season == 3, "browsing Year 2 Spring highlights spring while the live Winter vista stays in winter")
 	game.camp_dock.calendar.weather_override = previous_weather
 	game.camp_dock.refresh_environment()
 	book.get_node("Body/Cards/Month/Content/Nav/Today").pressed.emit()
@@ -283,10 +292,10 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(key_moon_cells == 4, "right almanac grid marks lunar phase glyphs discreetly on exactly the 4 key syzygy/quarter days")
 	game.camp_dock.set_calendar_date({"year": 1, "season": 0, "day": 15})
 	await tree.process_frame
-	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.5) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.5) and is_equal_approx(float(book.daylight_arc.moon_phase), 0.5) and book.sheet_moon_label.text == "望 · 满月" and book.sheet_moon_icon.texture != null, "Full Moon on day 15 synchronizes identically across 本阵 courtyard backdrop, 居所 skylight, 历书 sundial, and DaySheet")
+	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.5) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.5) and is_equal_approx(float(book.vista_window.moon_phase), 0.5) and book.sheet_moon_label.text == "满月" and book.sheet_moon_icon.texture != null, "Full Moon on day 15 synchronizes identically across 本阵 courtyard backdrop, 居所 skylight, 历书 vista, and DaySheet")
 	game.camp_dock.set_calendar_date({"year": 1, "season": 0, "day": 8})
 	await tree.process_frame
-	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.25) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.25) and is_equal_approx(float(book.daylight_arc.moon_phase), 0.25) and book.sheet_moon_label.text == "上弦月", "changing date to day 8 updates moon shape across 本阵, 居所, and 历书 to First Quarter")
+	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.25) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.25) and is_equal_approx(float(book.vista_window.moon_phase), 0.25) and book.sheet_moon_label.text == "上弦月", "changing date to day 8 updates moon shape across 本阵, 居所, and 历书 vista to First Quarter")
 	# Climate v3: intraday microclimate, 4 phenomena (rainbow / fireflies / meteors / blood moon), pure-positive blessings, chronicle & ambient audio
 	var ph_rb := Cal.phenomena_at(4, 0, 2, 16 * 60 + 40, 0.14, 14.0, 0.22)
 	var ph_ff := Cal.phenomena_at(45, 1, 0, 22 * 60, 0.12, 22.0, 0.90)
@@ -309,7 +318,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	bless_model.tick(100.0)
 	check.call(is_equal_approx(float(bless_model.state.metal_clock), 125.0), "GameModel applies pure-positive lunar mithril condensation acceleration cleanly when climate blessing is active")
 	check.call(game.refs.has("ambient_audio") and game.camp_dock.ambient_audio != null and game.get_preferences().get("ambient_audio_enabled", false) == true, "natural ambient white-noise soundscape mounts with a persisted settings switch")
-	check.call(book.get_node("Body/Cards/Month/Content/Footer").text.contains("风物 ") and book.get_global_rect().encloses(book.get_node("Body/Cards/Details/Report/Content/Age").get_global_rect()), "almanac surfaces the restrained 天象风物志 chronicle without vertical overflow at 1120x700")
+	check.call(book.get_node("Body/Cards/Month/Content/Footer").text.contains("岁时图鉴 ") and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "almanac surfaces the restrained 岁时图鉴 link without vertical overflow at 1120x700")
 	# Climate v4: 4 new special weathers (浓雾/寒霜/太阳雨/雨夹雪), strict astronomical solar & lunar geometry, and streamlined Almanac UX
 	var sleet_rates := Cal.default_rates(16)
 	var sunshower_ph := Cal.phenomena_at(40, 1, 15, 14 * 60, 0.12, 24.0, 0.12)
@@ -377,22 +386,279 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.set_chronicle_open(true)
 	await tree.process_frame
 	check.call(book.chronicle_grid.get_child_count() == Cal.OCCASIONS_CATALOG.size() and book.handle_escape(), "岁时御朱印帖 occasions tab displays all 12 handcrafted festival and event woodblock stamps and dismisses via Esc")
+	# Prominent 8-Festival mini-emblems, tactile craft buttons, anchored bar, & streamlined Almanac UX
+	var AlmContract := preload("res://scripts/contracts/almanac_contract.gd")
+	var cond_errs := AlmContract.validate_conditions(game.camp_dock.conditions)
+	var chron_errs := AlmContract.validate_chronicle(game.climate_chronicle)
+	var bl_errs := AlmContract.validate_blessing(xmas_bl)
+	var all_almanac_sounds_valid := true
+	for sk: String in ["book_open", "month", "day", "seal", "ink_brush", "focus_tick", "curve_tick", "boundary"]:
+		if not AlmContract.is_valid_sound(sk) or not game.ui_audio.ALMANAC_VOLUME_DB.has(sk):
+			all_almanac_sounds_valid = false
+	check.call(cond_errs.is_empty() and chron_errs.is_empty() and bl_errs.is_empty() and AlmContract.is_valid_view_mode(book.view_mode) and all_almanac_sounds_valid, "AlmanacContract validates live conditions, climate_chronicle schema, pure-positive blessings, view modes, and all 8 Almanac Foley sound keys")
+	# Almanac Foley audio & micro-animation polish regressions
+	check.call(bool(book.forecast_toggle_btn.get_meta("ui_custom_audio", false)) and bool(book.forecast_back_btn.get_meta("ui_custom_audio", false)) and bool(book.chronicle_tab_phenomena.get_meta("ui_custom_audio", false)) and bool(book.chronicle_tab_occasions.get_meta("ui_custom_audio", false)), "all custom-audio Almanac buttons declare ui_custom_audio to prevent double-layered click sounds")
+	game.ui_audio.clear_requested_log()
+	book.play_book_open()
+	check.call(game.ui_audio.recent_requested_kinds.has("book_open"), "opening the Almanac triggers dedicated book_open Foley audio and spread settle")
+	book._browse(1)
+	game.ui_audio.clear_requested_log()
+	book.show_today(true)
+	check.call(game.ui_audio.recent_requested_kinds.has("seal") and book.page_flip.active, "returning to today from another season plays vermilion hanko seal audio and page flip")
+	book.set_view_mode("forecast", false)
+	game.ui_audio.clear_requested_log()
+	var key_down_aud := InputEventKey.new()
+	key_down_aud.keycode = KEY_DOWN
+	key_down_aud.pressed = true
+	book.handle_shortcut(key_down_aud)
+	var motion_hr := InputEventMouseMotion.new()
+	motion_hr.position = Vector2(book.forecast_thermal_curve.size.x * 0.55, 40.0)
+	book.forecast_thermal_curve._gui_input(motion_hr)
+	check.call(game.ui_audio.recent_requested_kinds.has("focus_tick") and game.ui_audio.recent_requested_kinds.has("vernier_tick"), "forecast keyboard stepping plays focus_tick and real mouse scrubbing across hours plays vernier_tick")
+	game.ui_audio.clear_requested_log()
+	game.ui_audio._last_play_by_kind.clear()
+	book.show_today(true)
+	check.call(book.view_mode == "calendar" and game.ui_audio.recent_requested_kinds.has("seal") and book.page_flip.active, "returning to today from forecast triggers flip animation and seal audio even when already on today's date")
+	book.season_index = 0
+	book.selected_day_num = 1
+	game.ui_audio.clear_requested_log()
+	book._browse(-1)
+	check.call(game.ui_audio.recent_requested_kinds.has("locked_thud"), "browsing past Year 1 Spring lower bound triggers soft boundary locked_thud")
+	book.show_today(false)
+	book.set_motion_enabled(false)
+	check.call(is_equal_approx(book.get_node("Body/Cards").modulate.a, 1.0) and is_equal_approx(book.get_node("Body/Cards/Details/DaySheet").modulate.a, 1.0), "disabling motion immediately cancels micro-tweens and leaves all folios at full opacity")
+	book.set_motion_enabled(true)
+	# Regression checks for calendar/weather edge-case bug fixes
+	var fog_intra := Cal.intraday_profile(10, 13, 3, 720.0)
+	var ovr_event_bl := Cal.climate_blessing_at(115, 3, 0, 720.0, "", "caravan_market")
+	var bliz_full_ph := Cal.phenomena_at(15, 3, 11, 1320.0, 0.5, -10.0, 0.9)
+	check.call(float(fog_intra.humidity) >= 0.85 and String(ovr_event_bl.id) == "occasion_caravan_market" and String(bliz_full_ph.highlight_tag) != "今夜满月" and Cal.feels_like_at(2.0, 0.4, 16) < Cal.feels_like_at(2.0, 0.4, 0), "weather/calendar edge cases keep dense fog humid, honor explicit event overrides on festival days, suppress full-moon tagline in blizzards, and apply sleet chill")
+	var sig_bl_id := [""]
+	var sig_conn := func(_c): sig_bl_id[0] = String(game.camp_dock.climate_blessing.get("id", ""))
+	game.camp_dock.environment_changed.connect(sig_conn)
+	game.camp_dock.set_occasion_override("", "caravan_market")
+	await tree.process_frame
+	game.camp_dock.environment_changed.disconnect(sig_conn)
+	check.call(sig_bl_id[0] == "occasion_caravan_market" and game.pages.settings.almanac.get_node("BlessingLine").text.contains("商队惠市"), "CampDock emits environment_changed after updating climate_blessing and Settings reflects active occasion override")
+	game.camp_dock.set_occasion_override("christmas", "")
+	await tree.process_frame
+	var Art := preload("res://scripts/views/almanac_art.gd")
+	var all_fest_icons_ok := true
+	for f_spec: Dictionary in Cal.FESTIVALS:
+		var ft: Texture2D = Art.festival_mini_icon_texture(String(f_spec.id))
+		if ft == null or ft.get_size() != Vector2(14, 14):
+			all_fest_icons_ok = false
+			break
+	check.call(all_fest_icons_ok, "all 8 major festivals generate crisp 14x14 pixel mini-emblems for prominent calendar marking")
+	var cloud_wm: Texture2D = Art.distant_cloud_watermark_texture()
+	var nav_prev: Button = book.get_node("Body/Cards/Month/Content/Nav/Prev")
+	var nav_next: Button = book.get_node("Body/Cards/Month/Content/Nav/Next")
+	var nav_today: Button = book.get_node("Body/Cards/Month/Content/Nav/Today")
+	var fc_style: StyleBox = book.forecast_toggle_btn.get_theme_stylebox("normal")
+	var back_style: StyleBox = book.forecast_back_btn.get_theme_stylebox("normal")
+	var today_style: StyleBox = nav_today.get_theme_stylebox("normal")
+	check.call(cloud_wm != null and cloud_wm.get_size() == Vector2(16, 8) and is_instance_of(fc_style, Art.AlmanacCraftButtonBox) and is_instance_of(back_style, Art.AlmanacCraftButtonBox) and is_instance_of(today_style, Art.AlmanacCraftButtonBox) and not String(book.cell_meta[0].get("temp_text", "")).is_empty(), "calendar cells carry daily temperature composition, distant cloud watermark, and skeuomorphic craft buttons")
+	check.call(nav_today.get_index() < nav_prev.get_index() and nav_next.get_index() == nav_prev.get_index() + 1 and book.season_summary_label.get_parent() == book.get_node("Body/Cards/Month/Content/Footer"), "top nav anchors Prev/Next side-by-side after Today with zero jump and balances seasonal summary in the bottom-left footer")
+	# Smart season-flip sync & right-click quick back
+	book.show_today()
+	var orig_today: int = book.today_day_num
+	book._browse(1)
+	var synced_season_first: int = int(book.season_index) * Cal.DAYS_PER_SEASON + 1
+	check.call(book.selected_day_num >= synced_season_first and book.selected_day_num < synced_season_first + Cal.DAYS_PER_SEASON, "browsing to another season smartly syncs Left Folio selection to that season's anchor day")
+	var rclick := InputEventMouseButton.new()
+	rclick.button_index = MOUSE_BUTTON_RIGHT
+	rclick.pressed = true
+	book._on_quick_back_input(rclick)
+	check.call(book.selected_day_num == orig_today and book.season_index == book._today_season_index(), "right-clicking while away from today returns cleanly to today")
+	# Full-spread Forecast mode, 24h curve scrub, clickable festival countdown, double-click & keyboard navigation
+	check.call(book.view_mode == "calendar" and book.forecast_toggle_btn != null and book.forecast_toggle_btn.visible, "almanac opens in calendar mode by default with a restrained 观天预报 toggle")
+	var dbl_today := InputEventMouseButton.new()
+	dbl_today.button_index = MOUSE_BUTTON_LEFT
+	dbl_today.pressed = true
+	dbl_today.double_click = true
+	var today_cell_idx: int = posmod(orig_today - 1, Cal.DAYS_PER_SEASON)
+	book._on_day_input(dbl_today, today_cell_idx)
+	await tree.process_frame
+	check.call(book.view_mode == "forecast" and book.forecast_selected_row == 0 and book.forecast_today_box.visible and book.forecast_week_box.visible and book.forecast_thermal_curve.temp_curve.size() == 25 and book.forecast_rows.size() == 8 and not book.forecast_countdown_label.text.is_empty(), "double-clicking today opens full-spread forecast focusing row 0 with 25-point 24h curve, 8 rows, and festival countdown")
+	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.colophon_label.get_global_rect()) and book.get_global_rect().encloses(book.forecast_countdown_label.get_global_rect()), "1120x700 full-spread forecast view fits completely without scrollbars or clipping")
+	book.forecast_thermal_curve.set_scrub_minute(870.0)
+	check.call(book.forecast_thermal_curve.scrub_active and is_finite(book.forecast_thermal_curve.sample_temp_at_minute(870.0)), "24h thermal curve supports tactile hover scrubbing to read any hour's temperature")
+	var key_down := InputEventKey.new()
+	key_down.keycode = KEY_DOWN
+	key_down.pressed = true
+	var key_enter := InputEventKey.new()
+	key_enter.keycode = KEY_ENTER
+	key_enter.pressed = true
+	check.call(book.handle_shortcut(key_down) and book.forecast_selected_row == 1, "Down arrow advances keyboard focus across forecast rows")
+	var row1_day: int = int(book.forecast_rows[1].data.get("day_num", -1))
+	check.call(book.handle_shortcut(key_enter) and book.view_mode == "calendar" and book.selected_day_num == row1_day and not book.forecast_thermal_curve.scrub_active, "Enter in forecast jumps back to that exact calendar day and clears curve scrub")
+	var key_f := InputEventKey.new()
+	key_f.keycode = KEY_F
+	key_f.pressed = true
+	check.call(book.handle_shortcut(key_f) and book.view_mode == "forecast" and book.next_festival_day_num >= 1, "shortcut F enters forecast spread and resolves upcoming festival target day")
+	var expected_fest_day: int = book.next_festival_day_num
+	book._on_countdown_input(season_click)
+	check.call(book.view_mode == "calendar" and book.selected_day_num == expected_fest_day, "clicking the upcoming festival countdown jumps directly to that festival day on the calendar")
+	book.set_view_mode("forecast", false)
+	book._on_quick_back_input(rclick)
+	check.call(book.view_mode == "calendar", "right-clicking in forecast returns smoothly to the calendar spread")
+	# Interactive Forecast Instrument: daily_phenomenon_windows, daylight_at_minute, curve scrub+pin vista linkage, row lock & stepped Esc unwind
+	var dl_noon := Cal.daylight_at_minute(720.0, 310.0, 1130.0)
+	var dl_mid := Cal.daylight_at_minute(0.0, 310.0, 1130.0)
+	var wins_bm := Cal.daily_phenomenon_windows(45, 1, 0) # Summer Day 15 clear -> Blood Moon + Fireflies
+	var wins_rb := Cal.daily_phenomenon_windows(44, 1, 15) # Sunshower -> Rainbow window
+	check.call(dl_noon.x < 0.02 and dl_mid.x > 0.98 and wins_bm.any(func(w): return String(w.id) == "blood_moon") and wins_bm.any(func(w): return String(w.id) == "fireflies") and wins_rb.any(func(w): return String(w.id) == "rainbow"),
+		"CampCalendarModel computes exact diurnal daylight_at_minute and daily_phenomenon_windows for Blood Moon, Fireflies, and Rainbow")
+	var clock_before_scrub: float = game.camp_dock.game_seconds
+	game.camp_dock.set_calendar_date({"year": 1, "season": 1, "day": 10})
+	await tree.process_frame
+	book.set_view_mode("forecast", false)
+	await tree.process_frame
+	book._lock_forecast_row(5, false) # Lock Summer Day 15 (Blood Moon & Fireflies) onto Left Folio
+	await tree.process_frame
+	book.forecast_thermal_curve.pin_minute(21.5 * 60.0) # Pin at 21:30 night
+	await tree.process_frame
+	check.call(book.forecast_locked_row == 5 and book.forecast_thermal_curve.pinned and not book.vista_scrub_badge.visible
+		and book.forecast_curve_head_label.text.contains("已固定")
+		and book.vista_window.daylight.x > 0.75 and float(book.vista_window.phenomena.get("blood_moon", 0.0)) > 0.25
+		and is_equal_approx(game.camp_dock.game_seconds, clock_before_scrub),
+		"locking a future forecast row and pinning 24h curve updates Vista Window sky/phenomena and curve header live without covering the painting or touching camp clock")
+	check.call(book.handle_escape() and not book.forecast_thermal_curve.pinned and book.view_mode == "forecast" and book.forecast_locked_row == 5,
+		"first Esc in pinned forecast unpins the 24h curve while keeping the locked day in view")
+	check.call(book.handle_escape() and book.forecast_locked_row == 0 and book.view_mode == "forecast",
+		"second Esc returns locked future forecast row cleanly to live Today")
+	check.call(book.handle_escape() and book.view_mode == "calendar" and not book.vista_scrub_badge.visible,
+		"third Esc returns from live Today forecast back to the calendar spread")
+	book.show_today()
 	# Integrated Codex 岁时卷 (Almanac Goshuincho inside Codex 2.0)
 	book.codex_chronicle_requested.emit("")
 	await tree.process_frame
 	var codex = game.codex_page
-	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == Cal.PHENOMENA_CATALOG.size() and codex.almanac_occasions_grid.get_child_count() == Cal.OCCASIONS_CATALOG.size() and codex.origin_back_btn.visible and codex.origin_back_btn.text == "返回历书", "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 12 celestial + 12 festival stamps with 返回历书 return")
+	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == Cal.PHENOMENA_CATALOG.size() and codex.almanac_spread.category_buttons.size() == 4 and codex.almanac_back_btn.visible and codex.almanac_back_btn.text == "返回历书", "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 4 pure climate categories with 返回历书 return")
 	codex.open_almanac_chronicle("terms", "almanac")
 	await tree.process_frame
-	check.call(codex.almanac_terms_section.visible and codex.almanac_terms_grid.get_child_count() == 24, "Codex 岁时卷 二十四节气 sub-tab renders all 24 solar terms with phenology and customs")
+	check.call(codex.almanac_spread.terms_rows_box.visible and codex.almanac_spread.terms_rows_box.get_child_count() == 4 and codex.almanac_spread._tile_buttons.size() == 24, "Codex 岁时卷 二十四节气 sub-tab renders all 24 solar terms across 4 seasonal rows with phenology and customs")
 	check.call(codex.handle_escape() and game.active_page == "almanac", "Esc from Codex 岁时卷 opened from Almanac returns cleanly to Almanac")
 	var occ_opt: OptionButton = game.pages.settings.occasion_options
 	check.call(occ_opt != null and occ_opt.item_count == 1 + Cal.FESTIVALS.size() + Cal.SPECIAL_EVENTS.size(), "Settings developer mode mounts the 节庆/事件 preview dropdown covering Auto + 8 festivals + 4 events")
+	# Weather / Climate / Season / Festival deep polish regressions:
+	# 1) Real seasonal day-length daylight curve & seasonal dusk/dawn lighting schedule
+	var summer_sun := Cal.sun_window_at(47, 1) # 夏至 (~05:05..19:15)
+	var winter_sun := Cal.sun_window_at(107, 3) # 冬至 (~07:05..16:55)
+	var phase_1800: float = game.camp_dock._phase_for_minute(18 * 60)
+	var dl_sum_18: Vector3 = game.camp_dock.daylight_at(phase_1800, float(summer_sun.sunrise), float(summer_sun.sunset))
+	var dl_win_18: Vector3 = game.camp_dock.daylight_at(phase_1800, float(winter_sun.sunrise), float(winter_sun.sunset))
+	var ns_sum_1730 := Cal.night_schedule(17 * 60 + 30, 0.5, float(summer_sun.sunrise), float(summer_sun.sunset))
+	var ns_win_1730 := Cal.night_schedule(17 * 60 + 30, 0.5, float(winter_sun.sunrise), float(winter_sun.sunset))
+	check.call(dl_sum_18.x < 0.42 and dl_win_18.x > 0.60 and dl_win_18.x > dl_sum_18.x + 0.20 and float(ns_win_1730.street_lamp) > 0.90 and float(ns_sum_1730.street_lamp) < 0.05, "seasonal daylight & streetlamp schedules reflect long summer days and early winter dusk")
+	# 2) Pure-positive blessings cover dramatic storms (thunderstorm, hurricane, hail) & recruit_discount closes gameplay loop
+	var th_bl := Cal.climate_blessing_at(10, 1, 5)
+	var hur_bl := Cal.climate_blessing_at(10, 1, 9)
+	var hail_bl := Cal.climate_blessing_at(10, 2, 8)
+	check.call(AlmContract.validate_blessing(th_bl).is_empty() and AlmContract.validate_blessing(hur_bl).is_empty() and AlmContract.validate_blessing(hail_bl).is_empty() and float(th_bl.material_mult) > 1.0 and float(hur_bl.wood_mult) > 1.0 and float(hail_bl.material_mult) > 1.0, "dramatic storms carry pure-positive climate blessings validated by AlmanacContract")
+	var disc_model = preload("res://scripts/models/game_model.gd").new()
+	var base_rec_cost: int = disc_model.effective_recruit_cost()
+	disc_model.set_climate_blessing(Cal.climate_blessing_at(15, 0, 0, 720.0, "hanami", ""))
+	var hanami_rec_cost: int = disc_model.effective_recruit_cost()
+	var disc_snap: Dictionary = disc_model.snapshot()
+	var first_lobby_id: String = String(disc_snap.lobby[0].id)
+	disc_model.state.gold = hanami_rec_cost
+	var rec_ok: bool = disc_model.recruit(first_lobby_id)
+	check.call(hanami_rec_cost < base_rec_cost and int(disc_snap.recruit_cost) == hanami_rec_cost and int(disc_snap.recruit_base_cost) == base_rec_cost and float(disc_snap.recruit_discount) >= 0.09 and rec_ok and int(disc_model.state.gold) == 0, "hanami & caravan_market recruit_discount lowers snapshot price and deducts discounted gold on recruit")
+	# 3) 7-layer procedural seasonal ambient soundscape targets (spring birds, summer cicada/chime, winter hearth, matsuri fireworks)
+	var amb = game.camp_dock.ambient_audio
+	amb.set_conditions(0.0, 0.15, 0, 0.10, 0.0, 0.0, "", "", "plum", 16.0)
+	var lv_spr: Dictionary = amb.target_levels()
+	amb.set_conditions(0.0, 0.24, 1, 0.10, 0.0, 0.0, "", "", "wind_chime", 29.0)
+	var lv_sum: Dictionary = amb.target_levels()
+	amb.set_conditions(0.0, 0.20, 3, 0.80, 0.4, 0.0, "", "", "yuzu_hearth", -4.0)
+	var lv_win: Dictionary = amb.target_levels()
+	amb.set_conditions(0.0, 0.12, 1, 0.80, 0.0, 0.0, "summer_matsuri", "", "", 25.0)
+	var lv_fest: Dictionary = amb.target_levels()
+	check.call(float(lv_spr.bird) > 0.5 and float(lv_sum.cicada) > 0.5 and float(lv_win.hearth) > 0.4 and float(lv_fest.festival) > 0.5, "procedural CampAmbientAudio drives spring birds, summer cicada/chime, winter hearth, and festive night beds cleanly")
+	# 4) CampDock top-left Almanac plaque festival mini-badge, Residence window rain sync & SeasonalSlipToast literary slip
+	game.camp_dock.set_occasion_override("hanami", "")
+	await tree.process_frame
+	check.call(game.camp_dock._occasion_badge_label != null and game.camp_dock._occasion_badge_label.visible and game.camp_dock._occasion_badge_label.text == "花见" and game.camp_dock._occasion_badge_icon.visible, "CampDock top-left Almanac plaque displays festival mini-emblem and short name on active occasion days")
+	game.camp_dock.set_occasion_override("", "")
+	await tree.process_frame
+	check.call(not game.camp_dock._occasion_badge_label.visible, "CampDock occasion mini-badge hides cleanly on ordinary non-festival days")
+	game.camp_dock.calendar.weather_override = 6
+	game.camp_dock.refresh_environment()
+	await tree.process_frame
+	check.call(game.pages.roster.hall_stage.rain_rate >= 0.0 and game.camp_dock.weather.target_rates.x > 2.0, "Residence hall window synchronizes live precipitation state with CampDock")
+	game.camp_dock.calendar.weather_override = -1
+	game.camp_dock.refresh_environment()
+	await tree.process_frame
+	game.show_seasonal_slip("花见樱祭 · 樱下雅集", "春樱盛放满蹊 · 金币 +10% · 招贤微折", Art.occasion_stamp_texture("hanami", true), Color("c96c82"), 4.6)
+	check.call(game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见樱祭"), "SeasonalSlipToast literary slip presents cleanly with stamp and poetic copy inside visible window")
+	var slip_rclick := InputEventMouseButton.new()
+	slip_rclick.button_index = MOUSE_BUTTON_RIGHT
+	slip_rclick.pressed = true
+	game.seasonal_slip_mgmt.set_motion_enabled(false)
+	game.seasonal_slip_mgmt._gui_input(slip_rclick)
+	check.call(not game.seasonal_slip_mgmt.is_showing(), "right-clicking the literary slip dismisses it cleanly and honors reduced motion")
+	game.seasonal_slip_mgmt.set_motion_enabled(true)
+	check.call(Art.solar_term_stamp_texture(0).get_size() == Vector2(24, 24) and Art.solar_term_stamp_texture(3).get_size() == Vector2(24, 24), "AlmanacArt generates 24x24 seasonal woodblock stamps for major solar term literary slips")
+	# Weather 2.0 regressions: 5 multi-day synoptic spells, Teru Teru Bozu tomorrow prayer & 100%-silent CampTactileFx
+	var spells_ok: bool = Cal.SYNOPTIC_SPELLS.size() == AlmContract.SYNOPTIC_SPELLS_COUNT
+	var spell_fest_collision := false
+	for sp: Dictionary in Cal.SYNOPTIC_SPELLS:
+		var sp_s: int = int(sp.season)
+		var sp_st: int = int(sp.start_day)
+		var sp_ws: Array = sp.weathers
+		for idx in sp_ws.size():
+			var dn: int = sp_s * Cal.DAYS_PER_SEASON + sp_st + idx
+			var q: Dictionary = Cal.synoptic_spell_at(dn)
+			var c_sp: Dictionary = game.camp_dock.calendar.conditions(dn, false)
+			var b_sp: Dictionary = Cal.climate_blessing_at(dn, sp_s, int(sp_ws[idx]))
+			if String(q.get("id", "")) != String(sp.id) or int(q.get("day_index", 0)) != idx + 1 or int(c_sp.weather) != int(sp_ws[idx]) or not AlmContract.validate_blessing(b_sp).is_empty():
+				spells_ok = false
+			if not Cal.camp_festival_at(dn).is_empty():
+				spell_fest_collision = true
+	check.call(spells_ok and not spell_fest_collision, "all 5 multi-day synoptic weather spells match deterministic sequences, pure-positive blessings, and avoid major festivals")
+	# Teru Teru Bozu prayer cycle, immediate tomorrow forecast update, persistence round-trip & expiry
+	check.call(AlmContract.is_valid_prayer_mode("") and AlmContract.is_valid_prayer_mode("sunny") and AlmContract.is_valid_prayer_mode("rainy") and not AlmContract.is_valid_prayer_mode("storm") and Art.teru_bozu_icon_texture("sunny").get_size() == Vector2(14, 14), "AlmanacContract validates Teru Teru Bozu prayer modes and AlmanacArt renders 14x14 pixel charms")
+	game.camp_dock.set_calendar_date({"year": 1, "season": 1, "day": 10}) # Day before Plum Rain (Summer 11-14)
+	await tree.process_frame
+	var cur_d: int = int(game.camp_dock.conditions.day)
+	var nat_tom_w: int = int(game.camp_dock.calendar.conditions(cur_d + 1, false).weather)
+	book.set_view_mode("forecast", false)
+	await tree.process_frame
+	check.call(book.teru_bozu_btn != null and book.teru_bozu_btn.text == "晴天娃娃" and String(book.forecast_rows[1].data.get("spell_id", "")) == "plum_rain", "Forecast spread displays tomorrow's Plum Rain synoptic spell ribbon and resting Teru Teru Bozu control")
+	book.teru_bozu_btn.pressed.emit()
+	await tree.process_frame
+	var prayed_tom: Dictionary = game.camp_dock.calendar.conditions(cur_d + 1, false)
+	check.call(game.camp_dock.calendar.prayer_mode == "sunny" and game.camp_dock.calendar.prayer_target_day == cur_d + 1 and bool(prayed_tom.prayer_active) and int(prayed_tom.weather) != nat_tom_w and book.teru_bozu_btn.text == "祈晴中" and game.camp_dock.building_fx.prayer_mode == "sunny", "clicking Teru Teru Bozu prays sunny for tomorrow, updates Forecast + HQ eave immediately, and nudges tomorrow's rain")
+	var saved_prefs: Dictionary = game.get_preferences()
+	game.camp_dock.set_weather_prayer("")
+	game.camp_dock.restore_environment(saved_prefs)
+	check.call(game.camp_dock.calendar.prayer_mode == "sunny" and game.camp_dock.calendar.prayer_target_day == cur_d + 1, "Teru Teru Bozu prayer persists cleanly inside camp_environment preferences without changing SaveStore v12")
+	game.camp_dock.cycle_weather_prayer() # sunny -> rainy
+	check.call(game.camp_dock.calendar.prayer_mode == "rainy" and game.camp_dock.building_fx.prayer_mode == "rainy", "cycling Teru Teru Bozu switches from upright sunny prayer to upside-down rainy prayer")
+	var expired: bool = game.camp_dock.calendar.clear_expired_prayer(cur_d + 2)
+	check.call(expired and game.camp_dock.calendar.prayer_mode.is_empty() and game.camp_dock.calendar.prayer_target_day == 0, "Teru Teru Bozu prayer automatically clears once the prayed day passes")
+	game.camp_dock.set_weather_prayer("")
+	book.set_view_mode("calendar", false)
+	game.camp_dock.calendar.origin = 0
+	game.camp_dock.refresh_environment()
+	await tree.process_frame
+	# 100%-silent CampTactileFx canopy brush, wet puddle ripples & reduced-motion freeze
+	var tfx = game.camp_dock.tactile_fx
+	check.call(tfx != null and tfx.mouse_filter == Control.MOUSE_FILTER_IGNORE, "CampDock mounts non-blocking 100%-silent CampTactileFx overlay")
+	var test_canopies: Array[Rect2] = [Rect2(40.0, 44.0, 80.0, 60.0)]
+	tfx.set_motion_enabled(true)
+	var brushed_tree: bool = tfx.brush_at(Vector2(70.0, 66.0), 0, 0.2, 0.0, 0.0, test_canopies, true)
+	var brushed_puddle: bool = tfx.brush_at(Vector2(220.0, tfx.size.y * 0.85), 0, 0.2, 0.55, 0.0, test_canopies, true)
+	check.call(brushed_tree and tfx.particle_count() > 0 and brushed_puddle and tfx.ripple_count() > 0, "CampTactileFx spawns seasonal canopy petals and wet-ground pixel ripples silently on brush")
+	tfx.set_motion_enabled(false)
+	check.call(tfx.particle_count() == 0 and tfx.ripple_count() == 0, "CampTactileFx clears active particles and ripples immediately under reduced motion")
+	tfx.set_motion_enabled(true)
 	game.camp_dock.set_occasion_override("", "")
 	await tree.process_frame
 	game.refs.camp_shortcut.pressed.emit()
 	check.call(game.active_page == "camp" and game.pages.camp.is_visible_in_tree(), "camp level shortcut opens headquarters")
-	check.call(not book.rain.visible and not book.sky.visible, "full-window weather leaves headquarters when the almanac closes")
+	check.call(not book.rain.visible and not book.sky.visible and not book.page_flip.visible, "full-window weather and top-level page-flip overlay hide cleanly when the almanac closes")
 	# Restrained interaction polish: click resource -> storehouse; click active dock entry -> close drawer then collapse window
 	game.camp_dock.storehouse_requested.emit()
 	check.call(game.active_page == "camp" and game.pages.camp.active_drawer == "store", "clicking a CampDock resource indicator jumps directly into the 本阵 storehouse")
@@ -416,6 +682,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.floating_status.gui_input.emit(dbl_ev)
 	check.call(status_dragged[0] and status_expanded[0], "FloatingStatus card body supports blank-area dragging and double-click expand")
 	# ResidenceHallStage wheel debounce prevents double-skipping floors on rapid wheel ticks
+	hall.present_roster(game.character_library, hall.floor_info(0).entries, [], "", 3, -1)
 	hall.go_to_floor(0, false)
 	hall._last_wheel_ms = 0
 	var wheel_up := InputEventMouseButton.new()

@@ -21,18 +21,18 @@ var click_tween: Tween
 func hover_to(active: bool) -> void:
 	if hover_tween != null:
 		hover_tween.kill()
-	hover_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	hover_tween.tween_property(self, "hover_amount", 1.0 if active else 0.0, 0.12 if active else 0.16)
+	hover_tween = create_tween().set_trans(Tween.TRANS_EXPO if active else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hover_tween.tween_property(self, "hover_amount", 1.0 if active else 0.0, 0.085 if active else 0.13)
 	if active:
 		sweep = 0.0
-		hover_tween.parallel().tween_property(self, "sweep", 1.0, 0.22)
+		hover_tween.parallel().tween_property(self, "sweep", 1.0, 0.15)
 
 func click() -> void:
 	if click_tween != null:
 		click_tween.kill()
 	click_amount = 1.0
-	click_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	click_tween.tween_property(self, "click_amount", 0.0, 0.15)
+	click_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	click_tween.tween_property(self, "click_amount", 0.0, 0.12)
 
 func reset() -> void:
 	if hover_tween != null:

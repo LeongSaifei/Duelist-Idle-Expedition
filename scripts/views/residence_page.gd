@@ -1,9 +1,13 @@
 extends VBoxContainer
 
 const ResidenceHallStage = preload("res://scripts/views/residence_hall_stage.gd")
+const VenueNeighbors = preload("res://scripts/views/camp_venue_neighbors.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 
 signal floor_audio_requested(kind: String)
+signal npc_interact_requested(npc_id: String, verb: String)
+signal npc_codex_requested(npc_id: String)
+signal npc_veranda_requested(npc_id: String)
 
 @onready var roster = $Roster
 @onready var monsters = $Monsters
@@ -13,6 +17,7 @@ signal floor_audio_requested(kind: String)
 
 var hall_host: Control
 var hall_stage: Control
+var residence_neighbors: VenueNeighbors
 var top_bar: HBoxContainer
 var top_left_pill: PanelContainer
 var top_left_row: HBoxContainer
@@ -44,7 +49,30 @@ func _build_hall_shell() -> void:
 	hall_stage.name = "ResidenceHallStage"
 	hall_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hall_stage.prop_interacted.connect(func(kind: String): floor_audio_requested.emit(kind))
+	hall_stage.feedback_audio_requested.connect(func(kind: String): floor_audio_requested.emit(kind))
 	hall_host.add_child(hall_stage)
+
+	# 1b. Scheduled visiting neighbors strolling the 1F Machiya bottom wooden corridor (strictly below front-row nameplates & clear of right drawer!)
+	residence_neighbors = VenueNeighbors.new()
+	residence_neighbors.name = "ResidenceNeighbors"
+	residence_neighbors.configure_venue("residence", [
+		{"x_min": 0.10, "x_max": 0.24, "y": 0.982, "speed": 17.0, "phase": 0.6},
+		{"x_min": 0.29, "x_max": 0.43, "y": 0.985, "speed": 20.0, "phase": 1.8},
+		{"x_min": 0.48, "x_max": 0.60, "y": 0.980, "speed": 18.0, "phase": 3.0},
+	], false, 1.9)
+	hall_stage.character_clicked.connect(func(_vid: String):
+		if residence_neighbors != null:
+			residence_neighbors.handle_escape())
+	residence_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
+		floor_audio_requested.emit("wood" if verb == "wake" else "paper")
+		npc_interact_requested.emit(npc_id, verb))
+	residence_neighbors.codex_jump_requested.connect(func(npc_id: String):
+		floor_audio_requested.emit("wood")
+		npc_codex_requested.emit(npc_id))
+	residence_neighbors.veranda_jump_requested.connect(func(npc_id: String):
+		floor_audio_requested.emit("wood")
+		npc_veranda_requested.emit(npc_id))
+	hall_host.add_child(residence_neighbors)
 
 	# 2. Reparent RosterPage cleanly on top of hall_stage (left open area passes clicks straight to hall_stage!)
 	roster.reparent(hall_host, false)
@@ -138,6 +166,10 @@ func _build_hall_shell() -> void:
 
 	hall_stage.floor_changed.connect(_on_floor_changed)
 	roster.bind_hall_stage(hall_stage, top_bar)
+	if roster.has_signal("drawer_progress_changed"):
+		roster.drawer_progress_changed.connect(func(_avail_w: float):
+			if is_instance_valid(residence_neighbors) and is_instance_valid(hall_stage):
+				residence_neighbors.offset_right = -hall_stage.drawer_width)
 
 
 func _create_wood_plaque_button(node_name: String, label_text: String, tip: String) -> Button:
@@ -188,25 +220,57 @@ func _floating_pill_style(pad_x := 8.0, pad_y := 4.0) -> StyleBox:
 	return UI.padded_ornament("f2ead7eb", "9d8462", pad_x, pad_y, "panel", false, "estate_card")
 
 
-func present_hall(library: RefCounted, owned_entries: Array, other_entries: Array, selected_id: String) -> void:
+func present_hall(library: RefCounted, owned_entries: Array, other_entries: Array = [], selected_id := "", unlocked_floor_count := -1, next_unlock_camp := -1) -> void:
 	if hall_stage == null:
 		return
-	hall_stage.present_roster(library, owned_entries, other_entries, selected_id)
+	hall_stage.present_roster(library, owned_entries, other_entries, selected_id, unlocked_floor_count, next_unlock_camp)
+	if residence_neighbors != null:
+		residence_neighbors.visible = hall_stage.current_floor == 0
 	_rebuild_floor_buttons()
 
 
-func set_environment(daylight: Vector3, season := 0, camp_level := 1, moon_phase := -1.0) -> void:
+func set_environment(daylight: Vector3, season := 0, camp_level := 1, moon_phase := -1.0, rain_rate := -1.0, snow_rate := -1.0, wind := 0.0) -> void:
 	if hall_stage != null:
-		hall_stage.set_environment(daylight, season, camp_level, moon_phase)
+		hall_stage.set_environment(daylight, season, camp_level, moon_phase, rain_rate, snow_rate, wind)
+
+
+func present_npcs(full_snapshot: Dictionary) -> void:
+	if residence_neighbors != null:
+		residence_neighbors.present(full_snapshot)
+		residence_neighbors.visible = hall_stage == null or hall_stage.current_floor == 0
+
+
+func set_npc_environment(daylight: Vector3, env: Dictionary) -> void:
+	if residence_neighbors != null:
+		residence_neighbors.set_environment(daylight, env)
+
+
+func set_npc_motion_enabled(enabled: bool) -> void:
+	if residence_neighbors != null:
+		residence_neighbors.set_motion_enabled(enabled)
+
+
+func apply_npc_feedback(result: Dictionary) -> void:
+	if residence_neighbors != null and residence_neighbors.visible:
+		residence_neighbors.apply_venue_feedback(result)
+
+
+func handle_escape() -> bool:
+	if residence_neighbors != null and residence_neighbors.visible and residence_neighbors.handle_escape():
+		return true
+	return false
 
 
 func _rebuild_floor_buttons() -> void:
 	_sync_floor_button_states()
 
 
-func _on_floor_changed(_floor_index: int, _total: int) -> void:
+func _on_floor_changed(floor_index: int, _total: int) -> void:
+	if residence_neighbors != null:
+		residence_neighbors.visible = floor_index == 0
 	_sync_floor_button_states()
-	floor_audio_requested.emit("wood")
+	var dir := int(hall_stage.last_floor_direction) if hall_stage != null else 0
+	floor_audio_requested.emit("stair_up" if dir > 0 else ("stair_down" if dir < 0 else "wood"))
 
 
 func _sync_floor_button_states(_avail_w := -1.0) -> void:

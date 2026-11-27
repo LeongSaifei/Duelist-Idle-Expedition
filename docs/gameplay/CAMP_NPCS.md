@@ -1,278 +1,306 @@
-# 营地邻里与活态小人系统
+# 营地邻里、活态小人与挚友信物规范文档
 
-[玩法导航](README.md) · [营地天气与四季](CAMP_WEATHER.md) · [成就系统](ACHIEVEMENTS.md) · [接口清单](../INTERFACES.md) · [设计理念与视觉规范](../UI/design-principles.md)
+[玩法导航](README.md) · [接口清单](../INTERFACES.md) · [本阵设计与接口](../UI/camp-headquarters.md) · [营地天气与四季](CAMP_WEATHER.md) · [成就系统](ACHIEVEMENTS.md) · [设计理念与视觉规范](../UI/design-principles.md)
 
-营地 NPC 系统由相互衔接的**两层架构**组成：
+营地 NPC 系统采用 **「桌面活态生态 × 全建筑漫游 × 36 位具名邻里情谊与信物」** 一体化架构，所有跨层常量、动作协议与快照校验统一收口于契约真相源 [`scripts/contracts/camp_npc_contract.gd`](../../scripts/contracts/camp_npc_contract.gd)：
 
-1. **桌面活态小人表现层（`scripts/views/camp_villagers.gd`）**：在桌面营地条（`CampDock`）上实时运行多人群像素城镇生态——区分男女老少、和风多服饰换装、随本阵等级扩张的人口规模（Lv.1 约 22 人 → Lv.39 约 50 人）、四季/天气/风力/气温/昼夜/节庆/天象行为响应，以及无遮挡悬停微反应与点击寻人。
-2. **具名邻里与情谊玩法层（`scripts/models/camp_npcs.gd` 及配套 MVC 模块）**：围绕 10 位有名有姓的营地邻里与村落灵伴，提供结识、情谊等级（Lv.0–Lv.5）、动态情境对白、寒暄/赠礼/趣闻三项克制互动、本阵第四厅 **「邻里茶话」**、4 项成就与像素徽章、异闻图鉴第三卷 **「邻里卷」**，以及存档 v10 持久化与防篡改校验。
+1. **桌面活态小人表现层（`scripts/views/camp_villagers.gd`）**：在桌面营地条（`CampDock`）运行像素城镇生态，覆盖男女老少四类人群、16 种服饰与四季/天气/风力/气温/昼夜/节庆/天象行为响应，与 36 位具名邻里 1:1 映射，并支持无遮挡悬停微回应与点击寻人。
+2. **具名邻里与情谊玩法层（`scripts/models/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落灵伴（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv.0–Lv.5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、14 项互动动作、16 对活态社交与双人茶话评理、四大派系 Lv.3 差异化常驻赋能、每日择一送行御守、**36 件 Lv.5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含兵装锻坊与万屋商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及异闻图鉴 **「邻里卷」**（36 条完整收录）。
 
 ---
 
-## 系统架构与数据流
+## 1. 系统架构与 MVC 数据流
 
 ```mermaid
 flowchart LR
-    Dock["CampDock 桌面营地条<br/>(左键/右键点击小人)"] -->|"npc_clicked(npc_id)"| GV["GameView 视图根"]
-    Villagers["CampVillagers 活态小人<br/>(pick_npc_at / 气泡 / 环境上下文)"] -.-> Dock
-    GV -->|"open_neighbor(npc_id)"| Panel["CampNpcPanel 邻里茶话<br/>(本阵第 4 厅)"]
-    Panel -->|"npc_interact_requested"| GV
-    GV -->|"action_requested('npc_interact', id@verb)"| Ctrl["GameController 控制器"]
-    Ctrl -->|"execute('npc_interact', ...)"| Model["GameModel 玩法模型"]
-    Model --> Npcs["CampNpcs 纯数据模型<br/>(名录/情谊/情境对白)"]
-    Model --> Codex["Codex 异闻图鉴<br/>(neighbors 分卷)"]
-    Model --> Ach["Achievements 成就判定<br/>(4 项邻里成就)"]
-    Ctrl -->|"write(state)"| Save["SaveStore v10 存档"]
-    Ctrl -->|"refresh + show_npc_interaction_result"| GV
-    GV -->|"气泡反馈 + 展台反应"| Villagers
-    Panel <-->|"邻里图鉴 → / 去拜访 →"| CodexPage["CodexPage 邻里卷"]
+    Dock["CampDock / CampVillagers<br/>(桌面小人 / 名签 / 迎新金环)"] -->|"npc_clicked / quick_greet"| GV["GameView 视图根"]
+    Venues["6 处实时建筑漫游<br/>(CampVenueNeighbors / CourtyardNeighbors)"] -->|"CampNpcQuickMenu / DilemmaTray"| GV
+    Veranda["三进实景障子茶亭<br/>(CampNeighborsStage / NeighborDossier)"] -->|"npc_interact_requested"| GV
+    Bag["随身行囊「信物」页签<br/>(BagPage / BagShop / ItemIcons)"] -->|"bag_equip_keepsake"| GV
+    GV -->|"action_requested"| Ctrl["GameController 控制器"]
+    Ctrl -->|"perform() + 写盘"| Model["GameModel 玩法模型"]
+    Model --> Npcs["CampNpcs + RosterExt<br/>(36人名录 / 作息 / 天时 / 社交)"]
+    Model --> Ks["CampNpcKeepsakes<br/>(36信物 / 双层QoL加成)"]
+    Model --> Contract["CampNpcContract<br/>(动作 / 动词 / 快照校验)"]
+    Model --> Codex["Codex 邻里卷 (36条)"]
+    Model --> Save["SaveStore 持久化校验"]
+    Ctrl -->|"新快照 + 演出反馈"| GV
+    GV -->|"气泡 / 礼匣 / 御守挂件 / 行囊刷新"| Exp["ExpeditionPage 送行御守"]
 ```
 
-核心设计约束：
-
-- **严格 MVC 边界**：视图层只读 `GameModel.snapshot()` 副本并发出信号，不直接改资源、不写存档；所有结识、扣费、回礼、情谊成长与成就/图鉴收录均经 `GameModel.execute("npc_interact", "<npc_id>@<verb>")` 重新校验后落盘。
-- **零遮挡交互（`MOUSE_FILTER_IGNORE`）**：`CampVillagers` 永远保持 `mouse_filter = Control.MOUSE_FILTER_IGNORE`，绝不拦截五座设施建筑入口点击；桌面寻人由 `CampDock._gui_input()` 在道路空白处（左键）或人物附近（右键）显式探测。
-- **克制、无外描边视觉**：所有邻里界面（本阵「邻里茶话」、桌面和纸对白气泡、图鉴「邻里卷」贴裱标本片）均遵循 `1120 × 700` 固定画布、零外描边和纸/胡桃木材质与 `TEXTURE_FILTER_NEAREST` 整数倍像素渲染。
+核心架构边界：
+- **严格 MVC 单向流**：视图层只读 `GameModel.snapshot()` 副本并发出信号，不直接修改资源、情谊或读写存档；所有互动、迎新确认与信物佩卸统一经 `GameController.perform()` 调用 `GameModel.execute()` 重新校验落盘。
+- **零遮挡与节能静默**：`CampVillagers` 保持 `mouse_filter = MOUSE_FILTER_IGNORE` 不拦截建筑入口；窗口隐藏、离页或开启「减少动态效果」时自动暂停非必要补间与动画循环。
+- **克制「仅示代价」美学**：所有 NPC 界面遵循 `1120 × 700` 无顶栏固定画布、零外描边胡桃木/和纸材质、`TEXTURE_FILTER_NEAREST` 近邻像素渲染与无角标剧透准则——悬停付费器物仅浮出越前和纸代价签（`[图标] -N`），0 代价项不弹多余提示。
 
 ---
 
-## 模块与文件清单
+## 2. 模块与文件清单
 
 | 层级 | 文件路径 | 职责 |
 | --- | --- | --- |
-| 模型 | `scripts/models/camp_npcs.gd` | 10 位具名 NPC 与灵伴静态目录、情谊阈值/称号、情境对白路由、桌面角色映射（`role_to_npc_id`）及快照构造 |
-| 模型 | `scripts/models/game_model.gd` | `availability("npc_interact", ...)` 与 `_interact_npc()` 执行扣费、回礼、记账、图鉴收录与成就重算；在 `snapshot()` 输出 `camp_npcs` |
-| 模型 | `scripts/models/codex.gd` | 注册 `neighbors`（邻里卷）分卷、`codex_n_4` / `codex_n_10` 里程碑及 `record_neighbor_met` / `sync_from_progress` |
-| 模型 | `scripts/models/game_data.gd`、`scripts/models/achievements.gd` | 登记 4 项邻里成就及 `npc_met`、`npc_max_bond`、`npc_pet_whisperer` 判定口径 |
-| 存档 | `scripts/services/save_store.gd` | `CURRENT_VERSION = 10`；v9 → v10 平滑迁移、`npc_bonds` 与 `codex.neighbors` 白名单防篡改校验 |
-| 控制器 | `scripts/controllers/game_controller.gd` | 执行 `npc_interact` 后保存并调用 `view.show_npc_interaction_result(result)` 驱动桌面气泡与面板反馈 |
-| 视图（桌面） | `scripts/views/camp_villagers.gd` | 活态小人人口阶梯、人群/服饰/季节/天气/节庆/天象仿真、悬停微反应、`pick_npc_at` 与和纸对白气泡 |
-| 视图（桌面） | `scripts/views/camp_dock.gd` | 发出 `npc_clicked(npc_id)` 信号并将天气/节庆/天象状态同步至 `CampVillagers` |
-| 视图（交互） | `scripts/views/camp_npc_panel.gd` | `1120 × 700` 无描边「邻里茶话」专厅：群体筛选、双列名录、5× 像素展台、情谊进度、情境对白牌、三键互动与知交手记 |
-| 视图（立绘） | `scripts/views/camp_npc_portrait.gd` | 复用于「邻里茶话」与图鉴「邻里卷」的 NEAREST 整数倍像素角色/猫犬绘制器（含暗墨剪影模式与爱心/星点互动动效） |
-| 视图（集成） | `scripts/views/camp_management.gd`、`scripts/views/game_view.gd` | 挂载本阵第 4 厅 `neighbors`（檐廊条按钮 + 室内右上木札切换器 + `Q/E` 切厅）并串通桌面条 ↔ 邻里茶话 ↔ 异闻图鉴 |
-| 视图（图鉴） | `scripts/views/codex_card.gd`、`scripts/views/codex_page.gd` | 贴裱生态标本片（四隅宣纸裱角 + 汉字版号）、剪影/折角封缄、偏好/作息/知交手记考据托盘与「去拜访 →」 |
-| 美术 | `assets/ui/icons/source/achievements/npc_*.png` 及 `originals/`、`manifest.json` | 4 枚 96×96 色板合规像素成就徽章及 `achievement_badge.gd` 注册 |
-| 测试 | `tests/ui/test_camp_npcs.gd`、`tests/ui/test_camp_dock.gd`、`tests/ui/test_codex.gd`、`tests/ui/test_achievement_art.gd` | 模型、存档迁移、防篡改、桌面点击、邻里茶话、图鉴双向跳转、活态小人天气/人群行为与徽章像素验收 |
+| 契约 | `scripts/contracts/camp_npc_contract.gd` | 唯一契约真相源：动作 ID、14 动词、9 场所（含 `forge / shop`）、3 进茶亭、14 件实体器物枚举、payload 拼装器及 `validate_snapshot()` 校验器 |
+| 模型 | `scripts/models/camp_npcs.gd`、`scripts/models/camp_npc_roster_ext.gd` | 36 位具名 NPC 与灵伴静态目录（精炼和风短句对白）、5 档阶梯解锁、四时辰作息与零跨场景分身调度、夜间安眠/叫醒、16 对社交关系与双人评理（覆盖 28 人）、4 派系 Lv.3 赋能、4 系送行御守、12 节庆与 17 天气/5 天象绘马、逐档迎新队列追踪 |
+| 模型 | `scripts/models/camp_npc_keepsakes.gd` | 36 件 Lv.5 挚友信物目录（ID / NPC 双索引 O(1) 查询）、领取/佩带查询、`total_bonuses(state)` 双层轻松挂机/生活品质加成汇总（带软上限）与 `active_bonus_summary(state)` 生效摘要格式化 |
+| 模型 | `scripts/models/camp_npc_lines.gd` | 情谊三档问候 + 复聊轻逗（36 × 5 句）与营中大事派系贺词（4 × 4 句），全部 ≤16 字、零括号旁白 |
+| 模型 | `scripts/models/game_model.gd`、`scripts/models/bag_shop.gd`（主工作区） | 校验与执行 `npc_interact`、`npc_welcome_ack`、`bag_equip_keepsake`；将派系、御守与信物加成接入营产、强化、远征、沙漏与万屋 |
+| 模型/存档 | `scripts/models/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_store.gd` | 异闻图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`）白名单防篡改校验与旧档平滑迁移 |
+| 视图（像素画与器物） | `scripts/views/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`camp_npc_keepsake_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；14 件非矩形物理器物与代价签绘制；36 枚 `32×32` 挚友信物像素图标（接入主工作区 `ItemIcons`） |
+| 视图（交互与演出） | `scripts/views/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托、双人茶话轻抉择暗胡桃木托盘、本阵升级首次归庭非阻塞迎新入场动画与「新邻入营帖」 |
+| 视图（三进茶亭与全场景） | `scripts/views/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
+| 视图（跨页联动） | `scripts/views/expedition_page.gd`、`codex_page.gd`、`bag_page.gd`（主工作区） | 远征页右上角随风微摆送行御守；图鉴邻里卷「邻里羁绊」与「挚友信物」状态；随身行囊「信物」专属分类与 3 格「随身佩带」暗胡桃木条 |
+| 美术与测试 | `assets/ui/icons/source/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
 
 ---
 
-## 十位具名邻里与灵伴名录
+## 3. 36 位具名邻里与挚友信物全录
 
-数据唯一真相源为 `scripts/models/camp_npcs.gd::NPCS`。其中前 8 位在 **本阵 Lv.1** 即常驻可结识，**萤** 与 **玄海** 随本阵扩建解锁：
+数据唯一真相源：`camp_npcs.gd::NPCS`（14 核心邻里）+ `camp_npc_roster_ext.gd::EXTRA_NPCS`（22 扩建与町街邻里）+ `camp_npc_keepsakes.gd::KEEPSAKES`（36 件 1:1 挚友信物）。按本阵等级 5 档解锁：**Lv.1（20 人）→ Lv.6（+4，共 24 人）→ Lv.12（+4，共 28 人）→ Lv.21（+4，共 32 人）→ Lv.30（+4，共 36 人）**。
 
-| 序号 | ID | 姓名 · 头衔 | 分组 | 常驻设施 | 桌面 `villager_role` | 解锁等级 | 偏好赠礼（花费） | 寒暄回礼（每日限 3 次） | 趣闻回礼（第 1/3 次） |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 零壹 | `innkeeper_osuzu` | 阿铃 · 旅店女将 | 町民 | 居所町家 | `innkeeper` | Lv.1 | 松木柴薪（木材 ×15） | 金币 ×15 | 木材 ×8 |
-| 零贰 | `blacksmith_genzo` | 源藏 · 炉火铁匠 | 匠师 | 兵装炉坊 | `blacksmith` | Lv.1 | 粗炼铁锭（铁锭 ×3） | 金币 ×15 | 金币 ×12 |
-| 零叁 | `storyteller_soan` | 宗安翁 · 庭院说书长者 | 长者 | 本阵庭院 | `storyteller_elder` | Lv.1 | 清茶一盏（金币 ×25） | 木材 ×10 | 金币 ×15 |
-| 零肆 | `shrine_kaede` | 枫 · 守阁巫女 | 町民 | 功绩绘马阁 | `shrine_keeper` | Lv.1 | 净坛星尘（星尘 ×2） | 金币 ×15 | 金币 ×14 |
-| 零伍 | `child_komame` | 小豆 · 风车童子 | 町民 | 居所空地 | `play_child_a` | Lv.1 | 三色团子（金币 ×15） | 木材 ×10 | 金币 ×10 |
-| 零陆 | `watchman_tetsuzo` | 铁造 · 巡夜更夫 | 匠师 | 营地长街 | `watchman` | Lv.1 | 防风松明（木材 ×12） | 金币 ×15 | 木材 ×10 |
-| 零柒 | `pet_mikan` | 蜜柑 · 檐下橘猫 | 灵伴 | 居所暖檐 | `pet_cat` | Lv.1 | 晒干小鱼（金币 ×15） | 金币 ×12 | 金币 ×15 |
-| 零捌 | `pet_kohaku` | 琥珀 · 庭院柴犬 | 灵伴 | 町街草径 | `pet_dog` | Lv.1 | 耐咬皮绳（兽皮 ×2） | 木材 ×10 | 木材 ×12 |
-| 零玖 | `tea_maiden_hotaru` | 萤 · 茶屋花娘 | 町民 | 本阵茶亭 | `tea_maiden` | Lv.6 | 花蜜琥珀（琥珀 ×2） | 金币 ×18 | 金币 ×18 |
-| 拾 | `monk_genkai` | 玄海 · 云游行脚僧 | 长者 | 功绩阁长廊 | `chronicler` / `traveling_monk` | Lv.12 | 沉香灵灰（灵灰 ×2） | 金币 ×20 | 木材 ×14 |
+| 序号 | NPC ID | 姓名 · 头衔 | 派系 | 解锁 | 常驻建筑 | Lv.5 亲赠挚友信物（收录常驻 / 随身佩带） |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | `innkeeper_osuzu` | 阿铃 · 万屋女将 | 町民 | Lv.1 | 居所町家 | **黄杨算盘**（常驻：万屋寄售溢价 +1.5%；佩带：万屋采买折上折 −6%） |
+| 02 | `blacksmith_genzo` | 源藏 · 炉火铁匠 | 匠师 | Lv.1 | 兵装锻坊 | **红炉铁印**（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
+| 03 | `storyteller_soan` | 宗安翁 · 庭院说书长者 | 长者 | Lv.1 | 本阵庭院 | **评书折扇**（常驻：营地金木产出 +1.5%；佩带：每日茶兴上限 +1） |
+| 04 | `shrine_kaede` | 枫 · 守阁巫女 | 町民 | Lv.1 | 功绩阁 | **神乐巫铃**（常驻：星台秘银提速 +2%；佩带：星台秘银产出提速 +15%） |
+| 05 | `child_komame` | 小豆 · 风车童子 | 町民 | Lv.1 | 居所空地 | **彩纸风车**（常驻：远征结算金木 +1.5%；佩带：远征结算金木 +12%） |
+| 06 | `watchman_tetsuzo` | 铁造 · 巡夜更夫 | 匠师 | Lv.1 | 营地长街 | **巡夜铜灯**（常驻：时之沙漏收益 +2%；佩带：时之沙漏收益 +18%） |
+| 07 | `pet_mikan` | 蜜柑 · 檐下橘猫 | 灵伴 | Lv.1 | 居所暖檐 | **招财猫铃**（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
+| 08 | `pet_kohaku` | 琥珀 · 庭院柴犬 | 灵伴 | Lv.1 | 町街草径 | **编绳犬圈**（常驻：远征凯旋额外特产概率 +2%；佩带：远征凯旋额外衔回特产 +20%） |
+| 09 | `tea_maiden_hotaru` | 萤 · 茶屋花娘 | 町民 | Lv.6 | 本阵茶亭 | **樱花茶簪**（常驻：邻里情谊增速 +2%；佩带：全营邻里情谊获取 +15%） |
+| 10 | `monk_genkai` | 玄海 · 云游行脚僧 | 长者 | Lv.12 | 功绩阁长廊 | **古檀禅珠**（常驻：星台秘银提速 +2%；佩带：每日茶兴上限 +1） |
+| 11 | `herbalist_chizuru` | 千鹤 · 町街药师 | 町民 | Lv.1 | 药草晾檐 | **百草香囊**（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
+| 12 | `drummer_raizo` | 雷藏 · 演武鼓手 | 匠师 | Lv.1 | 演武道场 | **演武太鼓**（常驻：远征结算金木 +1.5%；佩带：远征结算金木 +12%） |
+| 13 | `carpenter_tatsukichi` | 辰吉 · 本阵栋梁 | 匠师 | Lv.6 | 本阵木作坊 | **栋梁墨斗**（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
+| 14 | `child_koume` | 小梅 · 捕萤童女 | 町民 | Lv.6 | 町街荷塘 | **金箔千纸鹤**（常驻：风雅珍玩掉率 +3%；佩带：每日双人茶话评理 +1 次） |
+| 15 | `steward_kurobe` | 九郎兵卫 · 本阵管事 | 长者 | Lv.1 | 本阵主殿 | **本阵黄铜仓钥**（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
+| 16 | `well_goro` | 五郎 · 汲水伙计 | 町民 | Lv.1 | 居所古井 | **青竹汲水瓢**（常驻：营地金木产出 +1.5%；佩带：围炉煮茶省木 −4） |
+| 17 | `neighbor_oharu` | 阿春 · 织布邻妇 | 町民 | Lv.1 | 居所长廊 | **手织蓝染布巾**（常驻：万屋寄售溢价 +1.5%；佩带：万屋寄售全品溢价 +10%） |
+| 18 | `tea_elder_moku` | 茂久翁 · 长椅茶客 | 长者 | Lv.1 | 本阵长椅 | **窑变粗陶茶碗**（常驻：邻里情谊增速 +2%；佩带：全营邻里情谊获取 +15%） |
+| 19 | `story_child_kanta` | 勘太 · 听书小童 | 町民 | Lv.1 | 本阵前院 | **绘卷木剑**（常驻：邻里情谊增速 +2%；佩带：每日打听风声上限 +1） |
+| 20 | `forge_hand_shinta` | 新太 · 运矿学徒 | 匠师 | Lv.1 | 兵装锻坊 | **精炼赤铜矿石**（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
+| 21 | `sparrer_kenji` | 健司 · 演武对练手 | 匠师 | Lv.1 | 演武道场 | **道场白布缠带**（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
+| 22 | `snow_worker_yohei` | 与平 · 铲雪壮工 | 町民 | Lv.1 | 本阵冬廊 | **老杉木炭火夹**（常驻：时之沙漏收益 +2%；佩带：时之沙漏收益 +18%） |
+| 23 | `snow_child_yuki` | 阿雪 · 堆雪童子 | 町民 | Lv.1 | 本阵雪庭 | **琉璃雪兔坠**（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
+| 24 | `leaf_woman_akine` | 秋音 · 扫叶清妇 | 町民 | Lv.1 | 本阵枫径 | **红枫押花书签**（常驻：邻里情谊增速 +2%；佩带：围炉煮茶省木 −4） |
+| 25 | `taiko_master_jin` | 仁助 · 擂鼓师兄 | 匠师 | Lv.6 | 演武鼓台 | **桧木双鼓槌**（常驻：远征结算金木 +1.5%；佩带：远征凯旋额外衔回特产 +20%） |
+| 26 | `herb_grandma_sae` | 佐江婆 · 晒药采娘 | 匠师 | Lv.12 | 居所药棚 | **银杏干草药罐**（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
+| 27 | `bellows_boy_toru` | 彻 · 司炉风箱童 | 匠师 | Lv.12 | 兵装锻坊 | **铜嘴小火折**（常驻：装备强化省金 +1.5%；佩带：时之沙漏收益 +18%） |
+| 28 | `arena_kid_ryota` | 良太 · 演武学童 | 町民 | Lv.12 | 演武看台 | **道场小旗**（常驻：远征凯旋额外特产概率 +2%；佩带：远征结算金木 +12%） |
+| 29 | `market_woman_kayo` | 加代 · 市集货娘 | 町民 | Lv.21 | 町街货摊 | **行商铜砝码**（常驻：万屋招货省金 −3%；佩带：万屋手摇招货省金 −25%） |
+| 30 | `guard_toranosuke` | 虎之助 · 本阵门卫 | 匠师 | Lv.21 | 本阵城门 | **门卫木牌腰札**（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
+| 31 | `lantern_ayane` | 绫音 · 提灯巫女 | 町民 | Lv.21 | 功绩灯廊 | **朱漆纸灯坠**（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
+| 32 | `arena_master_gan` | 岩翁 · 道场老拳师 | 长者 | Lv.21 | 演武宗席 | **磐石练功印**（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
+| 33 | `wandering_monk_ku` | 空海师 · 云游苦行僧 | 长者 | Lv.30 | 居所禅院 | **星纹锡杖头**（常驻：星台秘银提速 +2%；佩带：星台秘银产出提速 +15%） |
+| 34 | `banner_man_kage` | 景胜 · 掌旗武士 | 匠师 | Lv.30 | 本阵旗台 | **织金家纹旗穗**（常驻：远征凯旋额外特产概率 +2%；佩带：远征凯旋额外衔回特产 +20%） |
+| 35 | `noble_lady_fuji` | 藤夫人 · 雅席贵妇 | 町民 | Lv.30 | 功绩雅席 | **紫藤莳绘香盒**（常驻：万屋采买折上折 −1%；佩带：万屋寄售全品溢价 +10%） |
+| 36 | `festival_child_maru` | 小丸 · 祭典欢童 | 町民 | Lv.30 | 功绩祭坪 | **祭典金鱼面具**（常驻：邻里情谊增速 +2%；佩带：每日打听风声上限 +1） |
 
 ---
 
-## 情谊成长、互动动作与情境对白
+## 4. 情谊成长、每日茶兴与全部互动协议
 
-### 情谊等级（`BOND_THRESHOLDS`）
+### 4.1 情谊等级（`BOND_THRESHOLDS`）
 
-单角色情谊值上限记为 `9999`，按累计情谊值划分为 6 档（Lv.0–Lv.5）：
+单角色情谊值上限 `9999`，共分 6 档：
 
-| 情谊等级 | 所需累计情谊 | 称号 | 玩法解锁 |
+| 等级 | 累计情谊 | 称号 | 解锁内容 |
 | --- | --- | --- | --- |
-| Lv.0 | 0 | 萍水相逢 | 首次互动即标记为「已结识」并收录进图鉴「邻里卷」 |
-| Lv.1 | 20 | 初识 | 解锁第 3 项互动 **听闻趣事（`story`）** |
-| Lv.2 | 50 | 熟络 | — |
-| Lv.3 | 100 | 知交 | 解锁该角色深层 **知交手记**（邻里茶话与图鉴同步展示）；双灵伴达 Lv.3 解锁秘闻「猫狗双全」 |
-| Lv.4 | 180 | 莫逆 | — |
-| Lv.5 | 300 | 营地挚友 | 任意一位达到即解锁成就 **莫逆之交** |
+| Lv.0 | 0 | 初见 | 首次互动即结识并收录进图鉴「邻里卷」；问候为「生疏」语气 |
+| Lv.1 | 20 | 初识 | 开放 **对酌（`toast`）** |
+| Lv.2 | 50 | 熟络 | 开放 **请教（`lesson`）**；问候切为「熟络」语气 |
+| Lv.3 | 100 | 知交 | 解锁深层 **知交手记**；计入 **四大派系常驻赋能**；开放每日择一 **送行御守（`charm`）**；双灵伴达 Lv.3 解锁秘闻「猫狗双全」 |
+| Lv.4 | 180 | 莫逆 | 耗茶兴的 **场所互动 / 雅玩 / 对酌 / 请教 / 共赏回礼翻倍**（`GENEROUS_REWARD_MULT = 2`，不含心愿、托付与问候小礼）；问候切为「挚友」语气 |
+| Lv.5 | 300 | 挚友 | 解锁成就 **莫逆之交**；开放该邻里专属 **0 代价桐木礼匣亲赠信物（`keepsake`）** |
 
-### 三项克制互动（`GameModel._interact_npc`）
+> 未达等级的对酌 / 请教器物在茶案与小茶托上**静默隐藏**（`curated_extra_verbs(..., bond_level)`），模型层 `availability()` 同样拒绝（`需「初识」后方可对酌` / `需「熟络」后方可请教`）。
 
-所有互动统一通过 `GameModel.execute("npc_interact", "<npc_id>@<verb>")` 触发：
+### 4.2 全部 14 项互动动作与 14 件非矩形物理器物
 
-| 动作 `verb` | 情谊增量 | 前置条件与消耗 | 经济回礼约束（防破坏挂机经济平衡） |
-| --- | --- | --- | --- |
-| `talk`（寒暄/摸头） | +12 | 本阵达到该角色 `unlock_camp`；无消耗 | 全营地每日（按 `journey_day()` 刷新）前 **3 次**（`DAILY_TOKEN_CAP = 3`）附带小额回礼并记入账本；超出后仍可免费寒暄增进情谊 |
-| `gift`（赠偏好物） | +35 | 本阵已解锁且金币/木材/对应材料充足 | 立即扣除 `gift_cost`（金币/木材记入账本），播放专属谢礼对白与爱心/星点反馈 |
-| `story`（听闻趣事） | +18 | 本阵已解锁且该角色情谊 ≥ **Lv.1 初识** | 轮播该角色 3 段风物趣闻；仅每名角色的 **第 1 次与第 3 次**（`story_index in [0, 2]`）发放一次性趣闻回礼，杜绝无限刷资源 |
+所有互动统一经 `GameModel.execute("npc_interact", payload)` 校验执行，以**营历日（`journey_day()`，现实 20 分钟 = 1 日）**与 **每日茶兴（默认 `6` 盏，信物加成最高 `8` 盏）**控制节律：
 
-执行成功后的返回字典供控制器转发给 `GameView.show_npc_interaction_result(result)`：
+| 动作 `verb` | 物理器物（`CampTeaArtifacts`） | 情谊变化 | 代价与营历日限制 | 玩法效果与反馈 |
+| --- | --- | --- | --- | --- |
+| `greet`（兼容旧 `talk`） | `seal_hanko` → `teacup_poke` | +10 / 复聊 +0 | 首次耗 **1 茶兴**（每人每日 1 次）；复聊 **0 代价** | 每日全营前 3 次附小额回礼；计满后切为青瓷茶碗随时 0 代价轻逗 |
+| `play` | `omikuji_box` | +12 ~ +16 | 耗 **1 茶兴**，每人每日 1 次 | 角色专属茶亭雅玩小戏，确定性吉签/绝技评价与回礼 |
+| `gift` | `furoshiki_bundle` | +20 / 心愿 +35 | **仅耗物资（0 茶兴）**，每人每日 1 次 | 每日随机 2 位高亮「今日心愿」（赤红锦缎 + 金熨斗折纸角），命中附心愿回礼 |
+| `favor` | `favor_scroll` | +22 | **仅耗换物物资（0 茶兴）**，每日随机 2 位发布，每人每日 1 次 | 以富余金/木置换铁锭、星尘、兽皮、琥珀、灵灰等紧缺料 |
+| `toast` | `sake_cup` | +16 ~ +24 | 需 **Lv.1**；耗 **1 茶兴 + 金币 ×12~18**，每人每日 1 次 | 按身份差异化（对酌小饮 / 烹茶夜话 / 共饮甜茶 / 赏小零嘴）并附稀有回礼 |
+| `lesson` | `craft_lesson` | +15 ~ +25 | 需 **Lv.2**；耗 **1 茶兴 + 轻物资**，每人每日 1 次 | 请教淬火/木艺/辨草/演武/驯宠/古策，有几率顿悟暴击返还锻造料 |
+| `rumor` | `rumor_fan` | +8 | **仅耗金币 ×16（0 茶兴）**，全营每日上限 `3` 次（信物可至 `5` 次） | 揭示今日未完成心愿、小托付或下档扩建远客风声 |
+| `charm` | `omamori_charm` | +6 | 耗 **1 茶兴**；需 Lv.3+「知交」，**全营每日择一 1 次** | 赐予对应派系送行御守，当日悬于「远征」页右上角实时生效，领毕全营隐去 |
+| `keepsake` | `keepsake_box` | +0 | **0 代价**（无代价签）；需 Lv.5「挚友」，**每人限 1 次** | 亲赠该邻里专属 `32×32` 挚友信物收入行囊「信物」栏位，零弹窗静谧收匣 |
+| `moment:<key>` | `ema_plaque` | +18 | 耗 **1 茶兴**；仅当实时节庆/天象/天气契合时显现，每人每日 1 次 | 触发 12 节庆 / 17 天气 / 5 天象专属手绘绘马与应景回礼 |
+| `venue:<venue_id>` | `seal_hanko` → `teacup_poke` | +14（庭院 +12）/ 复聊 +0 | 首次耗 **1 茶兴**（每人每日 1 次），复聊 **0 代价** | 在全 6 处实时建筑触发场所专属动作、台词与物资回礼 |
+| `wake` | `wake_bell` | **−5**（下限 0） | **0 茶兴**，仅深夜安眠时显现；悬停仅示 `[碎心] -5` | 叫醒安眠邻里并触发抱怨短句 |
+| `all@tea_party` | `brazier_kettle` | 全员 +6 | 耗 **2 茶兴 + 木材 ×10**（信物最低 −6 降至 ×4），全营每日 1 次 | 全廊所有已解锁邻里同步雀跃干盏，一次性群增情谊 |
+| `all@dilemma:<pair_id>:<a\|b>` | 桧木评理签（`CampNpcDilemmaTray`） | 支持方 +22 / 另方 −3 | 耗 **1 茶兴**；全营每日上限 `2` 次（信物可至 `3` 次） | 同场社交对之间浮现朱金「议」字木印；支持方赠厚礼并永久解锁图鉴「邻里羁绊」 |
+
+> 第 14 件常驻 0 代价器物 `codex_book`（线装《邻里卷》小册）在 `CampNeighborDossier` 与 `CampNpcQuickMenu` 中一键直达异闻图鉴并挂载「返回邻里」书签。
+
+### 4.3 `execute("npc_interact", ...)` 返回协议
+
+成功时统一返回只读反馈字典，经 `GameController` 转发至 `GameView.show_npc_interaction_result(result)` 驱动气泡、粒子与展台反应：
 
 ```gdscript
 {
 	"ok": true,
-	"npc_id": String,
-	"verb": "talk" | "gift" | "story",
-	"newly_met": bool,
-	"bond_delta": int,
-	"bond": int,
-	"bond_level": int,
-	"bond_title": String,
+	"npc_id": String,          # 单个邻里 ID，或 tea_party 时的 "all"，或 dilemma 时的胜出方 ID
+	"verb": String,            # 归一化展示动词（如 "wish_gift" / "repeat" / "keepsake" / "dilemma" / "tea_party"）
+	"raw_verb": String,        # 原始调用动词（如 "venue:storehouse" / "moment:occasion:hanami"）
+	"bond_delta": int,         # 实际情谊增减（已叠加信物 bond_gain 倍率）
+	"bond": int,               # 更新后累计情谊（单人动作）
+	"bond_level": int,         # 更新后等级 0..5（单人动作）
+	"bond_title": String,      # 更新后称号
 	"leveled_up": bool,
-	"story_index": int,
-	"reward_text": String,
+	"newly_met": bool,
+	"already_counted": bool,
+	"wish_hit": bool,
+	"woken": bool,
+	"play_great": bool,        # 暴击评价 / 领御守 / 领信物 / 评理时为 true
+	"play_tag": String,        # 评价或器物短签（如 "神算无差" / 信物名）
+	"custom_line": String,     # 专属情境对白 / 挚友亲赠寄语
+	"reward_text": String,     # 格式化回礼文案
+	"partner_id": String,      # 仅 dilemma：另一方 ID
+	"partner_delta": int,      # 仅 dilemma：另一方情谊变化（-3..0）
+	"partner_line": String,    # 仅 dilemma：另一方委屈短句
+	"guests": Array[String],   # 仅 tea_party：全体受惠邻里 ID
+	"line_day": int,           # 择句用营历日
+	"line_index": int,         # 复聊轻逗轮换序号（累计 talks）
+	"news_kind": String,       # 当日首次问候命中的营中大事（expedition / duel / recruit / camp），否则为空
 }
 ```
 
-### 情境对白优先级（`CampNpcs.contextual_line`）
+### 4.4 情境对白优先级（`CampNpcs.contextual_line` / `feedback_line`）
 
-寒暄与桌面点击气泡根据实时环境上下文 `env = {weather_mode, phase, phenomenon, summer_sun}` 按严格优先级择句：
+视图统一调用 `CampNpcs.feedback_line(result, env)`：有 `custom_line` 直接使用，否则按回传的 `bond_level / line_day / line_index / news_kind` 择句：
 
-1. 若 `verb == "gift"` → 返回该角色 `gift_reply`；
-2. 若 `verb == "story"` → 按 `story_index % stories.size()` 轮播 `stories`；
-3. 否则在 `greetings` 字典中依次匹配：
-   `active_phenomenon`（`rainbow` / `blood_moon` / `fireflies` / `meteors` / `full_moon`）
-   → `late_night`（深夜）
-   → 天气态 `rain`（涵盖 `rain / moderate_rain / severe / lightning`）/ `snow`（`light_snow`）/ `fog`
-   → `summer_sun`（晴暖夏日撑伞时段）
-   → `evening`（傍晚）
-   → `clear`（默认晴日）。
+1. `wish_gift` → `gift` → `favor` → `moment`；
+2. `repeat`：在原有复聊句与 `CampNpcLines.BOND_LINES` 的 2 句轻逗间按 `line_index` 轮换；
+3. 当日首次问候且有 **营中大事**（`news_kind`）→ 按派系贺词（`CampNpcLines.NEWS_LINES`，4 事件 × 4 派系）；
+4. `phenomenon`（彩虹/赤月/流萤/流星/满月）→ `late_night` → 天气态（`rain` / `snow` / `fog`）→ `summer_sun`；
+5. 平常天时：按营历日交替 **情谊三档专属问候**（生疏 Lv.0–1 / 熟络 Lv.2–3 / 挚友 Lv.4–5，挚友档 2/3 概率）与 `evening` / `clear` 应时问候。
 
----
+旧版三参调用 `contextual_line(id, env, verb)`（`bond_level < 0`）保持原纯情境行为不变。
 
-## 桌面活态小人行为引擎（`camp_villagers.gd`）
+### 4.5 营中大事（`CampNpcs.record_news` / `news_today`）
 
-桌面营地条上的像素小人既是营地氛围载体，也是具名邻里在桌面上的直接化身。
-
-### 1. 人口阶梯与建筑驻留
-
-营地按本阵等级分为 5 档（`_camp_tier()`：`Lv.1–5` → Tier 0、`Lv.6–11` → Tier 1、`Lv.12–20` → Tier 2、`Lv.21–29` → Tier 3、`Lv.30+` → Tier 4）：
-
-- **驻点居民（`residents`）**：围绕 5 座建筑锚点生成（居所 5→9 人、兵装 2→3 人、本阵 4→8 人另加冬/秋季节专属角色、功绩阁 1→5 人、竞技场 2→5 人）。
-  - Lv.1 即保证 5 处设施皆有鲜活日常：居所门前女将清扫、打水工、闲聊女子与嬉戏孩童；兵装炉坊铁匠打铁与搬运矿石学徒；本阵管事、长椅茶客与 **庭院说书长者 + 听书孩童**；功绩阁守阁巫女；竞技场对练武者。
-- **跨建筑通勤行人（`commuters`）**：数量由 `clampi(8 + int(camp_level / 3), 8, 20)` 决定，从 Lv.1 的 8 名平滑增至 Lv.39 的 20 名；叠加常驻居民后，白日晴天总户外人数从 **Lv.1 约 22 人** 成长至 **Lv.39 约 50 人**。
-- **陪伴组合场景**：
-  - **牵手漫步母子（`mother_child`）**：晴朗/轻雾白日结伴慢行，夏日晴暖时共遮一柄和纸太阳伞；大风/严寒/浓雾或临夜时分开避归。
-  - **雨中共伞同行（`shared_umbrella`）**：小雨白日/黄昏出现一对共撑朱红油纸伞缓步穿行的同伴。
-- **村落灵伴（`pets`）与巡夜更夫（`watchman`）**：
-  - 橘猫 **蜜柑** 常驻居所暖檐打盹/巡步（低温 `< 4 °C`、雨雪或深夜入室；傍晚 ≥ `6 °C` 且 `20:10` 前可留户外）。
-  - 柴犬 **琥珀** 常驻居所草径陪孩童奔跑，且在 **温和白日小雪（`weather_id == 4`）** 时会留在雪地扑雪玩耍；雨天、浓雾、大风、严寒、傍晚及深夜入室。
-  - 巡夜更夫 **铁造** 于深夜 `late_night` 独挑油灯敲击木柝巡遍长街（仅极端恶劣天气回屋）。
-
-### 2. 四类人群、16 种服饰与四季/节庆换装
-
-- **人群细分（`archetype`）**：`man`（男人）、`woman`（女生）、`elder`（老人，银发胡须/发髻与慢速步态）、`child`（小孩，矮身形、高步频与风车/捕虫网/三色团子道具）。
-- **基础服饰与动态换装（`_effective_garment` / `_seasonal_tunic`）**：
-  - 覆盖 `happi`（法被）、`haori`（羽织）、`apron`（工匠围裙）、`hakama`（武士宽袴）、`ronin_cloak`（旅人披风）、`mino`（雨雪草编蓑衣）、`kosode`（小纹和服）、`furisode`（长振袖）、`kappogi`（割烹着）、`miko`（巫女服）、`shawl`（秋冬披肩）、`hanten`（棉半缠）、`haori_elder`（长者羽织）、`monk_robe`（素袍）、`jinbei`（夏日甚平）、`festival_vest`（花襟小褂）、`winter_coat`（冬日棉袄）。
-  - **雨雪自适应**：未打伞的户外男性在雨/中雨/小雪中自动换穿草编蓑衣 `mino`。
-  - **温季自适应**：冬季或 `temperature <= 4 °C` 时孩童换冬袄、长者换棉半缠，非巫女/蓑衣角色自动佩戴冬日围巾（老少在 `<= 7 °C` 即提前围巾保暖）；夏季或 `>= 26 °C` 时孩童换甚平、衣色整体微调清爽，秋季则偏向暖枫色调。
-- **节庆、事件与节气微装扮（`set_occasion`）**：响应营地 8 大节庆、4 类特殊事件与节气微饰——圣诞帽/礼盒（`christmas`）、女巫帽/狐面/南瓜提桶（`halloween`）、狐面/红钵卷/金扇（`summer_matsuri`）、樱花冠（`hanami`）、兔耳灯笼（`mid_autumn`）、祈愿短册（`tanabata`）、商队行囊（`caravan_market`）、篝火杯盏（`bonfire_feast`）以及春风放纸鸢线轴（`term_decor == "kite"`）。
-
-### 3. 天气、温度、风力、昼夜与特殊天象响应矩阵
-
-| 环境条件 | 判定阈值（源码口径） | 活态小人与灵伴行为 |
-| --- | --- | --- |
-| 晴暖夏日（太阳伞） | `is_summer_sun()`：`clear`、白日 `07:30–17:30`、`|wind| < 0.55`、`cloud_cover < 0.72`、夏季或 `>= 26 °C` | 女生与 `>= 27.5 °C` 的长者撑起 5 色和纸 **太阳伞**（母子共遮一伞），男丁摇扇，孩童执风车/捕虫网/团子 |
-| 大风 / 严寒 / 酷暑 | `|wind| >= 0.55` / `<= -6 °C` / `>= 32 °C` 白日 | 优先护送老人、孩童与猫犬入室避险；长椅茶客除外仍留阴处歇脚 |
-| 浓雾 | `weather_id == 13` | 孩童与柴犬入室，成年居民与行人继续在雾中慢行 |
-| 小雨 / 中雨 | `rain` / `moderate_rain` | 常驻居民、老人、孩童与猫犬全部入室；仅保留 2–6 名成年通勤行人撑迎风倾斜的 **4 色油纸伞**（含一对共伞同行者） |
-| 小雪 | `light_snow` | 老人与橘猫入室；成年行人撑油纸伞或穿草编蓑衣戴积雪斗笠；冬袄玩雪孩童与柴犬在白日温和雪中嬉戏；冬雪积深 `> 0.10` 时出现铲雪工与堆雪人孩童 |
-| 干雷暴 | `lightning` | 老少与猫犬入室，仅留极少数成年守卫与急行行人 |
-| 极端恶劣天气 | `Calendar.is_severe_weather(...)`（含风暴/暴雪/风力 ≥ 75%） | **全员（含巡夜更夫与猫犬）撤回室内，户外 0 人** |
-| 傍晚（`evening`） | 黄昏转夜 | 非夜间岗位与老少回屋，保留夜间值守与晚归行人且全员提灯；夏夜流萤/满月/节庆夜允许对应观赏人群留驻至 `20:30` / `22:00` |
-| 深夜（`late_night`） | 宵禁后至破晓前 | 全街静谧，仅余巡夜更夫 **铁造** 提灯击柝巡行 |
-| 雨后彩虹 | `phenomena.x >= 0.18` 且白日 | 仰望天空、孩童跳跃欢呼、彩光星点飘浮 |
-| 夏夜流萤 | `phenomena.w >= 0.20` 且夜幕降临 | 孩童追逐流萤、女生驻足观赏 |
-| 新月流星 / 满月 | `phenomena.y >= 0.20` / `moon_illumination >= 0.90` | 驻足仰望观星或赏月（长者、巫女、茶娘等 `moon_viewer`） |
-| 望夜赤月 | `phenomena.z >= 0.20` | 老人、孩童与猫犬立即避归室内；留守成人显露敬畏戒备姿态，更夫加密击柝 |
-
-### 4. 悬停微回应与桌面点击寻人
-
-- **悬停微回应（`trigger_hover_probe`）**：鼠标在营地条上方划过时，半径 `22 px` 内的户外居民、行人或猫犬会以独立冷却触发轻挥手、点头、猫犬轻跳与细微光点；开启「减少动态效果」时自动关闭。
-- **点击直达邻里（`pick_npc_at`）**：在 `CampDock._gui_input()` 中，道路区域鼠标悬停具名角色时自动切换手型光标；左键（半径 `20 px`）或右键（半径 `24 px`）点击命中后发出 `npc_clicked(npc_id)`，在角色头顶浮现 3.2 秒无描边和纸对白气泡（`show_speech_bubble`），同时打开 **本阵 → 邻里** 并聚焦该角色。
+`GameModel` 在 **远征凯旋**（`grant_expedition_reward`）、**决斗首胜**（同上，首次通关决斗关）、**新人入团**（`recruit`）与 **营地扩建**（`upgrade_camp`）时记入 `npc_bonds.news_day / news_kind`；同日多件按 `决斗 > 扩建 > 入团 > 凯旋` 保留更醒目者。每位邻里仅在当日 **首次问候** 时说出贺词，纯文案、零数值影响。
 
 ---
 
-## 交互界面、成就与图鉴联动
+## 5. 活态社交网、派系赋能与送行御守（NPC 2.0）
 
-### 1. 本阵第四厅「邻里茶话」（`camp_npc_panel.gd`）
-
-- **入口**：本阵庭院底部檐廊条「邻里」、室内右上胡桃木札切换器「邻里」、室内键盘 `Q/E` 切厅、桌面营地条直接点击小人/猫犬、或异闻图鉴「邻里卷」详情里的「去拜访 →」。
-- **布局（`1120 × 700` 无描边和纸/胡桃木）**：
-  - 左侧名录：展示结识进度（`已结识 X / 10`）、今日寒暄回礼余量（`今日寒暄回礼余 N 次`）、5 枚群体筛选签（`全部 / 町民 / 匠师 / 长者 / 灵伴`）与双列角色卡（含整数倍像素头像、情谊称号、未解锁 Lv.6/Lv.12 灰墨剪影）。
-  - 右侧展台与详情：顶部 `5×` NEAREST 像素角色展台（内嵌 `邻里图鉴 →` 入口与互动爱心/星点反馈）、情谊进度条、动态天气/天象情境对白牌、三键互动栏、小传、作息与天时说明及 Lv.3 知交手记。
-
-### 2. 四项邻里成就与 96×96 像素徽章
-
-在 `game_data.gd::ACHIEVEMENTS` 与 `achievements.gd` 新增 4 项邻里成就（详情同步于 [成就系统](ACHIEVEMENTS.md)）：
-
-| 成就 ID | 名称 | 分卷 | 判定口径 | 目标 | 奖励 |
-| --- | --- | --- | --- | --- | --- |
-| `npc_first_greet` | 初闻烟火 | 扎下营盘（Stage 1） | `kind: "npc_met"` | 结识 1 位营地邻里或灵伴 | 金币 ×60 |
-| `npc_meet_all` | 满城故交 | 磨砺自身（Stage 2） | `kind: "npc_met"` | 结识并收录全部 10 位邻里与灵伴 | 木材 ×180 |
-| `npc_best_friend` | 莫逆之交 | 远行千里（Stage 3） | `kind: "npc_max_bond"` | 任意邻里情谊达到 Lv.5 营地挚友 | 金币 ×400 |
-| `npc_pet_whisperer` | 猫狗双全 | 秘闻（Stage 4 隐藏） | `test: "npc_pet_whisperer"` | 橘猫蜜柑与柴犬琥珀情谊均达 Lv.3 知交 | 金币 ×260 |
-
-4 枚像素徽章位于 `assets/ui/icons/source/achievements/npc_{first_greet,meet_all,best_friend,pet_whisperer}.png`（附 `originals/` 512×512 原图、`.import` 与 `manifest.json` SHA-256 校验），严格遵守 96×96 二值 Alpha、11 色专属色板与 `80 px` 视觉居中约束（由 `tests/ui/test_achievement_art.gd` 自动验收）。
-
-### 3. 异闻图鉴 3.0「邻里卷」（`codex.gd` / `codex_card.gd` / `codex_page.gd`）
-
-- 登记于 `Codex.VOLUMES` 第三位（`monsters` → `humans` → `neighbors` → `almanac`），在胡桃木匣顶沿呈现露耳书签「邻里卷」及未读朱红圆点。
-- **贴裱生态标本片**：复用图鉴 3.0 的四隅宣纸裱角与汉字版号（`零壹`–`拾`）；已结识角色以彩色 NEAREST 像素立绘展示并带情谊角标（如 `Lv.3`），未结识与未解锁（`Lv.6` / `Lv.12`）角色均以暗墨剪影 + 折角封缄 + `？？？` 呈现，检索时绝不泄露未结识姓名。
-- **右侧考据托盘**：展示角色分组与版号、5× 像素展台、情谊称号、**偏好** / **作息与天时** / **知交手记**，并提供 **「去拜访 →」** 按钮一键跳转回「邻里茶话」；从「邻里茶话」跳入时顶部显示 **「返回邻里」** 按钮并支持 `Esc` 逐层返回。
-- **图鉴里程碑**：`codex.gd::MILESTONES` 同步注册 `codex_n_4`（初闻烟火，结识 4 人，金币 ×80）与 `codex_n_10`（十里芳邻，结识全部 10 人，金币 ×240 + 木材 ×160）。
+- **16 对具名关系（`CampNpcRosterExt.SOCIAL_PAIRS`，覆盖 28 位邻里）**：源藏↔新太（师徒）、宗安翁↔勘太（爷孙）、阿铃↔蜜柑（主宠）、雷藏↔健司（同袍）、枫↔秋音（同门）、小豆↔勘太（玩伴）、五郎↔阿春（同僚）、琥珀↔铁造（巡夜）、萤↔阿铃（茶友）、玄海↔枫（知音）、佐江婆↔千鹤（药师师徒）、彻↔新太（炉坊同门）、岩翁↔良太（拳缘）、与平↔阿雪（雪友）、虎之助↔景胜（同袍）、九郎兵卫↔加代（账友）。每对至少有一个时辰清醒同处一室（回归测试逐对校验）；同建筑清醒同场时静默互抛对白气泡（零弹窗），并可点击两人间朱金 **「议」** 字木印进入 `CampNpcDilemmaTray` 轻抉择。
+- **个人天时共赏**：核心 14 人写在 `BASE_NPCS.moments`，扩建 22 人集中于 `CampNpcRosterExt.EXTRA_MOMENTS`（每人 2 条，按人设挑选彩虹 / 流萤 / 满月 / 赤月 / 流星 / 小雪 / 雨 / 雾 / 盛夏），统一经 `CampNpcs.personal_moments_of(id)` 读取。
+- **每日心愿公平轮转（`daily_wish_ids`）**：步长取与已解锁人数互质的值，确保每位邻里都会轮到「今日心愿」（60 营历日内每人 3–4 次）。
+- **四大派系 Lv.3「知交」常驻赋能（`CampNpcs.faction_blessings`）**：
+  - **町民**：营地金木基础产出 `+2%/人`（上限 `+16%`）；
+  - **匠师**：营地专属材料产出 `+3%/人`（上限 `+18%`）+ 装备强化省金 `+2%/人`（上限 `12%`）；
+  - **长者**：星台秘银提速 `+4%/人`（上限 `+16%`）+ 远征结算金币 `+3%/人`（上限 `+12%`）；
+  - **灵伴**：远征凯旋额外衔回特产概率 `+20%/只`（上限 `40%`）。
+- **每日择一送行御守（`CampNpcs.active_charm`）**：营火御守（町民：营产 `+10%` / 远征木 `+15%`）、锋刃御守（匠师：远征攻势 `+8%` / 强化省金 `+8%`）、慧眼御守（长者：远征金 `+18%` / 秘银速 `+12%`）、瑞兽御守（灵伴：远征必衔额外特产料 `×1`），静悬于「远征」页右上角随风轻摆。
 
 ---
 
-## 存档 v10 结构、迁移与防篡改校验
+## 6. 36 件满级挚友信物与随身行囊联动
 
-`scripts/services/save_store.gd` 现行格式为 `CURRENT_VERSION = 10`（`user://expedition_v1.json`），新增两处持久化块：
+- **领受仪式**：任意邻里达 **Lv.5（情谊 ≥ 300）** 且未领取时，`CampNeighborDossier` 与 `CampNpcQuickMenu` 显现 0 代价桐木红金水引礼匣 `keepsake_box`（`领信物`）；点击执行 `npc_interact` `<id>@keepsake` 收进行囊、播挚友亲赠短句与金光粒子，领毕礼匣静谧消失。
+- **双层混合效果与软上限（`CampNpcKeepsakes.total_bonuses`）**：
+  - **收录常驻光环**：全 36 件收入行囊即永久生效微幅轻松挂机与生活品质加成；
+  - **随身佩带特技（最多 3 槽）**：通过 `GameModel.execute("bag_equip_keepsake", "<ks_id>")` 自由佩带/卸下，激活茶兴上限 `+1`（上限 `+2`）、风声/茶话上限、围炉省木、沙漏增产、锻造省金、万屋折价/溢价/招货省金、珍玩掉率等特技；
+  - **零套利经济守卫**：主工作区 `BagShop` 将万屋总采买折扣硬上限锁定于 `22%`、总寄售溢价硬上限锁定于 `26%`，保证全品类（含今日特惠与阿铃 Lv.5）严格满足 `买价 > 卖价`。
+- **随身行囊「信物」专属分类（主工作区 `BagPage` / `BagShop` / `ItemIcons`）**：
+  - 位于 `CATEGORY_ORDER` 的「珍玩」之后（`全部 · 资材 · 补给 · 礼盒 · 珍玩 · 信物 · 兵装`），全信物 `sellable: false`，绝不进入万屋寄售柜；
+  - 切入「信物」时，左侧百宝匣顶部展开 3 格 **「随身佩带（X/3 · 已收 Y/36）」** 暗胡桃木条（点击即卸），下方同步展示实时 **生效总加成摘要**（`CampNpcKeepsakes.active_bonus_summary`，悬停见全项清单）；格子内已佩信物显示朱红 **`佩`** 角标，右侧展台竖印 **`信物`** 并于和纸折笺呈现亲赠挚友、精炼赠言、收录常驻、随身佩带、**「拜访挚友 ›」**（`neighbor_visit_requested` 直达本阵三进茶亭）与底部朱砂佩卸印；
+  - 行囊风物礼盒赠礼（`bag_use("gift_npc")`）通过 `BagShop.is_artisan_npc(npc_id)` 覆盖全部 11 位 `匠师`、自动叠加信物 `bond_gain` 增速、封顶 `9999` 情谊并实时触发成就校验与 Lv.5 信物可领提示；
+  - 异闻图鉴「邻里卷」详情同步显示 `挚友信物：已藏「XXX」` / `待领受` / `情谊满级亲赠`。
+
+---
+
+## 7. 跨建筑四时辰作息、三进障子茶亭与迎新演出
+
+### 7.1 全 9 处建筑场所零跨场景分身与夜间安眠
+
+- 全 36 位邻里均配置 **晨（05:30–10:30）/ 昼（10:30–16:30）/ 暮（16:30–21:00）/ 夜（21:00–05:30）** 四时辰动线，暴风雨/极端天气自动护送孩童入室；6 处实时漫游建筑（**本阵庭院 / 库房 / 招贤馆 / 居所町家 1F / 演武道场 / 功绩阁**）任一时辰均保持 `>= 2` 名邻里驻场且**绝不跨建筑分身**，另含 **兵装锻坊（`forge` · 源藏）**、**万屋商铺（`shop` · 阿铃）** 与 **茶亭（`veranda`）** 专属互动与内嵌加成角标。
+- 深夜时段（`22:00–05:30`，孩童 `21:00–05:30`）非夜班邻里切换为闭眼 `sleep` 帧与像素 `Zzz`，菜单仅以小月牙示意并呈现青铜摇铃 `wake_bell`（悬停仅示 `[碎心] -5`）。
+
+### 7.2 三进实景障子拉门与素面漆木茶案（`CampNeighborsStage` / `CampNeighborDossier`）
+
+- **三进独立画卷（`CampNeighborsArt`）**：全 36 位邻里分席入座于 **壹进·前廊茶席（0–11）↔ 贰进·花庭别苑（12–23，锦鲤莲池/曲桥/紫藤/踏石道）↔ 叁进·坊肆檐廊（24–35，町家黑瓦/多宝柜/靛蓝茶凳）**。
+- **线性实景障子拉门**：取消顶梁按钮，仅于顶梁中央留 3 颗 `3px` 哑光微石定位点；可推障子内缘嵌凹刻青铜「引手」，悬停顺滑微开透隔壁室暖光并浮出竖排和纸室名签，点击障子、`A/D`（`←/→`）或滚轮即触发 **0.25s 实景木格障子合拉转场**（壹进仅右可推、贰进双向可推、叁进仅左可推）。
+- **素面漆木茶案器物台**：点击任意邻里升起暗胡桃木漆案，左置素净越前和纸名刺（**36 位各异一字朱印**、五瓣梅纹、单行去处）与线装《邻里卷》，右置 3–5 件非矩形物理器物与自适应 6–8 颗哑光青瓷茶兴微点；左下角立起泥烧炭炉 + 南部铁瓶（`brazier_kettle`）。
+
+### 7.3 双段迎新入场演出与桌面小人气候响应
+
+- **本阵升级迎新（Lv.6 / 12 / 21 / 30）**：桌面 `CampVillagers` 先以暖金光环登场致意；玩家首次归返本阵庭院（`pending_welcome_tier > 1`）时，`CampWelcomeCeremony` 按未迎新最低档位**逐档**播 4 位新邻列阵步入演出与底部「新邻入营帖」（连升多档亦不遗漏任何新邻），确认或按 `Esc` 经 `npc_welcome_ack` 落盘至 `welcomed_tiers`。
+- **桌面小人气候矩阵（`CampVillagers`）**：覆盖晴暖夏日太阳伞（`is_summer_sun()`）、大风/严寒/酷暑护送老幼入室、浓雾、小雨/中雨 4 色油纸伞与共伞同行、小雪蓑衣斗笠与铲雪/堆雪孩童、干雷暴、极端天气全员归室（户外 0 人）、傍晚提灯、深夜铁造独巡及 5 大天象（彩虹/流萤/流星/满月/赤月）+ 12 节庆头饰装扮。
+
+### 7.4 四项邻里成就与异闻图鉴「邻里卷」
+
+- **成就（4 项，配 96×96 合规像素徽章）**：`npc_first_greet`（初闻烟火，结识 1 人）、`npc_meet_all`（满城故交，结识 10 人）、`npc_best_friend`（莫逆之交，任一邻里达 Lv.5）、`npc_pet_whisperer`（猫狗双全，蜜柑与小珀均达 Lv.3，秘闻）。
+- **图鉴「邻里卷」**：完整收录全部 **36 位**邻里（已识彩色立绘 + 未识/未解锁暗墨剪影与折角封缄，搜索不泄露姓名），含 `codex_n_4 / codex_n_10 / codex_n_14 / codex_n_24 / codex_n_36` 五档里程碑，支持与三进茶亭双向直达及「邻里羁绊」「挚友信物」状态展示。
+
+---
+
+## 8. 存档结构、旧档迁移与防篡改校验
+
+`scripts/services/save_store.gd` 通过 `_npc_bonds_block()` 严格校验并持久化 `npc_bonds`（现行 `SaveStore v15` 与旧版 v10–v14 兼容迁移）：
 
 ```json
 {
-  "version": 10,
   "npc_bonds": {
     "daily_tokens_day": 1,
     "daily_tokens_used": 0,
+    "tea_spirit_day": 1,
+    "tea_spirit_used": 0,
+    "rumor_day": 1,
+    "rumor_used": 0,
+    "dilemma_day": 1,
+    "dilemmas_done": [],
+    "seen_pairs": [],
+    "charm_day": 0,
+    "charm_npc_id": "",
+    "tea_party_day": 0,
+    "tea_parties": 0,
+    "favors_done": 0,
+    "venue_visits": 0,
+    "welcomed_tiers": [1],
+    "keepsakes": ["ks_innkeeper_osuzu"],
+    "equipped_keepsakes": ["ks_innkeeper_osuzu"],
+    "news_day": 5,
+    "news_kind": "recruit",
     "entries": {
-      "innkeeper_osuzu": { "met": true, "bond": 117, "talks": 1, "gifts": 3, "stories": 0 }
+      "innkeeper_osuzu": {
+        "met": true, "bond": 320, "talks": 6, "gifts": 4, "stories": 3,
+        "greet_day": 5, "gift_day": 5, "moment_day": 0, "moment_tag": "",
+        "play_day": 5, "favor_day": 0, "venue_day": 5, "venue_last": "residence",
+        "wake_day": 0, "toast_day": 0, "lesson_day": 0, "rumor_day": 0
+      }
     }
-  },
-  "codex": {
-    "monsters": {},
-    "humans": {},
-    "neighbors": {
-      "innkeeper_osuzu": { "met": true, "unread": false }
-    },
-    "claimed_milestones": []
   }
 }
 ```
 
-- **旧档迁移（v9 → v10）**：缺省 `npc_bonds` 自动补齐为 `CampNpcs.default_state()`，缺省 `codex.neighbors` 补齐为空字典，并运行 `Codex.sync_from_progress(migrated, false)` 对齐。
-- **白名单校验（`_npc_bonds_block` / `_codex_block`）**：拒绝未知 NPC ID、非法字段类型、越界数值（`bond` 范围 `0..9999`，互动计数 `0..99999`，`daily_tokens_used` 范围 `0..DAILY_TOKEN_CAP`），任何篡改判定为存档损坏并安全回退 `.bak` 备份。
+- **向后兼容迁移**：缺省 `npc_bonds` 自动补齐为 `CampNpcs.default_state()`；缺省 `welcomed_tiers` 按当前本阵等级安全回填；缺省 `keepsakes` / `equipped_keepsakes` / `dilemmas_done` / `seen_pairs` 默认补齐空数组；缺省 `news_day` / `news_kind` 补为 `0` / `""`。
+- **白名单防篡改**：拒绝未知 NPC ID、未知社交对 `pair_id`、未知信物 `ks_*` ID、未拥有却出现在 `equipped_keepsakes` 的信物、超过 3 槽的佩带列表、未知大事 `news_kind` 以及越界整型字段；校验不通过时判定损坏并自动回退 `.bak` 备份。
 
 ---
 
-## 扩展指南：如何新增一名具名邻里
+## 9. 扩展指南与验证验收命令
 
-如需扩展新邻里角色，按以下 6 步同步即可保持全链路一致：
-
-1. **模型定义**：在 `scripts/models/camp_npcs.gd::NPCS` 追加条目（唯一 `id`、`villager_role`、`unlock_camp`、`gift_cost`、`greetings`、`stories`、`bio`/`habit`/`bond_note`）。
-2. **桌面化身**：在 `scripts/views/camp_villagers.gd::_build_resident_specs()` 对应建筑与档位添加同 `role` 居民，并在 `role_to_npc_id()` 确认可映射。
-3. **像素立绘**：若使用了新帽饰/衣型/灵伴形态，在 `scripts/views/camp_npc_portrait.gd` 补齐对应绘制分支。
-4. **成就与图鉴目标**：若总数变化，同步核对 `game_data.gd` 中的 `npc_meet_all` 目标数、`codex.gd` 中的 `codex_n_10` 目标数与 `tests/ui/test_camp_npcs.gd` 断言。
-5. **成就徽章（如新增成就）**：在 `assets/ui/icons/source/achievements/` 生成 96×96 合规图与原图、登记 `manifest.json` 及 `achievement_badge.gd`，运行 Godot 无头导入。
-6. **回归验证**：运行下方专项验证脚本与素材布局检查。
-
----
-
-## 验证与验收命令
-
-测试均使用隔离临时存档，不读写玩家真实进度：
+新增一位具名邻里时按以下 6 步同步：
+1. **角色与作息**：在 `camp_npc_roster_ext.gd::EXTRA_NPCS`（或 `camp_npcs.gd::NPCS`）登记唯一 `id`、`villager_role`、`unlock_camp`、四时辰 `routine`、`gift_cost`、`play`/`favor` 与对白；
+2. **满级信物与图标**：在 `camp_npc_keepsakes.gd::KEEPSAKES` 补充 1:1 对应的 `ks_<id>` 条目及双层加成，并确认 `camp_npc_keepsake_icons.gd` 的 `shape` 与配色可正常输出 `32×32` 像素图；
+3. **桌面化身与立绘**：在 `camp_villagers.gd` 登记对应 `role` 与映射，如有新衣型/帽饰在 `camp_npc_sprites.gd` 补齐绘制；
+4. **契约与席位**：同步更新 `camp_npc_contract.gd::TOTAL_NPCS` 与 `camp_neighbors_stage.gd` 茶亭席位；
+5. **图鉴与测试**：更新 `codex.gd` 里程碑与 `tests/ui/test_camp_npcs.gd` 数量断言；
+6. **双端回归验收**（全部测试使用隔离存档，绝不读写玩家真实进度）：
 
 ```sh
-# 1. 素材目录结构校验
-python3 tools/check_asset_layout.py
+# 1. 素材布局与空白告警校验
+python3 tools/check_asset_layout.py && git diff --check
 
-# 2. 完整回归（含 test_camp_npcs / test_codex / test_camp_dock / test_achievement_art）
+# 2. 全量回归（含 test_camp_npcs / test_codex / test_camp_dock / test_achievement_art）
 Godot --headless --path . --script tests/test_runner.gd
-
-# 3. 单跑邻里专项（可按需与 test_codex / test_achievement_art / test_camp_dock 组合）
-# 入口脚本：tests/ui/test_camp_npcs.gd（由 test_runner.gd 自动调用）
 ```

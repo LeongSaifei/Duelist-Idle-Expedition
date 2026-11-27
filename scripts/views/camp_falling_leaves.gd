@@ -129,7 +129,9 @@ func _pile_surface(cell: int) -> float:
 	return _ground_y(cell) - floorf(sqrt(float(piles[cell])))
 
 func _ground_y(cell: int) -> float:
-	return 111.0 + 2.5 * sin(cell * 0.29)
+	var h := float(ground_image.get_height()) if ground_image != null else 16.0
+	var top := ground.position.y if ground != null else 95.0
+	return top + h - 3.5 + 2.0 * sin(cell * 0.29)
 
 func _lift_leaf() -> void:
 	# Sample a loose surface leaf. The downwind boundary collects leaves until the wind turns.
@@ -179,18 +181,22 @@ func _paint_cell(cell: int) -> void:
 	# Repaint just the changed pile. The entire ground strip costs one sprite to render.
 	var left := cell * CELL_PIXELS
 	ground_image.fill_rect(Rect2i(left, 0, CELL_PIXELS, ground_image.get_height()), Color.TRANSPARENT)
-	var base := _ground_y(cell) - ground.position.y
+	var img_w := ground_image.get_width()
+	var img_h := ground_image.get_height()
+	if img_w < 3 or img_h < 2:
+		return
+	var base := clampf(_ground_y(cell) - ground.position.y, 1.0, float(img_h - 1))
 	pile_peaks[cell] = 0.0
 	for i in piles[cell]:
 		var across := fposmod(cell * 0.39 + i * 0.618, 1.0)
 		var height := sqrt(float(i)) * (1.0 - 0.76 * absf(2.0 * across - 1.0))
-		var x := left + roundi(across * (CELL_PIXELS - 3))
-		var y := roundi(base - height)
+		var x := clampi(left + roundi(across * (CELL_PIXELS - 3)), 0, img_w - 3)
+		var y := clampi(roundi(base - height), 1, img_h - 1)
 		var tint := _leaf_color(fposmod(cell * 0.21 + i * 0.39, 1.0), pigments[cell * PILE_CAPACITY + i])
 		# Alpha stores local burial depth. Zero is reserved for transparent terrain.
-		tint.a = (2.0 + base - y) / 10.0
+		tint.a = clampf((2.0 + base - y) / 10.0, 0.05, 1.0)
 		ground_image.fill_rect(Rect2i(x, y, 3, 1), tint)
-		tint.a += 0.1
+		tint.a = minf(1.0, tint.a + 0.1)
 		ground_image.set_pixel(x + 1, y - 1, tint.lightened(0.15))
 		pile_peaks[cell] = maxf(pile_peaks[cell], tint.a)
 	ground_dirty = true

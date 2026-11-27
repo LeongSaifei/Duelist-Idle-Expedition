@@ -11,6 +11,8 @@ const ArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
 const ArtLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const ArtConfig = preload("res://scripts/battle_art/board_art_config.gd")
 const Effects = preload("res://scripts/battle_art/board_art_effects.gd")
+const NavTerrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
+const HurtGeo = preload("res://scripts/battle_core/point_circle/hurt_geometry.gd")
 var _art = ArtRenderer.new()
 var _art_clock := 0.0
 var _effects: Node2D
@@ -28,6 +30,13 @@ var _scene_ambient := Vector3.ONE
 var _frost_edge := 0.0
 const ARRIVAL_LIFE := .48
 signal camera_changed(zoom: float)
+signal deployment_drop_requested(hero_id: String, cell: Vector2i)
+signal bench_drop_requested(hero_id: String, cell: Vector2i)
+signal deployment_recall_requested(hero_id: String)
+signal deployment_feedback(reason: String)
+signal follow_unit_changed(unit_id: String)
+signal hovered_unit_changed(unit_id: String)
+signal pinned_unit_changed(unit_id: String)
 const MIN_ZOOM := 0.65
 const MAX_ZOOM := 3.0
 const HOME_ZOOM := 2.25
@@ -40,11 +49,51 @@ var _left_drag_pending := false
 var _left_drag_origin := Vector2.ZERO
 var _hovered_unit_id := ""
 var _focused_unit_id := ""
+var _follow_unit_id := ""
+var _pinned_unit_id := ""
 var _focus_tween: Tween
 var _camera_map_key := ""
+var _last_phase := ""
 var _last_view_size := Vector2.ZERO
 var _home_center := Vector2.ZERO
 var _camera_touched := false
+## 战前布阵拖拽态（仅 phase == "deploy" 生效，交战态绝不干扰镜头）。
+var _dragging_unit_id := ""
+var _dragging_hero_id := ""
+var _dragging_class_id := ""
+var _dragging_can_fixed := false
+var _dragging_range := 1.2
+var _dragging_origin_cell := Vector2i(-1, -1)
+var _drag_screen_pos := Vector2.ZERO
+var _drag_hover_cell := Vector2i(-1, -1)
+## 从底部纯备战席拖入棋盘时的实时预览态。
+var _bench_drag: Dictionary = {}
+var _settlement_actors_hidden := false
+var _actors_fade_tween: Tween
+## 悬停角色移动路径预览（只读复用点圆内核 Terrain 寻路与 Hurt 射程几何，零模拟副作用）。
+var _nav_terrain = null
+var _nav_map_key := ""
+var _path_cache_key := ""
+var _path_cache: Dictionary = {}
+
+func set_actors_visibility_for_settlement(hidden: bool, animate: bool = true) -> void:
+	_settlement_actors_hidden = hidden
+	if _actors_fade_tween != null:
+		_actors_fade_tween.kill()
+		_actors_fade_tween = null
+	var target := 0.0 if hidden else 1.0
+	if animate and _motion_enabled and is_inside_tree():
+		_actors_fade_tween = create_tween()
+		if is_instance_valid(_actors):
+			_actors_fade_tween.tween_property(_actors, "modulate:a", target, 0.20)
+		if is_instance_valid(_overlay):
+			_actors_fade_tween.parallel().tween_property(_overlay, "modulate:a", target, 0.20)
+	else:
+		if is_instance_valid(_actors):
+			_actors.modulate.a = target
+		if is_instance_valid(_overlay):
+			_overlay.modulate.a = target
+	queue_redraw()
 
 func _ready() -> void:
 	clip_contents=true
@@ -52,6 +101,7 @@ func _ready() -> void:
 	mouse_force_pass_scroll_events=false
 	focus_mode=Control.FOCUS_CLICK
 	get_window().focus_exited.connect(_cancel_pan)
+	mouse_exited.connect(_on_mouse_exited)
 	_effects=Effects.new();add_child(_effects);_effects.setup(self,_art)
 	_effects.motion_override=_motion_enabled
 	_effects.actor_light_changed.connect(_set_actor_light)
@@ -96,16 +146,24 @@ func set_camera_enabled(value: bool) -> void:
 	camera_enabled=value
 	if not value:_cancel_pan()
 
+func is_deploying() -> bool:
+	return String(snapshot.get("phase", "")) == "deploy"
+
+
 func reset_camera() -> void:
 	if _focus_tween != null:
 		_focus_tween.kill()
 		_focus_tween = null
-	_camera_touched=false
-	_frame_combat()
+	_set_follow_unit("")
+	_camera_touched = false
+	if is_deploying():
+		_frame_deployment()
+	else:
+		_frame_combat()
 	_cancel_pan();_refresh_camera()
 
 func is_camera_offset() -> bool:
-	return _camera_touched
+	return _camera_touched or not _follow_unit_id.is_empty()
 
 func set_focused_unit(id: String) -> void:
 	if _focused_unit_id == id:
@@ -115,16 +173,62 @@ func set_focused_unit(id: String) -> void:
 	if is_instance_valid(_overlay):
 		_overlay.queue_redraw()
 
+
+func _set_hovered_unit(id: String) -> void:
+	if _hovered_unit_id == id:
+		return
+	_hovered_unit_id = id
+	hovered_unit_changed.emit(id)
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+
+
+func set_pinned_unit(id: String) -> void:
+	if _pinned_unit_id == id:
+		return
+	_pinned_unit_id = id
+	pinned_unit_changed.emit(id)
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+
+
+func get_pinned_unit() -> String:
+	return _pinned_unit_id
+
+
+func get_hovered_unit() -> String:
+	return _hovered_unit_id
+
+
+func _set_follow_unit(id: String) -> void:
+	if _follow_unit_id == id:
+		return
+	_follow_unit_id = id
+	follow_unit_changed.emit(id)
+
+
 func focus_unit(id: String) -> void:
-	if not camera_enabled or snapshot.is_empty() or not _sprites.has(id):
+	if not camera_enabled or snapshot.is_empty() or not _sprites.has(id) or is_deploying():
+		return
+	# 再次点击已在跟镜中的队员：柔和解除跟镜并取消同目标定格
+	if _follow_unit_id == id:
+		_set_follow_unit("")
+		if _pinned_unit_id == id:
+			set_pinned_unit("")
+		queue_redraw()
 		return
 	var sprite: AnimatedSprite2D = _sprites[id]
 	if not is_instance_valid(sprite):
 		return
+	_set_follow_unit(id)
+	set_pinned_unit(id)
+	_camera_touched = true
 	var target_delta := size * 0.5 - sprite.position
 	if target_delta.length_squared() < 4.0:
+		queue_redraw()
 		return
-	_camera_touched = true
 	if _focus_tween != null:
 		_focus_tween.kill()
 		_focus_tween = null
@@ -140,6 +244,28 @@ func focus_unit(id: String) -> void:
 		_clamp_camera()
 		_refresh_camera()
 
+
+## 布阵态黄金全景居中构图：完整呈现 10×8 棋盘，底部为纯备战席留出洁净空间避免遮挡。
+func _frame_deployment() -> void:
+	view_zoom = 1.0
+	view_pan = Vector2.ZERO
+	if snapshot.is_empty() or size.x < 2 or size.y < 2:
+		return
+	var base := _base_board_rect()
+	var cell := base.size.x / float(maxi(1, _cols))
+	if cell <= 0.01:
+		return
+	var avail_w := maxf(120.0, size.x - 108.0)
+	var avail_h := maxf(100.0, size.y - 208.0)
+	var fit_w := avail_w / (float(_cols) * cell)
+	var fit_h := avail_h / (float(_rows) * cell)
+	view_zoom = clampf(minf(fit_w, fit_h) * 0.96, MIN_ZOOM, 1.85)
+	_home_center = Vector2(float(_cols) * 0.5, float(_rows) * 0.5)
+	var target_screen_center := Vector2(size.x * 0.5, size.y * 0.448)
+	view_pan = target_screen_center - (base.position + _home_center * cell - base.get_center()) * view_zoom - base.get_center()
+	_clamp_camera()
+
+
 func _frame_combat() -> void:
 	view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO
 	if snapshot.is_empty() or size.x<2 or size.y<2:return
@@ -150,20 +276,14 @@ func _frame_combat() -> void:
 		if first:bounds=Rect2(point,Vector2(.01,.01));first=false
 		else:bounds=bounds.expand(point)
 	if first:_home_center=Vector2(_cols,_rows)*.5
-	else:_home_center=bounds.get_center()-Vector2(0,.35)
+	else:_home_center=bounds.get_center()-Vector2(0,.18)
 	var base:=_base_board_rect();var cell:=base.size.x/maxi(1,_cols)
 	if not first:
-		var area:=bounds.size+Vector2(3.2,3.8)
+		var area:=bounds.size+Vector2(3.6,4.0)
 		view_zoom=clampf(minf(HOME_ZOOM,minf(size.x/(area.x*cell),size.y/(area.y*cell))),MIN_ZOOM,MAX_ZOOM)
-	view_pan=size*.5-(base.position+_home_center*cell-(base.get_center()))*view_zoom-base.get_center()
-	if not first:
-		# Spend spare vertical room on the northern architecture while retaining fighter scale.
-		var board:=_board_rect();var scaled_cell:=board.size.x/maxi(1,_cols)
-		var dressing := str(ArtConfig.settings(snapshot.get("map", {})).dressing)
-		var top: float = {"zen": -3.2, "woodland": -2.65, "fortress": -2.7, "minimal": -2.2}.get(dressing, -4.6)
-		var desired:=maxf(0.0,16.0-(board.position.y+top*scaled_cell))
-		var spare:=maxf(0.0,size.y-24.0-(board.position.y+bounds.end.y*scaled_cell))
-		view_pan.y+=minf(desired,spare)
+	# 真正居中收正交锋焦点，不再过度下推压向底边命牌区
+	var target_center := Vector2(size.x * 0.5, size.y * 0.515)
+	view_pan = target_center - (base.position + _home_center * cell - base.get_center()) * view_zoom - base.get_center()
 	_clamp_camera()
 
 func zoom_at(factor: float,at: Vector2) -> void:
@@ -179,6 +299,7 @@ func zoom_at(factor: float,at: Vector2) -> void:
 
 func pan_by(delta: Vector2) -> void:
 	if not camera_enabled or snapshot.is_empty():return
+	_set_follow_unit("")
 	_camera_touched=true
 	view_pan+=delta
 	_clamp_camera();_refresh_camera()
@@ -203,15 +324,44 @@ func _cancel_pan() -> void:
 	_panning=false
 	_pan_button = MOUSE_BUTTON_NONE
 	_left_drag_pending = false
+	_cancel_deploy_drag()
 	mouse_default_cursor_shape=Control.CURSOR_ARROW
 
-func _unit_at(at: Vector2) -> Dictionary:
+
+func _cancel_deploy_drag() -> void:
+	var dirty := not _dragging_unit_id.is_empty() or not _bench_drag.is_empty()
+	_dragging_unit_id = ""
+	_dragging_hero_id = ""
+	_dragging_class_id = ""
+	_dragging_can_fixed = false
+	_dragging_origin_cell = Vector2i(-1, -1)
+	_drag_hover_cell = Vector2i(-1, -1)
+	_bench_drag = {}
+	if not dirty:
+		return
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	_sync_sprites()
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+
+
+func _on_mouse_exited() -> void:
+	if _dragging_unit_id.is_empty() and not _hovered_unit_id.is_empty():
+		_path_cache_key = ""
+		_path_cache.clear()
+		_set_hovered_unit("")
+
+
+func _unit_at(at: Vector2, red_only := false) -> Dictionary:
 	if snapshot.is_empty():
 		return {}
 	var best: Dictionary = {}
 	var best_dist := 1e9
 	for unit in snapshot.get("units", []):
 		if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		if red_only and String(unit.get("team", "")) != "red":
 			continue
 		var id := _unit_key(unit)
 		var sprite: AnimatedSprite2D = _sprites.get(id)
@@ -224,27 +374,202 @@ func _unit_at(at: Vector2) -> Dictionary:
 			if d < best_dist:
 				best_dist = d
 				best = unit
+	# 若未直接点中立绘矩形，按所在格宽容命中任意存活单位（含敌方小体型魔物），令战前与战中悬停预览路径更跟手
+	if best.is_empty():
+		var hit_cell := ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), at)
+		var cell_best_dist := 1e9
+		for unit in snapshot.get("units", []):
+			if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
+				continue
+			if red_only and String(unit.get("team", "")) != "red":
+				continue
+			var pos: Vector2 = unit.get("position", Vector2.ZERO)
+			if Vector2i(floori(pos.x), floori(pos.y)) == hit_cell:
+				var center_px := _board_rect().position + pos * _cell_size()
+				var d := at.distance_squared_to(center_px)
+				if d < cell_best_dist:
+					cell_best_dist = d
+					best = unit
 	return best
 
 func _get_tooltip(at: Vector2) -> String:
 	if snapshot.is_empty():return tooltip_text
+	if not _dragging_unit_id.is_empty():
+		return ""
+	# 悬停单位时由右下角和纸信息卡承接完整读数，避免原生灰框与卡片打架
 	var unit := _unit_at(at)
 	if not unit.is_empty():
-		var visual := str(unit.get("visual", ""))
-		var uname := str(unit.get("name", ""))
-		if uname.is_empty():
-			uname = _library.title(visual)
-		var hp := maxi(0, roundi(float(unit.get("hp", 0.0))))
-		var max_hp := maxi(1, roundi(float(unit.get("max_hp", 1.0))))
-		var suffix := "（首领）" if bool(unit.get("boss", false)) else ""
-		return "%s%s · 生命 %d / %d" % [uname, suffix, hp, max_hp]
+		return ""
 	var cell:=ArtLayout.cell_at(_board_rect(),Vector2i(_cols,_rows),at)
+	if is_deploying():
+		var map_data: Dictionary = snapshot.get("map", {})
+		var t := ArtConfig.terrain(map_data, cell)
+		var dep := ArtRenderer.deployment(map_data, cell)
+		if t == "F" and dep == "1":
+			return "远程高台 · 弓手与法师可驻守固定射击"
+		if dep == "1":
+			return "我方部署区 · 拖入队员排兵布阵"
 	var hint:=ArtConfig.station_hint(snapshot.map,cell)
 	return tooltip_text if hint.is_empty() else hint
+
+
+func _deploy_hover_state(cell: Vector2i) -> Dictionary:
+	if snapshot.is_empty():
+		return {"valid": false, "swap": false, "recall": false, "reason": ""}
+	var map_data: Dictionary = snapshot.get("map", {})
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return {"valid": false, "swap": false, "recall": true, "reason": ""}
+	var t := ArtConfig.terrain(map_data, cell)
+	if ArtRenderer.deployment(map_data, cell) != "1":
+		return {"valid": false, "swap": false, "recall": true, "reason": ""}
+	if t == "#":
+		return {"valid": false, "swap": false, "recall": false, "reason": "此处为障碍地形"}
+	if t == "F" and not _dragging_can_fixed:
+		return {"valid": false, "swap": false, "recall": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+	var swap := false
+	for unit in snapshot.get("units", []):
+		if not unit is Dictionary or String(unit.get("team", "")) != "red":
+			continue
+		if _unit_key(unit) == _dragging_unit_id:
+			continue
+		var pos: Vector2 = unit.get("position", Vector2.ZERO)
+		var ucell := Vector2i(floori(pos.x), floori(pos.y))
+		if ucell == cell:
+			var origin_t := ArtConfig.terrain(map_data, _dragging_origin_cell)
+			if origin_t == "F" and not bool(unit.get("can_fixed", false)):
+				return {"valid": false, "swap": false, "recall": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+			swap = true
+			break
+	return {"valid": true, "swap": swap, "recall": false, "reason": ""}
+
+
+func _bench_hover_state(cell: Vector2i, data: Dictionary) -> Dictionary:
+	if snapshot.is_empty() or data.is_empty():
+		return {"valid": false, "swap": false, "reason": ""}
+	var map_data: Dictionary = snapshot.get("map", {})
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return {"valid": false, "swap": false, "reason": "请拖入左侧我方红区"}
+	var t := ArtConfig.terrain(map_data, cell)
+	if t == "#":
+		return {"valid": false, "swap": false, "reason": "此处为障碍地形"}
+	if ArtRenderer.deployment(map_data, cell) != "1":
+		return {"valid": false, "swap": false, "reason": "请拖入左侧我方红区"}
+	var can_f := bool(data.get("can_fixed", false))
+	if t == "F" and not can_f:
+		return {"valid": false, "swap": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+	var swap := false
+	for unit in snapshot.get("units", []):
+		if not unit is Dictionary or String(unit.get("team", "")) != "red":
+			continue
+		var pos: Vector2 = unit.get("position", Vector2.ZERO)
+		if Vector2i(floori(pos.x), floori(pos.y)) == cell:
+			swap = true
+			break
+	return {"valid": true, "swap": swap, "reason": ""}
+
+
+func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	if not is_deploying() or not data is Dictionary or String(data.get("kind", "")) != "bench_hero":
+		if not _bench_drag.is_empty():
+			_bench_drag = {}
+			queue_redraw()
+			if is_instance_valid(_overlay):
+				_overlay.queue_redraw()
+		return false
+	_bench_drag = data
+	_drag_screen_pos = at
+	_drag_hover_cell = ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), at)
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+	return true
+
+
+func _drop_data(at: Vector2, data: Variant) -> void:
+	if not is_deploying() or not data is Dictionary or String(data.get("kind", "")) != "bench_hero":
+		_bench_drag = {}
+		return
+	var target_cell := ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), at)
+	var state := _bench_hover_state(target_cell, data)
+	var hero_id := String(data.get("hero_id", ""))
+	_bench_drag = {}
+	_drag_hover_cell = Vector2i(-1, -1)
+	queue_redraw()
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+	if bool(state.valid) and not hero_id.is_empty():
+		sfx_requested.emit("wood", -15.0)
+		bench_drop_requested.emit(hero_id, target_cell)
+	else:
+		var reason := String(state.reason)
+		if not reason.is_empty():
+			deployment_feedback.emit(reason)
+
 
 func _gui_input(event: InputEvent) -> void:
 	if not camera_enabled or snapshot.is_empty():return
 	if event is InputEventMouseButton:
+		if is_deploying() and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var ally := _unit_at(event.position, true)
+				if not ally.is_empty():
+					_dragging_unit_id = _unit_key(ally)
+					_dragging_hero_id = str(ally.get("hero_id", _dragging_unit_id))
+					_dragging_class_id = str(ally.get("class_id", "warrior"))
+					_dragging_can_fixed = bool(ally.get("can_fixed", _dragging_class_id in ["archer", "mage"]))
+					_dragging_range = float(ally.get("range", 1.2))
+					var upos: Vector2 = ally.get("position", Vector2.ZERO)
+					_dragging_origin_cell = Vector2i(floori(upos.x), floori(upos.y))
+					_drag_screen_pos = event.position
+					_drag_hover_cell = ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), event.position)
+					mouse_default_cursor_shape = Control.CURSOR_DRAG
+					sfx_requested.emit("paper", -18.0)
+					queue_redraw()
+					if is_instance_valid(_overlay):
+						_overlay.queue_redraw()
+					accept_event()
+					return
+				var clicked_any := _unit_at(event.position, false)
+				if not clicked_any.is_empty():
+					var cid := _unit_key(clicked_any)
+					sfx_requested.emit("paper", -18.0)
+					set_pinned_unit("" if _pinned_unit_id == cid else cid)
+					accept_event()
+					return
+				elif not _pinned_unit_id.is_empty():
+					set_pinned_unit("")
+					accept_event()
+					return
+			else:
+				if not _dragging_unit_id.is_empty():
+					_finish_deploy_drag(event.position)
+					accept_event()
+					return
+		elif not is_deploying() and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			var clicked := _unit_at(event.position, false)
+			if not clicked.is_empty():
+				var uid := _unit_key(clicked)
+				sfx_requested.emit("paper", -18.0)
+				set_pinned_unit("" if _pinned_unit_id == uid else uid)
+				accept_event()
+				return
+			elif not _pinned_unit_id.is_empty():
+				set_pinned_unit("")
+				accept_event()
+				return
+		if is_deploying() and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			var ally_rc := _unit_at(event.position, true)
+			if not ally_rc.is_empty():
+				var recall_id := str(ally_rc.get("hero_id", ""))
+				if not recall_id.is_empty():
+					sfx_requested.emit("wood", -16.0)
+					deployment_recall_requested.emit(recall_id)
+					accept_event()
+					return
 		if event.button_index in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 			_panning=event.pressed
 			_pan_button = event.button_index if event.pressed else MOUSE_BUTTON_NONE
@@ -258,16 +583,59 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventPanGesture:
 		pan_by(-event.delta * 24.0)
 		accept_event()
-	elif event is InputEventMouseMotion and not _panning:
-		var u := _unit_at(event.position)
-		var next_id := _unit_key(u) if not u.is_empty() else ""
-		if next_id != _hovered_unit_id:
-			_hovered_unit_id = next_id
+	elif event is InputEventMouseMotion:
+		if not _dragging_unit_id.is_empty():
+			_drag_screen_pos = event.position
+			_drag_hover_cell = ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), event.position)
+			if _sprites.has(_dragging_unit_id):
+				var sp: AnimatedSprite2D = _sprites[_dragging_unit_id]
+				sp.position = _drag_screen_pos - Vector2(0.0, 8.0)
 			queue_redraw()
 			if is_instance_valid(_overlay):
 				_overlay.queue_redraw()
+			accept_event()
+			return
+		if not _panning:
+			var u := _unit_at(event.position)
+			var next_id := _unit_key(u) if not u.is_empty() else ""
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not next_id.is_empty() else Control.CURSOR_ARROW
+			_set_hovered_unit(next_id)
+
+
+func _finish_deploy_drag(release_pos: Vector2) -> void:
+	var dragged_id := _dragging_unit_id
+	var hero_id := _dragging_hero_id
+	var origin_cell := _dragging_origin_cell
+	var target_cell := ArtLayout.cell_at(_board_rect(), Vector2i(_cols, _rows), release_pos)
+	var state := _deploy_hover_state(target_cell)
+	_cancel_deploy_drag()
+	if target_cell == origin_cell:
+		if not dragged_id.is_empty():
+			set_pinned_unit("" if _pinned_unit_id == dragged_id else dragged_id)
+		return
+	if bool(state.valid):
+		sfx_requested.emit("wood", -15.0)
+		deployment_drop_requested.emit(hero_id, target_cell)
+	elif bool(state.get("recall", false)):
+		sfx_requested.emit("wood", -16.0)
+		deployment_recall_requested.emit(hero_id)
+	else:
+		var reason := String(state.reason)
+		if not reason.is_empty():
+			deployment_feedback.emit(reason)
+
 
 func _input(event: InputEvent) -> void:
+	if not _dragging_unit_id.is_empty():
+		if not is_visible_in_tree() or not is_deploying():
+			_cancel_deploy_drag()
+			return
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			var local_ev := make_input_local(event)
+			var local_pos: Vector2 = local_ev.position if local_ev is InputEventMouse else _drag_screen_pos
+			_finish_deploy_drag(local_pos)
+			get_viewport().set_input_as_handled()
+			return
 	if not _panning:
 		return
 	if not is_visible_in_tree() or not camera_enabled:
@@ -392,22 +760,9 @@ var _attack_hold: Dictionary = {}
 ## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
 const ATTACK_CANDIDATES: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack"]
 const FLASH_LIFE := 0.16
-## 体型属于造型，和阵营/首领身份无关；宽度上限防止扁长动物被放大。
+## 全战场统一像素密度标尺：50 逻辑像素高对应 FIGURE_CELLS 格，人类与魔物共享同一颗粒粗细与真实高矮差。
 const FIGURE_CELLS := 1.07
-## A 50px authored body occupies the standard combat cell; padding and weapons do not set its scale.
 const AUTHORED_BODY_RULER := 50.0
-const VISUAL_CELLS := {
-	"Monsters/Swamp/Infiltrator": 0.26,
-	"Monsters/Undead/Scout": 0.40,
-	"Monsters/Void/Colossus": 1.15,
-	"Monsters/Swamp/FungalGiant": 1.25,
-	"Monsters/Swamp/Basilisk": 1.25,
-	"Monsters/Void/RiftColossus": 1.25,
-}
-const VISUAL_WIDTHS := {
-	"Monsters/Swamp/Infiltrator": 0.55,
-	"Monsters/Undead/Scout": 0.65,
-}
 const VISUAL_CELLS_DEFAULT := 1.0
 const BOSS_FRAME := Color("b7995c")
 ## 攻击动作至少占住这么久。纯 1 帧的动作（或帧率标得很高）不会一闪就没。
@@ -457,10 +812,48 @@ func set_snapshot(value: Dictionary) -> void:
 		wave_arrived.emit()
 	_last_wave = wave
 	_wave_key = wave_key
-	if map_key!=_camera_map_key:
-		_camera_map_key=map_key;view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO
-		_camera_touched=false;_frame_combat()
-		_cancel_pan();camera_changed.emit(view_zoom)
+	var next_phase := String(value.get("phase", "combat"))
+	var phase_changed := next_phase != _last_phase
+	var prev_phase := _last_phase
+	_last_phase = next_phase
+	if next_phase != "deploy" and not _dragging_unit_id.is_empty():
+		_cancel_deploy_drag()
+	if map_key != _camera_map_key:
+		_camera_map_key = map_key
+		view_zoom = HOME_ZOOM
+		view_pan = Vector2.ZERO
+		_camera_touched = false
+		_set_follow_unit("")
+		if next_phase == "deploy":
+			_frame_deployment()
+		else:
+			_frame_combat()
+		_cancel_pan()
+		camera_changed.emit(view_zoom)
+	elif phase_changed and not _camera_touched:
+		if next_phase == "deploy":
+			_set_follow_unit("")
+			_frame_deployment()
+			camera_changed.emit(view_zoom)
+		elif prev_phase == "deploy":
+			var start_zoom := view_zoom
+			var start_pan := view_pan
+			_frame_combat()
+			var end_zoom := view_zoom
+			var end_pan := view_pan
+			if _motion_enabled and is_visible_in_tree():
+				view_zoom = start_zoom
+				view_pan = start_pan
+				if _focus_tween != null:
+					_focus_tween.kill()
+				_focus_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				_focus_tween.tween_method(func(t: float):
+					view_zoom = lerpf(start_zoom, end_zoom, t)
+					view_pan = start_pan.lerp(end_pan, t)
+					_clamp_camera()
+					_refresh_camera(), 0.0, 1.0, 0.30)
+			else:
+				camera_changed.emit(view_zoom)
 	_swings = snapshot.get("swings", {})
 	_sync_sprites()
 	# 同一命中在多个快照里保留余晖，只在首次出现或寿命回升时触发闪光。
@@ -616,8 +1009,9 @@ func _ingest_damage_popups(value: Dictionary) -> void:
 			continue
 		var max_hp := maxf(1.0, float(target_unit.get("max_hp", 100.0)))
 		var kind := String(item.get("kind", "melee"))
+		var lethal := bool(item.get("lethal", false))
 		var is_boss := bool(target_unit.get("boss", false))
-		var heavy := kind == "fireball" or amount >= max_hp * 0.16 or (is_boss and amount >= max_hp * 0.045)
+		var heavy := lethal or kind == "fireball" or amount >= max_hp * 0.24 or (is_boss and amount >= max_hp * 0.055)
 		var ally_hit := String(target_unit.get("team", "")) == "red"
 		if heavy:
 			_add_shake(2.8 if kind == "fireball" else 2.2)
@@ -627,11 +1021,11 @@ func _ingest_damage_popups(value: Dictionary) -> void:
 			if _sprites.has(target_id):
 				var inc: Vector2 = _sprites[target_id].get_meta("impact_direction", Vector2.RIGHT)
 				_recoil[target_id] = inc * 9.0
-		# Merge rapid light hits on the same target within 0.22s to keep the battlefield visually clean!
-		if not heavy:
+		# Merge rapid light hits on the same target within 0.18s to keep the battlefield visually clean!
+		if not heavy and not lethal:
 			var merged := false
 			for existing in _popups:
-				if String(existing.get("target_id", "")) == target_id and not bool(existing.get("heavy", false)) and float(existing.get("age", 1.0)) < 0.22:
+				if String(existing.get("target_id", "")) == target_id and not bool(existing.get("heavy", false)) and not bool(existing.get("lethal", false)) and float(existing.get("age", 1.0)) < 0.18:
 					existing["amount"] = int(existing.get("amount", 0)) + maxi(1, roundi(amount))
 					existing["age"] = 0.0
 					merged = true
@@ -646,17 +1040,19 @@ func _ingest_damage_popups(value: Dictionary) -> void:
 		var drift_y: float = POPUP_Y_STAGGER[slot_idx % POPUP_Y_STAGGER.size()]
 		for existing in _popups:
 			if String(existing.get("target_id", "")) == target_id and float(existing.get("age", 1.0)) < 0.28:
-				if absf(float(existing.get("drift_x", 0.0)) - drift_x) < 24.0 and absf(float(existing.get("drift_y", 0.0)) - drift_y) < 14.0:
-					drift_y -= 15.0
-					drift_x += 14.0 if drift_x >= 0.0 else -14.0
+				if absf(float(existing.get("drift_x", 0.0)) - drift_x) < 28.0 and absf(float(existing.get("drift_y", 0.0)) - drift_y) < 16.0:
+					drift_y -= 17.0
+					drift_x += 16.0 if drift_x >= 0.0 else -16.0
 		_popups.append({
 			"target_id": target_id,
 			"world": world_pos,
 			"amount": maxi(1, roundi(amount)),
 			"heavy": heavy,
+			"lethal": lethal,
+			"kind": kind,
 			"ally_hit": ally_hit,
 			"age": 0.0,
-			"duration": 0.52 if heavy else 0.36,
+			"duration": 0.72 if lethal else (0.56 if heavy else 0.42),
 			"drift_x": drift_x,
 			"drift_y": drift_y,
 		})
@@ -726,7 +1122,7 @@ func _process(delta: float) -> void:
 			return
 	# Smooth snapshot cadence in the view only. Large teleports and resize snap in _place.
 	for id in _sprite_targets:
-		if not _sprites.has(id):continue
+		if not _sprites.has(id) or id == _dragging_unit_id:continue
 		var sprite: AnimatedSprite2D=_sprites[id]
 		sprite.position = sprite.position.lerp(_sprite_targets[id], 1.0 - exp(-delta * 24.0))
 		var rec: Vector2 = _recoil.get(id, Vector2.ZERO)
@@ -742,6 +1138,20 @@ func _process(delta: float) -> void:
 			sprite.offset = base_off + rec * inv_scale
 		else:
 			sprite.offset = base_off
+	# 持续柔滑跟镜（左下命牌点选后跟随目标移动，目标阵亡或手动拖镜自动解除）
+	if not _follow_unit_id.is_empty() and camera_enabled and not _panning and not is_deploying() and (_focus_tween == null or not _focus_tween.is_running()):
+		if _sprites.has(_follow_unit_id) and not _was_dead.has(_follow_unit_id):
+			var fsp: AnimatedSprite2D = _sprites[_follow_unit_id]
+			if is_instance_valid(fsp):
+				var desired_delta := size * 0.5 - fsp.position
+				if desired_delta.length_squared() > 4.0:
+					view_pan += desired_delta * (1.0 - exp(-delta * 8.0))
+					_clamp_camera()
+					_sync_sprites()
+					if is_instance_valid(_effects) and not snapshot.is_empty():
+						_effects.sync(snapshot.get("map", {}), _board_rect(), "art")
+		else:
+			_set_follow_unit("")
 	for trail in _health_trails.values():
 		trail.hit_time=maxf(0.0,float(trail.hit_time)-delta)
 		trail.hold=maxf(0.0,float(trail.hold)-delta)
@@ -849,8 +1259,9 @@ func clear() -> void:
 	_last_wave = -1
 	_arrival_remaining = 0.0
 	_arrival_marks.clear()
-	view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO;_camera_map_key="";_cancel_pan()
+	view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO;_camera_map_key="";_last_phase="";_cancel_pan()
 	_camera_touched=false
+	_set_follow_unit("")
 	for id in _sprites.keys():
 		var sprite: AnimatedSprite2D = _sprites[id]
 		sprite.queue_free()
@@ -870,7 +1281,10 @@ func clear() -> void:
 	_figures.clear();_sprite_targets.clear();_health_trails.clear();_hit_marks.clear();_spell_targets.clear()
 	_popups.clear();_popup_seen.clear();_death_bursts.clear()
 	_slash_arcs.clear();_scorch_marks.clear();_step_dust.clear();_finisher_rings.clear();_finisher_slowmo = 0.0;_finisher_flash = 0.0;_recoil.clear();_step_cooldown.clear()
-	_hovered_unit_id = "";_focused_unit_id = ""
+	_hovered_unit_id = "";_focused_unit_id = "";_pinned_unit_id = ""
+	hovered_unit_changed.emit("")
+	pinned_unit_changed.emit("")
+	_path_cache_key = "";_path_cache.clear()
 	if _focus_tween != null:_focus_tween.kill();_focus_tween = null
 	_hitstop_remaining = 0.0;_set_hitstop_pause(false)
 	_shake_amp = 0.0;_shake_offset = Vector2.ZERO
@@ -885,9 +1299,18 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_inside_tree():
 		if _last_view_size.x>0.0 and _last_view_size.y>0.0:view_pan*=size/_last_view_size
 		_last_view_size=size
-		if not _camera_touched:_frame_combat()
+		if not _camera_touched:
+			if is_deploying():_frame_deployment()
+			else:_frame_combat()
 		_clamp_camera();_refresh_camera()
 	elif what==NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():_cancel_pan()
+	elif what == NOTIFICATION_DRAG_END or what == NOTIFICATION_MOUSE_EXIT:
+		if not _bench_drag.is_empty():
+			_bench_drag = {}
+			_drag_hover_cell = Vector2i(-1, -1)
+			queue_redraw()
+			if is_instance_valid(_overlay):
+				_overlay.queue_redraw()
 
 
 func _sync_sprites() -> void:
@@ -959,7 +1382,9 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	var target:=_board_rect().position+position*cell
 	var resized: bool=not is_equal_approx(float(sprite.get_meta("cell_size",0.0)),cell.y)
 	var first_pose := not _sprite_targets.has(id)
-	if first_pose or resized or sprite.position.distance_to(target)>cell.y*2.0:
+	if id == _dragging_unit_id:
+		sprite.position = _drag_screen_pos - Vector2(0.0, 8.0)
+	elif first_pose or resized or sprite.position.distance_to(target)>cell.y*2.0:
 		sprite.position=target
 	_sprite_targets[id]=target
 	sprite.set_meta("cell_size",cell.y)
@@ -971,21 +1396,19 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	if not _figure_bounds.has(visual):_figure_bounds[visual]=_library.bounds(visual,action)
 	var bounds: Rect2=_figure_bounds[visual]
 	if not bounds.has_area():bounds=Rect2(Vector2.ZERO,canvas_size)
+	# 全战场统一同像素密度原画标尺：所有人类与魔物共享同一逻辑像素缩放倍率，
+	# 像素颗粒粗细全局一致，真实保留原图高矮差与体型对比。
+	var density:=_library.pixel_density(visual)
+	var factor:=(cell.y*FIGURE_CELLS/AUTHORED_BODY_RULER)/density
 	var figure:=maxf(1.0,bounds.size.y)
-	var factor:=cell.y*FIGURE_CELLS*visual_cells(visual)/figure
 	var anchor:=Vector2(bounds.get_center().x,bounds.end.y)
 	var definition: Dictionary=_library.entries.get(visual,{})
-	# Humans share a readable combat height regardless of their source-art ruler.
-	# Monster rulers preserve the deliberately different creature sizes.
-	var authored_height:=float(definition.get("logical_body_height",0.0)) if visual.begins_with("Monsters/") else 0.0
+	var authored_height:=float(definition.get("logical_body_height",0.0))
 	var authored_pivot: Array=definition.get("logical_pivot",[])
-	if authored_height>0.0 and authored_pivot.size()==2:
-		var density:=_library.pixel_density(visual)
-		factor=cell.y*FIGURE_CELLS*visual_cells(visual)/(authored_height*density)
-		figure=authored_height*density
+	if authored_pivot.size()==2:
 		anchor=Vector2(float(authored_pivot[0]),float(authored_pivot[1]))*density
-	else:
-		factor=minf(factor,cell.x*float(VISUAL_WIDTHS.get(visual,1.3))/maxf(1.0,bounds.size.x))
+	if authored_height>0.0:
+		figure=authored_height*density
 	sprite.scale=Vector2.ONE*factor
 	_figures[id]=figure
 	sprite.set_meta("head_height",maxf(0.0,anchor.y-bounds.position.y)*factor)
@@ -1026,12 +1449,18 @@ func _head_height(id: String) -> float:
 	return float(sprite.get_meta("head_height",unit_height(id))) if sprite!=null else unit_height(id)
 
 
-## 这张贴图占几格高。**唯一入口**：任何地方想改体型都得经过它，
-## 所以"同一张贴图两种大小"在结构上就不可能发生。
+## 这张贴图按全局同像素密度标尺占几格高（相对 AUTHORED_BODY_RULER = 50px）。
 func visual_cells(visual: String) -> float:
-	var authored:=float(_library.entries.get(visual,{}).get("logical_body_height",0.0))
-	if visual.begins_with("Monsters/") and authored>0.0:return maxf(authored/AUTHORED_BODY_RULER,float(VISUAL_CELLS.get(visual,0.0)))
-	return float(VISUAL_CELLS.get(visual, VISUAL_CELLS_DEFAULT))
+	var definition: Dictionary=_library.entries.get(visual,{})
+	var authored:=float(definition.get("logical_body_height",0.0))
+	if authored>0.0:return authored/AUTHORED_BODY_RULER
+	var density:=_library.pixel_density(visual)
+	if not _figure_bounds.has(visual):
+		var act:=_library.default_action(visual)
+		if act!=&"":_figure_bounds[visual]=_library.bounds(visual,act)
+	var bounds: Rect2=_figure_bounds.get(visual,Rect2())
+	if bounds.has_area():return (bounds.size.y/density)/AUTHORED_BODY_RULER
+	return VISUAL_CELLS_DEFAULT
 
 
 ## 血条填充色：阵营色为主，低血覆盖成琥珀/红。
@@ -1521,8 +1950,71 @@ func _draw_combat_overlay(canvas: CanvasItem) -> void:
 	_draw_death_bursts(canvas, cell)
 	_draw_finisher_rings(canvas, cell)
 	_draw_damage_popups(canvas, cell)
+	if is_deploying():
+		_draw_deployment_overlay(canvas, cell)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 	_draw_vignette(canvas)
+
+
+## 布阵态射程圈、朝向虚线与拖出下阵轻签（支持场上拖拽与底部纯备战席拖入）。
+func _draw_deployment_overlay(canvas: CanvasItem, cell: Vector2) -> void:
+	var focus_unit: Dictionary = {}
+	var preview_world := Vector2.ZERO
+	var valid_preview := true
+	var show_recall := false
+	var is_drag := false
+	if not _bench_drag.is_empty():
+		is_drag = true
+		var bstate := _bench_hover_state(_drag_hover_cell, _bench_drag)
+		valid_preview = bool(bstate.valid)
+		if valid_preview:
+			focus_unit = _bench_drag
+			preview_world = Vector2(_drag_hover_cell) + Vector2(0.5, 0.5)
+	elif not _dragging_unit_id.is_empty():
+		is_drag = true
+		for unit in snapshot.get("units", []):
+			if unit is Dictionary and _unit_key(unit) == _dragging_unit_id:
+				focus_unit = unit
+				break
+		var hstate := _deploy_hover_state(_drag_hover_cell)
+		valid_preview = bool(hstate.valid)
+		show_recall = bool(hstate.get("recall", false))
+		preview_world = (Vector2(_drag_hover_cell) + Vector2(0.5, 0.5)) if valid_preview else (focus_unit.get("position", Vector2.ZERO) as Vector2)
+	elif not _hovered_unit_id.is_empty():
+		for unit in snapshot.get("units", []):
+			if unit is Dictionary and _unit_key(unit) == _hovered_unit_id and float(unit.get("hp", 0.0)) > 0.0:
+				focus_unit = unit
+				preview_world = unit.get("position", Vector2.ZERO) as Vector2
+				break
+	if show_recall:
+		var local_cur := _drag_screen_pos - _board_rect().position
+		var tag := "松手下阵"
+		var f := UI.Typography.CAPTION
+		var tw := f.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var pill := Rect2(roundf(local_cur.x - tw * 0.5 - 10.0), roundf(local_cur.y + 8.0), roundf(tw + 20.0), 22.0)
+		canvas.draw_rect(Rect2(pill.position + Vector2(1.0, 2.0), pill.size), Color(0.14, 0.10, 0.06, 0.24))
+		canvas.draw_rect(pill, Color("f6efe0", 0.95))
+		canvas.draw_rect(Rect2(pill.position, Vector2(pill.size.x, 1.5)), Color(1.0, 0.99, 0.95, 0.88))
+		canvas.draw_rect(Rect2(pill.position.x, pill.end.y - 1.5, pill.size.x, 1.5), Color("b84432", 0.55))
+		canvas.draw_string(f, Vector2(pill.position.x + 10.0, pill.position.y + 15.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("a63c2c"))
+		return
+	if focus_unit.is_empty():
+		return
+	var atk_range := float(focus_unit.get("range", 1.2))
+	var is_enemy := String(focus_unit.get("team", "red")) == "blue"
+	var is_ranged := bool(focus_unit.get("can_fixed", false)) or atk_range >= 2.2
+	var center := (preview_world * cell).round()
+	var radius := maxf(cell.x * 0.65, atk_range * cell.x)
+	# 清雅和风半透射程晕 + 细腻圆弧虚线（彻底去除厚重黑方点）
+	var wash_col := Color("4f89b0", 0.09) if is_enemy else (Color("e8c468", 0.11 if is_drag else 0.08) if is_ranged else Color("d86448", 0.10 if is_drag else 0.07))
+	var arc_col := Color("7ab3d4", 0.68) if is_enemy else (Color("f5dc96", 0.86 if is_drag else 0.64) if is_ranged else Color("eba286", 0.82 if is_drag else 0.60))
+	canvas.draw_circle(center, radius, wash_col)
+	var segs := clampi(roundi(radius * 0.30), 20, 44)
+	var step_a := TAU / float(segs)
+	for i in segs:
+		var a0 := float(i) * step_a
+		var a1 := a0 + step_a * 0.56
+		canvas.draw_arc(center, radius, a0, a1, 3, arc_col, 1.5, true)
 
 
 func _draw_scorch_marks(cell: Vector2) -> void:
@@ -1570,7 +2062,8 @@ func _draw_unit_rings(cell: Vector2) -> void:
 			continue
 		var id := _unit_key(unit)
 		var is_boss := bool(unit.get("boss", false))
-		var is_focus := (id == _focused_unit_id or id == _hovered_unit_id)
+		var is_pinned := (id == _pinned_unit_id)
+		var is_focus := (id == _focused_unit_id or id == _hovered_unit_id or is_pinned)
 		if not is_boss and not is_focus:
 			continue
 		var sprite: AnimatedSprite2D = _sprites.get(id)
@@ -1597,6 +2090,436 @@ func _draw_unit_rings(cell: Vector2) -> void:
 				var a := float(k) * (TAU / 10.0)
 				var pt := (foot + Vector2(cos(a) * rx, sin(a) * ry)).round()
 				draw_rect(Rect2(pt, Vector2(px, px)), hi_col)
+
+
+func _ensure_nav_terrain() -> bool:
+	var map_data: Dictionary = snapshot.get("map", {})
+	if map_data.is_empty():
+		return false
+	var key := JSON.stringify([map_data.get("width", 0), map_data.get("height", 0), map_data.get("terrain", [])])
+	if _nav_terrain != null and _nav_map_key == key:
+		return true
+	_nav_terrain = NavTerrain.new()
+	_nav_terrain.configure(map_data)
+	_nav_terrain.prepare_navigation([Vector2.ZERO])
+	_nav_map_key = key
+	_path_cache_key = ""
+	_path_cache.clear()
+	return true
+
+
+## 只读计算指定单位（我方或敌方）当前的真实寻路移动轨迹，完全复用点圆战斗内核的 Terrain + Hurt 规则。
+func movement_preview_for(unit_id: String, override_pos: Variant = null, override_unit: Dictionary = {}) -> Dictionary:
+	if snapshot.is_empty() or snapshot.get("finished", false):
+		return {"valid": false}
+	if not _ensure_nav_terrain():
+		return {"valid": false}
+	var subject: Dictionary = {}
+	if not override_unit.is_empty():
+		subject = override_unit
+	else:
+		for u in snapshot.get("units", []):
+			if u is Dictionary and _unit_key(u) == unit_id and float(u.get("hp", 0.0)) > 0.0:
+				subject = u
+				break
+	if subject.is_empty():
+		return {"valid": false}
+	var team := String(subject.get("team", "red"))
+	var start_pos: Vector2 = override_pos if (override_pos is Vector2) else (subject.get("position", Vector2.ZERO) as Vector2)
+	var is_fixed: bool = bool(subject.get("fixed", false)) or bool(_nav_terrain.is_fixed(start_pos))
+	var query_unit := {
+		"id": unit_id,
+		"team": team,
+		"position": start_pos,
+		"range": float(subject.get("range", 1.2)),
+		"fixed": is_fixed,
+		"move_speed": float(subject.get("move_speed", 1.0)),
+		"hurt_shape": String(subject.get("hurt_shape", "circle")),
+		"hurt_radius": float(subject.get("hurt_radius", 0.3)),
+		"body_size": subject.get("body_size", Vector2(0.6, 0.6)),
+		"hp": maxf(1.0, float(subject.get("hp", 100.0))),
+	}
+	var enemies: Array[Dictionary] = []
+	var enemies_by_id: Dictionary = {}
+	for u in snapshot.get("units", []):
+		if not u is Dictionary or float(u.get("hp", 0.0)) <= 0.0:
+			continue
+		if String(u.get("team", "")) == team:
+			continue
+		enemies.append(u)
+		enemies_by_id[_unit_key(u)] = u
+	if enemies.is_empty():
+		return {"valid": false}
+
+	# 1. 交战态优先沿用战斗内核当前已锁定的存活目标（与实际行军方向严格一致）
+	if not is_deploying() and override_pos == null:
+		var locked_id := String(subject.get("target_id", ""))
+		if not locked_id.is_empty() and enemies_by_id.has(locked_id):
+			var locked: Dictionary = enemies_by_id[locked_id]
+			var locked_pos: Vector2 = locked.get("position", Vector2.ZERO)
+			if HurtGeo.can_attack(query_unit, locked):
+				var empty_wp: Array[Vector2] = []
+				return {
+					"valid": true,
+					"unit_id": unit_id,
+					"team": team,
+					"start": start_pos,
+					"waypoints": empty_wp,
+					"stop_pos": start_pos,
+					"target_id": locked_id,
+					"target_pos": locked_pos,
+					"in_range": true,
+					"fixed": is_fixed,
+					"reachable": true,
+				}
+			if not is_fixed:
+				var locked_route: Dictionary = _nav_terrain.route_to_attack(query_unit, locked)
+				if bool(locked_route.get("reachable", false)):
+					var wps: Array[Vector2] = _build_polyline(start_pos, locked_route.get("path", []))
+					var stop_pt: Vector2 = wps[wps.size() - 1] if not wps.is_empty() else start_pos
+					return {
+						"valid": true,
+						"unit_id": unit_id,
+						"team": team,
+						"start": start_pos,
+						"waypoints": wps,
+						"stop_pos": stop_pt,
+						"target_id": locked_id,
+						"target_pos": locked_pos,
+						"in_range": false,
+						"fixed": false,
+						"reachable": true,
+					}
+
+	# 2. 战前布阵 / 拖拽预览 / 无锁敌时：按战斗核心索敌 B（先射程内最近边缘，再最短真实可达路径）求解
+	var best_in_range: Dictionary = {}
+	var best_in_range_edge := INF
+	for other: Dictionary in enemies:
+		if HurtGeo.can_attack(query_unit, other):
+			var edge := HurtGeo.edge_distance(start_pos, other)
+			if edge < best_in_range_edge:
+				best_in_range_edge = edge
+				best_in_range = other
+	if not best_in_range.is_empty():
+		var empty_wp2: Array[Vector2] = []
+		return {
+			"valid": true,
+			"unit_id": unit_id,
+			"team": team,
+			"start": start_pos,
+			"waypoints": empty_wp2,
+			"stop_pos": start_pos,
+			"target_id": _unit_key(best_in_range),
+			"target_pos": best_in_range.get("position", Vector2.ZERO) as Vector2,
+			"in_range": true,
+			"fixed": is_fixed,
+			"reachable": true,
+		}
+
+	if is_fixed:
+		var nearest_fixed: Dictionary = {}
+		var nearest_edge := INF
+		for other: Dictionary in enemies:
+			var edge := HurtGeo.edge_distance(start_pos, other)
+			if edge < nearest_edge:
+				nearest_edge = edge
+				nearest_fixed = other
+		var empty_wp3: Array[Vector2] = []
+		return {
+			"valid": not nearest_fixed.is_empty(),
+			"unit_id": unit_id,
+			"team": team,
+			"start": start_pos,
+			"waypoints": empty_wp3,
+			"stop_pos": start_pos,
+			"target_id": _unit_key(nearest_fixed) if not nearest_fixed.is_empty() else "",
+			"target_pos": (nearest_fixed.get("position", Vector2.ZERO) as Vector2) if not nearest_fixed.is_empty() else start_pos,
+			"in_range": false,
+			"fixed": true,
+			"reachable": false,
+		}
+
+	var best_target: Dictionary = {}
+	var best_route: Dictionary = {}
+	var best_dist := INF
+	var best_edge := INF
+	for other: Dictionary in enemies:
+		var route: Dictionary = _nav_terrain.route_to_attack(query_unit, other)
+		if not bool(route.get("reachable", false)):
+			continue
+		var dist := float(route.get("distance", INF))
+		var edge := HurtGeo.edge_distance(start_pos, other)
+		if dist < best_dist - 1e-4 or (absf(dist - best_dist) <= 1e-4 and edge < best_edge):
+			best_dist = dist
+			best_edge = edge
+			best_target = other
+			best_route = route
+	if best_target.is_empty():
+		return {"valid": false}
+	var waypoints: Array[Vector2] = _build_polyline(start_pos, best_route.get("path", []))
+	var stop_pos: Vector2 = waypoints[waypoints.size() - 1] if not waypoints.is_empty() else start_pos
+	return {
+		"valid": true,
+		"unit_id": unit_id,
+		"team": team,
+		"start": start_pos,
+		"waypoints": waypoints,
+		"stop_pos": stop_pos,
+		"target_id": _unit_key(best_target),
+		"target_pos": best_target.get("position", Vector2.ZERO) as Vector2,
+		"in_range": false,
+		"fixed": false,
+		"reachable": true,
+	}
+
+
+func _build_polyline(start_pos: Vector2, raw_path: Array) -> Array[Vector2]:
+	var pts: Array[Vector2] = [start_pos]
+	for item in raw_path:
+		if item is Vector2:
+			var pt: Vector2 = item
+			if pts[pts.size() - 1].distance_squared_to(pt) > 1e-4:
+				pts.append(pt)
+	return pts if pts.size() >= 2 else ([] as Array[Vector2])
+
+
+## 返回当前悬停或拖拽中的角色移动路径预览（带缓存，避免同帧重复寻路）。
+func hover_movement_preview() -> Dictionary:
+	if snapshot.is_empty() or snapshot.get("finished", false) or _settlement_actors_hidden:
+		return {"valid": false}
+	var target_id := ""
+	var override_pos: Variant = null
+	var override_unit: Dictionary = {}
+	if is_deploying() and not _bench_drag.is_empty():
+		var bstate := _bench_hover_state(_drag_hover_cell, _bench_drag)
+		if not bool(bstate.valid):
+			return {"valid": false}
+		target_id = "__bench_drag__"
+		override_pos = Vector2(_drag_hover_cell) + Vector2(0.5, 0.5)
+		override_unit = {
+			"id": target_id,
+			"team": "red",
+			"range": float(_bench_drag.get("range", 1.2)),
+			"hp": 100.0,
+		}
+	elif is_deploying() and not _dragging_unit_id.is_empty():
+		var hstate := _deploy_hover_state(_drag_hover_cell)
+		if bool(hstate.get("recall", false)):
+			return {"valid": false}
+		target_id = _dragging_unit_id
+		if bool(hstate.valid):
+			override_pos = Vector2(_drag_hover_cell) + Vector2(0.5, 0.5)
+	elif not _hovered_unit_id.is_empty():
+		target_id = _hovered_unit_id
+	elif not _focused_unit_id.is_empty():
+		target_id = _focused_unit_id
+	elif not _pinned_unit_id.is_empty():
+		target_id = _pinned_unit_id
+	if target_id.is_empty():
+		return {"valid": false}
+
+	var sig_parts: PackedStringArray = PackedStringArray([
+		target_id,
+		"D" if is_deploying() else str(int(snapshot.get("tick", -1))),
+		str(override_pos) if override_pos is Vector2 else "",
+	])
+	for u in snapshot.get("units", []):
+		if u is Dictionary and float(u.get("hp", 0.0)) > 0.0:
+			var up: Vector2 = u.get("position", Vector2.ZERO)
+			sig_parts.append("%s:%.2f,%.2f:%s" % [_unit_key(u), up.x, up.y, String(u.get("target_id", ""))])
+	var cache_key := "|".join(sig_parts)
+	if cache_key == _path_cache_key and not _path_cache.is_empty():
+		return _path_cache
+	_path_cache_key = cache_key
+	_path_cache = movement_preview_for(target_id, override_pos, override_unit)
+	return _path_cache
+
+
+## 日本和风合战绘卷行军路径：柔墨半透朱砂/靛青丝带 + 圆润过桥倒角 + 轻缓流动方向箭标 + 二重丸落足环。
+func _draw_hover_movement_path(cell: Vector2) -> void:
+	var preview := hover_movement_preview()
+	if not bool(preview.get("valid", false)):
+		return
+	var origin := _board_rect().position
+	var team := String(preview.get("team", "red"))
+	var is_ally := team == "red"
+	var wash_col := Color("b83c2a", 0.26) if is_ally else Color("346a90", 0.28)
+	var core_col := Color("dc5a40", 0.86) if is_ally else Color("63a3cc", 0.88)
+	var chevron_col := Color("fff5da", 0.96) if is_ally else Color("edf7fc", 0.96)
+	var shadow_col := Color("1b120c", 0.34) if is_ally else Color("0f1820", 0.38)
+	var sight_col := Color("f5da94", 0.78) if is_ally else Color("a8d8f0", 0.78)
+
+	var unit_id := String(preview.get("unit_id", ""))
+	var target_id := String(preview.get("target_id", ""))
+	var waypoints: Array = preview.get("waypoints", [])
+	var target_world: Vector2 = preview.get("target_pos", Vector2.ZERO)
+	var in_range := bool(preview.get("in_range", false))
+	var is_fixed := bool(preview.get("fixed", false))
+
+	# 交战态下起点/目标视觉锚点贴合当前平滑插值脚底，零抖动滞后
+	var start_px := origin + (preview.get("start", Vector2.ZERO) as Vector2) * cell
+	if not is_deploying() and _sprites.has(unit_id):
+		start_px = (_sprites[unit_id] as AnimatedSprite2D).position
+	var target_px := origin + target_world * cell
+	if not is_deploying() and _sprites.has(target_id):
+		target_px = (_sprites[target_id] as AnimatedSprite2D).position
+
+	# 1. 平滑圆角和风丝带路径（彻底告别斑马条红白硬虚线）
+	if waypoints.size() >= 2:
+		var raw_pts: Array[Vector2] = [start_px]
+		for i in range(1, waypoints.size()):
+			var wp: Vector2 = waypoints[i]
+			raw_pts.append(origin + wp * cell)
+		var smooth_pts := _smooth_path_points(raw_pts, clampf(cell.x * 0.28, 8.0, 16.0))
+		if smooth_pts.size() >= 2:
+			var poly := PackedVector2Array(smooth_pts)
+			var sh_poly := PackedVector2Array()
+			sh_poly.resize(smooth_pts.size())
+			for i in smooth_pts.size():
+				sh_poly[i] = smooth_pts[i] + Vector2(0.0, 1.5)
+			# 层 1：柔墨落地影 + 半透宽色带（像绘卷上的一笔淡彩行军带）
+			draw_polyline(sh_poly, shadow_col, 4.0, true)
+			draw_polyline(poly, wash_col, 7.5, true)
+			# 层 2：纯净单色朱砂/靛青细主轴线
+			draw_polyline(poly, core_col, 2.2, true)
+			# 层 3：沿平滑曲线轻缓滑行的素雅方向箭标（›）
+			var total_len := 0.0
+			var seg_lens: Array[float] = []
+			for i in range(smooth_pts.size() - 1):
+				var sl := smooth_pts[i].distance_to(smooth_pts[i + 1])
+				seg_lens.append(sl)
+				total_len += sl
+			if total_len >= 24.0:
+				var spacing := 48.0
+				var drift := fmod(_art_clock * 34.0, spacing) if _motion_enabled else spacing * 0.5
+				var cursor := drift
+				if cursor < 16.0:
+					cursor += spacing * 0.5
+				while cursor < total_len - 14.0:
+					var sample := _sample_polyline(smooth_pts, seg_lens, cursor)
+					var s_pos: Vector2 = sample.pos
+					var s_dir: Vector2 = sample.dir
+					var edge_fade := smoothstep(10.0, 26.0, cursor) * smoothstep(total_len - 8.0, total_len - 24.0, cursor)
+					_draw_path_chevron(s_pos, s_dir, Color(chevron_col.r, chevron_col.g, chevron_col.b, chevron_col.a * edge_fade), Color(shadow_col.r, shadow_col.g, shadow_col.b, 0.58 * edge_fade))
+					cursor += spacing
+
+		# 层 4：停步接敌落足环（简洁日本二重丸椭圆 + 中心菱点）
+		var stop_px: Vector2 = raw_pts[raw_pts.size() - 1]
+		var rx := clampf(cell.x * 0.24, 8.0, 15.0)
+		var ry := rx * 0.46
+		_draw_ground_ellipse(stop_px, rx, ry, Color(wash_col.r, wash_col.g, wash_col.b, 0.24), core_col, 1.6)
+		var d_pts := PackedVector2Array([
+			stop_px + Vector2(0.0, -2.5),
+			stop_px + Vector2(3.5, 0.0),
+			stop_px + Vector2(0.0, 2.5),
+			stop_px + Vector2(-3.5, 0.0),
+		])
+		draw_colored_polygon(d_pts, chevron_col)
+
+		# 2. 停步位 → 锁定目标的细珠瞄准线（清晰区分「移动段」与「射程接敌段」）
+		if stop_px.distance_to(target_px) > 14.0:
+			_draw_dotted_sightline(stop_px, target_px, sight_col, shadow_col)
+	elif (in_range or is_fixed) and not target_id.is_empty():
+		if start_px.distance_to(target_px) > 10.0:
+			var line_c := sight_col if in_range else Color(core_col.r, core_col.g, core_col.b, 0.48)
+			_draw_dotted_sightline(start_px, target_px, line_c, shadow_col)
+
+	# 3. 锁定目标脚下清雅二重椭圆环与四角细标，一眼锁定交锋对象
+	if not target_id.is_empty():
+		_draw_target_reticle(target_px, cell, wash_col, core_col, chevron_col, shadow_col)
+
+
+func _smooth_path_points(pts: Array[Vector2], corner_radius: float) -> Array[Vector2]:
+	if pts.size() <= 2:
+		return pts
+	var out: Array[Vector2] = [pts[0]]
+	for i in range(1, pts.size() - 1):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var c: Vector2 = pts[i + 1]
+		var ab := a - b
+		var cb := c - b
+		var len_ab := ab.length()
+		var len_cb := cb.length()
+		if len_ab < 2.0 or len_cb < 2.0:
+			out.append(b)
+			continue
+		var r := minf(corner_radius, minf(len_ab, len_cb) * 0.40)
+		var p_in := b + (ab / len_ab) * r
+		var p_out := b + (cb / len_cb) * r
+		for k in range(0, 5):
+			var t := float(k) * 0.25
+			var inv := 1.0 - t
+			var q := inv * inv * p_in + 2.0 * inv * t * b + t * t * p_out
+			if out[out.size() - 1].distance_squared_to(q) > 0.5:
+				out.append(q)
+	if out[out.size() - 1].distance_squared_to(pts[pts.size() - 1]) > 0.5:
+		out.append(pts[pts.size() - 1])
+	return out
+
+
+func _sample_polyline(pts: Array[Vector2], seg_lens: Array[float], dist: float) -> Dictionary:
+	var acc := 0.0
+	for i in seg_lens.size():
+		var sl: float = seg_lens[i]
+		if sl <= 0.001:
+			continue
+		if acc + sl >= dist or i == seg_lens.size() - 1:
+			var t := clampf((dist - acc) / sl, 0.0, 1.0)
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			return {"pos": a.lerp(b, t), "dir": (b - a) / sl}
+		acc += sl
+	return {"pos": pts[0], "dir": Vector2.RIGHT}
+
+
+func _draw_ground_ellipse(center: Vector2, rx: float, ry: float, fill_col: Color, stroke_col: Color, stroke_w: float) -> void:
+	var segs := 24
+	var poly := PackedVector2Array()
+	poly.resize(segs + 1)
+	for i in segs + 1:
+		var ang := float(i) * (TAU / float(segs))
+		poly[i] = center + Vector2(cos(ang) * rx, sin(ang) * ry)
+	if fill_col.a > 0.01:
+		draw_colored_polygon(poly.slice(0, segs), fill_col)
+	draw_polyline(poly, stroke_col, stroke_w, true)
+
+
+func _draw_path_chevron(pos: Vector2, dir: Vector2, col: Color, shadow_col: Color) -> void:
+	var perp := Vector2(-dir.y, dir.x)
+	var tip := pos + dir * 4.5
+	var left_pt := pos - dir * 2.5 + perp * 4.0
+	var right_pt := pos - dir * 2.5 - perp * 4.0
+	var sh_pts := PackedVector2Array([left_pt + Vector2(0.0, 1.0), tip + Vector2(0.0, 1.0), right_pt + Vector2(0.0, 1.0)])
+	var fg_pts := PackedVector2Array([left_pt, tip, right_pt])
+	draw_polyline(sh_pts, shadow_col, 2.8, true)
+	draw_polyline(fg_pts, col, 1.8, true)
+
+
+func _draw_dotted_sightline(from_px: Vector2, to_px: Vector2, col: Color, shadow_col: Color) -> void:
+	var delta := to_px - from_px
+	var dist := delta.length()
+	if dist < 12.0:
+		return
+	var dir := delta / dist
+	var step := 7.5
+	var count := int(dist / step)
+	for i in range(1, count):
+		var pt := from_px + dir * (float(i) * step)
+		draw_circle(pt + Vector2(0.0, 1.0), 1.7, shadow_col)
+		draw_circle(pt, 1.4, col)
+
+
+func _draw_target_reticle(foot: Vector2, cell: Vector2, wash_col: Color, core_col: Color, hi_col: Color, shadow_col: Color) -> void:
+	var rx := clampf(cell.x * 0.30, 10.0, 19.0)
+	var ry := rx * 0.46
+	_draw_ground_ellipse(foot, rx, ry, Color(wash_col.r, wash_col.g, wash_col.b, 0.16), Color(core_col.r, core_col.g, core_col.b, 0.72), 1.4)
+	var arm := clampf(cell.x * 0.08, 3.5, 5.5)
+	for sx: float in [-1.0, 1.0]:
+		var side_pt := foot + Vector2(sx * (rx + 2.5), 0.0)
+		var inward := side_pt - Vector2(sx * arm, 0.0)
+		draw_line(side_pt + Vector2(0.0, 1.0), inward + Vector2(0.0, 1.0), shadow_col, 2.4, true)
+		draw_line(side_pt, inward, hi_col, 1.5, true)
 
 
 func _draw_step_dust(cell: Vector2) -> void:
@@ -1725,44 +2648,121 @@ func _draw_damage_popups(canvas: CanvasItem, cell: Vector2) -> void:
 	var board_origin := _board_rect().position
 	var font := UI.Typography.ACTION
 	var bold_font := UI.Typography.HEADING
+	var items: Array[Dictionary] = []
 	for p in _popups:
 		var age := float(p.get("age", 0.0))
-		var dur := maxf(0.01, float(p.get("duration", 0.58)))
+		var dur := maxf(0.01, float(p.get("duration", 0.56)))
 		var t := clampf(age / dur, 0.0, 1.0)
-		var alpha := 1.0 - smoothstep(0.55, 1.0, t)
+		var alpha := 1.0 - smoothstep(0.58, 1.0, t)
 		if alpha <= 0.02:
 			continue
 		var target_id := String(p.get("target_id", ""))
 		var base_pos: Vector2
 		if _sprites.has(target_id):
-			base_pos = (_sprites[target_id] as AnimatedSprite2D).position - board_origin - Vector2(0.0, maxf(18.0, _head_height(target_id) + 6.0))
+			base_pos = (_sprites[target_id] as AnimatedSprite2D).position - board_origin - Vector2(0.0, maxf(20.0, _head_height(target_id) + 8.0))
 		else:
 			base_pos = (p.get("world", Vector2.ZERO) as Vector2) * cell - Vector2(0.0, cell.y * 0.72)
-		var heavy := bool(p.get("heavy", false))
+		var lethal := bool(p.get("lethal", false))
+		var heavy := bool(p.get("heavy", false)) or lethal
 		var ally_hit := bool(p.get("ally_hit", false))
-		var rise := (1.0 - pow(1.0 - t, 3.0)) * (30.0 if heavy else 20.0)
+		var rise := (1.0 - pow(1.0 - t, 3.0)) * (36.0 if lethal else (30.0 if heavy else 22.0))
 		var drift_x := float(p.get("drift_x", 0.0)) * (0.55 + 0.45 * t)
 		var drift_y := float(p.get("drift_y", 0.0))
-		var text := str(int(p.get("amount", 1)))
-		var punch := roundi(4.0 * maxf(0.0, 1.0 - t / 0.16)) if heavy else 0
-		var fsize := (15 + punch) if heavy else 9
-		var used_font := bold_font if heavy else font
+		var amt := int(p.get("amount", 1))
+		var text := ("-%d" % amt) if ally_hit else str(amt)
+		var punch := roundi((4.5 if lethal else 3.5) * maxf(0.0, 1.0 - t / 0.16)) if heavy else 0
+		var fsize := (16 + punch) if lethal else ((14 + punch) if heavy else 11)
+		var used_font := bold_font if (heavy or lethal) else font
 		var tw := used_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		var at := (base_pos + Vector2(drift_x - tw * 0.5, -rise + drift_y)).round()
-		var vis_a := alpha if heavy else alpha * 0.68
-		var fill := Color("ffe894", vis_a) if heavy else (Color("f3a38c", vis_a) if ally_hit else Color("fff6df", vis_a))
+		var badge_w := 16.0 if (lethal and not ally_hit) else 0.0
+		var box_w := tw + badge_w + 4.0
+		var box_h := float(fsize) + 4.0
+		var at := (base_pos + Vector2(drift_x - (tw + badge_w) * 0.5, -rise + drift_y)).round()
+		var priority := (300 if lethal else (200 if heavy else 100)) + roundi((1.0 - t) * 50.0)
+		items.append({
+			"at": at,
+			"tw": tw,
+			"box_w": box_w,
+			"box_h": box_h,
+			"text": text,
+			"fsize": fsize,
+			"font": used_font,
+			"heavy": heavy,
+			"lethal": lethal,
+			"ally_hit": ally_hit,
+			"t": t,
+			"alpha": alpha,
+			"priority": priority,
+		})
+	# 全局屏幕空间防重叠排布：按优先级（终结击杀 > 重击 > 普通）依次定锚，碰撞者向斜上方让位，彻底消除重叠堆字
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.priority) > int(b.priority))
+	var placed: Array[Rect2] = []
+	for item in items:
+		var at: Vector2 = item.at
+		var bw: float = item.box_w
+		var bh: float = item.box_h
+		var rect := Rect2(at.x - 2.0, at.y - bh + 2.0, bw + 4.0, bh + 2.0)
+		for _step in 6:
+			var hit_other := false
+			for other in placed:
+				if rect.intersects(other):
+					hit_other = true
+					# 优先向上方让出整行高度；若横向贴近中心则轻推半格错峰
+					var nudge_x := 0.0
+					if absf(rect.get_center().x - other.get_center().x) < bw * 0.45:
+						nudge_x = 12.0 if (rect.get_center().x >= other.get_center().x) else -12.0
+					at = Vector2(at.x + nudge_x, minf(at.y, other.position.y - 3.0)).round()
+					rect = Rect2(at.x - 2.0, at.y - bh + 2.0, bw + 4.0, bh + 2.0)
+					break
+			if not hit_other:
+				break
+		placed.append(rect)
+		item["at"] = at
+
+	# 低优先级先画、终结击杀与重击最后浮于最上层
+	for i in range(items.size() - 1, -1, -1):
+		var item: Dictionary = items[i]
+		var at: Vector2 = item.at
+		var tw: float = item.tw
+		var text: String = item.text
+		var fsize: int = item.fsize
+		var used_font: Font = item.font
+		var heavy: bool = item.heavy
+		var lethal: bool = item.lethal
+		var ally_hit: bool = item.ally_hit
+		var t: float = item.t
+		var alpha: float = item.alpha
+		var vis_a := alpha if (heavy or lethal) else alpha * 0.88
+		var fill: Color
+		if ally_hit:
+			fill = Color("ff9d82", vis_a) if heavy else Color("f3947a", vis_a)
+		elif lethal:
+			fill = Color("fff0a8", vis_a)
+		elif heavy:
+			fill = Color("ffe484", vis_a)
+		else:
+			fill = Color("fff7e3", vis_a)
 		var shadow := Color("201610", vis_a * 0.94)
-		# Crisp 2x2 pixel twin star-sparks flanking heavy hits (replaces the muddy brownish backing rectangle!).
-		if heavy and t < 0.24:
-			var spark_a := (1.0 - t / 0.24) * alpha
+		# 重击/击杀瞬时两侧 2x2 像素星芒
+		if heavy and t < 0.26:
+			var spark_a := (1.0 - t / 0.26) * alpha
 			var spread := roundf(4.0 + t * 24.0)
-			canvas.draw_rect(Rect2(at + Vector2(-spread, -float(fsize) * 0.6), Vector2(2, 2)), Color("fff2bd", spark_a))
-			canvas.draw_rect(Rect2(at + Vector2(tw + spread - 2.0, -float(fsize) * 0.35), Vector2(2, 2)), Color("f2a858", spark_a))
+			var spark_col := Color("ffcb78", spark_a) if lethal else Color("fff2bd", spark_a)
+			canvas.draw_rect(Rect2(at + Vector2(-spread, -float(fsize) * 0.62), Vector2(2, 2)), spark_col)
+			canvas.draw_rect(Rect2(at + Vector2(tw + spread - 2.0, -float(fsize) * 0.36), Vector2(2, 2)), Color("f2a858", spark_a))
 		canvas.draw_string(used_font, at + Vector2(1, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
 		canvas.draw_string(used_font, at + Vector2(-1, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
 		canvas.draw_string(used_font, at + Vector2(0, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
 		canvas.draw_string(used_font, at + Vector2(0, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
 		canvas.draw_string(used_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, fill)
+		# 对敌终结击杀：数字右侧落一枚克制朱砂像素小印「破」
+		if lethal and not ally_hit:
+			var bx := roundf(at.x + tw + 3.0)
+			var by := roundf(at.y - 12.0)
+			canvas.draw_rect(Rect2(bx, by + 1.0, 13.0, 13.0), Color("1f140d", vis_a * 0.45))
+			canvas.draw_rect(Rect2(bx, by, 13.0, 13.0), Color("b83c2b", vis_a * 0.94))
+			canvas.draw_rect(Rect2(bx + 1.0, by + 1.0, 11.0, 1.0), Color("f4d79e", vis_a * 0.45))
+			canvas.draw_string(bold_font, Vector2(bx + 2.0, by + 10.5), "破", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fff5dc", vis_a))
 
 
 func _draw_vignette(canvas: CanvasItem) -> void:
@@ -1770,16 +2770,7 @@ func _draw_vignette(canvas: CanvasItem) -> void:
 	var h := size.y
 	if w < 100.0 or h < 100.0:
 		return
-	var edge := Color(0.14, 0.10, 0.07, 1.0)
-	for i in 4:
-		var a := 0.13 - float(i) * 0.032
-		var band := 6.0
-		var off := float(i) * band
-		canvas.draw_rect(Rect2(0.0, off, w, band), Color(edge.r, edge.g, edge.b, a))
-		canvas.draw_rect(Rect2(0.0, h - off - band, w, band), Color(edge.r, edge.g, edge.b, a * 1.15))
-		canvas.draw_rect(Rect2(off, off + band, band, maxf(0.0, h - (off + band) * 2.0)), Color(edge.r, edge.g, edge.b, a * 0.85))
-		canvas.draw_rect(Rect2(w - off - band, off + band, band, maxf(0.0, h - (off + band) * 2.0)), Color(edge.r, edge.g, edge.b, a * 0.85))
-	# Brief crisp warm-gold perimeter pulse on boss / final-enemy finisher!
+	# 移除四周生硬黑框暗角，保持浮世绘战场边缘通透；仅保留首领/终结击破瞬时的柔金脉冲。
 	if _motion_enabled and _finisher_flash > 0.0:
 		var fa := clampf(_finisher_flash / 0.12, 0.0, 1.0) * 0.18
 		canvas.draw_rect(Rect2(0.0, 0.0, w, 14.0), Color("ffe69a", fa))
@@ -1889,18 +2880,34 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("E8DFC8"))
 		_art.draw(self,snapshot.get("map",{}),_board_rect(),false,"art",_effects.clock if is_instance_valid(_effects) else _art_clock)
 	var cell:=_cell_size()
-	_draw_arrivals(cell)
-	_draw_scorch_marks(cell)
-	_draw_step_dust(cell)
-	_draw_unit_shadows(cell)
-	_draw_unit_rings(cell)
-	_draw_wave_pause(cell)
-	_draw_spell_ground(cell)
-	_draw_final_falls(cell)
-	for unit in snapshot.get("units",[]):
-		if not unit is Dictionary or _sprites.has(_unit_key(unit)) or float(unit.get("hp",0.0))<=0.0:continue
-		var at:=_board_rect().position+_unit_center(unit,cell)
-		draw_circle(at-Vector2(0,cell.y*.22),cell.y*.18,FALLBACK_RED if String(unit.get("team","red"))=="red" else FALLBACK_BLUE)
+	if is_deploying():
+		var occupied := {}
+		for unit in snapshot.get("units", []):
+			if unit is Dictionary and String(unit.get("team", "")) == "red":
+				var upos: Vector2 = unit.get("position", Vector2.ZERO)
+				occupied[Vector2i(floori(upos.x), floori(upos.y))] = true
+		var any_drag := not _dragging_unit_id.is_empty() or not _bench_drag.is_empty()
+		var drag_fixed := bool(_bench_drag.get("can_fixed", false)) if not _bench_drag.is_empty() else _dragging_can_fixed
+		var hstate: Dictionary = {"valid": false, "swap": false}
+		if not _bench_drag.is_empty():
+			hstate = _bench_hover_state(_drag_hover_cell, _bench_drag)
+		elif not _dragging_unit_id.is_empty():
+			hstate = _deploy_hover_state(_drag_hover_cell)
+		ArtRenderer.draw_deployment_zone(self, snapshot.get("map", {}), _board_rect(), _art_clock if _motion_enabled else 0.0, any_drag, drag_fixed, _drag_hover_cell, bool(hstate.valid), bool(hstate.swap), occupied)
+	if not _settlement_actors_hidden:
+		_draw_arrivals(cell)
+		_draw_scorch_marks(cell)
+		_draw_step_dust(cell)
+		_draw_unit_shadows(cell)
+		_draw_unit_rings(cell)
+		_draw_hover_movement_path(cell)
+		_draw_wave_pause(cell)
+		_draw_spell_ground(cell)
+		_draw_final_falls(cell)
+		for unit in snapshot.get("units",[]):
+			if not unit is Dictionary or _sprites.has(_unit_key(unit)) or float(unit.get("hp",0.0))<=0.0:continue
+			var at:=_board_rect().position+_unit_center(unit,cell)
+			draw_circle(at-Vector2(0,cell.y*.22),cell.y*.18,FALLBACK_RED if String(unit.get("team","red"))=="red" else FALLBACK_BLUE)
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 func _unit_key(unit: Dictionary) -> String:

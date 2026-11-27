@@ -108,6 +108,35 @@ func run() -> void:
  check(model.export_state()==state,"stale equipment command cannot mutate model state")
  game.reset_session()
  check(game.roster_filter==1 and game.refs.filter.selected==1,"session reset keeps the owned filter and visible selector in sync")
+ # Residence bug-fix regression checks: weapon classification, animated floor sync, programmatic focus preserves drawer, and 1F neighbors clear nameplates/drawer
+ var WeaponArt=preload("res://scripts/views/weapon_forge_art.gd")
+ check(WeaponArt._classify("Humans/Mage/ArcaneWizard","法师")=="sorcerer" and WeaponArt._classify("Humans/Gunner/Cannon","火炮")=="musketeer","weapon forge classifies arcane mages as sorcerers rather than musketeers")
+ var res_model:=Model.new();res_model.state.camp=15;res_model.state.gold=99999
+ for row in res_model.snapshot().lobby:
+  if res_model.state.roster.size()>=8:break
+  res_model.recruit(String(row.id))
+ game.render(res_model.snapshot());game._navigate("roster");game.management_window.size=Vector2i(1120,700);await frame()
+ var hall=game.pages.roster.hall_stage
+ var f1_vids: Array[String]=hall.ordered_floor_visuals()
+ hall.go_to_floor(1,true)
+ check(hall.current_floor==1 and hall.ordered_floor_visuals()!=f1_vids,"animated floor climb updates floor actor layout immediately without a 1-frame stale flash")
+ hall.go_to_floor(0,false);await frame()
+ game._select_hero("knight",false);await frame()
+ var f2_vid: String=String(hall.floor_info(1).entries[0].visual_id)
+ hall.focus_visual(f2_vid,false)
+ check(hall.current_floor==1 and browser.is_drawer_open(),"programmatic cross-floor focus keeps the hero dossier drawer open")
+ hall.go_to_floor(0,false);await frame()
+ game._select_hero("knight",false);await frame()
+ var npcs=game.pages.roster.residence_neighbors
+ var plates: Dictionary=hall.actor_nameplate_rects()
+ var npc_clear:=true
+ if npcs!=null and npcs.visible:
+  var dr_left: float=browser.drawer_panel.get_global_rect().position.x
+  for nr in npcs.actor_rects():
+   if nr.end.x>dr_left+2.0:npc_clear=false
+   for pr in plates.values():
+    if nr.intersects(Rect2(pr)):npc_clear=false
+ check(npc_clear,"1F visiting neighbors stay below front-row hero nameplates and clear of the open dossier drawer")
  game.free();await process_frame
  print("RESULT: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

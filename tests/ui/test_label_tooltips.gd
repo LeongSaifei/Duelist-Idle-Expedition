@@ -70,7 +70,7 @@ func run() -> void:
 	game.pages.camp.open_drawer("store")
 	await frames()
 	for tile in game.pages.camp.materials.get_children():
-		if tile.tooltip_text.begins_with("晶尘"):
+		if tile.tooltip_text.begins_with("星尘"):
 			await hover_label(tile.get_node("Body/Rate"), "inactive-material")
 	game.pages.camp.open_drawer("visitors")
 	await frames()

@@ -17,7 +17,7 @@ const STAGE_NAMES := {
 	"forge": ["野火铁匠棚", "红砖水车锻坊", "重铁名匠工坊", "熔炉军器铁厂", "双塔神锻大炉"],
 	"camp": ["草创营舍", "瓦舍本阵", "旅团居馆", "山城本阵", "天守本阵"],
 	"achievements": ["朱柱绘马亭", "铜顶鸟居社殿", "金阁绘马双层楼", "朱金三重功绩塔", "金阁相轮大社殿"],
-	"pvp": ["木栅演武场", "太鼓木台斗场", "朱幡演武大擂台", "石垣武斗竞技场", "御前金幡大斗场"],
+	"pvp": ["木栅演武场", "太鼓木台斗场", "朱幡演武大擂台", "石垣演武大擂台", "御前金幡大斗场"],
 }
 
 
@@ -371,50 +371,59 @@ static func _build_forge_smithy(level: int) -> Dictionary:
 	var plaque_pos := Vector2i(cx, GY - 34)
 
 	if tier == 0:
-		# 野火铁匠棚 — Asymmetric open forge lean-to with stone hearth, red-brick chimney & anvil
-		var bw := 76 + mini(sub, 4) * 2
+		# 野火铁匠棚 — Grounded Japanese smithy with centered overhanging eave, back-left brick chimney & open hearth
+		var bw := 78 + mini(sub, 4) * 2
 		var base_y := GY - 5
-		var wall_y := base_y - 34
+		var wall_y := base_y - 27
 		Base._px_stone_base(img, cx, base_y, bw + 4, 5, false)
-		# Big tapered red-brick chimney dominating the left!
-		_px_brick_chimney(img, cx - bw / 2 + 13, wall_y - 34, 12, 46, true)
-		# Dark open-front workshop shadow interior + stout corner beams
-		Base._px_box(img, cx - bw / 2 + 4, wall_y, bw - 8, 34, Color("302520"), Base.INK)
-		Base._px_box(img, cx - bw / 2, wall_y, 5, 34, Base.WOOD_DARK, Base.INK)
-		Base._px_box(img, cx + bw / 2 - 5, wall_y, 5, 34, Base.WOOD_DARK, Base.INK)
-		# Blazing open forge hearth + anvil right in front
-		Base._px_hearth(img, cx - 22, base_y - 18, 26, 18, true)
-		# Hot sword blade on wooden worktable (glow driven by forge hearth B channel)
-		Base._px_box(img, cx + 10, base_y - 9, 14, 9, Base.WOOD_MID, Base.INK)
-		Base._px_box(img, cx + 7, base_y - 14, 18, 5, Base.IRON_MID, Base.INK)
-		Base._px_rect(img, cx + 9, base_y - 15, 10, 2, Color("662c1c"))
-		Base._mark_light_rect(cx + 9, base_y - 15, 10, 2, Color(0.0, 0.0, 0.76, 1.0))
-		# Slanted asymmetric rough plank/iron-strip shed roof + doorway plaque
-		Base._px_colored_roof(img, cx + 6, wall_y - 16, bw - 22, bw + 6, 18, Base.IRON_ROOF_DARK, Base.IRON_ROOF_MID, Base.IRON_ROOF_HI, false, true)
-		plaque_pos = Vector2i(cx + 12, wall_y + 1)
+		# Tapered red-brick chimney rising cleanly from behind the back-left roof slope
+		_px_brick_chimney(img, cx - bw / 2 + 16, wall_y - 36, 12, 42, true)
+		# Open-front timber workshop interior, stout corner pillars & warm horizontal eave lintel beam
+		Base._px_box(img, cx - bw / 2 + 4, wall_y, bw - 8, 27, Color("30241e"), Base.INK)
+		Base._px_box(img, cx - bw / 2, wall_y, 5, 27, Base.WOOD_DARK, Base.INK)
+		Base._px_box(img, cx + bw / 2 - 5, wall_y, 5, 27, Base.WOOD_DARK, Base.INK)
+		Base._px_rect(img, cx - bw / 2 + 2, wall_y + 1, bw - 4, 3, Base.WOOD_MID)
+		Base._px_rect(img, cx - bw / 2 + 2, wall_y + 4, bw - 4, 1, Base.INK)
+		# Subtle wooden roof rafters under the eave
+		for rx in range(cx - bw / 2 + 6, cx + bw / 2 - 4, 8):
+			Base._px_rect(img, rx, wall_y + 1, 2, 2, Base.WOOD_HI)
+		# Blazing open forge hearth + anvil on left-center
+		Base._px_hearth(img, cx - 26, base_y - 18, 26, 18, true)
+		# Hot blade worktable + gleaming hanging weapon rack on right bay (eliminates blank wall void)
+		Base._px_box(img, cx + 10, base_y - 9, 16, 9, Base.WOOD_MID, Base.INK)
+		Base._px_box(img, cx + 8, base_y - 14, 20, 5, Base.IRON_MID, Base.INK)
+		Base._px_rect(img, cx + 10, base_y - 15, 11, 2, Color("662c1c"))
+		Base._mark_light_rect(cx + 10, base_y - 15, 11, 2, Color(0.0, 0.0, 0.76, 1.0))
+		for sx in [cx + 12, cx + 18, cx + 24]:
+			Base._px_rect(img, sx, wall_y + 6, 2, 7, Base.IRON_HI)
+			Base._px_rect(img, sx - 1, wall_y + 11, 4, 1, Base.GOLD)
+		# Symmetrically centered heavy iron-slate pitched roof with crisp left & right eave overhangs
+		Base._px_colored_roof(img, cx, wall_y - 17, bw - 16, bw + 16, 19, Base.IRON_ROOF_DARK, Base.IRON_ROOF_MID, Base.IRON_ROOF_HI, false, true)
+		plaque_pos = Vector2i(cx + 4, wall_y + 3)
 		Base._px_doorway_plaque(img, plaque_pos.x, plaque_pos.y, 14, 5, Base.IRON_ROOF_DARK, Base.GOLD_HI)
 	elif tier == 1:
-		# 红砖水车锻坊 — Stone-and-brick blacksmith forge with tall brick smokestack & side bellows wheel
+		# 红砖水车锻坊 — Stone-and-brick blacksmith forge with centered roof eave, tall brick smokestack & bellows wheel
 		var bw := 84 + mini(sub, 5) * 2
 		var base_y := GY - 6
-		var wall_y := base_y - 36
+		var wall_y := base_y - 30
 		Base._px_stone_base(img, cx, base_y, bw + 4, 6, false)
-		# Soaring red-brick blast stack on left
-		_px_brick_chimney(img, cx - bw / 2 + 14, wall_y - 44, 14, 56, true)
-		# Dark stone forge workshop wall (NOT white plaster!)
-		Base._px_stone_base(img, cx, wall_y, bw, 36, false)
+		# Soaring red-brick blast stack rising behind left roof slope
+		_px_brick_chimney(img, cx - bw / 2 + 16, wall_y - 42, 14, 50, true)
+		# Dark stone forge workshop wall + sturdy timber eave beam
+		Base._px_stone_base(img, cx, wall_y, bw, 30, false)
+		Base._px_rect(img, cx - bw / 2 + 2, wall_y + 1, bw - 4, 3, Base.WOOD_DARK)
 		# Wide open dark-framed smithing bay
-		Base._px_box(img, cx - bw / 2 + 12, wall_y + 8, bw - 24, 28, Color("291f1b"), Base.INK)
-		Base._px_hearth(img, cx - 22, base_y - 20, 28, 20, true)
+		Base._px_box(img, cx - bw / 2 + 10, wall_y + 5, bw - 20, 25, Color("291f1b"), Base.INK)
+		Base._px_hearth(img, cx - 24, base_y - 20, 28, 20, true)
 		# Hanging gleaming weapons on right bay wall
 		for sx in [cx + 12, cx + 17, cx + 22, cx + 27]:
-			Base._px_rect(img, sx, wall_y + 11, 2, 11, Base.IRON_HI)
-			Base._px_rect(img, sx - 1, wall_y + 19, 4, 1, Base.GOLD)
+			Base._px_rect(img, sx, wall_y + 8, 2, 11, Base.IRON_HI)
+			Base._px_rect(img, sx - 1, wall_y + 16, 4, 1, Base.GOLD)
 		# Side wooden waterwheel powering bellows
 		_px_waterwheel(img, cx + bw / 2 + 2, base_y - 11, 10)
-		# Heavy dark-iron ribbed roof + doorway plaque
-		Base._px_colored_roof(img, cx + 4, wall_y - 18, bw - 22, bw + 12, 20, Base.IRON_ROOF_DARK, Base.IRON_ROOF_MID, Base.IRON_ROOF_HI, false, true)
-		plaque_pos = Vector2i(cx + 6, wall_y + 1)
+		# Symmetrically centered heavy dark-iron ribbed roof + doorway plaque
+		Base._px_colored_roof(img, cx, wall_y - 18, bw - 18, bw + 16, 20, Base.IRON_ROOF_DARK, Base.IRON_ROOF_MID, Base.IRON_ROOF_HI, false, true)
+		plaque_pos = Vector2i(cx + 2, wall_y + 3)
 		Base._px_doorway_plaque(img, plaque_pos.x, plaque_pos.y, 16, 6, Base.IRON_ROOF_DARK, Base.GOLD_HI)
 	elif tier == 2:
 		# 重铁名匠工坊 — Industrial stone-and-brick master smithy with twin stacks, iron roof & crossed-sword sign

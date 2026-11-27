@@ -3,6 +3,7 @@ extends Control
 ## Displays exact 2x nearest-neighbor 96x56 class weapons from weapons_atlas.png inside a
 ## dark cedar hearth niche, with 10 embossed forged brass rivets replacing flat progress bars.
 const UI = preload("res://scripts/views/ui_theme.gd")
+const Contract = preload("res://scripts/contracts/residence_contract.gd")
 const WEAPONS_ATLAS: Texture2D = preload("res://assets/ui/samurai/residence/weapons_atlas.png")
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
 
@@ -21,6 +22,7 @@ var material_name := "铁锭"
 var motion_enabled := true
 var _clock := 0.0
 var _forge_flash := 0.0
+var _last_visual_id := ""
 
 
 func _ready() -> void:
@@ -31,55 +33,61 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_visible_in_tree():
+	var win := get_window()
+	if not is_visible_in_tree() or (win != null and not win.visible):
 		return
 	var dt := minf(delta, 0.1)
 	if _forge_flash > 0.0:
-		_forge_flash = maxf(0.0, _forge_flash - dt * 1.9)
+		_forge_flash = maxf(0.0, _forge_flash - dt * float(Contract.MOTION.forge_flash_decay_rate))
 		queue_redraw()
 	if motion_enabled and gear_level > 0:
 		_clock += dt
 		queue_redraw()
+	elif _forge_flash <= 0.0:
+		set_process(false)
 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	set_process(enabled or _forge_flash > 0.0)
+	set_process((enabled and gear_level > 0) or _forge_flash > 0.0)
 	queue_redraw()
 
 
 func present(visual_id: String, job_name: String, level: int, cap: int, mat_name: String) -> void:
-	var prev_arch := archetype
+	var prev_vid := _last_visual_id
 	var prev_lvl := gear_level
+	_last_visual_id = visual_id
 	archetype = _classify(visual_id, job_name)
 	gear_level = maxi(0, level)
 	gear_cap = maxi(1, cap)
 	material_name = mat_name
 	weapon_title = _title_for(archetype, job_name, gear_level)
 	tooltip_text = "%s · 炼阶 +%d / %d\n消耗%s淬炼提升，高阶兵装外观同步进阶" % [weapon_title, gear_level, gear_cap, material_name]
-	if prev_arch == archetype and gear_level > prev_lvl and motion_enabled:
+	if prev_vid != visual_id:
+		_forge_flash = 0.0
+	elif gear_level == prev_lvl + 1 and motion_enabled:
 		_forge_flash = 1.0
-		set_process(true)
+	set_process((motion_enabled and gear_level > 0) or _forge_flash > 0.0)
 	queue_redraw()
 
 
 static func _classify(visual_id: String, job_name: String) -> String:
 	var low := (visual_id + " " + job_name).to_lower()
-	if low.contains("bulwark") or low.contains("铁卫"):
+	if low.contains("bulwark") or low.contains("重卫"):
 		return "bulwark"
-	if low.contains("paladin") or low.contains("圣骑"):
+	if low.contains("paladin") or low.contains("crusader") or low.contains("祈师") or low.contains("十字军"):
 		return "paladin"
 	if low.contains("commander") or low.contains("统帅"):
 		return "commander"
-	if low.contains("musketeer") or low.contains("can") or low.contains("火炮"):
+	if low.contains("musketeer") or low.contains("cannon") or low.contains("gunner") or low.contains("火炮"):
 		return "musketeer"
-	if low.contains("marksman") or low.contains("windwalker") or low.contains("sniper") or low.contains("archer") or low.contains("射") or low.contains("弓"):
+	if low.contains("marksman") or low.contains("windwalker") or low.contains("sniper") or low.contains("sharpshooter") or low.contains("archer") or low.contains("射") or low.contains("弓") or low.contains("狙"):
 		return "archer"
 	if low.contains("assassin") or low.contains("rogue") or low.contains("刺") or low.contains("忍"):
 		return "assassin"
-	if low.contains("warlock") or low.contains("sorcerer") or low.contains("mage") or low.contains("法") or low.contains("术"):
+	if low.contains("warlock") or low.contains("sorcerer") or low.contains("pyromancer") or low.contains("mage") or low.contains("法") or low.contains("术"):
 		return "sorcerer"
-	if low.contains("warlord") or low.contains("samurai") or low.contains("狂") or low.contains("武"):
+	if low.contains("warlord") or low.contains("samurai") or low.contains("duelist") or low.contains("决斗") or low.contains("狂") or low.contains("武") or low.contains("战将"):
 		return "samurai"
 	return "bulwark"
 
@@ -163,10 +171,12 @@ func _draw() -> void:
 		var dest := Rect2(floorf(gcx - dw * 0.5), floorf(alcove_h - dh + 4.0), dw, dh)
 		var src := Rect2(float(col_idx * CELL_W), float(tier * CELL_H), float(CELL_W), float(CELL_H))
 		draw_texture_rect_region(WEAPONS_ATLAS, dest, src, Color.WHITE)
-		# Crisp blade-gleam highlight sweep immediately after forging
+		# Crisp double-band blade-gleam highlight sweep immediately after forging
 		if _forge_flash > 0.02:
-			var sweep_x := lerpf(dest.position.x + 12.0, dest.end.x - 24.0, 1.0 - _forge_flash)
-			draw_rect(Rect2(floorf(sweep_x), dest.position.y + 18.0, 14.0, dh - 36.0), Color(1.0, 0.96, 0.80, _forge_flash * 0.48))
+			var prog := 1.0 - _forge_flash
+			var sweep_x := lerpf(dest.position.x + 8.0, dest.end.x - 22.0, prog)
+			draw_rect(Rect2(floorf(sweep_x), dest.position.y + 16.0, 14.0, dh - 32.0), Color(1.0, 0.96, 0.80, _forge_flash * 0.48))
+			draw_rect(Rect2(floorf(sweep_x + 4.0), dest.position.y + 20.0, 5.0, dh - 40.0), Color(1.0, 0.99, 0.92, _forge_flash * 0.62))
 
 	# 3. Top-left & Top-right Lacquered Name/Tier Engraving inside Alcove
 	var font_title := get_theme_font("font", "SectionLabel")
@@ -210,6 +220,9 @@ func _draw() -> void:
 			draw_rect(Rect2(cx_p - 4.0, rcy - 4.0, 8.0, 8.0), brass)
 			draw_rect(Rect2(cx_p - 3.0, rcy - 3.0, 5.0, 3.0), gleam)
 			draw_rect(Rect2(cx_p - 4.0, rcy + 2.0, 8.0, 2.0), Color("7a531d"))
+			# Freshly forged brass rivet warm gleam pulse
+			if _forge_flash > 0.05 and i == filled - 1:
+				draw_rect(Rect2(cx_p - 6.0, rcy - 6.0, 12.0, 12.0), Color(1.0, 0.92, 0.56, _forge_flash * 0.52))
 		else:
 			# Dim hollow un-forged socket
 			draw_rect(Rect2(cx_p - 3.0, rcy - 3.0, 6.0, 6.0), Color("d5c6a8"))

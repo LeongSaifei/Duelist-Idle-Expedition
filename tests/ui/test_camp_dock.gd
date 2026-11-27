@@ -80,6 +80,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	_test_villager_weather_and_night_ai(dock, check)
 	await _test_camp_page_sync(tree, check)
 	_test_calendar_climate_upgrade(dock, check)
+	_test_topbar_redesign_and_popovers(dock, check)
 	dock.set_headquarters_level(1)
 	# Facility lighting changes material state, never building geometry or input.
 	var facility: Button = dock.nav.roster
@@ -728,3 +729,57 @@ func _test_calendar_climate_upgrade(dock: Control, check: Callable) -> void:
 	dock.restore_environment({"camp_environment": {"developer": true, "origin": -1475082}, "camp_clock_offset": 0.0})
 	dock.set_game_clock(69.4 * CalendarForTest.CYCLE)
 	check.call(dock.calendar.origin == 0 and dock.conditions.day == 70, "legacy negative epoch origin heals automatically instead of sticking on Day 1 forever")
+
+
+func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
+	dock.size = Vector2(1280, 160)
+	dock.set_headquarters_level(2)
+	dock.present_resources({"gold": 160, "wood": 25, "iron": 63, "hide": 0, "dust": 1, "ash": 68, "amber": 0, "metals": 0, "metal_cap": 3})
+	dock.arrange()
+
+	# 1. Pure frameless sky-ink at rest (zero grey/brown boxes on Lv crest and center tabs; no extra 资材 button)
+	var lv_node: Control = dock.get_node("CampBadge/Level")
+	check.call(lv_node._sky_crest.get_theme_stylebox("panel") is StyleBoxEmpty, "topbar: sky Lv crest uses frameless sky-ink without brown box at rest")
+	check.call(dock.get_node_or_null("MaterialsMenuButton") == null, "topbar: extra 资材 button is eliminated in favor of clicking Gold/Wood directly")
+	for tab in [dock.nav.bag, dock.nav.codex, dock.nav.expedition]:
+		check.call(tab.alignment == HORIZONTAL_ALIGNMENT_LEFT and tab.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT, "topbar: center tab aligns icon and text together tightly (%s)" % tab.name)
+		var sb: StyleBox = tab.get_theme_stylebox("normal")
+		check.call(sb is StyleBoxEmpty and sb.content_margin_left >= 6.0 and is_equal_approx(tab.position.y, 4.0) and is_equal_approx(tab.size.y, 24.0), "topbar: center tab centers tightly on cy=16 optical baseline (%s)" % tab.name)
+
+	# 2. Right system zone pruned cleanly to 2 legible full-color 16x16 glyphs (compact + settings menu)
+	check.call(dock.refs.compact_dock.visible and is_instance_valid(dock._system_menu_btn) and dock._system_menu_btn.visible, "topbar: right system strip displays exactly 2 primary utility glyphs")
+	check.call(not dock.refs.hide_dock.visible and not dock.nav.settings.visible and not dock.refs.quit.visible and not dock.refs.save.visible, "topbar: secondary system actions fold cleanly inside the system menu")
+	check.call(dock.refs.hide_dock.position.y < 32.0 and dock.refs.hide_dock.position.x > dock.refs.gold.position.x, "topbar: legacy hidden utility actions remain anchored in top-right header for smoke contract")
+	check.call(dock.refs.compact_dock.modulate.a >= 0.85 and dock._system_menu_btn.modulate.a >= 0.85, "topbar: pruned right utility glyphs remain clearly legible at rest (alpha >= 0.85)")
+
+	# 3. Seamless boxless 2-row sky canopy extension (zero detached dark boxes, unified warm-white sky ink & translucent festival veil)
+	for ribbon in [dock._materials_popup, dock._system_popup]:
+		check.call(ribbon is PanelContainer and ribbon.get_theme_stylebox("panel") is StyleBoxEmpty, "topbar: second-row extension uses pure boxless sky-ink directly over the deepening sky canopy")
+	check.call(dock.refs.gold.get_theme_color("font_color").is_equal_approx(Color("f6efe0")) and dock.refs.wood.get_theme_color("font_color").is_equal_approx(Color("f6efe0")), "topbar: Gold and Wood numerals share unified warm-white sky-ink color")
+	check.call(dock._materials_rows.iron.amount.get_theme_color("font_color").is_equal_approx(Color("f6efe0")), "topbar: stocked materials ribbon numbers use unified warm-white sky ink")
+	check.call(dock._occasion_pill_style.border_width_top == 0 and dock._occasion_pill_style.bg_color.a <= 0.30, "topbar: festival badge blends gently into sky with borderless translucent veil")
+
+	# 4. Hover-unfurl downward extension directly beneath Row 1 (y=28, h=26) deepening the sky canopy with mutual exclusivity
+	dock._open_materials_ribbon()
+	check.call(dock._materials_popup.visible and not dock._system_popup.visible and dock._canopy_expand > 0.99 and is_equal_approx(dock._materials_popup.position.y, dock.RIBBON_Y) and is_equal_approx(dock._materials_popup.size.y, dock.RIBBON_HEIGHT), "topbar: hovering Gold/Wood seamlessly unfolds Row 2 materials directly beneath Row 1")
+	check.call(dock._materials_popup.position.x >= 8.0 and dock._materials_popup.position.x + dock._materials_popup.size.x <= dock.size.x - 8.0, "topbar: materials row stays cleanly inside dock horizontal bounds")
+	dock._open_system_ribbon()
+	check.call(dock._system_popup.visible and not dock._materials_popup.visible and dock._canopy_expand > 0.99 and is_equal_approx(dock._system_popup.position.y, dock.RIBBON_Y) and is_equal_approx(dock._system_popup.size.y, dock.RIBBON_HEIGHT), "topbar: hovering settings seamlessly unfolds Row 2 system actions and replaces materials row")
+	check.call(dock._system_popup.position.x >= 8.0 and dock._system_popup.position.x + dock._system_popup.size.x <= dock.size.x - 8.0, "topbar: system row stays cleanly inside dock horizontal bounds")
+	dock._close_all_ribbons()
+	check.call(not dock._materials_popup.visible and not dock._system_popup.visible and dock._canopy_expand < 0.01, "topbar: leaving hover zone folds Row 2 and restores single-row sky canopy")
+
+	# 5. Narrow 800px + active festival zero-overlap contract across all 3 top-bar zones
+	dock.set_occasion_override("new_year", "")
+	for w in [800.0, 1280.0]:
+		dock.size = Vector2(w, 160.0)
+		dock.arrange()
+		var left_end: float = dock._almanac_plaque_rect.end.x
+		var center_left: float = dock.nav.bag.position.x
+		var center_right: float = dock.nav.expedition.position.x + dock.nav.expedition.size.x
+		var right_start: float = dock._resource_strip_rect.position.x
+		var util_left: float = dock._utility_strip_rect.position.x
+		check.call(left_end <= center_left and center_right <= right_start and dock._resource_strip_rect.end.x <= util_left, "topbar: zero overlap across all 3 top-bar zones at width %d with live festival" % int(w))
+	dock.set_occasion_override("", "")
+	dock.size = Vector2(1280, 160)
+	dock.arrange()

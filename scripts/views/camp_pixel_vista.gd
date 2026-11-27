@@ -58,7 +58,7 @@ func _draw() -> void:
 	var h := size.y
 	if w < 64.0 or h < 48.0:
 		return
-	var horizon := minf(h - 28.0, 97.0)
+	var horizon := h - 31.0
 	var p := 2.0 # Clean 2px logical pixel step so distant silhouettes stay crisp & atmospheric
 
 	# 1. Far Misty Mountain Range + Serene Pixel Mt. Fuji (right-center, zero hard outline)

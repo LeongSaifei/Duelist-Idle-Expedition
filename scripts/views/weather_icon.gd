@@ -33,8 +33,8 @@ const RAIN := Color("4b8ca3")
 const ICE := Color("76b5c2")
 const ICE_HI := Color("d8f0f2")
 
-func _px(x: int, y: int, w: int, h: int, col: Color, u: float, o: Vector2) -> void:
-	draw_rect(Rect2(o.x + float(x) * u, o.y + float(y) * u, float(w) * u, float(h) * u), _ink(col))
+func _px(x: int, y: int, w: int, h: int, col: Color, u: float, o: Vector2, raw := false) -> void:
+	draw_rect(Rect2(o.x + float(x) * u, o.y + float(y) * u, float(w) * u, float(h) * u), col if raw else _ink(col))
 
 func _ink(color: Color) -> Color:
 	if not bright:
@@ -69,20 +69,20 @@ func _draw() -> void:
 				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, CLOUD_HI, u, o)
 				_px(row[0] + 1, row[1] + 2, row[2] - 2, 1, CLOUD, u, o)
 		14:
-			# Hoarfrost (寒霜): crisp 6-point crystalline frost star with distinct inner facets on both light paper & dark lacquer
-			var facet_dark := Color("3b6376") if bright else INK
-			var facet_mid := Color("88c9dc") if bright else ICE
+			# Hoarfrost (寒霜): crisp 6-point crystalline frost star with distinct inner facets (avoid double-brightening on dark surfaces)
+			var facet_dark := Color("5e8ca0") if bright else INK
+			var facet_mid := Color("9bd6e8") if bright else ICE
 			var facet_hi := Color("f2fbff") if bright else ICE_HI
-			_px(7, 1, 2, 14, facet_dark, u, o)
-			_px(1, 7, 14, 2, facet_dark, u, o)
-			_px(7, 2, 2, 12, facet_hi, u, o)
-			_px(2, 7, 12, 2, facet_hi, u, o)
-			_px(4, 4, 8, 8, facet_mid, u, o)
-			_px(5, 5, 6, 6, facet_dark, u, o)
-			_px(6, 6, 4, 4, facet_hi, u, o)
-			_px(7, 7, 2, 2, Color("ffffff"), u, o)
+			_px(7, 1, 2, 14, facet_dark, u, o, true)
+			_px(1, 7, 14, 2, facet_dark, u, o, true)
+			_px(7, 2, 2, 12, facet_hi, u, o, true)
+			_px(2, 7, 12, 2, facet_hi, u, o, true)
+			_px(4, 4, 8, 8, facet_mid, u, o, true)
+			_px(5, 5, 6, 6, facet_dark, u, o, true)
+			_px(6, 6, 4, 4, facet_hi, u, o, true)
+			_px(7, 7, 2, 2, Color("ffffff"), u, o, true)
 			for pt in [[3, 3], [12, 3], [3, 12], [12, 12], [6, 2], [9, 2], [6, 13], [9, 13], [2, 6], [13, 6], [2, 9], [13, 9]]:
-				_px(pt[0], pt[1], 1, 1, facet_mid, u, o)
+				_px(pt[0], pt[1], 1, 1, facet_mid, u, o, true)
 		15:
 			# Sunshower (太阳雨 / 狐嫁雨): bright golden sun peeking above light cloud + sunlit drops
 			_sky_body(1, 1, false, u, o)

@@ -54,13 +54,13 @@ void fragment() {
 	float snow = clamp(camp_precipitation.y, 0.0, 1.0);
 	float t = TIME * motion_enabled;
 
-	// Outer book cover & inner washi spread bounds inside the Cards rect.
-	vec2 cover_min = vec2(6.0, 3.0);
-	vec2 cover_max = vec2(sz.x - 6.0, sz.y - 11.0);
+	// Outer book cover & inner washi spread bounds inside the full-canvas Cards rect.
+	vec2 cover_min = vec2(12.0, 10.0);
+	vec2 cover_max = vec2(sz.x - 12.0, sz.y - 14.0);
 	vec2 cover_center = 0.5 * (cover_min + cover_max);
 	vec2 cover_half = 0.5 * (cover_max - cover_min);
 
-	vec2 paper_min = cover_min + vec2(12.0, 4.0);
+	vec2 paper_min = cover_min + vec2(12.0, 6.0);
 	vec2 paper_max = cover_max - vec2(12.0, 9.0);
 	vec2 paper_center = 0.5 * (paper_min + paper_max);
 	vec2 paper_half = 0.5 * (paper_max - paper_min);
@@ -138,10 +138,12 @@ void fragment() {
 	float paper_top_hi = 1.0 - smoothstep(0.0, 1.6, abs(px.y - paper_min.y - 0.6));
 	washi += vec3(0.045, 0.040, 0.030) * paper_top_hi;
 
-	// Real-time ambient daylight, dusk, rain, snow, and cozy night oil-lamp pool (high readability preserved!).
-	// Dusk: soft persimmon-gold veranda sun across right edge.
-	float dusk_beam = smoothstep(0.20, 0.95, page_uv.x) * (1.0 - page_uv.y * 0.45);
-	washi = mix(washi, washi * vec3(1.032, 0.985, 0.925), twilight * (0.40 + 0.35 * dusk_beam));
+	// Real-time ambient daylight, dawn/dusk, rain, snow, and cozy night oil-lamp pool (high readability preserved!).
+	float is_dusk = smoothstep(-0.15, 0.15, camp_daylight.z);
+	// Dawn: soft sunlit apricot across left edge; Dusk: persimmon-gold veranda sun across right edge.
+	float twi_beam = mix(smoothstep(0.80, 0.05, page_uv.x), smoothstep(0.20, 0.95, page_uv.x), is_dusk) * (1.0 - page_uv.y * 0.45);
+	vec3 twi_mul = mix(vec3(1.028, 0.995, 0.960), vec3(1.036, 0.982, 0.920), is_dusk);
+	washi = mix(washi, washi * twi_mul, twilight * (0.42 + 0.36 * twi_beam));
 	// Rain/Snow: crisp cool veranda atmosphere without greying out paper.
 	washi = mix(washi, washi * vec3(0.968, 0.986, 1.015), rain * 0.38);
 	washi = mix(washi, washi * vec3(0.988, 1.002, 1.022), snow * 0.32);
@@ -163,9 +165,10 @@ void fragment() {
 	float m_paper = 1.0 - smoothstep(-0.7, 0.7, paper_d);
 	col = mix(col, washi, m_paper);
 
-	// Subtle outer top/left desk bevel shadow for clean grounding under the Hero window.
-	float top_eave_ao = (1.0 - smoothstep(0.0, 9.0, px.y)) * 0.16;
-	col *= (1.0 - top_eave_ao);
+	// Soft outer desk vignette grounding the open thread-bound volume on the walnut study desk.
+	vec2 desk_uv = px / sz;
+	float edge_vig = pow(max(abs(desk_uv.x - 0.5) * 2.0, abs(desk_uv.y - 0.5) * 2.0), 4.0);
+	col *= (1.0 - edge_vig * 0.14 * (1.0 - m_paper));
 
 	COLOR = vec4(col, 1.0);
 }

@@ -1,26 +1,55 @@
 extends Node2D
-## Loose native camp details meet each foundation; the ground stays continuous.
-const ATLAS=preload("res://assets/backgrounds/frames/expedition/roadside/roadside.png")
-const NORMAL=preload("res://assets/backgrounds/frames/expedition/roadside/roadside_normal.png")
-const INK=preload("res://assets/ui/shaders/expedition_prop.gdshader")
+## Subtle pixel-native ground pebbles & biome accents anchoring each stage plinth without clutter.
 var view: Control
-var front:=false
-var ink:=ShaderMaterial.new()
+var front := false
+
 func _ready() -> void:
-	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	ink.shader=INK;ink.set_shader_parameter("normal_texture",NORMAL)
-	ink.set_shader_parameter("cell_size",Vector2(128,128));ink.set_shader_parameter("wind_strength",.5)
-	material=ink;view.light_rig.register(ink)
-func _detail(index: int,at: Vector2,extent: float) -> void:
-	var source:=Rect2((index%3)*128,(index/3)*128,128,128)
-	var scale:=extent/128.0
-	draw_texture_rect_region(ATLAS,Rect2(at-Vector2(64,116)*scale,Vector2.ONE*extent),source,Color.WHITE)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 func _draw() -> void:
-	if view.background!=null:return
+	if not is_instance_valid(view) or view.background != null or view.locations.is_empty():
+		return
 	for marker in view.markers:
-		var scale: float=marker.artwork_scale(marker.size.x)*2.0
-		var foot: Vector2=marker.position+marker.foot()
+		var idx := int(marker.get_meta("route_index", 0))
+		var reg: int = view.biomes.dominant(marker.world_x)
+		var night := float(view.biomes.region(reg).get("night", 0.0))
+		var at: Vector2 = (marker.position + marker.foot()).round()
+		var pebble := Color("6e6250", 0.52)
+		var accent := Color("d6a0a8", 0.65)
+		match reg:
+			0:
+				pebble = Color("6b6250", 0.48)
+				accent = Color("f2a8b8", 0.72)
+			1:
+				pebble = Color("7b5e3e", 0.50)
+				accent = Color("d97a38", 0.68)
+			2:
+				pebble = Color("43516c", 0.55)
+				accent = Color("869db8", 0.50)
+			3:
+				pebble = Color("4a5d54", 0.52)
+				accent = Color("6f8d78", 0.60)
+			4:
+				pebble = Color("344d4c", 0.56)
+				accent = Color("62d9c2", 0.68)
+			5:
+				pebble = Color("364a66", 0.56)
+				accent = Color("7ec8f4", 0.72)
+			6, 7:
+				pebble = Color("8fa2b4", 0.50)
+				accent = Color("f0f6fc", 0.75)
+			8, 9:
+				pebble = Color("3c3334", 0.60)
+				accent = Color("ee823c", 0.68)
+		if night > 0.5:
+			pebble = pebble.darkened(0.18)
 		if front:
-			_detail(1,foot+Vector2(34,3)*scale,18*scale)
+			# Delicate 2px pixel stone/petal flecks tucked beside the front-right of the plinth
+			var p := at + Vector2(36.0 if idx % 2 == 0 else -40.0, 4.0)
+			draw_rect(Rect2(p, Vector2(4, 2)), pebble)
+			draw_rect(Rect2(p + Vector2(6, 1), Vector2(2, 2)), accent)
 		else:
-			_detail(1,foot+Vector2(-43,1)*scale,16*scale)
+			# Subtle rear-left pixel grass/stone tuft behind the plinth
+			var p := at + Vector2(-42.0 if idx % 2 == 0 else 38.0, 0.0)
+			draw_rect(Rect2(p, Vector2(5, 2)), pebble)
+			draw_rect(Rect2(p + Vector2(2, -2), Vector2(2, 2)), accent)

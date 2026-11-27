@@ -67,8 +67,23 @@ static func make_contact_style(radius := 4.0, sz := 4.0, offset := Vector2(0.0, 
 	return sb
 
 
+static var _elevation_cache: Dictionary = {}
+
+
+static func clear_cache() -> void:
+	_elevation_cache.clear()
+
+
 static func draw_elevation(canvas: CanvasItem, rect: Rect2, radius := 4.0, amb_size := 14.0, amb_offset := Vector2(0.0, 5.0), amb_alpha := 0.28, cont_size := 4.0, cont_alpha := 0.20, outer_rim_alpha := 0.24) -> void:
 	if rect.size.x < 12.0 or rect.size.y < 12.0:
 		return
-	canvas.draw_style_box(make_ambient_style(radius, amb_size, amb_offset, amb_alpha), rect)
-	canvas.draw_style_box(make_contact_style(radius, cont_size, Vector2(0.0, 1.5), cont_alpha, outer_rim_alpha), rect)
+	var key := "%d|%d|%.1f,%.1f|%.3f|%d|%.3f|%.3f" % [roundi(radius), roundi(amb_size), amb_offset.x, amb_offset.y, amb_alpha, roundi(cont_size), cont_alpha, outer_rim_alpha]
+	var pair: Array = _elevation_cache.get(key, [])
+	if pair.is_empty():
+		pair = [
+			make_ambient_style(radius, amb_size, amb_offset, amb_alpha),
+			make_contact_style(radius, cont_size, Vector2(0.0, 1.5), cont_alpha, outer_rim_alpha),
+		]
+		_elevation_cache[key] = pair
+	canvas.draw_style_box(pair[0], rect)
+	canvas.draw_style_box(pair[1], rect)

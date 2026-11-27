@@ -6,11 +6,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Humans/Samurai/Spellblade/ElementBurst/ElementBurst/003.png" id="tex_3"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
 {"duration": 1, "texture": ExtResource("tex_2")},
 {"duration": 1, "texture": ExtResource("tex_3")}],
-"loop": false, "name": &"elementburst", "speed": 10.666666666666666}
+"loop": false, "name": &"elementburst", "speed": 10.5}
 ]

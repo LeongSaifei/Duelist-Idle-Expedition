@@ -6,6 +6,8 @@ const ACTION = preload("res://assets/fonts/profiles/action.tres")
 const SECTION = preload("res://assets/fonts/profiles/section.tres")
 const HEADING = preload("res://assets/fonts/profiles/heading.tres")
 const DISPLAY = preload("res://assets/fonts/profiles/display.tres")
+const PLAQUE = preload("res://assets/fonts/profiles/plaque.tres")
+const NUMERAL_SERIF = preload("res://assets/fonts/numerals/CrimsonPro-VF.ttf")
 const ROLES := {
 	&"caption": {"font": CAPTION, "size": 12, "line_spacing": 3},
 	&"body": {"font": BODY, "size": 14, "line_spacing": 5},

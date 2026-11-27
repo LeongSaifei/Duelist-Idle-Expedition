@@ -62,7 +62,7 @@ func _filter_monsters(_text := "") -> void:
 			if first_visible.is_empty():
 				first_visible = id
 	count.text = "%d 种" % visible_count
-	index_view.empty.text = "没有匹配的敌兵。"
+	index_view.empty.text = "无匹配敌兵"
 	index_view.empty.visible = visible_count == 0
 	set_has_results(visible_count > 0)
 	if visible_count > 0 and (not cards.has(selected) or not cards[selected].visible):
@@ -84,7 +84,7 @@ func _build_stat_grid() -> void:
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.texture = UI.icon(STAT_ICONS[key])
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(icon)

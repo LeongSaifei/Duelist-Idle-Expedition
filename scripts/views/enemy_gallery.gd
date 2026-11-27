@@ -9,8 +9,24 @@ var advice: Label
 var story: Label
 var entry_number: Label
 var signature_play: Button
-var almanac: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_almanac.json"))
-var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_codex.json"))
+static var _almanac_cache: Dictionary = {}
+static var _notes_cache: Dictionary = {}
+var almanac: Dictionary = _load_almanac()
+var notes: Dictionary = _load_notes()
+
+static func _load_almanac() -> Dictionary:
+	if _almanac_cache.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_almanac.json"))
+		if parsed is Dictionary:
+			_almanac_cache = parsed
+	return _almanac_cache
+
+static func _load_notes() -> Dictionary:
+	if _notes_cache.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_codex.json"))
+		if parsed is Dictionary:
+			_notes_cache = parsed
+	return _notes_cache
 var selected := ""
 var traits: Label
 var attribute_rows: GridContainer
@@ -149,6 +165,7 @@ func _refresh_details() -> void:
 			label.text = value
 			label.theme_type_variation = "BodyLabel"
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.add_theme_constant_override("line_spacing", 4)
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if column == 1 else HORIZONTAL_ALIGNMENT_LEFT
 			attribute_rows.add_child(label)

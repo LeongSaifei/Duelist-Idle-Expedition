@@ -14,7 +14,7 @@ scenes/
 ├── ui/
 │   ├── game_view.tscn          # 正式界面的组合根
 │   ├── windows/               # 无顶栏管理窗口壳、悬浮窗、确认弹窗
-│   ├── pages/                 # 远征、居所/旅团/怪物、本阵、对战沙盘、设置、营地历书页面
+│   ├── pages/                 # 远征、居所/旅团/怪物、兵装锻坊、随身行囊、万屋商铺、本阵、对战沙盘、设置、营地历书页面
 │   └── components/            # 角色浏览、图鉴、远征准备等复用组件
 └── dev/
     ├── battle/                # 战斗实验室、PvE 编辑器与测试器
@@ -33,7 +33,10 @@ scenes/
 | 手抄和纸无框确认弹窗（含离线「归营围炉」结算明信片） | [ui/windows/confirmation_dialog.tscn](ui/windows/confirmation_dialog.tscn)、[ui/components/offline_receipt.tscn](ui/components/offline_receipt.tscn) |
 | 居所多楼层町家大厅容器（旧版怪物切签已隐藏，图鉴迁至独立异闻图鉴） | [ui/pages/residence_page.tscn](ui/pages/residence_page.tscn) |
 | 居所多楼层室内大厅与旅团整备 | [ui/pages/roster_page.tscn](ui/pages/roster_page.tscn) |
-| 本阵庭院与三厅室内（主殿/库房/茶寮） | [ui/pages/camp_page.tscn](ui/pages/camp_page.tscn) |
+| 本阵庭院与四厅室内（主殿/库房/茶寮/邻里茶亭） | [ui/pages/camp_page.tscn](ui/pages/camp_page.tscn) |
+| 兵装锻坊室内工坊与四大玩法（第 9 页） | [ui/pages/forge_page.tscn](ui/pages/forge_page.tscn) |
+| 随身行囊和风桐木百宝匣（快捷键 `B`） | [ui/pages/bag_page.tscn](ui/pages/bag_page.tscn) |
+| 万屋商铺室内舞台与三大交易工位（快捷键 `0`） | [ui/pages/shop_page.tscn](ui/pages/shop_page.tscn) |
 | 案头演武对阵沙盘（联机待开放） | [ui/pages/pvp_page.tscn](ui/pages/pvp_page.tscn) |
 | 像素书斋案台设置页 | [ui/pages/settings_page.tscn](ui/pages/settings_page.tscn) |
 | 独立营地历书与每日账本（第 7 页） | [ui/pages/almanac_page.tscn](ui/pages/almanac_page.tscn) |
@@ -58,7 +61,7 @@ scenes/
 
 远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/expedition-preparation.md)。
 
-具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。成就册由 `scripts/views/achievement_page.gd` 动态构建（入口建筑在 `camp/camp_dock.tscn`）；异闻图鉴由 `scripts/views/codex_page.gd` 动态挂载（入口在营地顶栏「图鉴」标签 / 快捷键 `8`）。
+具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。功绩阁由 `scripts/views/achievement_page.gd` 动态构建（入口建筑在 `camp/camp_dock.tscn`）；异闻图鉴由 `scripts/views/codex_page.gd` 动态挂载（入口在营地顶栏「图鉴」标签 / 快捷键 `8`）。
 
 战斗实验室、PvE 编辑器与测试器已整合远端脚本，正式入口位于 `dev/battle/`。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
 

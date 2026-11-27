@@ -1,26 +1,16 @@
 extends VBoxContainer
-## Opening receipt ("归营围炉 · 旅团手札"). The model has already paid every reward; this view never pays.
-## Pairs a full-bleed living campfire postcard diorama with mineral-wash Edo loot medallions & vermilion seal.
+## Opening receipt ("全画幅围炉夜话 · 悬绳桧木收成牌").
+## The model has already paid every reward; this view never pays.
+## Floats a quiet travelogue & keeper whisper strip plus catenary hemp-rope hanging hinoki wood plaques
+## directly over the hearth-lit dark-walnut veranda of the full-bleed living Edo campfire courtyard.
+
 const ResourceText = preload("res://scripts/views/resource_text.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const CampVignette = preload("res://scripts/views/offline_camp_vignette.gd")
-const ORDER := ["gold","wood","iron","hide","dust","ash","amber","metals"]
-
-## Mineral pigment halo & ink accents per resource — replaces sterile BI dashboard KPI cards!
-const MINERAL_HALO := {
-	"gold": Color("d6a03b"),
-	"wood": Color("6c8a56"),
-	"iron": Color("657485"),
-	"hide": Color("b3714e"),
-	"dust": Color("866ba1"),
-	"ash": Color("798d7c"),
-	"amber": Color("d48e39"),
-	"metals": Color("3f8c8a"),
-}
-const MINERAL_INK := {
-	"gold": Color("7d4d19"),
-	"metals": Color("2a6164"),
-}
+const ORDER := UI.Resources.ORDER
+const MINERAL_HALO := UI.Resources.HALO_COLORS
+const MINERAL_INK := UI.Resources.EMPHASIS_INK
 
 @onready var duration: Label = $Summary/Duration
 @onready var status: Label = $Summary/Status
@@ -30,81 +20,165 @@ const MINERAL_INK := {
 @onready var note: Label = $Note
 
 var vignette: Control
-var _divider: Control
 var entries: Array[Dictionary] = []
 var cards := {}
 var _hovered_card := ""
+var _card_sway_vel := {}
+var _card_sway_ang := {}
+var _sway_time := 0.0
+var _season := 0
+var _weather_id := 0
+var _snow_depth := 0.0
+var _bountiful := false
 var motion_enabled := true
 var intro_playing := false
 var _intro: Tween
 var _receipt_key := ""
 var _last_animated_key := ""
 
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_theme_constant_override("separation", 6)
 
-	# Create the full-bleed campfire diorama (ConfirmationDialog mounts it edge-to-edge in Postcard mode)
+	# Create the full-bleed living courtyard diorama (ConfirmationDialog mounts it behind the entire frame)
 	vignette = CampVignette.new()
 	vignette.name = "CampVignette"
-	vignette.custom_minimum_size = Vector2(0, 140)
+	vignette.custom_minimum_size = Vector2(0, 176)
 	vignette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(vignette)
 	move_child(vignette, 0)
 
-	# Delicate tapered sumi-e ink hairline separating the travelogue summary from the loot medallions
-	_divider = Control.new()
-	_divider.name = "SumiRule"
-	_divider.custom_minimum_size = Vector2(0, 6)
-	_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_divider.draw.connect(_draw_sumi_rule)
-	add_child(_divider)
-	move_child(_divider, $Summary.get_index() + 1)
-
 	$Welcome.visible = false
 	$Empty/Icon.visible = false
-	$Empty.custom_minimum_size = Vector2(0, 52)
+	$Empty.custom_minimum_size = Vector2(0, 74)
 	$Empty.alignment = BoxContainer.ALIGNMENT_CENTER
+	$Empty.draw.connect(_draw_empty_ema_banner)
 	$Empty/Message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	$Empty/Message.add_theme_color_override("font_color", Color("736656"))
-	$Empty/Message.add_theme_font_size_override("font_size", 14)
+	UI.Typography.apply($Empty/Message, &"heading")
+	$Empty/Message.add_theme_color_override("font_color", Color("4a3826"))
+	$Empty/Message.add_theme_font_size_override("font_size", 13)
 
-	cards = {"gold":$Rewards/Gold,"wood":$Rewards/Wood}
-	for key in cards:_style_card(cards[key], key)
+	# Minimalist duration caption centered quietly above the hemp rope (no verbose whisper, no status badge!)
+	var summary_row: HBoxContainer = $Summary
+	summary_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	summary_row.add_theme_constant_override("separation", 0)
+
+	UI.Typography.apply(duration, &"heading")
+	duration.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	duration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	duration.add_theme_font_size_override("font_size", 13)
+	duration.add_theme_color_override("font_color", Color("f5e9cf"))
+	duration.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.01, 0.85))
+	duration.add_theme_constant_override("shadow_offset_x", 0)
+	duration.add_theme_constant_override("shadow_offset_y", 1)
+
+	# Keep status node populated for test/accessibility contracts, hidden visually per minimalist design
+	status.visible = false
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.Typography.apply(note, &"caption")
+	note.add_theme_font_size_override("font_size", 11)
+	note.add_theme_color_override("font_color", Color("d8c39d"))
+	note.add_theme_color_override("font_shadow_color", Color(0.06, 0.04, 0.02, 0.76))
+	note.add_theme_constant_override("shadow_offset_x", 0)
+	note.add_theme_constant_override("shadow_offset_y", 1)
+
+	rewards.add_theme_constant_override("h_separation", 10)
+	rewards.add_theme_constant_override("v_separation", 8)
+	rewards.draw.connect(_draw_hemp_ropes)
+
+	cards = {"gold": $Rewards/Gold, "wood": $Rewards/Wood}
+	for key in cards:
+		_style_card(cards[key], key)
 	rewards.resized.connect(_arrange_cards)
 	visibility_changed.connect(_sync_visibility)
 	get_window().visibility_changed.connect(_sync_visibility)
-	status.mouse_filter = Control.MOUSE_FILTER_PASS
-	status.add_theme_color_override("font_color", Color("9c3526"))
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_color_override("font_color", Color("877967"))
-	duration.add_theme_color_override("font_color", Color("66594a"))
+	_sync_sway_process()
 
 
-func _draw_sumi_rule() -> void:
-	if not is_instance_valid(_divider):
+func _draw_empty_ema_banner() -> void:
+	var box: Control = $Empty
+	var s := box.size
+	if s.x < 80.0 or s.y < 36.0:
 		return
-	var s := _divider.size
-	if s.x < 20.0:
+	var rope_y := 10.0
+	_draw_single_hemp_rope(box, 0.0, s.x, rope_y, [s.x * 0.5])
+	var pw := minf(240.0, s.x - 40.0)
+	var ph := 48.0
+	var px := floorf((s.x - pw) * 0.5)
+	var py := 16.0
+	_draw_hinoki_ema_shape(box, Rect2(px, py, pw, ph), Color("b89660"), false)
+
+
+func _draw_hemp_ropes() -> void:
+	if entries.is_empty() or not rewards.visible:
 		return
-	var y := floorf(s.y * 0.5)
-	var steps := 12
-	for i in steps:
-		var u := (float(i) + 0.5) / float(steps)
-		var taper := sin(u * PI)
-		var x0 := s.x * (float(i) / float(steps))
-		var w0 := ceilf(s.x / float(steps)) + 0.5
-		_divider.draw_rect(Rect2(x0, y, w0, 1.0), Color(0.42, 0.34, 0.24, 0.22 * taper))
-	# Tiny centered ink diamond jewel
-	var cx := floorf(s.x * 0.5)
-	var pts := PackedVector2Array([
-		Vector2(cx, y - 2.0), Vector2(cx + 3.0, y + 0.5),
-		Vector2(cx, y + 3.0), Vector2(cx - 3.0, y + 0.5),
-	])
-	_divider.draw_colored_polygon(pts, Color(0.66, 0.24, 0.17, 0.45))
+	var s := rewards.size
+	if s.x < 40.0:
+		return
+	# Group visible hanging plaques by row so each row gets its own sagging catenary twisted hemp rope!
+	var row_groups: Array[Dictionary] = []
+	for entry in entries:
+		var key := str(entry.id)
+		if not cards.has(key):
+			continue
+		var card: Control = cards[key]
+		if not card.visible:
+			continue
+		var placed := false
+		for g in row_groups:
+			if absf(card.position.y - float(g.y)) < 14.0:
+				(g.xs as Array).append(card.position.x + card.size.x * 0.5)
+				placed = true
+				break
+		if not placed:
+			row_groups.append({"y": card.position.y, "xs": [card.position.x + card.size.x * 0.5]})
+
+	for g in row_groups:
+		var rope_y := float(g.y) + 2.0
+		_draw_single_hemp_rope(rewards, -8.0, s.x + 8.0, rope_y, g.xs)
+
+
+func _draw_single_hemp_rope(canvas: Control, x0: float, x1: float, y_base: float, knot_xs: Array) -> void:
+	var span := x1 - x0
+	if span < 30.0:
+		return
+	var sag := 4.5
+	var segs := 28
+	var rope_hi := Color("cfb482")
+	var rope_lo := Color("7d603d")
+	var rope_sh := Color(0.05, 0.03, 0.02, 0.42)
+
+	# Carved dark-walnut anchor pegs at both ends of the hemp rope
+	for peg_x in [x0, x1 - 4.0]:
+		canvas.draw_rect(Rect2(peg_x, y_base - 4.0, 5.0, 9.0), Color("3c2a1d"))
+		canvas.draw_rect(Rect2(peg_x + 1.0, y_base - 3.0, 3.0, 2.0), Color("8f6e4a"))
+
+	# Gentle catenary twisted hemp rope + subtle shadow onto the dark timber veranda below
+	for k in segs:
+		var u0 := float(k) / float(segs)
+		var u1 := float(k + 1) / float(segs)
+		var p0 := Vector2(x0 + span * u0, y_base + 4.0 * sag * u0 * (1.0 - u0))
+		var p1 := Vector2(x0 + span * u1, y_base + 4.0 * sag * u1 * (1.0 - u1))
+		canvas.draw_line(p0 + Vector2(0, 2.0), p1 + Vector2(0, 2.0), rope_sh, 2.0)
+		canvas.draw_line(p0, p1, rope_lo if (k % 2) == 0 else rope_hi, 2.0)
+		canvas.draw_line(p0 + Vector2(0, -0.5), p1 + Vector2(0, -0.5), rope_hi if (k % 2) == 0 else rope_lo, 1.0)
+
+	# Tiny vermilion silk binding knot above each hanging plaque
+	for kx_v in knot_xs:
+		var kx := float(kx_v)
+		var u := clampf((kx - x0) / span, 0.0, 1.0)
+		var ky := y_base + 4.0 * sag * u * (1.0 - u)
+		canvas.draw_rect(Rect2(kx - 2.5, ky - 2.0, 5.0, 4.0), Color("a83a2a"))
+		canvas.draw_rect(Rect2(kx - 1.5, ky - 1.5, 3.0, 1.5), Color("df6d56"))
 
 
 func set_camp_context(new_daylight: Vector3, new_season: int, new_level: int, new_snow := 0.0, new_weather := 0) -> void:
+	_season = clampi(new_season, 0, 3)
+	_weather_id = new_weather
+	_snow_depth = clampf(new_snow, 0.0, 1.0)
 	if is_instance_valid(vignette):
 		vignette.set_camp_context(new_daylight, new_season, new_level, new_snow, new_weather)
 
@@ -114,52 +188,64 @@ func set_party_context(library: RefCounted, visuals: Array[String], journey_day 
 		vignette.set_party_context(library, visuals, journey_day)
 
 
+func scene_crown_height() -> float:
+	if entries.is_empty():
+		return 196.0
+	if entries.size() <= 2:
+		return 202.0
+	return 160.0
+
+
+func preferred_canvas_size() -> Vector2i:
+	if entries.is_empty():
+		return Vector2i(536, 404)
+	if entries.size() <= 2:
+		return Vector2i(536, 416)
+	if entries.size() <= 4:
+		return Vector2i(556, 466)
+	return Vector2i(584, 482)
+
+
 func present(reward: Dictionary) -> void:
 	finish_animation()
-	var seconds := maxi(0,int(reward.get("seconds",0)))
+	var seconds := maxi(0, int(reward.get("seconds", 0)))
 	entries.clear()
-	if seconds>=5:entries=_read_entries(reward)
-	_receipt_key = JSON.stringify([seconds,entries])
-	var hours := seconds/3600
-	var minutes := (seconds%3600)/60
-	duration.text = "离营 %d 时 %d 分" % [hours,minutes] if hours>0 else ("离营 %d 分 %d 秒" % [minutes,seconds%60] if seconds>=5 else "刚刚启程")
+	if seconds >= 5:
+		entries = _read_entries(reward)
+	_receipt_key = JSON.stringify([seconds, entries])
+	var hours := seconds / 3600
+	var minutes := (seconds % 3600) / 60
+	duration.text = "离营 %d 时 %d 分" % [hours, minutes] if hours > 0 else ("离营 %d 分 %d 秒" % [minutes, seconds % 60] if seconds >= 5 else "刚刚启程")
 	var has_rewards := not entries.is_empty()
 	var has_rare := false
 	for e in entries:
 		if str(e.id) == "metals":
 			has_rare = true
 			break
+	_bountiful = has_rewards and (seconds >= 4 * 3600 or has_rare)
 
-	# Hand-stamped Edo vermilion Hanko seal ("库房朱印") instead of a SaaS green status badge!
+	# Keep status metadata updated for contracts/tests while hidden visually
 	status.text = "已自动入账" if has_rewards else "暂无收益"
-	status.add_theme_color_override("font_color", Color("9e3727") if has_rewards else Color("756858"))
-	status.add_theme_font_size_override("font_size", 11)
-	var seal_box := StyleBoxFlat.new()
-	seal_box.bg_color = Color(0.66, 0.23, 0.17, 0.05) if has_rewards else Color(0.45, 0.39, 0.31, 0.04)
-	seal_box.border_color = Color(0.66, 0.23, 0.17, 0.54) if has_rewards else Color(0.45, 0.39, 0.31, 0.36)
-	seal_box.set_border_width_all(1)
-	seal_box.set_corner_radius_all(1)
-	seal_box.content_margin_left = 7.0
-	seal_box.content_margin_right = 7.0
-	seal_box.content_margin_top = 1.0
-	seal_box.content_margin_bottom = 1.0
-	status.add_theme_stylebox_override("normal", seal_box)
-	status.tooltip_text = "收益已计入余额，查看记录不会重复领取。" if has_rewards else "当前没有新增的可结算产出。"
+	status.tooltip_text = CopyCatalog.HELP["offline_no_duplicate"] if has_rewards else "当前没有新增的可结算产出。"
+	status.visible = false
 
 	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
 	var capped := has_rewards and seconds >= 8 * 3600
 	note.text = "已达 8 小时结算上限" if capped else ""
 	note.visible = capped
 	$Empty/Message.text = "营火未熄，静候收获"
+
 	if is_instance_valid(vignette):
-		vignette.custom_minimum_size.y = 114.0 if entries.size() > 4 else (142.0 if has_rewards else 164.0)
+		vignette.custom_minimum_size.y = scene_crown_height()
 		if vignette.has_method("set_loot_state"):
-			vignette.set_loot_state(has_rewards, has_rare, entries.size())
+			vignette.set_loot_state(has_rewards, has_rare, entries.size(), _bountiful)
 
 	rewards.visible = has_rewards
 	$Empty.visible = not has_rewards
-	rewards.columns = 1 if entries.size()==1 else 2 if entries.size()<=4 else 3 if entries.size()<=6 else 4
-	for card in cards.values():card.hide()
+	rewards.columns = 1 if entries.size() == 1 else 2 if entries.size() <= 4 else 3 if entries.size() <= 6 else 4
+	for card in cards.values():
+		card.hide()
+		card.rotation = 0.0
 	gold.text = "+0"
 	wood.text = "+0"
 	for index in entries.size():
@@ -169,50 +255,53 @@ func present(reward: Dictionary) -> void:
 			cards[key] = _create_card(entry)
 			rewards.add_child(cards[key])
 		var card: PanelContainer = cards[key]
-		rewards.move_child(card,index)
+		rewards.move_child(card, index)
 		card.show()
 		card.get_node("Content/Caption/Name").text = str(entry.name)
 		var amt_lbl: Label = card.get_node("Content/Amount")
 		amt_lbl.text = _entry_text(entry)
-		card.tooltip_text = str(entry.get("raw","")) if entry.has("raw") else "%s +%s" % [entry.name,_number(int(entry.amount))]
+		card.tooltip_text = str(entry.get("raw", "")) if entry.has("raw") else "%s +%s" % [entry.name, _number(int(entry.amount))]
 		amt_lbl.tooltip_text = card.tooltip_text
 		UI.Typography.apply(amt_lbl, &"heading" if entries.size() > 6 else &"display")
 		if entries.size() > 6:
-			amt_lbl.add_theme_font_size_override("font_size", 16)
+			amt_lbl.add_theme_font_size_override("font_size", 15)
 		else:
-			amt_lbl.add_theme_font_size_override("font_size", 19)
+			amt_lbl.add_theme_font_size_override("font_size", 17)
 		amt_lbl.add_theme_color_override("font_color", MINERAL_INK.get(key, UI.INK))
-	if not has_rewards:_last_animated_key=""
+	if not has_rewards:
+		_last_animated_key = ""
 	_arrange_cards.call_deferred()
+	rewards.queue_redraw()
+	$Summary.queue_redraw()
+	$Empty.queue_redraw()
 
 
 func _read_entries(reward: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var amounts := {"gold":maxi(0,int(reward.get("gold",0))),"wood":maxi(0,int(reward.get("wood",0))),"metals":maxi(0,int(reward.get("metals",0)))}
+	var amounts := {"gold": maxi(0, int(reward.get("gold", 0))), "wood": maxi(0, int(reward.get("wood", 0))), "metals": maxi(0, int(reward.get("metals", 0)))}
 	var other: Array[Dictionary] = []
-	for value in reward.get("materials",[]):
+	for value in reward.get("materials", []):
 		var raw := str(value).strip_edges()
-		if raw.is_empty():continue
-		var text := raw.replace("＋","+")
+		if raw.is_empty():
+			continue
+		var text := raw.replace("＋", "+")
 		var split := text.rfind("+")
-		var amount_text := text.substr(split+1).strip_edges().replace(",","") if split>=0 else ""
-		if split>=0 and amount_text.is_valid_int():
-			var amount := maxi(0,int(amount_text))
-			var name := text.substr(0,split).strip_edges()
+		var amount_text := text.substr(split + 1).strip_edges().replace(",", "") if split >= 0 else ""
+		if split >= 0 and amount_text.is_valid_int():
+			var amount := maxi(0, int(amount_text))
+			var name := text.substr(0, split).strip_edges()
 			var known: Variant = ResourceText.NAMES.find_key(name)
-			if known!=null:amounts[known]=int(amounts.get(known,0))+amount
-			elif amount>0:other.append({"id":"extra_%d"%other.size(),"name":name,"amount":amount,"icon":"reward"})
+			if known != null:
+				amounts[known] = int(amounts.get(known, 0)) + amount
+			elif amount > 0:
+				other.append({"id": "extra_%d" % other.size(), "name": name, "amount": amount, "icon": "reward"})
 		else:
-			other.append({"id":"extra_%d"%other.size(),"name":"其他收获","amount":0,"icon":"reward","raw":raw})
+			other.append({"id": "extra_%d" % other.size(), "name": "其他收获", "amount": 0, "icon": "reward", "raw": raw})
 	for key in ORDER:
-		if int(amounts.get(key,0))>0:
-			result.append({"id":key,"name":ResourceText.NAMES[key],"amount":int(amounts[key]),"icon":UI.resource_symbol(key)})
+		if int(amounts.get(key, 0)) > 0:
+			result.append({"id": key, "name": ResourceText.NAMES[key], "amount": int(amounts[key]), "icon": UI.resource_symbol(key)})
 	result.append_array(other)
 	return result
-
-
-func preferred_canvas_size() -> Vector2i:
-	return Vector2i(500, 384) if entries.size() <= 2 else (Vector2i(528, 412) if entries.size() <= 4 else Vector2i(560, 440))
 
 
 func _create_card(entry: Dictionary) -> PanelContainer:
@@ -224,22 +313,16 @@ func _create_card(entry: Dictionary) -> PanelContainer:
 	var content := VBoxContainer.new()
 	content.name = "Content"
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 1)
+	content.add_theme_constant_override("separation", 0)
 	card.add_child(content)
 	var caption := VBoxContainer.new()
 	caption.name = "Caption"
 	caption.alignment = BoxContainer.ALIGNMENT_CENTER
-	caption.add_theme_constant_override("separation", 2)
+	caption.add_theme_constant_override("separation", 0)
 	content.add_child(caption)
-	var icon := TextureRect.new()
+	var icon := UI.icon_rect(str(entry.icon), 24)
 	icon.name = "Icon"
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.custom_minimum_size = Vector2(26, 26)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.texture = UI.icon(str(entry.icon))
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(icon)
 	var title := Label.new()
 	title.name = "Name"
@@ -249,7 +332,9 @@ func _create_card(entry: Dictionary) -> PanelContainer:
 	var amount := Label.new()
 	amount.name = "Amount"
 	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if entry.has("raw"):amount.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if entry.has("raw"):
+		amount.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		amount.add_theme_constant_override("line_spacing", 4)
 	content.add_child(amount)
 	_style_card(card, key)
 	return card
@@ -258,136 +343,255 @@ func _create_card(entry: Dictionary) -> PanelContainer:
 func _style_card(card: PanelContainer, key: String) -> void:
 	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	card.set_meta("resource_key", key)
-	# Transparent handmade paper specimen — ZERO gray rounded BI KPI rectangles!
+	# Clean iconic hanging plaque: eyelet -> 24px pixel icon -> crisp amount (no redundant resource name text, not focus-selectable!)
 	var open_tray := StyleBoxEmpty.new()
-	open_tray.content_margin_left = 4.0
-	open_tray.content_margin_right = 4.0
-	open_tray.content_margin_top = 6.0
-	open_tray.content_margin_bottom = 6.0
+	open_tray.content_margin_left = 6.0
+	open_tray.content_margin_right = 6.0
+	open_tray.content_margin_top = 18.0
+	open_tray.content_margin_bottom = 7.0
 	card.add_theme_stylebox_override("panel", open_tray)
-	card.focus_mode = Control.FOCUS_ALL
+	var content_node := card.get_node_or_null("Content") as VBoxContainer
+	if content_node != null:
+		content_node.add_theme_constant_override("separation", 3)
+	var cap_node := card.get_node_or_null("Content/Caption") as VBoxContainer
+	if cap_node != null:
+		cap_node.add_theme_constant_override("separation", 0)
+	card.focus_mode = Control.FOCUS_NONE
+	card.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	card.mouse_entered.connect(func():
 		_hovered_card = key
+		if motion_enabled:
+			_card_sway_vel[key] = float(_card_sway_vel.get(key, 0.0)) + (0.14 if (key.hash() % 2 == 0) else -0.14)
 		card.queue_redraw())
 	card.mouse_exited.connect(func():
 		if _hovered_card == key:
 			_hovered_card = ""
 		card.queue_redraw())
-	card.focus_entered.connect(card.queue_redraw)
-	card.focus_exited.connect(card.queue_redraw)
-	card.draw.connect(_draw_loot_medallion.bind(card, key))
+	card.draw.connect(_draw_hinoki_plaque.bind(card, key))
+	var icon_rect: TextureRect = card.get_node("Content/Caption/Icon")
+	icon_rect.custom_minimum_size = Vector2(24, 24)
+	icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var name_lbl: Label = card.get_node("Content/Caption/Name")
 	var amt_lbl: Label = card.get_node("Content/Amount")
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_color_override("font_color", Color("7a6d5c"))
-	name_lbl.add_theme_font_size_override("font_size", 11)
+	name_lbl.visible = false
 	amt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	amt_lbl.add_theme_color_override("font_color", MINERAL_INK.get(key, UI.INK))
 
 
-func _draw_loot_medallion(card: PanelContainer, key: String) -> void:
+func _draw_hinoki_ema_shape(canvas: Control, r: Rect2, halo_col: Color, hovered: bool) -> void:
+	var x0 := r.position.x
+	var y0 := r.position.y
+	var x1 := r.end.x
+	var y1 := r.end.y
+	var w := x1 - x0
+	var h := y1 - y0
+	var cx := floorf((x0 + x1) * 0.5)
+	var peak_drop := 5.0
+
+	# Soft cast drop shadow onto the dark hearth-lit timber veranda behind the hanging wood plaque
+	var sh_pts := PackedVector2Array([
+		Vector2(cx, y0 + 2.5),
+		Vector2(x1 + 1.5, y0 + peak_drop + 2.5),
+		Vector2(x1 + 1.5, y1 + 3.5),
+		Vector2(x0 - 1.5, y1 + 3.5),
+		Vector2(x0 - 1.5, y0 + peak_drop + 2.5),
+	])
+	canvas.draw_colored_polygon(sh_pts, Color(0.04, 0.02, 0.01, 0.44 if hovered else 0.36))
+
+	# Hanging vermilion silk cord connecting cleanly from the catenary hemp rope into the brass eyelet
+	canvas.draw_line(Vector2(cx, y0 - 5.0), Vector2(cx, y0 + 5.5), Color("a83a2a"), 2.0)
+
+	# Carved pentagonal Hinoki cedar wood Ema silhouette (zero wireframe outline!)
+	var wood_top := Color("fbf0d6") if hovered else Color("f4e6c6")
+	var wood_bot := Color("e6cea0") if hovered else Color("dac090")
+	var pts := PackedVector2Array([
+		Vector2(cx, y0),
+		Vector2(x1, y0 + peak_drop),
+		Vector2(x1, y1),
+		Vector2(x0, y1),
+		Vector2(x0, y0 + peak_drop),
+	])
+	canvas.draw_colored_polygon(pts, wood_top)
+
+	# Smooth 8-band sanded cedar wood vertical gradient (no harsh two-tone horizontal seam!)
+	var grad_top := y0 + peak_drop
+	var grad_h := maxf(4.0, y1 - grad_top)
+	var grad_steps := 8
+	for s_idx in grad_steps:
+		var frac := float(s_idx + 1) / float(grad_steps)
+		var band_y := grad_top + grad_h * (float(s_idx) / float(grad_steps))
+		var band_h := ceilf(grad_h / float(grad_steps)) + 0.5
+		var col := wood_top.lerp(wood_bot, frac * frac * 0.92)
+		canvas.draw_rect(Rect2(x0, band_y, w, minf(band_h, y1 - band_y)), col)
+
+	# Delicate natural horizontal hinoki cedar grain striations & subtle chamfered side warmth
+	for g_idx in 5:
+		var gy := floorf(grad_top + 5.0 + float(g_idx) * ((grad_h - 10.0) / 4.2))
+		var inset_g := 4.0 + float((g_idx * 7) % 5)
+		canvas.draw_rect(Rect2(x0 + inset_g, gy, maxf(6.0, w - inset_g * 2.0), 1.0), Color(0.56, 0.40, 0.21, 0.075))
+	canvas.draw_rect(Rect2(x0, grad_top, 2.0, grad_h), Color(1.0, 0.96, 0.86, 0.24))
+	canvas.draw_rect(Rect2(x1 - 2.0, grad_top, 2.0, grad_h), Color(0.46, 0.32, 0.17, 0.14))
+
+	# Bottom beveled cedar thickness shadow & sunlit roof eave highlight
+	canvas.draw_rect(Rect2(x0, y1 - 2.0, w, 2.0), Color(0.42, 0.29, 0.16, 0.36))
+	canvas.draw_line(Vector2(x0 + 1.0, y0 + peak_drop), Vector2(cx, y0 + 0.5), Color(1.0, 0.98, 0.90, 0.88), 1.2)
+	canvas.draw_line(Vector2(cx, y0 + 0.5), Vector2(x1 - 1.0, y0 + peak_drop), Color(1.0, 0.98, 0.90, 0.66), 1.2)
+
+	# Tiny recessed brass hanging eyelet hole perched cleanly in the wooden gable peak (clear of icon!)
+	canvas.draw_circle(Vector2(cx, y0 + 5.2), 2.1, Color("46311f"))
+	canvas.draw_arc(Vector2(cx, y0 + 5.2), 2.3, 0.0, TAU, 12, Color("c99f52"), 1.0)
+
+	# Subtle mineral pigment flourish bar at the lower center edge
+	var fw := minf(w * 0.34, 30.0)
+	canvas.draw_rect(Rect2(cx - fw * 0.5, y1 - 4.0, fw, 1.5), Color(halo_col.r, halo_col.g, halo_col.b, 0.55 if hovered else 0.34))
+
+
+func _draw_hinoki_plaque(card: PanelContainer, key: String) -> void:
 	var s := card.size
-	if s.x < 24.0 or s.y < 24.0:
+	if s.x < 30.0 or s.y < 36.0:
 		return
 	var hovered := _hovered_card == key
 	var halo_col: Color = MINERAL_HALO.get(key, Color("b89660"))
+	# Authentic Japanese Ema proportions: never stretch into an over-wide billboard in 1-2 column layouts!
+	var ema_w := minf(s.x - 6.0, 152.0)
+	var pad_x := floorf((s.x - ema_w) * 0.5)
+	var top_y := 5.0
+	var r := Rect2(pad_x, top_y, ema_w, s.y - top_y - 2.0)
+	_draw_hinoki_ema_shape(card, r, halo_col, hovered)
+
+	# Mineral watercolor wash behind the 24px pixel artifact icon (centered cleanly below the gable eyelet)
 	var cx := floorf(s.x * 0.5)
-	var icon_cy := 19.0
+	var icon_cy := 30.0
+	var r_outer := 15.5 if hovered else 14.0
+	card.draw_circle(Vector2(cx, icon_cy), r_outer, Color(halo_col.r, halo_col.g, halo_col.b, 0.20 if hovered else 0.14))
+	card.draw_circle(Vector2(cx, icon_cy), 10.0, Color(halo_col.r, halo_col.g, halo_col.b, 0.12))
 
-	# Soft warm ink-wash highlight only on hover (feels tactile, never boxy)
-	if hovered:
-		card.draw_rect(Rect2(2.0, 2.0, s.x - 4.0, s.y - 4.0), Color(halo_col.r, halo_col.g, halo_col.b, 0.08))
-
-	# Hand-painted mineral watercolor halo behind the 26px pixel artifact icon
-	var r_outer := 17.0 if hovered else 15.5
-	card.draw_circle(Vector2(cx, icon_cy), r_outer, Color(halo_col.r, halo_col.g, halo_col.b, 0.16 if hovered else 0.13))
-	card.draw_circle(Vector2(cx, icon_cy), 11.0, Color(halo_col.r, halo_col.g, halo_col.b, 0.11))
-
-	# Special subtle starlight sparkles around rare Mythril (秘银) or Gold (金币)
 	if key == "metals":
-		card.draw_rect(Rect2(cx + 13.0, icon_cy - 12.0, 2.0, 2.0), Color(0.28, 0.65, 0.64, 0.72))
-		card.draw_rect(Rect2(cx - 15.0, icon_cy - 9.0, 2.0, 2.0), Color(0.28, 0.65, 0.64, 0.50))
+		card.draw_rect(Rect2(cx + 13.0, icon_cy - 10.0, 2.0, 2.0), Color(0.24, 0.64, 0.64, 0.82))
+		card.draw_rect(Rect2(cx - 15.0, icon_cy - 8.0, 2.0, 2.0), Color(0.24, 0.64, 0.64, 0.56))
 	elif key == "gold":
-		card.draw_rect(Rect2(cx + 13.0, icon_cy - 11.0, 2.0, 2.0), Color(0.84, 0.61, 0.22, 0.68))
-
-	# Whisper-thin specimen flourish line under the tally
-	var fw := minf(s.x * 0.42, 34.0)
-	card.draw_rect(Rect2(cx - fw * 0.5, s.y - 2.0, fw, 1.0), Color(halo_col.r, halo_col.g, halo_col.b, 0.34 if hovered else 0.18))
-
-	if card.has_focus():
-		card.draw_rect(Rect2(Vector2.ZERO, s).grow(-1), Color("947957"), false, 1.0)
+		card.draw_rect(Rect2(cx + 13.0, icon_cy - 10.0, 2.0, 2.0), Color(0.84, 0.60, 0.18, 0.74))
 
 
 func _arrange_cards() -> void:
-	var available := minf(size.x,maxf(0,get_window().get_visible_rect().size.x-72))
-	var width := maxf(0,available-6*(rewards.columns-1))/rewards.columns
+	var available := minf(size.x, maxf(0.0, get_window().get_visible_rect().size.x - 64.0))
+	var h_sep := 10.0
+	var width := maxf(0.0, available - h_sep * float(rewards.columns - 1)) / float(rewards.columns)
 	for entry in entries:
 		var card: PanelContainer = cards[str(entry.id)]
 		card.custom_minimum_size.x = floorf(width)
+		card.pivot_offset = Vector2(floorf(width) * 0.5, 6.0)
+	rewards.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not motion_enabled or entries.is_empty():
+		return
+	var dt := minf(delta, 0.05)
+	_sway_time += dt
+	for idx in entries.size():
+		var key := str(entries[idx].id)
+		if not cards.has(key):
+			continue
+		var card: PanelContainer = cards[key]
+		if not card.visible:
+			continue
+		card.pivot_offset = Vector2(card.size.x * 0.5, 6.0)
+		var wind := sin(_sway_time * 1.65 + float(idx) * 1.15) * 0.020
+		var ang := float(_card_sway_ang.get(key, 0.0))
+		var vel := float(_card_sway_vel.get(key, 0.0))
+		var accel := -24.0 * (ang - wind) - 5.2 * vel
+		vel += accel * dt
+		ang = clampf(ang + vel * dt, -0.065, 0.065)
+		_card_sway_ang[key] = ang
+		_card_sway_vel[key] = vel
+		card.rotation = ang
+
+
+func _sync_sway_process() -> void:
+	var active := motion_enabled and is_visible_in_tree() and get_window().visible
+	set_process(active)
+	if not active:
+		for card in cards.values():
+			if is_instance_valid(card):
+				card.rotation = 0.0
 
 
 func play_intro() -> void:
-	if entries.is_empty() or _receipt_key==_last_animated_key:return
-	_last_animated_key=_receipt_key
-	if not motion_enabled or not is_visible_in_tree() or not get_window().visible:return
+	if entries.is_empty() or _receipt_key == _last_animated_key:
+		return
+	_last_animated_key = _receipt_key
+	if not motion_enabled or not is_visible_in_tree() or not get_window().visible:
+		return
 	finish_animation()
-	intro_playing=true
-	_intro=create_tween().set_parallel(true)
+	intro_playing = true
+	_intro = create_tween().set_parallel(true)
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
-		var card: PanelContainer = cards[str(entry.id)]
-		card.self_modulate=Color(1,1,1,0)
-		if not entry.has("raw"):card.get_node("Content/Amount").text="+0"
-		_intro.tween_property(card,"self_modulate",Color.WHITE,0.24).set_delay(index*0.045)
+		var key := str(entry.id)
+		var card: PanelContainer = cards[key]
+		card.self_modulate = Color(1, 1, 1, 0)
+		_card_sway_vel[key] = 0.16 if (index % 2 == 0) else -0.16
 		if not entry.has("raw"):
-			_intro.tween_method(_count_amount.bind(entry),0.0,1.0,0.64).set_delay(0.08+index*0.04).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_intro.tween_callback(_play_icon.bind(card.get_node("Content/Caption/Icon"))).set_delay(0.05+index*0.045)
+			card.get_node("Content/Amount").text = "+0"
+		_intro.tween_property(card, "self_modulate", Color.WHITE, 0.24).set_delay(index * 0.045)
+		if not entry.has("raw"):
+			_intro.tween_method(_count_amount.bind(entry), 0.0, 1.0, 0.64).set_delay(0.08 + index * 0.04).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_intro.tween_callback(_play_icon.bind(card.get_node("Content/Caption/Icon"))).set_delay(0.05 + index * 0.045)
 	_intro.finished.connect(_intro_finished)
 
 
 func _play_icon(icon: TextureRect) -> void:
-	if motion_enabled and icon.has_meta("ui_icon_player"):icon.get_meta("ui_icon_player").play()
+	if motion_enabled and icon.has_meta("ui_icon_player"):
+		icon.get_meta("ui_icon_player").play()
 
 
-func _count_amount(progress: float,entry: Dictionary) -> void:
+func _count_amount(progress: float, entry: Dictionary) -> void:
 	var total := int(entry.amount)
-	var amount := total if progress>=1.0 else mini(total,maxi(0,roundi(float(total)*progress)))
-	cards[str(entry.id)].get_node("Content/Amount").text="+"+_display_amount(amount)
+	var amount := total if progress >= 1.0 else mini(total, maxi(0, roundi(float(total) * progress)))
+	cards[str(entry.id)].get_node("Content/Amount").text = "+" + _display_amount(amount)
 
 
 func _intro_finished() -> void:
-	_intro=null
+	_intro = null
 	finish_animation()
 
 
 func finish_animation() -> void:
-	if _intro!=null:_intro.kill();_intro=null
-	intro_playing=false
+	if _intro != null:
+		_intro.kill()
+		_intro = null
+	intro_playing = false
 	for entry in entries:
-		if not cards.has(str(entry.id)):continue
+		if not cards.has(str(entry.id)):
+			continue
 		var card: PanelContainer = cards[str(entry.id)]
-		card.self_modulate=Color.WHITE
-		card.get_node("Content/Amount").text=_entry_text(entry)
+		card.self_modulate = Color.WHITE
+		card.get_node("Content/Amount").text = _entry_text(entry)
 
 
 func set_motion_enabled(enabled: bool) -> void:
-	motion_enabled=enabled
+	motion_enabled = enabled
 	if is_instance_valid(vignette):
 		vignette.set_motion_enabled(enabled)
-	if not enabled:finish_animation()
+	_sync_sway_process()
+	if not enabled:
+		finish_animation()
 
 
 func _sync_visibility() -> void:
-	if not is_visible_in_tree() or not get_window().visible:finish_animation()
+	_sync_sway_process()
+	if not is_visible_in_tree() or not get_window().visible:
+		finish_animation()
 
 
 func _entry_text(entry: Dictionary) -> String:
-	return str(entry.raw) if entry.has("raw") else "+"+_display_amount(int(entry.amount))
+	return str(entry.raw) if entry.has("raw") else "+" + _display_amount(int(entry.amount))
 
 
 func _display_amount(value: int) -> String:
-	return ResourceText.compact_amount(value) if value>=1000000 else _number(value)
+	return ResourceText.compact_amount(value) if value >= 1000000 else _number(value)
 
 
 func _number(value: int) -> String:
-	return ResourceText._exact_amount(maxi(0,value))
+	return ResourceText._exact_amount(maxi(0, value))

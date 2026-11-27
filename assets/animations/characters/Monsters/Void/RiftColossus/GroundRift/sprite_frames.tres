@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Void/RiftColossus/GroundRift/Rift_Static/000.png" id="tex_6"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
@@ -19,5 +19,5 @@ animations = [
 {"duration": 1, "texture": ExtResource("tex_5")}],
 "loop": false, "name": &"rift_open", "speed": 9.0},
 {"frames": [{"duration": 1, "texture": ExtResource("tex_6")}],
-"loop": true, "name": &"rift_static", "speed": 2.0}
+"loop": true, "name": &"rift_static", "speed": 8.0}
 ]

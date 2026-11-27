@@ -18,7 +18,6 @@
 
 ## 查看核心 API
 
-- 同步核心的最小调用与生命周期见 [v28 检查点说明](BATTLE_CORE_V28.md)；其中“尚未接入”的描述只适用于当日交付。
 - 独立后台队列与播放接口见 [缓冲 API](BATTLE_CORE_BUFFERING.md)，其验收范围不能直接当成正式远征的运行模式。
-- [旧实验与 PvE 接口](BATTLE_CORE_API.md) 保留 v4/v5/v6 和旧 PvE 的详细格式；其中 `experiments/` 路径属于历史，不是当前主游戏入口。
+- 2026-10-24 同步核心检查点（`BATTLE_CORE_V28.md`）与早期旧实验/PvE 接口（`BATTLE_CORE_API.md`）已归档至 [历史文档归档](../../archive/docs/legacy_docs_20261128/README.md)，仅供追溯，非当前主游戏入口。
 - 工具操作、夹具与回归入口见 [实验室说明](../../tools/battle_lab/README.md) 和 [检查与验收](../development/testing.md)。

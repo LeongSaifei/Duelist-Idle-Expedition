@@ -1,667 +1,391 @@
 extends Control
-## Borderless Japanese 「邻里茶话」 (Camp Neighbors) interaction menu mounted as a full-bleed sub-view inside 本阵.
-## Strictly follows design-principles.md: zero outer borders, warm walnut & washi materiality,
-## crisp NEAREST procedural pixel portraits, contextual weather/season/phenomena dialogue, and MVC signals only.
+## Skeuomorphic 「町街茶亭暖廊」 (Camp Neighbors) room mounted as the 4th full-bleed interior inside 本阵.
+## Composes the 1120x700 panoramic pixel veranda stage (CampNeighborsStage) with the restrained
+## slide-out dark-walnut 茶札 dossier (CampNeighborDossier). Zero CRM lists, zero walls of text.
 
 signal interact_requested(npc_id: String, verb: String)
 signal codex_jump_requested(npc_id: String)
 signal sound_requested(kind: String)
 
-const UI = preload("res://scripts/views/ui_theme.gd")
-const Typography = preload("res://scripts/views/typography.gd")
-const OverlayScroll = preload("res://scripts/views/overlay_scroll_container.gd")
+const NeighborsStage = preload("res://scripts/views/camp_neighbors_stage.gd")
+const NeighborDossier = preload("res://scripts/views/camp_neighbor_dossier.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const NpcPortrait = preload("res://scripts/views/camp_npc_portrait.gd")
-const Habitat = preload("res://scripts/views/codex_habitat.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const Artifacts = preload("res://scripts/views/camp_tea_artifacts.gd")
+const ArtifactBtn = preload("res://scripts/views/camp_tea_artifact_btn.gd")
+const Typography = preload("res://scripts/views/typography.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 
-var active_group := ""
-var selected_npc_id := "innkeeper_osuzu"
+const TABLE_W := 864.0
+const TABLE_H := 156.0
+const STAGE_LIFT_Y := 68.0
+
+var selected_npc_id := ""
+var dossier_open := false
 var motion_enabled := true
 var daylight := Vector3.ZERO
-var env_context := {"weather_mode": "clear", "phase": "day", "phenomenon": "", "summer_sun": false}
+var season := 0
+var env_context := {"weather_mode": "clear", "phase": "day", "phenomenon": "", "summer_sun": false, "occasion": ""}
 
 var _snapshot: Dictionary = {}
-var _npcs_data: Dictionary = {}
-var _last_dialogue_by_npc: Dictionary = {}
-var _last_feedback_text := ""
+var _dossier_t := 0.0
+var _dossier_tween: Tween
+var _brazier_hovered := false
 
-var group_buttons: Dictionary = {}
-var npc_cards: Dictionary = {}
-var summary_label: Label
-var list_grid: GridContainer
-var list_scroll: ScrollContainer
-
-var stage_habitat: TextureRect
-var stage_portrait: NpcPortrait
-var detail_name: Label
-var detail_meta: Label
-var bond_badge: Label
-var codex_link_btn: Button
-var bond_bar: ProgressBar
-var bond_progress_label: Label
-var dialogue_label: Label
-var feedback_label: Label
-var talk_btn: Button
-var gift_btn: Button
-var story_btn: Button
-var bio_label: Label
-var habit_label: Label
-var bond_note_box: PanelContainer
-var bond_note_label: Label
+var _ground_ext: TextureRect
+var stage: NeighborsStage
+var tea_party_btn: ArtifactBtn
+var _brazier_slip: Control
+var dossier_slot: Control
+var dossier: NeighborDossier
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_build_ui()
+	clip_contents = true
 
+	# Seamless shader-matched raked-gravel garden extension revealed at the bottom edge when stage lifts!
+	_ground_ext = TextureRect.new()
+	_ground_ext.name = "VerandaGroundExtension"
+	_ground_ext.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ground_ext.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_ground_ext.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ground_ext.stretch_mode = TextureRect.STRETCH_SCALE
+	_ground_ext.flip_v = true
+	_ground_ext.visible = false
+	add_child(_ground_ext)
 
-func _draw() -> void:
-	if size.x < 16.0 or size.y < 16.0:
-		return
-	var night := clampf(daylight.x * 0.16, 0.0, 0.20)
-	var desk_col := Color("3b2b1e").lerp(Color("2c221b"), night)
-	draw_rect(Rect2(Vector2.ZERO, size), desk_col)
-	_draw_tiled(Rect2(Vector2.ZERO, size), WALNUT_TEX, Color(1.0, 0.94, 0.86, 0.42))
-
-	# Borderless warm washi folio below the unified CampManagement top room bar
-	var folio := Rect2(20.0, 56.0, size.x - 40.0, size.y - 74.0)
-	if folio.size.x < 40.0 or folio.size.y < 40.0:
-		return
-	for step in range(4, 0, -1):
-		var a := (5 - step) * 0.055
-		var grown := folio.grow(float(step) * 1.4)
-		draw_rect(Rect2(grown.position + Vector2(0.0, float(step) * 1.2), grown.size), Color(0.05, 0.03, 0.02, a))
-	var paper_col := Color("efe6d2").lerp(Color("dfd8c7"), night)
-	draw_rect(folio, paper_col)
-	_draw_tiled(folio, WASHI_TEX, Color(0.96, 0.92, 0.84, 0.34))
-	draw_rect(Rect2(folio.position.x + 1.0, folio.position.y, folio.size.x - 2.0, 1.0), Color(1.0, 0.99, 0.95, 0.72))
-	draw_rect(Rect2(folio.position.x + 1.0, folio.end.y - 2.0, folio.size.x - 2.0, 2.0), Color(0.24, 0.18, 0.12, 0.10))
-
-
-func _draw_tiled(rect: Rect2, tex: Texture2D, tint: Color) -> void:
-	if tex == null or rect.size.x < 4.0 or rect.size.y < 4.0:
-		return
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	var y := rect.position.y
-	while y < rect.end.y:
-		var ch := minf(th, rect.end.y - y)
-		var x := rect.position.x
-		while x < rect.end.x:
-			var cw := minf(tw, rect.end.x - x)
-			draw_texture_rect_region(tex, Rect2(x, y, cw, ch), Rect2(0.0, 0.0, cw, ch), tint)
-			x += tw
-		y += th
-
-
-func _box(bg: Color, radius := 3, px := 10.0, py := 6.0, left_accent := Color.TRANSPARENT, left_w := 0, bottom_accent := Color.TRANSPARENT, bottom_w := 0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_border_width_all(0)
-	if left_w > 0 and left_accent.a > 0.0:
-		s.border_color = left_accent
-		s.border_width_left = left_w
-	if bottom_w > 0 and bottom_accent.a > 0.0:
-		s.border_color = bottom_accent
-		s.border_width_bottom = bottom_w
-	s.set_corner_radius_all(radius)
-	s.content_margin_left = px
-	s.content_margin_right = px
-	s.content_margin_top = py
-	s.content_margin_bottom = py
-	return s
-
-
-func _build_ui() -> void:
-	var outer := MarginContainer.new()
-	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	outer.add_theme_constant_override("margin_left", 36)
-	outer.add_theme_constant_override("margin_right", 36)
-	outer.add_theme_constant_override("margin_top", 68)
-	outer.add_theme_constant_override("margin_bottom", 30)
-	add_child(outer)
-
-	var split := HBoxContainer.new()
-	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 22)
-	outer.add_child(split)
-
-	# ── Left Column: Neighbor Directory ──
-	var left_col := VBoxContainer.new()
-	left_col.custom_minimum_size = Vector2(416, 0)
-	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_col.add_theme_constant_override("separation", 8)
-	split.add_child(left_col)
-
-	var left_head := HBoxContainer.new()
-	left_head.add_theme_constant_override("separation", 10)
-	left_col.add_child(left_head)
-
-	var heading := Label.new()
-	heading.text = "营地邻里"
-	Typography.apply(heading, &"heading")
-	heading.add_theme_color_override("font_color", UI.INK)
-	left_head.add_child(heading)
-
-	summary_label = Label.new()
-	summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	summary_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(summary_label, &"caption")
-	summary_label.add_theme_color_override("font_color", UI.MUTED)
-	left_head.add_child(summary_label)
-
-	var group_bar := HBoxContainer.new()
-	group_bar.add_theme_constant_override("separation", 4)
-	left_col.add_child(group_bar)
-	var group_specs := [["", "全部"], ["町民", "町民"], ["匠师", "匠师"], ["长者", "长者"], ["灵伴", "灵伴"]]
-	for gs in group_specs:
-		var g_key := String(gs[0])
-		var btn := Button.new()
-		btn.text = String(gs[1])
-		btn.toggle_mode = true
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		Typography.apply(btn, &"caption")
-		btn.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0), 3, 9.0, 3.0))
-		btn.add_theme_stylebox_override("hover", _box(Color("e6dcc5"), 3, 9.0, 3.0))
-		btn.add_theme_stylebox_override("pressed", _box(UI.PAPER_RAISED, 3, 9.0, 3.0, Color.TRANSPARENT, 0, UI.SEAL, 2))
-		btn.add_theme_stylebox_override("hover_pressed", _box(UI.PAPER_RAISED, 3, 9.0, 3.0, Color.TRANSPARENT, 0, UI.SEAL, 2))
-		btn.add_theme_color_override("font_color", UI.MUTED)
-		btn.add_theme_color_override("font_hover_color", UI.INK)
-		btn.add_theme_color_override("font_pressed_color", UI.INK)
-		btn.add_theme_color_override("font_hover_pressed_color", UI.INK)
-		btn.pressed.connect(func():
-			sound_requested.emit("wood")
-			_select_group(g_key))
-		group_bar.add_child(btn)
-		group_buttons[g_key] = btn
-
-	list_scroll = OverlayScroll.new()
-	list_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_col.add_child(list_scroll)
-
-	list_grid = GridContainer.new()
-	list_grid.columns = 2
-	list_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_grid.add_theme_constant_override("h_separation", 8)
-	list_grid.add_theme_constant_override("v_separation", 8)
-	list_scroll.add_child(list_grid)
-
-	for entry in CampNpcs.NPCS:
-		var id := String(entry.id)
-		var card := _build_npc_card(entry)
-		list_grid.add_child(card)
-		npc_cards[id] = card
-
-	# Quiet vertical washi divider
-	var vsep := ColorRect.new()
-	vsep.custom_minimum_size = Vector2(1, 0)
-	vsep.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vsep.color = Color(0.55, 0.48, 0.37, 0.25)
-	vsep.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	split.add_child(vsep)
-
-	# ── Right Column: Live Interaction Stage & Dialogue ──
-	var right_col := VBoxContainer.new()
-	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_col.add_theme_constant_override("separation", 10)
-	split.add_child(right_col)
-
-	# Stage container
-	var stage_panel := PanelContainer.new()
-	stage_panel.custom_minimum_size = Vector2(0, 152)
-	stage_panel.add_theme_stylebox_override("panel", _box(UI.PAPER_RECESS, 4, 0.0, 0.0))
-	right_col.add_child(stage_panel)
-
-	var stage_root := Control.new()
-	stage_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stage_root.clip_contents = true
-	stage_panel.add_child(stage_root)
-
-	stage_habitat = TextureRect.new()
-	stage_habitat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stage_habitat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	stage_habitat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	stage_habitat.stretch_mode = TextureRect.STRETCH_SCALE
-	stage_habitat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage_root.add_child(stage_habitat)
-
-	stage_portrait = NpcPortrait.new()
-	stage_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stage_portrait.pixel_scale = 5.0
-	stage_root.add_child(stage_portrait)
-
-	codex_link_btn = Button.new()
-	codex_link_btn.name = "JumpToNeighborCodex"
-	codex_link_btn.text = "邻里图鉴 →"
-	codex_link_btn.theme_type_variation = "QuietButton"
-	codex_link_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(codex_link_btn, &"caption")
-	codex_link_btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	codex_link_btn.offset_left = -104
-	codex_link_btn.offset_top = 8
-	codex_link_btn.offset_right = -10
-	codex_link_btn.offset_bottom = 34
-	codex_link_btn.pressed.connect(func():
-		if not selected_npc_id.is_empty():
-			sound_requested.emit("paper")
-			codex_jump_requested.emit(selected_npc_id))
-	stage_root.add_child(codex_link_btn)
-
-	# Title + Bond badge row
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 10)
-	right_col.add_child(title_row)
-
-	detail_name = Label.new()
-	Typography.apply(detail_name, &"heading")
-	detail_name.add_theme_color_override("font_color", UI.INK)
-	title_row.add_child(detail_name)
-
-	detail_meta = Label.new()
-	detail_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_meta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(detail_meta, &"caption")
-	detail_meta.add_theme_color_override("font_color", UI.MUTED)
-	title_row.add_child(detail_meta)
-
-	bond_badge = Label.new()
-	bond_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(bond_badge, &"section")
-	bond_badge.add_theme_color_override("font_color", UI.SEAL)
-	title_row.add_child(bond_badge)
-
-	# Bond gauge trough
-	var gauge_row := HBoxContainer.new()
-	gauge_row.add_theme_constant_override("separation", 10)
-	right_col.add_child(gauge_row)
-
-	bond_bar = ProgressBar.new()
-	bond_bar.custom_minimum_size = Vector2(0, 10)
-	bond_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bond_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bond_bar.show_percentage = false
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("d8ccb2")
-	track.set_border_width_all(0)
-	track.set_corner_radius_all(3)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = UI.SEAL
-	fill.set_border_width_all(0)
-	fill.set_corner_radius_all(3)
-	bond_bar.add_theme_stylebox_override("background", track)
-	bond_bar.add_theme_stylebox_override("fill", fill)
-	gauge_row.add_child(bond_bar)
-
-	bond_progress_label = Label.new()
-	Typography.apply(bond_progress_label, &"caption")
-	bond_progress_label.add_theme_color_override("font_color", UI.MUTED)
-	gauge_row.add_child(bond_progress_label)
-
-	# Contextual living speech plaque
-	var speech_box := PanelContainer.new()
-	speech_box.add_theme_stylebox_override("panel", _box(UI.PAPER_RAISED, 3, 14.0, 10.0, UI.SEAL, 3))
-	right_col.add_child(speech_box)
-
-	var speech_vb := VBoxContainer.new()
-	speech_vb.add_theme_constant_override("separation", 4)
-	speech_box.add_child(speech_vb)
-
-	dialogue_label = Label.new()
-	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(dialogue_label, &"body")
-	dialogue_label.add_theme_color_override("font_color", UI.INK)
-	speech_vb.add_child(dialogue_label)
-
-	feedback_label = Label.new()
-	feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(feedback_label, &"caption")
-	feedback_label.add_theme_color_override("font_color", Color("526d4a"))
-	feedback_label.hide()
-	speech_vb.add_child(feedback_label)
-
-	# 3 restrained interaction actions
-	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 10)
-	right_col.add_child(action_row)
-
-	talk_btn = Button.new()
-	talk_btn.name = "NpcTalkButton"
-	talk_btn.theme_type_variation = "PrimaryButton"
-	talk_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	talk_btn.custom_minimum_size = Vector2(0, 38)
-	talk_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(talk_btn, &"action")
-	talk_btn.pressed.connect(func(): _emit_interact("talk"))
-	action_row.add_child(talk_btn)
-
-	gift_btn = Button.new()
-	gift_btn.name = "NpcGiftButton"
-	gift_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gift_btn.custom_minimum_size = Vector2(0, 38)
-	gift_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(gift_btn, &"action")
-	gift_btn.pressed.connect(func(): _emit_interact("gift"))
-	action_row.add_child(gift_btn)
-
-	story_btn = Button.new()
-	story_btn.name = "NpcStoryButton"
-	story_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	story_btn.custom_minimum_size = Vector2(0, 38)
-	story_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(story_btn, &"action")
-	story_btn.pressed.connect(func(): _emit_interact("story"))
-	action_row.add_child(story_btn)
-
-	# Bio, weather habit & Lv.3 bond anecdote
-	var info_scroll := OverlayScroll.new()
-	info_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right_col.add_child(info_scroll)
-
-	var info_vb := VBoxContainer.new()
-	info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_vb.add_theme_constant_override("separation", 8)
-	info_scroll.add_child(info_vb)
-
-	bio_label = Label.new()
-	bio_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(bio_label, &"body")
-	bio_label.add_theme_color_override("font_color", UI.INK)
-	info_vb.add_child(bio_label)
-
-	habit_label = Label.new()
-	habit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(habit_label, &"caption")
-	habit_label.add_theme_color_override("font_color", UI.MUTED)
-	info_vb.add_child(habit_label)
-
-	bond_note_box = PanelContainer.new()
-	bond_note_box.add_theme_stylebox_override("panel", _box(UI.PAPER_RECESS, 3, 12.0, 8.0, Color("b89658"), 2))
-	info_vb.add_child(bond_note_box)
-
-	bond_note_label = Label.new()
-	bond_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(bond_note_label, &"caption")
-	bond_note_label.add_theme_color_override("font_color", UI.INK)
-	bond_note_box.add_child(bond_note_label)
-
-	_select_group("")
-
-
-func _build_npc_card(entry: Dictionary) -> Button:
-	var id := String(entry.id)
-	var btn := Button.new()
-	btn.name = "NpcCard_" + id
-	btn.toggle_mode = true
-	btn.custom_minimum_size = Vector2(188, 66)
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn.add_theme_stylebox_override("normal", _box(UI.PAPER_RAISED, 3, 8.0, 6.0))
-	btn.add_theme_stylebox_override("hover", _box(Color("faf4e6"), 3, 8.0, 6.0))
-	btn.add_theme_stylebox_override("pressed", _box(Color("faf4e6"), 3, 8.0, 6.0, Color.TRANSPARENT, 0, UI.SEAL, 2))
-	btn.add_theme_stylebox_override("hover_pressed", _box(Color("faf4e6"), 3, 8.0, 6.0, Color.TRANSPARENT, 0, UI.SEAL, 2))
-
-	var hb := HBoxContainer.new()
-	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hb.add_theme_constant_override("separation", 8)
-	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(hb)
-
-	var port_holder := PanelContainer.new()
-	port_holder.custom_minimum_size = Vector2(46, 50)
-	port_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	port_holder.add_theme_stylebox_override("panel", _box(UI.PAPER_RECESS, 3, 0.0, 0.0))
-	hb.add_child(port_holder)
-
-	var port := NpcPortrait.new()
-	port.name = "Portrait"
-	port.pixel_scale = 2.6
-	port.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	port.configure(id, false, 2.6)
-	port_holder.add_child(port)
-
-	var text_vb := VBoxContainer.new()
-	text_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	text_vb.add_theme_constant_override("separation", 2)
-	text_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(text_vb)
-
-	var name_lbl := Label.new()
-	name_lbl.name = "NameLabel"
-	name_lbl.text = "%s · %s" % [String(entry.name), String(entry.title)]
-	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(name_lbl, &"caption")
-	name_lbl.add_theme_color_override("font_color", UI.INK)
-	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_vb.add_child(name_lbl)
-
-	var status_lbl := Label.new()
-	status_lbl.name = "StatusLabel"
-	Typography.apply(status_lbl, &"caption")
-	status_lbl.add_theme_font_size_override("font_size", 11)
-	status_lbl.add_theme_color_override("font_color", UI.MUTED)
-	status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text_vb.add_child(status_lbl)
-
-	btn.set_meta("portrait", port)
-	btn.set_meta("status_label", status_lbl)
-	btn.set_meta("npc_group", String(entry.group))
-	btn.pressed.connect(func():
+	stage = NeighborsStage.new()
+	stage.name = "NeighborsStage"
+	stage.neighbor_clicked.connect(_on_neighbor_clicked)
+	stage.empty_clicked.connect(_on_empty_clicked)
+	stage.prop_interacted.connect(_on_prop_interacted)
+	stage.wing_changed.connect(func(_w: int):
 		sound_requested.emit("paper")
-		select_npc(id))
-	return btn
+		_sync_ground_ext())
+	add_child(stage)
+
+	# Standalone physical Charcoal Brazier + Cast-Iron Teapot in bottom-left veranda corner (zero box chrome!)
+	tea_party_btn = ArtifactBtn.new()
+	tea_party_btn.name = "TeaPartyButton"
+	tea_party_btn.custom_minimum_size = Vector2(96, 102)
+	tea_party_btn.grounded_plaque = true
+	tea_party_btn.configure_artifact("brazier_kettle", "围炉煮茶", "", Color("fae294"), "", "normal", null, [])
+	tea_party_btn.hover_detail_changed.connect(func(_b: Button, active: bool):
+		_brazier_hovered = active
+		if is_instance_valid(_brazier_slip):
+			_brazier_slip.queue_redraw())
+	tea_party_btn.pressed.connect(func():
+		interact_requested.emit("all", "tea_party"))
+	add_child(tea_party_btn)
+
+	_brazier_slip = Control.new()
+	_brazier_slip.name = "BrazierHoverSlip"
+	_brazier_slip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_brazier_slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_brazier_slip.z_index = 12
+	_brazier_slip.draw.connect(_draw_brazier_slip)
+	add_child(_brazier_slip)
+
+	dossier_slot = Control.new()
+	dossier_slot.name = "DossierSlot"
+	dossier_slot.visible = false
+	dossier_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dossier_slot)
+
+	dossier = NeighborDossier.new()
+	dossier.name = "NeighborDossier"
+	dossier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dossier.interact_requested.connect(func(npc_id: String, verb: String):
+		interact_requested.emit(npc_id, verb))
+	dossier.codex_jump_requested.connect(func(npc_id: String):
+		sound_requested.emit("wood")
+		codex_jump_requested.emit(npc_id))
+	dossier.close_requested.connect(func():
+		sound_requested.emit("paper")
+		set_dossier_open(false, true))
+	dossier.cycle_requested.connect(_on_cycle_neighbor)
+	dossier_slot.add_child(dossier)
+
+	resized.connect(func(): _apply_dossier_progress(_dossier_t))
 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	if stage_portrait != null:
-		stage_portrait.set_motion_enabled(enabled)
-	for card in npc_cards.values():
-		var port: NpcPortrait = card.get_meta("portrait")
-		if port != null:
-			port.set_motion_enabled(false)
+	if stage != null:
+		stage.set_motion_enabled(enabled)
+	if dossier != null:
+		dossier.set_motion_enabled(enabled)
+	if tea_party_btn != null:
+		tea_party_btn.set_motion_enabled(enabled)
+	if not enabled and _dossier_tween != null:
+		_dossier_tween.kill()
+		_dossier_tween = null
+		_apply_dossier_progress(1.0 if dossier_open else 0.0)
 
 
-func set_environment(new_daylight: Vector3, new_env := {}) -> void:
+func set_environment(new_daylight: Vector3, new_env := {}, new_season := -1) -> void:
 	daylight = new_daylight
+	if new_season >= 0:
+		season = clampi(new_season, 0, 3)
 	if not new_env.is_empty():
-		env_context = new_env
-	queue_redraw()
-	if is_visible_in_tree():
-		_refresh_detail()
+		env_context = new_env.duplicate()
+	var lvl := int(_snapshot.get("camp", {}).get("level", 1))
+	if stage != null:
+		stage.set_environment(daylight, season, lvl, env_context)
+		_sync_ground_ext()
+	if dossier_open and not selected_npc_id.is_empty() and not _snapshot.is_empty():
+		dossier.present_neighbor(_snapshot, selected_npc_id, env_context, daylight)
 
 
 func present(full_snapshot: Dictionary) -> void:
 	_snapshot = full_snapshot
-	_npcs_data = full_snapshot.get("camp_npcs", {})
-	if _npcs_data.is_empty():
+	var lvl := int(full_snapshot.get("camp", {}).get("level", 1))
+	var npcs_data: Dictionary = full_snapshot.get("camp_npcs", {}).duplicate(true)
+	# Enrich moment_pending using live env_context so scene sparkles stay real-time accurate!
+	var by_id: Dictionary = npcs_data.get("by_id", {})
+	for id in by_id:
+		var info: Dictionary = by_id[id]
+		if bool(info.get("unlocked", false)):
+			var m := CampNpcs.active_moment_for(String(id), env_context)
+			info["moment"] = m
+			info["moment_pending"] = not m.is_empty() and not bool(info.get("moment_done_today", false))
+	if stage != null:
+		stage.set_environment(daylight, season, lvl, env_context)
+		stage.present_neighbors(npcs_data, selected_npc_id)
+		_sync_ground_ext()
+	_refresh_tea_party_btn(full_snapshot, npcs_data)
+	if dossier_open and not selected_npc_id.is_empty():
+		dossier.present_neighbor(_snapshot, selected_npc_id, env_context, daylight)
+
+
+func _refresh_tea_party_btn(full_snapshot: Dictionary, npcs_data: Dictionary) -> void:
+	if tea_party_btn == null:
 		return
-	var met := int(_npcs_data.get("met_count", 0))
-	var total := int(_npcs_data.get("total", CampNpcs.NPCS.size()))
-	var rem := int(_npcs_data.get("daily_tokens_remaining", 0))
-	summary_label.text = "已结识 %d / %d · 今日寒暄回礼余 %d 次" % [met, total, rem]
-	_refresh_cards()
-	_refresh_detail()
+	var done := bool(npcs_data.get("tea_party_done", false))
+	var cost := int(npcs_data.get("tea_party_cost", CampNpcs.TEA_PARTY_WOOD_COST))
+	var tea_need := int(npcs_data.get("tea_party_spirit_cost", CampNpcs.TEA_PARTY_SPIRIT_COST))
+	var tea_rem := int(npcs_data.get("tea_spirit_remaining", CampNpcs.TEA_SPIRIT_MAX))
+	var wood := int(full_snapshot.get("wood", 0))
+	var tp_ui := CampNpcs.action_plain_ui("all", "tea_party", full_snapshot)
+	if done:
+		tea_party_btn.disabled = true
+		tea_party_btn.configure_artifact("brazier_kettle", String(tp_ui.caption), "", Color("9c8b76"), String(tp_ui.detail), "disabled", null, [])
+	else:
+		var costs := CampNpcs.action_cost_items("all", "tea_party", full_snapshot)
+		tea_party_btn.disabled = wood < cost or tea_rem < tea_need
+		tea_party_btn.configure_artifact("brazier_kettle", String(tp_ui.caption), "", Color("fae294"), String(tp_ui.detail), "normal", null, costs)
+	_layout_tea_party_btn()
 
 
-func select_npc(npc_id: String) -> void:
-	if not CampNpcs.is_known(npc_id):
+func _layout_tea_party_btn() -> void:
+	if tea_party_btn == null or size.x < 40.0 or size.y < 40.0:
+		return
+	var sz := Vector2(96.0, 102.0)
+	tea_party_btn.position = Vector2(18.0, size.y - sz.y - 10.0)
+	tea_party_btn.size = sz
+
+
+func select_npc(npc_id: String, animate := true) -> void:
+	if npc_id.is_empty() or not CampNpcs.is_known(npc_id):
+		set_dossier_open(false, animate)
+		return
+	var lvl := int(_snapshot.get("camp", {}).get("level", 1))
+	if not CampNpcs.is_unlocked(npc_id, lvl):
 		return
 	selected_npc_id = npc_id
-	_last_feedback_text = ""
-	if feedback_label != null:
-		feedback_label.hide()
-	for id in npc_cards:
-		npc_cards[id].set_pressed_no_signal(id == selected_npc_id)
-	_refresh_detail()
+	if stage != null:
+		stage.set_selected_neighbor(npc_id)
+		var npcs_blk: Dictionary = _snapshot.get("camp_npcs", {})
+		var sel_info: Dictionary = (npcs_blk.get("by_id", {}) as Dictionary).get(npc_id, {})
+		var line := CampNpcs.contextual_line(npc_id, env_context, "greet", 0, int(sel_info.get("bond_level", 0)), int(npcs_blk.get("day", 0)))
+		stage.show_bubble(npc_id, line, false, true)
+	if dossier != null and not _snapshot.is_empty():
+		dossier.present_neighbor(_snapshot, npc_id, env_context, daylight)
+	set_dossier_open(true, animate)
+
+
+func set_dossier_open(open: bool, animate := true) -> void:
+	var next_open := open and not selected_npc_id.is_empty()
+	dossier_open = next_open
+	if not next_open:
+		selected_npc_id = ""
+		if stage != null:
+			stage.set_selected_neighbor("")
+	if _dossier_tween != null:
+		_dossier_tween.kill()
+		_dossier_tween = null
+	var target_t := 1.0 if next_open else 0.0
+	if animate and motion_enabled and is_visible_in_tree():
+		if next_open and dossier_slot != null:
+			dossier_slot.visible = true
+		_dossier_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		_dossier_tween.tween_method(_apply_dossier_progress, _dossier_t, target_t, 0.16)
+		if not next_open:
+			_dossier_tween.finished.connect(func():
+				if not dossier_open and dossier_slot != null:
+					dossier_slot.visible = false)
+	else:
+		_apply_dossier_progress(target_t)
+		if dossier_slot != null:
+			dossier_slot.visible = next_open
+
+
+func handle_escape() -> bool:
+	if dossier_open:
+		set_dossier_open(false, true)
+		return true
+	return false
 
 
 func apply_interaction_feedback(result: Dictionary) -> void:
 	if not bool(result.get("ok", false)):
 		return
-	var id := String(result.get("npc_id", selected_npc_id))
-	if id != selected_npc_id:
-		select_npc(id)
-	var verb := String(result.get("verb", "talk"))
-	var story_idx := int(result.get("story_index", 0))
-	var line := CampNpcs.contextual_line(id, env_context, verb, story_idx)
-	_last_dialogue_by_npc[id] = line
-	var parts: Array[String] = ["情谊 +%d" % int(result.get("bond_delta", 0))]
-	if bool(result.get("newly_met", false)):
-		parts.append("已收录至「邻里卷」")
-	if bool(result.get("leveled_up", false)):
-		parts.append("升至 Lv.%d %s" % [int(result.get("bond_level", 0)), String(result.get("bond_title", ""))])
-	var rtext := String(result.get("reward_text", ""))
-	if not rtext.is_empty():
-		parts.append("回礼：" + rtext)
-	_last_feedback_text = " · ".join(parts)
-	if stage_portrait != null:
-		stage_portrait.trigger_reaction(verb == "gift" or bool(result.get("leveled_up", false)))
-	sound_requested.emit("claim_celebrate" if bool(result.get("leveled_up", false)) else "paper")
-	_refresh_detail()
-
-
-func _emit_interact(verb: String) -> void:
-	if selected_npc_id.is_empty():
+	var verb := String(result.get("verb", "greet"))
+	if verb == "tea_party":
+		var guests: Array = result.get("guests", [])
+		if stage != null:
+			stage.play_tea_party_celebration(guests)
+		sound_requested.emit("chime")
 		return
-	interact_requested.emit(selected_npc_id, verb)
+	var npc_id := String(result.get("npc_id", selected_npc_id))
+	var delta := int(result.get("bond_delta", 0))
+	var leveled := bool(result.get("leveled_up", false))
+	var wish_hit := bool(result.get("wish_hit", false))
+	var play_great := bool(result.get("play_great", false))
+	var play_tag := String(result.get("play_tag", ""))
+	var reward_text := String(result.get("reward_text", ""))
+	if not play_tag.is_empty():
+		reward_text = play_tag if reward_text.is_empty() else ("%s · %s" % [play_tag, reward_text])
+	var npc := CampNpcs.npc_of(npc_id)
+	var anim_kind := "wake" if verb == "wake" else String(npc.get("anim_kind", "tea_pour"))
+	var line := CampNpcs.feedback_line(result, env_context)
+	if stage != null:
+		stage.show_bubble(npc_id, line, verb != "wake" and (leveled or wish_hit or play_great or verb in ["gift", "wish_gift", "favor", "moment", "toast", "lesson"]))
+		stage.play_interaction_vfx(npc_id, anim_kind, delta, verb != "wake" and (leveled or wish_hit or play_great or verb in ["favor", "moment", "toast", "lesson"]), reward_text)
+	if verb == "wake":
+		sound_requested.emit("wood")
+	elif leveled or wish_hit or play_great:
+		sound_requested.emit("chime")
+	elif verb in ["moment", "favor", "toast", "lesson"]:
+		sound_requested.emit("seal")
+	else:
+		sound_requested.emit("paper")
 
 
-func _select_group(group_key: String) -> void:
-	active_group = group_key
-	for k in group_buttons:
-		group_buttons[k].set_pressed_no_signal(k == active_group)
-	_refresh_cards()
-
-
-func _refresh_cards() -> void:
-	var by_id: Dictionary = _npcs_data.get("by_id", {})
-	for id in npc_cards:
-		var card: Button = npc_cards[id]
-		var g := String(card.get_meta("npc_group", ""))
-		card.visible = active_group.is_empty() or g == active_group
-		card.set_pressed_no_signal(id == selected_npc_id)
-		var info: Dictionary = by_id.get(id, {})
-		var status_lbl: Label = card.get_meta("status_label")
-		var port: NpcPortrait = card.get_meta("portrait")
-		var unlocked := bool(info.get("unlocked", true))
-		var met := bool(info.get("met", false))
-		if port != null:
-			port.configure(id, not unlocked, 2.6)
-			port.set_motion_enabled(false)
-		if not unlocked:
-			status_lbl.text = "营地 Lv.%d 结识" % int(info.get("unlock_camp", 1))
-			status_lbl.add_theme_color_override("font_color", UI.MUTED)
-			card.modulate = Color(0.84, 0.83, 0.80, 0.92)
-		elif met:
-			status_lbl.text = "Lv.%d %s" % [int(info.get("bond_level", 0)), String(info.get("bond_title", ""))]
-			status_lbl.add_theme_color_override("font_color", UI.SEAL if int(info.get("bond_level", 0)) >= 3 else Color("526d4a"))
-			card.modulate = Color.WHITE
-		else:
-			status_lbl.text = "待寒暄 · %s" % String(info.get("facility_label", ""))
-			status_lbl.add_theme_color_override("font_color", UI.MUTED)
-			card.modulate = Color.WHITE
-
-
-func _have_resource(res_key: String) -> int:
-	if res_key == "gold":
-		return int(_snapshot.get("gold", 0))
-	if res_key == "wood":
-		return int(_snapshot.get("wood", 0))
-	if res_key == "iron":
-		return int(_snapshot.get("iron", 0))
-	for row in _snapshot.get("material_rows", []):
-		if String(row.get("id", "")) == res_key:
-			return int(row.get("amount", 0))
-	return 0
-
-
-func _refresh_detail() -> void:
-	if detail_name == null:
+func _sync_ground_ext() -> void:
+	if _ground_ext == null or stage == null:
 		return
-	var by_id: Dictionary = _npcs_data.get("by_id", {})
-	var info: Dictionary = by_id.get(selected_npc_id, {})
-	if info.is_empty():
+	var tex := stage.get_ground_ext_texture()
+	if tex != null:
+		_ground_ext.texture = tex
+	var mat := stage.get_backdrop_material()
+	if mat != null:
+		_ground_ext.material = mat
+
+
+func _draw_brazier_slip() -> void:
+	if not _brazier_hovered or tea_party_btn == null or not tea_party_btn.visible:
 		return
-	var unlocked := bool(info.get("unlocked", true))
-	var met := bool(info.get("met", false))
-	var lvl := int(info.get("bond_level", 0))
-	var pts := int(info.get("bond", 0))
-	var floor_pts := int(info.get("bond_floor", 0))
-	var next_pts := int(info.get("bond_next", 20))
-	var is_max := bool(info.get("bond_max", false))
+	if tea_party_btn.detail_text.is_empty() and tea_party_btn.cost_items.is_empty():
+		return
+	var font := Typography.CAPTION
+	if font == null:
+		return
+	var cx := tea_party_btn.position.x + tea_party_btn.size.x * 0.5
+	Artifacts.draw_action_slip(
+		_brazier_slip,
+		cx,
+		tea_party_btn.position.y - 28.0,
+		12.0,
+		size.x - 12.0,
+		tea_party_btn.detail_text,
+		tea_party_btn.cost_items,
+		font,
+		Callable(UI, "icon")
+	)
 
-	stage_habitat.texture = Habitat.card_texture("Samurai", true, not unlocked, false)
-	stage_portrait.configure(selected_npc_id, not unlocked, 5.0)
-	stage_portrait.set_motion_enabled(motion_enabled and is_visible_in_tree())
 
-	detail_name.text = String(info.name)
-	detail_meta.text = "%s · %s · 常驻%s" % [String(info.title), String(info.group), String(info.facility_label)]
-	bond_badge.text = ("营地 Lv.%d 结识" % int(info.unlock_camp)) if not unlocked else ("情谊 Lv.%d · %s" % [lvl, String(info.bond_title)])
-	codex_link_btn.visible = met
+func _apply_dossier_progress(t: float) -> void:
+	_dossier_t = clampf(t, 0.0, 1.0)
+	_layout_tea_party_btn()
+	if dossier_slot != null and size.x > 40.0:
+		var tw := minf(TABLE_W, size.x - 138.0)
+		var th := TABLE_H
+		var slide_y := (1.0 - _dossier_t) * (th + 24.0)
+		var left_x := floorf(maxf(124.0, (size.x - tw) * 0.5 + 24.0))
+		dossier_slot.position = Vector2(left_x, size.y - th - 6.0 + slide_y)
+		dossier_slot.size = Vector2(tw, th)
+		dossier_slot.modulate.a = clampf(0.15 + _dossier_t * 0.85, 0.0, 1.0)
+	var lift := roundf(STAGE_LIFT_Y * _dossier_t)
+	if stage != null:
+		# Layout-safe gentle upward camera tilt so ALL 14 neighbors stay above the Lacquer Tea Table!
+		stage.offset_top = -lift
+		stage.offset_bottom = -lift
+		stage.set_drawer_transition(_dossier_t, 0.0, dossier_open)
+	if _ground_ext != null and size.x > 40.0:
+		_ground_ext.visible = lift > 0.5
+		if _ground_ext.visible:
+			_sync_ground_ext()
+			_ground_ext.position = Vector2(0.0, size.y - lift - 2.0)
+			_ground_ext.size = Vector2(size.x, lift + 4.0)
 
-	if is_max:
-		bond_bar.max_value = 100.0
-		bond_bar.value = 100.0
-		bond_progress_label.text = "%d · 已达挚友" % pts
+
+func _on_neighbor_clicked(npc_id: String) -> void:
+	if dossier_open and selected_npc_id == npc_id:
+		sound_requested.emit("paper")
+		set_dossier_open(false, true)
+		return
+	sound_requested.emit("wood")
+	select_npc(npc_id, true)
+
+
+func _on_empty_clicked() -> void:
+	if dossier_open:
+		sound_requested.emit("paper")
+		set_dossier_open(false, true)
+
+
+func _on_prop_interacted(prop_id: String) -> void:
+	if prop_id == "tea_kettle" and tea_party_btn != null and not tea_party_btn.disabled:
+		interact_requested.emit("all", "tea_party")
+		return
+	if prop_id in ["wind_chime", "tsukubai"]:
+		sound_requested.emit("chime")
+	elif prop_id in ["stone_lantern", "dango_tray"]:
+		sound_requested.emit("paper")
 	else:
-		bond_bar.max_value = maxf(1.0, float(next_pts - floor_pts))
-		bond_bar.value = clampf(float(pts - floor_pts), 0.0, bond_bar.max_value)
-		bond_progress_label.text = "%d / %d" % [pts, next_pts]
+		sound_requested.emit("wood")
 
-	if not unlocked:
-		dialogue_label.text = "「尚未抵达营地。待营地扩建至 Lv.%d 后，便会在%s与你相见。」" % [int(info.unlock_camp), String(info.facility_label)]
+
+func step_wing(direction: int) -> bool:
+	if stage == null:
+		return false
+	return stage.step_wing(direction, true)
+
+
+func step_neighbor(direction: int) -> bool:
+	if _snapshot.is_empty():
+		return false
+	var lvl := int(_snapshot.get("camp", {}).get("level", 1))
+	var unlocked: Array[String] = []
+	for entry in CampNpcs.NPCS:
+		var nid := String(entry.id)
+		if CampNpcs.is_unlocked(nid, lvl):
+			unlocked.append(nid)
+	if unlocked.is_empty():
+		return false
+	var idx := unlocked.find(selected_npc_id)
+	var next_idx: int
+	if not dossier_open or idx < 0:
+		next_idx = 0 if direction >= 0 else unlocked.size() - 1
 	else:
-		var shown := String(_last_dialogue_by_npc.get(selected_npc_id, ""))
-		if shown.is_empty():
-			shown = CampNpcs.contextual_line(selected_npc_id, env_context, "talk", 0)
-		dialogue_label.text = "「%s」" % shown
+		next_idx = posmod(idx + direction, unlocked.size())
+	sound_requested.emit("paper")
+	select_npc(unlocked[next_idx], not dossier_open)
+	return true
 
-	if _last_feedback_text.is_empty():
-		feedback_label.hide()
-	else:
-		feedback_label.text = _last_feedback_text
-		feedback_label.show()
 
-	# Action buttons
-	talk_btn.text = "%s (+12)" % String(info.talk_label)
-	talk_btn.disabled = not unlocked
-	talk_btn.tooltip_text = "与%s互动增进情谊；每日营地前 %d 次寒暄附带邻里小回礼" % [String(info.name), CampNpcs.DAILY_TOKEN_CAP]
-
-	var gcost: Dictionary = info.get("gift_cost", {})
-	var can_gift := unlocked
-	var missing_parts: Array[String] = []
-	for rk in gcost:
-		var need := int(gcost[rk])
-		var have := _have_resource(String(rk))
-		if have < need:
-			can_gift = false
-			missing_parts.append("%s 缺 %d" % [CampNpcs.cost_label({rk: need}), need - have])
-	gift_btn.text = "%s (%s)" % [String(info.gift_label), String(info.gift_cost_text)]
-	gift_btn.disabled = not can_gift
-	gift_btn.tooltip_text = ("赠送心头好，情谊 +35" if can_gift else ("暂不可赠：" + " / ".join(missing_parts)))
-
-	var story_ok := unlocked and bool(info.get("story_unlocked", false))
-	story_btn.text = "%s (+18)" % String(info.story_label)
-	story_btn.disabled = not story_ok
-	story_btn.tooltip_text = ("聆听%s的营地见闻或嬉戏彩蛋" % String(info.name)) if story_ok else "情谊达到 Lv.1 初识后解锁"
-
-	bio_label.text = String(info.bio)
-	habit_label.text = "作息与天时：%s" % String(info.habit)
-	if bool(info.get("bond_note_unlocked", false)):
-		bond_note_label.text = "知交手记 · %s" % String(info.bond_note)
-		bond_note_label.add_theme_color_override("font_color", UI.INK)
-	else:
-		bond_note_label.text = "知交手记 · 情谊达到 Lv.3 知交后解封"
-		bond_note_label.add_theme_color_override("font_color", UI.MUTED)
+func _on_cycle_neighbor(direction: int) -> void:
+	step_neighbor(direction)

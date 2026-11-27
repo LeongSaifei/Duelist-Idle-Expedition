@@ -21,7 +21,7 @@ def main():
     jobs=[]
     for name in names:
         folder,date=PROFILES[name]
-        plan=json.loads((ROOT/f'assets/ui/cards/authoring/source/{folder}/prompts.json').read_text())
+        plan=json.loads((ROOT/f'archive/sources/ui/cards/authoring/source/{folder}/prompts.json').read_text())
         for entry in plan['entries']:
             for key in ['source','reference']:
                 if not (ROOT/entry[key].removeprefix('res://')).is_file():
@@ -53,8 +53,8 @@ def main():
             if key in record and hash_key not in record:
                 record[hash_key]=hashlib.sha256((ROOT/record[key].removeprefix('res://')).read_bytes()).hexdigest()
     manifest['version']=4
-    manifest['identity_refinement_prompt_file']='res://assets/ui/cards/authoring/source/gameplay_identity/prompts.json'
-    manifest['identity_refinement_prompt_files']=[f'res://assets/ui/cards/authoring/source/{folder}/prompts.json' for folder,_ in PROFILES.values()]
+    manifest['identity_refinement_prompt_file']='res://archive/sources/ui/cards/authoring/source/gameplay_identity/prompts.json'
+    manifest['identity_refinement_prompt_files']=[f'res://archive/sources/ui/cards/authoring/source/{folder}/prompts.json' for folder,_ in PROFILES.values()]
     manifest['identity_refinement_count']=sum('source_original' in record for record in manifest['covers'].values())
     path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print(f'IDENTITY CARDS COMPILED: {len(jobs)} portraits; canvases and import identities preserved')

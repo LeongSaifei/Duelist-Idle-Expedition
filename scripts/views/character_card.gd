@@ -170,9 +170,10 @@ func apply_codex_skin() -> void:
 func _sync_state() -> void:
 	selection_mark.visible = button_pressed
 	var hover := is_hovered() and is_visible_in_tree()
-	var active := not disabled and (button_pressed or hover or has_focus())
+	var kb_foc := has_focus() and UI.is_keyboard_focus_visible()
+	var active := not disabled and (button_pressed or hover or kb_foc)
 	set_process(motion_enabled and hover and not disabled)
-	var key := (1 if button_pressed else 0) + (2 if hover else 0) + (4 if has_focus() else 0) + (8 if disabled else 0)
+	var key := (1 if button_pressed else 0) + (2 if hover else 0) + (4 if kb_foc else 0) + (8 if disabled else 0)
 	if key == last_active:
 		return
 	last_active = key

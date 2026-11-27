@@ -112,6 +112,7 @@ func _ready() -> void:
 	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_close_btn.focus_mode = Control.FOCUS_NONE
+	_close_btn.set_meta("ui_custom_audio", true)
 	_close_btn.text = "×"
 	_close_btn.tooltip_text = "收起（Esc）"
 	_close_btn.add_theme_font_size_override("font_size", 15)
@@ -153,12 +154,7 @@ func _ready() -> void:
 	mat_row.add_theme_constant_override("separation", 7)
 	_mat_pill.add_child(mat_row)
 
-	_material_icon = TextureRect.new()
-	_material_icon.custom_minimum_size = Vector2(18, 18)
-	_material_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_material_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_material_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_material_icon = UI.icon_rect("", 18)
 	mat_row.add_child(_material_icon)
 
 	_material_label = Label.new()
@@ -189,7 +185,7 @@ func _ready() -> void:
 	for spec in [
 		{"key": "hp", "label": "生命", "icon": "health"},
 		{"key": "atk", "label": "攻击", "icon": "weapon"},
-		{"key": "def", "label": "防御", "icon": "defense"},
+		{"key": "def", "label": "护甲", "icon": "defense"},
 		{"key": "spd", "label": "攻速", "icon": "speed"},
 	]:
 		var tile := PanelContainer.new()
@@ -198,13 +194,7 @@ func _ready() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 5)
 		tile.add_child(row)
-		var ic := TextureRect.new()
-		ic.texture = UI.icon(String(spec.icon))
-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ic.custom_minimum_size = Vector2(16, 16)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(ic)
+		row.add_child(UI.icon_rect(String(spec.icon), 16))
 		var cap := Label.new()
 		cap.text = String(spec.label)
 		cap.theme_type_variation = "CaptionLabel"
@@ -223,7 +213,7 @@ func _ready() -> void:
 	t_lbl.text = "天赋"
 	t_lbl.theme_type_variation = "SectionLabel"
 	t_lbl.add_theme_color_override("font_color", UI.SEAL)
-	t_lbl.tooltip_text = "招募入帐后终身锁定"
+	t_lbl.tooltip_text = "招募后锁定"
 	body.add_child(t_lbl)
 
 	var talent_tray := PanelContainer.new()
@@ -241,8 +231,8 @@ func _ready() -> void:
 	# 3. Single-Frame Bottom Seal Area directly on the walnut folder (zero nested bottom ledge box!)
 	var action_pad := MarginContainer.new()
 	action_pad.name = "ActionLedge"
-	action_pad.add_theme_constant_override("margin_top", 3)
-	action_pad.add_theme_constant_override("margin_bottom", 2)
+	action_pad.add_theme_constant_override("margin_top", 5)
+	action_pad.add_theme_constant_override("margin_bottom", 1)
 	root_col.add_child(action_pad)
 
 	_recruit_btn = Button.new()
@@ -251,6 +241,7 @@ func _ready() -> void:
 	_recruit_btn.custom_minimum_size = Vector2(188, 40)
 	_recruit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_recruit_btn.set_meta("ui_custom_feedback", true)
+	_recruit_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_teahouse_seal(_recruit_btn)
 	_recruit_btn.pressed.connect(func():
 		if _full_redirect:
@@ -305,8 +296,9 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var mat_id := String(data.get("material", "wood"))
 	var mat_name := String(data.get("material_name", "木材"))
 	_current_material_id = mat_id
+	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_material_icon.texture = UI.icon(UI.resource_symbol(mat_id))
-	_material_label.text = "入帐产出 · %s" % mat_name
+	_material_label.text = "产出 · %s" % mat_name
 	var mat_stock := int(snapshot.get(mat_id, 0))
 	var mat_income := 0
 	var mat_period := 90
@@ -320,7 +312,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 		_mat_new_badge.visible = (mat_id != "wood" and mat_income <= 0)
 	if _mat_pill != null:
 		var status_str := "未开启产出" if (mat_id != "wood" and mat_income <= 0) else ("每 %d 秒 +%d" % [mat_period, mat_income] if mat_income > 0 else "基础产出")
-		_mat_pill.tooltip_text = "%s · 当前库存 %s（%s）\n点击前往土藏库房查看对应货架" % [mat_name, ResourceText._exact_amount(mat_stock), status_str]
+		_mat_pill.tooltip_text = "%s · 库存 %s（%s）\n点击前往库房" % [mat_name, ResourceText._exact_amount(mat_stock), status_str]
 
 	_stat_values["hp"].text = str(int(stats.get("hp", 0)))
 	_stat_values["atk"].text = str(int(stats.get("atk", 0)))
@@ -377,7 +369,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 		readout.add_theme_color_override("font_color", bar_col)
 		readout.custom_minimum_size = Vector2(44, 0)
 		readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		readout.tooltip_text = "%s倍率 ×%.2f（入帐后锁定）" % [spec[1], val]
+		readout.tooltip_text = "%s倍率 ×%.2f（招募后锁定）" % [spec[1], val]
 		row.add_child(readout)
 		_talent_rows.add_child(row)
 		if changed and motion_enabled and is_visible_in_tree():
@@ -390,6 +382,15 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var can_recruit := bool(recruit_cmd.get("ok", false))
 	var reason := String(recruit_cmd.get("reason", ""))
 	var gold_cost := int(recruit_cmd.get("cost", snapshot.get("recruit_cost", 0)))
+	var base_cost := int(snapshot.get("recruit_base_cost", gold_cost))
+	var disc_rate := float(snapshot.get("recruit_discount", 0.0))
+	var disc_title := String(snapshot.get("recruit_discount_title", ""))
+	var has_discount := disc_rate > 0.005 and gold_cost < base_cost
+	var disc_note := ("（%s −%d%%，原价 %s 金）" % [
+		disc_title if not disc_title.is_empty() else "时令折扣",
+		roundi(disc_rate * 100.0),
+		ResourceText._exact_amount(base_cost),
+	]) if has_discount else ""
 	var roster_full := int(snapshot.get("roster_count", 0)) >= int(snapshot.get("roster_limit", 0))
 	var poor := int(snapshot.get("gold", 0)) < gold_cost
 
@@ -397,14 +398,14 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	if can_recruit:
 		_style_seal_stamp_button(_recruit_btn)
 		_recruit_btn.disabled = false
-		_recruit_btn.text = "聘 · %s" % ResourceText._exact_amount(gold_cost)
-		_recruit_btn.tooltip_text = "花费 %s 金币招募 %s（入帐产出 %s）" % [ResourceText._exact_amount(gold_cost), h_name, mat_name]
+		_recruit_btn.text = ("招募 · %s 折" % ResourceText._exact_amount(gold_cost)) if has_discount else ("招募 · %s" % ResourceText._exact_amount(gold_cost))
+		_recruit_btn.tooltip_text = "花费 %s 金币招募 %s%s（产出 %s）" % [ResourceText._exact_amount(gold_cost), h_name, disc_note, mat_name]
 	elif _full_redirect:
 		_style_wood_redirect_button(_recruit_btn)
 		_recruit_btn.disabled = false
 		_recruit_btn.icon = null
 		_recruit_btn.text = "去扩建 ›"
-		_recruit_btn.tooltip_text = "旅团名额已满 · 点击前往本阵主殿扩建"
+		_recruit_btn.tooltip_text = "名额已满 · 前往主殿扩建"
 	else:
 		_style_seal_stamp_button(_recruit_btn)
 		_recruit_btn.disabled = true

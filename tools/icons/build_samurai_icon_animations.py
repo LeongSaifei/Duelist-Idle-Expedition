@@ -23,7 +23,6 @@ GESTURES={
 'member':('旅者轻轻颔首，披肩随呼吸起伏',.8),
 'party':('两侧队员靠拢，领队向前一步',.85),
 'armor':('胸前甲片起伏，肩带收紧',.8),
-'accessory':('护符沿系绳摆动，流苏稍后归位',1.0),
 'skill':('符印展开，外环逆向回转',.7),
 'health':('红色心脏轻缓双拍，亮纹随之起伏',.95),
 'defense':('盾面偏转格挡，盾心反射亮光',.75),
@@ -59,7 +58,6 @@ GESTURES={
 'search':('镜面沿小弧搜索，镜内扫过亮线',.9),
 'lock':('闭锁锁梁轻试后归位，锁孔始终闭合',.75),
 'monster':('鬼面眼神眯起，獠牙轻动',.9),
-'familiar':('灵狐双耳微摆，眼睛轻眨',1.05),
 'refresh':('签筒保持稳固，竹签上下错落抽动',.95),
  'training':('木桩草靶受击偏转，横臂随之轻震',.8),
 'classes':('弓、杖与刀三类兵器依次舒展',.9),
@@ -74,6 +72,22 @@ GESTURES={
  'tools':('木工直角尺固定，量规绕支点轻摆',.85),
 }
 GESTURES['folder']=('账单目录前封轻轻展开，内页可见',.85)
+GESTURES['inscription']=('铭纹刀身轻晃，金光沿铭槽流转',.85)
+GESTURES['smelt']=('坩埚炭焰跃动，熔金表面起微光',.9)
+GESTURES['doctrine']=('兵装研造卷轴微展，墨笔轻点落图',.9)
+GESTURES['oil']=('陶釉药瓶轻倾，琥珀油滴晶莹微坠',.9)
+GESTURES['almanac']=('和纸历书轻颤，月相金徽浮光',.95)
+GESTURES['ema']=('桧木绘马绕红绳挂孔左右轻摆回稳',.95)
+GESTURES['tea']=('抹茶陶碗静置，两缕茶烟徐徐上升',1.05)
+GESTURES['gift']=('风吕敷礼匣轻抬，顶部金结轻颤',.85)
+GESTURES['bond']=('红梅同心结微微舒绽，金穗轻晃',.95)
+GESTURES['audio']=('古铜摇铃左右轻摆，清音纹向外荡开',.85)
+GESTURES['mute']=('静音朱斜线轻震回正，摇铃静止无声',.75)
+GESTURES['export']=('导出铜箭自木匣向上探出再回稳',.8)
+GESTURES['import']=('导入翠箭自上方沉入木匣归档',.8)
+GESTURES['fast_forward']=('双枚疾风箭标依次向右推进后归位',.7)
+GESTURES['bag']=('行囊皮盖轻启，铜扣闪光回扣',.85)
+GESTURES['shop']=('万屋暖帘随风轻摆，屋檐微亮',.9)
 assert GESTURES.keys()==icons.keys()
 
 def group(art,x=0,y=0,a=0,sx=1,sy=1,cx=12,cy=12,opacity=1):
@@ -111,8 +125,6 @@ def motion(key, raw, t):
   move('left',x=.6*b);move('right',x=-.6*b);move('leader',y=-.7*b)
  elif key=='armor':
   move('plates',sy=1+.04*b,cy=7);move('straps',sy=1-.04*b,cy=6)
- elif key=='accessory':
-  move('pouch',a=8*s,cx=12,cy=6);move('tassel',a=10*s,cx=12,cy=6);move('cord',sx=1+.03*b,cy=6)
  elif key=='skill':
   move('ring',a=-35*b);move('seal',a=9*s,sx=1+.04*b,sy=1+.04*b);move('core',sx=1+.6*b,sy=1+.6*b)
  elif key=='health':
@@ -176,8 +188,6 @@ def motion(key, raw, t):
   move('shackle',a=4*s,cx=12,cy=10);move('body',x=.3*s);move('key',x=.3*s)
  elif key=='monster':
   move('eyes',sy=1-.65*q,cx=12,cy=12);move('fangs',y=.35*math.sin(4*math.pi*t)*b)
- elif key=='familiar':
-  move('ears',sy=1-.1*b,cy=10);move('eyes',sy=1-.3*q,cx=12,cy=13)
  elif key=='refresh':
   move('slips',y=-1.3*b,a=4*s,cx=13,cy=11);move('arrow',a=-8*s,cx=7,cy=10)
  elif key=='training':
@@ -197,6 +207,39 @@ def motion(key, raw, t):
   move('leaf',a=9*s,x=.5*b,y=-.4*b);move('air',sx=1+.03*b,opacity=1-.2*b)
  elif key=='tools':move('tool',a=9*s,cx=11,cy=17)
  elif key=='folder':move('front',sy=1-.15*b,cy=20.4)
+ elif key=='inscription':
+  move('blade',a=-7*s,cx=12,cy=12);move('runes',a=-7*s,cx=12,cy=12,opacity=1-.55*b);move('tassel',a=9*s,cx=7,cy=18)
+ elif key=='smelt':
+  move('flames',sy=1+.16*b,sx=1+.06*s,cy=11);move('molten',sx=1+.04*b,cy=11)
+  extra=group(dot(10+1.1*s,7.6-2.4*t,.55,GOLD)+dot(14-0.9*s,8.2-2.6*t,.45,LIGHT),opacity=b)
+ elif key=='doctrine':
+  move('scroll',sx=1+.04*b,cx=11);move('brush',x=-1.4*b,y=.9*b,a=-8*s,cx=16,cy=14)
+ elif key=='oil':
+  move('bottle',a=8*s,cx=12,cy=15);move('stopper',a=8*s,y=-.8*b,cx=12,cy=15);move('drop',y=1.6*b,opacity=1-.3*b)
+ elif key=='almanac':
+  move('page',sy=1-.04*b,cy=6);move('moon',sx=1+.14*b,sy=1+.14*b,cx=12,cy=14.5)
+ elif key=='ema':
+  move('board',a=9*s,cx=12,cy=6.5);move('seal',a=9*s,cx=12,cy=6.5)
+ elif key=='tea':
+  move('steam',y=-1.5*b,sx=1+.12*b,opacity=1-.35*b,cy=11);move('bowl',sy=1+.02*b,cy=19)
+ elif key=='gift':
+  move('box',y=-.9*b,sy=1+.03*b,cy=20);move('bow',y=-1.4*b,sx=1+.10*b,cx=12,cy=7)
+ elif key=='bond':
+  move('petals',sx=1+.06*b,sy=1+.06*b,a=5*s,cx=12,cy=12);move('core',sx=1+.14*b,sy=1+.14*b,cx=12,cy=12);move('tassel',a=8*s,cx=12,cy=18)
+ elif key=='audio':
+  move('bell',a=10*s,cx=12,cy=6);move('waves',sx=1+.12*b,opacity=1-.35*b,cx=12,cy=11.6)
+ elif key=='mute':
+  move('slash',a=5*s,cx=12,cy=12);move('bell',x=.5*s)
+ elif key=='export':
+  move('arrow',y=-1.4*b);move('tray',sy=1+.03*b,cy=20)
+ elif key=='import':
+  move('arrow',y=1.4*b);move('tray',sy=1-.04*b,cy=20)
+ elif key=='fast_forward':
+  move('left',x=1.2*b);move('right',x=1.4*math.sin(math.pi*min(1.0,t*1.15))**2)
+ elif key=='bag':
+  move('flap',y=-1.1*b,sy=1-.06*b,cy=8.2);move('clasp',y=-.9*b,sx=1+.08*b)
+ elif key=='shop':
+  move('noren',a=5*s,sy=1-.06*b,cx=12,cy=8.4);move('roof',y=-.35*b)
  else:raise KeyError(key)
  return ''.join(f'<g id="{name}">{art}</g>' for name,art in parts.items())+extra
 

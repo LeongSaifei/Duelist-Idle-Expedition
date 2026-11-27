@@ -20,6 +20,8 @@ var active := false
 var ice := 0.0
 var crust := 0.0
 var frost := 0.0
+var intraday_rain := 0.0
+var intraday_cloud := 0.0
 var season := -1
 var day := -1
 var weather_id := -1
@@ -34,7 +36,7 @@ var _storm_from := Vector3.ZERO
 
 func _wet_target() -> float:
 	var forecast: Dictionary = Calendar.WEATHERS[target]
-	var rain_water := sqrt(clampf(target_rates.x / Calendar.MAX_RAIN, 0.0, 1.0))
+	var rain_water := sqrt(clampf((target_rates.x + intraday_rain) / Calendar.MAX_RAIN, 0.0, 1.0))
 	return maxf(rain_water, forecast.storm.y * 0.55)
 
 static func _snow_target(snow: float) -> float:
@@ -50,6 +52,11 @@ func temperature_at(now: float) -> float:
 		var w := weather_id if weather_id >= 0 else target
 		return Calendar.temperature_at(season, minute, day, w, wind_strength)
 	return Calendar.temperature_at(season, minute)
+
+func _frost_goal(t: float) -> float:
+	var weather_frost := float((Calendar.WEATHERS[target] as Dictionary).get("frost", 0.0)) if target >= 0 and target < Calendar.WEATHERS.size() else 0.0
+	return maxf(weather_frost, clampf((1.0 - t) / 4.5, 0.0, 0.65) if (t <= 1.0 and target_rates == Vector2.ZERO and weather_frost <= 0.0) else 0.0)
+
 
 # Integrate on whole real seconds so reopening or rendering at a different FPS
 # replays exactly the same deposits, meltwater, evaporation and ice transfers.
@@ -95,8 +102,7 @@ func _advance_surfaces(second: int) -> void:
 	var frozen := minf(wetness, cold / 180.0) - minf(ice, heat / 35.0)
 	ice += frozen
 	wetness -= frozen
-	var weather_frost := float((Calendar.WEATHERS[target] as Dictionary).get("frost", 0.0)) if target >= 0 and target < Calendar.WEATHERS.size() else 0.0
-	var frost_goal := maxf(weather_frost, clampf((1.0 - t) / 4.5, 0.0, 0.65) if (t <= 1.0 and target_rates == Vector2.ZERO and weather_frost <= 0.0) else 0.0)
+	var frost_goal := _frost_goal(t)
 	if frost_goal > frost:
 		frost = move_toward(frost, frost_goal, 1.0 / 24.0)
 	else:
@@ -162,21 +168,24 @@ func sample(now: float) -> void:
 	var lead := 4.0 if _rates_from == Vector2.ZERO and is_zero_approx(_storm_from.y) else 0.0
 	var building := smoothstep(lead, 22.0, age)
 	var easing := smoothstep(0.0, 10.0, age)
-	rates.x = lerpf(_rates_from.x, target_rates.x, building if target_rates.x > _rates_from.x else easing)
+	rates.x = clampf(lerpf(_rates_from.x, target_rates.x, building if target_rates.x > _rates_from.x else easing) + intraday_rain, 0.0, Calendar.MAX_RAIN)
 	rates.y = lerpf(_rates_from.y, target_rates.y, building if target_rates.y > _rates_from.y else easing)
-	sky.x = lerpf(_sky_from.x, next_sky.x, cloud_blend)
+	sky.x = clampf(lerpf(_sky_from.x, next_sky.x, cloud_blend) + intraday_cloud, 0.0, 1.0)
 	sky.y = rates.x - rates.y
 	sky.z = lerpf(_sky_from.z, next_sky.z, smoothstep(0.0, 18.0, age))
 	storm.x = lerpf(_storm_from.x, next_storm.x, smoothstep(0.0, 16.0, age))
 	storm.y = lerpf(_storm_from.y, next_storm.y, building if next_storm.y > _storm_from.y else easing)
 	storm.z = lerpf(_storm_from.z, next_storm.z, smoothstep(5.0, 18.0, age))
-	active = rates != target_rates or sky != next_sky or storm != next_storm or (target_rates == Vector2.ZERO and (wetness > 0.0 or roof_drip > 0.0) and temperature_at(now) > 0.0)
+	var t_now := temperature_at(now)
+	var surface_thawing := (target_rates == Vector2.ZERO and intraday_rain <= 0.01 and (wetness > 0.0 or roof_drip > 0.0 or ice > 0.0 or snow_depth != Vector2.ZERO) and t_now > 0.0)
+	var frost_changing := absf(frost - _frost_goal(t_now)) > 0.002
+	active = rates != target_rates or sky != next_sky or storm != next_storm or surface_thawing or frost_changing or intraday_rain > 0.01 or intraday_cloud > 0.01
 
 func snapshot(day: int) -> Dictionary:
 	return {"day": day, "target": target, "target_rates": target_rates, "start": _start,
 		"rates": _rates_from, "sky": _sky_from, "storm": _storm_from,
 		"surface_tick": _surface_tick, "wet": wetness, "snow": snow_depth,
-		"drip": roof_drip, "ice": ice, "crust": crust}
+		"drip": roof_drip, "ice": ice, "crust": crust, "frost": frost}
 
 func restore(saved: Dictionary, day: int, weather: int, now: float, amounts := Vector2(-1, -1)) -> bool:
 	var expected := Calendar.default_rates(weather) if amounts.x < 0 else amounts
@@ -221,6 +230,8 @@ func restore(saved: Dictionary, day: int, weather: int, now: float, amounts := V
 	_surface_tick = maxi(tick, floori(now - 2.0 * Calendar.CYCLE))
 	ice = clampf(stored_ice, 0.0, 1.0 - wetness)
 	crust = clampf(stored_crust, 0.0, 1.0)
+	var stored_frost: Variant = saved.get("frost", float((Calendar.WEATHERS[weather] as Dictionary).get("frost", 0.0)))
+	frost = clampf(float(stored_frost), 0.0, 1.0) if (stored_frost is float or stored_frost is int) and is_finite(float(stored_frost)) else 0.0
 	active = true
 	sample(now)
 	return true

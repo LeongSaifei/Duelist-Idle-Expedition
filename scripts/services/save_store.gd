@@ -4,13 +4,16 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const CampHub = preload("res://scripts/models/camp_hub.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
 ## 已通关关卡列表的长度上限：比关卡表宽松很多，只用来挡住明显被改坏的存档。
 const MAX_CLEARED := 64
 ## 本机支持的存档版本上界。改存档结构时**必须**同步抬这个数，
 ## 否则新档会被"未来版本保护"当成更新版本、直接拒绝读取。
 ##   v1 五十级制 / v2 二十级制 + 秘银 / v3 天赋 / v4 区域进度 + 天赋每日免费
-##   v5 槽位身份 / v6 待领成就 / v7 建营时间戳或双队 party_b / v8 营历每日产出账本 / v9 异闻图鉴 / v10 营地邻里情谊 / v11 双队 party_b 与 12 槽位统一
-const CURRENT_VERSION := 11
+##   v5 槽位身份 / v6 待领成就 / v7 建营时间戳或双队 party_b / v8 营历每日产出账本 / v9 异闻图鉴 / v10 营地邻里情谊 / v11 双队 party_b 与 12 槽位统一 / v12 战前布阵持久化与兵装锻坊 / v13 本阵跨系统中枢（行商集市与岁时礼仪防刷）/ v14 随身行囊与万屋商铺 / v15 行囊全链路联动（床之间珍玩陈设、物品上锁/未阅、军阵鼓令与淬锋玉砂）
+const CURRENT_VERSION := 15
 const MAX_DAILY_LOGS := 400
 const DAILY_LOG_KEYS := ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metals", "offline_s", "battles"]
 ## 营火没有玩法上限（成本是指数软墙），这里只是存档校验的兜底水位：
@@ -412,12 +415,18 @@ static func validate(raw: Variant) -> Dictionary:
 	result["daily_logs"] = daily_logs
 	# 营地邻里情谊（v10）：旧档省略时初始化为空记录，存在时按白名单校验形状。
 	if source.has("npc_bonds"):
-		var bonds_data := _npc_bonds_block(source.get("npc_bonds", null))
+		var bonds_data := _npc_bonds_block(source.get("npc_bonds", null), int(result.camp))
 		if bonds_data.is_empty():
 			return {}
 		result["npc_bonds"] = bonds_data
 	else:
-		result["npc_bonds"] = CampNpcs.default_state()
+		var def_bonds := CampNpcs.default_state()
+		var seeded_wt: Array = []
+		for t in CampNpcs.UNLOCK_TIERS:
+			if int(t) <= int(result.camp):
+				seeded_wt.append(int(t))
+		def_bonds["welcomed_tiers"] = seeded_wt
+		result["npc_bonds"] = def_bonds
 	# 异闻图鉴（v9/v10）：旧档或省略字段时从 cleared/roster/npc_bonds 补齐；存在时按白名单校验形状。
 	if source.has("codex"):
 		var codex_data := _codex_block(source.get("codex", null))
@@ -427,6 +436,45 @@ static func validate(raw: Variant) -> Dictionary:
 	else:
 		result.codex = Codex.default_state()
 	Codex.sync_from_progress(result, false)
+	# 兵装锻坊（v12）：旧档省略时初始化为空锻坊；存在时按白名单校验刀铭、研造、油膏与双队涂抹。
+	if source.has("forge"):
+		var forge_data := _forge_block(source.get("forge", null), ids)
+		if forge_data.is_empty():
+			return {}
+		result["forge"] = forge_data
+	else:
+		result["forge"] = ForgeWorkshop.default_state()
+	# 战前排兵布阵记忆（v12）：按地形 map_id 记录成员格点，旧档缺省视为空字典；存在时按白名单校验形状。
+	if source.has("formations"):
+		var formations_data: Variant = _formations_block(source.get("formations", null))
+		if formations_data == null:
+			return {}
+		result["formations"] = formations_data
+	else:
+		result["formations"] = {}
+	# 本阵跨系统中枢（v13）：行商集市限购与岁时庭院礼仪每日防刷记录，旧档缺省初始化为空块。
+	if source.has("camp_hub"):
+		var hub_data := _camp_hub_block(source.get("camp_hub", null))
+		if hub_data.is_empty():
+			return {}
+		result["camp_hub"] = hub_data
+	else:
+		result["camp_hub"] = CampHub.default_state()
+	# 随身行囊与万屋商铺（v14）：旧档缺省时初始化为空行囊/空商铺；存在时按白名单校验。
+	if source.has("inventory"):
+		var inv_data := _inventory_block(source.get("inventory", null))
+		if inv_data.is_empty():
+			return {}
+		result["inventory"] = inv_data
+	else:
+		result["inventory"] = BagShop.default_inventory()
+	if source.has("shop"):
+		var shop_data := _shop_block(source.get("shop", null))
+		if shop_data.is_empty():
+			return {}
+		result["shop"] = shop_data
+	else:
+		result["shop"] = BagShop.default_shop()
 	# 营火天花板（camp_cap）与等级硬墙（level_cap）都**不在这里夹紧**。
 	# 理由：它们是"还能不能继续涨"的闸门，不是"已经涨到多少"的合法性判据。
 	# 老存档本来就可能有比新规则更高的营火/等级，夹一刀等于白送一次数据丢失；
@@ -520,6 +568,14 @@ static func _migrate(raw: Dictionary) -> Dictionary:
 		Codex.sync_from_progress(migrated, false)
 	if int(migrated.version) == 10:
 		migrated = _migrate_v10(migrated)
+	if int(migrated.version) == 11:
+		migrated = _migrate_v11(migrated)
+	if int(migrated.version) == 12:
+		migrated = _migrate_v12(migrated)
+	if int(migrated.version) == 13:
+		migrated = _migrate_v13(migrated)
+	if int(migrated.version) == 14:
+		migrated = _migrate_v14(migrated)
 	return migrated
 
 
@@ -572,7 +628,374 @@ static func _migrate_v10(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
-static func _npc_bonds_block(source: Variant) -> Dictionary:
+## v11→v12：补齐战前布阵记忆与兵装锻坊（刀铭、研造、油膏、双队涂抹与统计）默认状态。
+static func _migrate_v11(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 12
+	if not migrated.get("formations") is Dictionary:
+		migrated["formations"] = {}
+	if not migrated.get("forge") is Dictionary:
+		migrated["forge"] = ForgeWorkshop.default_state()
+	return migrated
+
+
+## v12→v13：补齐本阵跨系统中枢（行商集市每日限购与岁时庭院礼仪防刷）默认状态。
+static func _migrate_v12(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 13
+	if not migrated.get("camp_hub") is Dictionary:
+		migrated["camp_hub"] = CampHub.default_state()
+	return migrated
+
+
+## v13→v14：补齐随身行囊（inventory）与万屋商铺（shop）默认状态。
+static func _migrate_v13(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 14
+	if not migrated.get("inventory") is Dictionary:
+		migrated["inventory"] = BagShop.default_inventory()
+	if not migrated.get("shop") is Dictionary:
+		migrated["shop"] = BagShop.default_shop()
+	return migrated
+
+
+## v14→v15：补齐行囊床之间陈设（displayed_curios）、锁定防误售（locked_items）、新入囊角标（unseen）与军阵鼓令/淬锋玉砂状态。
+static func _migrate_v14(raw: Dictionary) -> Dictionary:
+	var migrated := raw.duplicate(true)
+	migrated["version"] = 15
+	BagShop.ensure_inventory(migrated)
+	return migrated
+
+
+static func _inventory_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var raw_items: Variant = source.get("items", {})
+	if not raw_items is Dictionary:
+		return {}
+	var items := {}
+	for k in raw_items:
+		if not k is String or not BagShop.is_known_item(String(k)):
+			return {}
+		if not _whole(raw_items[k], 0, BagShop.MAX_STACK):
+			return {}
+		var amt := int(raw_items[k])
+		if amt > 0:
+			items[String(k)] = amt
+	var raw_disc: Variant = source.get("discovered", [])
+	if not raw_disc is Array:
+		return {}
+	var discovered: Array = []
+	for d in raw_disc:
+		if not d is String or not BagShop.is_known_item(String(d)):
+			return {}
+		if not discovered.has(String(d)):
+			discovered.append(String(d))
+	var raw_disp: Variant = source.get("displayed_curios", [])
+	if not raw_disp is Array or (raw_disp as Array).size() > BagShop.MAX_DISPLAYED_CURIOS:
+		return {}
+	var displayed_curios: Array = []
+	for dc in raw_disp:
+		if not dc is String or not BagShop.is_curio_id(String(dc)):
+			return {}
+		var sdc := String(dc)
+		if int(items.get(sdc, 0)) > 0 and not displayed_curios.has(sdc):
+			displayed_curios.append(sdc)
+	var raw_locked: Variant = source.get("locked_items", [])
+	if not raw_locked is Array:
+		return {}
+	var locked_items: Array = []
+	for li in raw_locked:
+		if not li is String or not BagShop.is_known_item(String(li)):
+			return {}
+		var sli := String(li)
+		if not locked_items.has(sli):
+			locked_items.append(sli)
+	var raw_unseen: Variant = source.get("unseen", [])
+	if not raw_unseen is Array:
+		return {}
+	var unseen: Array = []
+	for ui_id in raw_unseen:
+		if not ui_id is String or not BagShop.is_known_item(String(ui_id)):
+			return {}
+		var sui := String(ui_id)
+		if int(items.get(sui, 0)) > 0 and not unseen.has(sui):
+			unseen.append(sui)
+	var raw_charms: Variant = source.get("charms", {})
+	if not raw_charms is Dictionary:
+		return {}
+	if not _whole(raw_charms.get("fortune_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not _whole(raw_charms.get("edict_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not _whole(raw_charms.get("drum_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not _whole(raw_charms.get("temper_ready", 0), 0, BagShop.MAX_TEMPER_STACK):
+		return {}
+	var raw_stats: Variant = source.get("stats", {})
+	if not raw_stats is Dictionary:
+		return {}
+	if not _whole(raw_stats.get("used_total", 0), 0, 1000000000):
+		return {}
+	if not _whole(raw_stats.get("curios_found", 0), 0, 1000000000):
+		return {}
+	return {
+		"items": items,
+		"discovered": discovered,
+		"displayed_curios": displayed_curios,
+		"locked_items": locked_items,
+		"unseen": unseen,
+		"charms": {
+			"fortune_wins": int(raw_charms.get("fortune_wins", 0)),
+			"edict_wins": int(raw_charms.get("edict_wins", 0)),
+			"drum_wins": int(raw_charms.get("drum_wins", 0)),
+			"temper_ready": int(raw_charms.get("temper_ready", 0)),
+		},
+		"stats": {
+			"used_total": int(raw_stats.get("used_total", 0)),
+			"curios_found": int(raw_stats.get("curios_found", 0)),
+		},
+	}
+
+
+static func _shop_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	if not _whole(source.get("day", 0), 0, 1000000000):
+		return {}
+	if not _whole(source.get("restock_count", 0), 0, BagShop.MAX_DAILY_RESTOCKS):
+		return {}
+	var raw_offers: Variant = source.get("offers", [])
+	if not raw_offers is Array or (raw_offers as Array).size() > BagShop.DAILY_OFFER_COUNT:
+		return {}
+	var offers: Array = []
+	for row in raw_offers:
+		if not row is Dictionary:
+			return {}
+		var kind_raw: Variant = row.get("kind", "")
+		var tid_raw: Variant = row.get("target_id", "")
+		if not kind_raw is String or not tid_raw is String:
+			return {}
+		var kind := String(kind_raw)
+		var tid := String(tid_raw)
+		if kind == "material":
+			if not BagShop.MATERIAL_SELL_BASE.has(tid):
+				return {}
+		elif kind == "oil":
+			if ForgeWorkshop.oil_def(tid).is_empty():
+				return {}
+		elif kind == "item":
+			if not BagShop.is_known_item(tid):
+				return {}
+		else:
+			return {}
+		if not _whole(row.get("slot", 0), 0, BagShop.DAILY_OFFER_COUNT - 1):
+			return {}
+		if not _whole(row.get("qty", 1), 1, 999):
+			return {}
+		if not _whole(row.get("base_price", 1), 1, 1000000):
+			return {}
+		if not _whole(row.get("discount_pct", 0), 0, 50):
+			return {}
+		if not _whole(row.get("stock", 1), 1, 99):
+			return {}
+		if not _whole(row.get("bought", 0), 0, 99):
+			return {}
+		offers.append({
+			"slot": int(row.get("slot", 0)),
+			"kind": kind,
+			"target_id": tid,
+			"qty": int(row.get("qty", 1)),
+			"base_price": int(row.get("base_price", 1)),
+			"discount_pct": int(row.get("discount_pct", 0)),
+			"stock": int(row.get("stock", 1)),
+			"bought": mini(int(row.get("bought", 0)), int(row.get("stock", 1))),
+		})
+	var raw_stats: Variant = source.get("stats", {})
+	if not raw_stats is Dictionary:
+		return {}
+	for sk in ["bought_total", "sold_total", "gold_spent", "gold_earned"]:
+		if not _whole(raw_stats.get(sk, 0), 0, 1000000000000):
+			return {}
+	return {
+		"day": int(source.get("day", 0)),
+		"restock_count": int(source.get("restock_count", 0)),
+		"offers": offers,
+		"stats": {
+			"bought_total": int(raw_stats.get("bought_total", 0)),
+			"sold_total": int(raw_stats.get("sold_total", 0)),
+			"gold_spent": int(raw_stats.get("gold_spent", 0)),
+			"gold_earned": int(raw_stats.get("gold_earned", 0)),
+		},
+	}
+
+
+static func _camp_hub_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	if not _whole(source.get("caravan_day", 0), 0, 10000000):
+		return {}
+	if not _whole(source.get("ritual_day", 0), 0, 10000000):
+		return {}
+	var bought_raw: Variant = source.get("caravan_bought", [])
+	if not bought_raw is Array or (bought_raw as Array).size() > CampHub.CARAVAN_SLOTS.size():
+		return {}
+	var bought: Array = []
+	for item in bought_raw:
+		if not item is String or not CampHub.CARAVAN_SLOTS.has(String(item)) or bought.has(String(item)):
+			return {}
+		bought.append(String(item))
+	var rid_raw: Variant = source.get("ritual_id", "")
+	if not rid_raw is String:
+		return {}
+	var rid := String(rid_raw)
+	if not rid.is_empty() and not CampHub.RITUAL_DEFS.has(rid):
+		return {}
+	return {
+		"caravan_day": int(source.get("caravan_day", 0)),
+		"caravan_bought": bought,
+		"ritual_day": int(source.get("ritual_day", 0)),
+		"ritual_id": rid,
+	}
+
+
+static func _forge_block(source: Variant, roster_ids: Array) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	if not _whole(source.get("next_uid", 1), 1, 1000000000):
+		return {}
+	var next_uid := int(source.get("next_uid", 1))
+	var raw_ins: Variant = source.get("inscriptions", [])
+	if not raw_ins is Array or (raw_ins as Array).size() > ForgeWorkshop.MAX_INSCRIPTIONS:
+		return {}
+	var inscriptions: Array = []
+	var seen_uids := {}
+	var seen_owners := {}
+	for entry in raw_ins:
+		if not entry is Dictionary:
+			return {}
+		if not _whole(entry.get("uid", 0), 1, 1000000000):
+			return {}
+		var uid := int(entry.uid)
+		if seen_uids.has(uid):
+			return {}
+		seen_uids[uid] = true
+		var kind_raw: Variant = entry.get("kind", "")
+		if not kind_raw is String or not ForgeWorkshop.is_known_inscription(String(kind_raw)):
+			return {}
+		if not _whole(entry.get("tier", 1), 1, ForgeWorkshop.MAX_INSCRIPTION_TIER):
+			return {}
+		var owner_raw: Variant = entry.get("owner", "")
+		if not owner_raw is String:
+			return {}
+		var owner := String(owner_raw)
+		if not owner.is_empty():
+			if not roster_ids.has(owner) or seen_owners.has(owner):
+				return {}
+			seen_owners[owner] = true
+		next_uid = maxi(next_uid, uid + 1)
+		inscriptions.append({
+			"uid": uid,
+			"kind": String(kind_raw),
+			"tier": int(entry.tier),
+			"owner": owner,
+		})
+	var raw_doc: Variant = source.get("doctrines", {})
+	if not raw_doc is Dictionary:
+		return {}
+	var doctrines := {}
+	for key in (raw_doc as Dictionary):
+		if not key is String or not ForgeWorkshop.is_known_doctrine(String(key)):
+			return {}
+	for def in ForgeWorkshop.DOCTRINES:
+		var did := String(def.id)
+		if not _whole((raw_doc as Dictionary).get(did, 0), 0, ForgeWorkshop.MAX_DOCTRINE_LEVEL):
+			return {}
+		doctrines[did] = int((raw_doc as Dictionary).get(did, 0))
+	var raw_oils: Variant = source.get("oils", {})
+	if not raw_oils is Dictionary:
+		return {}
+	var oils := {}
+	for key in (raw_oils as Dictionary):
+		if not key is String or not ForgeWorkshop.is_known_oil(String(key)):
+			return {}
+	for def in ForgeWorkshop.OILS:
+		var oid := String(def.id)
+		if not _whole((raw_oils as Dictionary).get(oid, 0), 0, ForgeWorkshop.OIL_STOCK_CAP):
+			return {}
+		oils[oid] = int((raw_oils as Dictionary).get(oid, 0))
+	var raw_toils: Variant = source.get("team_oils", [])
+	if not raw_toils is Array or (raw_toils as Array).size() > Data.EXPEDITION_TEAMS:
+		return {}
+	var team_oils: Array = []
+	for i in Data.EXPEDITION_TEAMS:
+		if i >= (raw_toils as Array).size():
+			team_oils.append({"id": "", "charges": 0})
+			continue
+		var tentry: Variant = (raw_toils as Array)[i]
+		if not tentry is Dictionary:
+			return {}
+		var tid_raw: Variant = tentry.get("id", "")
+		if not tid_raw is String:
+			return {}
+		var tid := String(tid_raw)
+		if not tid.is_empty() and not ForgeWorkshop.is_known_oil(tid):
+			return {}
+		if not _whole(tentry.get("charges", 0), 0, ForgeWorkshop.MAX_TEAM_OIL_CHARGES):
+			return {}
+		var charges := int(tentry.get("charges", 0))
+		if tid.is_empty() or charges <= 0:
+			team_oils.append({"id": "", "charges": 0})
+		else:
+			team_oils.append({"id": tid, "charges": charges})
+	var raw_stats: Variant = source.get("stats", {})
+	if not raw_stats is Dictionary:
+		return {}
+	var stats := {}
+	for sk in ["smelts", "inscriptions_forged", "oils_brewed", "oil_wins"]:
+		if not _whole((raw_stats as Dictionary).get(sk, 0), 0, 1000000000):
+			return {}
+		stats[sk] = int((raw_stats as Dictionary).get(sk, 0))
+	return {
+		"next_uid": next_uid,
+		"inscriptions": inscriptions,
+		"doctrines": doctrines,
+		"oils": oils,
+		"team_oils": team_oils,
+		"stats": stats,
+	}
+
+
+## 战前阵型白名单校验：合法返回清洗后的 Dictionary，形状不合法返回 null 触发损坏保护。
+static func _formations_block(source: Variant) -> Variant:
+	if not source is Dictionary:
+		return null
+	var raw: Dictionary = source
+	if raw.size() > Data.MAX_FORMATIONS:
+		return null
+	var cleaned := {}
+	for map_key in raw:
+		if not map_key is String or String(map_key).strip_edges().is_empty():
+			return null
+		var entry: Variant = raw[map_key]
+		if not entry is Dictionary or (entry as Dictionary).size() > Data.ROSTER_LIMIT:
+			return null
+		var cells := {}
+		for hero_key in entry:
+			if not hero_key is String or not Data.SLOTS.has(String(hero_key)):
+				return null
+			var pair: Variant = entry[hero_key]
+			if not pair is Array or (pair as Array).size() != 2:
+				return null
+			if not _whole(pair[0], 0, 31) or not _whole(pair[1], 0, 31):
+				return null
+			cells[String(hero_key)] = [int(pair[0]), int(pair[1])]
+		if not cells.is_empty():
+			cleaned[String(map_key)] = cells
+	return cleaned
+
+
+static func _npc_bonds_block(source: Variant, camp_lvl := 1) -> Dictionary:
 	if not source is Dictionary:
 		return {}
 	var entries_raw: Variant = source.get("entries", {})
@@ -581,6 +1004,14 @@ static func _npc_bonds_block(source: Variant) -> Dictionary:
 	if not _whole(source.get("daily_tokens_day", 1), 1, 10000000):
 		return {}
 	if not _whole(source.get("daily_tokens_used", 0), 0, 100):
+		return {}
+	if not _whole(source.get("tea_spirit_day", 1), 1, 10000000):
+		return {}
+	if not _whole(source.get("tea_spirit_used", 0), 0, 100):
+		return {}
+	if not _whole(source.get("rumor_day", 1), 1, 10000000):
+		return {}
+	if not _whole(source.get("rumor_used", 0), 0, 100):
 		return {}
 	var entries := {}
 	for key in entries_raw:
@@ -593,6 +1024,20 @@ static func _npc_bonds_block(source: Variant) -> Dictionary:
 			return {}
 		if not _whole(row.get("talks", 0), 0, 1000000) or not _whole(row.get("gifts", 0), 0, 1000000) or not _whole(row.get("stories", 0), 0, 1000000):
 			return {}
+		if not _whole(row.get("greet_day", 0), 0, 10000000) or not _whole(row.get("gift_day", 0), 0, 10000000) or not _whole(row.get("moment_day", 0), 0, 10000000):
+			return {}
+		if not _whole(row.get("play_day", 0), 0, 10000000) or not _whole(row.get("favor_day", 0), 0, 10000000):
+			return {}
+		if not _whole(row.get("venue_day", 0), 0, 10000000) or not _whole(row.get("wake_day", 0), 0, 10000000):
+			return {}
+		if not _whole(row.get("toast_day", 0), 0, 10000000) or not _whole(row.get("lesson_day", 0), 0, 10000000) or not _whole(row.get("rumor_day", 0), 0, 10000000):
+			return {}
+		var mtag: Variant = row.get("moment_tag", "")
+		if not mtag is String or String(mtag).length() > 32:
+			return {}
+		var vlast: Variant = row.get("venue_last", "")
+		if not vlast is String or String(vlast).length() > 24:
+			return {}
 		var bond := int(row.get("bond", 0))
 		entries[String(key)] = {
 			"met": bool(row.get("met", false)) or bond > 0,
@@ -600,11 +1045,108 @@ static func _npc_bonds_block(source: Variant) -> Dictionary:
 			"talks": int(row.get("talks", 0)),
 			"gifts": int(row.get("gifts", 0)),
 			"stories": int(row.get("stories", 0)),
+			"greet_day": int(row.get("greet_day", 0)),
+			"gift_day": int(row.get("gift_day", 0)),
+			"moment_day": int(row.get("moment_day", 0)),
+			"moment_tag": String(mtag),
+			"play_day": int(row.get("play_day", 0)),
+			"favor_day": int(row.get("favor_day", 0)),
+			"venue_day": int(row.get("venue_day", 0)),
+			"venue_last": String(vlast),
+			"wake_day": int(row.get("wake_day", 0)),
+			"toast_day": int(row.get("toast_day", 0)),
+			"lesson_day": int(row.get("lesson_day", 0)),
+			"rumor_day": int(row.get("rumor_day", 0)),
 		}
+	if not _whole(source.get("tea_party_day", 0), 0, 10000000) or not _whole(source.get("tea_parties", 0), 0, 1000000) or not _whole(source.get("favors_done", 0), 0, 1000000) or not _whole(source.get("venue_visits", 0), 0, 1000000):
+		return {}
+	if not _whole(source.get("dilemma_day", 1), 1, 10000000) or not _whole(source.get("charm_day", 0), 0, 10000000):
+		return {}
+	var charm_npc_raw: Variant = source.get("charm_npc_id", "")
+	if not charm_npc_raw is String:
+		return {}
+	var charm_npc := String(charm_npc_raw)
+	if not charm_npc.is_empty() and not CampNpcs.is_known(charm_npc):
+		return {}
+	var dd_clean: Array = []
+	var dd_raw: Variant = source.get("dilemmas_done", [])
+	if not dd_raw is Array or (dd_raw as Array).size() > 16:
+		return {}
+	for pid in dd_raw:
+		if not pid is String or not CampNpcs.is_known_pair(String(pid)):
+			return {}
+		if not dd_clean.has(String(pid)):
+			dd_clean.append(String(pid))
+	var sp_clean: Array = []
+	var sp_raw: Variant = source.get("seen_pairs", [])
+	if not sp_raw is Array or (sp_raw as Array).size() > 32:
+		return {}
+	for pid in sp_raw:
+		if not pid is String or not CampNpcs.is_known_pair(String(pid)):
+			return {}
+		if not sp_clean.has(String(pid)):
+			sp_clean.append(String(pid))
+	var wt_clean: Array = []
+	if source.has("welcomed_tiers"):
+		var wt_raw: Variant = source.get("welcomed_tiers", [1])
+		if not wt_raw is Array or (wt_raw as Array).size() > 8:
+			return {}
+		for tv in wt_raw:
+			if not _whole(tv, 1, 100) or not (int(tv) in CampNpcs.UNLOCK_TIERS):
+				return {}
+			if not wt_clean.has(int(tv)):
+				wt_clean.append(int(tv))
+	else:
+		for tv in CampNpcs.UNLOCK_TIERS:
+			if int(tv) <= camp_lvl:
+				wt_clean.append(int(tv))
+	if not wt_clean.has(1):
+		wt_clean.append(1)
+	var ks_clean: Array = []
+	var ks_raw: Variant = source.get("keepsakes", [])
+	if not ks_raw is Array or (ks_raw as Array).size() > 64:
+		return {}
+	for kid in ks_raw:
+		if not kid is String or not CampNpcs.Keepsakes.is_known(String(kid)):
+			return {}
+		if not ks_clean.has(String(kid)):
+			ks_clean.append(String(kid))
+	var eq_clean: Array = []
+	var eq_raw: Variant = source.get("equipped_keepsakes", [])
+	if not eq_raw is Array or (eq_raw as Array).size() > CampNpcs.Keepsakes.MAX_EQUIPPED:
+		return {}
+	for kid in eq_raw:
+		if not kid is String or not ks_clean.has(String(kid)):
+			return {}
+		if not eq_clean.has(String(kid)):
+			eq_clean.append(String(kid))
+	if not _whole(source.get("news_day", 0), 0, 10000000):
+		return {}
+	var news_raw: Variant = source.get("news_kind", "")
+	if not news_raw is String or (not String(news_raw).is_empty() and not CampNpcs.Lines.is_valid_news(String(news_raw))):
+		return {}
 	return {
 		"entries": entries,
 		"daily_tokens_day": int(source.get("daily_tokens_day", 1)),
 		"daily_tokens_used": int(source.get("daily_tokens_used", 0)),
+		"tea_spirit_day": int(source.get("tea_spirit_day", 1)),
+		"tea_spirit_used": int(source.get("tea_spirit_used", 0)),
+		"rumor_day": int(source.get("rumor_day", 1)),
+		"rumor_used": int(source.get("rumor_used", 0)),
+		"dilemma_day": int(source.get("dilemma_day", 1)),
+		"dilemmas_done": dd_clean,
+		"seen_pairs": sp_clean,
+		"charm_day": int(source.get("charm_day", 0)),
+		"charm_npc_id": charm_npc,
+		"tea_party_day": int(source.get("tea_party_day", 0)),
+		"tea_parties": int(source.get("tea_parties", 0)),
+		"favors_done": int(source.get("favors_done", 0)),
+		"venue_visits": int(source.get("venue_visits", 0)),
+		"welcomed_tiers": wt_clean,
+		"keepsakes": ks_clean,
+		"equipped_keepsakes": eq_clean,
+		"news_day": int(source.get("news_day", 0)),
+		"news_kind": String(news_raw),
 	}
 
 

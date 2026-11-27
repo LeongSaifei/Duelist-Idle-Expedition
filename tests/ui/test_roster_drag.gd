@@ -74,10 +74,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var ract: String = hall.choose_reaction_action(rid)
 		var frames: SpriteFrames = game.character_library.frames(rid)
 		all_actions_valid = all_actions_valid and not ract.is_empty() and ract not in hall.REACTION_EXCLUDED and (frames == null or not frames.get_animation_loop(ract))
+	check.call(not hall.show_unrecruited_guests and hall.floor_count() == 1, "residence R4: defaults to recruited-only Floor 1 before Camp Lv.15 unlocks upper floors")
+	hall.show_unrecruited_guests = true
+	game.render(model.snapshot())
 	hall.go_to_floor(1, false)
 	await tree.process_frame
 	var floor1_entries: Array = hall.floor_info(1).entries
-	check.call(floor1_entries.size() == 10 and hall._actor_hit_rects.size() == 10, "residence R4: upper floor arranges 10 heroes in 5x2 layout")
+	check.call(floor1_entries.size() == hall.SLOTS_PER_FLOOR and hall._actor_hit_rects.size() == hall.SLOTS_PER_FLOOR, "residence R4: upper floor arranges 6 heroes in 4-front + 2-shoji-back layout")
 	var hit_rects_disjoint := true
 	var rect_list: Array = hall._actor_hit_rects.values()
 	for i in range(rect_list.size()):
@@ -101,6 +104,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 				hall.play_reaction(wide_vid)
 				wide_scales_locked = wide_scales_locked and wnode.actor.scale == idle_s and not wnode.clip_contents
 				hall._on_slot_animation_finished(wnode)
+	hall.show_unrecruited_guests = false
+	game.render(model.snapshot())
 	check.call(all_actions_valid and wide_scales_locked, "residence R2: all 50 Humans select valid non-looping body actions and wide-attack heroes never shrink")
 	# R4: Reduced motion cleanly snaps drawer & camera transitions without hanging.
 	game._select_hero("knight")
@@ -180,8 +185,13 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	await tree.process_frame
 
-	# 1. Real _gui_input click on 10-character Floor 1 (front-row & back-row heroes) must NOT reset reaction back to idle.
+	# 1. Verify default 1F-only owned view at Camp Lv.12, then stress-test 10-character multi-floor layout (reserved for 50-hero expansion).
 	check.call(res_page.hall_host.find_child("HallBottomHint", true, false) == null, "residence UI: bottom hint bar is completely removed from Residence Hall")
+	check.call(hall.floor_count() == 1 and String(hall.floor_plaque_text(0)) == "壹楼·大堂" and not hall._stair_up_rect.has_area(), "residence UI: Camp Lv.12 keeps Residence locked to recruited-only 1F without unrecruited guests")
+	# Simulate future 50-hero (5-floor) expansion via present_roster unlocked_floors interface
+	hall.show_unrecruited_guests = true
+	game.render(snapshot)
+	await tree.process_frame
 	var plaque_clean: bool = String(hall.floor_plaque_text(0)) == "壹楼·大堂" and String(hall.floor_plaque_text(1)) == "贰楼·雅阁 名录"
 	if hall.floor_count() >= 6:
 		plaque_clean = plaque_clean and String(hall.floor_plaque_text(5)) == "陆楼·别馆 名录"
@@ -192,10 +202,10 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 	hall.go_to_floor(1, false)
 	await tree.process_frame
 	var f1_entries: Array = hall.floor_info(1).entries
-	check.call(f1_entries.size() == 10, "residence M1.2: Floor 1 has 10 characters for click-reaction regression")
-	if f1_entries.size() == 10:
+	check.call(f1_entries.size() == hall.SLOTS_PER_FLOOR, "residence M1.2: Floor 1 has 6 characters for click-reaction regression")
+	if f1_entries.size() == hall.SLOTS_PER_FLOOR:
 		var front_vid := String(f1_entries[0].visual_id)
-		var back_vid := String(f1_entries[9].visual_id)
+		var back_vid := String(f1_entries[f1_entries.size() - 1].visual_id)
 		# Open drawer first so hall_w remains constant across front & back clicks (also tests panoramic->open below)
 		browser.set_drawer_open(true, false)
 		await tree.process_frame
@@ -226,7 +236,7 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 		await tree.process_frame
 		await tree.process_frame
 		var rects: Array = hall._actor_hit_rects.values()
-		if rects.size() != 10:
+		if rects.size() != hall.SLOTS_PER_FLOOR:
 			all_hitboxes_clean = false
 		for i in range(rects.size()):
 			var ri: Rect2 = rects[i]
@@ -238,13 +248,30 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 				if ri.intersects(rects[j]):
 					all_hitboxes_clean = false
 	check.call(all_hitboxes_clean, "residence M1.2: 10-char hitboxes are strictly disjoint from each other and staircases at 1120x700 (panoramic & drawer-open)")
+	# Verify strict true-proportion rendering: every hero on the same row shares one identical normalized pixel scale (zero per-hero height inflation).
+	browser.set_drawer_open(false, false)
+	await tree.process_frame
+	var row_scales := {true: -1.0, false: -1.0}
+	var proportions_true := true
+	for node in hall._actor_nodes:
+		if not node.visible:
+			continue
+		var nvid := String(node.visual_id)
+		var is_b: bool = bool(hall._actor_is_back.get(nvid, false))
+		var norm_s: float = node.actor.scale.x * game.character_library.pixel_density(nvid)
+		proportions_true = proportions_true and is_equal_approx(node.zoom_ratio, hall.UNIFORM_HERO_ZOOM)
+		if row_scales[is_b] < 0.0:
+			row_scales[is_b] = norm_s
+		else:
+			proportions_true = proportions_true and is_equal_approx(norm_s, row_scales[is_b])
+	check.call(proportions_true, "residence proportion: all heroes in the same row share one exact normalized pixel ruler without height inflation")
 
-	# 3. Check FloorSwitcher, wall plaque, wooden drawer & 10-owned-hero nameplate clearance at 1120x700.
-	var owned_10: Array = []
+	# 3. Check FloorSwitcher, wall plaque, wooden drawer & 6-owned-hero nameplate clearance at 1120x700.
+	var owned_full: Array = []
 	var roles: Array = game.character_library.roles("Humans")
-	for i in range(mini(10, roles.size())):
+	for i in range(mini(hall.SLOTS_PER_FLOOR, roles.size())):
 		var rid := String(roles[i].id)
-		owned_10.append({
+		owned_full.append({
 			"visual_id": rid,
 			"member_id": "m_%d" % i,
 			"name": game.character_library.title(rid),
@@ -253,7 +280,8 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 			"state": "",
 			"status": "Lv.%d" % (5 + i),
 		})
-	hall.present_roster(game.character_library, owned_10, [], owned_10[0].visual_id)
+	hall.show_unrecruited_guests = false
+	hall.present_roster(game.character_library, owned_full, [], owned_full[0].visual_id)
 	hall.go_to_floor(0, false)
 	browser.set_drawer_open(true, false)
 	await tree.process_frame
@@ -281,7 +309,7 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 		for j in range(i + 1, pill_rects.size()):
 			if pi.intersects(pill_rects[j]):
 				pill_overlaps += 1
-	check.call(pill_rects.size() == 10 and pill_overlaps == 0 and not pill_clipped, "residence M1.2 (1120x700): 10 owned hero nameplates have 0 overlaps and no left clipping")
+	check.call(pill_rects.size() == hall.SLOTS_PER_FLOOR and pill_overlaps == 0 and not pill_clipped, "residence M1.2 (1120x700): 6 owned hero nameplates have 0 overlaps and no left clipping")
 
 	game.free()
 	await tree.process_frame

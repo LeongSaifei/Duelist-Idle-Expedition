@@ -12,10 +12,10 @@ func run() -> void:
  for level in range(1,40):
   var tile:=VBoxContainer.new();tile.custom_minimum_size=Vector2(220,220);grid.add_child(tile)
   var texture:=TextureRect.new();texture.custom_minimum_size=Vector2(220,188);texture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;texture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  texture.texture=load("res://assets/backgrounds/frames/camp_levels/level_%02d.png"%level);texture.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;tile.add_child(texture)
+  texture.texture=load("res://archive/backgrounds/camp_levels/retired_20261128/frames/level_%02d.png"%level);texture.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;tile.add_child(texture)
   var label:=Label.new();label.text="Lv.%02d"%level;label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;label.theme_type_variation="CaptionLabel";tile.add_child(label)
  for frame in 12:await process_frame
  await RenderingServer.frame_post_draw
- var path="res://assets/backgrounds/previews/camp_levels/"
+ var path="res://archive/backgrounds/previews_20261128/camp_levels/"
  DirAccess.make_dir_recursive_absolute(path);root.get_texture().get_image().save_png(path+"all_levels.png")
  print("CAMP_CONTACT_SHEET_SAVED");quit()

@@ -5,19 +5,20 @@ const UI = preload("res://scripts/views/ui_theme.gd")
 const Typography = preload("res://scripts/views/typography.gd")
 const Badge = preload("res://scripts/views/achievement_badge.gd")
 const Card = preload("res://scripts/views/achievement_card.gd")
+const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const CATEGORY_ICONS := {
-	0: preload("res://assets/ui/icons/frames/achievement_categories/achievement_all.png"),
-	1: preload("res://assets/ui/icons/frames/achievement_categories/achievement_camp.png"),
-	2: preload("res://assets/ui/icons/frames/achievement_categories/achievement_training.png"),
-	3: preload("res://assets/ui/icons/frames/achievement_categories/achievement_journey.png"),
-	4: preload("res://assets/ui/icons/frames/achievement_categories/achievement_secret.png"),
-	5: preload("res://assets/ui/icons/frames/achievement_categories/achievement_almanac.png"),
-}
+const VenueNeighbors = preload("res://scripts/views/camp_venue_neighbors.gd")
+const CATEGORY_ICONS := UI.Icons.ACHIEVEMENT_CATEGORIES
 const MAX_GRID_COLUMNS := 5
+const VERANDA_HEIGHT := 88.0
+const VERANDA_MIN_PAGE_HEIGHT := 520.0
+const PUBLIC_PROGRESS_TIP := "公开成就进度（秘闻另计）"
 
 signal claim_requested(id: String)
 signal sound_requested(kind: String)
+signal npc_interact_requested(npc_id: String, verb: String)
+signal npc_codex_requested(npc_id: String)
+signal npc_veranda_requested(npc_id: String)
 
 var summary: Label
 var progress_caption: Label
@@ -25,12 +26,15 @@ var stage_label: Label
 var overall: ProgressBar
 var progress_box: HBoxContainer
 var pad_r: Control
+var rack_stage: Control
+var veranda_floor: Control
 var scroll: ScrollContainer
 var rack_host: MarginContainer
 var sections: GridContainer
 var empty: Label
 var tabs: HFlowContainer
 var cards := {}
+var _card_by_panel := {}
 var stage_boxes := {}
 var grid_spacers: Array[Control] = []
 var latest := {}
@@ -39,12 +43,17 @@ var selected_stage := 0
 var shrine_theme := false
 var overall_track: StyleBoxFlat
 var overall_fill: StyleBoxFlat
+var _tray_style := StyleBoxFlat.new()
 
 var _vfx_overlay: Control
+var shrine_neighbors: VenueNeighbors
 var _daylight := Vector3.ZERO
 var _public_complete := false
+var _public_all_claimed := false
+var _veranda_lane_y := -1.0
 var _keyboard_nav_active := false
 var _pending_ids := {}
+var _inflight_claims := {}
 var _has_pending_claimable := false
 var _progress_hovered := false
 var _pending_clock := 0.0
@@ -54,7 +63,9 @@ var _bar_visual_ratio := 0.0
 var _bar_target_ratio := 0.0
 var _bar_pulse := 0.0
 var _bar_tween: Tween
+var _bar_pulse_tween: Tween
 var _stage_tween: Tween
+var _scroll_tween: Tween
 var _particles: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
@@ -75,7 +86,7 @@ func _ready() -> void:
 	progress.custom_minimum_size = Vector2(0, 36)
 	progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress.mouse_filter = Control.MOUSE_FILTER_STOP
-	progress.tooltip_text = "公开成就完成度；秘闻单独记录。达成后可在卡片上领取奖励。"
+	progress.tooltip_text = PUBLIC_PROGRESS_TIP
 	progress.draw.connect(_draw_progress_tray)
 	progress.gui_input.connect(_on_progress_box_input)
 	progress.mouse_entered.connect(func():
@@ -117,7 +128,7 @@ func _ready() -> void:
 	summary = Label.new()
 	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.Typography.apply(summary, &"section")
-	summary.tooltip_text = "公开成就完成度；秘闻单独记录。达成后可在卡片上领取奖励。"
+	summary.tooltip_text = PUBLIC_PROGRESS_TIP
 	progress.add_child(summary)
 
 	pad_r = Control.new()
@@ -152,12 +163,38 @@ func _ready() -> void:
 	for button in tabs.get_children():
 		tabs.custom_minimum_size.x += button.get_combined_minimum_size().x
 
+	# Architectural stage holding the scrollable Ema Rack + grounded veranda deck + non-layout overlays.
+	# Keeping overlays outside VBoxContainer layout prevents them from stealing vertical space or overlapping cards.
+	rack_stage = Control.new()
+	rack_stage.name = "RackStage"
+	rack_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rack_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rack_stage.clip_contents = true
+	add_child(rack_stage)
+
+	var rack_vbox := VBoxContainer.new()
+	rack_vbox.name = "RackColumn"
+	rack_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rack_vbox.add_theme_constant_override("separation", 0)
+	rack_stage.add_child(rack_vbox)
+
 	# Scrolling wooden Shrine Ema Rack (绘马挂架) synced directly to every row of plaques.
 	scroll = OverlayScroll.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.follow_focus = true
-	add_child(scroll)
+	rack_vbox.add_child(scroll)
+
+	# Grounded cedar veranda deck (檐廊地台) strictly below the Ema rack where visiting neighbors stroll clear of all cards.
+	veranda_floor = Control.new()
+	veranda_floor.name = "ShrineVerandaFloor"
+	veranda_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veranda_floor.custom_minimum_size = Vector2(0, VERANDA_HEIGHT)
+	veranda_floor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	veranda_floor.visible = false
+	veranda_floor.draw.connect(_draw_veranda_floor)
+	rack_vbox.add_child(veranda_floor)
 
 	rack_host = MarginContainer.new()
 	rack_host.name = "EmaRack"
@@ -199,31 +236,97 @@ func _ready() -> void:
 	empty.hide()
 	content.add_child(empty)
 
-	# Page-level VFX overlay rendered above the scroll area (floating reward pills & celebration embers).
+	# Stage-level VFX overlay rendered above the scroll area (scroll fades, floating reward pills & celebration embers).
 	_vfx_overlay = Control.new()
 	_vfx_overlay.name = "ClaimVfxOverlay"
+	_vfx_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_vfx_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vfx_overlay.clip_contents = true
 	_vfx_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_vfx_overlay.draw.connect(_draw_vfx_overlay)
-	add_child(_vfx_overlay)
+	rack_stage.add_child(_vfx_overlay)
+
+	# Visiting neighbors strolling along the dedicated cedar veranda deck below the Ema rack (zero overlap with plaques).
+	shrine_neighbors = VenueNeighbors.new()
+	shrine_neighbors.name = "ShrineNeighbors"
+	shrine_neighbors.visible = false
+	shrine_neighbors.configure_venue("shrine", [
+		{"x_min": 0.12, "x_max": 0.30, "y": 0.976, "speed": 16.0, "phase": 0.6},
+		{"x_min": 0.40, "x_max": 0.58, "y": 0.978, "speed": 18.0, "phase": 1.9},
+		{"x_min": 0.70, "x_max": 0.88, "y": 0.976, "speed": 17.0, "phase": 3.1},
+	], false, 2.0)
+	shrine_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
+		sound_requested.emit(Contract.SOUND_TAP)
+		npc_interact_requested.emit(npc_id, verb))
+	shrine_neighbors.codex_jump_requested.connect(func(npc_id: String):
+		sound_requested.emit(Contract.SOUND_TAP)
+		npc_codex_requested.emit(npc_id))
+	shrine_neighbors.veranda_jump_requested.connect(func(npc_id: String):
+		sound_requested.emit(Contract.SOUND_TAP)
+		npc_veranda_requested.emit(npc_id))
+	rack_stage.add_child(shrine_neighbors)
 
 	scroll.resized.connect(_apply_columns)
 	scroll.get_v_scroll_bar().value_changed.connect(_on_scroll_changed)
 	scroll.get_v_scroll_bar().changed.connect(_on_scroll_changed)
-	sort_children.connect(_sync_vfx_overlay_bounds)
+	scroll.get_v_scroll_bar().scrolling.connect(_cancel_scroll_tween)
+	rack_stage.resized.connect(_sync_veranda_layout)
 	resized.connect(_on_resized)
 	visibility_changed.connect(_on_visibility_changed)
 	get_window().visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
 	set_shrine_theme(shrine_theme)
+	_sync_veranda_layout()
+
+
+func _is_neighbor_menu_open() -> bool:
+	return shrine_neighbors != null and shrine_neighbors.quick_menu != null and shrine_neighbors.quick_menu.is_open
+
+
+func _close_neighbor_menu() -> void:
+	if shrine_neighbors != null and shrine_neighbors.quick_menu != null and shrine_neighbors.quick_menu.is_open:
+		shrine_neighbors.quick_menu.close_menu()
+
+
+func _cancel_scroll_tween() -> void:
+	if _scroll_tween != null:
+		_scroll_tween.kill()
+		_scroll_tween = null
+
+
+func reset_session() -> void:
+	latest = {}
+	_pending_ids.clear()
+	_inflight_claims.clear()
+	_pending_jump_cursor = -1
+	_public_complete = false
+	_public_all_claimed = false
+	_has_pending_claimable = false
+	_bar_visual_ratio = 0.0
+	_bar_target_ratio = 0.0
+	_close_neighbor_menu()
+	_clear_vfx()
+	for card in cards.values():
+		card.panel._reset_transient_motion()
+		card.panel.set_nested_hovered(false)
+		card.panel.set_pending_pulse(0.0)
+		card.badge.burst = 0.0
+		card.badge.set_hovered(false)
+	if is_node_ready():
+		select_stage(Contract.STAGE_ALL, false)
 
 
 func _input(event: InputEvent) -> void:
 	if not is_inside_tree() or not is_visible_in_tree() or not get_window().visible:
 		return
 	if event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_cancel_scroll_tween()
+			return
 		_set_keyboard_nav_active(false)
+		return
+	if _is_neighbor_menu_open():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -249,16 +352,21 @@ func _set_keyboard_nav_active(active: bool) -> void:
 
 
 func _step_stage(delta: int) -> void:
-	var order: Array[int] = [0]
-	for stage in Data.ACHIEVEMENT_STAGES:
-		order.append(int(stage.id))
+	var order: Array = Contract.VALID_STAGES
 	var current := order.find(selected_stage)
 	var next_idx := posmod((current if current >= 0 else 0) + delta, order.size())
-	select_stage(order[next_idx], true)
-	if _keyboard_nav_active:
-		var ordered := _visible_cards_in_order()
-		if not ordered.is_empty():
-			ordered[0].panel.grab_focus()
+	select_stage(int(order[next_idx]), true)
+	var ordered := _visible_cards_in_order()
+	if not ordered.is_empty():
+		_focus_card_silently(ordered[0].panel)
+
+
+func get_selected_stage() -> int:
+	return selected_stage
+
+
+func has_pending_rewards() -> bool:
+	return not _pending_ids.is_empty()
 
 
 func set_environment(new_daylight: Vector3) -> void:
@@ -267,15 +375,38 @@ func set_environment(new_daylight: Vector3) -> void:
 	_daylight = new_daylight
 	if is_instance_valid(rack_host):
 		rack_host.queue_redraw()
+	if is_instance_valid(veranda_floor):
+		veranda_floor.queue_redraw()
 	if is_instance_valid(progress_box):
 		progress_box.queue_redraw()
 	if is_instance_valid(overall):
 		overall.queue_redraw()
+	if is_instance_valid(shrine_neighbors):
+		shrine_neighbors.set_environment(new_daylight, shrine_neighbors.env_context)
 
 
 func _on_resized() -> void:
+	_sync_veranda_layout()
 	_apply_columns()
 	_sync_vfx_overlay_bounds()
+
+
+func _sync_veranda_layout() -> void:
+	var show_veranda := size.y >= VERANDA_MIN_PAGE_HEIGHT
+	if is_instance_valid(veranda_floor) and veranda_floor.visible != show_veranda:
+		veranda_floor.visible = show_veranda
+	if is_instance_valid(shrine_neighbors):
+		if shrine_neighbors.visible != show_veranda:
+			shrine_neighbors.visible = show_veranda
+		if show_veranda and is_instance_valid(rack_stage) and rack_stage.size.y > VERANDA_HEIGHT:
+			var floor_y := clampf((rack_stage.size.y - 11.0) / rack_stage.size.y, 0.86, 0.988)
+			if absf(floor_y - _veranda_lane_y) > 0.002:
+				_veranda_lane_y = floor_y
+				for i in shrine_neighbors.lanes.size():
+					shrine_neighbors.lanes[i]["y"] = floor_y + (0.002 if i == 1 else 0.0)
+				shrine_neighbors._layout_actors()
+	if is_instance_valid(veranda_floor) and veranda_floor.visible:
+		veranda_floor.queue_redraw()
 
 
 func _on_scroll_changed(_v: float = 0.0) -> void:
@@ -284,20 +415,20 @@ func _on_scroll_changed(_v: float = 0.0) -> void:
 
 
 func _on_progress_box_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and _has_pending_claimable:
-		sound_requested.emit("ema_tap")
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and has_pending_rewards():
+		sound_requested.emit(Contract.SOUND_TAP)
 		show_pending_reward(true)
 
 
 func _sync_vfx_overlay_bounds() -> void:
 	if _vfx_overlay != null:
-		_vfx_overlay.position = Vector2.ZERO
-		_vfx_overlay.size = size
 		_vfx_overlay.queue_redraw()
 
 
 func _on_visibility_changed() -> void:
 	if not is_inside_tree() or not is_visible_in_tree() or not get_window().visible:
+		_inflight_claims.clear()
+		_close_neighbor_menu()
 		_clear_vfx()
 	_sync_processing()
 
@@ -314,7 +445,7 @@ func _process(delta: float) -> void:
 		var pulse := 0.5 + 0.5 * sin(_pending_clock * 2.8)
 		_pending_pulse = pulse
 		for card in cards.values():
-			if card.panel.visible and card.panel.pending_state and not card.panel.claim_blocked_state:
+			if card.panel.visible and card.panel.is_actionable():
 				card.panel.set_pending_pulse(pulse)
 		if is_instance_valid(progress_box):
 			progress_box.queue_redraw()
@@ -352,17 +483,16 @@ func _draw_progress_tray() -> void:
 	if s.x < 40.0 or s.y < 16.0:
 		return
 	# Sculpted borderless warm sandalwood tally tablet with soft elevation shadow & directional catch-light.
-	var box := StyleBoxFlat.new()
-	var hover_lift := _progress_hovered and _has_pending_claimable
-	box.bg_color = (Color("614a35") if hover_lift else Color("513d2c")) if shrine_theme else (Color("f5ebd7") if hover_lift else Color("ece1cb"))
-	box.set_border_width_all(0)
-	box.border_width_top = 1
-	box.border_color = Color(0.98, 0.88, 0.68, (0.38 if hover_lift else 0.24) if shrine_theme else (0.90 if hover_lift else 0.72))
-	box.shadow_size = 7 if hover_lift else 5
-	box.shadow_offset = Vector2(0, 3 if hover_lift else 2)
-	box.shadow_color = Color(0.06, 0.04, 0.02, 0.34 if shrine_theme else 0.16)
-	box.set_corner_radius_all(6)
-	progress_box.draw_style_box(box, Rect2(Vector2.ZERO, s))
+	var hover_lift := _progress_hovered and has_pending_rewards()
+	_tray_style.bg_color = (Color("614a35") if hover_lift else Color("513d2c")) if shrine_theme else (Color("f5ebd7") if hover_lift else Color("ece1cb"))
+	_tray_style.set_border_width_all(0)
+	_tray_style.border_width_top = 1
+	_tray_style.border_color = Color(0.98, 0.88, 0.68, (0.38 if hover_lift else 0.24) if shrine_theme else (0.90 if hover_lift else 0.72))
+	_tray_style.shadow_size = 7 if hover_lift else 5
+	_tray_style.shadow_offset = Vector2(0, 2)
+	_tray_style.shadow_color = Color(0.06, 0.04, 0.02, 0.30 if shrine_theme else 0.14)
+	_tray_style.set_corner_radius_all(6)
+	progress_box.draw_style_box(_tray_style, Rect2(Vector2.ZERO, s))
 	# Miniature pixel-crisp hanging Ema crest emblem on the left side of the tally tablet.
 	var cx := 15.0
 	var cy := s.y * 0.5 + 1.0
@@ -382,7 +512,7 @@ func _draw_progress_tray() -> void:
 	progress_box.draw_circle(Vector2(cx, cy - 5.2), 1.4, Color("b84430") if shrine_theme else Color("f6e8c8"))
 	progress_box.draw_rect(Rect2(cx - 2.5, cy - 0.5, 5.0, 4.5), Color("b84430") if shrine_theme else Color("f6e8c8"))
 
-	# Dedicated gilded vermilion "满" completion seal on the right side once all 15 public achievements are unlocked.
+	# Dedicated gilded vermilion "满" completion seal on the right side once all public achievements are unlocked.
 	if _public_complete:
 		var sx := s.x - 15.0
 		var sy := s.y * 0.5
@@ -405,7 +535,7 @@ func _draw_overall_bar() -> void:
 	# Recessed carved timber channel: soft top inner AO + warm bottom rim catch-light.
 	overall.draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 2.0), Color(0.03, 0.02, 0.01, 0.48 if shrine_theme else 0.18))
 	overall.draw_rect(Rect2(2.0, s.y - 1.0, s.x - 4.0, 1.0), Color(0.94, 0.82, 0.60, 0.22 if shrine_theme else 0.58))
-	# Rich multi-stop lacquer fill (vermilion -> warm persimmon -> gilded amber, or full gilded gold when 15/15).
+	# Rich multi-stop lacquer fill (vermilion -> warm persimmon -> gilded amber, or full gilded gold at full public completion).
 	var inner_w := maxf(0.0, s.x - 4.0)
 	var fill_w := floorf(inner_w * ratio)
 	if fill_w >= 2.0:
@@ -579,6 +709,70 @@ func _draw_ema_rack() -> void:
 		rack_host.draw_rect(Rect2(s.x - 8.5, jy, 5.0, 3.0), Color(wood_lo, ja))
 
 
+func _draw_veranda_floor() -> void:
+	if veranda_floor == null:
+		return
+	var s := veranda_floor.size
+	if s.x < 80.0 or s.y < 16.0:
+		return
+	var night := clampf(_daylight.x, 0.0, 1.0)
+	var twilight := clampf(_daylight.y, 0.0, 1.0)
+	var pillar_w := 12.0
+	var wood_hi := Color("9a7753") if shrine_theme else Color("cdb794")
+	var wood_mid := Color("6d5036") if shrine_theme else Color("b29872")
+	var wood_lo := Color("432f1e") if shrine_theme else Color("8e7450")
+
+	# Warm cedar corridor floor receding behind the veranda floorboards, synced to daylight.
+	var wall_col := Color("36271c") if shrine_theme else Color("d1c4aa")
+	var deck_top := Color("5a412c") if shrine_theme else Color("cbb592")
+	var deck_bot := Color("473220") if shrine_theme else Color("baa17c")
+	if shrine_theme:
+		wall_col = wall_col.lerp(Color("452b1d"), twilight * 0.40).lerp(Color("221a15"), night * 0.48)
+		deck_top = deck_top.lerp(Color("68422b"), twilight * 0.36).lerp(Color("3c2d23"), night * 0.42)
+		deck_bot = deck_bot.lerp(Color("503120"), twilight * 0.34).lerp(Color("2d221a"), night * 0.45)
+
+	var deck_y := floorf(s.y * 0.50)
+	# Upper back recess directly below the Ema rack sill.
+	veranda_floor.draw_rect(Rect2(0.0, 0.0, s.x, deck_y), wall_col)
+	# Clean architectural wainscot rail (横梁下槛) separating scrollable Ema rack from veranda floor.
+	veranda_floor.draw_rect(Rect2(pillar_w, 0.0, s.x - pillar_w * 2.0, 4.0), wood_mid)
+	veranda_floor.draw_rect(Rect2(pillar_w, 0.0, s.x - pillar_w * 2.0, 1.5), wood_hi)
+	veranda_floor.draw_rect(Rect2(pillar_w, 3.0, s.x - pillar_w * 2.0, 1.5), wood_lo)
+	# Soft cast shadow below the wainscot rail.
+	veranda_floor.draw_polygon(
+		PackedVector2Array([Vector2(pillar_w, 4.0), Vector2(s.x - pillar_w, 4.0), Vector2(s.x - pillar_w, 16.0), Vector2(pillar_w, 16.0)]),
+		PackedColorArray([Color(0.04, 0.02, 0.01, 0.30), Color(0.04, 0.02, 0.01, 0.30), Color(0.04, 0.02, 0.01, 0.0), Color(0.04, 0.02, 0.01, 0.0)])
+	)
+	# Subtle vertical backboard slats continuing seamlessly down to the engawa floor edge.
+	var slat_w := 74.0
+	var sx := 14.0
+	while sx < s.x - 14.0:
+		veranda_floor.draw_rect(Rect2(sx, 0.0, 1.0, deck_y), Color(0.06, 0.04, 0.02, 0.055 if shrine_theme else 0.025))
+		sx += slat_w
+	# Horizontal veranda deck planks (縁側板間) grounding the strolling neighbors.
+	veranda_floor.draw_polygon(
+		PackedVector2Array([Vector2(0.0, deck_y), Vector2(s.x, deck_y), Vector2(s.x, s.y), Vector2(0.0, s.y)]),
+		PackedColorArray([deck_top, deck_top, deck_bot, deck_bot])
+	)
+	veranda_floor.draw_rect(Rect2(pillar_w, deck_y, s.x - pillar_w * 2.0, 2.0), Color(wood_hi, 0.55))
+	var plank_ys := [deck_y + 12.0, deck_y + 25.0]
+	for py in plank_ys:
+		if py < s.y - 8.0:
+			veranda_floor.draw_rect(Rect2(pillar_w, py, s.x - pillar_w * 2.0, 1.0), Color(0.08, 0.05, 0.03, 0.22 if shrine_theme else 0.14))
+			veranda_floor.draw_rect(Rect2(pillar_w, py + 1.0, s.x - pillar_w * 2.0, 1.0), Color(1.0, 0.92, 0.74, 0.06 if shrine_theme else 0.16))
+	# Continue left & right cedar pillars + bottom grounding sill seamlessly.
+	var sill_h := 8.0
+	veranda_floor.draw_rect(Rect2(0.0, s.y - sill_h, s.x, sill_h), wood_mid)
+	veranda_floor.draw_rect(Rect2(0.0, s.y - sill_h, s.x, 2.0), wood_hi)
+	veranda_floor.draw_rect(Rect2(0.0, s.y - 2.0, s.x, 2.0), wood_lo)
+	veranda_floor.draw_rect(Rect2(0.0, 0.0, pillar_w, s.y), wood_mid)
+	veranda_floor.draw_rect(Rect2(0.0, 0.0, 2.5, s.y), wood_lo)
+	veranda_floor.draw_rect(Rect2(pillar_w - 2.5, 0.0, 2.5, s.y), wood_hi)
+	veranda_floor.draw_rect(Rect2(s.x - pillar_w, 0.0, pillar_w, s.y), wood_mid)
+	veranda_floor.draw_rect(Rect2(s.x - pillar_w, 0.0, 2.5, s.y), wood_hi)
+	veranda_floor.draw_rect(Rect2(s.x - 2.5, 0.0, 2.5, s.y), wood_lo)
+
+
 ## Shrine wooden-tag (木札) category style: warm inlaid hinoki wood at rest, deep vermilion lacquer when active.
 func _category_style(active: bool, hover: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -599,6 +793,13 @@ func _category_style(active: bool, hover: bool = false) -> StyleBoxFlat:
 	return style
 
 
+func _category_icon_for(id: int, active: bool) -> Texture2D:
+	var base: Texture2D = CATEGORY_ICONS.get(id)
+	if base == null or not active:
+		return base
+	return UI.IconSurface.get_icon("achievement_cat_%d" % id, base, &"dark_color")
+
+
 func _add_stage(id: int, caption: String, note: String) -> void:
 	var button := Button.new()
 	button.theme_type_variation = "UtilityButton"
@@ -609,10 +810,10 @@ func _add_stage(id: int, caption: String, note: String) -> void:
 	button.custom_minimum_size = Vector2(40, 40)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.icon = CATEGORY_ICONS[id]
+	button.icon = _category_icon_for(id, id == 0)
 	button.expand_icon = true
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.add_theme_constant_override("icon_max_width", 26)
+	button.add_theme_constant_override("icon_max_width", 24)
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, _category_style(state in ["pressed", "hover_pressed"], state in ["hover", "hover_pressed"]))
 	var focus := StyleBoxFlat.new()
@@ -624,6 +825,9 @@ func _add_stage(id: int, caption: String, note: String) -> void:
 	var title := caption.get_slice("·", 1).strip_edges() if caption.contains("·") else caption
 	button.tooltip_text = "全部成就" if id == 0 else title + "\n" + note
 	button.set_pressed_no_signal(id == 0)
+	button.mouse_entered.connect(func():
+		if is_visible_in_tree() and get_window().visible and not button.button_pressed:
+			sound_requested.emit(Contract.SOUND_HOVER))
 	button.pressed.connect(func(): select_stage(id, true))
 	button.draw.connect(_draw_category_tag_detail.bind(button, id))
 	tabs.add_child(button)
@@ -657,45 +861,143 @@ func _draw_category_tag_detail(button: Button, stage_id: int) -> void:
 
 
 func select_stage(id: int, interactive := false) -> void:
+	if not stage_boxes.has(id):
+		id = Contract.STAGE_ALL
 	var changed := selected_stage != id
 	selected_stage = id
 	for stage in stage_boxes:
-		stage_boxes[stage].button.set_pressed_no_signal(stage == id)
-		stage_boxes[stage].button.queue_redraw()
+		var is_active: bool = stage == id
+		var tab_btn: Button = stage_boxes[stage].button
+		tab_btn.set_pressed_no_signal(is_active)
+		tab_btn.icon = _category_icon_for(int(stage), is_active)
+		tab_btn.queue_redraw()
+	if changed:
+		_close_neighbor_menu()
+		_clear_transient_overlays()
+	var prev_focus: Control = get_window().gui_get_focus_owner() if is_inside_tree() and get_window() != null else null
+	var focus_was_card := prev_focus != null and _card_by_panel.has(prev_focus)
 	if interactive:
-		sound_requested.emit("ema_tap")
-	_apply_filter(true, interactive and changed)
+		sound_requested.emit(Contract.SOUND_TAP)
+		_pulse_stage_tab(stage_boxes[id].button)
+	_apply_filter(changed or interactive, interactive and changed)
 	_update_stage_header(interactive and changed)
+	if changed and focus_was_card and not prev_focus.visible:
+		var ordered := _visible_cards_in_order()
+		if not ordered.is_empty():
+			_focus_card_silently(ordered[0].panel)
+
+
+func _pulse_stage_tab(button: Button) -> void:
+	if not motion_enabled or not is_visible_in_tree() or not get_window().visible or not is_instance_valid(button):
+		return
+	if button.has_meta("_tab_pulse_tween"):
+		var prev_tw: Tween = button.get_meta("_tab_pulse_tween")
+		if is_instance_valid(prev_tw):
+			prev_tw.kill()
+	button.pivot_offset = button.size * 0.5
+	var tw := create_tween()
+	button.set_meta("_tab_pulse_tween", tw)
+	tw.tween_property(button, "scale", Vector2(0.94, 0.94), 0.04).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(button, "scale", Vector2.ONE, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func focus_default_card(prefer_pending := true) -> void:
+	if prefer_pending and has_pending_rewards():
+		show_pending_reward(false)
+		return
+	var ordered := _visible_cards_in_order()
+	if not ordered.is_empty():
+		_focus_card_silently(ordered[0].panel)
 
 
 func show_pending_reward(cycle := false) -> void:
 	var pending_list: Array[String] = []
 	for row in latest.get("rows", []):
-		if row.get("pending", false) and str(row.get("claim_reason", "")).is_empty():
+		if int(row.get("state", -1)) == Contract.PlaqueState.PENDING:
 			pending_list.append(str(row.id))
 	if pending_list.is_empty():
 		for row in latest.get("rows", []):
-			if row.get("pending", false):
+			if bool(row.get("pending", false)):
 				pending_list.append(str(row.id))
 	if pending_list.is_empty():
 		_pending_jump_cursor = -1
 		return
 	_pending_jump_cursor = (_pending_jump_cursor + 1) % pending_list.size() if cycle else 0
 	var target_id := pending_list[_pending_jump_cursor]
-	select_stage(0)
+	select_stage(Contract.STAGE_ALL)
 	var panel: Control = cards[target_id].panel
-	scroll.ensure_control_visible.call_deferred(panel)
+	_focus_card_silently(panel)
+	_scroll_card_into_view.call_deferred(panel, true)
 	panel.play_wake_sway.call_deferred()
 
 
+func _focus_card_silently(panel: Control) -> void:
+	if not is_instance_valid(panel) or not panel.is_visible_in_tree():
+		return
+	var prev_follow := scroll.follow_focus if is_instance_valid(scroll) else true
+	if is_instance_valid(scroll):
+		scroll.follow_focus = false
+	panel.grab_focus()
+	if is_instance_valid(scroll):
+		scroll.follow_focus = prev_follow
+
+
+func _scroll_card_into_view(panel: Control, prefer_center := true, retries := 2) -> void:
+	if not is_instance_valid(panel) or not is_instance_valid(scroll) or not panel.visible or not is_inside_tree():
+		return
+	var vbar := scroll.get_v_scroll_bar()
+	var content_h := rack_host.get_combined_minimum_size().y if is_instance_valid(rack_host) else vbar.max_value
+	var layout_pending := panel.size.y < 10.0 or (content_h > scroll.size.y + 4.0 and vbar.max_value < content_h - 4.0)
+	if layout_pending and retries > 0:
+		get_tree().process_frame.connect(_scroll_card_into_view.bind(panel, prefer_center, retries - 1), CONNECT_ONE_SHOT)
+		return
+	var max_scroll := maxf(0.0, vbar.max_value - vbar.page)
+	if max_scroll <= 1.0:
+		scroll.scroll_vertical = 0
+		return
+	var card_top := (scroll.get_global_transform().affine_inverse() * panel.get_global_rect()).position.y + float(scroll.scroll_vertical)
+	var card_h := maxf(panel.size.y, panel.custom_minimum_size.y)
+	var view_h := maxf(1.0, scroll.size.y)
+	var target_y := clampf(card_top - (view_h - card_h) * (0.42 if prefer_center else 0.18), 0.0, max_scroll)
+	if _scroll_tween != null:
+		_scroll_tween.kill()
+		_scroll_tween = null
+	if motion_enabled and is_visible_in_tree() and get_window().visible and absf(target_y - float(scroll.scroll_vertical)) > 2.0:
+		_scroll_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		_scroll_tween.tween_property(scroll, "scroll_vertical", roundi(target_y), 0.18)
+		_scroll_tween.tween_callback(func(): _scroll_tween = null)
+	else:
+		scroll.scroll_vertical = roundi(target_y)
+
+
 func render(data: Dictionary) -> void:
+	_inflight_claims.clear()
 	if data == latest:
 		return
 	var initial := latest.is_empty()
-	latest = data.duplicate(true)
+	var prev_unlocked := int(latest.get("unlocked", 0))
 	var unlocked := int(data.get("unlocked", 0))
+	var is_reset := false
+	if not initial:
+		if unlocked < prev_unlocked:
+			is_reset = true
+		else:
+			for check_row in data.get("rows", []):
+				var cid := str(check_row.id)
+				if cards.has(cid) and cards[cid].badge.is_unlocked() and not bool(check_row.unlocked):
+					is_reset = true
+					break
+	var suppress_fx := initial or is_reset
+	if is_reset:
+		_clear_vfx()
+		_pending_jump_cursor = -1
+		for existing_card in cards.values():
+			existing_card.panel._reset_transient_motion()
+			existing_card.panel.set_nested_hovered(false)
+			existing_card.badge.burst = 0.0
+	latest = data.duplicate(true)
 	var total := maxi(1, int(data.get("total", 0)))
-	var was_public_complete := _public_complete
+	var was_public_all_claimed := _public_all_claimed
 	_public_complete = unlocked >= total and total > 0
 	if pad_r != null:
 		pad_r.custom_minimum_size.x = 26.0 if _public_complete else 6.0
@@ -704,7 +1006,7 @@ func render(data: Dictionary) -> void:
 	overall.value = unlocked
 	var prev_ratio := _bar_target_ratio
 	_bar_target_ratio = clampf(float(unlocked) / float(total), 0.0, 1.0)
-	if initial or not motion_enabled or not is_visible_in_tree():
+	if suppress_fx or not motion_enabled or not is_visible_in_tree():
 		_bar_visual_ratio = _bar_target_ratio
 	elif _bar_target_ratio != prev_ratio:
 		_animate_overall_bar(_bar_target_ratio)
@@ -715,6 +1017,7 @@ func render(data: Dictionary) -> void:
 	var newly_claimed_rows: Array[Dictionary] = []
 	var newly_unlocked_count := 0
 	var next_pending := {}
+	var has_public_pending := false
 	_has_pending_claimable = false
 
 	for row in data.get("rows", []):
@@ -722,44 +1025,50 @@ func render(data: Dictionary) -> void:
 		if not cards.has(id):
 			_build_card(row)
 		var card: Dictionary = cards[id]
-		var was_done: bool = card.badge.unlocked
+		var was_unlocked: bool = card.badge.is_unlocked()
 		var was_pending: bool = bool(_pending_ids.get(id, false))
-		var masked := bool(row.get("hidden", false)) and not bool(row.done)
-		var pending := bool(row.get("pending", false))
-		var claimed := bool(row.get("claimed", false))
+		var is_secret := bool(row.secret)
+		var is_unlocked := bool(row.unlocked)
+		var pending := bool(row.pending)
+		var claimed := bool(row.claimed)
+		var reason := str(row.claim_reason)
+		var plaque_state := int(row.state)
+		var masked := plaque_state == Contract.PlaqueState.MASKED
+		var claim_blocked := plaque_state == Contract.PlaqueState.BLOCKED
 		if pending:
 			next_pending[id] = true
-		var reason := str(row.get("claim_reason", ""))
-		var claim_blocked := pending and not reason.is_empty()
-		if pending and not claim_blocked:
+			if not is_secret:
+				has_public_pending = true
+		if plaque_state == Contract.PlaqueState.PENDING:
 			_has_pending_claimable = true
+		else:
+			card.panel.set_nested_hovered(false)
 
 		card.title.text = str(row.name)
 		card.description.text = str(row.desc)
-		card.badge.configure(id, bool(row.done), bool(row.get("hidden", false)))
+		card.badge.apply_state(id, plaque_state, is_secret)
 
 		card.claim.visible = pending
 		card.claim.disabled = claim_blocked
 		card.claim.mouse_filter = Control.MOUSE_FILTER_IGNORE if claim_blocked else Control.MOUSE_FILTER_STOP
 		card.claim.text = "秘银已满" if claim_blocked else "领取"
 		card.claim.tooltip_text = reason if claim_blocked else "领取%s的奖励" % row.name
-		if pending:
-			card.status.text = "待领取"
-		elif claimed:
-			card.status.text = "已领取"
-		elif masked:
-			card.status.text = "尚未发现"
-		elif row.done:
-			card.status.text = "已达成"
-		else:
-			card.status.text = "%d / %d" % [int(row.progress), int(row.goal)]
+		match plaque_state:
+			Contract.PlaqueState.PENDING, Contract.PlaqueState.BLOCKED:
+				card.status.text = "待领取"
+			Contract.PlaqueState.CLAIMED:
+				card.status.text = "已领取" if claimed else "已达成"
+			Contract.PlaqueState.MASKED:
+				card.status.text = "尚未发现"
+			_:
+				card.status.text = "%d / %d" % [int(row.progress), int(row.goal)]
 
 		# 4-state Ema typography hierarchy:
 		# - Masked secret: blind wood plaque with centered "?" seal only.
 		# - Claimed keepsake: centered title + description + top-right hanko seal (reward/status tucked in tooltip).
-		# - Pending claim: reward + vermilion claim seal button own the bottom strip (no redundant full bar).
+		# - Pending/Blocked claim: reward + vermilion claim seal button own the bottom strip (no redundant full bar).
 		# - In progress: calm reward preview + flush-right progress counter + fine progress bar.
-		var keepsake := claimed
+		var keepsake := plaque_state == Contract.PlaqueState.CLAIMED
 		card.column.visible = not masked
 		card.column.alignment = BoxContainer.ALIGNMENT_CENTER if keepsake else BoxContainer.ALIGNMENT_BEGIN
 		card.column.add_theme_constant_override("separation", 4 if keepsake else (3 if pending else 2))
@@ -769,11 +1078,11 @@ func render(data: Dictionary) -> void:
 		card.footer.visible = not masked and not keepsake
 		card.reward.visible = not masked and not keepsake
 		card.status.visible = not pending and not masked and not keepsake
-		card.bar.visible = not masked and not claimed and not pending
+		card.bar.visible = plaque_state == Contract.PlaqueState.IN_PROGRESS
 
 		var status_font: Font = card.status.get_theme_font("font")
 		card.status.custom_minimum_size.x = maxf(32.0, ceilf(status_font.get_string_size(card.status.text, HORIZONTAL_ALIGNMENT_RIGHT, -1, card.status.get_theme_font_size("font_size")).x) + 2.0)
-		if claimed:
+		if keepsake:
 			card.status.add_theme_color_override("font_color", Color("667c5e"))
 			card.title.add_theme_color_override("font_color", UI.INK)
 			card.description.add_theme_color_override("font_color", Color("6b5d4c"))
@@ -794,37 +1103,38 @@ func render(data: Dictionary) -> void:
 			card.description.add_theme_color_override("font_color", UI.MUTED)
 			card.reward.add_theme_color_override("default_color", Color("736552"))
 
-		card.reward.set_value(str(row.get("reward_text", "")))
+		card.reward.set_value(str(row.reward_text))
 		card.bar.max_value = row.goal
-		card.bar.value = row.goal if row.done else row.progress
+		card.bar.value = row.goal if is_unlocked else row.progress
 		if claimed:
 			card.fill.bg_color = Color("7b9c71", 0.52)
-		elif row.done:
+		elif is_unlocked:
 			card.fill.bg_color = Color("6b9464")
 		else:
 			card.fill.bg_color = Color("c4924a")
-		card.panel.set_earned(bool(row.done), masked, pending, claim_blocked, bool(row.get("hidden", false)))
+		card.panel.apply_state(plaque_state, is_secret)
 		if masked:
 			card.panel.tooltip_text = "秘闻 · 尚未发现\n达成特定条件后显现"
 		else:
 			var block_note := "\n" + reason if claim_blocked else ""
 			card.panel.tooltip_text = str(row.name) + "\n" + str(row.desc) + ("\n奖励 · " + card.reward.source_text if not card.reward.source_text.is_empty() else "") + "\n" + card.status.text + block_note
 
-		if not initial:
+		if not suppress_fx:
 			if was_pending and claimed:
 				newly_claimed_rows.append(row)
-			elif bool(row.done) and not was_done:
+			elif is_unlocked and not was_unlocked:
 				newly_unlocked_count += 1
 				card.badge.celebrate()
 				card.panel.play_tap_sway()
 
 	_pending_ids = next_pending
+	_public_all_claimed = _public_complete and not has_public_pending
 	_update_stage_counts()
 	_apply_filter()
 	_apply_columns()
 	_update_stage_header(false)
 
-	if not initial:
+	if not suppress_fx:
 		var claimed_had_focus := false
 		var last_claimed_panel: Control = null
 		for claimed_row in newly_claimed_rows:
@@ -835,10 +1145,10 @@ func render(data: Dictionary) -> void:
 			last_claimed_panel = card.panel
 			card.badge.celebrate()
 			card.panel.play_claim_animation()
-			var reward_dict: Dictionary = claimed_row.get("reward", {})
-			_spawn_claim_vfx(card.panel, str(claimed_row.get("reward_text", "")), reward_dict, bool(claimed_row.get("hidden", false)) or int(reward_dict.get("metals", 0)) > 0)
-		if not newly_claimed_rows.is_empty() and _public_complete and (not was_public_complete or not _has_pending_claimable):
-			sound_requested.emit("milestone_chime")
+			var reward_dict: Dictionary = claimed_row.reward
+			_spawn_claim_vfx(card.panel, str(claimed_row.reward_text), reward_dict, bool(claimed_row.secret) or int(reward_dict.get("metals", 0)) > 0)
+		if _public_all_claimed and not was_public_all_claimed and (not newly_claimed_rows.is_empty() or newly_unlocked_count > 0):
+			sound_requested.emit(Contract.SOUND_MILESTONE)
 		if not newly_claimed_rows.is_empty() or newly_unlocked_count > 0:
 			_pulse_overall_bar()
 		if claimed_had_focus:
@@ -854,38 +1164,45 @@ func render(data: Dictionary) -> void:
 
 func _advance_focus_after_claim(fallback_panel: Control) -> void:
 	for card in _visible_cards_in_order():
-		if card.panel.pending_state and not card.panel.claim_blocked_state:
-			card.panel.grab_focus()
-			scroll.ensure_control_visible.call_deferred(card.panel)
+		if card.panel.is_actionable():
+			_focus_card_silently(card.panel)
+			_scroll_card_into_view.call_deferred(card.panel, true)
 			return
 	if is_instance_valid(fallback_panel) and fallback_panel.visible:
-		fallback_panel.grab_focus()
+		_focus_card_silently(fallback_panel)
 
 
 func _animate_overall_bar(target: float) -> void:
 	if _bar_tween != null:
 		_bar_tween.kill()
-	_bar_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_bar_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	_bar_tween.tween_method(func(v: float):
 		_bar_visual_ratio = v
-		overall.queue_redraw(), _bar_visual_ratio, target, 0.38)
+		overall.queue_redraw(), _bar_visual_ratio, target, 0.28)
 
 
 func _pulse_overall_bar() -> void:
 	if not motion_enabled or not is_visible_in_tree():
 		return
-	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_method(func(v: float):
+	if _bar_pulse_tween != null:
+		_bar_pulse_tween.kill()
+	_bar_pulse_tween = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_bar_pulse_tween.tween_method(func(v: float):
 		_bar_pulse = v
 		progress_box.queue_redraw()
-		overall.queue_redraw(), 1.0, 0.0, 0.55)
+		overall.queue_redraw(), 1.0, 0.0, 0.38)
+	_bar_pulse_tween.tween_callback(func(): _bar_pulse_tween = null)
 
 
 func _spawn_claim_vfx(panel: Control, reward_text: String, reward: Dictionary, special: bool) -> void:
 	if not motion_enabled or not is_visible_in_tree() or not get_window().visible:
 		return
+	if not is_instance_valid(panel) or not panel.visible or not panel.is_visible_in_tree():
+		return
+	if is_instance_valid(scroll) and scroll.size.y > 10.0 and not scroll.get_global_rect().intersects(panel.get_global_rect()):
+		return
 	_sync_vfx_overlay_bounds()
-	var local_rect := get_global_transform().affine_inverse() * panel.get_global_rect()
+	var local_rect := _vfx_overlay.get_global_transform().affine_inverse() * panel.get_global_rect()
 	var origin := local_rect.position + Vector2(local_rect.size.x * 0.5, local_rect.size.y * 0.42)
 	var entries: Array[Dictionary] = []
 	for key in ["gold", "wood", "metals"]:
@@ -900,23 +1217,23 @@ func _spawn_claim_vfx(panel: Control, reward_text: String, reward: Dictionary, s
 		_popups.append({
 			"entries": entries,
 			"fallback": reward_text.replace("×", "+"),
-			"origin": Vector2(local_rect.position.x + local_rect.size.x * 0.56, maxf(68.0, local_rect.position.y + 18.0)),
+			"origin": Vector2(local_rect.position.x + local_rect.size.x * 0.56, maxf(32.0, local_rect.position.y + 18.0)),
 			"life": 0.0,
-			"max_life": 0.92,
+			"max_life": 0.78,
 			"special": special,
 		})
 	var count := 16 if special else 12
 	for i in count:
 		var angle := -PI * 0.5 + _rng.randf_range(-1.25, 1.25)
-		var speed := _rng.randf_range(38.0, 118.0)
+		var speed := _rng.randf_range(48.0, 132.0)
 		var col := Color("f7dc8d") if i % 3 == 0 else (Color("e06348") if i % 3 == 1 else Color("9ed18b"))
 		if special and i % 3 == 2:
 			col = Color("a9d6ee")
 		_particles.append({
 			"pos": origin + Vector2(_rng.randf_range(-local_rect.size.x * 0.34, local_rect.size.x * 0.34), _rng.randf_range(-16.0, 14.0)),
-			"vel": Vector2(cos(angle) * speed, sin(angle) * speed - 18.0),
+			"vel": Vector2(cos(angle) * speed, sin(angle) * speed - 22.0),
 			"life": 0.0,
-			"max_life": _rng.randf_range(0.45, 0.85),
+			"max_life": _rng.randf_range(0.38, 0.72),
 			"size": _rng.randf_range(2.2, 4.0),
 			"color": col,
 			"swirl": _rng.randf_range(-3.0, 3.0),
@@ -960,8 +1277,8 @@ func _draw_vfx_overlay() -> void:
 		_vfx_overlay.draw_rect(Rect2(pos - Vector2.ONE * (sz * 0.5), Vector2.ONE * sz), col)
 	for pop in _popups:
 		var u := clampf(float(pop.life) / maxf(0.01, float(pop.max_life)), 0.0, 1.0)
-		var ease_y := 1.0 - pow(1.0 - u, 3.0)
-		var alpha := (1.0 - smoothstep(0.60, 1.0, u)) * minf(1.0, u * 7.0)
+		var ease_y := 1.0 - pow(1.0 - u, 4.0)
+		var alpha := (1.0 - smoothstep(0.58, 1.0, u)) * minf(1.0, u * 10.0)
 		var pos := Vector2(pop.origin) + Vector2(0.0, -26.0 * ease_y)
 		var font: Font = Typography.SECTION
 		var fsize := 13
@@ -977,7 +1294,13 @@ func _draw_vfx_overlay() -> void:
 					content_w += 10.0
 				var entry: Dictionary = entries[idx]
 				content_w += 16.0 + 4.0 + font.get_string_size(str(entry.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		var pill := Rect2(pos.x - content_w * 0.5 - 10.0, pos.y - content_h * 0.5 - 4.0, content_w + 20.0, content_h + 8.0)
+		var pill_w := content_w + 20.0
+		var pill_h := content_h + 8.0
+		var scroll_top := scroll.position.y + 8.0 if is_instance_valid(scroll) else 8.0
+		var scroll_bot := (scroll.position.y + scroll.size.y - pill_h - 8.0) if is_instance_valid(scroll) else (_vfx_overlay.size.y - pill_h - 8.0)
+		var pill_x := clampf(pos.x - pill_w * 0.5, 16.0, maxf(16.0, _vfx_overlay.size.x - pill_w - 16.0))
+		var pill_y := clampf(pos.y - pill_h * 0.5, scroll_top, maxf(scroll_top, scroll_bot))
+		var pill := Rect2(pill_x, pill_y, pill_w, pill_h)
 		_vfx_overlay.draw_rect(Rect2(pill.position + Vector2(0.0, 1.5), pill.size), Color(0.05, 0.03, 0.02, 0.34 * alpha))
 		_vfx_overlay.draw_rect(pill, Color("3c2d20", 0.92 * alpha))
 		_vfx_overlay.draw_rect(Rect2(pill.position.x + 1.0, pill.position.y, pill.size.x - 2.0, 1.0), Color("f5dfa3", 0.55 * alpha))
@@ -1001,18 +1324,33 @@ func _draw_vfx_overlay() -> void:
 				cx += font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 
 
-func _clear_vfx() -> void:
+func _clear_transient_overlays() -> void:
 	_particles.clear()
 	_popups.clear()
+	if _scroll_tween != null:
+		_scroll_tween.kill()
+		_scroll_tween = null
+	if is_instance_valid(_vfx_overlay):
+		_vfx_overlay.queue_redraw()
+	_sync_processing()
+
+
+func _clear_vfx() -> void:
+	_clear_transient_overlays()
 	if _bar_tween != null:
 		_bar_tween.kill()
 		_bar_tween = null
+	if _bar_pulse_tween != null:
+		_bar_pulse_tween.kill()
+		_bar_pulse_tween = null
 	if _stage_tween != null:
 		_stage_tween.kill()
 		_stage_tween = null
 	_bar_pulse = 0.0
-	if is_instance_valid(_vfx_overlay):
-		_vfx_overlay.queue_redraw()
+	if is_instance_valid(progress_box):
+		progress_box.queue_redraw()
+	if is_instance_valid(overall):
+		overall.queue_redraw()
 
 
 func _update_stage_counts() -> void:
@@ -1024,7 +1362,7 @@ func _update_stage_counts() -> void:
 		var done := 0
 		var pend := 0
 		for id in box.ids:
-			if cards[id].badge.unlocked:
+			if cards[id].badge.is_unlocked():
 				done += 1
 			if _pending_ids.has(id):
 				pend += 1
@@ -1039,8 +1377,14 @@ func _update_stage_counts() -> void:
 		stage_boxes[0].button.tooltip_text = "全部成就" + (" · 待领取 %d" % all_pending if all_pending > 0 else "")
 		stage_boxes[0].button.queue_redraw()
 	if is_instance_valid(progress_box):
-		progress_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _has_pending_claimable else Control.CURSOR_ARROW
-		progress_box.tooltip_text = ("公开成就完成度；另有 %d 项奖励待领取 · 点击定位" % all_pending) if _has_pending_claimable else "公开成就完成度；秘闻单独记录。达成后可在卡片上领取奖励。"
+		var any_pending := all_pending > 0
+		progress_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if any_pending else Control.CURSOR_ARROW
+		if _has_pending_claimable:
+			progress_box.tooltip_text = "%d 项待领取 · 点击定位" % all_pending
+		elif any_pending:
+			progress_box.tooltip_text = "%d 项待领取（秘银已满）· 点击定位" % all_pending
+		else:
+			progress_box.tooltip_text = PUBLIC_PROGRESS_TIP
 		progress_box.queue_redraw()
 
 
@@ -1082,18 +1426,21 @@ func _label(text: String, role: StringName) -> Label:
 
 func _build_card(row: Dictionary) -> void:
 	var id := str(row.id)
-	var stage := int(row.get("stage", 1))
+	var stage := int(row.stage)
+	if not stage_boxes.has(stage):
+		stage = Contract.STAGE_CAMP
 	stage_boxes[stage].ids.append(id)
-	if bool(row.get("hidden", false)):
+	if bool(row.secret):
 		stage_boxes[stage].secret = true
 	var panel := Card.new()
+	panel.set_grain_variant(cards.size())
 	sections.add_child(panel)
 	panel.set_motion_enabled(motion_enabled)
 	panel.card_clicked.connect(_on_card_clicked.bind(id))
 	panel.navigate_requested.connect(_on_card_navigate.bind(id))
 	panel.hover_entered_audio.connect(func():
 		if is_visible_in_tree():
-			sound_requested.emit("ema_hover"))
+			sound_requested.emit(Contract.SOUND_HOVER))
 	var badge := Badge.new()
 	badge.display_size = 50.0
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1141,12 +1488,23 @@ func _build_card(row: Dictionary) -> void:
 	var claim := Button.new()
 	claim.name = "ClaimReward"
 	claim.theme_type_variation = "PrimaryButton"
+	claim.focus_mode = Control.FOCUS_NONE
 	claim.set_meta("ui_custom_audio", true)
 	claim.custom_minimum_size.y = 20
 	claim.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UI.Typography.apply(claim, &"caption")
 	UI.style_seal_button(claim, 9.0, 1.0, false)
 	claim.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	claim.mouse_entered.connect(func():
+		panel.set_nested_hovered(true))
+	claim.mouse_exited.connect(func():
+		panel.set_nested_hovered(false))
+	claim.button_down.connect(func():
+		if panel.motion_enabled and panel.is_visible_in_tree():
+			panel._animate_press_dip(2.0))
+	claim.button_up.connect(func():
+		if panel.motion_enabled and panel.is_visible_in_tree():
+			panel._animate_press_dip(0.0))
 	claim.pressed.connect(_request_claim.bind(id))
 	footer.add_child(claim)
 	var bar := ProgressBar.new()
@@ -1161,7 +1519,9 @@ func _build_card(row: Dictionary) -> void:
 	bar.add_theme_stylebox_override("background", track)
 	bar.add_theme_stylebox_override("fill", fill)
 	column.add_child(bar)
-	cards[id] = {"panel": panel, "badge": badge, "column": column, "spacer": spacer, "footer": footer, "status": status, "claim": claim, "bar": bar, "reward": reward, "title": title, "description": description, "fill": fill, "stage": stage}
+	var card_entry := {"panel": panel, "badge": badge, "column": column, "spacer": spacer, "footer": footer, "status": status, "claim": claim, "bar": bar, "reward": reward, "title": title, "description": description, "fill": fill, "stage": stage}
+	cards[id] = card_entry
+	_card_by_panel[panel] = card_entry
 
 
 func _visible_cards_in_order() -> Array[Dictionary]:
@@ -1169,10 +1529,8 @@ func _visible_cards_in_order() -> Array[Dictionary]:
 	for child in sections.get_children():
 		if child.has_meta("grid_spacer") or not child is Control or not child.visible:
 			continue
-		for card in cards.values():
-			if card.panel == child:
-				out.append(card)
-				break
+		if _card_by_panel.has(child):
+			out.append(_card_by_panel[child])
 	return out
 
 
@@ -1204,18 +1562,22 @@ func _on_card_navigate(dir: Vector2i, id: String) -> void:
 	if next_idx != current_idx:
 		_set_keyboard_nav_active(true)
 		var target_panel: Control = ordered[next_idx].panel
-		target_panel.grab_focus()
-		scroll.ensure_control_visible(target_panel)
-		sound_requested.emit("focus_tick")
+		_focus_card_silently(target_panel)
+		_scroll_card_into_view(target_panel, false)
+		target_panel.play_focus_nudge(dir.x if dir.x != 0 else 1)
+		sound_requested.emit(Contract.SOUND_FOCUS)
 
 
 func _request_claim(id: String) -> void:
+	if not cards.has(id) or not cards[id].panel.is_actionable() or _inflight_claims.has(id):
+		return
+	_inflight_claims[id] = true
 	var special := false
 	for row in latest.get("rows", []):
 		if str(row.get("id", "")) == id:
-			special = bool(row.get("hidden", false)) or int(row.get("reward", {}).get("metals", 0)) > 0
+			special = bool(row.get("secret", false)) or int(row.get("reward", {}).get("metals", 0)) > 0
 			break
-	sound_requested.emit("claim_secret" if special else "claim_celebrate")
+	sound_requested.emit(Contract.SOUND_CLAIM_SECRET if special else Contract.SOUND_CLAIM)
 	claim_requested.emit(id)
 
 
@@ -1223,15 +1585,14 @@ func _on_card_clicked(id: String) -> void:
 	if not cards.has(id):
 		return
 	var card: Dictionary = cards[id]
-	if card.claim.visible:
-		if not card.claim.disabled:
-			_request_claim(id)
-		else:
-			card.panel.play_locked_shake()
-			sound_requested.emit("locked_thud")
+	if card.panel.is_actionable():
+		_request_claim(id)
+	elif card.panel.is_claim_blocked():
+		card.panel.play_locked_shake()
+		sound_requested.emit(Contract.SOUND_BLOCKED)
 	else:
 		card.panel.play_tap_sway()
-		sound_requested.emit("ema_blind_tap" if card.panel.masked_state else "ema_tap")
+		sound_requested.emit(Contract.SOUND_BLIND_TAP if card.panel.is_masked() else Contract.SOUND_TAP)
 
 
 func _sync_grid_spacers() -> void:
@@ -1253,24 +1614,16 @@ func _apply_filter(reset_scroll := false, play_reveal := false) -> void:
 	var found := false
 	var visible_index := 0
 	for child in sections.get_children():
-		if child.has_meta("grid_spacer"):
+		if child.has_meta("grid_spacer") or not _card_by_panel.has(child):
 			continue
-		if not child is Control:
-			continue
-		var matched_card := {}
-		for card in cards.values():
-			if card.panel == child:
-				matched_card = card
-				break
-		if matched_card.is_empty():
-			continue
+		var matched_card: Dictionary = _card_by_panel[child]
 		matched_card.panel.visible = selected_stage == 0 or matched_card.stage == selected_stage
 		if matched_card.panel.visible:
 			found = true
 			if play_reveal and motion_enabled and is_visible_in_tree():
 				var col_idx := visible_index % maxi(1, sections.columns)
 				var row_idx := mini(3, visible_index / maxi(1, sections.columns))
-				matched_card.panel.play_reveal(float(col_idx) * 0.022 + float(row_idx) * 0.018)
+				matched_card.panel.play_reveal(float(col_idx) * 0.014 + float(row_idx) * 0.012)
 			else:
 				matched_card.panel.surface.modulate.a = 1.0
 				matched_card.panel._reveal_offset = 0.0
@@ -1330,13 +1683,20 @@ func set_shrine_theme(enabled: bool) -> void:
 		overall.queue_redraw()
 	if rack_host != null:
 		rack_host.queue_redraw()
+	if veranda_floor != null:
+		veranda_floor.queue_redraw()
 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if shrine_neighbors != null:
+		shrine_neighbors.set_motion_enabled(enabled)
 	if not enabled:
 		_clear_vfx()
 		_bar_visual_ratio = _bar_target_ratio
+		for stage_box in stage_boxes.values():
+			if is_instance_valid(stage_box.button):
+				stage_box.button.scale = Vector2.ONE
 		for card in cards.values():
 			card.panel.set_pending_pulse(0.0)
 	for card in cards.values():
@@ -1347,3 +1707,24 @@ func set_motion_enabled(enabled: bool) -> void:
 		overall.queue_redraw()
 	if is_instance_valid(progress_box):
 		progress_box.queue_redraw()
+
+
+func present_npcs(full_snapshot: Dictionary) -> void:
+	if shrine_neighbors != null:
+		shrine_neighbors.present(full_snapshot)
+
+
+func set_npc_environment(daylight: Vector3, env: Dictionary) -> void:
+	if shrine_neighbors != null:
+		shrine_neighbors.set_environment(daylight, env)
+
+
+func apply_npc_feedback(result: Dictionary) -> void:
+	if shrine_neighbors != null and visible:
+		shrine_neighbors.apply_venue_feedback(result)
+
+
+func handle_escape() -> bool:
+	if shrine_neighbors != null and shrine_neighbors.handle_escape():
+		return true
+	return false

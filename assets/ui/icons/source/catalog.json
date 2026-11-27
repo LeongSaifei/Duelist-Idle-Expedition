@@ -70,11 +70,6 @@
       "source": "combat/armor.svg",
       "frames": "combat/armor.png"
     },
-    "accessory": {
-      "category": "combat",
-      "source": "combat/accessory.svg",
-      "frames": "combat/accessory.png"
-    },
     "skill": {
       "category": "combat",
       "source": "combat/skill.svg",
@@ -104,11 +99,6 @@
       "category": "combat",
       "source": "combat/monster.svg",
       "frames": "combat/monster.png"
-    },
-    "familiar": {
-      "category": "combat",
-      "source": "combat/familiar.svg",
-      "frames": "combat/familiar.png"
     },
     "home": {
       "category": "camp",
@@ -164,6 +154,16 @@
       "category": "camp",
       "source": "camp/refresh.svg",
       "frames": "camp/refresh.png"
+    },
+    "bag": {
+      "category": "camp",
+      "source": "camp/bag.svg",
+      "frames": "camp/bag.png"
+    },
+    "shop": {
+      "category": "camp",
+      "source": "camp/shop.svg",
+      "frames": "camp/shop.png"
     },
     "book": {
       "category": "controls",
@@ -609,6 +609,76 @@
       "category": "expedition",
       "source": "expedition/expedition_ashen_duel.png",
       "frames": "expedition/expedition_landmarks.png"
+    },
+    "inscription": {
+      "category": "combat",
+      "source": "combat/inscription.svg",
+      "frames": "combat/inscription.png"
+    },
+    "smelt": {
+      "category": "camp",
+      "source": "camp/smelt.svg",
+      "frames": "camp/smelt.png"
+    },
+    "doctrine": {
+      "category": "camp",
+      "source": "camp/doctrine.svg",
+      "frames": "camp/doctrine.png"
+    },
+    "oil": {
+      "category": "combat",
+      "source": "combat/oil.svg",
+      "frames": "combat/oil.png"
+    },
+    "almanac": {
+      "category": "camp",
+      "source": "camp/almanac.svg",
+      "frames": "camp/almanac.png"
+    },
+    "ema": {
+      "category": "camp",
+      "source": "camp/ema.svg",
+      "frames": "camp/ema.png"
+    },
+    "tea": {
+      "category": "camp",
+      "source": "camp/tea.svg",
+      "frames": "camp/tea.png"
+    },
+    "gift": {
+      "category": "camp",
+      "source": "camp/gift.svg",
+      "frames": "camp/gift.png"
+    },
+    "bond": {
+      "category": "camp",
+      "source": "camp/bond.svg",
+      "frames": "camp/bond.png"
+    },
+    "audio": {
+      "category": "system",
+      "source": "system/audio.svg",
+      "frames": "system/audio.png"
+    },
+    "mute": {
+      "category": "system",
+      "source": "system/mute.svg",
+      "frames": "system/mute.png"
+    },
+    "export": {
+      "category": "system",
+      "source": "system/export.svg",
+      "frames": "system/export.png"
+    },
+    "import": {
+      "category": "system",
+      "source": "system/import.svg",
+      "frames": "system/import.png"
+    },
+    "fast_forward": {
+      "category": "controls",
+      "source": "controls/fast_forward.svg",
+      "frames": "controls/fast_forward.png"
     }
   }
 }

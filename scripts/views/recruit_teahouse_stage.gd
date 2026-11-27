@@ -17,12 +17,16 @@ signal doorway_exit_requested
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
 const TeahouseArt = preload("res://scripts/views/recruit_teahouse_art.gd")
 const TeahouseShader = preload("res://assets/ui/shaders/recruit_teahouse.gdshader")
+const ActorLightShader = preload("res://assets/ui/shaders/teahouse_actor_light.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp_buildings_procedural.gd")
 const Typography = preload("res://scripts/views/typography.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
 const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/samurai/residence/zabuton_guest.png")
 
 const MAX_SLOTS := 10
+const UNIFORM_HERO_ZOOM := 1.25 # Matches Residence Hall 2.0x integer room pixel scale (560x350 -> 1120x700)
+const BACK_DEPTH_SCALE := 0.88
+const FRONT_DEPTH_SCALE := 1.02
 const REACTION_PREFERRED := [
 	"attack1", "attack", "attack2", "cast", "block", "parry",
 	"flagplant", "heal", "drink", "toss", "dash", "step_dash",
@@ -76,6 +80,8 @@ var _applied_art_key := ""
 
 var _hit_rects := {} # hero_id -> Rect2
 var _foot_points := {} # hero_id -> Vector2
+var _label_rects := {} # hero_id -> Rect2
+var _is_back_map := {} # hero_id -> bool
 var _entry_map := {} # hero_id -> Dictionary
 var _celebrations: Array[Dictionary] = []
 var _particles: Array[Dictionary] = []
@@ -125,6 +131,9 @@ func _ready() -> void:
 		preview.ground_ratio = 0.88
 		preview.scale_step = 0.25
 		preview.visible = false
+		var actor_mat := ShaderMaterial.new()
+		actor_mat.shader = ActorLightShader
+		preview.actor.material = actor_mat
 		preview.actor.animation_finished.connect(_on_slot_animation_finished.bind(preview))
 		_actors_host.add_child(preview)
 		_actor_nodes.append(preview)
@@ -236,6 +245,17 @@ func candidate_hit_rect(hero_id: String) -> Rect2:
 	return _hit_rects.get(hero_id, Rect2())
 
 
+func candidate_label_rect(hero_id: String) -> Rect2:
+	return _label_rects.get(hero_id, Rect2())
+
+
+func tea_table_rects() -> Array[Rect2]:
+	return [
+		_prop_rect(22.0, 297.0, 58.0, 28.0),
+		_prop_rect(478.0, 297.0, 58.0, 28.0),
+	]
+
+
 func candidate_count() -> int:
 	return candidates.size()
 
@@ -248,7 +268,7 @@ func play_recruit_celebration(hero_id: String, hero_name := "") -> void:
 	_celebrations.append({
 		"id": hero_id,
 		"pos": foot,
-		"label": "已入帐" if hero_name.is_empty() else "%s · 入帐" % hero_name,
+		"label": "已招募" if hero_name.is_empty() else "%s · 已招募" % hero_name,
 		"time": 0.0,
 		"duration": 1.35,
 	})
@@ -311,19 +331,23 @@ func _sync_shader_uniforms() -> void:
 	_backdrop_material.set_shader_parameter("selection_strength", _selection_t if not selected_id.is_empty() else 0.0)
 	_backdrop_material.set_shader_parameter("refresh_veil", _refresh_veil)
 	_backdrop_material.set_shader_parameter("hearth_flare", _hearth_flare)
+	_sync_actor_lighting()
 
 
-func _visual_zoom_for(vid: String) -> float:
-	if library == null or vid.is_empty():
-		return 1.0
-	var idle_act: String = library.default_action(vid)
-	var b: Rect2 = library.bounds(vid, idle_act)
-	var density: float = maxf(0.1, float(library.pixel_density(vid)))
-	var ref_h: float = maxf(1.0, float(library.preview_extent(vid.get_slice("/", 0)).y))
-	if not b.has_area():
-		return 1.0
-	var ratio := clampf((b.size.y / density) / ref_h, 0.35, 1.0)
-	return clampf(pow(0.78 / ratio, 0.56), 1.0, 1.44)
+func _sync_actor_lighting() -> void:
+	for node in _actor_nodes:
+		if not is_instance_valid(node) or node.actor == null:
+			continue
+		var mat := node.actor.material as ShaderMaterial
+		if mat == null:
+			continue
+		var cid := String(node.get_meta("candidate_id", ""))
+		var is_sel := not cid.is_empty() and cid == selected_id
+		var is_hov := not cid.is_empty() and cid == hovered_id
+		var is_back := bool(_is_back_map.get(cid, false))
+		mat.set_shader_parameter("selected_boost", _seal_pulse if is_sel else 0.0)
+		mat.set_shader_parameter("hover_boost", 1.0 if is_hov else 0.0)
+		mat.set_shader_parameter("depth_dim", 0.55 if is_back else 0.0)
 
 
 func _sync_actor_visuals() -> void:
@@ -334,7 +358,8 @@ func _sync_actor_visuals() -> void:
 			var vid := String(entry.visual_id)
 			node.visible = true
 			node.set_meta("candidate_id", String(entry.id))
-			node.zoom_ratio = _visual_zoom_for(vid)
+			# Strict uniform category-wide ruler matching Residence Hall: preserve true relative sprite proportions.
+			node.zoom_ratio = UNIFORM_HERO_ZOOM
 			if node.visual_id != vid:
 				node.set_visual(library, vid)
 			node.set_motion_enabled(motion_enabled)
@@ -346,25 +371,38 @@ func _sync_actor_visuals() -> void:
 func _layout_candidates() -> void:
 	_hit_rects.clear()
 	_foot_points.clear()
+	_label_rects.clear()
+	_is_back_map.clear()
 	if size.x < 80.0 or size.y < 80.0:
 		return
 	var count := candidates.size()
 	if count <= 0:
 		return
 
-	# Usable horizontal stage span shrinks gracefully on the right as the 招贤帖 drawer slides open.
-	# Extra panoramic horizontal margin clears both corner low tea tables cleanly in 1-row and 2-row layouts!
-	var usable_w := maxf(360.0, size.x - drawer_width)
+	# Keep standing candidates, cushions, and minimal foot labels strictly inside the open tatami corridor:
+	# - Clears left low tea table (x <= 160 at 1120px -> 0.143w) with generous breathing margin
+	# - Clears right low tea table (x >= 956 at 1120px -> 0.854w) in panoramic view
+	# - Clears right 招贤帖 lacquer dossier (x >= size.x - drawer_width) when open
+	var sx := size.x / float(TeahouseArt.W)
+	var left_table_end := 80.0 * sx
+	var right_table_start := 478.0 * sx
 	var panoramic := drawer_width < 80.0
-	var left_pad := clampf(usable_w * (0.20 if panoramic else 0.14), 72.0, 224.0 if panoramic else 148.0)
-	var right_pad := clampf(usable_w * (0.20 if panoramic else 0.14), 68.0, 224.0 if panoramic else 148.0)
-	var span_w := maxf(160.0, usable_w - left_pad - right_pad)
+	var right_limit := (right_table_start - 66.0) if panoramic else minf(size.x - drawer_width - 56.0, right_table_start - 66.0)
+	var left_limit := left_table_end + (72.0 if panoramic else 58.0)
+	if right_limit - left_limit < 180.0:
+		left_limit = maxf(left_table_end + 44.0, left_limit - 18.0)
+	var span_w := maxf(160.0, right_limit - left_limit)
 
 	var two_rows := count > 4
 	var back_count := count / 2 if two_rows else 0
 	var front_count := count - back_count
-	var back_y := floorf(size.y * 0.61)
-	var front_y := floorf(size.y * (0.815 if two_rows else 0.77))
+	var back_y := floorf(size.y * 0.600)
+	var front_y := floorf(size.y * (0.800 if two_rows else 0.740))
+
+	# Base hero cell matches Residence Hall (168x204 at 1120x700) so front row renders at crisp 2.0x room scale!
+	var cell_w := clampf(size.x * 0.15, 118.0, 168.0)
+	var cell_h := clampf(size.y * 0.292, 148.0, 204.0)
+	var cap_font: Font = Typography.CAPTION
 
 	for i in range(count):
 		var node: Control = _actor_nodes[i]
@@ -375,24 +413,34 @@ func _layout_candidates() -> void:
 		var row_total := back_count if is_back else front_count
 
 		var frac := 0.5 if row_total <= 1 else (float(row_idx) / float(row_total - 1))
-		var margin := 0.10 if (row_total == 2) else (0.02 if (row_total == 3) else 0.0)
-		var cx := left_pad + lerpf(margin, 1.0 - margin, frac) * span_w
+		var margin := 0.14 if (row_total == 2) else (0.04 if (row_total == 3) else 0.0)
+		var cx := left_limit + lerpf(margin, 1.0 - margin, frac) * span_w
 		if is_back and row_total == front_count and row_total > 1:
-			cx += minf(26.0, span_w * 0.045)
+			cx = minf(right_limit, cx + minf(22.0, span_w * 0.04))
 		cx = floorf(cx / 2.0) * 2.0
 		var fy := back_y if is_back else front_y
 
-		var box_w := 124.0 if not is_back else 112.0
-		var box_h := 136.0 if not is_back else 124.0
-		node.max_display_size = Vector2(box_w, box_h)
+		var depth_s := BACK_DEPTH_SCALE if is_back else FRONT_DEPTH_SCALE
+		var box_w := roundf(cell_w * depth_s)
+		var box_h := roundf(cell_h * depth_s)
+		node.zoom_ratio = UNIFORM_HERO_ZOOM
+		node.max_display_size = Vector2(roundf(box_w * 0.92), roundf(box_h * 0.88))
 		node.size = Vector2(box_w, box_h)
 		node.position = Vector2(floorf(cx - box_w * 0.5), floorf(fy - box_h * node.ground_ratio))
 		node.arrange()
 
-		var hit_top := 110.0 if two_rows else 122.0
-		var hit_bot := 24.0 if two_rows else 32.0
+		var hit_top := 100.0 if is_back else (108.0 if two_rows else 128.0)
+		var hit_bot := 24.0 if is_back else 30.0
 		_foot_points[cid] = Vector2(cx, fy)
-		_hit_rects[cid] = Rect2(cx - 54.0, fy - hit_top, 108.0, hit_top + hit_bot)
+		_is_back_map[cid] = is_back
+		_hit_rects[cid] = Rect2(cx - 52.0, fy - hit_top, 104.0, hit_top + hit_bot)
+
+		var label_text := String(entry.name)
+		var tw := cap_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if cap_font != null else 44.0
+		var content_w := 14.0 + 5.0 + tw
+		var ly := floorf(fy + (12.0 if is_back else 14.0))
+		_label_rects[cid] = Rect2(floorf(cx - content_w * 0.5), ly, ceilf(content_w), 18.0)
+	_sync_actor_lighting()
 
 
 func _update_focus_uv() -> void:
@@ -595,6 +643,7 @@ func _gui_input(event: InputEvent) -> void:
 			tooltip_text = _candidate_tooltip(hit) if not hit.is_empty() else ("掀帘步出庭院（Esc / 右键）" if prop == "noren" else "")
 			if entered_noren and motion_enabled:
 				_noren_impulse = maxf(_noren_impulse, 0.35)
+			_sync_actor_lighting()
 			_redraw_all()
 		return
 	if event is InputEventMouseButton:
@@ -622,23 +671,7 @@ func _draw_floor_markers() -> void:
 	var sx := size.x / float(TeahouseArt.W)
 	var sy := size.y / float(TeahouseArt.H)
 
-	# 1. Restrained carved dark-walnut back-wall plaque ("待贤") — avoids duplicating the top-right "招贤" tab!
-	var pw := 88.0
-	var ph := 28.0
-	var px := floorf((276.0 * sx) - pw * 0.5)
-	var py := floorf(50.0 * sy)
-	var pr := Rect2(px, py, pw, ph)
-	c.draw_rect(Rect2(pr.position + Vector2(0.0, 3.0), pr.size), Color(0.06, 0.04, 0.02, 0.36))
-	c.draw_rect(pr, WOOD_DEEP)
-	c.draw_rect(Rect2(pr.position + Vector2(2.0, 2.0), pr.size - Vector2(4.0, 4.0)), WOOD_DARK)
-	c.draw_rect(Rect2(pr.position.x + 2.0, pr.position.y, pr.size.x - 4.0, 1.5), Color(0.96, 0.85, 0.65, 0.30))
-	for pt in [Vector2(px + 5.0, py + 5.0), Vector2(px + pw - 7.0, py + 5.0), Vector2(px + 5.0, py + ph - 7.0), Vector2(px + pw - 7.0, py + ph - 7.0)]:
-		c.draw_rect(Rect2(pt, Vector2(2.0, 2.0)), GOLD)
-	var title_font: Font = Typography.SECTION
-	var t_sz := title_font.get_string_size("待贤", HORIZONTAL_ALIGNMENT_CENTER, -1, 14)
-	c.draw_string(title_font, Vector2(px + (pw - t_sz.x) * 0.5, py + 19.0), "待贤", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f6e6be"))
-
-	# 2. Subtle animated swaying lower noren fringe on the left archway
+	# 1. Subtle animated swaying lower noren fringe on the left archway (upper transom lattice kept 100% unobstructed)
 	var n_sway := (sin(elapsed * 2.2) * (2.0 + _noren_impulse * 9.0)) if motion_enabled else 0.0
 	if absf(n_sway) > 0.2:
 		var nx := 40.0 * sx
@@ -720,7 +753,11 @@ func _draw_floor_markers() -> void:
 		var ssz := float(sb.size)
 		c.draw_rect(Rect2(floorf(sp.x / 2.0) * 2.0, floorf(sp.y / 2.0) * 2.0, ssz, ssz), Color(0.99, 0.97, 0.91, sa))
 
-	# 4. Hand-braided straw enza cushions & warm selection/hover floor aura rings under each standing candidate
+	# 4. Grounded straw enza cushions, slanted sunlight cast shadows, boot contact AO & warm focus rings
+	var night_f := clampf(daylight.x, 0.0, 1.0)
+	var twi_f := clampf(daylight.y, 0.0, 1.0)
+	var shadow_rgb := Color(0.10, 0.07, 0.04).lerp(Color(0.06, 0.07, 0.13), night_f * 0.72)
+	var cast_alpha := lerpf(0.24, 0.16, night_f) + twi_f * 0.04
 	for entry in candidates:
 		var cid := String(entry.id)
 		var fp: Vector2 = _foot_points.get(cid, Vector2.ZERO)
@@ -728,30 +765,53 @@ func _draw_floor_markers() -> void:
 			continue
 		var is_sel := cid == selected_id
 		var is_hov := cid == hovered_id
-		# Hand-braided circular straw cushion (圆座) matching Residence Hall craft
+		var is_back := bool(_is_back_map.get(cid, false))
+		var row_scale := BACK_DEPTH_SCALE if is_back else 1.0
+
+		# 4a. Soft AO shadow grounding the straw cushion onto the tatami mat
+		_draw_ellipse(c, fp + Vector2(2.0, 3.0), 47.0 * row_scale, 13.5 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, 0.30))
+		_draw_ellipse(c, fp + Vector2(3.0, 4.0), 51.0 * row_scale, 15.0 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, 0.13))
+
+		# 4b. Slanted directional character cast shadow matching shoji veranda sunbeam (down-right)
+		_draw_ellipse(c, fp + Vector2(18.0 * row_scale, 5.0 * row_scale), 36.0 * row_scale, 11.0 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, cast_alpha * 0.52))
+		_draw_ellipse(c, fp + Vector2(13.0 * row_scale, 3.5 * row_scale), 27.0 * row_scale, 8.2 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, cast_alpha))
+
+		# 4c. Hand-braided circular straw cushion (圆座) with warm spotlight lift on hover/selection
 		if ZABUTON_GUEST != null:
-			var cw := 96.0
-			var ch := 30.0
-			c.draw_texture_rect(ZABUTON_GUEST, Rect2(floorf(fp.x - cw * 0.5), floorf(fp.y - ch * 0.56), cw, ch), false)
-		c.draw_rect(Rect2(fp.x - 16.0, fp.y - 1.0, 32.0, 4.0), Color(0.08, 0.05, 0.03, 0.24))
+			var cw := 86.0 if is_back else 98.0
+			var ch := 26.0 if is_back else 30.0
+			var mat_tint := Color(1.08, 1.04, 0.96, 1.0) if (is_sel or is_hov) else (Color(0.94, 0.93, 0.92, 1.0) if is_back else Color.WHITE)
+			c.draw_texture_rect(ZABUTON_GUEST, Rect2(floorf(fp.x - cw * 0.5), floorf(fp.y - ch * 0.56), cw, ch), false, mat_tint)
+
+		# 4d. Multi-layer boot contact AO directly beneath character boots onto the cushion
+		_draw_ellipse(c, fp + Vector2(6.0 * row_scale, 1.5), 24.0 * row_scale, 7.2 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, 0.24))
+		_draw_ellipse(c, fp + Vector2(1.0, 0.5), 20.0 * row_scale, 5.6 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, 0.36))
+		_draw_ellipse(c, fp + Vector2(0.0, 0.0), 13.0 * row_scale, 3.6 * row_scale, Color(shadow_rgb.r, shadow_rgb.g, shadow_rgb.b, 0.48))
 
 		if is_sel or is_hov:
 			var pulse := (0.85 + 0.15 * sin(elapsed * 3.8)) if motion_enabled else 0.95
-			var aura_a := (0.28 * _seal_pulse if is_sel else 0.16) * pulse
-			for ring in [Vector3(46.0, 14.0, 0.50), Vector3(34.0, 10.0, 0.90)]:
-				var pts := PackedVector2Array()
-				for k in range(20):
-					var ang := TAU * float(k) / 20.0
-					pts.append(fp + Vector2(cos(ang) * ring.x, sin(ang) * ring.y))
+			var aura_a := (0.30 * _seal_pulse if is_sel else 0.18) * pulse
+			for ring in [Vector3(48.0 * row_scale, 14.5 * row_scale, 0.50), Vector3(34.0 * row_scale, 10.5 * row_scale, 0.90)]:
 				var col := Color(1.0, 0.84, 0.42, aura_a * ring.z) if is_sel else Color(0.98, 0.90, 0.68, aura_a * ring.z)
-				c.draw_colored_polygon(pts, col)
+				_draw_ellipse(c, fp, ring.x, ring.y, col)
 			if is_sel:
 				# Crisp vermilion seal ring accent on floor
 				var ring_pts := PackedVector2Array()
 				for k in range(25):
 					var ang := TAU * float(k) / 24.0
-					ring_pts.append(fp + Vector2(cos(ang) * 38.0, sin(ang) * 11.0))
-				c.draw_polyline(ring_pts, Color(VERMILION_HI.r, VERMILION_HI.g, VERMILION_HI.b, 0.72 * _seal_pulse), 2.0, false)
+					ring_pts.append(fp + Vector2(cos(ang) * 40.0 * row_scale, sin(ang) * 11.5 * row_scale))
+				c.draw_polyline(ring_pts, Color(VERMILION_HI.r, VERMILION_HI.g, VERMILION_HI.b, 0.78 * _seal_pulse), 2.0, false)
+
+
+static func _draw_ellipse(canvas: Control, center: Vector2, rx: float, ry: float, color: Color, segments := 20) -> void:
+	if rx <= 0.5 or ry <= 0.5 or color.a <= 0.005:
+		return
+	var pts := PackedVector2Array()
+	pts.resize(segments)
+	for k in range(segments):
+		var ang := TAU * float(k) / float(segments)
+		pts[k] = center + Vector2(cos(ang) * rx, sin(ang) * ry)
+	canvas.draw_colored_polygon(pts, color)
 
 
 func _draw_foreground_overlay() -> void:
@@ -772,12 +832,14 @@ func _draw_foreground_overlay() -> void:
 		for pt in [Vector2(sx + 7.0, sy + 7.0), Vector2(sx + sw - 9.0, sy + 7.0), Vector2(sx + 7.0, sy + sh - 9.0), Vector2(sx + sw - 9.0, sy + sh - 9.0)]:
 			ov.draw_rect(Rect2(pt, Vector2(2.0, 2.0)), GOLD)
 		var fnt: Font = Typography.HEADING
-		var txt := "群贤皆已归帐"
+		var txt := "暂无可招募成员"
 		var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
 		ov.draw_string(fnt, Vector2(sx + (sw - tw) * 0.5, sy + 39.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f6ebd0"))
 	else:
-		# 2. Subtle wooden footplates under each standing candidate (concise name + crisp 14x14 material pixel icon)
-		var cap_font: Font = Typography.CAPTION
+		# 2. High-legibility boxless tatami-ink foot caption (soft feathered mist clears straw weave, zero hard box!)
+		var name_font: Font = Typography.SECTION if Typography.SECTION != null else Typography.CAPTION
+		var is_night := daylight.x >= 0.52
+		var icon_surface: StringName = &"dark_color" if is_night else &"light"
 		for entry in candidates:
 			var cid := String(entry.id)
 			var fp: Vector2 = _foot_points.get(cid, Vector2.ZERO)
@@ -786,34 +848,45 @@ func _draw_foreground_overlay() -> void:
 			var is_sel := cid == selected_id
 			var is_hov := cid == hovered_id
 			var label_text := String(entry.name)
-			var tw := cap_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var tw := name_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			var icon_sz := 14.0
-			var pad_x := 12.0
 			var gap := 5.0
-			var plate_w := floorf(maxf(82.0, pad_x * 2.0 + icon_sz + gap + tw))
-			var plate_h := 24.0
-			var px := floorf(fp.x - plate_w * 0.5)
-			var py := floorf(fp.y + 11.0)
+			var total_w := icon_sz + gap + tw
+			var lr: Rect2 = _label_rects.get(cid, Rect2(floorf(fp.x - total_w * 0.5), floorf(fp.y + 14.0), ceilf(total_w), 18.0))
+			var x0 := floorf(fp.x - total_w * 0.5)
+			var y0 := lr.position.y
+			var center := Vector2(fp.x, y0 + 9.0)
 
-			# Soft cast shadow + borderless dark-walnut wooden footplate
-			ov.draw_rect(Rect2(px, py + 2.0, plate_w, plate_h), Color(0.05, 0.03, 0.01, 0.38))
-			var bg := Color("5e3e27") if is_sel else (Color("523826") if is_hov else Color("3e2b1de8"))
-			ov.draw_rect(Rect2(px, py, plate_w, plate_h), bg)
-			ov.draw_rect(Rect2(px + 2.0, py, plate_w - 4.0, 1.5), Color(0.98, 0.86, 0.56, 0.52 if is_sel else 0.26))
-			ov.draw_rect(Rect2(px + 2.0, py + plate_h - 1.5, plate_w - 4.0, 1.5), Color(0.05, 0.03, 0.01, 0.45))
-			if is_sel:
-				# Crisp vermilion top seal mark on selected footplate
-				ov.draw_rect(Rect2(px + 3.0, py, plate_w - 6.0, 2.0), VERMILION_HI)
-			# Tiny brass side pins
-			ov.draw_rect(Rect2(px + 3.0, py + plate_h * 0.5 - 1.0, 2.0, 2.0), GOLD_HI if is_sel else GOLD)
-			ov.draw_rect(Rect2(px + plate_w - 5.0, py + plate_h * 0.5 - 1.0, 2.0, 2.0), GOLD_HI if is_sel else GOLD)
+			# Whisper-soft feathered elliptical washi/night mist directly behind text to calm woven tatami noise (zero hard border/box)
+			var mist_rgb := Color("1a1512") if is_night else Color("f8f2e2")
+			var mist_boost := 1.18 if (is_sel or is_hov) else 1.0
+			_draw_ellipse(ov, center, total_w * 0.5 + 11.0, 11.5, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.24 * mist_boost), 24)
+			_draw_ellipse(ov, center, total_w * 0.5 + 6.0, 9.0, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.44 * mist_boost), 24)
+			_draw_ellipse(ov, center, total_w * 0.5 + 2.0, 6.8, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.56 * mist_boost), 24)
 
-			# Material pixel icon + crisp warm ivory name
-			var mat_tex := UI.icon(UI.resource_symbol(String(entry.material)))
+			# Crisp 14x14 material pixel icon
+			var mat_tex := UI.icon(UI.resource_symbol(String(entry.material)), icon_surface)
 			if mat_tex != null:
-				ov.draw_texture_rect(mat_tex, Rect2(px + pad_x, py + (plate_h - icon_sz) * 0.5, icon_sz, icon_sz), false)
-			var text_col := Color("fae3a2") if is_sel else Color("f5ebd5")
-			ov.draw_string(cap_font, Vector2(px + pad_x + icon_sz + gap, py + 16.0), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, text_col)
+				ov.draw_texture_rect(mat_tex, Rect2(x0, y0 + 2.0, icon_sz, icon_sz), false)
+
+			var text_pos := Vector2(x0 + icon_sz + gap, y0 + 13.5)
+			var text_col: Color
+			var halo_col: Color
+			if is_night:
+				text_col = Color("ffe08c") if is_sel else (Color("fff8e6") if is_hov else Color("f5ebd6"))
+				halo_col = Color(0.04, 0.02, 0.01, 0.88)
+			else:
+				text_col = Color("962413") if is_sel else (Color("170e07") if is_hov else Color("23160c"))
+				halo_col = Color(0.99, 0.96, 0.88, 0.86)
+
+			# Crisp 4-direction subtle contrast halo so every stroke pops sharply against the tatami
+			for off in [Vector2(0.0, 1.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(-1.0, 0.0)]:
+				ov.draw_string(name_font, text_pos + off, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, halo_col)
+			ov.draw_string(name_font, text_pos, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, text_col)
+
+			if is_sel:
+				var line_col := Color("f5be6b", 0.92) if is_night else Color("a83220", 0.90)
+				ov.draw_rect(Rect2(x0 + icon_sz + gap, y0 + 16.5, tw, 1.5), line_col)
 
 	# 3. Recruitment Celebration Vermilion Seal Stamp & Golden Sparkles
 	for pt in _particles:

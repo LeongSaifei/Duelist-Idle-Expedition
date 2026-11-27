@@ -1,0 +1,63 @@
+{
+  "archive_id": "retired_expedition_shaders_and_prompts_20261128",
+  "archived_at": "2026-11-28",
+  "file_count": 8,
+  "files": [
+    {
+      "original_path": "assets/ui/shaders/expedition_camp_scenery.gdshader",
+      "archived_path": "assets/ui/shaders/expedition_camp_scenery.gdshader",
+      "size_bytes": 1084,
+      "sha256": "1d69be871114b97096837454c413bd4d9bb3abbdac3a262d93438a4430b59199",
+      "reason": "零引用旧远征营地配景着色器（全仓无脚本/场景/测试引用）"
+    },
+    {
+      "original_path": "assets/ui/shaders/expedition_camp_scenery.gdshader.uid",
+      "archived_path": "assets/ui/shaders/expedition_camp_scenery.gdshader.uid",
+      "size_bytes": 20,
+      "sha256": "a2bf9c90fece0a5ec88703297cbd1bf18506c69a271ea5c9c5d8ca2bcbcfbc55",
+      "reason": "对应着色器 Godot UID 身份文件"
+    },
+    {
+      "original_path": "assets/ui/shaders/expedition_prop.gdshader",
+      "archived_path": "assets/ui/shaders/expedition_prop.gdshader",
+      "size_bytes": 1398,
+      "sha256": "949a86fa19482155442e757ae588c0c5bcb2aa6877977ddf14ecdd77e919e134",
+      "reason": "零引用旧远征道具着色器（全仓无脚本/场景/测试引用）"
+    },
+    {
+      "original_path": "assets/ui/shaders/expedition_prop.gdshader.uid",
+      "archived_path": "assets/ui/shaders/expedition_prop.gdshader.uid",
+      "size_bytes": 19,
+      "sha256": "afec178b298c33db7060e9231c7562ad1478eb7b7665ddee85b9e79ddf88ff2c",
+      "reason": "对应着色器 Godot UID 身份文件"
+    },
+    {
+      "original_path": "assets/ui/shaders/expedition_world_layer.gdshader",
+      "archived_path": "assets/ui/shaders/expedition_world_layer.gdshader",
+      "size_bytes": 2325,
+      "sha256": "0656c8b61a8f6f4beebfe89041aaed4e032a9afa894d52893476a5111b7a0478",
+      "reason": "零引用旧远征世界分层着色器（全仓无脚本/场景/测试引用）"
+    },
+    {
+      "original_path": "assets/ui/shaders/expedition_world_layer.gdshader.uid",
+      "archived_path": "assets/ui/shaders/expedition_world_layer.gdshader.uid",
+      "size_bytes": 20,
+      "sha256": "6ad9a0104c7282da00b0f98e6d526fbb1bb2138140df6931f571a9376c880da9",
+      "reason": "对应着色器 Godot UID 身份文件"
+    },
+    {
+      "original_path": "assets/ui/icons/source/expedition/landmarks.camp-prompts.json",
+      "archived_path": "assets/ui/icons/source/expedition/landmarks.camp-prompts.json",
+      "size_bytes": 24044,
+      "sha256": "61b6998b0dc3c7a156223120063cf48051b952d27f4a5a00a64f06e05171720b",
+      "reason": "2026-11-27 升级将棋木棋地标前的 15 关营地参考地标旧生图提示词（运行时与构建脚本均不读取）"
+    },
+    {
+      "original_path": "assets/ui/icons/source/expedition/landmarks.expansion-prompts.json",
+      "archived_path": "assets/ui/icons/source/expedition/landmarks.expansion-prompts.json",
+      "size_bytes": 55298,
+      "sha256": "d6b69c185592345a42d617ece4dd0d3a848af31d1a63d17cba92dc0ff80b82be",
+      "reason": "2026-11-27 升级将棋木棋地标前的 35 关扩展地标旧生图提示词（运行时与构建脚本均不读取）"
+    }
+  ]
+}

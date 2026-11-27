@@ -1,27 +1,72 @@
 extends RefCounted
-## Display preferences are separate from game progression.
+## Display, audio, and camp environment preferences persisted separately from game progression.
+## Stored in INI format under `user://interface_settings.cfg` (`[display]` section).
+
+const SECTION := "display"
+const DISPLAY_KEYS: Array[String] = [
+	"pinned",
+	"dock_pinned",
+	"reduce_motion",
+	"thunder_enabled",
+	"ambient_audio_enabled",
+	"climate_chronicle",
+	"dock_scale",
+	"fps_cap",
+	"master_volume",
+	"ui_volume",
+	"sfx_volume",
+	"ambient_volume",
+	"bgm_volume",
+	"ui_sfx_enabled",
+	"dock",
+	"camp_clock_offset",
+	"camp_environment",
+]
+const DEFAULTS := {
+	"pinned": false,
+	"dock_pinned": true,
+	"reduce_motion": false,
+	"thunder_enabled": true,
+	"ambient_audio_enabled": true,
+	"dock_scale": 0.0,
+	"fps_cap": 60,
+	"master_volume": 100,
+	"ui_volume": 100,
+	"sfx_volume": 100,
+	"ambient_volume": 100,
+	"bgm_volume": 100,
+	"ui_sfx_enabled": true,
+	"camp_clock_offset": 0.0,
+}
+
 var path: String
+
 
 func _init(value := "user://interface_settings.cfg") -> void:
 	path = value
 
+
+## Returns a copy of default scalar display/audio preference values.
+static func defaults() -> Dictionary:
+	return DEFAULTS.duplicate(true)
+
+
+## Reads whitelisted keys from the `[display]` section; returns `{}` when missing or unreadable.
 func read() -> Dictionary:
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
 		return {}
 	var values := {}
-	for key in [
-		"pinned", "dock_pinned", "reduce_motion", "thunder_enabled",
-		"ambient_audio_enabled", "climate_chronicle",
-		"dock_scale", "fps_cap", "master_volume", "ui_sfx_enabled",
-		"dock", "camp_clock_offset", "camp_environment",
-	]:
-		if config.has_section_key("display", key):
-			values[key] = config.get_value("display", key)
+	for key in DISPLAY_KEYS:
+		if config.has_section_key(SECTION, key):
+			values[key] = config.get_value(SECTION, key)
 	return values
 
+
+## Writes whitelisted keys in `values` to the `[display]` section.
 func write(values: Dictionary) -> Error:
 	var config := ConfigFile.new()
-	for key in values:
-		config.set_value("display", key, values[key])
+	for key in DISPLAY_KEYS:
+		if values.has(key):
+			config.set_value(SECTION, key, values[key])
 	return config.save(path)

@@ -12,6 +12,7 @@ const WindowLayout = preload("res://scripts/views/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const AchievementArtTests = preload("res://tests/ui/test_achievement_art.gd")
 const IconTests = preload("res://tests/ui/test_icon_animations.gd")
+const UIArchitectureTests = preload("res://tests/ui/test_ui_architecture.gd")
 const MotionTests = preload("res://tests/ui/test_ui_motion.gd")
 const SceneTests = preload("res://tests/ui/test_ui_scenes.gd")
 const HDAssetTests = preload("res://tests/sprites/test_hd_sprite_assets.gd")
@@ -28,7 +29,12 @@ const OverlayScrollTests = preload("res://tests/ui/test_overlay_scroll.gd")
 const AchievementLayoutTests = preload("res://tests/ui/test_achievement_layout.gd")
 const CodexTests = preload("res://tests/ui/test_codex.gd")
 const CampNpcTests = preload("res://tests/ui/test_camp_npcs.gd")
+const CampHubTests = preload("res://tests/gameplay/test_camp_hub.gd")
 const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
+const ForgeWorkshopTests = preload("res://tests/gameplay/test_forge_workshop.gd")
+const ForgeWorkshopUiTests = preload("res://tests/ui/test_forge_workshop_ui.gd")
+const BagShopTests = preload("res://tests/gameplay/test_bag_shop.gd")
+const BagShopUiTests = preload("res://tests/ui/test_bag_shop_ui.gd")
 var failures := 0
 var checks := 0
 
@@ -81,7 +87,9 @@ func _run() -> void:
 	_test_expedition_abort()
 	_test_expedition_auto_continue()
 	_test_expedition_two_teams()
+	_test_expedition_deployment()
 	_test_saves()
+	_test_glossary_and_copy()
 	Framework.new().run(self, check)
 	await PreviewTests.new().run(self, check)
 	await SceneTests.new().run(self, check)
@@ -94,10 +102,16 @@ func _run() -> void:
 	await AchievementLayoutTests.new().run(self, check)
 	await CodexTests.new().run(self, check)
 	await CampNpcTests.new().run(self, check)
+	await CampHubTests.new().run(self, check)
+	ForgeWorkshopTests.new().run(self, check)
+	await ForgeWorkshopUiTests.new().run(self, check)
+	BagShopTests.new().run(check)
+	await BagShopUiTests.new().run(self, check)
 	await CampDockTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
 	AchievementArtTests.new().run(self, check)
 	await IconTests.new().run(self, check)
+	await UIArchitectureTests.new().run(self, check)
 	TypographyTests.new().run(self, check)
 	ActiveStyleTests.new().run(self, check)
 	HDAssetTests.new().run(self, check)
@@ -106,8 +120,105 @@ func _run() -> void:
 		var name := String(file)
 		if name.begins_with("unit_test_") or name.begins_with("unit_achievement_") or name.begins_with("unit_talent_"):
 			DirAccess.remove_absolute("user://" + name)
+	# Flush deferred frees so sub-tests that called queue_free() finish releasing RIDs before exit.
+	await process_frame
+	for child in root.get_children():
+		child.free()
+	await process_frame
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(failures)
+
+func _test_glossary_and_copy() -> void:
+	const Glossary = preload("res://scripts/contracts/glossary.gd")
+	const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+	const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+	const ResourceText = preload("res://scripts/views/resource_text.gd")
+	const Names = preload("res://scripts/models/character_names.gd")
+
+	var self_errors := Glossary.validate_self()
+	check(self_errors.is_empty(), "glossary: validate_self passes with zero collisions (%s)" % [", ".join(self_errors)])
+	check(Glossary.resource_name("dust") == "星尘" and Glossary.resource_name("ash") == "灵灰" and Glossary.resource_name("amber") == "琥珀",
+		"glossary: canonical Japanese-style 2-char material names are active")
+	check(Glossary.team_name(0) == "甲队" and Glossary.team_name(1) == "乙队",
+		"glossary: parallel expedition teams use 甲队 / 乙队")
+	check(Glossary.bond_title(0) == "初见" and Glossary.bond_title(5) == "挚友" and CampNpcs.BOND_TITLES == Glossary.BOND_TITLES,
+		"glossary: CampNpcs.BOND_TITLES binds directly to Glossary.BOND_TITLES")
+	check(ResourceText.NAMES == Glossary.RESOURCES,
+		"glossary: ResourceText.NAMES binds directly to Glossary.RESOURCES")
+	# Ensure ResourceText regex matches canonical 2-char amber without corrupting 柴犬琥珀 or 琥珀根付.
+	var safe_dog := ResourceText.format_resources("柴犬琥珀与琥珀根付")
+	check(safe_dog.count("[img ") == 0,
+		"glossary: ResourceText never turns 柴犬琥珀 or 琥珀根付 into material icons")
+	var mat_line := ResourceText.format_resources("星尘 2 · 灵灰 1 · 琥珀 3")
+	check(mat_line.count("[img ") == 3,
+		"glossary: ResourceText renders icons for 星尘, 灵灰 and 琥珀")
+	# Ensure all 6 playable jobs in Data.HEROES & Names match Glossary.JOBS.
+	for hero in Data.HEROES:
+		var jid := String(hero.get("id", ""))
+		check(String(hero.get("name", "")) == Glossary.job_name(jid),
+			"glossary: hero archetype %s formal name matches Glossary & sprite_list.xlsx (%s)" % [jid, Glossary.job_name(jid)])
+	# CopyFormat contract checks.
+	check(CopyFormat.level(5) == "Lv.5" and CopyFormat.gear_level(3) == "+3" and CopyFormat.count(4) == "×4",
+		"copy_format: level, gear and count follow canonical symbols")
+	check(CopyFormat.signed_int(-15, "%") == "−15%" and CopyFormat.signed_int(20, "%") == "+20%",
+		"copy_format: negative values use Unicode minus −")
+	check(CopyFormat.amount_exact(123456) == "123,456" and CopyFormat.amount_compact(12500) == "12.5K",
+		"copy_format: exact and compact number formatting")
+	check(CopyFormat.resource_bundle({"amber": 2, "gold": 100, "dust": 3}) == "金币 100 · 星尘 3 · 琥珀 2",
+		"copy_format: resource_bundle sorts strictly by Glossary.RESOURCE_ORDER")
+	check(CopyFormat.member_status(8, 0) == "Lv.8 · 甲队" and CopyFormat.member_status(8, -1) == "Lv.8",
+		"copy_format: member_status formats team suffix cleanly")
+	check(CopyFormat.join_meta(["", "兵装锻坊", "", "熔炉"]) == "兵装锻坊 · 熔炉",
+		"copy_format: join_meta skips empty items cleanly")
+	# Ensure GameData.MATERIALS matches Glossary.RESOURCES without retired terms.
+	for mat in Data.MATERIALS:
+		var mname := String(mat.get("name", ""))
+		check(mname == Glossary.resource_name(String(mat.get("id", ""))) and not Glossary.RETIRED_TERMS.has(mname),
+			"glossary: Data.MATERIALS entry %s uses canonical name" % String(mat.get("id", "")))
+	# Cross-table single-source-of-truth checks for items, forge, codex items, keepsakes and 36 NPCs.
+	const BagShop = preload("res://scripts/models/bag_shop.gd")
+	const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+	const CodexItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
+	const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+	for item in BagShop.ITEMS:
+		var iid := String(item.id)
+		check(String(item.name) == Glossary.item_name(iid), "glossary: BagShop item %s matches Glossary.ITEMS" % iid)
+	for ins in ForgeWorkshop.INSCRIPTIONS:
+		check(String(ins.name) == Glossary.inscription_name(String(ins.id)), "glossary: inscription %s matches Glossary" % String(ins.id))
+	for oil in ForgeWorkshop.OILS:
+		check(String(oil.name) == Glossary.oil_name(String(oil.id)), "glossary: oil %s matches Glossary" % String(oil.id))
+	for doc in ForgeWorkshop.DOCTRINES:
+		check(String(doc.name) == Glossary.doctrine_name(String(doc.id)), "glossary: doctrine %s matches Glossary" % String(doc.id))
+	for entry in CodexItemCatalog.CATALOG:
+		var cid := String(entry.id)
+		var cname := String(entry.name)
+		var expected := ""
+		if String(entry.kind) == "material":
+			expected = Glossary.resource_name("metals" if cid == "metal" else cid)
+		elif String(entry.kind) == "item":
+			expected = Glossary.item_name(cid)
+		elif String(entry.kind) == "inscription":
+			expected = Glossary.inscription_name(String(entry.forge_kind))
+		elif String(entry.kind) == "oil":
+			expected = Glossary.oil_name(String(entry.oil_id))
+		check(cname == expected, "glossary: CodexItemCatalog %s matches Glossary (%s)" % [cid, expected])
+	for ks in Keepsakes.KEEPSAKES:
+		check(String(ks.name) == Glossary.keepsake_name(String(ks.id)), "glossary: keepsake %s matches Glossary.KEEPSAKES" % String(ks.id))
+	for npc in CampNpcs.NPCS:
+		var nid := String(npc.id)
+		check(String(npc.name) == Glossary.npc_name(nid) and String(npc.title) == Glossary.npc_title(nid),
+			"glossary: NPC %s name/title match Glossary (%s · %s)" % [nid, Glossary.npc_name(nid), Glossary.npc_title(nid)])
+	check(Glossary.npc_name("pet_kohaku") == "小珀" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "黄杨算盘",
+		"glossary: disambiguated NPC/title/keepsake canonical terms active")
+	const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+	var copy_errors := CopyCatalog.validate_self()
+	check(copy_errors.is_empty(), "copy_catalog: validate_self passes with concise plain copy (%s)" % [", ".join(copy_errors)])
+	for item in BagShop.ITEMS:
+		check(String(item.desc) == CopyCatalog.item_desc(String(item.id)), "copy_catalog: BagShop desc matches CopyCatalog for " + String(item.id))
+	for entry in CodexItemCatalog.CATALOG:
+		if String(entry.kind) == "item":
+			check(String(entry.desc) == CopyCatalog.item_desc(String(entry.id)), "copy_catalog: CodexItemCatalog desc matches CopyCatalog for " + String(entry.id))
+
 
 func _test_window_layout() -> void:
 	# Work areas exclude taskbars; negative origins cover displays left/above primary.
@@ -228,7 +339,7 @@ func _test_economy() -> void:
 	final_camp_model.member_by_id("knight").level = Data.level_cap(final_camp_model.state.camp)
 	check(final_camp_model.snapshot().camp_at_maximum and not final_camp_model.availability("camp").ok,
 		"camp ceiling: the final authored region exposes completed construction without allowing another upgrade")
-	check(String(final_camp_model.availability("camp").reason).contains("全部扩建") and not final_camp_model._camp_upgrade_note().contains("通关"),
+	check(String(final_camp_model.availability("camp").reason).contains("全部扩建") and not final_camp_model.ledger.camp_upgrade_note(final_camp_model).contains("通关"),
 		"camp ceiling: final construction guidance never promises an unavailable next region")
 	check(String(final_camp_model.availability("upgrade", "knight").reason).contains("最高等级"),
 		"camp ceiling: final training guidance names the real content limit instead of asking for impossible construction")
@@ -244,7 +355,7 @@ func _test_economy() -> void:
 	var frontier_snapshot := frontier_model.snapshot()
 	check(int(frontier_snapshot.camp_frontier.index) == 1 and int(frontier_snapshot.camp_frontier.progress) == 1 and int(frontier_snapshot.progress) == Data.PROGRESS_FULL,
 		"camp frontier: construction reports the furthest region while legacy selected-region progress stays independent")
-	check(String(frontier_model.availability("camp").reason).contains(str(Data.REGIONS[1].name)) and frontier_model._camp_upgrade_note().contains(str(Data.REGIONS[1].name)),
+	check(String(frontier_model.availability("camp").reason).contains(str(Data.REGIONS[1].name)) and frontier_model.ledger.camp_upgrade_note(frontier_model).contains(str(Data.REGIONS[1].name)),
 		"camp frontier: expansion instructions name the region whose duel actually raises the cap")
 
 
@@ -840,13 +951,13 @@ func _test_achievements() -> void:
 
 	# all_level_10 不能在队伍参差时误会解锁
 	var mixed := Model.new()
-	check(not Achievements.evaluate(mixed.state).any(func(row): return row.id == "all_level_10" and row.done),
+	check(not Achievements.evaluate(mixed.state).any(func(row): return row.id == "all_level_10" and bool(row.unlocked)),
 		"achievement: all-members milestone stays locked while levels differ")
 
 	var spent := Data.starting_state()
 	spent.gold = 0
 	spent.achievements = ["gold_10000"]
-	check(Achievements.evaluate(spent).any(func(row): return row.id == "gold_10000" and row.done),
+	check(Achievements.evaluate(spent).any(func(row): return row.id == "gold_10000" and bool(row.unlocked)),
 		"achievement: spending gold never relocks an earned milestone")
 	check(Achievements.newly_unlocked(spent, spent.achievements).is_empty(),
 		"achievement: retained unlocks cannot emit duplicate notifications")
@@ -896,9 +1007,9 @@ func _test_achievements() -> void:
 		"achievement: previously auto-paid legacy unlocks stay collected")
 	var trial := Model.new()
 	trial.restore_state(waiting)
-	trial.set_test_mode(true)
+	trial.ledger.set_test_mode(trial, true)
 	check(trial.execute("claim_achievement", "camp_5").ok, "achievement: test-mode collection exercises the normal reward command")
-	trial.set_test_mode(false)
+	trial.ledger.set_test_mode(trial, false)
 	check(trial.state.pending_achievement_rewards.has("camp_5") and trial.state.wood == waiting.wood,
 		"achievement: rolling back test income also restores the pending claim")
 	var invalid := collected.duplicate(true)
@@ -927,7 +1038,7 @@ func _test_achievements() -> void:
 	var secret_done := func(state: Dictionary, id: String) -> bool:
 		for row in Achievements.evaluate(state):
 			if String(row.id) == id:
-				return bool(row.done)
+				return bool(row.unlocked)
 		return false
 	var public_count := 0
 	var secret_count := 0
@@ -947,11 +1058,11 @@ func _test_achievements() -> void:
 	# 遮蔽：未解锁的秘闻连名字、描述、奖励都不给看。
 	# （这里不用跨行 lambda：GDScript 的匿名函数不支持在参数里换行续写，
 	#   写成单行会超长，索性摊成一个循环。）
-	var masked: Array = Achievements.evaluate(Data.starting_state()).filter(func(row): return bool(row.hidden))
+	var masked: Array = Achievements.evaluate(Data.starting_state()).filter(func(row): return bool(row.secret))
 	var masked_ok: bool = masked.size() == secret_count
 	for row in masked:
 		masked_ok = masked_ok and String(row.name) == "？？？" and String(row.desc) == "做到之后才会显现" \
-			and String(row.reward_text).is_empty() and not bool(row.done)
+			and String(row.reward_text).is_empty() and (row.reward as Dictionary).is_empty() and not bool(row.unlocked)
 	check(masked_ok, "achievement: locked secrets show a question mark, not the answer")
 
 	var lone: Dictionary = secret_state.call()
@@ -1039,6 +1150,45 @@ func _test_achievements() -> void:
 	check(not secret_done.call(party_state, "full_party"), "achievement: four deployed members keep 五骑齐发 locked")
 	party_state.party.append("rogue")
 	check(secret_done.call(party_state, "full_party"), "achievement: deploying five members unlocks 五骑齐发")
+	var team_b_party: Dictionary = secret_state.call()
+	team_b_party.party = ["knight"]
+	team_b_party.party_b = ["ranger", "cleric", "mage", "rogue", "paladin"]
+	check(secret_done.call(team_b_party, "full_party"), "achievement: deploying five members in Team 2 (party_b) also unlocks 五骑齐发")
+	var split_lone: Dictionary = secret_state.call()
+	split_lone.party = ["knight"]
+	split_lone.party_b = ["ranger"]
+	split_lone.cleared = ["stage_001", "stage_002", "stage_003"]
+	check(not secret_done.call(split_lone, "lone_wolf"), "achievement: deploying a second team prevents 独行客 solo exploit")
+
+	# Direct forge_* model methods must also check achievements immediately (not solely via execute()).
+	var forge_model := Model.new()
+	forge_model.state.camp = 10
+	forge_model.state.gold = 200000
+	forge_model.state.wood = 200000
+	for mk in ["iron", "hide", "dust", "ash", "amber"]:
+		forge_model.state.materials[mk] = 200000
+	check(forge_model.forge_smelt("wood", "iron", 1) and forge_model.state.achievements.has("forge_smelt_first"), "achievement: direct forge_smelt immediately unlocks 炭火初融")
+	check(forge_model.forge_craft_inscription("ironwall") and forge_model.forge_equip_inscription(1, "knight") and forge_model.state.achievements.has("forge_inscription_first"), "achievement: direct forge_equip_inscription immediately unlocks 铭印落刃")
+	for _i in range(5):
+		forge_model.forge_research("tempering")
+	check(forge_model.state.achievements.has("forge_doctrine_5"), "achievement: direct forge_research immediately unlocks 百工精研")
+
+	# Legacy stage IDs ("r1_s5" etc.) must canonicalize consistently across duel & all_clear checks.
+	var legacy_duel: Dictionary = secret_state.call()
+	legacy_duel.cleared = ["r1_s5"]
+	check(secret_done.call(legacy_duel, "first_duel"), "achievement: legacy stage id r1_s5 canonicalizes for 初克强敌")
+	var legacy_all: Dictionary = secret_state.call()
+	legacy_all.cleared = []
+	for r in 3:
+		for s in range(1, Data.STAGES_PER_REGION + 1):
+			legacy_all.cleared.append("r%d_s%d" % [r + 1, s])
+	check(secret_done.call(legacy_all, "all_clear"), "achievement: legacy stage ids r1_s1..r3_s5 canonicalize for 走遍三境")
+
+	# Camp day rollover inside tick(delta) must unlock calendar/weather achievements immediately without waiting for CAMP_PERIOD.
+	var day_model := Model.new()
+	day_model.state.game_seconds = float(Data.CAMP_DAY_SECONDS) * 14.0 - 0.5 # 0.5s before Day 15 (weather_6 & festival_2)
+	day_model.tick(1.0)
+	check(day_model.state.achievements.has("weather_6") and day_model.state.achievements.has("festival_2") and day_model.state.pending_achievement_rewards.has("festival_2"), "achievement: crossing into a new camp day in tick() immediately unlocks and queues calendar/weather achievements")
 
 	# 新增秘闻：天选之人 / 精兵简政 / 安土重迁
 	var chosen: Dictionary = secret_state.call()
@@ -1156,8 +1306,39 @@ func _test_achievements() -> void:
 	var revealed: Dictionary = secret_state.call()
 	revealed.achievements = ["gambler"]
 	var shown: Dictionary = Achievements.evaluate(revealed).filter(func(row): return String(row.id) == "gambler")[0]
-	check(String(shown.name) == "手气不错" and not String(shown.reward_text).is_empty() and bool(shown.done),
+	check(String(shown.name) == "手气不错" and not String(shown.reward_text).is_empty() and bool(shown.unlocked),
 		"achievement: an unlocked secret reveals its name and reward for good")
+
+	# 契约与架构守卫：快照严格符合 AchievementContract，模型层不依赖 scripts/views/，历法模型与视图重导出等价，确定性天气缓存准确。
+	var Contract := preload("res://scripts/contracts/achievement_contract.gd")
+	var fresh_errors: Array[String] = Contract.validate_snapshot(Model.new().achievement_snapshot())
+	check(fresh_errors.is_empty(), "achievement contract: fresh snapshot passes strict validation (%s)" % ", ".join(fresh_errors))
+	var blocked_snap: Dictionary = capped.achievement_snapshot()
+	var blocked_errors: Array[String] = Contract.validate_snapshot(blocked_snap)
+	check(blocked_errors.is_empty(), "achievement contract: claimed/pending/blocked snapshot passes strict validation (%s)" % ", ".join(blocked_errors))
+	var blocked_row: Dictionary = blocked_snap.rows.filter(func(r): return String(r.id) == "all_level_10")[0]
+	check(int(blocked_row.state) == Contract.PlaqueState.CLAIMED and String(blocked_row.claim_reason).is_empty(),
+		"achievement contract: claimed row resolves to PlaqueState.CLAIMED with empty claim_reason")
+	capped.state.metals = Data.METAL_CAP
+	capped.state.pending_achievement_rewards = ["all_level_10"]
+	var blocked_again: Dictionary = capped.achievement_snapshot()
+	var blocked_again_row: Dictionary = blocked_again.rows.filter(func(r): return String(r.id) == "all_level_10")[0]
+	check(Contract.validate_snapshot(blocked_again).is_empty() and int(blocked_again_row.state) == Contract.PlaqueState.BLOCKED and not String(blocked_again_row.claim_reason).is_empty(),
+		"achievement contract: full-mithril pending row resolves to PlaqueState.BLOCKED with explicit claim_reason")
+	var ach_src := FileAccess.get_file_as_string("res://scripts/models/achievements.gd")
+	check(not ach_src.contains("res://scripts/views/"),
+		"achievement architecture: scripts/models/achievements.gd has zero dependency on scripts/views/")
+	var CalModel := preload("res://scripts/models/camp_calendar_model.gd")
+	var CalView := preload("res://scripts/views/camp_calendar.gd")
+	check(CalModel.new().conditions(15, false) == CalView.new().conditions(15, false),
+		"achievement architecture: CampCalendar view re-export matches CampCalendarModel identically")
+	Achievements._weather_count_cache.clear()
+	var cache_state := Data.starting_state()
+	cache_state.game_seconds = float(CalModel.CYCLE * 359.5)
+	var first_w: int = int(Achievements.evaluate(cache_state).filter(func(r): return String(r.id) == "weather_6")[0].progress)
+	var second_w: int = int(Achievements.evaluate(cache_state).filter(func(r): return String(r.id) == "weather_6")[0].progress)
+	check(first_w == 6 and second_w == 6 and Achievements._weather_count_cache.has(360) and int(Achievements._weather_count_cache[360]) == CalModel.WEATHERS.size(),
+		"achievement performance: deterministic weather count cache matches full calendar scan")
 
 	# 秘闻照常发奖，且只发一次。
 	var secret_paid := Model.new()
@@ -1376,73 +1557,61 @@ func _clear(stage: int, crew: Array, level: int, gear := 0, seed := 11) -> bool:
 ## 如果记账漏了某条线，或者开关跟着存档跑，那用它的读数去调数值就是错的。
 func _test_economy_test_mode() -> void:
 	var model := Model.new()
-	check(not model.test_mode and model.economy_log_path().is_empty(), "test mode starts off and writes nothing")
-	model.set_test_mode(true)
-	check(model.test_mode, "test mode can be switched on")
-	check(int(model.state.gold) == Model.TEST_STOCK and int(model.state.wood) == Model.TEST_STOCK,
+	check(not model.ledger.test_mode and model.ledger.log_path().is_empty(), "test mode starts off and writes nothing")
+	model.ledger.set_test_mode(model, true)
+	check(model.ledger.test_mode, "test mode can be switched on")
+	check(int(model.state.gold) == EconomyLedger.TEST_STOCK and int(model.state.wood) == EconomyLedger.TEST_STOCK,
 		"test mode stocks gold and wood")
-	check(model.material_amount("iron") == Model.TEST_MATERIAL_STOCK, "test mode stocks the material lines")
-	check(int(model.economy.in_gold) == 0, "the opening stock is not counted as earned income")
-	# 一笔支出：升级要真的扣钱，并且记进账单。
+	check(model.material_amount("iron") == EconomyLedger.TEST_MATERIAL_STOCK, "test mode stocks the material lines")
+	check(int(model.ledger.economy.in_gold) == 0, "the opening stock is not counted as earned income")
 	var before_gold := int(model.state.gold)
 	check(model.upgrade("knight"), "test mode still allows levelling")
 	check(int(model.state.gold) == before_gold - Data.level_cost({"id": "knight", "level": 1}),
 		"test mode still charges for real")
-	check(int(model.economy.out_gold) == Data.level_cost({"id": "knight", "level": 1}),
+	check(int(model.ledger.economy.out_gold) == Data.level_cost({"id": "knight", "level": 1}),
 		"the ledger records what was spent")
-	# 一笔收入：营地跳一次。
-	# 断言按**渠道**读，不按总账：测试补满的资源会顺带满足「仓廪实」这类资源型秘闻，
-	# 它的奖励也记在 in_gold 上，拿总账当"营地收入"会跟着漂。渠道口径才是这条要验的东西。
-	var before_in := int(model.economy_channel("camp").in_gold)
+	var before_in := int(model.ledger.channel("camp").in_gold)
 	model.camp_clock = 0.0
 	model.tick(Data.CAMP_PERIOD)
-	check(int(model.economy_channel("camp").in_gold) == before_in + Data.camp_gold(int(model.state.camp)),
+	check(int(model.ledger.channel("camp").in_gold) == before_in + Data.camp_gold(int(model.state.camp)),
 		"the ledger records camp income")
-	check(int(model.economy.entries) >= 2, "every event lands as one ledger row")
-	# 账本要能分渠道回答"营地到底赚了多少"：总净额在测试模式下必然为负
-	# （花的是补满的资源），只有分列到渠道才能看出营地本身是正收益。
-	var camp := model.economy_channel("camp")
+	check(int(model.ledger.economy.entries) >= 2, "every event lands as one ledger row")
+	var camp := model.ledger.channel("camp")
 	check(int(camp.in_gold) == Data.camp_gold(int(model.state.camp)),
 		"economy: camp income is booked under its own channel")
-	var body: String = model.economy_summary()
+	var body: String = model.ledger.summary(model)
 	check(body.contains("营地挂机") and body.contains("总支出"),
 		"economy: the summary separates camp income from spending")
 	check(body.contains("产出不变"),
 		"economy: the summary says so when the next camp level does not raise output")
-	# 文件确实写出来了，而且首行是表头
-	var path := model.economy_log_path()
+	var path := model.ledger.log_path()
 	check(FileAccess.file_exists(path), "the ledger is written to a real file")
 	var text := FileAccess.get_file_as_string(path)
 	check(text.begins_with("时间,方向,渠道"), "the ledger file carries a header row")
 	check(text.count("\n") >= 3, "the ledger file keeps every row")
-	# 关掉之后不再记账，但账面保留
-	var frozen := int(model.economy.entries)
-	model.set_test_mode(false)
+	var frozen := int(model.ledger.economy.entries)
+	model.ledger.set_test_mode(model, false)
 	model.upgrade("ranger")
-	check(not model.test_mode and int(model.economy.entries) == frozen,
+	check(not model.ledger.test_mode and int(model.ledger.economy.entries) == frozen,
 		"switching test mode off stops logging")
-	# 开关不进存档：换一个模型读回来的存档里没有它
 	var saved: Dictionary = model.export_state()
 	check(not saved.has("test_mode") and not saved.has("economy"),
 		"the test switch never leaks into the save file")
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
-	# 关掉测试只**还原资产**：补满的金币/木材/材料放回开启前的数量，
-	# 但测试期间的购买、升级、成就都保留 —— 那是真做过的操作，撤销它们只会更糟。
-	# 以前只清账面不清资源，关掉之后金币还是 999,999,999。
 	var back := Model.new()
 	back.state.gold = 27
 	back.state.wood = 5
 	var gold_before := int(back.state.gold)
 	var wood_before := int(back.state.wood)
 	var level_before: int = int(back.member_by_id("knight").level)
-	back.set_test_mode(true)
+	back.ledger.set_test_mode(back, true)
 	back.tick(Data.CAMP_PERIOD)
 	check(back.state.achievements.has("gold_10000"),
 		"economy: achievements keep working normally while testing")
 	back.upgrade("knight")
-	back.set_test_mode(false)
+	back.ledger.set_test_mode(back, false)
 	check(int(back.state.gold) == gold_before and int(back.state.wood) == wood_before,
 		"economy: closing the test gives the purse back as it found it (%d/%d)" % [
 			int(back.state.gold), int(back.state.wood)])
@@ -1452,33 +1621,29 @@ func _test_economy_test_mode() -> void:
 		"economy: upgrades bought while testing are kept, not rolled back")
 	check(back.state.achievements.has("gold_10000"),
 		"economy: milestones unlocked while testing stay unlocked")
-	check(back.economy_summary().contains("营地挂机"),
+	check(back.ledger.summary(back).contains("营地挂机"),
 		"economy: the ledger survives the rollback so the run can still be read")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(back.economy_log_path()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(back.ledger.log_path()))
 
 
-## 脏档清洗。旧版本在测试期间照常写盘，于是 999,999,999 金币连同假成就
-## 一起进了 expedition_v1.json。**只修"关闭时还原"对那种档没有用**：
-## 关闭测试还原到的是那份脏档本身，玩家看到的数字纹丝不动（这就是用户实测的现象）。
-## 所以读档时要认出来并洗回去。
 func _test_economy_pollution() -> void:
 	var clean := Model.new()
-	check(clean.test_pollution().is_empty() and clean.repair_test_pollution().is_empty(),
+	check(EconomyLedger.detect_pollution(clean.state).is_empty() and clean.ledger.repair_pollution(clean).is_empty(),
 		"economy: a normal save is never mistaken for a polluted one")
 
 	var dirty := Model.new()
-	dirty.state.gold = Model.TEST_STOCK + 9
-	dirty.state.wood = Model.TEST_STOCK + 309
+	dirty.state.gold = EconomyLedger.TEST_STOCK + 9
+	dirty.state.wood = EconomyLedger.TEST_STOCK + 309
 	dirty.state.camp = 5
 	var materials: Dictionary = dirty.state.materials
 	for entry in Data.MATERIALS:
-		materials[String(entry.id)] = Model.TEST_MATERIAL_STOCK
+		materials[String(entry.id)] = EconomyLedger.TEST_MATERIAL_STOCK
 	dirty.state["materials"] = materials
 	dirty.state.achievements = ["gold_10000", "camp_5"]
-	var found: Dictionary = dirty.test_pollution()
+	var found: Dictionary = EconomyLedger.detect_pollution(dirty.state)
 	check(not found.is_empty() and int(found.get("materials", 0)) == Data.MATERIALS.size(),
 		"economy: a save stuffed with test stock is recognised as polluted")
-	var fixed: Dictionary = dirty.repair_test_pollution()
+	var fixed: Dictionary = dirty.ledger.repair_pollution(dirty)
 	check(int(dirty.state.gold) == 9 and int(dirty.state.wood) == 309,
 		"economy: repairing subtracts exactly the test stock and keeps the residue (%d/%d)" % [
 			int(dirty.state.gold), int(dirty.state.wood)])
@@ -1488,36 +1653,31 @@ func _test_economy_pollution() -> void:
 		"economy: repairing drops the milestone the stuffed purse unlocked")
 	check(dirty.state.achievements.has("camp_5"),
 		"economy: repairing keeps milestones the real progress still earns")
-	check(dirty.test_pollution().is_empty(),
+	check(EconomyLedger.detect_pollution(dirty.state).is_empty(),
 		"economy: a repaired save passes the pollution check afterwards")
 
 
-## 经济测试的"实际营地生产"口径（用户要求以 2 人小队为基准实测）。
-## 只测营地这一条线：补满资源但一分钱不花，跑满一小时真实 tick，
-## 账本上营地渠道的入账必须等于 Data 算出来的产量，分渠道净额必须为正。
-## 这条是"营地净收益为什么是负的"的回归——负的是**总净额**（支出来自养成），
-## 营地自己永远是正的，除非产量真的掉了。
 func _test_economy_camp_output() -> void:
 	var model := Model.new()
 	check(model.state.party.size() == 2, "economy: the calibration case is a two-person party")
-	model.set_test_mode(true)
+	model.ledger.set_test_mode(model, true)
 	var ticks := int(3600.0 / Data.CAMP_PERIOD)
 	var want_gold := ticks * Data.camp_gold(int(model.state.camp))
 	var want_wood := ticks * Data.camp_wood(int(model.state.camp))
 	model.camp_clock = 0.0
 	for i in range(int(3600.0 / 0.05)):
 		model.tick(0.05)
-	var camp := model.economy_channel("camp")
+	var camp := model.ledger.channel("camp")
 	check(int(camp.in_gold) == want_gold and int(camp.in_wood) == want_wood,
 		"economy: one idle hour books exactly %d gold / %d wood on the camp channel (got %d / %d)" % [
 			want_gold, want_wood, int(camp.in_gold), int(camp.in_wood)])
 	check(int(camp.out_gold) == 0 and int(camp.out_wood) == 0,
 		"economy: idling only ever books camp income, never camp spending")
-	var hourly := model.camp_hourly()
+	var hourly := EconomyLedger.camp_hourly(int(model.state.camp))
 	check(absf(float(hourly.gold) - float(want_gold)) < 1.0
 		and absf(float(hourly.wood) - float(want_wood)) < 1.0,
 		"economy: the hourly readout matches what an hour actually pays")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(model.economy_log_path()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(model.ledger.log_path()))
 
 
 ## 经济自洽性：四条资源线的"吃满时间"必须落在同一个量级。
@@ -2245,7 +2405,7 @@ func _test_expedition_two_teams() -> void:
 	check(not expected_job.is_empty() and String(line.get("job", "")) == expected_job
 		and expected_job != ranger_job,
 		"teams: the battle roster line shows the archetype's job resolved through this run's slot map")
-	check(str(a.preparation().team).contains("一队") and str(b.preparation().team).contains("二队"),
+	check(str(a.preparation().team).contains("甲队") and str(b.preparation().team).contains("乙队"),
 		"teams: the preparation summary names which team it belongs to")
 
 	a.request_stage(Expedition.stage_id_at(0))
@@ -2256,7 +2416,7 @@ func _test_expedition_two_teams() -> void:
 	a.request_start()
 	check(a.run.active(), "teams: the first team starts normally")
 	var opening: Dictionary = a_pushes[-1] if not a_pushes.is_empty() else {}
-	check(String(opening.get("team_label", "")) == "一队"
+	check(String(opening.get("team_label", "")) == "甲队"
 		and Array(opening.get("roster_line", [])).size() == 2,
 		"teams: the battle snapshot carries its team label and the exact roster line")
 	# 同一关：二队可以把它选中（地图上还画着），但打不开，而且 reason 要说清是谁在打。
@@ -2311,6 +2471,118 @@ func _test_expedition_two_teams() -> void:
 	var idle = Provider.new(empty_model, 0)
 	check(str(idle.preparation().team).contains("无可用队伍"),
 		"teams: an empty team says there is nobody to send, not 'zero people'")
+
+
+func _test_expedition_deployment() -> void:
+	# 1) 格点规则校验：红区放行、敌区/墙拦截、F 固定位仅放行远程（archer/mage）。
+	var fx_map := {"id": "fx_deploy", "name": "高台测试", "width": 6, "height": 3,
+		"deployment": ["110022", "110022", "110022"],
+		"terrain": ["F..#..", "...#..", "......"]}
+	check(bool(Expedition.is_cell_deployable(fx_map, Vector2i(1, 0), "tank").ok),
+		"deploy: red open cell accepts melee unit")
+	check(not bool(Expedition.is_cell_deployable(fx_map, Vector2i(0, 0), "tank").ok),
+		"deploy: fixed F sniper post rejects melee unit")
+	check(bool(Expedition.is_cell_deployable(fx_map, Vector2i(0, 0), "archer").ok)
+		and bool(Expedition.is_cell_deployable(fx_map, Vector2i(0, 0), "mage").ok),
+		"deploy: fixed F sniper post accepts archer and mage")
+	check(not bool(Expedition.is_cell_deployable(fx_map, Vector2i(3, 0), "archer").ok)
+		and not bool(Expedition.is_cell_deployable(fx_map, Vector2i(4, 0), "archer").ok),
+		"deploy: walls and enemy zone cells are rejected")
+
+	# 2) Provider 布阵完整闭环：进布阵不自动开战 → 拖位与互换 → 按地形持久化 → 开战生效 → 调阵重入。
+	var model := Model.new()
+	model.state.party = ["knight", "ranger"]
+	var provider = Provider.new(model, 0)
+	var snaps: Array = []
+	provider.battle_changed.connect(func(s): snaps.append(s))
+	provider.request_stage(Expedition.stage_id_at(0))
+	provider.request_deploy()
+	var deploy_snap: Dictionary = snaps[-1] if not snaps.is_empty() else {}
+	check(provider._deploying and not provider.run.active() and not model.expedition_party_locked(0)
+		and String(deploy_snap.get("phase", "")) == "deploy",
+		"deploy: request_deploy enters deployment phase without starting combat and keeps bench editable")
+	var map_id := String(Expedition.map_of(0).get("id", ""))
+	var move_ok := provider.move_deployment("knight", Vector2i(2, 5))
+	var move_bad := provider.move_deployment("knight", Vector2i(8, 2))
+	check(bool(move_ok.ok) and not bool(move_bad.ok),
+		"deploy: valid red-zone drop succeeds and enemy-zone drop is rejected")
+	var saved_cells: Dictionary = PartyRosterRules.formation_for_map(model.state, map_id)
+	check(saved_cells.get("knight", Vector2i(-1, -1)) == Vector2i(2, 5),
+		"deploy: moved hero position persists in GameModel by map_id")
+	var ranger_prev: Vector2i = provider._deploy_cells.get("ranger", Vector2i(-1, -1))
+	var swap_ok := provider.move_deployment("ranger", Vector2i(2, 5))
+	check(bool(swap_ok.ok) and provider._deploy_cells.get("ranger") == Vector2i(2, 5)
+		and provider._deploy_cells.get("knight") == ranger_prev,
+		"deploy: dropping onto a teammate atomically swaps both positions")
+	provider.confirm_deployment()
+	check(not provider._deploying and provider.run.active(),
+		"deploy: confirm_deployment transitions cleanly into live combat")
+	var combat_snap: Dictionary = provider.run.snapshot()
+	var ranger_spawn := Vector2.ZERO
+	for u in combat_snap.get("units", []):
+		if u is Dictionary and String(u.get("id", "")) == "p1":
+			ranger_spawn = u.get("position", Vector2.ZERO)
+	check(ranger_spawn.is_equal_approx(Vector2(2.5, 5.5)),
+		"deploy: live combat spawns units at the player's customized grid center")
+	provider.redeploy_current()
+	check(provider._deploying and not provider.run.active()
+		and provider._deploy_cells.get("ranger") == Vector2i(2, 5),
+		"deploy: redeploy_current returns to deployment with saved map formation intact")
+	provider.reset_deployment()
+	check(PartyRosterRules.formation_for_map(model.state, map_id).is_empty(),
+		"deploy: reset_deployment clears saved custom formation for that map")
+	# 2b) 关卡内纯备战席直拖上阵、原地替换、下阵与空二队进关
+	var recall_one := provider.recall_deployed_hero("knight")
+	check(bool(recall_one.ok) and model.party_of(0) == ["ranger"],
+		"deploy: recalling a deployed hero returns them to the pure bench")
+	var recall_last := provider.recall_deployed_hero("ranger")
+	check(not bool(recall_last.ok) and model.party_of(0) == ["ranger"],
+		"deploy: team one preserves at least one hero unless replaced in-place")
+	var replace_res := provider.deploy_bench_hero("cleric", provider._deploy_cells.get("ranger", Vector2i(0, 2)))
+	check(bool(replace_res.ok) and model.party_of(0) == ["cleric"],
+		"deploy: dropping a bench hero onto the sole teammate replaces them atomically")
+	var add_res := provider.deploy_bench_hero("knight", Vector2i(2, 3))
+	check(bool(add_res.ok) and model.party_of(0).has("knight") and provider._deploy_cells.get("knight") == Vector2i(2, 3),
+		"deploy: dropping a bench hero onto an open red cell deploys them at that exact cell")
+	provider.cancel_deployment()
+	check(not provider._deploying and not model.expedition_party_locked(0),
+		"deploy: cancel_deployment returns to map cleanly")
+	# 空二队允许直接进入布阵态再拖人上阵
+	model.state.camp = 12
+	model.state.party_b = []
+	var prov_b = Provider.new(model, 1)
+	prov_b.request_stage(Expedition.stage_id_at(0))
+	prov_b.request_deploy()
+	check(prov_b._deploying and model.party_of(1).is_empty(),
+		"deploy: an empty second team can enter deployment directly to draft from the bench")
+	var b_add := prov_b.deploy_bench_hero("ranger", Vector2i(1, 3))
+	check(bool(b_add.ok) and model.party_of(1) == ["ranger"],
+		"deploy: dragging from bench into empty team two deploys onto the battlefield")
+	var b_recall := prov_b.recall_deployed_hero("ranger")
+	check(bool(b_recall.ok) and model.party_of(1).is_empty(),
+		"deploy: team two can recall down to zero heroes cleanly")
+	prov_b.cancel_deployment()
+
+	# 3) SaveStore v11 -> v12 迁移与 formations 校验往返。
+	var v11 := Data.starting_state()
+	v11["version"] = 11
+	v11.erase("formations")
+	var migrated := SaveStore.validate(v11)
+	check(not migrated.is_empty() and migrated.get("formations") is Dictionary and (migrated.formations as Dictionary).is_empty(),
+		"deploy: v11 save migrates smoothly to v12 with empty formations")
+	var with_form := Data.starting_state()
+	with_form["formations"] = {"pass": {"knight": [2, 5], "ranger": [0, 3]}}
+	var validated := SaveStore.validate(with_form)
+	check(validated.get("formations", {}).get("pass", {}).get("knight", []) == [2, 5],
+		"deploy: valid formations survive SaveStore v12 validation")
+	var corrupt_form := Data.starting_state()
+	corrupt_form["formations"] = {"pass": {"unknown_slot": [0, 0]}}
+	check(SaveStore.validate(corrupt_form).is_empty(),
+		"deploy: unknown slot id in formations is rejected by SaveStore whitelist")
+	corrupt_form = Data.starting_state()
+	corrupt_form["formations"] = {"pass": {"knight": [99, 0]}}
+	check(SaveStore.validate(corrupt_form).is_empty(),
+		"deploy: out-of-bounds cell coordinate in formations is rejected")
 
 
 func _test_saves() -> void:

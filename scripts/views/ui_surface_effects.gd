@@ -19,7 +19,13 @@ func _scan(node: Node) -> void:
 
 func _node_added(node: Node) -> void:
 	if node is PanelContainer and is_instance_valid(host) and host.is_ancestor_of(node):
-		call_deferred("_bind", node)
+		call_deferred("_bind_by_id", node.get_instance_id())
+
+
+func _bind_by_id(instance_id: int) -> void:
+	var obj := instance_from_id(instance_id)
+	if is_instance_valid(obj) and obj is PanelContainer:
+		_bind(obj as PanelContainer)
 
 func _bind(panel: PanelContainer) -> void:
 	if not is_instance_valid(panel) or panel.material != null:

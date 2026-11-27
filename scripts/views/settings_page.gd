@@ -9,26 +9,38 @@ const Calendar = preload("res://scripts/views/camp_calendar.gd")
 const DeskArt = preload("res://scripts/views/settings_desk_art.gd")
 const DESK_SHADER = preload("res://assets/ui/shaders/settings_desk.gdshader")
 
+## Emitted when the left-folio developer mode latch is toggled.
 signal developer_changed(enabled: bool)
+## Emitted when a developer climate channel (`direction`/`wind`/`rain`/`snow`/`temperature`) changes; `null` restores auto.
 signal atmosphere_chosen(channel: String, amount: Variant)
+## Emitted continuously while dragging the temperature slider for live sky/camp preview.
 signal temperature_previewed(degrees: int)
+## Emitted when a valid `{year, season, day}` date is applied in developer mode.
 signal date_chosen(date: Dictionary)
+## Emitted when season/weather override dropdowns change (`-1` means auto).
 signal climate_chosen(season: int, weather: int)
+## Emitted when the developer festival/special-event preview selector changes (`""` means auto).
 signal occasion_chosen(festival_id: String, event_id: String)
+## Emitted when the user requests resetting all developer climate overrides back to auto.
 signal climate_reset_requested
+## Emitted when the user requests resetting display, FPS, pin, and audio preferences to defaults.
 signal defaults_reset_requested
+## Emitted when the user selects a frame-rate cap (`60` or `30`).
 signal fps_chosen(fps: int)
 
 const SECTIONS := [
 	{"id": "display", "title": "显示偏好", "tip": "窗口缩放、置顶与动效", "icon": "display"},
-	{"id": "almanac", "title": "天象气候", "tip": "今日历候、雷雨与天象校准", "icon": "history"},
+	{"id": "almanac", "title": "天象气候", "tip": "今日日期、雷雨与气候调试", "icon": "almanac"},
 	{"id": "progress", "title": "旅团档案", "tip": "存档、回溯与重新启程", "icon": "save"},
 	{"id": "controls", "title": "操作指南", "tip": "快捷键与桌面窗口操作", "icon": "book"},
 	{"id": "developer", "title": "开发工具", "tip": "经济模拟与账目流水", "icon": "tools"},
 ]
 
-const INK_RULE := Color(0.35, 0.26, 0.17, 0.16)
+const INK_RULE := Color(0.35, 0.26, 0.17, 0.11)
 const VERMILION := Color("9e4232")
+const QUIET_DOT := Color(0.56, 0.44, 0.30, 0.62)
+const NOTE_INK := Color("685b4a")
+const LINK_INK := Color("735b42")
 const BRASS := Color("d4a44a")
 const BRASS_HI := Color("f7dc8d")
 
@@ -68,12 +80,17 @@ var _last_weather := 0
 var _last_wind := 0.35
 var _last_temp := 12.0
 var _last_clock := "08:00"
+var _last_rain_norm := 0.0
+var _last_snow_norm := 0.0
 var _display_scale := 1.0
 var _display_pinned := false
 var _display_dock_pinned := true
 var _display_reduced := false
-var _bell_tex: ImageTexture
-var _bell_muted_tex: ImageTexture
+var _bell_tex: Texture2D
+var _bell_muted_tex: Texture2D
+var _flip_tween: Tween
+var _vernier_last_bucket := {}
+var _dragging_sliders := {}
 
 
 ## Woven washi/silk bookmark strip sitting directly on the left folio page.
@@ -280,7 +297,7 @@ class CalendarCardStyle extends StyleBox:
 		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + cut, b - 1.0, rect.size.x - cut * 2.0, 1.0), Color(0.32, 0.24, 0.16, 0.16))
 
 
-## Bevelled ivory-and-cedar physical keycap tile (zero wireframe border).
+## Bevelled thin ivory physical keycap tile (lightweight, zero wireframe border).
 class KeycapStyle extends StyleBox:
 	func _draw(canvas: RID, rect: Rect2) -> void:
 		if rect.size.x < 8.0 or rect.size.y < 8.0:
@@ -290,7 +307,7 @@ class KeycapStyle extends StyleBox:
 		var r := rect.end.x
 		var b := rect.end.y
 		var c := 2.5
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y + 2.5, rect.size.x, rect.size.y - 0.5), Color(0.12, 0.08, 0.04, 0.18))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 0.5, y + 1.8, rect.size.x - 1.0, rect.size.y - 0.5), Color(0.16, 0.11, 0.06, 0.09))
 		var body := PackedVector2Array([
 			Vector2(x + c, y), Vector2(r - c, y),
 			Vector2(r, y + c), Vector2(r, b - c),
@@ -298,13 +315,13 @@ class KeycapStyle extends StyleBox:
 			Vector2(x, b - c), Vector2(x, y + c),
 		])
 		RenderingServer.canvas_item_add_polygon(canvas, body, PackedColorArray([
-			Color("fdf8ec"), Color("fdf8ec"),
-			Color("f4ebd6"), Color("e8dcc1"),
-			Color("e2d4b5"), Color("e2d4b5"),
-			Color("e8dcc1"), Color("f4ebd6"),
+			Color("fdf9ee"), Color("fdf9ee"),
+			Color("f7f0df"), Color("efe5ce"),
+			Color("ece0c6"), Color("ece0c6"),
+			Color("efe5ce"), Color("f7f0df"),
 		]))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + c, y, rect.size.x - c * 2.0, 1.0), Color(1.0, 0.99, 0.95, 0.90))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + c, b - 3.0, rect.size.x - c * 2.0, 3.0), Color("c9b99a"))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + c, y, rect.size.x - c * 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.88))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + c, b - 1.5, rect.size.x - c * 2.0, 1.5), Color("d8cab0"))
 
 
 ## Japanese Daifukucho (大福帳) ruled merchant ledger sheet drawn BEHIND EconomySummary text!
@@ -316,16 +333,16 @@ class DaifukuchoLedgerStyle extends StyleBox:
 		var h := rect.size.y
 		if w < 40.0 or h < 32.0:
 			return
-		RenderingServer.canvas_item_add_rect(canvas, rect, Color("efe5cc"))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y, w, 2.0), Color(0.24, 0.17, 0.10, 0.16))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y + h - 1.5, w, 1.5), Color(1.0, 0.98, 0.93, 0.65))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 10.0, w - 20.0, 1.5), Color(0.62, 0.26, 0.20, 0.36))
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 13.0, w - 20.0, 1.0), Color(0.62, 0.26, 0.20, 0.18))
+		RenderingServer.canvas_item_add_rect(canvas, rect, Color("f4ecda"))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y, w, 1.5), Color(0.24, 0.17, 0.10, 0.10))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y + h - 1.0, w, 1.0), Color(1.0, 0.98, 0.93, 0.60))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 10.0, w - 20.0, 1.2), Color(0.62, 0.26, 0.20, 0.24))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 13.0, w - 20.0, 1.0), Color(0.62, 0.26, 0.20, 0.12))
 		var ly := y + 40.0
 		while ly < y + h - 8.0:
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 14.0, floorf(ly), w - 28.0, 1.0), Color(0.36, 0.27, 0.18, 0.11))
+			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 14.0, floorf(ly), w - 28.0, 1.0), Color(0.36, 0.27, 0.18, 0.075))
 			ly += 24.0
-		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 10.0, 1.2, h - 18.0), Color(0.62, 0.26, 0.20, 0.24))
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 10.0, y + 10.0, 1.0, h - 18.0), Color(0.62, 0.26, 0.20, 0.16))
 
 
 func _ready() -> void:
@@ -339,10 +356,21 @@ func _ready() -> void:
 	_connect_controls()
 	select_section(0, true)
 	_arrange.call_deferred()
+	_sync_process()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_sync_process()
+
+
+func _sync_process() -> void:
+	set_process(is_visible_in_tree() and _motion_enabled and not _display_reduced)
 
 
 func _process(delta: float) -> void:
 	if not visible or not is_visible_in_tree():
+		set_process(false)
 		return
 	if _motion_enabled and not _display_reduced:
 		_elapsed += delta
@@ -377,19 +405,25 @@ func _draw_folio_numeral() -> void:
 	main_panel.draw_string(f, Vector2(floorf(seal_left_x - sz.x - 10.0), floorf(seal_mid_y + 4.5)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.45, 0.34, 0.23, 0.58))
 
 
+## Binds procedural UI audio and motion feedback helpers owned by GameView.
 func bind_feedback(audio: Node, motion: Node) -> void:
 	_ui_audio = audio
 	_motion_feedback = motion
 
 
+## Toggles animated desk shader particles, left-folio micro-motion, and section turn animation.
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
 	if _desk_mat != null:
 		_desk_mat.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
 	if is_instance_valid(folio_plate):
 		folio_plate.motion_enabled = enabled
+		if folio_plate.has_method("_sync_process"):
+			folio_plate._sync_process()
+	_sync_process()
 
 
+## Updates the left-folio Display miniature screen preview (`视窗示意`).
 func sync_display_preview(scale_val: float, pinned: bool, reduced: bool, dock_pinned := true) -> void:
 	_display_scale = scale_val
 	_display_pinned = pinned
@@ -397,19 +431,22 @@ func sync_display_preview(scale_val: float, pinned: bool, reduced: bool, dock_pi
 	_display_reduced = reduced
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_display(scale_val, pinned, reduced, dock_pinned)
+	_sync_process()
 
 
+## Refreshes the master volume percentage label and bronze shrine bell mute icon.
 func show_volume(percent: int) -> void:
 	var vol := clampi(percent, 0, 100)
 	var row: HBoxContainer = $Main/Body/Pages/Display/Content/VolumeRow
 	var amount: Label = row.get_node("Amount")
 	amount.text = "静音" if vol <= 0 else "%d%%" % vol
-	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else UI.MUTED)
+	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node("MuteButton")
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
 	mute_btn.tooltip_text = "点击恢复音量" if vol <= 0 else "点击一键静音"
 
 
+## Refreshes the `60 | 30 节能` segmented FPS control without emitting `fps_chosen`.
 func show_fps(fps: int) -> void:
 	var is_30 := fps <= 30
 	var b60: Button = $Main/Body/Pages/Display/Content/Scale/FpsTray/Segment/Fps60
@@ -419,24 +456,59 @@ func show_fps(fps: int) -> void:
 	_refresh_fps_segment()
 
 
+## Updates the left summary text inside the unified ArchiveStrip (`旅团档案`).
 func show_archive_meta(text: String) -> void:
-	var meta: Label = $Main/Body/Pages/Progress/Content/ArchiveMeta
+	var meta: Label = $Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta
 	meta.text = text
 
 
+## Updates the right save-status text and color inside the unified ArchiveStrip (`旅团档案`).
+func show_save_status(status: String, alert := false) -> void:
+	var lbl: Label = $Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave
+	lbl.text = status
+	lbl.add_theme_color_override("font_color", UI.ORANGE if alert else NOTE_INK)
+
+
+## Updates the left-folio Archive sealed scroll preview (`封缄卷宗`).
 func sync_archive_preview(failed: bool, testing: bool, has_backup: bool) -> void:
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_archive(failed, testing, has_backup)
 
 
+## Updates the left-folio Developer abacus preview (`大福算盘`).
 func sync_economy_preview(active: bool, polluted: bool) -> void:
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_economy(active, polluted)
 
 
+## Plays the clothbound ledger opening foley when entering Settings.
+func play_book_open() -> void:
+	_play_sound("book_open")
+
+
 func _play_sound(kind: String, vol := -17.0) -> void:
-	if _ui_audio != null and _ui_audio.has_method("play"):
+	if _ui_audio == null:
+		return
+	if _ui_audio.has_method("play_settings"):
+		_ui_audio.play_settings(kind)
+	elif _ui_audio.has_method("play"):
 		_ui_audio.play(kind, vol)
+
+
+func _bind_vernier_slider_audio(slider: HSlider, key: String, bucket_step: float) -> void:
+	slider.drag_started.connect(func():
+		_dragging_sliders[key] = true
+		_vernier_last_bucket[key] = int(floorf(slider.value / bucket_step)))
+	slider.value_changed.connect(func(val: float):
+		if not bool(_dragging_sliders.get(key, false)):
+			return
+		var bucket := int(floorf(val / bucket_step))
+		if bucket != int(_vernier_last_bucket.get(key, bucket)):
+			_vernier_last_bucket[key] = bucket
+			_play_sound("vernier_tick"))
+	slider.drag_ended.connect(func(_changed: bool):
+		_dragging_sliders.erase(key)
+		_vernier_last_bucket.erase(key))
 
 
 func _setup_ledger_chrome() -> void:
@@ -460,14 +532,20 @@ func _setup_ledger_chrome() -> void:
 	for i in SECTIONS.size():
 		var button: Button = nav_list.get_child(i)
 		nav_buttons.append(button)
+		button.set_meta("ui_custom_audio", true)
 		button.toggle_mode = true
 		button.text = SECTIONS[i].title
 		button.tooltip_text = SECTIONS[i].tip
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		UI.button_icon(button, SECTIONS[i].icon, 18)
 		button.pressed.connect(select_section.bind(i))
+		button.mouse_entered.connect(func():
+			if i != selected_section and not button.disabled:
+				_play_sound("ema_hover"))
 
-	_style_advanced_toggle($Navigation/Body/AdvancedToggle)
+	var adv_btn: Button = $Navigation/Body/AdvancedToggle
+	adv_btn.set_meta("ui_custom_audio", true)
+	_style_advanced_toggle(adv_btn)
 
 	for node in find_children("*", "CanvasItem", true, false):
 		if node is Button or node is TextureRect or node is HSlider:
@@ -513,38 +591,45 @@ func _setup_pages() -> void:
 		$Main/Body/Pages/Display/Content/VolumeRow/Amount,
 		$Main/Body/Pages/Display/Content/UiSfxRow/Copy/Note,
 		$Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Note,
-		$Main/Body/Pages/Progress/Content/SettingsSave,
+		$Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/RestoreHint,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/NewNote,
 		$Main/Body/Pages/Developer/Content/TestNote,
 	]:
-		n.add_theme_color_override("font_color", UI.MUTED)
+		n.add_theme_color_override("font_color", NOTE_INK)
 	for sep in [
 		$Main/Body/Pages/Progress/Content/SaveHeader/Sep1,
 		$Main/Body/Pages/Progress/Content/SaveHeader/Sep2,
 	]:
-		sep.add_theme_color_override("font_color", Color(0.45, 0.35, 0.24, 0.45))
+		sep.add_theme_color_override("font_color", Color(0.45, 0.35, 0.24, 0.35))
 
-	# Whisper-thin ink hairlines directly between rows on the washi folio (zero card boxing).
+	# Whisper-thin ink hairlines ONLY between adjacent rows inside a section (skip trailing last-row rules to reduce noise).
 	for row in [
 		$Main/Body/Pages/Display/Content/Scale,
 		$Main/Body/Pages/Display/Content/Pinned,
-		$Main/Body/Pages/Display/Content/Motion,
 		$Main/Body/Pages/Display/Content/VolumeRow,
+	]:
+		_attach_washi_row_rule(row)
+	for tail_row in [
+		$Main/Body/Pages/Display/Content/Motion,
 		$Main/Body/Pages/Display/Content/UiSfxRow,
 		almanac.get_node("ThunderRow"),
 	]:
-		_attach_washi_row_rule(row)
+		_attach_row_hover_wash(tail_row)
 
 	# Tactile 2-segment carved FPS switch (60 | 30 节能) in a recessed parchment slot.
 	_setup_fps_segment()
 
-	# 2x pixel antique bronze bell mute button + brass vernier volume gauge on Display Audio block.
-	_bell_tex = _make_bell_icon(false)
-	_bell_muted_tex = _make_bell_icon(true)
+	# Canonical pixel antique bronze bell mute button (UI.icon("audio"/"mute")) + channel wave icon + brass vernier volume gauge.
+	_bell_tex = UI.icon("audio")
+	_bell_muted_tex = UI.icon("mute")
 	var mute_btn: Button = $Main/Body/Pages/Display/Content/VolumeRow/MuteButton
 	mute_btn.icon = _bell_tex
+	mute_btn.expand_icon = true
+	mute_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mute_btn.add_theme_constant_override("icon_max_width", 18)
 	_style_bell_mute_button(mute_btn)
+	$Main/Body/Pages/Display/Content/UiSfxRow/Icon.texture = _make_channel_icon()
 	var vol_slider: HSlider = $Main/Body/Pages/Display/Content/VolumeRow/Slider
 	var vol_track := GaugeTrackStyle.new()
 	vol_track.mode = "volume"
@@ -559,23 +644,30 @@ func _setup_pages() -> void:
 	vol_slider.add_theme_stylebox_override("grabber_area", vol_fill)
 	vol_slider.add_theme_stylebox_override("grabber_area_highlight", vol_fill)
 
-	# Recessed warm parchment ledger strip for current archive summary on Progress page.
-	var meta_lbl: Label = $Main/Body/Pages/Progress/Content/ArchiveMeta
-	var meta_box := StyleBoxFlat.new()
-	meta_box.bg_color = Color("efe5cc")
-	meta_box.set_corner_radius_all(3)
-	meta_box.set_border_width_all(0)
-	meta_box.content_margin_left = 14.0
-	meta_box.content_margin_right = 14.0
-	meta_box.content_margin_top = 8.0
-	meta_box.content_margin_bottom = 8.0
-	meta_lbl.add_theme_stylebox_override("normal", meta_box)
-	meta_lbl.add_theme_color_override("font_color", UI.INK)
-	meta_lbl.draw.connect(func():
-		if meta_lbl.size.y > 10.0:
-			meta_lbl.draw_rect(Rect2(0.0, 5.0, 2.5, meta_lbl.size.y - 10.0), Color(0.62, 0.26, 0.20, 0.52)))
+	# Unified recessed parchment status strip for Progress (left: journey summary, right: save status).
+	var archive_strip: PanelContainer = $Main/Body/Pages/Progress/Content/ArchiveStrip
+	var strip_box := StyleBoxFlat.new()
+	strip_box.bg_color = Color("f4ecda")
+	strip_box.set_corner_radius_all(3)
+	strip_box.set_border_width_all(0)
+	strip_box.content_margin_left = 14.0
+	strip_box.content_margin_right = 14.0
+	strip_box.content_margin_top = 9.0
+	strip_box.content_margin_bottom = 9.0
+	archive_strip.add_theme_stylebox_override("panel", strip_box)
+	$Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta.add_theme_color_override("font_color", UI.INK)
+	archive_strip.draw.connect(func():
+		if archive_strip.size.y > 10.0:
+			archive_strip.draw_rect(Rect2(0.0, 6.0, 2.0, archive_strip.size.y - 12.0), Color(0.56, 0.44, 0.30, 0.42)))
 
-	# Almanac tear-off calendar, report block, weather badge & storm icon.
+	# Unified Almanac strip: single airy debossed parchment band uniting tear-off calendar, report, and weather cadence.
+	var summary_row: HBoxContainer = almanac.get_node("Summary")
+	summary_row.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, summary_row.size)
+		if r.size.x > 40.0 and r.size.y > 24.0:
+			summary_row.draw_rect(r, Color("f4ecda"))
+			summary_row.draw_rect(Rect2(0.0, 0.0, r.size.x, 1.0), Color(0.24, 0.17, 0.10, 0.08))
+			summary_row.draw_rect(Rect2(0.0, r.size.y - 1.0, r.size.x, 1.0), Color(1.0, 0.98, 0.93, 0.60)))
 	var cal_style := CalendarCardStyle.new()
 	cal_style.content_margin_left = 4.0
 	cal_style.content_margin_right = 4.0
@@ -589,17 +681,27 @@ func _setup_pages() -> void:
 	almanac.get_node("Summary/Report/Wind").add_theme_color_override("font_color", UI.MUTED)
 
 	var badge: PanelContainer = almanac.get_node("Summary/WeatherBadge")
-	var badge_box := StyleBoxFlat.new()
-	badge_box.bg_color = Color("ede3cb")
-	badge_box.set_corner_radius_all(3)
-	badge_box.set_border_width_all(0)
-	badge_box.content_margin_left = 8.0
-	badge_box.content_margin_right = 8.0
+	var badge_box := StyleBoxEmpty.new()
+	badge_box.content_margin_left = 12.0
+	badge_box.content_margin_right = 10.0
 	badge_box.content_margin_top = 6.0
 	badge_box.content_margin_bottom = 6.0
 	badge.add_theme_stylebox_override("panel", badge_box)
+	badge.draw.connect(func():
+		if badge.size.y > 20.0:
+			badge.draw_rect(Rect2(0.0, 12.0, 1.0, badge.size.y - 24.0), Color(0.35, 0.26, 0.17, 0.16)))
 	badge.tooltip_text = "营地时间按每 20 分钟推进 1 日"
 	almanac.get_node("Summary/WeatherBadge/Box/Cadence").add_theme_color_override("font_color", UI.MUTED)
+	var blessing_lbl: Label = almanac.get_node("BlessingLine")
+	var bl_pad := StyleBoxEmpty.new()
+	bl_pad.content_margin_left = 12.0
+	bl_pad.content_margin_top = 1.0
+	bl_pad.content_margin_bottom = 2.0
+	blessing_lbl.add_theme_stylebox_override("normal", bl_pad)
+	blessing_lbl.add_theme_color_override("font_color", Color("7a5328"))
+	blessing_lbl.draw.connect(func():
+		if blessing_lbl.visible and blessing_lbl.size.y > 8.0:
+			blessing_lbl.draw_rect(Rect2(2.0, floorf((blessing_lbl.size.y - 4.0) * 0.5), 4.0, 4.0), Color("c49640")))
 	almanac.get_node("ThunderRow/Icon").weather = 5
 
 	# Developer Almanac calibration recessed parchment tray.
@@ -609,7 +711,7 @@ func _setup_pages() -> void:
 	ed_pad.content_margin_top = 8.0
 	ed_pad.content_margin_bottom = 2.0
 	ed_head.add_theme_stylebox_override("normal", ed_pad)
-	ed_head.add_theme_color_override("font_color", UI.SEAL)
+	ed_head.add_theme_color_override("font_color", UI.INK)
 	var reset_cli_btn: Button = editor.get_node("EditorHeader/ResetClimateAuto")
 	_style_quiet_seal_link(reset_cli_btn)
 	for st_name in ["normal", "hover", "pressed"]:
@@ -642,8 +744,8 @@ func _setup_pages() -> void:
 	new_card.draw.connect(func():
 		var r := Rect2(Vector2.ZERO, new_card.size)
 		if r.size.x > 20.0 and r.size.y > 20.0:
-			new_card.draw_rect(r, Color(0.68, 0.28, 0.22, 0.065))
-			new_card.draw_rect(Rect2(0.0, 6.0, 3.0, r.size.y - 12.0), Color(0.62, 0.26, 0.20, 0.55)))
+			new_card.draw_rect(r, Color(0.68, 0.28, 0.22, 0.042))
+			new_card.draw_rect(Rect2(0.0, 6.0, 2.5, r.size.y - 12.0), Color(0.62, 0.26, 0.20, 0.38)))
 
 	# Controls page: sit cleanly on washi without nested white cards, with proportionate tactile keycaps!
 	var controls_content: VBoxContainer = $Main/Body/Pages/Controls/Content
@@ -663,7 +765,7 @@ func _setup_pages() -> void:
 	keycap.content_margin_bottom = 4.0
 	for key_label in controls_content.find_children("Key", "Label", true, false):
 		key_label.add_theme_stylebox_override("normal", keycap)
-		key_label.add_theme_color_override("font_color", UI.SEAL_PRESSED)
+		key_label.add_theme_color_override("font_color", UI.INK)
 	var icon_keycap := KeycapStyle.new()
 	icon_keycap.content_margin_left = 5.0
 	icon_keycap.content_margin_right = 5.0
@@ -716,6 +818,9 @@ func _setup_pages() -> void:
 		$Main/Body/Pages/Progress/Content/SaveHeader/OpenSaveDirButton,
 	]:
 		_style_quiet_seal_link(quiet_link)
+	UI.button_icon($Main/Body/Pages/Almanac/Content/SummaryHeader/OpenAlmanacButton, "almanac", 14)
+	UI.button_icon($Main/Body/Pages/Progress/Content/SaveHeader/ExportSaveButton, "export", 14)
+	UI.button_icon($Main/Body/Pages/Progress/Content/SaveHeader/ImportSaveButton, "import", 14)
 	UI.style_seal_button($Main/Body/Pages/Progress/Content/SaveActions/EmitSaveButton, 14.0, 5.0, false)
 	UI.style_danger_button($Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/ConfirmNewGameButton, 12.0, 5.0)
 	_style_wood_toggle_bolts()
@@ -725,7 +830,7 @@ func _attach_header_bar(header: Control, heading: Label, pad: StyleBox) -> void:
 	heading.add_theme_stylebox_override("normal", pad)
 	heading.add_theme_color_override("font_color", UI.INK)
 	heading.draw.connect(func():
-		heading.draw_rect(Rect2(1.0, floorf((heading.size.y - 6.0) * 0.5) - 2.0, 5.0, 5.0), VERMILION))
+		heading.draw_rect(Rect2(1.0, floorf((heading.size.y - 5.0) * 0.5) - 2.0, 4.0, 4.0), QUIET_DOT))
 	header.draw.connect(func():
 		if header.size.x > 24.0:
 			header.draw_rect(Rect2(0.0, header.size.y - 1.5, header.size.x, 1.0), INK_RULE))
@@ -737,11 +842,11 @@ func _attach_section_heading_ornament(label: Label, accent_red := false) -> void
 		var h := label.size.y
 		if w < 24.0:
 			return
-		# Tiny carved vermilion square brush-dot before serif title.
-		var dot_col := VERMILION if accent_red else Color("9e4232")
-		label.draw_rect(Rect2(1.0, floorf((h - 6.0) * 0.5) - 2.0, 5.0, 5.0), dot_col)
+		# Quiet bronze-sepia mark for standard headings; soft vermilion reserved for caution headings.
+		var dot_col := Color("9e4232", 0.78) if accent_red else QUIET_DOT
+		label.draw_rect(Rect2(1.0, floorf((h - 5.0) * 0.5) - 2.0, 4.0, 4.0), dot_col)
 		# Delicate ink ruling line under heading directly on washi.
-		label.draw_rect(Rect2(0.0, h - 1.5, w, 1.0), Color(0.62, 0.26, 0.20, 0.26) if accent_red else INK_RULE))
+		label.draw_rect(Rect2(0.0, h - 1.5, w, 1.0), Color(0.62, 0.26, 0.20, 0.18) if accent_red else INK_RULE))
 
 
 func _attach_row_hover_wash(row: Control) -> void:
@@ -755,7 +860,8 @@ func _attach_row_hover_wash(row: Control) -> void:
 		row.queue_redraw())
 	row.draw.connect(func():
 		if hovered[0] and row.size.x > 24.0:
-			row.draw_rect(Rect2(-4.0, -1.0, row.size.x + 8.0, row.size.y + 2.0), Color(0.58, 0.42, 0.24, 0.045)))
+			row.draw_rect(Rect2(-4.0, -1.0, row.size.x + 8.0, row.size.y + 2.0), Color(0.58, 0.42, 0.24, 0.085))
+			row.draw_rect(Rect2(-4.0, 5.0, 2.0, maxf(4.0, row.size.y - 10.0)), Color(0.68, 0.46, 0.25, 0.58)))
 
 
 func _attach_washi_row_rule(row: Control) -> void:
@@ -770,8 +876,9 @@ func _attach_washi_row_rule(row: Control) -> void:
 	row.draw.connect(func():
 		if row.size.x > 24.0:
 			if hovered[0]:
-				row.draw_rect(Rect2(0.0, 2.0, row.size.x, maxf(0.0, row.size.y - 4.0)), Color(0.58, 0.42, 0.24, 0.045))
-			row.draw_rect(Rect2(0.0, row.size.y - 1.0, row.size.x, 1.0), Color(0.35, 0.26, 0.17, 0.10)))
+				row.draw_rect(Rect2(0.0, 2.0, row.size.x, maxf(0.0, row.size.y - 4.0)), Color(0.58, 0.42, 0.24, 0.08))
+				row.draw_rect(Rect2(0.0, 8.0, 2.0, maxf(4.0, row.size.y - 16.0)), Color(0.68, 0.46, 0.25, 0.55))
+			row.draw_rect(Rect2(0.0, row.size.y - 1.0, row.size.x, 1.0), Color(0.35, 0.26, 0.17, 0.065)))
 
 
 func _setup_fps_segment() -> void:
@@ -827,15 +934,16 @@ func _refresh_fps_segment() -> void:
 		btn.add_theme_stylebox_override("pressed", active_box)
 		btn.add_theme_stylebox_override("hover_pressed", active_box)
 		btn.add_theme_stylebox_override("focus", focus_box)
-		var col := UI.SEAL_PRESSED if on else UI.MUTED
+		var col := UI.INK if on else NOTE_INK
 		btn.add_theme_color_override("font_color", col)
-		btn.add_theme_color_override("font_hover_color", UI.SEAL_PRESSED if on else UI.INK)
+		btn.add_theme_color_override("font_hover_color", UI.INK)
 		btn.add_theme_color_override("font_focus_color", col)
-		btn.add_theme_color_override("font_pressed_color", UI.SEAL_PRESSED)
-		btn.add_theme_color_override("font_hover_pressed_color", UI.SEAL_PRESSED)
+		btn.add_theme_color_override("font_pressed_color", UI.INK)
+		btn.add_theme_color_override("font_hover_pressed_color", UI.INK)
 
 
 func _style_bell_mute_button(button: Button) -> void:
+	button.set_meta("ui_custom_audio", true)
 	var norm := StyleBoxEmpty.new()
 	norm.content_margin_left = 2.0
 	norm.content_margin_right = 2.0
@@ -864,21 +972,27 @@ func _style_bell_mute_button(button: Button) -> void:
 
 
 func _style_quiet_seal_link(button: Button) -> void:
+	button.set_meta("ui_custom_audio", true)
+	if not button.has_meta("settings_link_audio"):
+		button.set_meta("settings_link_audio", true)
+		button.pressed.connect(func(): _play_sound("ink_brush"))
 	var norm := StyleBoxEmpty.new()
 	norm.content_margin_left = 8.0
 	norm.content_margin_right = 8.0
 	norm.content_margin_top = 3.0
 	norm.content_margin_bottom = 3.0
 	var hov := StyleBoxFlat.new()
-	hov.bg_color = Color(0.62, 0.26, 0.20, 0.08)
+	hov.bg_color = Color(0.56, 0.42, 0.28, 0.13)
 	hov.set_corner_radius_all(3)
 	hov.set_border_width_all(0)
+	hov.border_width_bottom = 1
+	hov.border_color = Color(0.62, 0.26, 0.20, 0.36)
 	hov.content_margin_left = 8.0
 	hov.content_margin_right = 8.0
 	hov.content_margin_top = 3.0
 	hov.content_margin_bottom = 3.0
 	var prs := StyleBoxFlat.new()
-	prs.bg_color = Color(0.62, 0.26, 0.20, 0.14)
+	prs.bg_color = Color(0.56, 0.42, 0.28, 0.14)
 	prs.set_corner_radius_all(3)
 	prs.set_border_width_all(0)
 	prs.content_margin_left = 8.0
@@ -889,10 +1003,39 @@ func _style_quiet_seal_link(button: Button) -> void:
 	button.add_theme_stylebox_override("hover", hov)
 	button.add_theme_stylebox_override("pressed", prs)
 	button.add_theme_stylebox_override("focus", UI.ornament("00000000", "9e4232", 3, "focus"))
-	button.add_theme_color_override("font_color", UI.SEAL)
-	button.add_theme_color_override("font_hover_color", UI.SEAL_PRESSED)
-	button.add_theme_color_override("font_focus_color", UI.SEAL_PRESSED)
+	button.add_theme_color_override("font_color", LINK_INK)
+	button.add_theme_color_override("font_hover_color", UI.SEAL)
+	button.add_theme_color_override("font_focus_color", UI.SEAL)
 	button.add_theme_color_override("font_pressed_color", UI.SEAL_PRESSED)
+
+
+static func _make_channel_icon() -> ImageTexture:
+	# 10x10 traditional acoustic wave / tuning-chime pixel glyph scaled 2x -> 20x20.
+	var pattern := [
+		"..........",
+		"......#...",
+		"..#....#..",
+		".#.#.#..#.",
+		".#.#..#.#.",
+		".#.#..#.#.",
+		".#.#.#..#.",
+		"..#....#..",
+		"......#...",
+		"..........",
+	]
+	var img := Image.create(20, 20, false, Image.FORMAT_RGBA8)
+	var c_ink := Color("593e18")
+	var c_brass := Color("b88c3d")
+	for y in 10:
+		var row: String = pattern[y]
+		for x in 10:
+			if row[x] != "#":
+				continue
+			var col := c_ink if x <= 3 else c_brass
+			for dy in 2:
+				for dx in 2:
+					img.set_pixel(x * 2 + dx, y * 2 + dy, col)
+	return ImageTexture.create_from_image(img)
 
 
 static func _make_bell_icon(muted := false) -> ImageTexture:
@@ -952,11 +1095,11 @@ static func _make_vernier_grabber(highlight := false) -> ImageTexture:
 	var pw := 7
 	var ph := 9
 	var img := Image.create(pw * 2, ph * 2, false, Image.FORMAT_RGBA8)
-	var c_rim := Color("593e18")
-	var c_hi := Color("fff2b8") if highlight else Color("f6dc8b")
-	var c_body := Color("e2b95c") if highlight else Color("cfa046")
-	var c_dark := Color("a67b2e")
-	var c_jewel := Color("c94834") if highlight else Color("9e3828")
+	var c_rim := Color("7a5b30")
+	var c_hi := Color("fff4c4") if highlight else Color("f6df98")
+	var c_body := Color("e2bc64") if highlight else Color("cfa652")
+	var c_dark := Color("a68038")
+	var c_jewel := Color("b84c3a") if highlight else Color("984434")
 	for y in ph:
 		var row: String = pattern[y]
 		for x in pw:
@@ -975,13 +1118,14 @@ static func _make_vernier_grabber(highlight := false) -> ImageTexture:
 
 
 static func _make_wood_toggle_bolt(on: bool) -> ImageTexture:
-	# 19x10 pixel cedar & vermilion sliding wooden shoji bolt scaled 2x -> 38x20!
+	# 19x10 pixel Kyoto moss-pine & ivory cedar sliding shoji bolt scaled 2x -> 38x20!
+	# Calm pine lacquer replaces loud vermilion on routine ON states, reducing visual hotspots.
 	var pw := 19
 	var ph := 10
 	var img := Image.create(pw * 2, ph * 2, false, Image.FORMAT_RGBA8)
-	var track_bg := Color("9c3e2e") if on else Color("d8ccb2")
-	var track_top := Color("6e281d") if on else Color("b8aa8d")
-	var track_bot := Color("ba5644") if on else Color("efe7d4")
+	var track_bg := Color("58745c") if on else Color("ddd2ba")
+	var track_top := Color("3e5442") if on else Color("bfb296")
+	var track_bot := Color("739077") if on else Color("f2ead8")
 	for y in ph:
 		for x in pw:
 			if (x == 0 or x == pw - 1) and (y == 0 or y == ph - 1):
@@ -992,9 +1136,9 @@ static func _make_wood_toggle_bolt(on: bool) -> ImageTexture:
 			elif y == ph - 1:
 				col = track_bot
 			elif y == 1:
-				col = track_bg.darkened(0.14)
+				col = track_bg.darkened(0.12)
 			elif on and x >= 3 and x <= 6 and y >= 4 and y <= 5:
-				col = Color("e8c474") # subtle warm brass notch inside open lacquer groove
+				col = Color("e0c47e") # subtle warm antique brass notch inside pine groove
 			for dy in 2:
 				for dx in 2:
 					img.set_pixel(x * 2 + dx, y * 2 + dy, col)
@@ -1003,15 +1147,15 @@ static func _make_wood_toggle_bolt(on: bool) -> ImageTexture:
 	var peg_r := 17 if on else 8
 	for y in range(1, ph - 1):
 		for x in range(peg_l, peg_r + 1):
-			var col := Color("f8f1df")
+			var col := Color("f9f3e3")
 			if y == 1:
-				col = Color("fffdf6")
+				col = Color("fffdf7")
 			elif y == ph - 2:
-				col = Color("c9b99a")
+				col = Color("cfc0a3")
 			elif x == peg_l or x == peg_r:
-				col = Color("dfd3b8")
+				col = Color("e4d9c0")
 			if x >= peg_l + 3 and x <= peg_r - 3 and y >= 4 and y <= 5:
-				col = Color("c49640") if on else Color("8b7355")
+				col = Color("b59048") if on else Color("968268")
 			for dy in 2:
 				for dx in 2:
 					img.set_pixel(x * 2 + dx, y * 2 + dy, col)
@@ -1032,15 +1176,20 @@ func _draw_editor_tray(box: VBoxContainer) -> void:
 	if not box.visible or box.size.x < 40.0 or box.size.y < 24.0:
 		return
 	var r := Rect2(0.0, 0.0, box.size.x, box.size.y)
-	box.draw_rect(r, Color("ebe0c7", 0.78))
-	box.draw_rect(Rect2(0.0, 0.0, r.size.x, 2.0), Color(0.24, 0.17, 0.10, 0.16))
+	box.draw_rect(r, Color("f3ead7", 0.92))
+	box.draw_rect(Rect2(0.0, 0.0, r.size.x, 1.5), Color(0.24, 0.17, 0.10, 0.10))
 	box.draw_rect(Rect2(0.0, r.size.y - 1.5, r.size.x, 1.5), Color(1.0, 0.98, 0.92, 0.60))
-	# Crimson calibration accent mark centered beside 天象校准 heading.
-	box.draw_rect(Rect2(14.0, 19.0, 5.0, 5.0), VERMILION)
-	box.draw_rect(Rect2(14.0, 35.0, r.size.x - 28.0, 1.0), Color(0.62, 0.26, 0.20, 0.22))
+	# Quiet bronze calibration mark centered beside 天象校准 heading.
+	box.draw_rect(Rect2(14.0, 19.5, 4.0, 4.0), QUIET_DOT)
+	box.draw_rect(Rect2(14.0, 35.0, r.size.x - 28.0, 1.0), INK_RULE)
 
 
 func _style_carved_option(opt: OptionButton) -> void:
+	opt.set_meta("ui_custom_audio", true)
+	if not opt.has_meta("settings_opt_audio"):
+		opt.set_meta("settings_opt_audio", true)
+		opt.pressed.connect(func(): _play_sound("ema_hover"))
+		opt.item_selected.connect(func(_idx: int): _play_sound("wood"))
 	var mk := func(hov: bool, prs: bool) -> StyleBox:
 		var s := CarvedOptionStyle.new()
 		s.hovered = hov
@@ -1096,20 +1245,25 @@ func _style_instrument_sliders() -> void:
 
 func _connect_controls() -> void:
 	for button in _switches():
-		button.toggled.connect(func(_value):
-			_sync_switches()
+		button.set_meta("ui_custom_audio", true)
+		button.toggled.connect(func(value: bool):
+			sync_switches()
+			_play_sound("bolt_on" if value else "bolt_off")
 			_update_local_previews())
+
+	_bind_vernier_slider_audio($Main/Body/Pages/Display/Content/VolumeRow/Slider, "volume", 5.0)
+	_bind_vernier_slider_audio(editor.get_node("CampTime/Slider"), "camp_time", 30.0)
 
 	$Main/Body/Pages/Display/Content/Scale/UiScale.item_selected.connect(func(index):
 		var scales := [1.0, 0.85, 0.70, 0.50]
 		_display_scale = scales[clampi(index, 0, scales.size() - 1)]
-		_play_sound("wood", -18.0)
 		_update_local_previews())
 
 	resized.connect(_arrange)
 	visibility_changed.connect(_arrange)
 	$Navigation/Body/AdvancedToggle.toggled.connect(func(enabled):
 		set_developer_mode(enabled)
+		_play_sound("brass_latch")
 		developer_changed.emit(enabled))
 
 	season_options.add_item("自动")
@@ -1132,8 +1286,10 @@ func _connect_controls() -> void:
 		var row: HBoxContainer = editor.get_node(String(channel).capitalize())
 		var slider: HSlider = row.get_node("Slider")
 		var auto_btn: Button = row.get_node("Auto")
+		auto_btn.set_meta("ui_custom_audio", true)
 		_style_auto_pill(auto_btn)
 		amount_rows[channel] = row
+		_bind_vernier_slider_audio(slider, channel, 2.0 if channel == "temperature" else 5.0)
 		slider.drag_started.connect(func(): dragging_amounts[channel] = false)
 		slider.value_changed.connect(func(amount):
 			row.get_node("Amount").text = _amount_text(channel, roundi(amount))
@@ -1152,25 +1308,32 @@ func _connect_controls() -> void:
 				atmosphere_chosen.emit(channel, roundi(slider.value)))
 		auto_btn.toggled.connect(func(automatic):
 			if advanced_open:
-				_play_sound("wood", -18.0)
+				_play_sound("wood")
 				atmosphere_chosen.emit(channel, null if automatic else roundi(slider.value)))
 
+	var apply_btn: Button = editor.get_node("DateRow/Apply")
+	apply_btn.set_meta("ui_custom_audio", true)
 	date_input.text_submitted.connect(func(_text): _apply_date())
-	editor.get_node("DateRow/Apply").pressed.connect(_apply_date)
+	apply_btn.pressed.connect(_apply_date)
 	editor.get_node("EditorHeader/ResetClimateAuto").pressed.connect(func():
-		_play_sound("wood", -18.0)
 		climate_reset_requested.emit())
 	$Main/Body/Pages/Display/Content/LayoutHeader/ResetDefaultsButton.pressed.connect(func():
-		_play_sound("wood", -18.0)
 		defaults_reset_requested.emit())
-	$Main/Body/Pages/Display/Content/Scale/FpsTray/Segment/Fps60.pressed.connect(func():
+	var fps60: Button = $Main/Body/Pages/Display/Content/Scale/FpsTray/Segment/Fps60
+	var fps30: Button = $Main/Body/Pages/Display/Content/Scale/FpsTray/Segment/Fps30
+	fps60.set_meta("ui_custom_audio", true)
+	fps30.set_meta("ui_custom_audio", true)
+	fps60.pressed.connect(func():
 		show_fps(60)
-		_play_sound("wood", -18.0)
+		_play_sound("wood")
 		fps_chosen.emit(60))
-	$Main/Body/Pages/Display/Content/Scale/FpsTray/Segment/Fps30.pressed.connect(func():
+	fps30.pressed.connect(func():
 		show_fps(30)
-		_play_sound("wood", -18.0)
+		_play_sound("wood")
 		fps_chosen.emit(30))
+	var econ_btn: Button = $Main/Body/Pages/Developer/Content/TestActions/EconomyToggle
+	econ_btn.set_meta("ui_custom_audio", true)
+	econ_btn.pressed.connect(func(): _play_sound("brass_latch"))
 
 
 func _update_local_previews() -> void:
@@ -1233,9 +1396,13 @@ func _apply_date() -> void:
 	var date := Calendar.parse_date(date_input.text)
 	editor.get_node("Error").visible = date.is_empty()
 	if not date.is_empty():
+		_play_sound("seal")
 		date_chosen.emit(date)
+	else:
+		_play_sound("locked_thud")
 
 
+## Shows or hides developer controls (`天象校准` and the `开发工具` folio) without emitting `developer_changed`.
 func set_developer_mode(enabled: bool) -> void:
 	advanced_open = enabled
 	$Navigation/Body/AdvancedToggle.set_pressed_no_signal(enabled)
@@ -1246,22 +1413,33 @@ func set_developer_mode(enabled: bool) -> void:
 	_arrange()
 
 
+## Updates the unified Almanac tear-off calendar, deduplicated conditions, solar-term blessing, and climate dropdowns.
 func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	displayed_date = String(state.date)
 	_last_season = int(state.season)
 	_last_weather = int(state.weather)
 	var d := Calendar.date_dict(int(state.day))
 	var term_name := String(state.get("solar_term_name", ""))
-	almanac.get_node("Summary/Calendar/Date/Month").text = "第 %d 年 · %s" % [int(d.year), Calendar.SEASONS[int(d.season)]]
+	almanac.get_node("Summary/Calendar/Date/Month").text = "第 %d 年 · %s" % [int(d.year), Calendar.SEASONS[_last_season]]
 	almanac.get_node("Summary/Calendar/Date/Day").text = "%02d" % int(d.day)
-	var cond_parts := [Calendar.SEASONS[_last_season]]
+	# Avoid repeating the season name already shown on the tear-off calendar header.
+	var cond_parts: PackedStringArray = []
 	if not term_name.is_empty():
 		cond_parts.append(term_name)
 	var occ_name := String(state.get("occasion_name", ""))
 	if not occ_name.is_empty():
 		cond_parts.append(occ_name)
-	cond_parts.append(Calendar.WEATHERS[_last_weather].name)
+	cond_parts.append(String(Calendar.WEATHERS[_last_weather].name))
 	almanac.get_node("Summary/Report/Conditions").text = " · ".join(cond_parts)
+	var blessing := Calendar.climate_blessing_at(int(state.day), _last_season, _last_weather, 720.0, String(state.get("festival_id", "")), String(state.get("special_event_id", "")))
+	var bl_lbl: Label = almanac.get_node("BlessingLine")
+	var bl_title := String(blessing.get("title", ""))
+	if not bl_title.is_empty():
+		var bl_short := String(blessing.get("short", ""))
+		bl_lbl.text = "今日加成：%s · %s" % [bl_title, bl_short] if not bl_short.is_empty() else ("今日加成：%s" % bl_title)
+		bl_lbl.visible = true
+	else:
+		bl_lbl.visible = false
 	if is_instance_valid(weather_icon):
 		weather_icon.weather = _last_weather
 	if not date_input.has_focus():
@@ -1271,21 +1449,24 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	season_options.select(season + 1)
 	weather_options.select(weather + 1)
 	if is_instance_valid(folio_plate):
-		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed)
+		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
 
 func _amount_text(channel: String, amount: int) -> String:
 	return "%d °C" % amount if channel == "temperature" else "%d%%" % amount
 
 
+## Updates wind readout, developer atmosphere sliders/auto pills, and left-folio precipitation micro-scene.
 func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, temperature: float) -> void:
 	_last_wind = wind
 	_last_temp = temperature
+	_last_rain_norm = clampf(rates.x / Calendar.MAX_RAIN, 0.0, 1.0)
+	_last_snow_norm = clampf(rates.y / Calendar.MAX_SNOW, 0.0, 1.0)
 	var auto_values := {
 		"temperature": roundi(temperature),
 		"wind": roundi(absf(wind) * 100),
-		"rain": roundi(rates.x / Calendar.MAX_RAIN * 100),
-		"snow": roundi(rates.y / Calendar.MAX_SNOW * 100),
+		"rain": roundi(_last_rain_norm * 100.0),
+		"snow": roundi(_last_snow_norm * 100.0),
 	}
 	var wind_text := "无风" if auto_values.wind == 0 else "%s · 风力 %d%%" % ["向左吹" if wind < 0.0 else "向右吹", auto_values.wind]
 	almanac.get_node("Summary/Report/Wind").text = wind_text
@@ -1301,15 +1482,16 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		automatic.set_pressed_no_signal(not overrides.has(channel))
 		automatic.tooltip_text = "恢复自动调节" if overrides.has(channel) else "锁定当前手动数值"
 	if is_instance_valid(folio_plate):
-		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed)
+		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
 
+## Updates the Almanac clock/temperature readout and left-folio sundial arc position.
 func show_time(clock: String, temperature: float) -> void:
 	_last_clock = clock
 	_last_temp = temperature
-	almanac.get_node("Summary/Report/DateTime").text = "营地时间 %s · 气温 %.1f °C" % [clock, snappedf(temperature, 0.1)]
+	almanac.get_node("Summary/Report/DateTime").text = "%s · 气温 %.1f °C" % [clock, snappedf(temperature, 0.1)]
 	if is_instance_valid(folio_plate):
-		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed)
+		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
 
 func _mount_occasion_preview_selector() -> void:
@@ -1340,30 +1522,15 @@ func _mount_occasion_preview_selector() -> void:
 	occasion_options.custom_minimum_size = Vector2(204, 0)
 	occasion_options.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	occasion_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var opt_norm := CarvedOptionStyle.new()
-	opt_norm.content_margin_left = 10.0
-	opt_norm.content_margin_right = 24.0
-	opt_norm.content_margin_top = 4.0
-	opt_norm.content_margin_bottom = 5.0
-	var opt_hov := CarvedOptionStyle.new()
-	opt_hov.hovered = true
-	opt_hov.content_margin_left = 10.0
-	opt_hov.content_margin_right = 24.0
-	opt_hov.content_margin_top = 4.0
-	opt_hov.content_margin_bottom = 5.0
-	occasion_options.add_theme_stylebox_override("normal", opt_norm)
-	occasion_options.add_theme_stylebox_override("hover", opt_hov)
-	occasion_options.add_theme_stylebox_override("pressed", opt_hov)
-	occasion_options.add_theme_color_override("font_color", UI.INK)
-	occasion_options.add_theme_color_override("font_hover_color", UI.INK)
-	occasion_options.add_theme_color_override("font_pressed_color", UI.SEAL_PRESSED)
+	occasion_options.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_style_carved_option(occasion_options)
 	row.add_child(occasion_options)
 
 	var hint := Label.new()
 	hint.text = "支持 8 大节假日与 4 类特殊事件即时试看"
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.theme_type_variation = "CaptionLabel"
-	hint.add_theme_color_override("font_color", UI.MUTED)
+	hint.add_theme_color_override("font_color", NOTE_INK)
 	row.add_child(hint)
 
 	_occasion_entries = [{"fest": "", "ev": ""}]
@@ -1380,6 +1547,7 @@ func _mount_occasion_preview_selector() -> void:
 			occasion_chosen.emit(String(entry.fest), String(entry.ev)))
 
 
+## Selects the matching festival/special-event override in the developer climate preview dropdown.
 func show_occasion(fest_override: String, ev_override: String) -> void:
 	if occasion_options == null:
 		return
@@ -1468,33 +1636,56 @@ func _arrange() -> void:
 		main_panel.queue_redraw()
 
 
-func step_section(delta: int) -> void:
-	var count := sections.size() if advanced_open else mini(4, sections.size())
+## Steps forward (`+1`) or backward (`-1`) across currently visible folio sections (wrapping around).
+func step_section(delta: int) -> bool:
+	var count := 5 if advanced_open else 4
 	if count <= 1:
-		return
+		return false
 	var next_idx := posmod(selected_section + delta, count)
+	if next_idx == selected_section:
+		return false
 	select_section(next_idx, false)
+	return true
 
 
+## Activates a folio section by index (`0..4`). Pass `silent = true` to suppress paper sound and turn motion.
 func select_section(index: int, silent := false) -> void:
 	if index < 0 or index >= sections.size():
 		return
 	if index == 4 and not advanced_open:
 		return
+	var prev_idx := selected_section
 	var changed := index != selected_section
 	selected_section = index
+	if _flip_tween != null and _flip_tween.is_running():
+		_flip_tween.kill()
 	for i in sections.size():
-		sections[i].visible = i == index
+		var sec: Control = sections[i]
+		sec.visible = i == index
+		sec.modulate.a = 1.0
+		if sec.get_child_count() > 0:
+			var body := sec.get_child(0) as Control
+			if body != null:
+				body.position.x = 0.0
 		nav_buttons[i].set_pressed_no_signal(i == index)
 	if is_instance_valid(folio_plate):
 		folio_plate.set_section(index)
 	_arrange()
 	if changed and not silent:
-		_play_sound("paper", -18.0)
-		if _motion_feedback != null and _motion_feedback.has_method("reveal") and _motion_enabled and not _display_reduced:
-			_motion_feedback.reveal(sections[index], 0.12)
+		_play_sound("volume_turn")
+		if _motion_enabled and not _display_reduced and is_inside_tree():
+			var target: Control = sections[index]
+			var body := target.get_child(0) as Control if target.get_child_count() > 0 else null
+			var dir := 1.0 if index > prev_idx else -1.0
+			target.modulate.a = 0.65
+			_flip_tween = create_tween().set_parallel(true)
+			_flip_tween.tween_property(target, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			if body != null:
+				body.position.x = dir * 6.0
+				_flip_tween.tween_property(body, "position:x", 0.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+## Switches to the section owning `control` (enabling developer mode if needed) and scrolls it into view.
 func reveal_control(control: Control) -> void:
 	# Allows deep links and keyboard helpers to reveal the real category first.
 	for i in sections.size():
@@ -1506,7 +1697,8 @@ func reveal_control(control: Control) -> void:
 			return
 
 
-func _sync_switches() -> void:
+## Refreshes label text and font colors on all Settings wooden toggle bolts after programmatic state updates.
+func sync_switches() -> void:
 	var paired_labels := {
 		$Main/Body/Pages/Display/Content/Pinned/DockPinned: "营地",
 		$Main/Body/Pages/Display/Content/Pinned/Value: "管理窗",
@@ -1517,11 +1709,15 @@ func _sync_switches() -> void:
 		UI.Typography.apply(button, &"caption")
 		if paired_labels.has(button):
 			button.text = paired_labels[button]
-			var pcol := UI.INK if button.button_pressed else UI.MUTED
+			var pcol := UI.INK if button.button_pressed else NOTE_INK
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, pcol)
 		else:
 			button.text = "已开启" if button.button_pressed else "已关闭"
-			var color := UI.GREEN if button.button_pressed else UI.MUTED
+			var color := UI.GREEN if button.button_pressed else NOTE_INK
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, color)
+
+
+func _sync_switches() -> void:
+	sync_switches()

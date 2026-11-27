@@ -62,9 +62,19 @@ var _door_open_amount := 0.0
 var _cart_phase := 0.15
 var _applied_store_key := ""
 var _applied_recruit_key := ""
-var _hover_weights := {"expansion": 0.0, "store": 0.0, "visitors": 0.0}
+var _hover_weights := {"expansion": 0.0, "store": 0.0, "visitors": 0.0, "neighbors": 0.0, "shop": 0.0}
 var _lantern_pulse := [0.0, 0.0]
 var _basin_ripple := 0.0
+var caravan_active := false
+var caravan_offers_left := 0
+var ritual_active := false
+var ritual_claimed := false
+var ritual_id := ""
+var ritual_title := ""
+var ritual_verb := ""
+var _hovered_prop := ""
+var _ritual_fx_timer := 0.0
+var _ritual_particles: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -187,6 +197,36 @@ func visitors_anchor() -> Vector2:
 	# so they stay clear of hanging eave lanterns, vertical signboard, and the lower plaque.
 	var rr := recruit_rect()
 	return Vector2(rr.position.x + rr.size.x * 0.16, floor_y() + 6.0)
+
+
+## Foreground courtyard tea-bench & lantern landmark ("町街茶亭") — right foreground hotspot!
+func neighbors_rect() -> Rect2:
+	if solo_hall_mode or size.x < 240.0 or size.y < 200.0:
+		return Rect2()
+	var hr := house_rect()
+	var rr := recruit_rect()
+	var fy := floor_y()
+	var w := 104.0
+	var h := 64.0
+	var cx := floorf(lerpf(hr.end.x, rr.position.x, 0.36) / 2.0) * 2.0
+	cx = clampf(cx, hr.end.x + 24.0, maxf(hr.end.x + 24.0, rr.position.x - w * 0.5 - 16.0))
+	var top_y := floorf(minf(size.y - h - 6.0, fy + 34.0) / 2.0) * 2.0
+	return Rect2(cx - w * 0.5, top_y, w, h)
+
+
+## Permanent foreground courtyard Edo merchant stall ("万屋货摊") — left foreground mirror of "町街茶亭"!
+func shop_stall_rect() -> Rect2:
+	if solo_hall_mode or size.x < 240.0 or size.y < 200.0:
+		return Rect2()
+	var dr := depot_rect()
+	var hr := house_rect()
+	var fy := floor_y()
+	var w := 108.0
+	var h := 68.0
+	var cx := floorf(lerpf(dr.end.x, hr.position.x, 0.58) / 2.0) * 2.0
+	cx = clampf(cx, dr.end.x + 12.0, maxf(dr.end.x + 12.0, hr.position.x - w * 0.5 - 8.0))
+	var top_y := floorf(minf(size.y - h - 6.0, fy + 30.0) / 2.0) * 2.0
+	return Rect2(cx - w * 0.5, top_y, w, h)
 
 
 func _bind_pack_masks(mat: ShaderMaterial, pack: Dictionary) -> void:
@@ -390,7 +430,7 @@ func set_level(value: int) -> void:
 		upgrade_flash = 0.0
 		build_anim = 0.0
 	_update_light()
-	tooltip_text = "%s · Lv.%d\n点击本阵主殿进入营建" % [stage_name(), level]
+	tooltip_text = "%s · Lv.%d\n点击进入主殿" % [stage_name(), level]
 	_request_redraw()
 
 
@@ -418,6 +458,43 @@ func _apply_hq_texture() -> void:
 	_arrange()
 
 
+func set_hub_state(hub: Dictionary) -> void:
+	var c_act := bool(hub.get("caravan_active", false))
+	var c_left := 0
+	for offer in hub.get("caravan_offers", []):
+		if offer is Dictionary and not bool(offer.get("bought", false)):
+			c_left += 1
+	var r_act := bool(hub.get("ritual_active", false))
+	var r_clm := bool(hub.get("ritual_claimed", false))
+	var r_id := String(hub.get("ritual_id", ""))
+	var r_title := String(hub.get("ritual_title", ""))
+	var r_verb := String(hub.get("ritual_verb", ""))
+	var changed := (
+		caravan_active != c_act
+		or caravan_offers_left != c_left
+		or ritual_active != r_act
+		or ritual_claimed != r_clm
+		or ritual_id != r_id
+		or ritual_title != r_title
+		or ritual_verb != r_verb
+	)
+	caravan_active = c_act
+	caravan_offers_left = c_left
+	ritual_active = r_act
+	ritual_claimed = r_clm
+	ritual_id = r_id
+	ritual_title = r_title
+	ritual_verb = r_verb
+	if changed:
+		_request_redraw()
+
+
+func set_hovered_prop(prop: String) -> void:
+	if _hovered_prop != prop:
+		_hovered_prop = prop
+		_request_redraw()
+
+
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	if not enabled:
@@ -427,6 +504,8 @@ func set_motion_enabled(enabled: bool) -> void:
 		_door_open_amount = 0.0
 		_lantern_pulse = [0.0, 0.0]
 		_basin_ripple = 0.0
+		_ritual_fx_timer = 0.0
+		_ritual_particles.clear()
 		for k in _hover_weights:
 			_hover_weights[k] = 1.0 if hovered_zone == k else 0.0
 	_sync_hover_materials()
@@ -447,6 +526,13 @@ func _process(delta: float) -> void:
 	_lantern_pulse[0] = maxf(0.0, float(_lantern_pulse[0]) - delta * 1.45)
 	_lantern_pulse[1] = maxf(0.0, float(_lantern_pulse[1]) - delta * 1.45)
 	_basin_ripple = maxf(0.0, _basin_ripple - delta * 1.65)
+	_ritual_fx_timer = maxf(0.0, _ritual_fx_timer - delta)
+	for i in range(_ritual_particles.size() - 1, -1, -1):
+		var pt: Dictionary = _ritual_particles[i]
+		pt["age"] = float(pt.age) + delta
+		pt["pos"] = Vector2(pt.pos) + Vector2(pt.vel) * delta
+		if float(pt.age) >= float(pt.life):
+			_ritual_particles.remove_at(i)
 	var target_door := 1.0 if (hovered_zone == "expansion" or solo_hall_mode) else 0.0
 	_door_open_amount = move_toward(_door_open_amount, target_door, delta * 5.0)
 	_cart_phase = fposmod(_cart_phase + delta * 0.095, 1.0)
@@ -776,9 +862,62 @@ func _draw_foreground_overlay() -> void:
 			var anchor := _sprite_to_screen(recruit_sprite, float(ProceduralBuildings.RECRUIT_W), float(ProceduralBuildings.RECRUIT_H), Vector2(r_lanterns[idx]))
 			_draw_hanging_lantern(ov, anchor, 20 + idx, r_plq, night_air, dark, t, float(_hover_weights["visitors"]), true)
 
+	# 3b. Foreground "町街茶亭" wooden tea bench, warm amber lantern post & lounging ginger cat (4th landmark!)
+	if not solo_hall_mode and storehouse_sprite != null and storehouse_sprite.visible:
+		var nr := neighbors_rect()
+		if nr.size.x > 40.0:
+			var hov_n := float(_hover_weights.get("neighbors", 0.0))
+			var bx := floorf((nr.position.x + 18.0) / 2.0) * 2.0
+			var by := floorf((nr.position.y + 24.0) / 2.0) * 2.0
+			var bw := 66.0
+			# Soft ground shadow
+			ov.draw_rect(Rect2(bx - 4.0, by + 16.0, bw + 20.0, 6.0), Color(0.06, 0.04, 0.03, 0.30))
+			if hov_n > 0.02:
+				_draw_soft_halo(ov, Vector2(bx + bw * 0.5, by + 6.0), 42.0, Color(1.0, 0.80, 0.38), hov_n * 0.42)
+			# Wooden tea bench with vermilion cloth drape
+			var wd_dk := Color("3b2719").darkened(dark * 0.36)
+			var wd_md := Color("63432c").darkened(dark * 0.34)
+			var cloth := Color("a83e2e").darkened(dark * 0.32).lightened(hov_n * 0.12)
+			var cloth_hi := Color("cc5742").darkened(dark * 0.30).lightened(hov_n * 0.14)
+			ov.draw_rect(Rect2(bx + 6.0, by + 10.0, 6.0, 10.0), wd_dk)
+			ov.draw_rect(Rect2(bx + bw - 12.0, by + 10.0, 6.0, 10.0), wd_dk)
+			ov.draw_rect(Rect2(bx, by, bw, 12.0), cloth)
+			ov.draw_rect(Rect2(bx, by, bw, 3.0), cloth_hi)
+			# Tea tray & cup with gentle steam on bench
+			ov.draw_rect(Rect2(bx + 12.0, by - 4.0, 14.0, 4.0), wd_md)
+			ov.draw_rect(Rect2(bx + 15.0, by - 8.0, 6.0, 4.0), Color("e6e4d8").darkened(dark * 0.25))
+			if motion_enabled and not severe:
+				var st_ph := fposmod(t * 0.55, 1.0)
+				ov.draw_rect(Rect2(bx + 17.0 + sin(st_ph * 5.0) * 1.5, by - 10.0 - st_ph * 10.0, 2.0, 2.0), Color(0.96, 0.94, 0.88, sin(st_ph * PI) * 0.55))
+			# Snoozing ginger cat 蜜柑 curled on the right end of the tea bench!
+			if not severe and rain_rate < 0.15:
+				var cat_x := bx + bw - 22.0
+				var cat_y := by - 6.0
+				var tail_w := (2.0 if sin(t * 2.8) > 0.0 else 0.0) if motion_enabled else 0.0
+				ov.draw_rect(Rect2(cat_x, cat_y, 12.0, 6.0), Color("d9823b").darkened(dark * 0.28))
+				ov.draw_rect(Rect2(cat_x + 2.0, cat_y - 2.0, 2.0, 2.0), Color("d9823b").darkened(dark * 0.28))
+				ov.draw_rect(Rect2(cat_x + 6.0, cat_y - 2.0, 2.0, 2.0), Color("d9823b").darkened(dark * 0.28))
+				ov.draw_rect(Rect2(cat_x + 12.0, cat_y + 2.0 - tail_w, 4.0, 2.0), Color("f5e5c8").darkened(dark * 0.25))
+			# Warm wooden lantern post standing beside the right edge of the bench
+			var post_x := bx + bw + 8.0
+			ov.draw_rect(Rect2(post_x, by - 24.0, 4.0, 44.0), wd_dk)
+			ov.draw_rect(Rect2(post_x - 8.0, by - 24.0, 12.0, 3.0), wd_md)
+			_draw_hanging_lantern(ov, Vector2(post_x - 6.0, by - 21.0), 33, maxf(lantern_lit, 0.45 + hov_n * 0.55), maxf(night_air, 0.35 + hov_n * 0.5), dark, t, hov_n, true)
+
+	# 3c. Permanent Left-Foreground "万屋货摊" Edo Merchant Stall (mirrors "町街茶亭" on the right!)
+	if not solo_hall_mode and storehouse_sprite != null and storehouse_sprite.visible:
+		_draw_shop_stall(ov, dark, lantern_lit, night_air, t)
+
 	# 4. Live Courtyard Mini Resource Handcart rolling toward the Kura Storehouse
 	if not solo_hall_mode and not severe and not is_late and storehouse_sprite != null and storehouse_sprite.visible:
 		_draw_courtyard_cart(ov, fy + 22.0, cx - 20.0, storehouse_sprite.position.x + storehouse_sprite.size.x * 0.40)
+
+	# 4b. Diegetic Festival/Event Courtyard Ritual Prop (strictly on-demand; Caravan is integrated into 万屋货摊!)
+	if not solo_hall_mode:
+		if ritual_active and not ritual_id.is_empty():
+			_draw_ritual_prop(ov, dark, lantern_lit, night_air, t)
+		if not _ritual_particles.is_empty():
+			_draw_ritual_particles(ov)
 
 	# 5. Crisp pixel ground selection brackets on hovered building
 	if hovered_zone in ["expansion", "store", "visitors"] and not solo_hall_mode:
@@ -909,9 +1048,194 @@ func tsukubai_rect() -> Rect2:
 	return Rect2(bx - 16.0, fy - 12.0, 34.0, 28.0)
 
 
+func _draw_shop_stall(ov: Control, dark: float, lantern_lit: float, night_air: float, t: float) -> void:
+	var r := shop_stall_rect()
+	if r.size.x <= 40.0:
+		return
+	var hov := float(_hover_weights.get("shop", 0.0))
+	var bx := floorf((r.position.x + 10.0) / 2.0) * 2.0
+	var by := floorf((r.position.y + 10.0) / 2.0) * 2.0
+	var w := 88.0
+	var h := 40.0
+	# Soft ground shadow & warm merchant hover halo
+	ov.draw_rect(Rect2(bx - 6.0, by + h - 2.0, w + 14.0, 6.0), Color(0.06, 0.04, 0.03, 0.34))
+	if hov > 0.02:
+		_draw_soft_halo(ov, Vector2(bx + w * 0.5, by + h * 0.45), 48.0, Color(1.0, 0.82, 0.42), hov * 0.44)
+	var wd_dk := Color("3b2719").darkened(dark * 0.34)
+	var wd_md := Color("6e4a2e").darkened(dark * 0.30).lightened(hov * 0.12)
+	var wd_hi := Color("946740").darkened(dark * 0.28).lightened(hov * 0.14)
+	var indigo := Color("2f4c6e").darkened(dark * 0.26).lightened(hov * 0.12)
+	var indigo_dk := Color("20364f").darkened(dark * 0.26)
+	var cream := Color("f0e4c8").darkened(dark * 0.26).lightened(hov * 0.08)
+	var gold := Color("e6b84c").darkened(dark * 0.18).lightened(hov * 0.10)
+	var seal := Color("b83c2c").darkened(dark * 0.26).lightened(hov * 0.10)
+	# Timber frame posts, back shelf shadow & warm cedar counter
+	ov.draw_rect(Rect2(bx + 6.0, by + 10.0, w - 12.0, 14.0), Color(0.14, 0.10, 0.07, 0.52))
+	ov.draw_rect(Rect2(bx + 4.0, by + 8.0, 4.0, h - 8.0), wd_dk)
+	ov.draw_rect(Rect2(bx + w - 8.0, by + 8.0, 4.0, h - 8.0), wd_dk)
+	ov.draw_rect(Rect2(bx + 6.0, by + 24.0, w - 12.0, 14.0), wd_md)
+	ov.draw_rect(Rect2(bx + 4.0, by + 22.0, w - 8.0, 4.0), wd_hi)
+	ov.draw_rect(Rect2(bx + 8.0, by + 28.0, w - 16.0, 2.0), wd_dk)
+	# Indigo & cream striped Edo cloth canopy awning with scalloped edge
+	for i in range(6):
+		var sx := bx + float(i) * 14.0 + 2.0
+		var stripe_c := indigo if i % 2 == 0 else cream
+		ov.draw_rect(Rect2(sx, by, 14.0, 9.0), stripe_c)
+		var sway_y := 1.0 if (motion_enabled and sin(t * 2.2 + float(i) * 0.7) > 0.25) else 0.0
+		ov.draw_rect(Rect2(sx + 2.0, by + 9.0, 10.0, 2.0 + sway_y), stripe_c.darkened(0.14))
+	# Hanging 3-panel indigo noren curtain under the eave with golden coin crest
+	for n_i in range(3):
+		var nx := bx + 14.0 + float(n_i) * 20.0
+		ov.draw_rect(Rect2(nx, by + 11.0, 16.0, 8.0), indigo_dk)
+		ov.draw_rect(Rect2(nx + 1.0, by + 11.0, 14.0, 7.0), indigo)
+		if n_i == 1:
+			ov.draw_rect(Rect2(nx + 5.0, by + 13.0, 6.0, 4.0), gold)
+			ov.draw_rect(Rect2(nx + 7.0, by + 14.0, 2.0, 2.0), indigo_dk)
+	# Curated miniature wares on the cedar counter (gold pouch, jade tea jar, crimson scroll, lacquer box)
+	ov.draw_rect(Rect2(bx + 12.0, by + 16.0, 10.0, 6.0), gold)
+	ov.draw_rect(Rect2(bx + 15.0, by + 14.0, 4.0, 2.0), seal)
+	ov.draw_rect(Rect2(bx + 28.0, by + 15.0, 10.0, 7.0), Color("5a9480").darkened(dark * 0.24))
+	ov.draw_rect(Rect2(bx + 30.0, by + 13.0, 6.0, 2.0), Color("a8d9c4").darkened(dark * 0.20))
+	ov.draw_rect(Rect2(bx + 44.0, by + 17.0, 14.0, 5.0), seal)
+	ov.draw_rect(Rect2(bx + 48.0, by + 17.0, 6.0, 5.0), gold)
+	ov.draw_rect(Rect2(bx + 62.0, by + 15.0, 12.0, 7.0), Color("8c5d36").darkened(dark * 0.24))
+	# Festive bunting sparks & subtle ambient glow when Caravan Market visits 万屋!
+	if caravan_active:
+		if caravan_offers_left > 0:
+			_draw_soft_halo(ov, Vector2(bx + w * 0.5, by + h * 0.40), 46.0, Color(1.0, 0.84, 0.42), 0.16 + hov * 0.24)
+		for f_i in range(5):
+			var fx := bx + 10.0 + float(f_i) * 16.0
+			ov.draw_rect(Rect2(fx, by - 3.0, 6.0, 3.0), seal if f_i % 2 == 0 else gold)
+	# Warm hanging merchant lantern on right timber post (glows richly at dusk/night & on hover!)
+	_draw_hanging_lantern(ov, Vector2(bx + w - 4.0, by + 10.0), 47, maxf(lantern_lit, 0.50 + hov * 0.50), maxf(night_air, 0.35 + hov * 0.50), dark, t, hov, true)
+
+
+func ritual_prop_rect() -> Rect2:
+	if solo_hall_mode or not ritual_active or ritual_id.is_empty() or size.x < 320.0 or size.y < 200.0:
+		return Rect2()
+	var rr := recruit_rect()
+	var fy := floor_y()
+	var w := 104.0
+	var h := 66.0
+	var cx := floorf(clampf(rr.position.x + rr.size.x * 0.44, size.x * 0.78, maxf(size.x * 0.78, size.x - w * 0.5 - 24.0)) / 2.0) * 2.0
+	var top_y := floorf(minf(size.y - h - 6.0, fy + 30.0) / 2.0) * 2.0
+	return Rect2(cx - w * 0.5, top_y, w, h)
+
+
+func trigger_ritual_celebration(oc_id: String = "") -> void:
+	var key := oc_id if not oc_id.is_empty() else ritual_id
+	_ritual_fx_timer = 2.4
+	if not motion_enabled:
+		_request_redraw()
+		return
+	var rr := ritual_prop_rect()
+	var origin := rr.get_center() if rr.size.x > 10.0 else Vector2(center_x(), floor_y() + 20.0)
+	var palette: Array[Color] = [Color("ffe399"), Color("f5b651"), Color("fff5d1")]
+	var rise_mode := true
+	if key in ["hanami"]:
+		palette = [Color("f9c4d2"), Color("fce0e8"), Color("f09db4")]
+		rise_mode = false
+	elif key in ["starlight_watch", "tanabata", "mid_autumn"]:
+		palette = [Color("b4e1ff"), Color("fff3c4"), Color("d9f0ff")]
+	elif key in ["christmas", "new_year"]:
+		palette = [Color("fff7de"), Color("f2d072"), Color("d4eeff")]
+	elif key in ["halloween", "bonfire_feast", "summer_matsuri", "new_years_eve"]:
+		palette = [Color("ffad4d"), Color("ffe082"), Color("f06c3e")]
+	for i in range(28):
+		var spread_x := (float(i) / 27.0 - 0.5) * 420.0 + sin(float(i) * 3.7) * 36.0
+		var start_p := Vector2(clampf(origin.x + spread_x * 0.35, 40.0, maxf(60.0, size.x - 40.0)), origin.y - float(i % 5) * 8.0)
+		var vel := Vector2(sin(float(i) * 2.3) * 28.0, (-48.0 - float(i % 6) * 14.0) if rise_mode else (-26.0 - float(i % 4) * 10.0))
+		if not rise_mode:
+			start_p.y = clampf(origin.y - 120.0 - float(i % 6) * 24.0, 24.0, origin.y)
+			vel = Vector2(18.0 + sin(float(i) * 1.9) * 24.0, 24.0 + float(i % 5) * 8.0)
+		_ritual_particles.append({
+			"pos": start_p,
+			"vel": vel,
+			"col": palette[i % palette.size()],
+			"size": 6.0 if (key == "lantern_night" and i % 3 == 0) else (4.0 if i % 2 == 0 else 2.0),
+			"age": -float(i % 5) * 0.06,
+			"life": 1.65 + float(i % 4) * 0.30,
+			"lantern": key == "lantern_night" and i % 3 == 0,
+		})
+	if _ritual_particles.size() > 64:
+		_ritual_particles = _ritual_particles.slice(_ritual_particles.size() - 64)
+	_request_redraw()
+
+
+func _draw_ritual_prop(ov: Control, dark: float, lantern_lit: float, night_air: float, t: float) -> void:
+	var r := ritual_prop_rect()
+	if r.size.x <= 10.0:
+		return
+	var hov := 1.0 if _hovered_prop == "festival_ritual" else 0.0
+	var cx := floorf(r.get_center().x / 2.0) * 2.0
+	var base_y := floorf((r.end.y - 16.0) / 2.0) * 2.0
+	# Soft ground shadow & restrained unclaimed gold shimmer
+	ov.draw_rect(Rect2(cx - 24.0, base_y + 2.0, 48.0, 5.0), Color(0.06, 0.04, 0.03, 0.34))
+	var glow_str := (0.34 + 0.14 * sin(t * 2.8) if motion_enabled else 0.36) if not ritual_claimed else 0.10
+	if hov > 0.01 or not ritual_claimed or _ritual_fx_timer > 0.01:
+		_draw_soft_halo(ov, Vector2(cx, base_y - 14.0), 42.0, Color(1.0, 0.84, 0.44), maxf(glow_str, hov * 0.42 + clampf(_ritual_fx_timer, 0.0, 0.5)))
+	var wd_dk := Color("3b2617").darkened(dark * 0.32)
+	var wd_md := Color("69452a").darkened(dark * 0.28).lightened(hov * 0.10)
+	var gold_c := Color("f0c45c").darkened(dark * 0.16)
+	var warm_c := Color("ffe594")
+	if ritual_id in ["bonfire_feast", "summer_matsuri", "new_years_eve", "halloween"]:
+		# Ceremonial iron brazier & crackling flame
+		ov.draw_rect(Rect2(cx - 14.0, base_y - 10.0, 28.0, 12.0), Color("2f2b28").darkened(dark * 0.25))
+		ov.draw_rect(Rect2(cx - 16.0, base_y - 14.0, 32.0, 4.0), Color("4d4640").darkened(dark * 0.22))
+		var fl_h := (12.0 + 4.0 * sin(t * 6.5)) if motion_enabled else 14.0
+		ov.draw_rect(Rect2(cx - 8.0, base_y - 14.0 - fl_h, 16.0, fl_h), Color("eb6a2c"))
+		ov.draw_rect(Rect2(cx - 4.0, base_y - 12.0 - fl_h * 0.72, 8.0, fl_h * 0.72), warm_c)
+	elif ritual_id in ["starlight_watch", "tanabata", "mid_autumn"]:
+		# Brass astrolabe / moon-viewing offering stand (三方供台)
+		ov.draw_rect(Rect2(cx - 12.0, base_y - 12.0, 24.0, 12.0), wd_md)
+		ov.draw_rect(Rect2(cx - 16.0, base_y - 16.0, 32.0, 4.0), wd_md.lightened(0.14))
+		ov.draw_rect(Rect2(cx - 6.0, base_y - 24.0, 12.0, 8.0), Color("b8e0ff"))
+		ov.draw_rect(Rect2(cx - 4.0, base_y - 26.0, 8.0, 4.0), warm_c)
+	else:
+		# Ceremonial lantern stand / festival shrine table (放灯台 / 岁时祭案)
+		ov.draw_rect(Rect2(cx - 14.0, base_y - 12.0, 28.0, 12.0), wd_dk)
+		ov.draw_rect(Rect2(cx - 18.0, base_y - 16.0, 36.0, 4.0), wd_md)
+		var sway := (2.0 * sin(t * 2.4)) if motion_enabled else 0.0
+		ov.draw_rect(Rect2(cx - 8.0 + sway * 0.4, base_y - 30.0, 16.0, 14.0), Color("d94a36").darkened(dark * 0.20))
+		ov.draw_rect(Rect2(cx - 4.0 + sway * 0.4, base_y - 28.0, 8.0, 10.0), warm_c)
+		ov.draw_rect(Rect2(cx - 6.0 + sway * 0.4, base_y - 32.0, 12.0, 2.0), gold_c)
+	if not ritual_claimed:
+		var sp_y := base_y - 36.0 + (sin(t * 4.0) * 2.0 if motion_enabled else 0.0)
+		ov.draw_rect(Rect2(cx - 2.0, floorf(sp_y / 2.0) * 2.0, 4.0, 4.0), Color("fff3bd"))
+	var fnt: Font = preload("res://scripts/views/typography.gd").CAPTION
+	var txt := ritual_verb if not ritual_verb.is_empty() else "节庆"
+	var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var tx := floorf(cx - tw * 0.5)
+	var ty := base_y + 16.0
+	ov.draw_string(fnt, Vector2(tx, ty + 1.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.08, 0.05, 0.03, 0.88))
+	ov.draw_string(fnt, Vector2(tx, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("fae29c") if (hov > 0.01 or not ritual_claimed) else Color("e6dac0"))
+
+
+func _draw_ritual_particles(ov: Control) -> void:
+	for pt in _ritual_particles:
+		var age := float(pt.age)
+		if age < 0.0:
+			continue
+		var frac := clampf(age / maxf(0.01, float(pt.life)), 0.0, 1.0)
+		var a := smoothstep(0.0, 0.14, frac) * (1.0 - smoothstep(0.65, 1.0, frac))
+		var col: Color = pt.col
+		col.a = a
+		var p: Vector2 = pt.pos
+		var sx := floorf(p.x / 2.0) * 2.0
+		var sy := floorf(p.y / 2.0) * 2.0
+		var sz := float(pt.size)
+		if bool(pt.get("lantern", false)):
+			ov.draw_rect(Rect2(sx - 1.0, sy - 2.0, sz + 2.0, sz + 4.0), Color(0.86, 0.34, 0.22, a * 0.90))
+			ov.draw_rect(Rect2(sx + 1.0, sy, sz - 2.0, sz), Color(1.0, 0.94, 0.72, a))
+		else:
+			ov.draw_rect(Rect2(sx, sy, sz, sz), col)
+
+
 func hit_courtyard_prop(pos: Vector2) -> String:
 	if solo_hall_mode:
 		return ""
+	if ritual_active and not ritual_id.is_empty() and ritual_prop_rect().has_point(pos):
+		return "festival_ritual"
 	if tsukubai_rect().has_point(pos):
 		return "tsukubai"
 	var lrects := stone_lantern_rects()
@@ -1075,7 +1399,7 @@ func _draw_blueprint_annotations(ov: Control, house: Control, fy: float) -> void
 			ov.draw_circle(pt, 2.5, verm)
 	var fnt: Font = preload("res://scripts/views/typography.gd").CAPTION
 	var shown := _display_level()
-	var stamp := "普请蓝图 · %s (Lv.%d)" % [ProceduralBuildings.stage_name(shown), shown]
+	var stamp := "下阶蓝图 · %s (Lv.%d)" % [ProceduralBuildings.stage_name(shown), shown]
 	ov.draw_string(fnt, Vector2(mx + 20.0, my + 26.0), stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.96, 1.0, 0.94))
 	var scale_txt := "尺规 1:100 · 重檐对比" if preview_level > level else "尺规 1:100"
 	var stw := fnt.get_string_size(scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x

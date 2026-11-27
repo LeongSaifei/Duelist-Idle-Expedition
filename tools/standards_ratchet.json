@@ -1,0 +1,28 @@
+{
+  "max_large_script_count": 15,
+  "large_scripts_max_lines": {
+    "scripts/battle_core/point_circle/terrain.gd": 3220,
+    "scripts/models/camp_npcs.gd": 2638,
+    "scripts/models/game_model.gd": 2638,
+    "scripts/pve/pve_editor.gd": 2682,
+    "scripts/views/almanac_art.gd": 2596,
+    "scripts/views/almanac_page.gd": 2427,
+    "scripts/views/camp_dock.gd": 2265,
+    "scripts/views/camp_management.gd": 2045,
+    "scripts/views/camp_villagers.gd": 2112,
+    "scripts/views/codex_page.gd": 3203,
+    "scripts/views/expedition_battle.gd": 2939,
+    "scripts/views/expedition_battle_layer.gd": 3183,
+    "scripts/views/expedition_page.gd": 2672,
+    "scripts/views/game_view.gd": 2745,
+    "scripts/views/residence_hall_stage.gd": 2728
+  },
+  "core_hubs_max_lines": {
+    "scripts/models/game_model.gd": 2638,
+    "scripts/views/game_view.gd": 2745,
+    "scripts/views/camp_villagers.gd": 2112,
+    "scripts/views/camp_management.gd": 2045
+  },
+  "views_stylebox_flat_new_max": 120,
+  "views_bare_create_tween_max": 99
+}

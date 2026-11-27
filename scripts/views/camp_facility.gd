@@ -2,6 +2,7 @@
 extends Button
 ## Only interaction changes here. All art, captions and positions live in the scene.
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
+const UI = preload("res://scripts/views/ui_theme.gd")
 const TextureMotion = preload("res://scripts/views/camp_texture_motion.gd")
 const BUILDING_SHADER = preload("res://assets/ui/shaders/camp_building.gdshader")
 const ROOF_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/roofs.png")
@@ -13,8 +14,7 @@ var press_tween: Tween
 var hover_amount := 0.0:
 	set(value):
 		hover_amount = value
-		for surface in building_materials:
-			surface.set_shader_parameter("hover_amount", value)
+		_sync_shader_highlight()
 		_apply_plaque_lighting()
 		queue_redraw()
 var press_amount := 0.0:
@@ -23,6 +23,20 @@ var press_amount := 0.0:
 		for surface in building_materials:
 			surface.set_shader_parameter("press_amount", value)
 		queue_redraw()
+var window_active := false:
+	set(value):
+		if window_active == value:
+			return
+		window_active = value
+		_sync_shader_highlight()
+		_update_highlight()
+		queue_redraw()
+var hover_only_plaque := false:
+	set(value):
+		hover_only_plaque = value
+		_apply_plaque_lighting()
+var attention_active := false
+var attention_color := Color("e66248")
 var env_darkness := 0.0
 var env_twilight := 0.0
 var env_overcast := 0.0
@@ -43,6 +57,7 @@ var caption: String:
 		var label: Label = Bindings.collect(self, "facility_ref").get("caption")
 		if label != null:
 			label.text = value
+			_fit_plaque_width()
 var plaque_icon: Texture2D:
 	get:
 		var icon_node: TextureRect = Bindings.collect(self, "facility_ref").get("icon")
@@ -71,6 +86,9 @@ func _ready() -> void:
 	plaque_node = Bindings.collect(self, "facility_ref").get("plaque")
 	if plaque_node != null:
 		normal_style = plaque_node.get_theme_stylebox("panel")
+		# Slimmer 16px roadside wooden slip leaves walking villagers unobstructed.
+		plaque_node.offset_top = -17.0
+		plaque_node.offset_bottom = -1.0
 		plaque_base_top = plaque_node.offset_top
 		plaque_base_bottom = plaque_node.offset_bottom
 		plaque_glow_layer = Control.new()
@@ -80,10 +98,38 @@ func _ready() -> void:
 		plaque_glow_layer.draw.connect(_draw_plaque_inner_glow)
 		plaque_node.add_child(plaque_glow_layer)
 		plaque_node.move_child(plaque_glow_layer, 0)
+		_fit_plaque_width()
 	for event in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
 		event.connect(_update_highlight)
 	toggled.connect(func(_pressed): _update_highlight())
 	_update_highlight()
+
+func set_attention(active: bool, col := Color("e66248")) -> void:
+	if attention_active == active and attention_color.is_equal_approx(col):
+		return
+	attention_active = active
+	attention_color = col
+	if is_instance_valid(plaque_glow_layer):
+		plaque_glow_layer.queue_redraw()
+
+func _fit_plaque_width() -> void:
+	if plaque_node == null:
+		return
+	var label: Label = Bindings.collect(self, "facility_ref").get("caption")
+	if label == null:
+		return
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var tw := ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	# Snug content-hugging wooden slip: icon(14) + sep(4) + text + 10px side margins (60..84px).
+	var half_w := roundf(clampf((14.0 + 4.0 + tw + 20.0) * 0.5, 30.0, 44.0))
+	plaque_node.offset_left = -half_w
+	plaque_node.offset_right = half_w
+
+func _sync_shader_highlight() -> void:
+	var lit := maxf(hover_amount, 0.58 if window_active else 0.0)
+	for surface in building_materials:
+		surface.set_shader_parameter("hover_amount", lit)
 
 func set_environment_light(daylight: Vector3, overcast := 0.0, window_lit := -1.0, plaque_lamp := -1.0, hearth_lit := -1.0) -> void:
 	env_darkness = clampf(daylight.x, 0.0, 1.0)
@@ -109,20 +155,28 @@ func set_environment_light(daylight: Vector3, overcast := 0.0, window_lit := -1.
 func _apply_plaque_lighting() -> void:
 	if plaque_node == null:
 		return
-	var hover_lift := roundf(-1.5 * clampf(hover_amount, 0.0, 1.0)) if not disabled else 0.0
+	var focus_blend := clampf(maxf(hover_amount, 1.0 if window_active else 0.0), 0.0, 1.0)
+	if hover_only_plaque:
+		plaque_node.visible = focus_blend > 0.04
+		if not plaque_node.visible:
+			return
+	var hover_lift := roundf(-1.5 * focus_blend) if not disabled else 0.0
 	plaque_node.offset_top = plaque_base_top + hover_lift
 	plaque_node.offset_bottom = plaque_base_bottom + hover_lift
-	var rest := Color(1.0, 1.0, 1.0, 0.94)
-	rest = rest.lerp(Color(0.97, 0.91, 0.83, 0.94), env_twilight * 0.45)
-	rest = rest.lerp(Color(0.92, 0.92, 0.90, 0.92), env_overcast * 0.35)
-	# At night, keep the wooden signboard warm-grounded instead of a glowing yellow neon box.
-	var night_warm := Color(0.88, 0.80, 0.66, 0.95)
-	var night_dim := Color(0.68, 0.66, 0.64, 0.88)
+	# Restrained low-presence roadside slip at rest; blooms cleanly on hover or open window.
+	var rest := Color(0.95, 0.93, 0.89, 0.64)
+	rest = rest.lerp(Color(0.94, 0.88, 0.79, 0.68), env_twilight * 0.45)
+	rest = rest.lerp(Color(0.89, 0.89, 0.87, 0.64), env_overcast * 0.35)
+	var night_warm := Color(0.78, 0.70, 0.58, 0.68)
+	var night_dim := Color(0.62, 0.60, 0.58, 0.60)
 	var night_col := night_dim.lerp(night_warm, clampf(env_plaque_lamp, 0.0, 1.0))
 	rest = rest.lerp(night_col, env_darkness)
 	if disabled:
-		rest = rest * Color(0.90, 0.88, 0.85, 0.72)
-	plaque_node.modulate = rest.lerp(Color.WHITE, clampf(hover_amount, 0.0, 1.0))
+		rest = rest * Color(0.90, 0.88, 0.85, 0.60)
+	var target_mod := rest.lerp(Color.WHITE, focus_blend)
+	if hover_only_plaque:
+		target_mod.a = focus_blend * 0.96
+	plaque_node.modulate = target_mod
 	if is_instance_valid(plaque_glow_layer):
 		plaque_glow_layer.queue_redraw()
 
@@ -132,10 +186,20 @@ func _draw_plaque_inner_glow() -> void:
 	var sz := plaque_glow_layer.size
 	if sz.x < 8.0 or sz.y < 6.0:
 		return
-	# Subtle light Japanese wood-tag / signboard polish (top 1px catch-light + faint lower wood warmth, zero outer border).
+	var focus_blend := clampf(maxf(hover_amount, 1.0 if window_active else 0.0), 0.0, 1.0)
 	var day_vis := 1.0 - env_darkness * 0.65
-	plaque_glow_layer.draw_rect(Rect2(2.0, 1.0, sz.x - 4.0, 1.0), Color(1.0, 0.98, 0.92, (0.34 + hover_amount * 0.22) * day_vis))
+	plaque_glow_layer.draw_rect(Rect2(2.0, 1.0, sz.x - 4.0, 1.0), Color(1.0, 0.98, 0.92, (0.28 + focus_blend * 0.32) * day_vis))
 	plaque_glow_layer.draw_rect(Rect2(2.0, sz.y - 2.0, sz.x - 4.0, 1.5), Color(0.28, 0.20, 0.12, 0.14))
+	# Crisp vermilion bookmark accent along left edge when corresponding window is open or hovered.
+	if window_active:
+		plaque_glow_layer.draw_rect(Rect2(1.0, 3.0, 2.5, sz.y - 6.0), Color("9e4232"))
+	elif hover_amount > 0.15:
+		plaque_glow_layer.draw_rect(Rect2(1.0, 4.0, 2.0, sz.y - 8.0), Color(0.62, 0.26, 0.20, hover_amount * 0.65))
+	# Restrained 2px corner attention pip (e.g. upgrade ready / neighbor wish / claimable achievement)
+	if attention_active and not window_active:
+		var pip := Vector2(sz.x - 4.5, 4.5)
+		plaque_glow_layer.draw_circle(pip, 3.2, Color(attention_color.r, attention_color.g, attention_color.b, 0.28))
+		plaque_glow_layer.draw_circle(pip, 1.9, attention_color)
 	var glow := env_plaque_lamp * smoothstep(0.24, 0.75, env_darkness)
 	if glow <= 0.01:
 		return
@@ -146,16 +210,16 @@ func _draw_plaque_inner_glow() -> void:
 
 func _update_highlight() -> void:
 	var plaque: Panel = plaque_node if plaque_node != null else Bindings.collect(self, "facility_ref").get("plaque")
+	var active := not disabled and (is_hovered() or has_focus() or button_pressed or window_active)
 	if plaque != null:
-		plaque.add_theme_stylebox_override("panel", HIGHLIGHT if not disabled and (is_hovered() or has_focus() or button_pressed) else normal_style)
-	var active := not disabled and (is_hovered() or has_focus() or button_pressed)
+		plaque.add_theme_stylebox_override("panel", HIGHLIGHT if active else normal_style)
 	if hover_tween != null:
 		hover_tween.kill()
 	if motion_enabled and is_inside_tree() and not Engine.is_editor_hint():
 		hover_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		hover_tween.tween_property(self, "hover_amount", 1.0 if active else 0.0, 0.075)
+		hover_tween.tween_property(self, "hover_amount", 1.0 if (not disabled and (is_hovered() or has_focus() or button_pressed)) else 0.0, 0.075)
 	else:
-		hover_amount = 1.0 if active else 0.0
+		hover_amount = 1.0 if (not disabled and (is_hovered() or has_focus() or button_pressed)) else 0.0
 	_apply_plaque_lighting()
 
 func art_nodes() -> Array[TextureRect]:
@@ -209,15 +273,16 @@ func _draw() -> void:
 				var angle := TAU * step / 24.0
 				points.append(pc + Vector2(cos(angle) * rx, sin(angle) * ry))
 			draw_colored_polygon(points, Color(1.0, 0.78, 0.34, plaque_glow * 0.055))
-	if hover_amount < 0.01:
+	var pool_strength := maxf(hover_amount, 0.82 if window_active else 0.0)
+	if pool_strength < 0.01:
 		return
-	# Light on the ground belongs behind the art, without changing its transform.
-	var center := Vector2(size.x * 0.5, size.y - 22)
-	var radius := minf(size.x * 0.42, 72.0)
+	# Warm lantern pool on the ground behind the art, highlighting hovered or currently open building.
+	var center := Vector2(size.x * 0.5, size.y - 21)
+	var radius := minf(size.x * 0.44, 76.0)
 	for ring in range(6, 0, -1):
 		var points := PackedVector2Array()
 		var r := radius * ring / 6.0
 		for step in 32:
 			var angle := TAU * step / 32.0
-			points.append(center + Vector2(cos(angle) * r, sin(angle) * r * 0.13))
-		draw_colored_polygon(points, Color(1.0, 0.81, 0.36, hover_amount * 0.032))
+			points.append(center + Vector2(cos(angle) * r, sin(angle) * r * 0.14))
+		draw_colored_polygon(points, Color(1.0, 0.82, 0.38, pool_strength * (0.044 if window_active else 0.034)))

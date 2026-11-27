@@ -6,7 +6,7 @@ from PIL import Image
 from build_expedition_layers import normals
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'assets/backgrounds/authoring/source/expedition/biomes'
+SOURCE = ROOT / 'archive/sources/backgrounds/authoring/source/expedition/biomes'
 TARGET = ROOT / 'assets/backgrounds/frames/expedition/biomes'
 META = ROOT / 'assets/backgrounds/metadata/expedition/biomes.json'
 BRIEF = SOURCE / 'regions.art.json'
@@ -60,9 +60,13 @@ def main():
         normal_atlases[role].save(TARGET / f'{role}_atlas_normal.png', optimize=True)
     runtime_regions = []
     for region in regions:
-        runtime_regions.append({key: region[key] for key in [
+        item = {key: region[key] for key in [
             'id', 'index', 'name', 'prefix', 'stage_range', 'palette', 'sky',
-            'sat', 'tint', 'scenery', 'climate']})
+            'sat', 'tint', 'scenery', 'climate']}
+        for opt_key in ('time_of_day', 'night', 'ambient', 'sun', 'sun_energy'):
+            if opt_key in region:
+                item[opt_key] = region[opt_key]
+        runtime_regions.append(item)
     (META.parent / 'regions.json').write_text(json.dumps({
         'scope': 'art only; gameplay catalogue is independent',
         'stages_per_region': 5, 'regions': runtime_regions,
@@ -70,8 +74,8 @@ def main():
     META.write_text(json.dumps({
         'generator': 'tools/backgrounds/build_expedition_biomes.py',
         'generation': 'built-in image_gen; prompts in source/expedition/biomes/prompts.json',
-        'prompt_sets': ['assets/backgrounds/authoring/source/expedition/biomes/prompts.json',
-                        'assets/backgrounds/authoring/source/expedition/biomes/expansion.prompts.json'],
+        'prompt_sets': ['archive/sources/backgrounds/authoring/source/expedition/biomes/prompts.json',
+                        'archive/sources/backgrounds/authoring/source/expedition/biomes/expansion.prompts.json'],
         'composition': 'continuous route mesh, ten regions, world-space ecotones shared by all layers',
         'region_count': len(regions), 'atlas_cell': list(SIZE),
         'atlases': {role: {'texture': f'assets/backgrounds/frames/expedition/biomes/{role}_atlas.png',

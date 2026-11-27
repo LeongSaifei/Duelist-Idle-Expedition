@@ -14,10 +14,10 @@
 | `humans/*.png.import` | Godot 导入身份与设置；运行纹理长边限制为 512，原始 PNG 保留 |
 | `humans/manifest.json` | 角色完整 ID、动画资源、图片名、生成来源标识、参考图坐标和 SHA-256 |
 | `humans/prompts.json` | 2026-10-31 初版 50 张插画的历史提示词 |
-| `reference/human_pixel_identity.jpg` | 标注了角色 ID 的像素角色参考拼图 |
-| `authoring/source/gameplay_identity/` | 六位玩法成员的校正原图和提示词 |
-| `authoring/source/catalog_identity/` | 其余 44 位角色的校正原图和提示词 |
-| `reference/gameplay_identity/`、`reference/catalog_identity/` | 校正时使用的独立正式精灵参考 |
+| `archive/sources/ui/cards/reference/human_pixel_identity.jpg` | 标注了角色 ID 的像素角色参考拼图（制作源已归档至 `archive/sources/`） |
+| `archive/sources/ui/cards/authoring/source/gameplay_identity/` | 六位玩法成员的校正原图和提示词 |
+| `archive/sources/ui/cards/authoring/source/catalog_identity/` | 其余 44 位角色的校正原图和提示词 |
+| `archive/sources/ui/cards/reference/gameplay_identity/`、`catalog_identity/` | 校正时使用的独立正式精灵参考 |
 
 插画于 2026-10-31 使用内置 ImageGen 逐角色生成，身份参考来自正式像素素材。统一风格为手绘水粉、细纸纹、成熟比例、清晰半身构图、羊皮纸氛围、克制的象牙色光与青色阴影。图片不包含文字、边框或 UI；卡槽式构图仅借鉴收集卡片的呈现方式，没有使用商业游戏原图。
 

@@ -10,7 +10,12 @@ const ExpeditionController = preload("res://scripts/controllers/expedition_contr
 const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
+const WindowShadow = preload("res://scripts/views/window_shadow.gd")
+const BoardArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
+const CodexHabitat = preload("res://scripts/views/codex_habitat.gd")
+const CodexRegionArt = preload("res://scripts/views/codex_region_art.gd")
 @onready var view: GameView = $GameView
+var services: AppServices
 var controller: GameController
 var expedition_controller: ExpeditionController
 ## 每队一个 provider：它们各自跑到哪一关、打到第几波都是独立的，只有"同一关不能两队
@@ -36,9 +41,13 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
 	_smoke_mode = smoke
+	services = AppServices.new()
+	AppServices.install(self, services)
 	var storage := SaveStore.new("user://ui_smoke_%d.json" % Time.get_ticks_usec()) if smoke else SaveStore.new()
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
-	controller = GameController.new(Model.new(), storage, preferences)
+	var model := Model.new(false, services.actions)
+	model.bind_services(services)
+	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
 	view.render(controller.model.snapshot())
@@ -92,6 +101,14 @@ func _exit_tree() -> void:
 		expedition_controller.unbind_provider()
 	if controller != null:
 		controller.dispose()
+	AppServices.uninstall(self)
+	if services != null:
+		services.dispose()
+		services = null
+	WindowShadow.clear_cache()
+	BoardArtRenderer.clear_cache()
+	CodexHabitat.clear_caches()
+	CodexRegionArt.clear_caches()
 	if _smoke_mode:
 		_cleanup_smoke_files()
 

@@ -5,8 +5,20 @@ const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
+const CampHub = preload("res://scripts/models/camp_hub.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const ArchiveActionsRef = preload("res://scripts/models/actions/archive_actions.gd")
+const NpcActionsRef = preload("res://scripts/models/actions/npc_actions.gd")
+const ForgeActionsRef = preload("res://scripts/models/actions/forge_actions.gd")
+const BagShopActionsRef = preload("res://scripts/models/actions/bag_shop_actions.gd")
+const RosterActionsRef = preload("res://scripts/models/actions/roster_actions.gd")
+const CampActionsRef = preload("res://scripts/models/actions/camp_actions.gd")
 signal hit(side: String, index: int, amount: int, skill: bool)
 
+var action_registry: ActionRegistry
 var state: Dictionary = Data.starting_state()
 var _expedition_party_locks: Dictionary = {}
 var allies: Array = []
@@ -21,262 +33,30 @@ var material_carry := 0
 var combat_clock := 0.0
 ## 纯正向「时令天时」实时加成（默认空字典 = 1.0x，保证所有隔离单元测试零扰动）。
 var climate_blessing := {}
+var camp_calendar_context := {}
+var _last_expedition_spoils_seq := 0
+var _last_expedition_spoils := {}
 var _blessing_gold_carry := 0.0
 var _blessing_wood_carry := 0.0
 var _blessing_mat_carry := 0.0
 var status := "等待远征准备"
 var recent_loot := "整装出发，旅途总有新的发现。"
-## ── 经济测试（测试阶段专用）───────────────────────────────────────────────
-## 打开后做两件事：
-## 1) 资源一次性补满，让"想验一条消费线"不用先挂机两小时；
-## 2) 把**每一笔收入和支出**写进 `user://economy_test_<时间戳>.csv`。
-##
-## 记账是为了回答"钱从哪来、花到哪去"：营地挂机 / 关卡掉落 / 升级 / 强化 /
-## 招募 / 营火这六条线的真实比例，光读代码是估不准的（还有首通、重复刷折扣、离线补发）。
-## 账本本身**不进存档**：它是一场测试的记录，换一局就该归零。
-const TEST_STOCK := 999999999
-const TEST_MATERIAL_STOCK := 9999
-const ECONOMY_LOG_CAP := 4000
-## 渠道的显示名。收入和支出共用一张表：`camp` 两条线都有（挂机产出 / 营火扩建）。
-const ECONOMY_CHANNELS := {
-	"camp": "营地", "stage": "关卡", "expedition": "远征", "offline": "离线",
-	"achievement": "成就", "codex": "图鉴", "level": "等级", "forge": "强化", "recruit": "招募",
-}
-## 「营地挂机」那一行必须单独列出来的渠道：它是唯一一条"不看支出也成立"的收入线。
-const ECONOMY_CAMP := "camp"
-var test_mode := false
-var economy: Dictionary = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
-	"entries": 0, "log_path": "", "started_at": "", "channels": {}}
-var _economy_log: Array = []
-## 开启经济测试前的**资产快照**（金币 / 木材 / 秘银 / 材料）。
-## 测试是旁路，关掉就必须把钱还回去 ——
-## 以前只清账面不清资源，关掉之后金币还是 999,999,999。
-## 只备份资产是刻意的：测试期间的购买与升级应当保留（见 set_test_mode）。
-var _test_backup: Dictionary = {}
-
-## 判断"这个存档是不是被经济测试刷脏了"的阈值。
-##
-## 测试补给是 9.99 亿金币 / 木材、每种材料 9999；正常玩法够不着：
-## 营火 Lv.1 每小时 120 金币，攒到 100 万要 8300 小时。所以 100 万是很宽的安全线 ——
-## 真玩家永远到不了，而任何一次测试补给都必然越过它。
-## 六种材料里有四种顶到 9999 也只可能是补给（材料只靠挂机产，不吃不花）。
-const POLLUTION_GOLD := 1000000
-const POLLUTION_MATERIAL := 9999
-const POLLUTION_MATERIAL_KINDS := 4
+var ledger := EconomyLedger.new()
 ## 营历一日 = 现实 20 分钟（与 CampCalendar.CYCLE 保持一致），用于按营历日记录每日产出。
 const CAMP_DAY_SECONDS := 1200
 const MAX_DAILY_LOGS := 365
 const DAILY_LOG_FIELDS := ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metals", "offline_s", "battles"]
 
-func _init(start_immediately := false) -> void:
+func _init(start_immediately := false, registry: ActionRegistry = null) -> void:
+	action_registry = registry if registry != null else ActionRegistry.new()
+	_register_default_actions(action_registry)
 	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
 	if start_immediately:
 		begin_battle()
 
 
-## 经济测试开关。
-##
-## 开：先存一份**资产快照**，再补满资源、开一张新账。
-## 关：只把金币 / 木材 / 材料 / 秘银放回开启前的数量。
-##     测试期间的招募、升级、强化、营火、成就、关卡进度**一律保留** ——
-##     那些是真做过的操作，回退等于把人和进度一起抹掉，比"钱没还回去"更糟。
-##     账面也保留：那是这场测试唯一的产出，界面上还要看。
-## 中途关掉进程也没关系：开关不进存档，资源在测试期间也不写盘（见 game_controller.save）。
-func set_test_mode(enabled: bool) -> void:
-	if test_mode == enabled:
-		return
-	test_mode = enabled
-	if enabled:
-		# 只备份"钱"，不备份整份 state：关闭时要还原的只有资产这一层。
-		_test_backup = _asset_snapshot()
-		economy = {"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0,
-			"entries": 0, "log_path": "user://%s" % _economy_file_name(),
-			"started_at": Time.get_datetime_string_from_system(), "channels": {}}
-		_economy_log.clear()
-		_write_log_header()
-		_grant_test_stock()
-		# 开局补满**不计入账面**：那不是玩法收入，算进去会让"赚了多少"失真。
-		_ledger("in", "test", TEST_STOCK, TEST_STOCK, "经济测试开启：资源补满（不计入账面）", false)
-		message.emit("经济测试已开启：资源补满，收支写入 %s" % economy.log_path)
-	else:
-		var tapped := int(economy.in_gold)
-		var spent := int(economy.out_gold)
-		_restore_assets(_test_backup)
-		# Test income is rolled back too, so its rewards must be collectible again.
-		state.pending_achievement_rewards.append_array(_test_backup.get("reward_claims", []))
-		var codex_state := Codex.ensure_state(state)
-		for milestone_id in _test_backup.get("codex_claims", []):
-			codex_state.claimed_milestones.erase(milestone_id)
-		_test_backup = {}
-		# 资产变回原样之后补算一次：测试里靠补满的钱达到的成就留在列表里（不回退），
-		# 这里只是保证"关闭后立刻该有的"不需要再等下一次操作。
-		_check_achievements()
-		message.emit("经济测试已关闭：资源已恢复到开启前（购买与升级保留）。本轮账单：赚 %d 金币 / 花 %d 金币。" % [
-			tapped, spent])
-	changed.emit()
-
-
-## 补满一次。留着给"花到见底再点一次开"的场景，比每次消费都偷偷塞钱可读。
-func _grant_test_stock() -> void:
-	state.gold = TEST_STOCK
-	state.wood = TEST_STOCK
-	state.metals = mini(int(Data.METAL_CAP), TEST_MATERIAL_STOCK)
-	var materials: Dictionary = state.get("materials", {})
-	for entry in Data.MATERIALS:
-		materials[String(entry.id)] = TEST_MATERIAL_STOCK
-	state["materials"] = materials
-
-
-## 经济测试只覆盖**资产**这一层，所以快照也只取这四个字段。
-## 不取整份 state 是刻意的：等级 / 装备 / 营火 / 成员 / 成就 / 关卡进度
-## 都该在测试结束后留在原地 —— 关测试不该把玩家的操作一起撤销。
-func _asset_snapshot() -> Dictionary:
-	return {"gold": int(state.get("gold", 0)), "wood": int(state.get("wood", 0)),
-		"metals": int(state.get("metals", 0)),
-		"materials": (state.get("materials", {}) as Dictionary).duplicate(true)}
-
-
-## 把资产放回快照那一刻。空快照什么都不做（比如开关状态被外部弄乱时）。
-func _restore_assets(snapshot: Dictionary) -> void:
-	if snapshot.is_empty():
-		return
-	state.gold = int(snapshot.get("gold", 0))
-	state.wood = int(snapshot.get("wood", 0))
-	state.metals = int(snapshot.get("metals", 0))
-	state["materials"] = (snapshot.get("materials", {}) as Dictionary).duplicate(true)
-
-
-## 唯一记账口。direction 只认 "in" / "out"；channel 是六条线之一。
-## 没开测试模式时它什么都不做——正常游玩不应该有额外 IO。
-## `count` 为 false 时只写文件、不计入账面：用来记"开局补满"这种**不是玩法收入**的行。
 func _ledger(direction: String, channel: String, gold: int, wood: int, note := "", count := true) -> void:
-	if not test_mode:
-		return
-	# 分渠道累计。**总账几乎永远为负**（测试模式花的是补满的资源），
-	# 只看得懂"营地赚了多少"必须靠这一层分列，见 economy_summary()。
-	var slot: Dictionary = economy.channels.get(channel,
-		{"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0, "count": 0})
-	if count:
-		if direction == "in":
-			economy.in_gold = int(economy.in_gold) + gold
-			economy.in_wood = int(economy.in_wood) + wood
-			slot.in_gold = int(slot.in_gold) + gold
-			slot.in_wood = int(slot.in_wood) + wood
-		else:
-			economy.out_gold = int(economy.out_gold) + gold
-			economy.out_wood = int(economy.out_wood) + wood
-			slot.out_gold = int(slot.out_gold) + gold
-			slot.out_wood = int(slot.out_wood) + wood
-	slot.count = int(slot.count) + 1
-	economy.channels[channel] = slot
-	economy.entries = int(economy.entries) + 1
-	var row := {"at": Time.get_datetime_string_from_system(), "direction": direction,
-		"channel": channel, "gold": gold, "wood": wood, "note": note}
-	if _economy_log.size() < ECONOMY_LOG_CAP:
-		_economy_log.append(row)
-	_append_log_line(row)
-
-
-## 测试期间某一渠道的明细（不存在时给一份零值，调用方不用判空）。
-func economy_channel(channel: String) -> Dictionary:
-	return economy.channels.get(channel,
-		{"in_gold": 0, "out_gold": 0, "in_wood": 0, "out_wood": 0, "count": 0})
-
-
-## 营地按当前等级每小时能产多少。这是"实际生产"的口径 ——
-## 跳数与小时换算只写在 Data.CAMP_PERIOD 一处，这里不另存一份。
-func camp_hourly() -> Dictionary:
-	var ticks := 3600.0 / Data.CAMP_PERIOD
-	return {"gold": float(Data.camp_gold(int(state.camp))) * ticks,
-		"wood": float(Data.camp_wood(int(state.camp))) * ticks}
-
-
-func economy_summary() -> String:
-	if String(economy.log_path).is_empty():
-		return "经济测试未开启。"
-	var camp := economy_channel(ECONOMY_CAMP)
-	var hourly := camp_hourly()
-	var other_gold := int(economy.in_gold) - int(camp.in_gold)
-	var other_wood := int(economy.in_wood) - int(camp.in_wood)
-	var spent_gold := int(economy.out_gold)
-	var spent_wood := int(economy.out_wood)
-	var lines: Array[String] = [
-		"营地挂机  +%d 金 / +%d 木（每 %d 秒 %d 金 + %d 木 ≈ %.0f 金/时 · %.0f 木/时）" % [
-			int(camp.in_gold), int(camp.in_wood), int(Data.CAMP_PERIOD),
-			Data.camp_gold(int(state.camp)), Data.camp_wood(int(state.camp)),
-			hourly.gold, hourly.wood],
-		"其它收入  +%d 金 / +%d 木（关卡 %d · 远征 %d · 离线 %d · 成就 %d）" % [
-			other_gold, other_wood,
-			int(economy_channel("stage").in_gold), int(economy_channel("expedition").in_gold),
-			int(economy_channel("offline").in_gold), int(economy_channel("achievement").in_gold)],
-		"总支出    −%d 金 / −%d 木（营火 %d/%d · 等级 %d · 强化 %d/%d · 招募 %d）" % [
-			spent_gold, spent_wood,
-			int(economy_channel("camp").out_gold), int(economy_channel("camp").out_wood),
-			int(economy_channel("level").out_gold),
-			int(economy_channel("forge").out_gold), int(economy_channel("forge").out_wood),
-			int(economy_channel("recruit").out_gold)],
-		"净额      %+d 金 / %+d 木 · 共 %d 笔" % [
-			int(economy.in_gold) - spent_gold, int(economy.in_wood) - spent_wood,
-			int(economy.entries)],
-	]
-	lines.append(_camp_upgrade_note())
-	return "\n".join(lines)
-
-
-## 营火"下一级值不值"的一句话结论。
-## 营火的产出是按 `ceil(等级 × 系数)` 走的台阶，Lv.1~6 都是 1 金/跳 ——
-## 那几级买的是**容量**（可派几人 / 招募上限 / 等级上限），不是产量。
-## 不把这句话写出来，玩家看到"升级了但每小时产出没变、净额还是负的"只会以为坏了。
-func _camp_upgrade_note() -> String:
-	var level := int(state.camp)
-	if camp_at_maximum():
-		return "营火 Lv.%d 已完成当前全部扩建，继续提供营地产出。" % level
-	if camp_at_cap():
-		return "营火 Lv.%d 已到「%s」的扩建上限，通关该区域决斗后继续。" % [level, camp_frontier().name]
-	var gold_cost := Data.camp_upgrade_gold(level)
-	var wood_cost := Data.camp_upgrade_wood(level)
-	var hourly := camp_hourly()
-	var grows := Data.camp_gold(level + 1) > Data.camp_gold(level) \
-		or Data.camp_wood(level + 1) > Data.camp_wood(level)
-	if grows:
-		var payback := float(gold_cost) / maxf(1.0, hourly.gold)
-		return "营火 Lv.%d → Lv.%d：%d 金 / %d 木，产出会涨；按当前速率约 %.1f 小时回本（金币线）。" % [
-			level, level + 1, gold_cost, wood_cost, payback]
-	return "营火 Lv.%d → Lv.%d：%d 金 / %d 木，产出不变（这级买的是容量：可派几人、招募上限、等级上限）。" % [
-		level, level + 1, gold_cost, wood_cost]
-
-
-func economy_log_path() -> String:
-	return String(economy.log_path)
-
-
-func _economy_file_name() -> String:
-	var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")
-	return "economy_test_%s.csv" % stamp
-
-
-func _write_log_header() -> void:
-	var file := FileAccess.open(String(economy.log_path), FileAccess.WRITE)
-	if file == null:
-		return
-	file.store_line("时间,方向,渠道,金币,木材,备注")
-	file.close()
-
-
-func _append_log_line(row: Dictionary) -> void:
-	var path := String(economy.log_path)
-	if path.is_empty():
-		return
-	var file := FileAccess.open(path, FileAccess.READ_WRITE)
-	if file == null:
-		file = FileAccess.open(path, FileAccess.WRITE)
-		if file == null:
-			return
-		file.store_line("时间,方向,渠道,金币,木材,备注")
-	file.seek_end()
-	file.store_line("%s,%s,%s,%d,%d,%s" % [row.at, row.direction, row.channel,
-		int(row.gold), int(row.wood), String(row.note).replace(",", "，")])
-	file.close()
+	ledger.record(direction, channel, gold, wood, note, count)
 
 
 func stop_battle() -> void:
@@ -307,9 +87,23 @@ func archetype_of(id: String) -> String:
 	return Data.archetype_of_slot(state.get("slots", {}), id)
 
 
+func recruit_discount_rate() -> float:
+	return clampf(float(climate_blessing.get("recruit_discount", 0.0)), 0.0, 0.25)
+
+
+func effective_recruit_cost(roster_size := -1) -> int:
+	var n: int = roster_size if roster_size >= 0 else int(state.roster.size())
+	var base_cost := Data.recruit_cost(n)
+	var disc := recruit_discount_rate()
+	if disc <= 0.0001:
+		return base_cost
+	return maxi(1, roundi(float(base_cost) * (1.0 - disc)))
+
+
 ## 大厅里还没入队的人（界面用来列"这批新人"）。
 func lobby() -> Array:
 	var rows: Array = []
+	var rec_cost := effective_recruit_cost()
 	for slot_id in Data.SLOTS:
 		var id := String(slot_id)
 		if not member_by_id(id).is_empty():
@@ -321,7 +115,7 @@ func lobby() -> Array:
 				"spd": float(talent.get("spd", 1.0))},
 			"talent_tiers": _talent_tiers_of(talent),
 			"talent_attempt": int(talent.get("attempt", 0)),
-			"cost": Data.recruit_cost(state.roster.size()),
+			"cost": rec_cost,
 			"unlocked": bool(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).ok),
 			"unlock_text": String(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).text)})
 	return rows
@@ -368,25 +162,18 @@ func hero_unlocked(id: String) -> bool:
 	return bool(Data.unlock_state(archetype_of(id), state.roster, int(state.camp)).ok)
 
 
-## 三种容量都是营火的派生量，不写存档：营火涨了容量自动涨，营火不会降所以也不会缩。
 func party_cap() -> int:
 	return Data.party_cap(int(state.camp))
 
 
-## ── 队伍（0 = 一队，1 = 二队）───────────────────────────────────────────────
-## 两队只是两组成员 id：一队存 `state.party`（沿用旧字段），二队存 `state.party_b`。
-## **同一个成员不能同时在两队**，执法点在 can_join() 与 save_store 的校验里各有一道。
 func party_key(team := 0) -> String:
-	return String(Data.PARTY_KEYS[clampi(team, 0, Data.EXPEDITION_TEAMS - 1)])
+	return PartyRosterRules.party_key(team)
 
 
 func party_of(team := 0) -> Array:
-	var ids: Array = state.get(party_key(team), [])
-	return ids
+	return PartyRosterRules.party_of(state, team)
 
 
-## 从 `角色@槽位@队伍` 这类载荷里读队伍下标。越界或不是数字一律当一队，
-## 这样旧调用点（没有第三段）不需要改，也不会因为拼错一个字符串就全军覆没。
 func _team_from_parts(parts: PackedStringArray, index: int) -> int:
 	if parts.size() <= index:
 		return 0
@@ -396,18 +183,10 @@ func _team_from_parts(parts: PackedStringArray, index: int) -> int:
 	return clampi(int(raw), 0, Data.EXPEDITION_TEAMS - 1)
 
 
-## 这一队能用的人：旅团里除"已被另一队带走"之外的所有成员。
 func available_members(team := 0) -> Array:
-	var other := party_of(1 - team) if Data.EXPEDITION_TEAMS > 1 else []
-	var rows: Array = []
-	for member in state.roster:
-		if other.has(String(member.get("id", ""))):
-			continue
-		rows.append(String(member.get("id", "")))
-	return rows
+	return PartyRosterRules.available_members(state, team)
 
 
-## 能不能把这个人放进来。返回 {ok, reason}，界面直接读 reason，不再自己拼条件。
 func expedition_party_locked(team: int) -> bool:
 	return _expedition_party_locks.has(team)
 
@@ -422,69 +201,33 @@ func set_expedition_party_locked(team: int, locked: bool) -> void:
 	changed.emit()
 
 
-func _expedition_party_lock_reason(team: int) -> String:
-	return "%s正在远征，结束或撤退后可调整编队" % _team_label(team)
+func member_expedition_locked(member_id: String) -> bool:
+	if member_id.is_empty():
+		return false
+	for team in Data.EXPEDITION_TEAMS:
+		if expedition_party_locked(team) and party_of(team).has(member_id):
+			return true
+	return false
+
+
+func combat_mods_for(member_id: String, team := -1) -> Dictionary:
+	return ForgeWorkshop.combat_mods_for(state, member_id, archetype_of(member_id), team)
 
 
 func can_join(team: int, id: String, slot := -1) -> Dictionary:
-	if expedition_party_locked(team):
-		return {"ok": false, "reason": _expedition_party_lock_reason(team)}
-	if member_by_id(id).is_empty():
-		return {"ok": false, "reason": "请先招募这位成员"}
-	var key := party_key(team)
-	var mine: Array = state.get(key, [])
-	if mine.has(id):
-		return {"ok": true, "reason": ""}
-	# 另一队的人不许直接过来：先把他从那一队移出去，再放这一队。
-	for other in Data.EXPEDITION_TEAMS:
-		if other == team:
-			continue
-		if party_of(other).has(id):
-			return {"ok": false, "reason": "该成员已在%s" % _team_label(other)}
-	var replacing := slot >= 0 and slot < mine.size()
-	if not replacing and mine.size() >= party_cap():
-		return {"ok": false, "reason": "%s已满 %d 人" % [_team_label(team), party_cap()]}
-	var cost := party_cost_of(team) + party_cost_delta(team, id)
-	if replacing:
-		cost -= Data.member_cost(member_by_id(String(mine[slot])))
-	if cost > party_budget():
-		return {"ok": false, "reason": "队伍费用 %d 超过上限 %d" % [cost, party_budget()]}
-	return {"ok": true, "reason": ""}
+	return PartyRosterRules.can_join(self, team, id, slot)
 
 
 func _team_label(team: int) -> String:
-	return "一队" if team == 0 else "二队"
-
-
-## 把 id 加进这一队的费用增量（已经在队里就是 0）。
-func party_cost_delta(team: int, id: String) -> int:
-	if party_of(team).has(id):
-		return 0
-	var member := member_by_id(id)
-	return 0 if member.is_empty() else Data.member_cost(member)
+	return PartyRosterRules.team_label(team)
 
 
 func party_cost_of(team := 0) -> int:
-	return _ids_cost(party_of(team))
+	return PartyRosterRules.party_cost_of(self, team)
 
 
-## 两队一行一支：标签行、底部选队、浮窗都读这一份，免得三处各算一遍。
 func teams_snapshot() -> Array:
-	var rows: Array = []
-	for team in Data.EXPEDITION_TEAMS:
-		rows.append({"team": team, "label": _team_label(team), "ids": party_of(team),
-			"count": party_of(team).size(), "cap": party_cap(), "locked": expedition_party_locked(team),
-			"cost": party_cost_of(team), "budget": party_budget()})
-	return rows
-
-
-func _ids_cost(ids: Array) -> int:
-	var total := 0
-	for id in ids:
-		var member := member_by_id(String(id))
-		if not member.is_empty():
-			total += Data.member_cost(member)
-	return total
+	return PartyRosterRules.teams_snapshot(self)
 
 
 func roster_cap() -> int:
@@ -495,14 +238,8 @@ func job_cap() -> int:
 	return Data.job_cap(int(state.camp))
 
 
-## 队伍费用：只卡人数的话最优解永远固定，加上费用才有取舍。
 func party_cost(extra := "") -> int:
-	var total := party_cost_of(0)
-	if not extra.is_empty() and not party_of(0).has(extra):
-		var candidate := member_by_id(extra)
-		if not candidate.is_empty():
-			total += Data.member_cost(candidate)
-	return total
+	return PartyRosterRules.party_cost(self, extra)
 
 
 func party_budget() -> int:
@@ -576,9 +313,13 @@ func begin_battle() -> void:
 	allies.clear()
 	enemies.clear()
 	combat_clock = 0.0
+	var charm := CampNpcs.active_charm(state, journey_day())
+	var atk_bonus := float(charm.get("combat_atk_bonus", 0.0))
 	for id in state.party:
 		var member := member_by_id(id)
-		var unit := Data.stats(member)
+		var unit := Data.stats(member, combat_mods_for(String(id), 0))
+		if atk_bonus > 0.0:
+			unit["atk"] = maxi(int(unit.atk) + 1, int(round(float(unit.atk) * (1.0 + atk_bonus))))
 		unit.merge({"id": id, "health": unit.hp, "timer": 0.3 + allies.size() * 0.15, "turns": 0})
 		allies.append(unit)
 	var region: Dictionary = Data.REGIONS[int(state.region)]
@@ -598,17 +339,28 @@ func set_climate_blessing(blessing: Dictionary) -> void:
 	climate_blessing = blessing.duplicate() if blessing is Dictionary else {}
 
 
+func set_camp_calendar_context(ctx: Dictionary) -> void:
+	camp_calendar_context = ctx.duplicate(true) if ctx is Dictionary else {}
+
+
 func tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	# 游戏时刻跟随真实在线时长推进（每 20 分钟为营历 1 日）。
+	var prev_day := journey_day()
 	state["game_seconds"] = float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)) + delta
+	var day_changed := journey_day() != prev_day
 	# Camp production follows real elapsed time, not the battle speed setting.
 	camp_clock += delta
-	var gold_mult := maxf(1.0, float(climate_blessing.get("gold_mult", 1.0)))
-	var wood_mult := maxf(1.0, float(climate_blessing.get("wood_mult", 1.0)))
-	var mat_mult := maxf(1.0, float(climate_blessing.get("material_mult", 1.0)))
-	var metal_mult := maxf(1.0, float(climate_blessing.get("metal_mult", 1.0)))
+	var fb := CampNpcs.faction_blessings(state)
+	var charm := CampNpcs.active_charm(state, journey_day())
+	var ksb := CampNpcs.Keepsakes.total_bonuses(state)
+	var curb: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+	var bond_mult := CampNpcs.bond_blessing_mult(state) + float(charm.get("camp_prod_bonus", 0.0)) + float(ksb.get("camp_prod", 0.0)) + float(curb.get("camp_prod", 0.0))
+	var gold_mult := maxf(1.0, float(climate_blessing.get("gold_mult", 1.0))) * bond_mult
+	var wood_mult := maxf(1.0, float(climate_blessing.get("wood_mult", 1.0))) * bond_mult
+	var mat_mult := maxf(1.0, float(climate_blessing.get("material_mult", 1.0))) * ForgeWorkshop.specialty_material_mult(state) * (1.0 + float(fb.get("mat_bonus", 0.0)) + float(ksb.get("mat_prod", 0.0)) + float(curb.get("mat_prod", 0.0)))
+	var metal_mult := maxf(1.0, float(climate_blessing.get("metal_mult", 1.0))) * (1.0 + float(fb.get("metal_bonus", 0.0)) + float(charm.get("metal_speed_bonus", 0.0)) + float(ksb.get("metal_speed", 0.0)))
 	if camp_clock >= Data.CAMP_PERIOD:
 		var periods := int(camp_clock / Data.CAMP_PERIOD)
 		camp_clock -= periods * Data.CAMP_PERIOD
@@ -643,6 +395,9 @@ func tick(delta: float) -> void:
 				_add_material(String(mat_id), mat_gain)
 				daily_tick[String(mat_id)] = int(daily_tick.get(String(mat_id), 0)) + mat_gain
 		_record_daily_gain(daily_tick)
+		_check_achievements()
+		changed.emit()
+	elif day_changed:
 		_check_achievements()
 		changed.emit()
 	_advance_metals(delta * metal_mult)
@@ -710,7 +465,7 @@ func _step_battle(delta: float) -> void:
 	if _first_alive(allies) < 0 or combat_clock >= 120.0:
 		status = "休整中 · 8 秒后再出发"
 		rest = 8.0
-		message.emit("小队暂时撤退，资源不会丢失。升级成员或强化装备后再试。")
+		message.emit(CopyCatalog.FEEDBACK["retreat_safe"])
 		changed.emit()
 
 func _damage(team: Array, index: int, attack: int, side: String, special: bool) -> void:
@@ -790,33 +545,110 @@ func expedition_cleared(stage_id: String) -> bool:
 ## 但要在存档里留一个数，否则"以同归于尽通关"这件事过后就再也读不出来了。
 func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1,
 		mutual := false) -> Dictionary:
+	var first_duel: bool = stage == Data.DUEL_STAGE and not (state.get("cleared", []) as Array).has(Data.stage_id(region, stage))
 	_record_clear(region, stage)
+	CampNpcs.record_news(state, "duel" if first_duel else "expedition", journey_day())
 	# Expedition duels open the next chapter exactly as the existing _win path.
 	if stage == Data.DUEL_STAGE and region < Data.REGIONS.size() - 1:
 		state.unlocked = maxi(int(state.unlocked), region + 1)
-	state.gold = int(state.gold) + maxi(0, gold)
-	state.wood = int(state.wood) + maxi(0, wood)
-	_ledger("in", "expedition", maxi(0, gold), maxi(0, wood), "远征 %d-%d" % [region + 1, stage])
+	# 4-Faction Elder & Pet warmth + active daily Send-off Omamori charm bonuses (zero effect when no Lv.3 friends/charm)
+	var fb := CampNpcs.faction_blessings(state)
+	var charm := CampNpcs.active_charm(state, journey_day())
+	var inv := BagShop.ensure_inventory(state)
+	var bag_charms: Dictionary = inv.charms
+	var fortune_used := false
+	var fortune_mult := 1.0
+	if int(bag_charms.get("fortune_wins", 0)) > 0:
+		fortune_used = true
+		bag_charms["fortune_wins"] = maxi(0, int(bag_charms.fortune_wins) - 1)
+		fortune_mult = 1.0 + BagShop.FORTUNE_CHARM_BONUS
+	var edict_used := false
+	var bonus_mat := ""
+	if int(bag_charms.get("edict_wins", 0)) > 0:
+		edict_used = true
+		bag_charms["edict_wins"] = maxi(0, int(bag_charms.edict_wins) - 1)
+		bonus_mat = BagShop.roll_edict_bonus_material(state, region, stage)
+		_add_material(bonus_mat, BagShop.EDICT_EXTRA_MATS)
+	var dropped_curio := BagShop.roll_expedition_curio(state, region, stage, edict_used)
+	var dropped_curio_name := ""
+	var curio_is_new := false
+	if not dropped_curio.is_empty():
+		var was_known := (inv.discovered as Array).has(dropped_curio)
+		if BagShop.add_item(state, dropped_curio, 1) > 0:
+			curio_is_new = not was_known
+			var istats: Dictionary = inv.stats
+			istats["curios_found"] = int(istats.get("curios_found", 0)) + 1
+			dropped_curio_name = String(BagShop.item_def(dropped_curio).get("name", dropped_curio))
+	var ksb := CampNpcs.Keepsakes.total_bonuses(state)
+	var ks_loot := 1.0 + float(ksb.get("expedition_loot", 0.0))
+	var g_mult := (1.0 + float(fb.get("expedition_gold_bonus", 0.0))) * float(charm.get("expedition_gold_mult", 1.0)) * fortune_mult * ks_loot
+	var w_mult := float(charm.get("expedition_wood_mult", 1.0)) * fortune_mult * ks_loot
+	var final_gold := int(round(float(maxi(0, gold)) * g_mult)) if g_mult > 1.001 else maxi(0, gold)
+	var final_wood := int(round(float(maxi(0, wood)) * w_mult)) if w_mult > 1.001 else maxi(0, wood)
+	state.gold = int(state.gold) + final_gold
+	state.wood = int(state.wood) + final_wood
+	_ledger("in", "expedition", final_gold, final_wood, "远征 %d-%d" % [region + 1, stage])
 	var metals_before := int(state.metals)
 	if metals > 0:
 		# 秘银受星台上限约束，溢出的部分不发（和星台自然产出同一套规则）。
 		state.metals = mini(int(Data.METAL_CAP), int(state.metals) + metals)
 	var received_metals := maxi(0, int(state.metals) - metals_before)
 	var overflow := maxi(0, metals) - received_metals
-	_record_daily_gain({"gold": maxi(0, gold), "wood": maxi(0, wood), "metals": received_metals, "battles": 1})
+	var scavenged_mat := ""
+	var bonus_mat_n := int(charm.get("expedition_bonus_mat", 0))
+	var pet_chance := minf(0.80, float(fb.get("scavenge_chance", 0.0)) + float(ksb.get("scavenge_chance", 0.0)))
+	if bonus_mat_n > 0 or (pet_chance > 0.001 and posmod(int(state.wins) * 17 + region * 7 + stage * 3, 100) < int(round(pet_chance * 100.0))):
+		var mat_pool := ["iron", "hide", "dust", "ash", "amber"]
+		scavenged_mat = String(mat_pool[posmod(int(state.wins) + region * 3 + stage, mat_pool.size())])
+		_add_material(scavenged_mat, maxi(1, bonus_mat_n))
+	var daily_rec := {"gold": final_gold, "wood": final_wood, "metals": received_metals, "battles": 1}
+	if not bonus_mat.is_empty():
+		daily_rec[bonus_mat] = int(daily_rec.get(bonus_mat, 0)) + BagShop.EDICT_EXTRA_MATS
+	_record_daily_gain(daily_rec)
 	if mutual:
 		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
 	Codex.sync_from_progress(state, true)
-	var parts: Array[String] = ["+%d 金币" % maxi(0, gold), "+%d 木材" % maxi(0, wood)]
+	var parts: Array[String] = ["+%d 金币" % final_gold, "+%d 木材" % final_wood]
 	if received_metals > 0:
 		parts.append("+%d 秘银" % received_metals)
+	if not scavenged_mat.is_empty():
+		parts.append("+%d %s" % [maxi(1, bonus_mat_n), Data.material_name(scavenged_mat)])
 	if overflow > 0:
 		parts.append("秘银已满（%d 枚未入账）" % overflow)
+	if fortune_used:
+		parts.append("招财御守 +35%")
+	if not bonus_mat.is_empty():
+		parts.append("寻珍军令 +%d %s" % [BagShop.EDICT_EXTRA_MATS, Data.material_name(bonus_mat)])
+	if not dropped_curio_name.is_empty():
+		parts.append("拾得珍玩·%s" % dropped_curio_name)
 	recent_loot = ("惨胜！  " if mutual else "远征胜利！  ") + "  ".join(parts)
+	_last_expedition_spoils_seq += 1
+	_last_expedition_spoils = {
+		"gold": maxi(0, gold),
+		"wood": maxi(0, wood),
+		"metals": received_metals,
+		"region": region,
+		"stage": stage,
+		"curio_id": dropped_curio,
+		"curio_name": dropped_curio_name,
+		"curio_is_new": curio_is_new,
+	}
 	message.emit(recent_loot)
 	_check_achievements()
 	changed.emit()
-	return {"gold": maxi(0, gold), "wood": maxi(0, wood), "metals": received_metals, "metals_overflow": overflow}
+	return {
+		"gold": final_gold,
+		"wood": final_wood,
+		"metals": received_metals,
+		"metals_overflow": overflow,
+		"scavenged_mat": scavenged_mat,
+		"curio_id": dropped_curio,
+		"curio_name": dropped_curio_name,
+		"curio_is_new": curio_is_new,
+		"bonus_mat": bonus_mat,
+		"fortune_used": fortune_used,
+		"edict_used": edict_used,
+	}
 
 
 func upgrade(id: String) -> bool:
@@ -830,12 +662,24 @@ func upgrade(id: String) -> bool:
 	member.level += 1
 	_ledger("out", "level", cost, 0, "%s → Lv.%d" % [hero_of(id).name, member.level])
 	_refresh_stats(id)
+	_check_achievements()
 	if int(member.level) >= Data.level_cap(int(state.camp)):
 		message.emit("%s 升至 Lv.%d，已到当前营火允许的上限（扩建营火可继续提升）。" % [hero_of(id).name, member.level])
 	else:
 		message.emit("%s 升至 Lv.%d" % [hero_of(id).name, member.level])
 	changed.emit()
 	return true
+
+func _effective_forge_gold_cost(member: Dictionary) -> int:
+	var base := ForgeWorkshop.gear_gold_cost_for(state, member)
+	var fb := CampNpcs.faction_blessings(state)
+	var charm := CampNpcs.active_charm(state, journey_day())
+	var ksb := CampNpcs.Keepsakes.total_bonuses(state)
+	var disc := minf(0.45, float(fb.get("forge_discount", 0.0)) + float(charm.get("forge_discount_extra", 0.0)) + float(ksb.get("forge_discount", 0.0)))
+	if disc <= 0.0:
+		return base
+	return maxi(1, int(round(float(base) * (1.0 - disc))))
+
 
 ## 强化只吃**该角色自己的那条材料线**：守卫吃铁锭、游侠吃木材、法师吃晶尘……
 ## 所以"多招一个职业"不只是多一个人，还多一条产出线，强化不再全挤在木头上。
@@ -845,7 +689,7 @@ func forge(id: String) -> bool:
 		return false
 	var mat_id := Data.forge_material(member)
 	var amount := Data.forge_amount(member)
-	var gold_cost := Data.forge_gold_cost(member)
+	var gold_cost := _effective_forge_gold_cost(member)
 	# 强化是"金币 + 该成员自己的材料线"两项一起付，缺哪项都买不了。
 	if int(state.gold) < gold_cost:
 		return false
@@ -858,6 +702,7 @@ func forge(id: String) -> bool:
 	_ledger("out", "forge", gold_cost, amount if mat_id == "wood" else 0, "%s 强化 +%d（%s ×%d）" % [
 		hero_of(id).name, member.gear, Data.material_name(mat_id), amount])
 	_refresh_stats(id)
+	_check_achievements()
 	message.emit("%s 的装备强化至 +%d（消耗 %d 金币 · %d %s）" % [
 		hero_of(id).name, member.gear, gold_cost, amount, Data.material_name(mat_id)])
 	changed.emit()
@@ -866,10 +711,906 @@ func forge(id: String) -> bool:
 func _refresh_stats(id: String) -> void:
 	for unit in allies:
 		if unit.id == id:
-			var updated := Data.stats(member_by_id(id))
+			var updated := Data.stats(member_by_id(id), combat_mods_for(id, 0))
 			var alive: bool = unit.health > 0
 			unit.health = mini(int(updated.hp), int(unit.health) + int(updated.hp - unit.hp)) if alive else 0
 			unit.merge(updated, true)
+
+
+## ── 兵装锻坊动作实现（熔炉转料 / 刀铭铭刻 / 军械研造 / 战备油膏）──────────────
+func _missing_workshop_resources(gold_need: int, mats: Dictionary) -> String:
+	var missing: Array[String] = []
+	if gold_need > 0 and int(state.gold) < gold_need:
+		missing.append("金币 %d" % (gold_need - int(state.gold)))
+	for mat_key in mats:
+		var need := int(mats[mat_key])
+		if need <= 0:
+			continue
+		var have := material_amount(String(mat_key))
+		if have < need:
+			missing.append("%s %d" % [Data.material_name(String(mat_key)), need - have])
+	return ("还差 " + " / ".join(missing)) if not missing.is_empty() else ""
+
+
+func _spend_workshop_resources(gold_need: int, mats: Dictionary, note: String) -> bool:
+	if int(state.gold) < gold_need:
+		return false
+	for mat_key in mats:
+		if material_amount(String(mat_key)) < int(mats[mat_key]):
+			return false
+	var wood_spent := int(mats.get("wood", 0))
+	for mat_key in mats:
+		var need := int(mats[mat_key])
+		if need > 0:
+			_spend_material(String(mat_key), need)
+	state.gold -= gold_need
+	if gold_need > 0 or wood_spent > 0:
+		_ledger("out", "workshop", gold_need, wood_spent, note)
+	return true
+
+
+func forge_smelt(from_mat: String, to_mat: String, batches := 1) -> bool:
+	var quote := ForgeWorkshop.smelt_quote(state, from_mat, to_mat, batches)
+	if not bool(quote.ok):
+		return false
+	var mats := {from_mat: int(quote.input)}
+	if not _spend_workshop_resources(int(quote.gold), mats, "材料转化 %s → %s ×%d" % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
+		return false
+	_add_material(to_mat, int(quote.output))
+	if to_mat == "wood":
+		_ledger("in", "workshop", 0, int(quote.output), "熔炉产出木材 ×%d" % int(quote.output))
+	var block := ForgeWorkshop.ensure_state(state)
+	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
+	_check_achievements()
+	message.emit("材料转化完成：%d %s → %d %s" % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
+	changed.emit()
+	return true
+
+
+func forge_craft_inscription(kind: String) -> bool:
+	var block := ForgeWorkshop.ensure_state(state)
+	var cost := ForgeWorkshop.inscription_cost(state, kind, 1)
+	if cost.is_empty() or int(state.camp) < int(cost.camp) or (block.inscriptions as Array).size() >= ForgeWorkshop.MAX_INSCRIPTIONS:
+		return false
+	var def := ForgeWorkshop.inscription_def(kind)
+	if not _spend_workshop_resources(int(cost.gold), cost.mats, "打造刀铭 %s·Ⅰ" % String(def.name)):
+		return false
+	var tempered := bool(cost.get("tempered", false))
+	if tempered:
+		var inv_t := BagShop.ensure_inventory(state)
+		inv_t.charms["temper_ready"] = maxi(0, int((inv_t.charms as Dictionary).get("temper_ready", 0)) - 1)
+	var uid := int(block.get("next_uid", 1))
+	block["next_uid"] = uid + 1
+	var entry := {"uid": uid, "kind": kind, "tier": 1, "owner": ""}
+	(block.inscriptions as Array).append(entry)
+	block.stats["inscriptions_forged"] = int(block.stats.get("inscriptions_forged", 0)) + 1
+	_check_achievements()
+	message.emit("已打造刀铭「%s」。" % ForgeWorkshop.inscription_label(entry))
+	changed.emit()
+	return true
+
+
+func forge_upgrade_inscription(uid: int) -> bool:
+	var item := ForgeWorkshop.inscription_by_uid(state, uid)
+	if item.is_empty():
+		return false
+	var owner := String(item.get("owner", ""))
+	if not owner.is_empty() and member_expedition_locked(owner):
+		return false
+	var cur_tier := int(item.get("tier", 1))
+	if cur_tier >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
+		return false
+	var next_tier := cur_tier + 1
+	var cost := ForgeWorkshop.inscription_cost(state, String(item.kind), next_tier)
+	if cost.is_empty() or int(state.camp) < int(cost.camp):
+		return false
+	if not _spend_workshop_resources(int(cost.gold), cost.mats, "刀铭升阶 %s → %d阶" % [ForgeWorkshop.inscription_label(item), next_tier]):
+		return false
+	var tempered := bool(cost.get("tempered", false))
+	if tempered:
+		var inv_u := BagShop.ensure_inventory(state)
+		inv_u.charms["temper_ready"] = maxi(0, int((inv_u.charms as Dictionary).get("temper_ready", 0)) - 1)
+	item["tier"] = next_tier
+	if not owner.is_empty():
+		_refresh_stats(owner)
+	message.emit("刀铭已升阶：「%s」" % ForgeWorkshop.inscription_label(item))
+	changed.emit()
+	return true
+
+
+func forge_equip_inscription(uid: int, member_id: String) -> bool:
+	var item := ForgeWorkshop.inscription_by_uid(state, uid)
+	if item.is_empty():
+		return false
+	var prev_owner := String(item.get("owner", ""))
+	if not prev_owner.is_empty() and member_expedition_locked(prev_owner):
+		return false
+	if not member_id.is_empty():
+		if member_by_id(member_id).is_empty() or member_expedition_locked(member_id):
+			return false
+		var existing := ForgeWorkshop.inscription_of_member(state, member_id)
+		if not existing.is_empty() and int(existing.uid) != uid:
+			existing["owner"] = ""
+	item["owner"] = member_id
+	if not prev_owner.is_empty():
+		_refresh_stats(prev_owner)
+	if not member_id.is_empty():
+		_refresh_stats(member_id)
+		_check_achievements()
+		message.emit("已为 %s 装备「%s」。" % [String(hero_of(member_id).name), ForgeWorkshop.inscription_label(item)])
+	else:
+		message.emit("已卸下「%s」。" % ForgeWorkshop.inscription_label(item))
+	changed.emit()
+	return true
+
+
+func forge_salvage_inscription(uid: int) -> bool:
+	var block := ForgeWorkshop.ensure_state(state)
+	var list: Array = block.inscriptions
+	for i in list.size():
+		if int(list[i].get("uid", 0)) != uid:
+			continue
+		if not String(list[i].get("owner", "")).is_empty():
+			return false
+		var item: Dictionary = list[i]
+		var label := ForgeWorkshop.inscription_label(item)
+		var back := ForgeWorkshop.inscription_salvage_yield(state, item)
+		list.remove_at(i)
+		var parts: Array[String] = []
+		for mk in back:
+			var amt := int(back[mk])
+			if amt > 0:
+				_add_material(String(mk), amt)
+				parts.append("%s +%d" % [Data.material_name(String(mk)), amt])
+		if int(back.get("wood", 0)) > 0:
+			_ledger("in", "workshop", 0, int(back.wood), "拆解刀铭 %s 返料" % label)
+		message.emit("已拆解「%s」，返还 %s。" % [label, "、".join(parts)])
+		changed.emit()
+		return true
+	return false
+
+
+func forge_research(doctrine_id: String) -> bool:
+	var block := ForgeWorkshop.ensure_state(state)
+	var lv := ForgeWorkshop.doctrine_level(state, doctrine_id)
+	var cost := ForgeWorkshop.doctrine_cost(state, doctrine_id, lv)
+	if cost.is_empty() or int(state.camp) < int(cost.camp):
+		return false
+	var def := ForgeWorkshop.doctrine_def(doctrine_id)
+	if not _spend_workshop_resources(int(cost.gold), cost.mats, "工坊技艺 %s Lv.%d" % [String(def.name), lv + 1]):
+		return false
+	block.doctrines[doctrine_id] = lv + 1
+	for member in state.roster:
+		_refresh_stats(String(member.id))
+	_check_achievements()
+	message.emit("「%s」升至 Lv.%d（%s）" % [String(def.name), lv + 1, ForgeWorkshop.doctrine_summary_text(doctrine_id, lv + 1)])
+	changed.emit()
+	return true
+
+
+func forge_brew_oil(oil_id: String) -> bool:
+	var block := ForgeWorkshop.ensure_state(state)
+	var cost := ForgeWorkshop.oil_cost(state, oil_id)
+	if cost.is_empty() or int(state.camp) < int(cost.camp):
+		return false
+	var stock := int(block.oils.get(oil_id, 0))
+	if stock >= ForgeWorkshop.OIL_STOCK_CAP:
+		return false
+	var def := ForgeWorkshop.oil_def(oil_id)
+	if not _spend_workshop_resources(int(cost.gold), cost.mats, "制作药油 %s" % String(def.name)):
+		return false
+	block.oils[oil_id] = stock + 1
+	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
+	message.emit("已制作「%s」1 瓶（库存 %d/%d）。" % [String(def.name), stock + 1, ForgeWorkshop.OIL_STOCK_CAP])
+	changed.emit()
+	return true
+
+
+func _camp_hub_context() -> Dictionary:
+	return CampHub.resolve_calendar_context(journey_day(), camp_calendar_context)
+
+
+func camp_caravan_buy(offer_id: String) -> bool:
+	var ctx := _camp_hub_context()
+	var day_num := int(ctx.day)
+	if not CampHub.is_caravan_active(ctx):
+		return false
+	var offer := CampHub.find_caravan_offer(state, day_num, true, offer_id)
+	if offer.is_empty() or bool(offer.get("bought", false)):
+		return false
+	var cost_b: Dictionary = offer.get("cost", {})
+	var rew_b: Dictionary = offer.get("reward", {})
+	var gold_need := int(cost_b.get("gold", 0))
+	var mat_costs := {}
+	for k in cost_b:
+		if String(k) != "gold" and int(cost_b[k]) > 0:
+			mat_costs[String(k)] = int(cost_b[k])
+	if not _missing_workshop_resources(gold_need, mat_costs).is_empty():
+		return false
+	if int(rew_b.get("metals", 0)) > 0 and int(state.metals) + int(rew_b.metals) > Data.METAL_CAP:
+		return false
+	var oil_id := String(rew_b.get("oil_id", ""))
+	if not oil_id.is_empty():
+		var fblock := ForgeWorkshop.ensure_state(state)
+		if int(fblock.oils.get(oil_id, 0)) + int(rew_b.get("oil_qty", 1)) > ForgeWorkshop.OIL_STOCK_CAP:
+			return false
+	if not _spend_workshop_resources(gold_need, mat_costs, "行商集市 · %s" % String(offer.title)):
+		return false
+	var daily_gain := {}
+	for k in rew_b:
+		var ks := String(k)
+		var amt := int(rew_b[k])
+		if ks == "gold" and amt > 0:
+			state.gold = int(state.gold) + amt
+			daily_gain["gold"] = amt
+		elif ks == "wood" and amt > 0:
+			state.wood = int(state.wood) + amt
+			daily_gain["wood"] = amt
+		elif ks == "metals" and amt > 0:
+			state.metals = mini(Data.METAL_CAP, int(state.metals) + amt)
+			daily_gain["metals"] = amt
+		elif ks in CampHub.SPECIALTY_MATS and amt > 0:
+			_add_material(ks, amt)
+			daily_gain[ks] = amt
+	if not oil_id.is_empty():
+		var fblock := ForgeWorkshop.ensure_state(state)
+		fblock.oils[oil_id] = mini(ForgeWorkshop.OIL_STOCK_CAP, int(fblock.oils.get(oil_id, 0)) + int(rew_b.get("oil_qty", 1)))
+	if not daily_gain.is_empty():
+		_record_daily_gain(daily_gain, day_num)
+	var hub := CampHub.ensure_state(state)
+	if int(hub.get("caravan_day", 0)) != day_num:
+		hub["caravan_day"] = day_num
+		hub["caravan_bought"] = []
+	var bought: Array = hub["caravan_bought"]
+	if not bought.has(offer_id):
+		bought.append(offer_id)
+	message.emit("行商成交：%s（获得 %s）" % [String(offer.title), String(offer.reward_text)])
+	changed.emit()
+	return true
+
+
+func camp_festival_ritual(occasion_id: String) -> Dictionary:
+	var ctx := _camp_hub_context()
+	var day_num := int(ctx.day)
+	var active_oc := String(ctx.occasion_id)
+	var target_oc := occasion_id if not occasion_id.is_empty() else active_oc
+	if target_oc.is_empty() or target_oc != active_oc:
+		return {"ok": false}
+	var spec := CampHub.ritual_spec(target_oc, int(state.camp))
+	if spec.is_empty() or CampHub.ritual_claimed_today(state, day_num, target_oc):
+		return {"ok": false}
+	var rew: Dictionary = spec.get("reward", {})
+	var metals_add := int(rew.get("metals", 0))
+	if metals_add > 0 and int(state.metals) + metals_add > Data.METAL_CAP:
+		return {"ok": false}
+	var daily_gain := {}
+	var g_add := int(rew.get("gold", 0))
+	var w_add := int(rew.get("wood", 0))
+	if g_add > 0:
+		state.gold = int(state.gold) + g_add
+		daily_gain["gold"] = g_add
+	if w_add > 0:
+		state.wood = int(state.wood) + w_add
+		daily_gain["wood"] = w_add
+	if metals_add > 0:
+		state.metals = mini(Data.METAL_CAP, int(state.metals) + metals_add)
+		daily_gain["metals"] = metals_add
+	for mk: String in CampHub.SPECIALTY_MATS:
+		var m_add := int(rew.get(mk, 0))
+		if m_add > 0:
+			_add_material(mk, m_add)
+			daily_gain[mk] = m_add
+	var s_item_id := String(rew.get("item_id", ""))
+	var s_item_qty := int(rew.get("item_qty", 0))
+	if not s_item_id.is_empty() and s_item_qty > 0:
+		BagShop.add_item(state, s_item_id, s_item_qty)
+	if g_add > 0 or w_add > 0:
+		_ledger("in", "camp", g_add, w_add, "节庆祈福 · %s" % String(spec.title))
+	if not daily_gain.is_empty():
+		_record_daily_gain(daily_gain, day_num)
+	var hub := CampHub.ensure_state(state)
+	hub["ritual_day"] = day_num
+	hub["ritual_id"] = target_oc
+	_check_achievements()
+	message.emit("%s · 获得 %s" % [String(spec.title), String(spec.reward_text)])
+	changed.emit()
+	return {"ok": true, "ritual_id": target_oc, "title": String(spec.title), "reward_text": String(spec.reward_text)}
+
+
+func forge_apply_oil(oil_id: String, team: int) -> bool:
+	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	if expedition_party_locked(idx):
+		return false
+	var block := ForgeWorkshop.ensure_state(state)
+	var stock := int(block.oils.get(oil_id, 0))
+	if stock <= 0 or ForgeWorkshop.oil_def(oil_id).is_empty():
+		return false
+	block.oils[oil_id] = stock - 1
+	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
+	block.team_oils[idx] = {"id": oil_id, "charges": charges}
+	var def := ForgeWorkshop.oil_def(oil_id)
+	message.emit("已为%s涂抹「%s」，接下来 %d 场远征胜利生效。" % [_team_label(idx), String(def.name), charges])
+	changed.emit()
+	return true
+
+
+func forge_brew_and_apply_oil(oil_id: String, team: int) -> bool:
+	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	if expedition_party_locked(idx):
+		return false
+	var cost := ForgeWorkshop.oil_cost(state, oil_id)
+	var def := ForgeWorkshop.oil_def(oil_id)
+	if cost.is_empty() or def.is_empty() or int(state.camp) < int(cost.camp):
+		return false
+	if not _spend_workshop_resources(int(cost.gold), cost.mats, "制作并涂抹 %s" % String(def.name)):
+		return false
+	var block := ForgeWorkshop.ensure_state(state)
+	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
+	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
+	block.team_oils[idx] = {"id": oil_id, "charges": charges}
+	message.emit("已制作并涂抹「%s」给%s（余 %d 场远征胜利）。" % [String(def.name), _team_label(idx), charges])
+	changed.emit()
+	return true
+
+
+## 仅在远征胜利结算时由 ExpeditionProvider 调用；失败、超时与中途撤退绝不扣次。
+func consume_team_oil(team: int) -> Dictionary:
+	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	var block := ForgeWorkshop.ensure_state(state)
+	var entry: Dictionary = block.team_oils[idx] if idx < block.team_oils.size() and block.team_oils[idx] is Dictionary else {"id": "", "charges": 0}
+	var oid := String(entry.get("id", ""))
+	var charges := int(entry.get("charges", 0))
+	if oid.is_empty() or charges <= 0 or ForgeWorkshop.oil_def(oid).is_empty():
+		return {}
+	var name := String(ForgeWorkshop.oil_def(oid).name)
+	var inv_o := BagShop.ensure_inventory(state)
+	var drum_w := int((inv_o.charms as Dictionary).get("drum_wins", 0))
+	if drum_w > 0:
+		inv_o.charms["drum_wins"] = drum_w - 1
+		block.stats["oil_wins"] = int(block.stats.get("oil_wins", 0)) + 1
+		_check_achievements()
+		changed.emit()
+		return {"id": oid, "name": name, "remaining": charges, "drum_protected": true, "drum_remaining": drum_w - 1}
+	var remaining := charges - 1
+	if remaining <= 0:
+		block.team_oils[idx] = {"id": "", "charges": 0}
+	else:
+		block.team_oils[idx] = {"id": oid, "charges": remaining}
+	block.stats["oil_wins"] = int(block.stats.get("oil_wins", 0)) + 1
+	_check_achievements()
+	changed.emit()
+	return {"id": oid, "name": name, "remaining": remaining, "drum_protected": false}
+
+
+## ── 随身行囊与万屋商铺动作实现 ─────────────────────────────────────────────────
+func bag_use(item_id: String, target := "") -> Dictionary:
+	var def := BagShop.item_def(item_id)
+	if def.is_empty():
+		return {"ok": false, "reason": "找不到这件行囊物品"}
+	if BagShop.item_qty(state, item_id) <= 0:
+		return {"ok": false, "reason": CopyCatalog.FEEDBACK["item_missing"]}
+	var use_kind := String(def.use_kind)
+	var inv := BagShop.ensure_inventory(state)
+	var istats: Dictionary = inv.stats
+	match use_kind:
+		"open_wood":
+			var batch := clampi(int(target) if target.is_valid_int() else 1, 1, BagShop.item_qty(state, item_id))
+			var gain := BagShop.wood_bundle_amount(int(state.camp)) * batch
+			BagShop.remove_item(state, item_id, batch)
+			state.wood = int(state.wood) + gain
+			_ledger("in", "shop", 0, gain, "拆封 %s ×%d" % [String(def.name), batch])
+			istats["used_total"] = int(istats.get("used_total", 0)) + batch
+			var note := "拆封「%s」×%d，获木材 +%d。" % [String(def.name), batch, gain]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"open_mats":
+			var batch := clampi(int(target) if target.is_valid_int() else 1, 1, BagShop.item_qty(state, item_id))
+			var each := 4 * batch
+			BagShop.remove_item(state, item_id, batch)
+			for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
+				_add_material(mk, each)
+			istats["used_total"] = int(istats.get("used_total", 0)) + batch
+			var note := "开启「%s」×%d，五系专属材料各 +%d。" % [String(def.name), batch, each]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"camp_harvest":
+			BagShop.remove_item(state, item_id, 1)
+			var periods := int(floor(float(BagShop.SANDGLASS_SECONDS) / Data.CAMP_PERIOD))
+			var camp := maxi(1, int(state.camp))
+			var ksb_sg := CampNpcs.Keepsakes.total_bonuses(state)
+			var curb_sg: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+			var sg_mult := 1.0 + float(ksb_sg.get("sandglass_bonus", 0.0)) + float(curb_sg.get("sandglass_bonus", 0.0))
+			var blessing := (CampNpcs.bond_blessing_mult(state) + float(ksb_sg.get("camp_prod", 0.0)) + float(curb_sg.get("camp_prod", 0.0))) * sg_mult
+			var g_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
+			var w_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
+			state.gold = int(state.gold) + g_gain
+			state.wood = int(state.wood) + w_gain
+			_ledger("in", "camp", g_gain, w_gain, "翻转时之沙漏（30 分钟）")
+			var mat_ticks := int(floor(float(periods) / float(Data.MATERIAL_EVERY_N_CAMP_TICKS)))
+			var mat_mult := ForgeWorkshop.specialty_material_mult(state) * (1.0 + float(ksb_sg.get("mat_prod", 0.0)) + float(curb_sg.get("mat_prod", 0.0))) * sg_mult
+			var m_parts: Array[String] = []
+			var lines: Dictionary = Data.material_lines(state.roster, camp)
+			for mid in lines:
+				if String(mid) == "wood":
+					continue
+				var inc := int(lines[mid])
+				if inc > 0 and mat_ticks > 0:
+					var m_amt := maxi(1, int(round(float(inc * mat_ticks) * mat_mult)))
+					_add_material(String(mid), m_amt)
+					m_parts.append("%s +%d" % [Data.material_name(String(mid)), m_amt])
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var tail := (" · " + "、".join(m_parts)) if not m_parts.is_empty() else ""
+			var note := "翻转「时之沙漏」：金币 +%d · 木材 +%d%s。" % [g_gain, w_gain, tail]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"charm_fortune":
+			var charms: Dictionary = inv.charms
+			if int(charms.get("fortune_wins", 0)) >= BagShop.MAX_CHARM_WINS:
+				return {"ok": false, "reason": CopyCatalog.FEEDBACK["fortune_cap_fmt"] % BagShop.MAX_CHARM_WINS}
+			BagShop.remove_item(state, item_id, 1)
+			charms["fortune_wins"] = mini(BagShop.MAX_CHARM_WINS, int(charms.get("fortune_wins", 0)) + BagShop.FORTUNE_CHARM_WINS)
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var note := CopyCatalog.FEEDBACK["fortune_omamori_fmt"] % int(charms.fortune_wins)
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"charm_edict":
+			var charms: Dictionary = inv.charms
+			if int(charms.get("edict_wins", 0)) >= BagShop.MAX_CHARM_WINS:
+				return {"ok": false, "reason": "寻珍军令悬令次数已达上限（%d 场）" % BagShop.MAX_CHARM_WINS}
+			BagShop.remove_item(state, item_id, 1)
+			charms["edict_wins"] = mini(BagShop.MAX_CHARM_WINS, int(charms.get("edict_wins", 0)) + BagShop.EDICT_CHARM_WINS)
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var note := CopyCatalog.FEEDBACK["swift_edict_fmt"] % int(charms.edict_wins)
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"reroll_hero":
+			var member := member_by_id(target)
+			if member.is_empty():
+				return {"ok": false, "reason": "请先选择一位已招募成员"}
+			if member_expedition_locked(target):
+				return {"ok": false, "reason": CopyCatalog.FEEDBACK["reroll_busy"]}
+			BagShop.remove_item(state, item_id, 1)
+			var entry := talent_of(target)
+			var attempt := int(entry.get("attempt", 0)) + 1
+			var rolled := Data.roll_talent(_talent_salt(target), attempt, int(state.camp))
+			entry["attempt"] = attempt
+			entry["hp"] = float(rolled.hp)
+			entry["atk"] = float(rolled.atk)
+			entry["spd"] = float(rolled.spd)
+			member["talent"] = {"hp": float(rolled.hp), "atk": float(rolled.atk), "spd": float(rolled.spd)}
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var hname := String(hero_of(target).get("name", target))
+			var note := "以「洗练木符」重塑 %s 天赋（体 %.2f / 力 %.2f / 敏 %.2f）。" % [hname, float(rolled.hp), float(rolled.atk), float(rolled.spd)]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"gift_npc":
+			var npc := CampNpcs.npc_of(target)
+			if npc.is_empty():
+				return {"ok": false, "reason": "请选择一位营地邻里"}
+			if not CampNpcs.is_unlocked(target, int(state.camp)):
+				return {"ok": false, "reason": "营地扩建至 Lv.%d 后结识此邻里" % int(npc.unlock_camp)}
+			BagShop.remove_item(state, item_id, 1)
+			var row := CampNpcs.entry_row(state, target)
+			row["met"] = true
+			var gain := int(def.get("bond_gain", 30))
+			var in_season_gift := false
+			if int(def.get("artisan_bond_gain", 0)) > 0 and BagShop.is_artisan_npc(target):
+				gain = int(def.artisan_bond_gain)
+			elif int(def.get("season", -1)) >= 0 and int(def.get("season", -1)) == BagShop.current_season_for_state(state) and int(def.get("season_bond_gain", 0)) > 0:
+				gain = int(def.season_bond_gain)
+				in_season_gift = true
+			var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+			if b_mult > 1.001:
+				gain = int(round(float(gain) * b_mult))
+			var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
+			row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
+			row["gifts"] = int(row.get("gifts", 0)) + 1
+			CampNpcs.ensure_state(state).entries[target] = row
+			var after_lv := CampNpcs.bond_level_for(int(row.bond))
+			Codex.sync_from_progress(state, true)
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var ks_hint := CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
+			var lv_note := ("（升至 Lv.%d %s%s）" % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else ("（当令好礼！）" if in_season_gift else "")
+			var note := CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), gain, lv_note]
+			_check_achievements()
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"seasonal_brew":
+			BagShop.remove_item(state, item_id, 1)
+			var periods := int(floor(1200.0 / Data.CAMP_PERIOD))
+			var camp := maxi(1, int(state.camp))
+			var ksb_br := CampNpcs.Keepsakes.total_bonuses(state)
+			var curb_br: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+			var blessing := (CampNpcs.bond_blessing_mult(state) + float(ksb_br.get("camp_prod", 0.0)) + float(curb_br.get("camp_prod", 0.0))) * (1.0 + float(ksb_br.get("sandglass_bonus", 0.0)) + float(curb_br.get("sandglass_bonus", 0.0)))
+			var g_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
+			var w_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
+			state.gold = int(state.gold) + g_gain
+			state.wood = int(state.wood) + w_gain
+			_ledger("in", "camp", g_gain, w_gain, "桂花秋酿（20 分钟）")
+			var charms: Dictionary = inv.charms
+			var f_before := int(charms.get("fortune_wins", 0))
+			charms["fortune_wins"] = mini(BagShop.MAX_CHARM_WINS, f_before + 2)
+			var f_added := int(charms.fortune_wins) - f_before
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var charm_note := (" · 招财御守 +%d 场" % f_added) if f_added > 0 else ""
+			var note := "温饮「%s」：金币 +%d · 木材 +%d%s。" % [String(def.name), g_gain, w_gain, charm_note]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"seasonal_hearth":
+			BagShop.remove_item(state, item_id, 1)
+			var camp := maxi(1, int(state.camp))
+			var w_gain := maxi(24, int(round(float(BagShop.wood_bundle_amount(camp)) * 0.5)))
+			state.wood = int(state.wood) + w_gain
+			var mats := ["iron", "hide", "dust", "ash", "amber"]
+			var m_idx := absi(int(state.get("seed", 0)) + int(istats.get("used_total", 0)) * 7 + journey_day()) % mats.size()
+			var mat_a: String = mats[m_idx]
+			var mat_b: String = mats[(m_idx + 2) % mats.size()]
+			_add_material(mat_a, 3)
+			_add_material(mat_b, 3)
+			_ledger("in", "camp", 0, w_gain, "柚香炭包暖炉")
+			var charms: Dictionary = inv.charms
+			var e_before := int(charms.get("edict_wins", 0))
+			charms["edict_wins"] = mini(BagShop.MAX_CHARM_WINS, e_before + 2)
+			var e_added := int(charms.edict_wins) - e_before
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var edict_note := (" · 寻珍军令 +%d 场" % e_added) if e_added > 0 else ""
+			var note := "添炭暖炉「%s」：木材 +%d · %s/%s 各 +3%s。" % [String(def.name), w_gain, Data.material_name(mat_a), Data.material_name(mat_b), edict_note]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"temper_forge":
+			var charms_t: Dictionary = inv.charms
+			if int(charms_t.get("temper_ready", 0)) >= BagShop.MAX_TEMPER_STACK:
+				return {"ok": false, "reason": "淬锋玉砂已叠满上限（%d 次）" % BagShop.MAX_TEMPER_STACK}
+			BagShop.remove_item(state, item_id, 1)
+			charms_t["temper_ready"] = mini(BagShop.MAX_TEMPER_STACK, int(charms_t.get("temper_ready", 0)) + 1)
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var note := "已将「淬锋玉砂」撒入锻炉，余 %d 次刀铭铸造/升阶材料减半。" % int(charms_t.temper_ready)
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+		"weather_pray":
+			var weather_tag := "sunny"
+			var batch := 1
+			var have_w := BagShop.item_qty(state, item_id)
+			if target.is_valid_int():
+				batch = clampi(int(target), 1, have_w)
+			elif target.contains(":"):
+				weather_tag = target.get_slice(":", 0).strip_edges().to_lower()
+				var b_str := target.get_slice(":", 1).strip_edges()
+				batch = clampi(int(b_str) if b_str.is_valid_int() else 1, 1, have_w)
+			elif not target.is_empty():
+				weather_tag = target.strip_edges().to_lower()
+			BagShop.remove_item(state, item_id, batch)
+			var g_add := 0
+			var w_add := 0
+			var mat_grants := {}
+			var w_label := "晴风之候"
+			if weather_tag in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
+				w_label = "风雨淬炉之候"
+				g_add = 14 * batch
+				mat_grants = {"iron": 2 * batch, "ash": 2 * batch}
+			elif weather_tag in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
+				w_label = "雪雾凝晶之候"
+				g_add = 16 * batch
+				mat_grants = {"dust": 2 * batch, "amber": 2 * batch}
+			else:
+				w_label = "晴风采木之候"
+				g_add = 14 * batch
+				w_add = 16 * batch
+				mat_grants = {"hide": 2 * batch}
+			state.gold = int(state.gold) + g_add
+			if w_add > 0:
+				state.wood = int(state.wood) + w_add
+			var grant_parts: Array[String] = ["金币 +%d" % g_add]
+			if w_add > 0:
+				grant_parts.append("木材 +%d" % w_add)
+			for mk in mat_grants:
+				var ma := int(mat_grants[mk])
+				_add_material(String(mk), ma)
+				grant_parts.append("%s +%d" % [Data.material_name(String(mk)), ma])
+			_ledger("in", "camp", g_add, w_add, "祈候线香 ×%d（%s）" % [batch, w_label])
+			istats["used_total"] = int(istats.get("used_total", 0)) + batch
+			var note := "燃起「祈候线香」×%d（%s）：%s。" % [batch, w_label, " · ".join(grant_parts)]
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note, "weather_label": w_label}
+		"recruit_lobby":
+			var slots: Dictionary = state.get("slots", {})
+			var taken: Array = []
+			var open_slots: Array = []
+			for slot_id in Data.SLOTS:
+				var sid := String(slot_id)
+				if member_by_id(sid).is_empty():
+					open_slots.append(sid)
+				else:
+					taken.append(Data.slot_name(slots, sid))
+			if open_slots.is_empty():
+				return {"ok": false, "reason": "大厅已无空余待招募席位"}
+			BagShop.remove_item(state, item_id, 1)
+			var names := Data.roll_names(_next_lobby_seed(), open_slots.size(), taken)
+			state["lobby_rolled"] = int(state.get("lobby_rolled", 0)) + 1
+			var featured_slot := String(open_slots[0])
+			var featured_name := ""
+			for i in open_slots.size():
+				var sid := String(open_slots[i])
+				var entry: Dictionary = slots.get(sid, {}).duplicate(true)
+				entry["archetype"] = Data.archetype_of_slot(slots, sid)
+				entry["visual"] = Data.visual_of_slot(slots, sid)
+				if i < names.size():
+					entry["name"] = String(names[i])
+				slots[sid] = entry
+				var eff_camp := maxi(int(state.camp), 6) if sid == featured_slot else int(state.camp)
+				var rolled := Data.roll_talent(_talent_salt(sid), 0, eff_camp)
+				if sid == featured_slot:
+					featured_name = Data.visual_name(String(entry.get("visual", "")), String(hero_of(sid).get("name", sid)))
+					var peak := maxf(float(rolled.hp), maxf(float(rolled.atk), float(rolled.spd)))
+					if peak < 1.119:
+						var pick_k: String = Data.TALENT_KEYS[absi(int(state.get("lobby_rolled", 1)) + int(state.get("seed", 0))) % Data.TALENT_KEYS.size()]
+						rolled[pick_k] = 1.12
+				state.talents[sid] = {"attempt": 0}
+				state.talents[sid].merge(rolled, true)
+			state["slots"] = slots
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var note := CopyCatalog.FEEDBACK["recruit_invite_used_fmt"] % featured_name
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note, "featured_slot": featured_slot, "featured_name": featured_name}
+		"charm_drum":
+			var charms_d: Dictionary = inv.charms
+			if int(charms_d.get("drum_wins", 0)) >= BagShop.MAX_CHARM_WINS:
+				return {"ok": false, "reason": "军阵鼓令余次已达上限（%d 场）" % BagShop.MAX_CHARM_WINS}
+			BagShop.remove_item(state, item_id, 1)
+			charms_d["drum_wins"] = mini(BagShop.MAX_CHARM_WINS, int(charms_d.get("drum_wins", 0)) + BagShop.DRUM_CHARM_WINS)
+			istats["used_total"] = int(istats.get("used_total", 0)) + 1
+			var note := CopyCatalog.FEEDBACK["war_drum_used_fmt"] % int(charms_d.drum_wins)
+			message.emit(note)
+			changed.emit()
+			return {"ok": true, "note": note}
+	return {"ok": false, "reason": CopyCatalog.FEEDBACK["item_not_usable"]}
+
+func bag_display_curio(item_id: String) -> Dictionary:
+	if not BagShop.is_curio_id(item_id) or BagShop.item_qty(state, item_id) <= 0:
+		return {"ok": false, "reason": "行囊中无此风雅珍玩可陈设"}
+	var inv := BagShop.ensure_inventory(state)
+	var disp: Array = []
+	for cid in BagShop.displayed_curio_ids(state):
+		disp.append(cid)
+	var def := BagShop.item_def(item_id)
+	var cname := String(def.get("name", item_id))
+	var displayed_now := false
+	if disp.has(item_id):
+		disp.erase(item_id)
+		displayed_now = false
+	else:
+		if disp.size() >= BagShop.MAX_DISPLAYED_CURIOS:
+			return {"ok": false, "reason": "床之间已陈设满 %d 件，请先取下一件" % BagShop.MAX_DISPLAYED_CURIOS}
+		disp.append(item_id)
+		displayed_now = true
+	inv["displayed_curios"] = disp
+	var note := ("已将「%s」陈设于床之间，增益即刻生效。" % cname) if displayed_now else ("已将「%s」从床之间取下收回桐木匣。" % cname)
+	message.emit(note)
+	changed.emit()
+	return {"ok": true, "item_id": item_id, "displayed": displayed_now, "note": note}
+
+
+func bag_toggle_lock(item_id: String) -> Dictionary:
+	if not BagShop.is_known_item(item_id) or BagShop.item_qty(state, item_id) <= 0:
+		return {"ok": false, "reason": "行囊中找不到此件器物"}
+	var inv := BagShop.ensure_inventory(state)
+	var locked: Array = inv.locked_items
+	var cname := String(BagShop.item_def(item_id).get("name", item_id))
+	var locked_now := false
+	if locked.has(item_id):
+		locked.erase(item_id)
+		locked_now = false
+	else:
+		locked.append(item_id)
+		locked_now = true
+	var note := ("已锁定珍藏「%s」，万屋寄售与批量清仓将自动跳过。" % cname) if locked_now else ("已解除「%s」珍藏锁定。" % cname)
+	message.emit(note)
+	changed.emit()
+	return {"ok": true, "item_id": item_id, "locked": locked_now, "note": note}
+
+
+func bag_mark_seen(item_id := "") -> Dictionary:
+	if BagShop.mark_item_seen(state, item_id):
+		changed.emit()
+	return {"ok": true}
+
+
+
+func shop_buy_daily(slot_idx: int) -> bool:
+	var offers := BagShop.ensure_daily_offers(state, journey_day())
+	if slot_idx < 0 or slot_idx >= offers.size():
+		return false
+	var row: Dictionary = offers[slot_idx]
+	if int(row.bought) >= int(row.stock):
+		return false
+	var price := BagShop.buy_price_of(state, int(row.base_price), int(row.discount_pct))
+	if int(state.gold) < price:
+		return false
+	var kind := String(row.kind)
+	var tid := String(row.target_id)
+	var qty := int(row.qty)
+	var label := tid
+	if kind == "material":
+		if tid == "wood":
+			state.wood = int(state.wood) + qty
+		else:
+			_add_material(tid, qty)
+		label = "%s ×%d" % [Data.material_name(tid), qty]
+	elif kind == "oil":
+		var fblock := ForgeWorkshop.ensure_state(state)
+		var cur_oil := int((fblock.oils as Dictionary).get(tid, 0))
+		if cur_oil >= ForgeWorkshop.OIL_STOCK_CAP:
+			return false
+		fblock.oils[tid] = mini(ForgeWorkshop.OIL_STOCK_CAP, cur_oil + qty)
+		label = String(ForgeWorkshop.oil_def(tid).get("name", tid))
+	else:
+		if BagShop.item_qty(state, tid) >= BagShop.MAX_STACK:
+			return false
+		BagShop.add_item(state, tid, qty)
+		label = String(BagShop.item_def(tid).get("name", tid))
+	state.gold = int(state.gold) - price
+	row["bought"] = int(row.bought) + 1
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["bought_total"] = int(stats.get("bought_total", 0)) + 1
+	stats["gold_spent"] = int(stats.get("gold_spent", 0)) + price
+	_ledger("out", "shop", price, 0, "万屋特惠：%s" % label)
+	_check_achievements()
+	message.emit("万屋购入特惠「%s」（花费 %d 金币）。" % [label, price])
+	changed.emit()
+	return true
+
+
+func shop_buy_staple(item_id: String, qty := 1) -> bool:
+	var def := BagShop.item_def(item_id)
+	if def.is_empty() or not bool(def.get("staple", false)):
+		return false
+	if int(state.camp) < int(def.camp):
+		return false
+	var count := clampi(qty, 1, 10)
+	var cur := BagShop.item_qty(state, item_id)
+	if cur + count > BagShop.MAX_STACK:
+		return false
+	var total := BagShop.item_buy_price(state, item_id, 0) * count
+	if int(state.gold) < total:
+		return false
+	state.gold = int(state.gold) - total
+	BagShop.add_item(state, item_id, count)
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["bought_total"] = int(stats.get("bought_total", 0)) + count
+	stats["gold_spent"] = int(stats.get("gold_spent", 0)) + total
+	_ledger("out", "shop", total, 0, "万屋常备：%s ×%d" % [String(def.name), count])
+	message.emit("万屋购入「%s」×%d（花费 %d 金币）。" % [String(def.name), count, total])
+	changed.emit()
+	return true
+
+
+func shop_restock() -> bool:
+	var sh := BagShop.ensure_shop(state)
+	var day_n := journey_day()
+	BagShop.ensure_daily_offers(state, day_n)
+	if int(sh.get("restock_count", 0)) >= BagShop.MAX_DAILY_RESTOCKS:
+		return false
+	var cost := BagShop.restock_cost(state)
+	if int(state.gold) < cost:
+		return false
+	state.gold = int(state.gold) - cost
+	BagShop.reroll_daily_offers(state, day_n)
+	_ledger("out", "shop", cost, 0, "万屋招来新货")
+	message.emit("阿铃摇铃招来一批新货，今日特惠已刷新（花费 %d 金币）。" % cost)
+	changed.emit()
+	return true
+
+
+func shop_sell_item(item_id: String, qty := 1) -> bool:
+	var def := BagShop.item_def(item_id)
+	if def.is_empty():
+		return false
+	var chk := BagShop.can_sell_item_qty(state, item_id, 1)
+	if not bool(chk.ok):
+		return false
+	var count := clampi(qty, 1, int(chk.max_qty))
+	if count <= 0:
+		return false
+	var payout := BagShop.item_sell_price(state, item_id) * count
+	BagShop.remove_item(state, item_id, count)
+	state.gold = int(state.gold) + payout
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["sold_total"] = int(stats.get("sold_total", 0)) + count
+	stats["gold_earned"] = int(stats.get("gold_earned", 0)) + payout
+	_ledger("in", "shop", payout, 0, "万屋寄售：%s ×%d" % [String(def.name), count])
+	message.emit(CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout])
+	changed.emit()
+	return true
+
+
+func shop_sell_material(mat_id: String, qty := 1) -> bool:
+	if not BagShop.MATERIAL_SELL_BASE.has(mat_id):
+		return false
+	var have := int(state.wood) if mat_id == "wood" else material_amount(mat_id)
+	var count := clampi(qty, 1, have)
+	if have <= 0 or count <= 0:
+		return false
+	var payout := BagShop.material_sell_price(state, mat_id) * count
+	if mat_id == "wood":
+		state.wood = int(state.wood) - count
+	else:
+		_add_material(mat_id, -count)
+	state.gold = int(state.gold) + payout
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["sold_total"] = int(stats.get("sold_total", 0)) + count
+	stats["gold_earned"] = int(stats.get("gold_earned", 0)) + payout
+	_ledger("in", "shop", payout, 0, "万屋回收：%s ×%d" % [Data.material_name(mat_id), count])
+	message.emit("万屋回收「%s」×%d，入账 +%d 金币。" % [Data.material_name(mat_id), count, payout])
+	changed.emit()
+	return true
+
+
+func shop_sell_inscription(uid: int) -> bool:
+	var item := ForgeWorkshop.inscription_by_uid(state, uid)
+	if item.is_empty() or not String(item.get("owner", "")).is_empty():
+		return false
+	var tier := int(item.tier)
+	var kind := String(item.kind)
+	var name := String(ForgeWorkshop.inscription_def(kind).get("name", kind))
+	var payout := BagShop.inscription_sell_price(state, tier)
+	var fblock := ForgeWorkshop.ensure_state(state)
+	var list: Array = fblock.inscriptions
+	for i in list.size():
+		if int(list[i].uid) == uid:
+			list.remove_at(i)
+			break
+	state.gold = int(state.gold) + payout
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["sold_total"] = int(stats.get("sold_total", 0)) + 1
+	stats["gold_earned"] = int(stats.get("gold_earned", 0)) + payout
+	_ledger("in", "shop", payout, 0, "万屋寄售刀铭：%s" % name)
+	message.emit(CopyCatalog.FEEDBACK["sell_inscription_fmt"] % [name, payout])
+	changed.emit()
+	return true
+
+
+func shop_sell_curios_all() -> bool:
+	var total_sold := 0
+	var total_gold := 0
+	for entry: Dictionary in BagShop.curio_defs():
+		var iid := String(entry.id)
+		if BagShop.is_item_locked(state, iid):
+			continue
+		var have := BagShop.item_qty(state, iid)
+		if have > 1:
+			var excess := have - 1
+			var payout := BagShop.item_sell_price(state, iid) * excess
+			BagShop.remove_item(state, iid, excess)
+			total_sold += excess
+			total_gold += payout
+	if total_sold <= 0:
+		return false
+	state.gold = int(state.gold) + total_gold
+	var sh := BagShop.ensure_shop(state)
+	var stats: Dictionary = sh.stats
+	stats["sold_total"] = int(stats.get("sold_total", 0)) + total_sold
+	stats["gold_earned"] = int(stats.get("gold_earned", 0)) + total_gold
+	_ledger("in", "shop", total_gold, 0, CopyCatalog.FEEDBACK["sell_batch_short_fmt"] % total_sold)
+	message.emit(CopyCatalog.FEEDBACK["shop_batch_sold_fmt"] % [total_sold, total_gold])
+	changed.emit()
+	return true
 
 func recruit(id: String) -> bool:
 	if hero_of(id).is_empty() or not member_by_id(id).is_empty():
@@ -878,12 +1619,14 @@ func recruit(id: String) -> bool:
 		return false
 	if state.roster.size() >= roster_cap() or job_count(id) > job_cap():
 		return false
-	var cost := Data.recruit_cost(state.roster.size())
+	var cost := effective_recruit_cost()
 	if int(state.gold) < cost:
 		return false
 	state.gold -= cost
-	_ledger("out", "recruit", cost, 0, "招募 %s（%s）" % [String(Data.slot_name(state.get("slots", {}), id)),
-		String(hero_of(id).get("job", ""))])
+	var disc := recruit_discount_rate()
+	var disc_suffix := ("（%s -%d%%）" % [String(climate_blessing.get("title", "时令微折")), roundi(disc * 100.0)]) if disc > 0.005 else ""
+	_ledger("out", "recruit", cost, 0, "招募 %s（%s）%s" % [String(hero_of(id).get("name", id)),
+		String(hero_of(id).get("job", "")), disc_suffix])
 	var talent := talent_of(id)
 	# 天赋随人：把这张待招募表上的天赋焊进成员本身，之后不能再刷新。
 	# archetype 必须跟着成员走：招募之后这个人就"定型"了，换大厅也不会变职业。
@@ -892,7 +1635,9 @@ func recruit(id: String) -> bool:
 		"talent": {"hp": float(talent.hp), "atk": float(talent.atk), "spd": float(talent.spd)}})
 	var mat_id := Data.material_of(archetype_of(id))
 	Codex.record_human_recruited(state, Data.visual_of(archetype_of(id)), true)
-	message.emit("%s 加入旅团！营地开始产出%s，可在远征编队中安排出战。" % [hero_of(id).name, Data.material_name(mat_id)])
+	CampNpcs.record_news(state, "recruit", journey_day())
+	_check_achievements()
+	message.emit(CopyCatalog.FEEDBACK["member_joined_fmt"] % [hero_of(id).name, Data.material_name(mat_id)])
 	changed.emit()
 	return true
 
@@ -1007,7 +1752,7 @@ func refresh_lobby() -> bool:
 		state["talent_free_at"] = now
 	else:
 		state.gold = int(state.gold) - Data.LOBBY_REFRESH_COST
-	message.emit("大厅换了一批新人（第 %d 批），名字与天赋一并重掷。" % (int(state["lobby_rolled"]) + 1))
+	message.emit(CopyCatalog.FEEDBACK["lobby_refreshed_fmt"] % (int(state["lobby_rolled"]) + 1))
 	changed.emit()
 	return true
 
@@ -1099,25 +1844,10 @@ func _notify_party_changed(team := 0) -> void:
 	# 改二队时不该把一队的战斗重开。
 	if team == 0 and battle_started:
 		begin_battle()
-		message.emit("阵容已调整，当前战斗重新开始。出战顺序决定前后排。")
+		message.emit(CopyCatalog.FEEDBACK["party_restarted"])
 	else:
 		changed.emit()
-		message.emit("%s编队已更新。出征请前往远征地图。" % _team_label(team))
-
-## The saved party is ordered and packed. Dropping beyond the last member appends.
-func _party_at_slot(id: String, slot: int, team := 0) -> Array:
-	var next: Array = party_of(team).duplicate()
-	var origin := next.find(id)
-	if slot >= next.size():
-		if origin >= 0:
-			next.remove_at(origin)
-		next.append(id)
-	elif origin >= 0:
-		next[origin] = next[slot]
-		next[slot] = id
-	else:
-		next[slot] = id
-	return next
+		message.emit(CopyCatalog.FEEDBACK["party_updated_fmt"] % _team_label(team))
 
 func upgrade_camp() -> bool:
 	if camp_at_cap():
@@ -1137,6 +1867,8 @@ func upgrade_camp() -> bool:
 	_spend_material("iron", iron_cost)
 	_ledger("out", "camp", gold_cost, wood_cost, "营火 → Lv.%d" % (int(state.camp) + 1))
 	state.camp += 1
+	CampNpcs.record_news(state, "camp", journey_day())
+	_check_achievements()
 	changed.emit()
 	# 只报"这次真的变了"的东西，别每级都刷一遍同样的三行。
 	var gains: Array[String] = []
@@ -1188,7 +1920,8 @@ func apply_offline(now: int) -> Dictionary:
 	# 专属料的周期比金币/木材慢，这里按同样的整数倍结算（不足一个周期的零头不计）。
 	var gained: Array[String] = []
 	var offline_totals := {"gold": int(rewards.gold), "wood": int(rewards.wood)}
-	var mat_steps := int(periods / Data.MATERIAL_EVERY_N_CAMP_TICKS)
+	var eff_mat_periods := int(floor(float(periods) * ForgeWorkshop.specialty_material_mult(state)))
+	var mat_steps := int(eff_mat_periods / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 	for mat_id in Data.material_lines(state.roster, int(state.camp)):
 		if String(mat_id) == "wood":
 			continue
@@ -1212,255 +1945,34 @@ func apply_offline(now: int) -> Dictionary:
 	_check_achievements()
 	return rewards
 
+func bind_services(app_services: AppServices) -> void:
+	if app_services == null:
+		return
+	action_registry = app_services.actions
+	_register_default_actions(action_registry)
+
+
+static func _register_default_actions(registry: ActionRegistry) -> void:
+	if registry == null:
+		return
+	ArchiveActionsRef.register(registry)
+	NpcActionsRef.register(registry)
+	ForgeActionsRef.register(registry)
+	BagShopActionsRef.register(registry)
+	RosterActionsRef.register(registry)
+	CampActionsRef.register(registry)
+
+
 func availability(action: String, id := "") -> Dictionary:
-	# 专精需要一个附加参数，为保持 (action, id) 两参数契约，用 "knight@bulwark" 编码。
-	var parts := id.split("@")
-	var option := String(parts[1]) if parts.size() > 1 else ""
-	id = String(parts[0])
-	var member: Dictionary = member_by_id(id)
-	var reason := ""
-	var cost := 0
-	# 强化是唯一"两种资源同时付"的动作，界面要分别显示，所以额外带一个金币成本。
-	var gold_cost := 0
-	# 队伍下标：`party_slot` 的载荷是 `角色@槽位@队伍`，`party` 是 `角色@队伍`，
-	# 缺省一律当一队（旧调用点、旧测试不用改）。
-	var team := 0
-	match action:
-		"claim_achievement":
-			if not state.pending_achievement_rewards.has(id) or not option.is_empty():
-				reason = "没有可领取的成就奖励"
-			elif int(state.metals) + int(Achievements.reward_of(id).get("metals", 0)) > Data.METAL_CAP:
-				reason = "秘银库存已满，腾出空间后可领取"
-		"claim_codex_milestone":
-			var milestone := Codex.milestone_of(id)
-			var codex_state := Codex.ensure_state(state)
-			if milestone.is_empty() or not option.is_empty():
-				reason = "找不到这项图鉴里程碑"
-			elif codex_state.claimed_milestones.has(id):
-				reason = "这项图鉴赏金已经领取过了"
-			else:
-				var ready := false
-				for row in Codex.evaluate_milestones(state):
-					if String(row.id) == id and bool(row.pending):
-						ready = true
-						break
-				if not ready:
-					reason = "尚未达到该图鉴收集目标"
-				elif int(state.metals) + int(milestone.reward.get("metals", 0)) > Data.METAL_CAP:
-					reason = "秘银库存已满，腾出空间后可领取"
-		"codex_read":
-			if id.is_empty() or option.is_empty():
-				reason = "缺少图鉴条目信息"
-		"npc_interact":
-			var verb := option if not option.is_empty() else "talk"
-			var npc := CampNpcs.npc_of(id)
-			if npc.is_empty():
-				reason = "找不到这位营地邻里"
-			elif not CampNpcs.is_unlocked(id, int(state.camp)):
-				reason = "营地扩建至 Lv.%d 后结识" % int(npc.unlock_camp)
-			elif verb == "story":
-				var row := CampNpcs.entry_row(state, id)
-				if CampNpcs.bond_level_for(int(row.get("bond", 0))) < 1:
-					reason = "情谊达到 Lv.1 初识后解锁"
-			elif verb == "gift":
-				var gcost: Dictionary = npc.get("gift_cost", {})
-				var missing: Array[String] = []
-				for res_key in gcost:
-					var need := int(gcost[res_key])
-					if need <= 0:
-						continue
-					var have := int(state.gold) if res_key == "gold" else (int(state.wood) if res_key == "wood" else material_amount(String(res_key)))
-					if have < need:
-						var res_label := "金币" if res_key == "gold" else ("木材" if res_key == "wood" else Data.material_name(String(res_key)))
-						missing.append("%s %d" % [res_label, need - have])
-				if not missing.is_empty():
-					reason = "还差 " + " / ".join(missing)
-			elif verb != "talk":
-				reason = "暂不支持此互动方式"
-		"upgrade", "forge":
-			if member.is_empty():
-				reason = "请先招募这位成员"
-			else:
-				var camp_cap := Data.level_cap(int(state.camp))
-				var level := int(member.level) if action == "upgrade" else int(member.gear)
-				var limit := camp_cap if action == "upgrade" else Data.MAX_GEAR
-				if action == "upgrade":
-					cost = Data.level_cost(member)
-					if level >= limit:
-						# 两种墙要分开说：营火硬墙可以靠扩建解开，绝对上限解不开。
-						if camp_at_maximum() and camp_cap < Data.MAX_LEVEL:
-							reason = "当前营地已完成全部扩建，修习上限为 Lv.%d" % camp_cap
-						elif camp_cap < Data.MAX_LEVEL:
-							reason = "营火 Lv.%d 只能练到 Lv.%d，扩建营火后继续" % [int(state.camp), camp_cap]
-						else:
-							reason = "已达到最高等级 Lv.%d" % limit
-					elif int(state.gold) < cost:
-						reason = "还差 %d 金币" % (cost - int(state.gold))
-				else:
-					cost = Data.forge_amount(member)
-					gold_cost = Data.forge_gold_cost(member)
-					var mat_id := Data.forge_material(member)
-					if level >= limit:
-						reason = "装备已达到最高强化等级"
-					else:
-						var missing: Array[String] = []
-						if int(state.gold) < gold_cost:
-							missing.append("金币 %d" % (gold_cost - int(state.gold)))
-						if material_amount(mat_id) < cost:
-							missing.append("%s %d" % [Data.material_name(mat_id), cost - material_amount(mat_id)])
-						if not missing.is_empty():
-							reason = "还差 " + " / ".join(missing)
-		"breakthrough":
-			cost = Data.METAL_PER_MILESTONE
-			if member.is_empty():
-				reason = "请先招募这位成员"
-			elif bool(member.get("broken", false)):
-				reason = "已经完成突破"
-			elif int(member.level) < Data.BREAK_LEVEL:
-				reason = "需要 Lv.%d 才能突破" % Data.BREAK_LEVEL
-			elif int(state.metals) < cost:
-				reason = "还差 %d 秘银" % (cost - int(state.metals))
-		"awaken":
-			cost = Data.METAL_PER_MILESTONE
-			if member.is_empty():
-				reason = "请先招募这位成员"
-			elif not bool(member.get("broken", false)):
-				reason = "需要先完成突破"
-			elif bool(member.get("awakened", false)):
-				reason = "已经完成觉醒"
-			elif int(member.level) < Data.AWAKEN_LEVEL:
-				reason = "需要 Lv.%d 才能觉醒" % Data.AWAKEN_LEVEL
-			elif int(state.metals) < cost:
-				reason = "还差 %d 秘银" % (cost - int(state.metals))
-		"spec":
-			if member.is_empty():
-				reason = "请先招募这位成员"
-			elif not bool(member.get("broken", false)):
-				reason = "需要先完成突破"
-			elif not String(member.get("spec", "")).is_empty():
-				reason = "已经选定专精"
-			elif option.is_empty():
-				reason = "请选择一条专精"
-			elif Data.spec_of(archetype_of(id), option).is_empty():
-				reason = "找不到这条专精"
-		"lobby":
-			cost = Data.LOBBY_REFRESH_COST
-			if lobby().is_empty():
-				reason = "大厅里已经没有待招募的人"
-			elif not talent_free_ready() and int(state.gold) < cost:
-				reason = "还差 %d 金币" % (cost - int(state.gold))
-		"recruit":
-			cost = Data.recruit_cost(state.roster.size())
-			if hero_of(id).is_empty():
-				reason = "找不到这位成员"
-			elif not member.is_empty():
-				reason = "这位成员已经加入旅团"
-			elif hero_locked(id):
-				var gate: Dictionary = Data.unlock_state(archetype_of(id), state.roster, int(state.camp))
-				reason = "%s（%s）" % [String(gate.text), String(gate.hint)]
-			elif state.roster.size() >= roster_cap():
-				var next_camp := Data.next_tier_camp(int(state.camp), roster_cap(), Data.ROSTER_LIMIT, Data.ROSTER_STEP)
-				reason = "旅团已满 %d 人%s" % [roster_cap(),
-					("，营火 Lv.%d 后可再招" % next_camp) if next_camp > 0 else ""]
-			elif job_count(id) > job_cap():
-				var next_camp := Data.next_tier_camp(int(state.camp), job_cap(), Data.JOB_LIMIT, 4)
-				reason = "营火 Lv.%d 时最多只能拥有 %d 种职业%s" % [int(state.camp), job_cap(),
-					("，升到 Lv.%d 后可招第 %d 种" % [next_camp, job_cap() + 1]) if next_camp > 0 else ""]
-			elif int(state.gold) < cost:
-				reason = "还差 %d 金币" % (cost - int(state.gold))
-		"talent":
-			# 刷新天赋只对"还没招募"的人开放：招进来之后天赋就锁在成员身上了。
-			# 每天第一次免费，之后每次 20 金币。
-			cost = 0 if talent_free_ready() else Data.TALENT_REFRESH_COST
-			if hero_of(id).is_empty():
-				reason = "找不到这位成员"
-			elif not member.is_empty():
-				reason = "%s 已入队，天赋从此固定" % String(hero_of(id).name)
-			elif cost > 0 and int(state.gold) < cost:
-				reason = "还差 %d 金币" % (cost - int(state.gold))
-		"party_slot":
-			team = _team_from_parts(parts, 2)
-			if expedition_party_locked(team):
-				reason = _expedition_party_lock_reason(team)
-			elif member.is_empty():
-				reason = "请先招募这位成员"
-			elif not option.is_valid_int() or int(option) < 0 or int(option) >= party_cap():
-				reason = "该出征位尚未开放"
-			else:
-				reason = String(can_join(team, id, int(option)).reason)
-		"party":
-			team = _team_from_parts(parts, 1)
-			var mine := party_of(team)
-			if expedition_party_locked(team):
-				reason = _expedition_party_lock_reason(team)
-			elif member.is_empty():
-				reason = "请先招募这位成员"
-			elif mine.has(id) and team == 0 and mine.size() == 1:
-				reason = "至少保留 1 名出战成员"
-			elif not mine.has(id):
-				reason = String(can_join(team, id).reason)
-		"camp":
-			cost = Data.camp_upgrade_gold(int(state.camp))
-			var need_wood := Data.camp_upgrade_wood(int(state.camp))
-			var need_iron := Data.camp_upgrade_iron(int(state.camp))
-			if camp_at_maximum():
-				reason = "当前营地已完成全部扩建（Lv.%d）" % int(state.camp)
-			elif camp_at_cap():
-				reason = "营火已到「%s」的扩建上限 Lv.%d，通关该区域决斗后再扩建" % [camp_frontier().name, camp_cap()]
-			elif int(state.gold) < cost or int(state.wood) < need_wood or material_amount("iron") < need_iron:
-				var missing: Array[String] = []
-				if int(state.gold) < cost:
-					missing.append("金币 %d" % (cost - int(state.gold)))
-				if int(state.wood) < need_wood:
-					missing.append("木材 %d" % (need_wood - int(state.wood)))
-				if material_amount("iron") < need_iron:
-					missing.append("铁锭 %d" % (need_iron - material_amount("iron")))
-				reason = "还差 " + " / ".join(missing)
-		_:
-			reason = "暂不支持此操作"
-	return {"ok": reason.is_empty(), "reason": reason, "cost": cost, "gold_cost": gold_cost}
+	if action_registry != null and action_registry.has_handler(action):
+		return action_registry.availability(self, action, id)
+	return {"ok": false, "reason": "暂不支持此操作", "cost": 0, "gold_cost": 0}
+
 
 func execute(action: String, id := "") -> Dictionary:
-	var parts := id.split("@")
-	var option := String(parts[1]) if parts.size() > 1 else ""
-	var hero_id := String(parts[0])
-	var team := 0
-	var result := availability(action, id)
-	if not result.ok:
-		return result
-	match action:
-		"claim_achievement": _claim_achievement(hero_id)
-		"claim_codex_milestone": _claim_codex_milestone(hero_id)
-		"codex_read": result.ok = mark_codex_read(hero_id, option)
-		"npc_interact":
-			var interact_out := _interact_npc(hero_id, option if not option.is_empty() else "talk")
-			result.merge(interact_out, true)
-		"upgrade": result.ok = upgrade(hero_id)
-		"forge": result.ok = forge(hero_id)
-		"recruit": result.ok = recruit(hero_id)
-		"party_slot":
-			team = _team_from_parts(parts, 2)
-			var next := _party_at_slot(hero_id, int(option), team)
-			var key := party_key(team)
-			if next != party_of(team):
-				state[key] = next
-				_notify_party_changed(team)
-		"party":
-			team = _team_from_parts(parts, 1)
-			result.ok = toggle_party(hero_id, team)
-		"camp": result.ok = upgrade_camp()
-		"breakthrough": result.ok = breakthrough(hero_id)
-		"awaken": result.ok = awaken(hero_id)
-		"talent": result.ok = refresh_talent(hero_id)
-		"lobby": result.ok = refresh_lobby()
-		"spec": result.ok = specialize(hero_id, option)
-	if not result.ok:
-		result.reason = "状态已变化，请重试"
-	else:
-		_check_achievements()
-		if action in ["claim_achievement", "claim_codex_milestone"]:
-			changed.emit()
-	return result
+	if action_registry != null and action_registry.has_handler(action):
+		return action_registry.execute(self, action, id)
+	return {"ok": false, "reason": "暂不支持此操作", "cost": 0, "gold_cost": 0}
 
 
 func record_codex_encounter(visual_ids: Array) -> Array[String]:
@@ -1497,78 +2009,365 @@ func mark_codex_read(volume: String, visual_id: String) -> bool:
 	return false
 
 
-func _interact_npc(npc_id: String, verb: String) -> Dictionary:
+func _missing_resources_reason(cost: Dictionary) -> String:
+	var missing: Array[String] = []
+	for res_key in cost:
+		var need := int(cost[res_key])
+		if need <= 0:
+			continue
+		var have := int(state.gold) if res_key == "gold" else (int(state.wood) if res_key == "wood" else material_amount(String(res_key)))
+		if have < need:
+			var res_label := "金币" if res_key == "gold" else ("木材" if res_key == "wood" else Data.material_name(String(res_key)))
+			missing.append("%s %d" % [res_label, need - have])
+	return ("还差 " + " / ".join(missing)) if not missing.is_empty() else ""
+
+
+func _spend_resource_bundle(cost: Dictionary, ledger_reason: String) -> void:
+	var spent_gold := 0
+	var spent_wood := 0
+	for res_key in cost:
+		var need := int(cost[res_key])
+		if need <= 0:
+			continue
+		if res_key == "gold":
+			state.gold -= need
+			spent_gold += need
+		elif res_key == "wood":
+			state.wood -= need
+			spent_wood += need
+		else:
+			state.materials[res_key] = maxi(0, material_amount(String(res_key)) - need)
+	if spent_gold > 0 or spent_wood > 0:
+		_ledger("out", "npc", spent_gold, spent_wood, ledger_reason)
+
+
+func _grant_resource_bundle(reward: Dictionary, ledger_reason: String) -> Array[String]:
+	var parts: Array[String] = []
+	var gained_gold := 0
+	var gained_wood := 0
+	for res_key in reward:
+		var amt := int(reward[res_key])
+		if amt <= 0:
+			continue
+		if res_key == "gold":
+			state.gold += amt
+			gained_gold += amt
+			parts.append("金币 ×%d" % amt)
+		elif res_key == "wood":
+			state.wood += amt
+			gained_wood += amt
+			parts.append("木材 ×%d" % amt)
+		else:
+			_add_material(String(res_key), amt)
+			parts.append("%s ×%d" % [Data.material_name(String(res_key)), amt])
+	if gained_gold > 0 or gained_wood > 0:
+		_ledger("in", "npc", gained_gold, gained_wood, ledger_reason)
+	return parts
+
+
+func bag_equip_keepsake(ks_id: String) -> Dictionary:
+	var ks := CampNpcs.Keepsakes.keepsake_of_id(ks_id)
+	if ks.is_empty() or not CampNpcs.Keepsakes.is_owned(state, ks_id):
+		return {"ok": false, "reason": CopyCatalog.FEEDBACK["keepsake_missing"]}
+	var block := CampNpcs.ensure_state(state)
+	var eq: Array = []
+	for sid in CampNpcs.Keepsakes.equipped_ids(state):
+		eq.append(sid)
+	var equipped_now := false
+	if eq.has(ks_id):
+		eq.erase(ks_id)
+		equipped_now = false
+	else:
+		if eq.size() >= CampNpcs.Keepsakes.MAX_EQUIPPED:
+			return {"ok": false, "reason": "随身佩带已满 %d 件，请先卸下一件" % CampNpcs.Keepsakes.MAX_EQUIPPED}
+		eq.append(ks_id)
+		equipped_now = true
+	block["equipped_keepsakes"] = eq
+	var note := ("已随身佩带挚友信物「%s」" % String(ks.name)) if equipped_now else ("已卸下挚友信物「%s」" % String(ks.name))
+	message.emit(note)
+	changed.emit()
+	return {"ok": true, "keepsake_id": ks_id, "equipped": equipped_now, "note": note}
+
+
+func _spend_tea_spirit(amount: int) -> void:
+	if amount <= 0:
+		return
+	var cur_day := journey_day()
+	var block := CampNpcs.ensure_state(state)
+	if int(block.get("tea_spirit_day", 1)) != cur_day:
+		block["tea_spirit_day"] = cur_day
+		block["tea_spirit_used"] = 0
+	block["tea_spirit_used"] = clampi(int(block.get("tea_spirit_used", 0)) + amount, 0, CampNpcs.tea_spirit_max(state))
+
+
+func _interact_npc(npc_id: String, raw_verb: String) -> Dictionary:
+	var verb := raw_verb.get_slice(":", 0)
+	if verb == "talk" or verb.is_empty():
+		verb = "greet"
+	var cur_day := journey_day()
+	var block := CampNpcs.ensure_state(state)
+	var bond_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+
+	# Camp-wide Tea Gathering ("全廊围炉煮茶"): boosts every unlocked neighbor simultaneously 1x/camp-day!
+	if verb == "tea_party":
+		var tp_wood := CampNpcs.tea_party_wood_cost(state)
+		var tp_bond := int(round(float(CampNpcs.TEA_PARTY_BOND) * bond_mult))
+		_spend_tea_spirit(CampNpcs.TEA_PARTY_SPIRIT_COST)
+		state.wood = maxi(0, int(state.wood) - tp_wood)
+		_ledger("out", "npc", 0, tp_wood, "茶亭围炉煮茶雅集")
+		block["tea_party_day"] = cur_day
+		block["tea_parties"] = int(block.get("tea_parties", 0)) + 1
+		var guests: Array[String] = []
+		var leveled_guests: Array[String] = []
+		for entry in CampNpcs.NPCS:
+			var gid := String(entry.id)
+			if not CampNpcs.is_unlocked(gid, int(state.camp)):
+				continue
+			var grow: Dictionary = CampNpcs.entry_row(state, gid).duplicate(true)
+			var before_lvl := CampNpcs.bond_level_for(int(grow.get("bond", 0)))
+			grow["met"] = true
+			grow["bond"] = mini(9999, int(grow.get("bond", 0)) + tp_bond)
+			grow["stories"] = int(grow.get("stories", 0)) + 1
+			block.entries[gid] = grow
+			Codex.record_neighbor_met(state, gid, true)
+			guests.append(gid)
+			if CampNpcs.bond_level_for(int(grow.bond)) > before_lvl:
+				leveled_guests.append(gid)
+		_check_achievements()
+		changed.emit()
+		return {
+			"ok": true,
+			"npc_id": "all",
+			"verb": "tea_party",
+			"raw_verb": "tea_party",
+			"bond_delta": tp_bond,
+			"guests": guests,
+			"leveled_guests": leveled_guests,
+			"leveled_up": not leveled_guests.is_empty(),
+			"reward_text": "全廊 %d 位邻里情谊 +%d" % [guests.size(), tp_bond],
+		}
+
+	# Dual-NPC Live Social Dilemma ("双人茶话轻抉择"): backing one side gives +22 & gift, other pouts -3!
+	if verb == "dilemma":
+		var pair_id := raw_verb.get_slice(":", 1)
+		var side := raw_verb.get_slice(":", 2)
+		var pair := CampNpcs.social_pair_of(pair_id)
+		if pair.is_empty():
+			return {"ok": false}
+		_spend_tea_spirit(1)
+		if int(block.get("dilemma_day", 1)) != cur_day:
+			block["dilemma_day"] = cur_day
+			block["dilemmas_done"] = []
+		var ddone: Array = block.get("dilemmas_done", [])
+		if not ddone.has(pair_id):
+			ddone.append(pair_id)
+		block["dilemmas_done"] = ddone
+		var spairs: Array = block.get("seen_pairs", [])
+		if not spairs.has(pair_id):
+			spairs.append(pair_id)
+		block["seen_pairs"] = spairs
+		var win_id := String(pair.a) if side == "a" else String(pair.b)
+		var lose_id := String(pair.b) if side == "a" else String(pair.a)
+		var wrow: Dictionary = CampNpcs.entry_row(state, win_id).duplicate(true)
+		var lrow: Dictionary = CampNpcs.entry_row(state, lose_id).duplicate(true)
+		var w_prev_lvl := CampNpcs.bond_level_for(int(wrow.get("bond", 0)))
+		var d_win_bond := int(round(float(CampNpcs.DILEMMA_WIN_BOND) * bond_mult))
+		wrow["met"] = true
+		wrow["bond"] = mini(9999, int(wrow.get("bond", 0)) + d_win_bond)
+		wrow["stories"] = int(wrow.get("stories", 0)) + 1
+		var l_prev_bond := int(lrow.get("bond", 0))
+		var actual_pout := mini(l_prev_bond, CampNpcs.DILEMMA_POUT_PENALTY)
+		lrow["met"] = true
+		lrow["bond"] = maxi(0, l_prev_bond - actual_pout)
+		lrow["talks"] = int(lrow.get("talks", 0)) + 1
+		block.entries[win_id] = wrow
+		block.entries[lose_id] = lrow
+		Codex.record_neighbor_met(state, win_id, true)
+		Codex.record_neighbor_met(state, lose_id, true)
+		var rew_dict: Dictionary = pair.get("reward_a", {}) if side == "a" else pair.get("reward_b", {})
+		var win_npc := CampNpcs.npc_of(win_id)
+		var d_parts := _grant_resource_bundle(rew_dict, "茶话评理谢礼 %s" % String(win_npc.get("name", "")))
+		var win_line := String(pair.get("win_a", "")) if side == "a" else String(pair.get("win_b", ""))
+		var lose_line := String(pair.get("pout_b", "")) if side == "a" else String(pair.get("pout_a", ""))
+		var w_next_lvl := CampNpcs.bond_level_for(int(wrow.bond))
+		_check_achievements()
+		changed.emit()
+		return {
+			"ok": true,
+			"npc_id": win_id,
+			"partner_id": lose_id,
+			"pair_id": pair_id,
+			"verb": "dilemma",
+			"raw_verb": raw_verb,
+			"bond_delta": d_win_bond,
+			"partner_delta": -actual_pout,
+			"custom_line": win_line,
+			"partner_line": lose_line,
+			"play_great": true,
+			"play_tag": String(pair.get("choice_a", "") if side == "a" else pair.get("choice_b", "")),
+			"leveled_up": w_next_lvl > w_prev_lvl,
+			"reward_text": "、".join(d_parts),
+		}
+
 	var npc := CampNpcs.npc_of(npc_id)
 	if npc.is_empty():
 		return {"ok": false}
-	var block := CampNpcs.ensure_state(state)
+	var moment_tag := raw_verb.get_slice(":", 1) if raw_verb.contains(":") else ""
 	var row: Dictionary = CampNpcs.entry_row(state, npc_id).duplicate(true)
 	var prev_met := bool(row.get("met", false))
 	var prev_bond := int(row.get("bond", 0))
 	var prev_level := CampNpcs.bond_level_for(prev_bond)
-	var bond_delta := 12
+	var bond_delta := 0
+	var already_counted := false
+	var wish_hit := false
+	var play_great := false
+	var play_tag := ""
+	var custom_line := ""
+	var news_kind := ""
 	var reward_parts: Array[String] = []
-	var story_index := int(row.get("stories", 0))
-	var cur_day := journey_day()
 	if int(block.get("daily_tokens_day", 1)) != cur_day:
 		block["daily_tokens_day"] = cur_day
 		block["daily_tokens_used"] = 0
 
-	if verb == "gift":
-		bond_delta = 35
-		var gcost: Dictionary = npc.get("gift_cost", {})
-		var spent_gold := 0
-		var spent_wood := 0
-		for res_key in gcost:
-			var need := int(gcost[res_key])
-			if need <= 0:
-				continue
-			if res_key == "gold":
-				state.gold -= need
-				spent_gold += need
-			elif res_key == "wood":
-				state.wood -= need
-				spent_wood += need
-			else:
-				state.materials[res_key] = maxi(0, material_amount(String(res_key)) - need)
-		if spent_gold > 0 or spent_wood > 0:
-			_ledger("out", "npc", spent_gold, spent_wood, "赠礼 %s" % String(npc.name))
+	if verb == "keepsake":
+		var ks := CampNpcs.Keepsakes.keepsake_of_npc(npc_id)
+		if ks.is_empty():
+			return {"ok": false}
+		var ks_id := String(ks.id)
+		var owned_list: Array = block.get("keepsakes", [])
+		if not owned_list.has(ks_id):
+			owned_list.append(ks_id)
+		block["keepsakes"] = owned_list
+		play_great = true
+		play_tag = String(ks.name)
+		custom_line = String(ks.quote)
+		reward_parts = ["挚友信物「%s」收入行囊" % String(ks.name)]
+		row["stories"] = int(row.get("stories", 0)) + 1
+		message.emit(CopyCatalog.FEEDBACK["keepsake_received_fmt"] % [String(npc.name), String(ks.name)])
+	elif verb == "charm":
+		_spend_tea_spirit(1)
+		block["charm_day"] = cur_day
+		block["charm_npc_id"] = npc_id
+		var cspec := CampNpcs.charm_spec_of(npc_id)
+		bond_delta = CampNpcs.CHARM_BOND_BONUS
+		play_great = true
+		play_tag = String(cspec.get("title", "送行御守"))
+		custom_line = String(cspec.get("line", "带上这枚御守，愿今日一路顺遂！"))
+		row["stories"] = int(row.get("stories", 0)) + 1
+	elif verb == "gift":
+		wish_hit = CampNpcs.has_daily_wish(npc_id, cur_day, int(state.camp))
+		bond_delta = CampNpcs.WISH_GIFT_BOND if wish_hit else CampNpcs.GIFT_BOND
+		_spend_resource_bundle(npc.get("gift_cost", {}), "赠礼 %s" % String(npc.name))
 		row["gifts"] = int(row.get("gifts", 0)) + 1
-	elif verb == "story":
-		bond_delta = 18
-		row["stories"] = story_index + 1
-		# Restrained occasional discovery gift on 1st & 3rd story per NPC (no infinite farm loop).
-		if story_index in [0, 2]:
-			var s_rew: Dictionary = npc.get("story_reward", {})
-			var g := int(s_rew.get("gold", 0))
-			var w := int(s_rew.get("wood", 0))
-			if g > 0:
-				state.gold += g
-				reward_parts.append("金币 ×%d" % g)
-			if w > 0:
-				state.wood += w
-				reward_parts.append("木材 ×%d" % w)
-			if g > 0 or w > 0:
-				_ledger("in", "npc", g, w, "邻里趣闻回礼 %s" % String(npc.name))
-	else:
-		bond_delta = 12
+		row["gift_day"] = cur_day
+		if wish_hit:
+			reward_parts = _grant_resource_bundle(npc.get("wish_reward", {}), "邻里心愿回礼 %s" % String(npc.name))
+	elif verb == "play":
+		_spend_tea_spirit(1)
+		var prior_cnt := int(row.get("talks", 0)) + int(row.get("stories", 0))
+		var rolled := CampNpcs.roll_play_outcome(npc_id, cur_day, prior_cnt)
+		play_great = bool(rolled.get("great", false))
+		play_tag = String(rolled.get("tag", ""))
+		custom_line = String(rolled.get("line", ""))
+		bond_delta = int(rolled.get("bond", CampNpcs.PLAY_BOND_BASE))
+		row["stories"] = int(row.get("stories", 0)) + 1
+		row["play_day"] = cur_day
+		reward_parts = _grant_resource_bundle(CampNpcs.scale_reward(rolled.get("reward", {}), CampNpcs.reward_mult_for("play", prev_level)), "邻里雅玩回礼 %s" % String(npc.name))
+	elif verb == "favor":
+		var fspec := CampNpcs.favor_spec_of(npc_id)
+		_spend_resource_bundle(fspec.get("cost", {}), "邻里托付 %s" % String(npc.name))
+		reward_parts = _grant_resource_bundle(fspec.get("reward", {}), "邻里托付谢礼 %s" % String(npc.name))
+		bond_delta = CampNpcs.FAVOR_BOND
+		row["gifts"] = int(row.get("gifts", 0)) + 1
+		row["favor_day"] = cur_day
+		block["favors_done"] = int(block.get("favors_done", 0)) + 1
+		custom_line = String(fspec.get("reply", ""))
+	elif verb == "moment":
+		_spend_tea_spirit(1)
+		bond_delta = CampNpcs.MOMENT_BOND
+		row["stories"] = int(row.get("stories", 0)) + 1
+		row["moment_day"] = cur_day
+		row["moment_tag"] = moment_tag.substr(0, 32)
+		reward_parts = _grant_resource_bundle(CampNpcs.scale_reward(CampNpcs.moment_reward_for(npc_id, moment_tag), CampNpcs.reward_mult_for("moment", prev_level)), "邻里共赏回礼 %s" % String(npc.name))
+	elif verb == "toast":
+		var tspec := CampNpcs.toast_spec_of(npc_id)
+		_spend_tea_spirit(int(tspec.get("tea_cost", 1)))
+		_spend_resource_bundle(tspec.get("cost", {}), "对酌小饮 %s" % String(npc.name))
+		var prior_cnt := int(row.get("talks", 0)) + int(row.get("stories", 0))
+		var rolled := CampNpcs.roll_toast_outcome(npc_id, cur_day, prior_cnt)
+		play_great = bool(rolled.get("great", false))
+		play_tag = String(rolled.get("tag", ""))
+		custom_line = String(rolled.get("line", ""))
+		bond_delta = int(rolled.get("bond", CampNpcs.TOAST_BOND_BASE))
+		row["stories"] = int(row.get("stories", 0)) + 1
+		row["toast_day"] = cur_day
+		reward_parts = _grant_resource_bundle(CampNpcs.scale_reward(rolled.get("reward", {}), CampNpcs.reward_mult_for("toast", prev_level)), "对酌回礼 %s" % String(npc.name))
+	elif verb == "lesson":
+		var lspec := CampNpcs.lesson_spec_of(npc_id)
+		_spend_tea_spirit(int(lspec.get("tea_cost", 1)))
+		_spend_resource_bundle(lspec.get("cost", {}), "请教技艺 %s" % String(npc.name))
+		var prior_cnt := int(row.get("talks", 0)) + int(row.get("stories", 0))
+		var rolled := CampNpcs.roll_lesson_outcome(npc_id, cur_day, prior_cnt)
+		play_great = bool(rolled.get("great", false))
+		play_tag = String(rolled.get("tag", ""))
+		custom_line = String(rolled.get("line", ""))
+		bond_delta = int(rolled.get("bond", CampNpcs.LESSON_BOND_BASE))
+		row["stories"] = int(row.get("stories", 0)) + 1
+		row["lesson_day"] = cur_day
+		reward_parts = _grant_resource_bundle(CampNpcs.scale_reward(rolled.get("reward", {}), CampNpcs.reward_mult_for("lesson", prev_level)), "请教回礼 %s" % String(npc.name))
+	elif verb == "rumor":
+		var rspec := CampNpcs.rumor_spec_of(npc_id)
+		_spend_resource_bundle(rspec.get("cost", {}), "打听风声 %s" % String(npc.name))
+		if int(block.get("rumor_day", 1)) != cur_day:
+			block["rumor_day"] = cur_day
+			block["rumor_used"] = 0
+		block["rumor_used"] = int(block.get("rumor_used", 0)) + 1
+		var clue := CampNpcs.generate_rumor_line(state, int(state.camp), cur_day, npc_id)
+		play_tag = String(clue.get("tag", "町街风声"))
+		custom_line = String(clue.get("line", ""))
+		bond_delta = CampNpcs.RUMOR_BOND
 		row["talks"] = int(row.get("talks", 0)) + 1
-		if int(block.get("daily_tokens_used", 0)) < CampNpcs.DAILY_TOKEN_CAP:
-			block["daily_tokens_used"] = int(block.get("daily_tokens_used", 0)) + 1
-			var t_rew: Dictionary = npc.get("token_reward", {})
-			var g := int(t_rew.get("gold", 0))
-			var w := int(t_rew.get("wood", 0))
-			if g > 0:
-				state.gold += g
-				reward_parts.append("金币 ×%d" % g)
-			if w > 0:
-				state.wood += w
-				reward_parts.append("木材 ×%d" % w)
-			if g > 0 or w > 0:
-				_ledger("in", "npc", g, w, "邻里寒暄回礼 %s" % String(npc.name))
+		row["rumor_day"] = cur_day
+	elif verb == "wake":
+		var actual_loss := mini(prev_bond, CampNpcs.WAKE_BOND_PENALTY)
+		bond_delta = -actual_loss
+		row["wake_day"] = cur_day
+		row["talks"] = int(row.get("talks", 0)) + 1
+		custom_line = CampNpcs.sleep_grumble_line(npc_id)
+	elif verb == "venue":
+		var vspec := CampNpcs.venue_interaction_spec(npc_id, moment_tag)
+		row["talks"] = int(row.get("talks", 0)) + 1
+		play_tag = String(vspec.get("verb", "场所互动"))
+		if int(row.get("venue_day", 0)) == cur_day:
+			already_counted = true
+			bond_delta = 0
+			custom_line = String(vspec.get("repeat", ""))
+		else:
+			_spend_tea_spirit(1)
+			bond_delta = int(vspec.get("bond", CampNpcs.VENUE_BOND))
+			row["venue_day"] = cur_day
+			row["venue_last"] = moment_tag.substr(0, 24)
+			block["venue_visits"] = int(block.get("venue_visits", 0)) + 1
+			custom_line = String(vspec.get("line", ""))
+			reward_parts = _grant_resource_bundle(CampNpcs.scale_reward(vspec.get("reward", {}), CampNpcs.reward_mult_for("venue", prev_level)), "%s · %s" % [String(vspec.get("venue_label", "营地")), String(npc.name)])
+	else:
+		row["talks"] = int(row.get("talks", 0)) + 1
+		if int(row.get("greet_day", 0)) == cur_day:
+			already_counted = true
+			bond_delta = 0
+		else:
+			_spend_tea_spirit(1)
+			bond_delta = CampNpcs.GREET_BOND
+			row["greet_day"] = cur_day
+			news_kind = CampNpcs.news_today(state, cur_day)
+			if int(block.get("daily_tokens_used", 0)) < CampNpcs.DAILY_TOKEN_CAP:
+				block["daily_tokens_used"] = int(block.get("daily_tokens_used", 0)) + 1
+				reward_parts = _grant_resource_bundle(npc.get("token_reward", {}), "邻里问好回礼 %s" % String(npc.name))
 
+	if bond_delta > 0 and bond_mult > 1.001:
+		bond_delta = int(round(float(bond_delta) * bond_mult))
 	row["met"] = true
-	row["bond"] = mini(9999, prev_bond + bond_delta)
+	row["bond"] = clampi(prev_bond + bond_delta, 0, 9999)
 	block.entries[npc_id] = row
 	var newly_met := not prev_met
 	Codex.record_neighbor_met(state, npc_id, true)
@@ -1578,15 +2377,26 @@ func _interact_npc(npc_id: String, verb: String) -> Dictionary:
 	return {
 		"ok": true,
 		"npc_id": npc_id,
-		"verb": verb,
+		"verb": "wake" if verb == "wake" else ("wish_gift" if wish_hit else ("repeat" if already_counted else verb)),
+		"raw_verb": verb,
+		"woken": verb == "wake",
+		"already_counted": already_counted,
+		"wish_hit": wish_hit,
+		"play_great": play_great,
+		"play_tag": play_tag,
+		"custom_line": custom_line,
+		"moment_tag": moment_tag,
+		"venue_id": moment_tag if verb == "venue" else "",
 		"newly_met": newly_met,
 		"bond_delta": bond_delta,
 		"bond": int(row.bond),
 		"bond_level": next_level,
 		"bond_title": CampNpcs.bond_title(next_level),
 		"leveled_up": next_level > prev_level,
-		"story_index": story_index,
 		"reward_text": "、".join(reward_parts),
+		"line_day": cur_day,
+		"line_index": int(row.get("talks", 0)),
+		"news_kind": news_kind,
 	}
 
 
@@ -1600,8 +2410,7 @@ func _claim_codex_milestone(id: String) -> void:
 	var reward: Dictionary = milestone.reward
 	var gold := int(reward.get("gold", 0))
 	var wood := int(reward.get("wood", 0))
-	if test_mode:
-		_test_backup.get_or_add("codex_claims", []).append(id)
+	ledger.record_codex_claim(id)
 	state.gold += gold
 	state.wood += wood
 	state.metals += int(reward.get("metals", 0))
@@ -1627,8 +2436,7 @@ func _claim_achievement(id: String) -> void:
 	var gold := int(reward.get("gold", 0))
 	var wood := int(reward.get("wood", 0))
 	state.pending_achievement_rewards.erase(id)
-	if test_mode:
-		_test_backup.get_or_add("reward_claims", []).append(id)
+	ledger.record_reward_claim(id)
 	state.gold += gold
 	state.wood += wood
 	var reward_metals := int(reward.get("metals", 0))
@@ -1636,102 +2444,22 @@ func _claim_achievement(id: String) -> void:
 	_ledger("in", "achievement", gold, wood, "领取成就 %s" % Achievements.name_of(id))
 	_record_daily_gain({"gold": gold, "wood": wood, "metals": reward_metals})
 
-## 成就快照。**公开成就与秘闻分开计数**：
-## 顶栏和页面大标题的 "x / total" 只统计公开那 15 条 ——
-## 秘闻是"额外发现的东西"，不该把一个本来能刷满的进度条永远钉在 15/23 上。
-## 秘闻自己的完成度用 `secret_unlocked` / `secret_total` 单独展示。
+## 成就快照，遵循 AchievementContract（公开成就与秘闻分开计数，行字段统一规范化）。
 func achievement_snapshot() -> Dictionary:
-	var rows := Achievements.evaluate(state)
-	var unlocked_count := 0
-	var total := 0
-	var secret_unlocked := 0
-	var secret_total := 0
-	for row in rows:
-		row["pending"] = state.pending_achievement_rewards.has(row.id)
-		row["claimed"] = state.achievements.has(row.id) and not row.pending
-		if row.pending:
-			row["claim_reason"] = availability("claim_achievement", row.id).reason
-		if bool(row.hidden):
-			secret_total += 1
-			if bool(row.done):
-				secret_unlocked += 1
-			continue
-		total += 1
-		if bool(row.done):
-			unlocked_count += 1
-	return {"rows": rows, "unlocked": unlocked_count, "total": total,
-		"secret_unlocked": secret_unlocked, "secret_total": secret_total,
-		"pending_count": state.pending_achievement_rewards.size()}
+	return Achievements.build_snapshot(
+		state,
+		state.pending_achievement_rewards,
+		func(id: String) -> String: return String(availability("claim_achievement", id).reason)
+	)
 
 
-## 存档里有没有经济测试留下的补给库存。有则返回一份描述，没有返回空字典。
-##
-## 这条检测存在的唯一理由是**旧版本真的把脏数据写进了盘**：
-## 那几版测试期间照常 save()，于是 999,999,999 金币连同"顺手刷出来的成就"
-## 一起进了 expedition_v1.json。只修"关闭时还原"对那种档没用 ——
-## 关闭测试还原到的是**那份脏档本身**，玩家看到的数字纹丝不动。
-## 所以读档时要能认出来并且洗回去，否则那个档永远回不到可玩状态。
-func test_pollution() -> Dictionary:
-	var gold := int(state.get("gold", 0))
-	var wood := int(state.get("wood", 0))
-	var materials: Dictionary = state.get("materials", {})
-	var full := 0
-	for entry in Data.MATERIALS:
-		if int(materials.get(String(entry.id), 0)) >= POLLUTION_MATERIAL:
-			full += 1
-	var money := gold >= POLLUTION_GOLD or wood >= POLLUTION_GOLD
-	var stock := full >= POLLUTION_MATERIAL_KINDS
-	if not money and not stock:
-		return {}
-	return {"gold": gold, "wood": wood, "materials": full}
-
-
-## 把被测试刷脏的存档洗回可玩状态：扣掉测试补给那份库存，再按真实数值重算成就。
-##
-## 为什么是"扣掉补给"而不是"回到开局值"：
-## 测试期间赚的、花的也是真实发生的，扣完剩下的就是那一段的净残值；
-## 直接回到开局值会把玩家自己在测试里推的那点进度也一并抹掉。
-## 为什么顺带重算成就：脏档里的 gold_10000 是拿假钱包解锁的，
-## 洗完只剩几十金币却还挂着"已解锁"，是又一处对不上。
-func repair_test_pollution() -> Dictionary:
-	var found := test_pollution()
-	if found.is_empty():
-		return {}
-	var fixed := {"gold": 0, "wood": 0, "materials": 0}
-	if int(state.get("gold", 0)) >= POLLUTION_GOLD:
-		fixed.gold = int(state.gold)
-		state.gold = maxi(0, int(state.gold) - TEST_STOCK)
-	if int(state.get("wood", 0)) >= POLLUTION_GOLD:
-		fixed.wood = int(state.wood)
-		state.wood = maxi(0, int(state.wood) - TEST_STOCK)
-	var materials: Dictionary = state.get("materials", {})
-	for entry in Data.MATERIALS:
-		var id := String(entry.id)
-		if int(materials.get(id, 0)) >= POLLUTION_MATERIAL:
-			fixed.materials = int(fixed.materials) + 1
-			materials[id] = maxi(0, int(materials.get(id, 0)) - TEST_MATERIAL_STOCK)
-	state["materials"] = materials
-	fixed["dropped"] = _rebuild_achievements()
-	fixed["gold_after"] = int(state.gold)
-	fixed["wood_after"] = int(state.wood)
-	message.emit("检测到经济测试残留的补给库存，已扣回：金币 %d · 木材 %d。" % [
-		int(state.gold), int(state.wood)])
-	changed.emit()
-	return fixed
-
-
-## 按"当前状态真实达成的"重建成就列表，返回被剔掉的条数。
-## 只用于洗脏档：那时列表里的条目可能来自一个已经不存在的假钱包。
-## 所有成就的判定量都存在 state 里（成员等级 / 营火 / 金币 / 通关记录），
-## 所以重算不会误伤真的做过的事。
+## 按"当前状态真实达成的"重建成就列表，返回被剔掉的条数（供 EconomyLedger 清洗脏档调用）。
 func _rebuild_achievements() -> int:
 	var previous: Array = state.get("achievements", []).duplicate()
-	# 清空之后再 evaluate，`done` 就只剩"当前进度真的够"这一种口径，
-	# 不会因为"列表里本来就有"而被算成达成。
 	state["achievements"] = []
 	var keep: Array = []
 	for row in Achievements.evaluate(state):
-		if bool(row.done):
+		if bool(row.unlocked):
 			keep.append(String(row.id))
 	state["achievements"] = keep
 	state.pending_achievement_rewards = keep.filter(func(id): return not previous.has(id) or state.pending_achievement_rewards.has(id))
@@ -1757,23 +2485,16 @@ func restore_state(value: Dictionary) -> void:
 	camp_clock = 0.0
 	# 材料周期余数不进存档，读档时清零，免得上一个档的半截周期串到新档里。
 	material_carry = 0
-	# 槽位纠错：旧版本"换一批"会重掷职业，掷出过脏档；现在人数放到 12 之后
-	# 还多了一条"每个槽位得有一张自己的立绘"（重了就会在旅团网格上顶掉一个人）。
-	# 成员的职业不动（等级天赋都焊在他身上），只修非法值和撞车的立绘。
 	var member_ids: Array = []
 	for member in state.get("roster", []):
 		member_ids.append(String(member.get("id", "")))
 	state["slots"] = Data.normalize_slots(state.get("slots", {}), member_ids)
-	# 旧存档可能带着"按老规则合法、按新规则超编"的队伍：人数超了、费用超预算，
-	# 或者同一个成员被两队同时点名（改档很容易写出这种）。
-	# 这里只裁编队不裁成员：把人从编队里挪出去是可逆的（玩家自己点回来就行），删成员是不可逆的。
 	var claimed := {}
 	for team in Data.EXPEDITION_TEAMS:
 		var key := party_key(team)
 		var kept: Array = []
 		for raw_id in state.get(key, []):
 			var sid := String(raw_id)
-			# 跨队重复时一队优先（先遍历到），二队那个名额直接丢掉，并提示玩家。
 			if claimed.has(sid) or member_by_id(sid).is_empty():
 				continue
 			claimed[sid] = true
@@ -1781,10 +2502,9 @@ func restore_state(value: Dictionary) -> void:
 		var floor_size := 1 if team == 0 else 0
 		while kept.size() > party_cap():
 			kept.pop_back()
-		while kept.size() > floor_size and _ids_cost(kept) > party_budget():
+		while kept.size() > floor_size and PartyRosterRules.ids_cost(self, kept) > party_budget():
 			kept.pop_back()
 		if kept.size() < floor_size:
-			# 一队必须留一个人，否则进游戏连"出征"都点不了。补回旅团第一个人。
 			for member in state.get("roster", []):
 				var mid := String(member.get("id", ""))
 				if not claimed.has(mid):
@@ -1792,10 +2512,6 @@ func restore_state(value: Dictionary) -> void:
 					kept.append(mid)
 					break
 		state[key] = kept
-	# 营火天花板**不在这里夹紧**：老档可能比现在的天花板高，夹回去等于白丢进度。
-	# 天花板的作用是"禁止继续涨"，由 upgrade_camp() 里的 camp_at_cap() 负责；
-	# 高于天花板的存档照样能玩，只是要先把区域打过去才能继续扩建。
-	# 决斗关要进度 + 追随者；读档时指针若停在没资格的关上，退回前一关。
 	if int(state.stage) >= Data.DUEL_STAGE and not duel_ready():
 		state.stage = Data.DUEL_STAGE - 1
 	if not (state.get("first_play_date") is String and Data.is_valid_date_string(String(state.get("first_play_date")))):
@@ -1807,165 +2523,20 @@ func restore_state(value: Dictionary) -> void:
 		state["game_seconds"] = float(raw_gs)
 	if not state.get("daily_logs") is Dictionary:
 		state["daily_logs"] = {}
+	var forge_block := ForgeWorkshop.ensure_state(state)
+	for entry in forge_block.inscriptions:
+		var owner := String(entry.get("owner", ""))
+		if not owner.is_empty() and member_by_id(owner).is_empty():
+			entry["owner"] = ""
 	Codex.sync_from_progress(state, false)
 	stop_battle()
-	# 测试期间读档/重置会换掉整个 state：这时候"开启前的那份资产快照"已经过期了，
-	# 不刷新的话，关掉测试会把玩家刚读进来的资产又覆盖回旧的那份。
-	# 刷新完立刻重新补满，保持"测试开着 = 资源是补满的"这个不变式。
-	if test_mode:
-		_test_backup = _asset_snapshot()
-		_grant_test_stock()
+	ledger.on_state_restored(state)
 
 func progress() -> Dictionary:
 	return {"fraction": clampf(camp_clock / Data.CAMP_PERIOD, 0.0, 1.0), "remaining": maxf(0.0, Data.CAMP_PERIOD - camp_clock)}
 
-func _growth(member: Dictionary, field: String) -> Dictionary:
-	var upgraded := member.duplicate(true)
-	upgraded[field] += 1
-	var before := Data.stats_precise(member)
-	var after := Data.stats_precise(upgraded)
-	return {"hp": snappedf(float(after.hp) - float(before.hp), 0.1),
-		"atk": snappedf(float(after.atk) - float(before.atk), 0.1),
-		"def": snappedf(float(after.def) - float(before.def), 0.1)}
-
 func snapshot() -> Dictionary:
-	# Detached projection: views cannot mutate the saved state or definitions.
-	var members := {}
-	# 界面按 catalog 建旅团网格（和立绘一一对应），所以这里给的是"本局的六个人"，
-	# 不是职业模板表 —— 否则换了一局，卡片上的职业还是原来那六个。
-	var catalog: Array = []
-	var camp := int(state.camp)
-	# 这是"当前营火允许练到几级"，不是绝对上限；界面所有等级提示都该用它。
-	var cap := Data.level_cap(camp)
-	# 遍历的是**槽位**不是职业模板：同一局里两个槽位可能是同一个职业，
-	# 谁是哪一行完全由 state.slots 决定（slot_hero 负责把模板和这局的名字拼起来）。
-	for slot_id in Data.SLOTS:
-		var id := String(slot_id)
-		var hero: Dictionary = Data.slot_hero(state.get("slots", {}), id)
-		if hero.is_empty():
-			continue
-		var archetype := String(hero.archetype)
-		var member := member_by_id(id)
-		var talent := talent_of(id)
-		var talent_values := {"hp": float(talent.get("hp", 1.0)), "atk": float(talent.get("atk", 1.0)),
-			"spd": float(talent.get("spd", 1.0))}
-		# 没招募的人也要带着天赋预览：否则"看一眼属性"和"招进来之后"数字对不上。
-		var display: Dictionary = member if not member.is_empty() else {"id": id, "archetype": archetype,
-			"level": 1, "gear": 0, "broken": false, "awakened": false, "spec": "", "talent": talent_values}
-		var commands := {}
-		for action in ["upgrade", "recruit", "party", "forge", "breakthrough", "awaken"]:
-			commands[action] = availability(action, id)
-		var party_offers: Array = [commands.party]
-		for team in range(1, Data.EXPEDITION_TEAMS):
-			party_offers.append(availability("party", "%s@%d" % [id, team]))
-		var spec_choices: Array = []
-		for entry in Data.specs_for(archetype):
-			spec_choices.append({"id": String(entry.id), "name": String(entry.name), "desc": String(entry.desc),
-				"ready": availability("spec", "%s@%s" % [id, entry.id]).ok})
-		var spec_id := String(display.get("spec", ""))
-		var gate: Dictionary = Data.unlock_state(archetype, state.roster, int(state.camp))
-		var mat_id := Data.forge_material(display)
-		var talent_tiers := {}
-		for talent_key in Data.TALENT_KEYS:
-			talent_tiers[talent_key] = Data.talent_tier(float(talent.get(talent_key, 1.0)))
-		catalog.append(hero)
-		members[id] = {"hero": hero, "slot": id, "archetype": archetype,
-			"member": member, "display_member": display,
-			"owned": not member.is_empty(), "stats": Data.stats(display), "actions": commands, "party_offers": party_offers,
-			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype),
-			"talent": talent_values, "cost": Data.member_cost(display),
-			"talent_tiers": talent_tiers, "talent_attempt": int(talent.get("attempt", 0)),
-			"talent_locked": talent_locked(id),
-			# 每天第一次刷新免费，所以按钮上的价码要跟着免费状态走，不能写死一个数。
-			"talent_cost": 0 if talent_free_ready() else Data.TALENT_REFRESH_COST,
-			"talent_refresh": availability("talent", id),
-			"power": StatMapper.power(archetype, display),
-			"broken": bool(display.get("broken", false)), "awakened": bool(display.get("awakened", false)),
-			"spec": spec_id, "spec_name": String(Data.spec_of(archetype, spec_id).get("name", "")),
-			"spec_choices": spec_choices,
-			"unlocked": bool(gate.ok), "unlock_text": String(gate.text), "unlock_hint": String(gate.hint),
-			"material": mat_id, "material_name": Data.material_name(mat_id),
-			"material_have": material_amount(mat_id),
-			"level_at_limit": int(display.level) >= cap, "gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
-			"level_growth": _growth(display, "level"), "gear_growth": _growth(display, "gear"),
-			"gear_interval_growth": _gear_interval_growth(display)}
-	var metals := int(state.metals)
-	var remaining := 0.0 if metals >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
-	# 材料面板列出"在产出"的线 + 还有存货的线；没招的职业不该在营地面板上占一行，
-	# 但已经攒下的料必须看得见——否则玩家会以为铁锭凭空消失了。
-	var lines: Dictionary = Data.material_lines(state.roster, camp)
-	var material_rows: Array = []
-	for entry in Data.MATERIALS:
-		var mat_id := String(entry.id)
-		var amount := material_amount(mat_id)
-		if not lines.has(mat_id) and amount <= 0:
-			continue
-		material_rows.append({"id": mat_id, "name": String(entry.name), "note": String(entry.note),
-			"amount": amount, "income": int(lines.get(mat_id, 0)),
-			# 材料线的结算节奏由营地周期推出：界面不该自己写死"每 15 秒"。
-			"cycles": Data.MATERIAL_EVERY_N_CAMP_TICKS,
-			"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS)})
-	return {"created_at": int(state.created_at),
-		"first_play_date": String(state.get("first_play_date", Data.date_string_from_unix(int(state.created_at)))),
-		"game_seconds": float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)),
-		"journey_day": journey_day(),
-		"daily_logs": state.get("daily_logs", {}),
-		"gold": int(state.gold), "wood": int(state.wood), "metals": metals,
-		# 队伍费用与营火天花板：界面拿这两个数显示"还能不能加人/扩建"。
-		"party_cost": party_cost(), "party_budget": party_budget(),
-		"camp_cap": camp_cap(), "camp_at_cap": camp_at_cap(), "camp_at_maximum": camp_at_maximum(),
-		"camp_frontier": camp_frontier(),
-		"progress": region_progress(), "progress_full": Data.PROGRESS_FULL,
-		"followers": followers(), "duel_followers": Data.DUEL_FOLLOWERS,
-		"duel_ready": duel_ready(), "talent_free": talent_free_ready(),
-		"talent_gate": Data.next_talent_gate(camp),
-		# 大厅：还没入队的人（名字/职业/天赋都是本局掷出来的）+ 换一批的入口。
-		"lobby": lobby(), "lobby_cost": Data.LOBBY_REFRESH_COST,
-		"lobby_free": talent_free_ready(), "lobby_refresh": availability("lobby"),
-		"recruit_cost": Data.recruit_cost(state.roster.size()),
-		"lobby_rolled": int(state.get("lobby_rolled", 0)),
-		"run_seed": int(state.get("seed", 0)),
-		# 铁锭同时是守卫的强化料与营火扩建料，顶栏要单独显示，所以给一个直接字段。
-		"iron": material_amount("iron"),
-		"metal_cap": Data.METAL_CAP, "metal_remaining": remaining,
-		"party": party_of(0),
-		# 两支队伍的完整摘要：界面按选中队伍取这一行，不再猜"party 是不是全部"。
-		"teams": teams_snapshot(),
-		# 三条容量曲线：当前值 + 上限 + "再升到哪级营火会涨一档"（-1 表示已到顶）。
-		"party_limit": party_cap(), "party_limit_max": Data.PARTY_LIMIT,
-		"party_next_camp": Data.next_tier_camp(camp, party_cap(), Data.PARTY_LIMIT, 4),
-		"roster_limit": roster_cap(), "roster_limit_max": Data.ROSTER_LIMIT,
-		"roster_next_camp": Data.next_tier_camp(camp, roster_cap(), Data.ROSTER_LIMIT, Data.ROSTER_STEP),
-		"job_limit": job_cap(), "job_limit_max": Data.JOB_LIMIT, "job_count": job_count(),
-		"job_next_camp": Data.next_tier_camp(camp, job_cap(), Data.JOB_LIMIT, 4),
-		"roster_count": state.roster.size(), "catalog": catalog,
-		"members": members, "level_cap": cap, "level_cap_max": Data.MAX_LEVEL,
-		"achievements": achievement_snapshot(),
-		"codex": codex_snapshot(),
-		"camp_npcs": CampNpcs.snapshot(state, camp, journey_day()),
-		# 经济测试的开关与账单：界面不持有模型，只能从快照里读。
-		"economy": {"test_mode": test_mode, "summary": economy_summary(),
-			"path": economy_log_path(), "pollution": not test_pollution().is_empty()},
-		"material_rows": material_rows, "expedition_enabled": Data.EXPEDITION_ENABLED,
-		"camp": {"level": camp, "period": Data.CAMP_PERIOD, "gold_per_tick": Data.camp_gold(camp),
-			"wood_per_tick": Data.camp_wood(camp),
-			# 产出是按 ceil 的台阶走的，所以"扩建后加多少"要直接给下一级的绝对值，
-			# 不能拿 CAMP_GOLD_PER_LEVEL 去乘——那会显示一个玩家永远看不到的小数。
-			"next_gold_per_tick": Data.camp_gold(camp + 1),
-			"next_wood_per_tick": Data.camp_wood(camp + 1),
-			"gold_growth": Data.CAMP_GOLD_PER_LEVEL, "wood_growth": Data.CAMP_WOOD_PER_LEVEL,
-			# 区域上限决定当前能否继续扩建；以下保留下一档的价格资料。
-			"upgrade_rate": Data.CAMP_UPGRADE_RATE,
-			"next_level_cap": Data.level_cap(camp + 1),
-			"upgrade": {"gold": Data.camp_upgrade_gold(camp), "wood": Data.camp_upgrade_wood(camp),
-				"iron": Data.camp_upgrade_iron(camp)},
-			"action": availability("camp")}}.duplicate(true)
-
-
-func _gear_interval_growth(member: Dictionary) -> float:
-	var upgraded := member.duplicate(true)
-	upgraded.gear += 1
-	return snappedf(float(Data.stats(member).interval) - float(Data.stats(upgraded).interval), 0.01)
+	return GameSnapshotBuilder.build(self)
 
 
 ## 当前营历日（1-based，由在线与有收益挂机累积的 game_seconds 决定，每 20 分钟 1 日）。
@@ -1978,7 +2549,7 @@ static func day_at_game_seconds(seconds: float) -> int:
 
 
 func _record_daily_gain(gains: Dictionary, day_override := -1) -> void:
-	if test_mode:
+	if ledger.test_mode:
 		return
 	var day := day_override if day_override >= 1 else journey_day()
 	_record_daily_gain_for_day(day, gains)
@@ -2009,7 +2580,7 @@ func _record_daily_gain_for_day(day: int, gains: Dictionary) -> void:
 
 ## 将离线挂机期间（至多 8 小时 / 24 日）产生的资源按每个 20 分钟营历日覆盖时长精准分摊入账。
 func _record_offline_daily_gains(start_game_s: float, end_game_s: float, totals: Dictionary) -> void:
-	if test_mode or end_game_s <= start_game_s:
+	if ledger.test_mode or end_game_s <= start_game_s:
 		return
 	var start_day := day_at_game_seconds(start_game_s)
 	var end_day := day_at_game_seconds(end_game_s - 0.0001)

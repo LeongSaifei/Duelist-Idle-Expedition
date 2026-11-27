@@ -26,10 +26,21 @@ void fragment() {
 	float press = clamp(click_amount, 0.0, 1.0);
 	float hov = clamp(hover_amount, 0.0, 1.0) * (1.0 - press * 0.85);
 
-	// 1. Hover: crisp 2px overhead sunlit bevel catch-light only — zero cloudy glow over button copy.
-	float top_bevel = exp(-max(p.y, 0.0) * 0.72) * smoothstep(0.0, 3.0, p.x) * smoothstep(0.0, 3.0, extent.x - p.x);
-	vec3 col = vec3(1.0, 0.97, 0.89);
-	float alpha = hov * top_bevel * 0.16;
+	// 1. Hover: crisp overhead sunlit bevel + restrained antique-brass edge rim + gentle silk-light glide (clear on both light paper & dark wood).
+	float top_bevel = exp(-max(p.y, 0.0) * 0.62) * smoothstep(0.0, 2.5, p.x) * smoothstep(0.0, 2.5, extent.x - p.x);
+	float edge_dist = min(min(max(p.x, 0.0), max(extent.x - p.x, 0.0)), min(max(p.y, 0.0), max(extent.y - p.y, 0.0)));
+	float rim_ring = exp(-pow(edge_dist / 1.15, 2.0));
+	float sw_pos = mix(-0.22, 1.22, clamp(sweep, 0.0, 1.0));
+	float sw_env = sin(clamp(sweep, 0.0, 1.0) * 3.14159265);
+	float diag_glide = exp(-pow(((uv.x - uv.y * 0.16) - sw_pos) / 0.19, 2.0)) * sw_env;
+	float rim_glide = diag_glide * (0.28 + 0.72 * exp(-max(p.y, 0.0) * 0.45));
+
+	vec3 light_rim_col = mix(vec3(0.74, 0.52, 0.25), vec3(1.0, 0.94, 0.78), seal_mode);
+	vec3 glint_col = mix(vec3(1.0, 0.97, 0.89), vec3(1.0, 0.93, 0.78), seal_mode * 0.6);
+	float rim_a = hov * rim_ring * mix(0.24, 0.28, seal_mode);
+	float glint_a = hov * (top_bevel * mix(0.20, 0.28, seal_mode) + rim_glide * mix(0.18, 0.26, seal_mode));
+	float alpha = rim_a + glint_a * (1.0 - rim_a);
+	vec3 col = (light_rim_col * rim_a + glint_col * glint_a * (1.0 - rim_a)) / max(alpha, 0.0001);
 
 	// 2. Press: physical recessed shadow occlusion (top inner shadow deepens + gentle tonal press dip, never bright/white).
 	if (press > 0.001) {

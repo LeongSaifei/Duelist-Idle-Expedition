@@ -1,40 +1,38 @@
 @tool
 extends Control
-## Crisp NEAREST-neighbor integer-scale pixel portrait renderer for Camp NPCs & village pets.
-## Shared by 「邻里茶话」 (CampNpcPanel) and 「异闻图鉴 · 邻里卷」 (CodexCard / CodexPage)
-## so every townsfolk & pet matches their living sprite on the desktop CampDock strip.
+## High-craft 2x NEAREST pixel portrait renderer for all 14 Camp Neighbors & Village Pets.
+## Powered by CampNpcSprites (28x36 humans / 28x26 pets) with natural staggered eye blinking,
+## gentle breathing, reaction flourishes, and clean silhouettes for unmet Codex entries.
+## Shared by 「町街茶亭暖廊」, 「本阵庭院漫步邻里」 and 「异闻图鉴 · 邻里卷」.
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-
-const INK := Color("1f1713")
-const SKIN := Color("f2cfa8")
-const SKIN_WARM := Color("ecc297")
-const WHITE := Color("f2ecde")
-const SILVER_HAIR := Color("dde1e6")
-const VERMILION := Color("b53e2e")
-const VERMILION_HI := Color("db5742")
-const BROWN := Color("735238")
-const BROWN_HI := Color("99704e")
-const OCHRE := Color("c79246")
-const GOLD := Color("f4d47c")
-const IRON := Color("9fb0bd")
-const STRAW := Color("c9a25e")
-const CELADON := Color("5b8f88")
-const GINGER := Color("d9823b")
-const GINGER_DARK := Color("a85922")
-const SHIBA := Color("cf8d48")
-const SHIBA_CREAM := Color("f5e5c8")
-const SILHOUETTE := Color(0.11, 0.10, 0.09, 0.90)
+const NpcSprites = preload("res://scripts/views/camp_npc_sprites.gd")
 
 var npc_id := ""
 var masked := false
+var sleeping := false
+var occasion := ""
 var motion_enabled := true
-var pixel_scale := 4.0
+var pixel_scale := 2.0
+var flip_h := false
 var elapsed := 0.0
 var _react_timer := 0.0
 var _react_hearts := false
+var _blink_phase := 0.0
 var _sparks: Array[Dictionary] = []
 var _spec: Dictionary = {}
+
+
+func set_sleeping(is_asleep: bool) -> void:
+	if sleeping != is_asleep:
+		sleeping = is_asleep
+		queue_redraw()
+
+
+func set_occasion(occ: String) -> void:
+	if occasion != occ:
+		occasion = occ
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -49,8 +47,16 @@ func configure(id: String, is_masked := false, scale_override := -1.0) -> void:
 	if scale_override > 0.0:
 		pixel_scale = scale_override
 	_spec = CampNpcs.npc_of(id)
+	_blink_phase = float(absi(id.hash()) % 37) * 0.13
 	_sync_process()
 	queue_redraw()
+
+
+func set_facing(facing_dir: int) -> void:
+	var next_flip := facing_dir < 0
+	if flip_h != next_flip:
+		flip_h = next_flip
+		queue_redraw()
 
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -72,10 +78,10 @@ func trigger_reaction(is_heart := false) -> void:
 	for i in 5:
 		var ang := -PI * 0.85 + float(i) * (PI * 0.7 / 4.0)
 		_sparks.append({
-			"pos": Vector2(cos(ang) * 4.0, -14.0),
-			"vel": Vector2(cos(ang) * 14.0, -16.0 - float(i % 2) * 6.0),
+			"pos": Vector2(cos(ang) * 8.0, -28.0),
+			"vel": Vector2(cos(ang) * 26.0, -28.0 - float(i % 2) * 10.0),
 			"life": 0.0,
-			"max_life": 0.95,
+			"max_life": 0.92,
 			"heart": is_heart and (i % 2 == 0),
 		})
 	_sync_process()
@@ -108,234 +114,104 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _px(foot: Vector2, s: float, x: float, y: float, w: float, h: float, col: Color) -> void:
-	var draw_col := SILHOUETTE if masked else col
-	draw_rect(Rect2(roundf(foot.x + x * s), roundf(foot.y + y * s), maxf(1.0, roundf(w * s)), maxf(1.0, roundf(h * s))), draw_col)
+func _current_pose() -> String:
+	if masked:
+		return "idle_0"
+	if _react_timer > 0.01:
+		return "react"
+	if sleeping:
+		return "sleep"
+	if not motion_enabled:
+		return "idle_0"
+	var blink_cycle := fposmod(elapsed + _blink_phase, 4.4)
+	if blink_cycle < 0.14:
+		return "blink"
+	if fposmod(elapsed + _blink_phase * 0.5, 1.8) < 0.9:
+		return "idle_0"
+	return "idle_1"
 
 
 func _draw() -> void:
 	if _spec.is_empty() or size.x < 8.0 or size.y < 8.0:
 		return
+	var tex := NpcSprites.get_texture(npc_id, _current_pose(), masked)
+	if tex == null:
+		return
+	var tex_sz := Vector2(tex.get_size())
 	var s := pixel_scale
 	if s <= 0.0:
-		s = maxf(2.0, floorf(minf(size.x / 20.0, size.y / 22.0)))
-	var foot := Vector2(roundf(size.x * 0.5), roundf(size.y * 0.84))
-	var arch := String(_spec.get("archetype", "man"))
-	var reacting := _react_timer > 0.01
+		s = maxf(1.0, floorf(minf(size.x / tex_sz.x, size.y / tex_sz.y)))
+	var draw_sz := tex_sz * s
+	var foot_x := roundf(size.x * 0.5)
+	var foot_y := roundf(size.y * 0.88)
+	var dst := Rect2(roundf(foot_x - draw_sz.x * 0.5), roundf(foot_y - draw_sz.y + 2.0 * s), draw_sz.x, draw_sz.y)
+	if flip_h:
+		draw_set_transform(Vector2(foot_x * 2.0, 0.0), 0.0, Vector2(-1.0, 1.0))
+	draw_texture_rect(tex, dst, false)
+	if flip_h:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Soft grounded shadow
-	draw_rect(Rect2(roundf(foot.x - 4.0 * s), roundf(foot.y - 0.6 * s), roundf(8.0 * s), roundf(1.4 * s)), Color(0.10, 0.08, 0.05, 0.24))
+	# Miniature festival headgear ornament when a camp festival is active & NPC is awake!
+	if not masked and not sleeping and not occasion.is_empty():
+		var is_pet := npc_id.begins_with("pet_")
+		var head_y := dst.position.y + (6.0 * s if is_pet else 5.0 * s)
+		match occasion:
+			"christmas":
+				# Cozy red-and-white Santa cap
+				draw_rect(Rect2(foot_x - 4.0 * s, head_y - 1.0 * s, 8.0 * s, 1.5 * s), Color("f7f2e6"))
+				draw_rect(Rect2(foot_x - 3.0 * s, head_y - 4.0 * s, 6.0 * s, 3.0 * s), Color("c43b2d"))
+				draw_rect(Rect2(foot_x - 1.0 * s, head_y - 5.5 * s, 3.0 * s, 2.0 * s), Color("c43b2d"))
+				draw_rect(Rect2(foot_x + 2.0 * s, head_y - 5.0 * s, 2.0 * s, 2.0 * s), Color("fffaf0"))
+			"halloween":
+				# Playful purple witch hat with gold buckle
+				draw_rect(Rect2(foot_x - 5.0 * s, head_y - 1.0 * s, 10.0 * s, 1.5 * s), Color("36234a"))
+				draw_rect(Rect2(foot_x - 3.0 * s, head_y - 4.5 * s, 6.0 * s, 3.5 * s), Color("4f336e"))
+				draw_rect(Rect2(foot_x - 1.5 * s, head_y - 6.5 * s, 3.0 * s, 2.0 * s), Color("4f336e"))
+				draw_rect(Rect2(foot_x - 2.5 * s, head_y - 2.0 * s, 5.0 * s, 1.0 * s), Color("f0b84a"))
+			"hanami":
+				# Pink sakura petal crown
+				draw_rect(Rect2(foot_x - 4.0 * s, head_y - 1.5 * s, 8.0 * s, 1.5 * s), Color("f29db2"))
+				draw_rect(Rect2(foot_x - 2.5 * s, head_y - 2.5 * s, 2.0 * s, 2.0 * s), Color("ffd4df"))
+				draw_rect(Rect2(foot_x + 1.0 * s, head_y - 2.5 * s, 2.0 * s, 2.0 * s), Color("ffd4df"))
+			"summer_matsuri":
+				# Side-worn white & vermilion kitsune mask
+				draw_rect(Rect2(foot_x + 1.0 * s, head_y - 3.0 * s, 4.0 * s, 3.5 * s), Color("faf4e6"))
+				draw_rect(Rect2(foot_x + 1.5 * s, head_y - 4.0 * s, 1.0 * s, 1.0 * s), Color("d64538"))
+				draw_rect(Rect2(foot_x + 3.5 * s, head_y - 4.0 * s, 1.0 * s, 1.0 * s), Color("d64538"))
+				draw_rect(Rect2(foot_x + 2.0 * s, head_y - 1.5 * s, 2.0 * s, 1.0 * s), Color("d64538"))
+			"mid_autumn":
+				# Golden rabbit ears ornament
+				draw_rect(Rect2(foot_x - 2.5 * s, head_y - 5.0 * s, 1.5 * s, 4.0 * s), Color("f7ecd4"))
+				draw_rect(Rect2(foot_x + 1.0 * s, head_y - 5.0 * s, 1.5 * s, 4.0 * s), Color("f7ecd4"))
+				draw_rect(Rect2(foot_x - 2.0 * s, head_y - 4.0 * s, 0.8 * s, 2.5 * s), Color("f0a0a8"))
+				draw_rect(Rect2(foot_x + 1.4 * s, head_y - 4.0 * s, 0.8 * s, 2.5 * s), Color("f0a0a8"))
+			"new_year", "new_years_eve", "tanabata", "lantern_night":
+				# Festive golden star/ribbon hair ornament
+				draw_rect(Rect2(foot_x - 3.5 * s, head_y - 1.5 * s, 7.0 * s, 1.2 * s), Color("d64538"))
+				draw_rect(Rect2(foot_x - 1.0 * s, head_y - 2.5 * s, 2.0 * s, 2.0 * s), Color("fae294"))
 
-	if arch == "pet_cat":
-		_draw_cat(foot, s, reacting)
-	elif arch == "pet_dog":
-		_draw_dog(foot, s, reacting)
-	else:
-		_draw_human(foot, s, arch, reacting)
+	# Gentle rising pixel "z / Z" sleep drift when peacefully asleep at night!
+	if not masked and sleeping and _react_timer <= 0.01:
+		var base_z := Vector2(foot_x + 5.0 * s, dst.position.y + 4.0 * s)
+		for i in range(2):
+			var ph := fposmod((elapsed * 0.45 if motion_enabled else 0.35) + float(i) * 0.5, 1.0)
+			var zx := roundf(base_z.x + sin(ph * 4.0) * 3.0 + float(i) * 4.0)
+			var zy := roundf(base_z.y - ph * 14.0)
+			var za := sin(ph * PI) * 0.88 if motion_enabled else 0.78
+			var zcol := Color(0.84, 0.88, 0.98, za)
+			var zs := 3.0 if i == 1 else 2.0
+			draw_rect(Rect2(zx, zy, zs * 2.0, 1.5), zcol)
+			draw_rect(Rect2(zx + zs * 0.8, zy + 1.5, 1.5, 1.5), zcol)
+			draw_rect(Rect2(zx, zy + 3.0, zs * 2.0, 1.5), zcol)
 
 	if not masked:
 		for sp in _sparks:
 			var frac := float(sp.life) / float(sp.max_life)
 			var a := sin(PI * frac) * 0.92
-			var pt := foot + Vector2(sp.pos) * (s * 0.35)
+			var pt := Vector2(foot_x, foot_y) + Vector2(sp.pos)
 			var col := Color("db5742", a) if bool(sp.heart) else Color("f4d47c", a)
-			draw_rect(Rect2(roundf(pt.x), roundf(pt.y), roundf(s * 0.8), roundf(s * 0.8)), col)
+			var sz := maxf(2.0, roundf(s * 1.6))
+			draw_rect(Rect2(roundf(pt.x), roundf(pt.y), sz, sz), col)
 			if bool(sp.heart):
-				draw_rect(Rect2(roundf(pt.x - s * 0.4), roundf(pt.y - s * 0.3), roundf(s * 0.5), roundf(s * 0.5)), col)
-				draw_rect(Rect2(roundf(pt.x + s * 0.6), roundf(pt.y - s * 0.3), roundf(s * 0.5), roundf(s * 0.5)), col)
-
-
-func _draw_cat(foot: Vector2, s: float, reacting: bool) -> void:
-	var bob := -0.4 if (reacting and sin(elapsed * 12.0) > 0.0) else 0.0
-	var by := -4.5 + bob
-	var flick := sin(elapsed * (8.0 if reacting else 2.2)) * 0.6
-	# Plump ginger body + tabby stripes
-	_px(foot, s, -3.5, by, 7.0, 3.8, INK)
-	_px(foot, s, -2.5, by + 0.6, 5.0, 2.6, GINGER)
-	_px(foot, s, -1.2, by + 0.6, 1.0, 1.6, GINGER_DARK)
-	_px(foot, s, 0.6, by + 0.6, 1.0, 1.6, GINGER_DARK)
-	# Paws
-	_px(foot, s, -2.8, -1.2, 1.4, 1.2, SHIBA_CREAM)
-	_px(foot, s, 1.4, -1.2, 1.4, 1.2, SHIBA_CREAM)
-	# Head + ears
-	var hy := by - (2.4 if reacting else 1.8)
-	_px(foot, s, 0.5, hy, 4.0, 3.5, INK)
-	_px(foot, s, 1.1, hy + 0.6, 2.8, 2.3, GINGER)
-	_px(foot, s, 0.8, hy - 1.2, 1.2, 1.3, GINGER)
-	_px(foot, s, 3.1, hy - 1.2, 1.2, 1.3, GINGER)
-	_px(foot, s, 1.7, hy + 1.8, 1.8, 1.0, SHIBA_CREAM)
-	if not masked:
-		_px(foot, s, 1.8, hy + 1.2, 0.6, 0.6, INK)
-		_px(foot, s, 3.0, hy + 1.2, 0.6, 0.6, INK)
-	# Upright cream-tipped tail
-	_px(foot, s, -4.4, by - 2.2 + flick, 1.4, 3.6, GINGER)
-	_px(foot, s, -4.4, by - 2.8 + flick, 1.4, 1.1, SHIBA_CREAM)
-
-
-func _draw_dog(foot: Vector2, s: float, reacting: bool) -> void:
-	var hop := -absf(sin(elapsed * (11.0 if reacting else 4.2))) * (1.8 if reacting else 0.45)
-	var by := -5.5 + hop
-	var wag := sin(elapsed * (15.0 if reacting else 5.5)) * 0.7
-	# Legs
-	_px(foot, s, -3.0, -2.2 + hop, 1.3, 2.2, INK)
-	_px(foot, s, 1.5, -2.2 + hop, 1.3, 2.2, INK)
-	# Body + cream belly + vermilion neckerchief
-	_px(foot, s, -4.0, by, 8.0, 3.8, INK)
-	_px(foot, s, -3.0, by + 0.6, 6.0, 2.2, SHIBA)
-	_px(foot, s, -2.4, by + 2.1, 4.8, 1.0, SHIBA_CREAM)
-	_px(foot, s, 1.4, by + 0.5, 1.4, 2.8, VERMILION_HI)
-	_px(foot, s, 1.8, by + 2.8, 0.9, 0.9, GOLD)
-	# Perky head + ears + dark nose
-	var hy := by - 2.6
-	_px(foot, s, 1.4, hy, 4.2, 3.6, INK)
-	_px(foot, s, 2.0, hy + 0.6, 3.0, 2.4, SHIBA)
-	_px(foot, s, 2.3, hy + 1.8, 2.4, 1.2, SHIBA_CREAM)
-	_px(foot, s, 1.7, hy - 1.4, 1.2, 1.5, SHIBA)
-	_px(foot, s, 3.9, hy - 1.4, 1.2, 1.5, SHIBA)
-	if not masked:
-		_px(foot, s, 3.2, hy + 1.2, 0.6, 0.6, INK)
-		_px(foot, s, 4.6, hy + 1.6, 0.9, 0.8, INK)
-	# Curled fluffy wagging tail
-	_px(foot, s, -4.8 + wag * 0.4, by - 2.0, 2.2, 2.4, SHIBA)
-	_px(foot, s, -4.4 + wag * 0.4, by - 1.6, 1.3, 1.1, SHIBA_CREAM)
-
-
-func _draw_human(foot: Vector2, s: float, arch: String, reacting: bool) -> void:
-	var is_child := arch == "child"
-	var is_woman := arch == "woman"
-	var is_elder := arch == "elder"
-	var garment := String(_spec.get("garment", "happi"))
-	var tunic := Color(String(_spec.get("tunic", "334c6b")))
-	var accent := Color(String(_spec.get("accent", "f2ecde")))
-	var hat := String(_spec.get("hat", ""))
-	var skin := SKIN_WARM if is_child else SKIN
-	var breathe := -0.35 if (motion_enabled and sin(elapsed * 3.0) > 0.35) else 0.0
-	var hop := -absf(sin(elapsed * 10.0)) * 1.6 if (reacting and is_child) else 0.0
-	var nod := 0.5 if (reacting and not is_child and sin(elapsed * 8.0) > 0.0) else 0.0
-
-	var by := 0.0
-	var hy := 0.0
-	if is_child:
-		_px(foot, s, -1.6, -2.0 + hop, 1.4, 2.0, INK)
-		_px(foot, s, 0.4, -2.0 + hop, 1.4, 2.0, INK)
-		by = -6.2 + breathe + hop
-		_px(foot, s, -2.6, by, 5.2, 4.4, INK)
-		_px(foot, s, -2.0, by + 0.8, 4.0, 2.0, WHITE)
-		_px(foot, s, -1.3, by + 0.7, 2.6, 2.9, tunic)
-		_px(foot, s, -1.6, by + 2.6, 3.2, 0.9, accent)
-		hy = by - 3.6
-		_px(foot, s, -2.0, hy, 4.0, 4.0, INK)
-		_px(foot, s, -1.1, hy + 0.9, 2.2, 2.2, skin)
-		if not masked:
-			_px(foot, s, 0.3, hy + 1.5, 0.7, 0.7, INK)
-		# Cheerful spinning pinwheel
-		_px(foot, s, 2.8, by - 1.5, 0.8, 4.0, BROWN_HI)
-		_px(foot, s, 1.9, by - 3.2, 2.6, 2.6, VERMILION_HI if int(elapsed * 6.0) % 2 == 0 else GOLD)
-		_px(foot, s, 2.8, by - 2.3, 0.8, 0.8, WHITE)
-	elif is_woman:
-		_px(foot, s, -1.5, -2.0, 1.4, 2.0, INK)
-		_px(foot, s, 0.2, -2.0, 1.4, 2.0, INK)
-		by = -8.6 + breathe + nod
-		if garment == "miko":
-			_px(foot, s, -2.6, by, 5.2, 3.5, INK)
-			_px(foot, s, -3.2, by + 3.0, 6.4, 3.8, INK)
-			_px(foot, s, -1.8, by + 0.8, 3.6, 2.4, WHITE)
-			_px(foot, s, -2.4, by + 3.0, 4.8, 2.8, VERMILION)
-			_px(foot, s, -2.0, by + 2.8, 4.0, 0.9, VERMILION_HI)
-		elif garment == "furisode":
-			_px(foot, s, -3.5, by + 0.9, 7.0, 4.0, INK)
-			_px(foot, s, -3.0, by + 3.0, 6.0, 3.6, INK)
-			_px(foot, s, -2.5, by + 1.2, 5.0, 3.0, tunic)
-			_px(foot, s, -2.0, by + 3.0, 4.0, 2.6, tunic)
-			_px(foot, s, -2.2, by + 2.8, 4.4, 1.2, accent)
-			_px(foot, s, -3.2, by + 2.2, 1.8, 2.0, accent)
-		elif garment == "kappogi":
-			_px(foot, s, -2.6, by, 5.2, 3.5, INK)
-			_px(foot, s, -3.0, by + 3.0, 6.0, 3.6, INK)
-			_px(foot, s, -1.6, by + 0.9, 3.2, 2.5, tunic)
-			_px(foot, s, -2.0, by + 3.0, 4.0, 2.6, tunic)
-			_px(foot, s, -1.5, by + 1.2, 3.0, 3.4, WHITE)
-		else:
-			_px(foot, s, -2.6, by, 5.2, 3.5, INK)
-			_px(foot, s, -3.0, by + 3.0, 6.0, 3.6, INK)
-			_px(foot, s, -1.6, by + 0.9, 3.2, 2.5, tunic)
-			_px(foot, s, -2.0, by + 3.0, 4.0, 2.6, tunic)
-			_px(foot, s, -2.0, by + 3.0, 4.0, 1.0, accent)
-		hy = by - 4.1
-		_px(foot, s, -2.2, hy, 4.5, 4.5, INK)
-		_px(foot, s, -1.2, hy + 0.9, 2.6, 2.6, skin)
-		if not masked:
-			_px(foot, s, 0.4, hy + 1.8, 0.8, 0.8, INK)
-	else:
-		_px(foot, s, -2.0, -3.0, 1.9, 3.0, INK)
-		_px(foot, s, 0.2, -3.0, 1.9, 3.0, INK)
-		by = -9.0 + breathe + nod
-		if garment == "apron":
-			_px(foot, s, -3.0, by, 6.0, 6.0, INK)
-			_px(foot, s, -2.0, by + 0.9, 4.0, 4.0, tunic)
-			_px(foot, s, -1.5, by + 2.2, 3.0, 3.5, accent)
-			# Smith hammer
-			var raise := -1.8 if (reacting and sin(elapsed * 10.0) > 0.0) else 0.0
-			_px(foot, s, 3.0, by + 0.4 + raise, 0.9, 3.6, BROWN_HI)
-			_px(foot, s, 2.4, by - 0.8 + raise, 2.8, 1.6, IRON)
-		elif garment == "ronin_cloak":
-			_px(foot, s, -3.5, by, 7.0, 6.2, INK)
-			_px(foot, s, -2.5, by + 0.8, 5.0, 4.5, tunic)
-			_px(foot, s, -2.8, by + 0.8, 5.6, 2.2, tunic.darkened(0.22))
-			_px(foot, s, -0.5, by + 2.0, 1.2, 1.0, accent)
-			# Watchman warm lantern
-			_px(foot, s, 3.4, by + 1.8, 2.4, 3.2, INK)
-			_px(foot, s, 3.8, by + 2.4, 1.6, 2.0, GOLD)
-		elif garment == "monk_robe":
-			_px(foot, s, -3.0, by, 6.0, 6.4, INK)
-			_px(foot, s, -2.0, by + 0.8, 4.0, 4.8, tunic)
-			_px(foot, s, -1.8, by + 1.2, 1.5, 1.5, accent)
-			_px(foot, s, -0.2, by + 2.6, 1.8, 1.5, accent)
-			_px(foot, s, 3.3, by + 1.5, 0.9, 7.5, BROWN_HI)
-		elif garment == "haori_elder":
-			_px(foot, s, -3.2, by, 6.4, 6.0, INK)
-			_px(foot, s, -2.2, by + 0.9, 4.4, 4.2, tunic)
-			_px(foot, s, -0.8, by + 0.9, 1.6, 4.2, WHITE)
-			_px(foot, s, -1.2, by + 2.8, 2.4, 0.9, OCHRE)
-			_px(foot, s, 3.2, by + 1.2, 2.4, 2.0, WHITE)
-			_px(foot, s, 3.6, by + 1.6, 1.6, 0.9, VERMILION_HI)
-		else:
-			_px(foot, s, -3.0, by, 6.0, 6.0, INK)
-			_px(foot, s, -2.0, by + 0.9, 4.0, 4.0, tunic)
-			_px(foot, s, -2.0, by + 3.0, 4.0, 1.0, accent)
-		hy = by - 4.1
-		_px(foot, s, -2.5, hy, 5.0, 4.8, INK)
-		_px(foot, s, -1.5, hy + 0.9, 3.0, 3.0, skin)
-		if not masked:
-			_px(foot, s, 0.5, hy + 1.8, 0.8, 0.8, INK)
-		if is_elder:
-			_px(foot, s, -1.6, hy, 3.2, 1.0, SILVER_HAIR)
-
-	if reacting:
-		var wave := -1.0 if sin(elapsed * 13.0) > 0.0 else 0.0
-		_px(foot, s, 2.4, by - 1.2 + wave, 1.4, 2.2, skin)
-
-	# Headwear / hairpiece
-	match hat:
-		"kasa":
-			_px(foot, s, -4.2, hy, 8.4, 1.8, INK)
-			_px(foot, s, -3.2, hy - 1.0, 6.4, 1.8, STRAW)
-			_px(foot, s, -1.1, hy - 2.0, 2.2, 1.1, STRAW)
-		"headband":
-			_px(foot, s, -2.0, hy + 0.9, 4.0, 0.9, WHITE)
-		"bun":
-			_px(foot, s, -1.2, hy - 1.5, 2.6, 1.9, INK)
-		"hairpin":
-			_px(foot, s, -1.2, hy - 1.5, 2.6, 1.9, INK)
-			_px(foot, s, -1.8, hy - 1.0, 1.6, 0.9, GOLD)
-			_px(foot, s, 1.0, hy - 1.5, 1.4, 1.4, VERMILION_HI)
-		"ribbon":
-			_px(foot, s, -1.5, hy - 1.0, 3.0, 1.4, INK)
-			_px(foot, s, -2.3, hy, 1.4, 2.2, VERMILION_HI)
-		"elder_beard":
-			_px(foot, s, 0.4, hy + 3.0, 2.0, 2.0, SILVER_HAIR)
-			_px(foot, s, -1.6, hy - 1.0, 3.2, 1.4, SILVER_HAIR)
-		"elder_bun":
-			_px(foot, s, -1.2, hy - 1.5, 2.6, 1.5, SILVER_HAIR)
-		"child_bob":
-			_px(foot, s, -2.0, hy, 4.0, 1.4, INK)
+				draw_rect(Rect2(roundf(pt.x - sz * 0.5), roundf(pt.y - sz * 0.4), sz * 0.6, sz * 0.6), col)
+				draw_rect(Rect2(roundf(pt.x + sz * 0.8), roundf(pt.y - sz * 0.4), sz * 0.6, sz * 0.6), col)

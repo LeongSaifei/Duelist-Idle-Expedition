@@ -6,7 +6,7 @@ import hashlib
 import json
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'assets/backgrounds/authoring/source/map_themes/expansion'
+SOURCE=ROOT/'archive/sources/backgrounds/authoring/source/map_themes/expansion'
 OUT=ROOT/'assets/backgrounds/frames/map_themes/expansion'
 MANIFEST=ROOT/'assets/backgrounds/metadata/map_themes/expansion.json'
 
@@ -40,7 +40,7 @@ def main():
             'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
             'sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
     result={'version':1,'generator':'built-in image_gen',
-            'prompt_file':'res://assets/backgrounds/authoring/source/map_themes/expansion/prompts.json',
+            'prompt_file':'res://archive/sources/backgrounds/authoring/source/map_themes/expansion/prompts.json',
             'assets':assets}
     if args.check:assert json.loads(MANIFEST.read_text())==result,'Arena expansion manifest differs'
     else:MANIFEST.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')

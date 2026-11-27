@@ -3,6 +3,15 @@ extends RefCounted
 const Layout = preload("res://scripts/battle_art/board_art_layout.gd")
 const Art = preload("res://scripts/battle_art/board_art_config.gd")
 const MANIFEST := "res://assets/backgrounds/metadata/shrine_board/manifest.json"
+const MANIFEST_PATHS := [
+	MANIFEST,
+	"res://assets/backgrounds/metadata/map_themes/manifest.json",
+	"res://assets/backgrounds/metadata/map_themes/expansion.json",
+	"res://assets/backgrounds/metadata/map_themes/marsh_ferry.json",
+	"res://assets/backgrounds/metadata/map_themes/fieldwork.json",
+]
+static var _shared_assets: Dictionary = {}
+static var _shared_textures: Dictionary = {}
 var _assets: Dictionary = {}
 var _textures: Dictionary = {}
 var _signature := ""
@@ -10,14 +19,18 @@ var _cached_field_groups: Array=[]
 var _plan: Dictionary = {}
 var build_count := 0
 
+static func clear_cache() -> void:
+	_shared_assets.clear()
+	_shared_textures.clear()
+
 func _init() -> void:
-	for manifest in [MANIFEST, "res://assets/backgrounds/metadata/map_themes/manifest.json",
-		"res://assets/backgrounds/metadata/map_themes/expansion.json",
-		"res://assets/backgrounds/metadata/map_themes/marsh_ferry.json",
-		"res://assets/backgrounds/metadata/map_themes/fieldwork.json"]:
-		if FileAccess.file_exists(manifest):
-			var catalog=JSON.parse_string(FileAccess.get_file_as_string(manifest))
-			if catalog is Dictionary:_assets.merge(catalog.get("assets",{}),true)
+	if _shared_assets.is_empty():
+		for manifest in MANIFEST_PATHS:
+			if FileAccess.file_exists(manifest):
+				var catalog=JSON.parse_string(FileAccess.get_file_as_string(manifest))
+				if catalog is Dictionary:_shared_assets.merge(catalog.get("assets",{}),true)
+	_assets = _shared_assets
+	_textures = _shared_textures
 
 func background_id(map_data: Dictionary) -> String:
 	var art:=Art.settings(map_data)
@@ -495,6 +508,76 @@ static func placement_marks(canvas: CanvasItem,tile: Rect2,allowed: bool) -> voi
 		canvas.draw_line(at,at+Vector2(0,length*sign_y),halo,4.0,true)
 		canvas.draw_line(at,at+Vector2(length*sign_x,0),color,1.5,true)
 		canvas.draw_line(at,at+Vector2(0,length*sign_y),color,1.5,true)
+
+
+## 战前排兵布阵专属红区柔光与角标（零刺眼线框；拖动远程时鎏金高台柔光呼应，悬停目标格呈现落位/互换示意）。
+static func draw_deployment_zone(canvas: CanvasItem, map_data: Dictionary, rect: Rect2, clock: float, dragging: bool, can_fixed: bool, hover_cell: Vector2i, hover_valid: bool, hover_swap: bool, occupied_cells: Dictionary) -> void:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if width <= 0 or height <= 0 or not rect.has_area():
+		return
+	var cell := rect.size.x / float(width)
+	var origin := rect.position
+	var pulse := 0.5 + 0.5 * sin(clock * 3.2)
+	var pad := maxf(2.0, roundf(cell * 0.08))
+	var tick := clampf(roundf(cell * 0.16), 4.0, 9.0)
+	var px := maxf(1.0, roundf(cell / 36.0))
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var code := deployment(map_data, c)
+			if code != "1":
+				continue
+			var terrain := Art.terrain(map_data, c)
+			var is_fixed := terrain == "F"
+			var tile := Rect2(origin + Vector2(c) * cell, Vector2.ONE * cell)
+			var inner := tile.grow(-pad)
+			var is_hover := dragging and c == hover_cell
+			var is_occ := occupied_cells.has(c)
+			if is_fixed:
+				# 远程专属高台：静止时以柔和鎏金点纹提示；拖起弓手/法师时呼吸金光呼应；拖近战时静默降饱和。
+				var gold_a := (0.28 + 0.14 * pulse) if (dragging and can_fixed) else (0.06 if dragging else 0.16)
+				canvas.draw_rect(inner, Color("e6b85c", gold_a))
+				var rim_col := Color("f7d98b", 0.90 if (dragging and can_fixed) else (0.25 if dragging else 0.62))
+				_draw_corner_ticks(canvas, inner, tick, px, rim_col)
+				# 中心微型菱形高台矢标
+				var ctr := tile.get_center().round()
+				canvas.draw_rect(Rect2(ctr - Vector2(px * 2.0, px * 0.5), Vector2(px * 4.0, px)), rim_col)
+				canvas.draw_rect(Rect2(ctr - Vector2(px * 0.5, px * 2.0), Vector2(px, px * 4.0)), rim_col)
+			else:
+				var base_a := (0.14 + 0.05 * pulse) if dragging else 0.09
+				if is_occ:
+					base_a += 0.04
+				canvas.draw_rect(inner, Color("c4543d", base_a))
+				var mark_col := Color("e4876e", 0.52 if dragging else 0.34)
+				_draw_corner_ticks(canvas, inner, tick * 0.8, px, mark_col)
+			if is_hover:
+				if hover_valid:
+					var hi_fill := Color("f7d683", 0.32) if hover_swap else Color("f3c974", 0.28)
+					var hi_rim := Color("fff0be", 0.96)
+					canvas.draw_rect(inner, hi_fill)
+					_draw_corner_ticks(canvas, inner, tick * 1.15, px + 1.0, hi_rim)
+					if hover_swap:
+						# 互换双向轻矢指示
+						var ctr := tile.get_center().round()
+						canvas.draw_rect(Rect2(ctr + Vector2(-7, -3), Vector2(14, 2)), hi_rim)
+						canvas.draw_rect(Rect2(ctr + Vector2(-7, 2), Vector2(14, 2)), hi_rim)
+				else:
+					canvas.draw_rect(inner, Color("a83628", 0.30))
+					_draw_corner_ticks(canvas, inner, tick, px + 1.0, Color("f08c78", 0.86))
+
+
+static func _draw_corner_ticks(canvas: CanvasItem, r: Rect2, length: float, width: float, color: Color) -> void:
+	var p0 := r.position.round()
+	var p1 := r.end.round()
+	canvas.draw_rect(Rect2(p0, Vector2(length, width)), color)
+	canvas.draw_rect(Rect2(p0, Vector2(width, length)), color)
+	canvas.draw_rect(Rect2(Vector2(p1.x - length, p0.y), Vector2(length, width)), color)
+	canvas.draw_rect(Rect2(Vector2(p1.x - width, p0.y), Vector2(width, length)), color)
+	canvas.draw_rect(Rect2(Vector2(p0.x, p1.y - width), Vector2(length, width)), color)
+	canvas.draw_rect(Rect2(Vector2(p0.x, p1.y - length), Vector2(width, length)), color)
+	canvas.draw_rect(Rect2(Vector2(p1.x - length, p1.y - width), Vector2(length, width)), color)
+	canvas.draw_rect(Rect2(Vector2(p1.x - width, p1.y - length), Vector2(width, length)), color)
 
 func _bridge(canvas: CanvasItem,id: String,target: Rect2,horizontal: bool,cell: float) -> void:
 	var texture:=_texture(id)

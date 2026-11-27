@@ -37,7 +37,7 @@ def main():
             assert path.is_file() and digest(path) == record[hash_key], f'Provenance mismatch: {visual} {key}'
     planned = set()
     for folder, count in [('gameplay_identity',6),('catalog_identity',44)]:
-        plan = json.loads((ROOT/f'assets/ui/cards/authoring/source/{folder}/prompts.json').read_text())
+        plan = json.loads((ROOT/f'archive/sources/ui/cards/authoring/source/{folder}/prompts.json').read_text())
         assert len(plan['entries']) == count, f'Incomplete prompt set: {folder}'
         for entry in plan['entries']:
             visual = entry['visual']

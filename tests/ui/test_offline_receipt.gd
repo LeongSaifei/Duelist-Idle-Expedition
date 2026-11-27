@@ -37,7 +37,7 @@ func run() -> void:
  var model=Model.new();game.render(model.snapshot());game._return_to_camp()
  var receipt=game.refs.offline_receipt
  var original:=model.export_state()
- var normal:={"seconds":10980,"gold":366,"wood":366,"materials":["琥珀脂 +122","兽皮 +122","圣灰 +122"]}
+ var normal:={"seconds":10980,"gold":366,"wood":366,"materials":["琥珀 +122","兽皮 +122","灵灰 +122"]}
  game.offline_reward=normal;game.show_offline();await settle(3)
  check(receipt.entries.size()==5 and receipt.rewards.columns==3,"all five credited resources share the same grid")
  check(receipt.intro_playing and receipt.gold.text!="+366","first opening animates the displayed amount")
@@ -58,7 +58,7 @@ func run() -> void:
  check(not receipt.intro_playing and receipt.gold.text=="+366","reopening the same receipt shows totals without replaying the intro")
  check(model.export_state()==original,"animation and reopening never credit rewards again")
  game._close_modal()
- var all_resources:={"seconds":28800,"gold":123456789012,"wood":98765432109,"materials":["铁锭 +999999","兽皮 +320","晶尘 +320","圣灰 +320","琥珀脂 +320"],"metals":1}
+ var all_resources:={"seconds":28800,"gold":123456789012,"wood":98765432109,"materials":["铁锭 +999999","兽皮 +320","星尘 +320","灵灰 +320","琥珀 +320"],"metals":1}
  game.refs.motion.set_pressed_no_signal(true);game._sync_portrait_playback()
  game.offline_reward=all_resources;game.show_offline();await settle()
  check(not receipt.intro_playing and receipt.gold.text=="+123B" and receipt.wood.text=="+98.7B","reduced motion immediately shows compact final totals")

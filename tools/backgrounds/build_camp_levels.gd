@@ -1,8 +1,8 @@
 extends SceneTree
 ## Normalize original image_gen cutouts. Originals and alpha are never repainted.
-const SOURCE := "res://assets/backgrounds/authoring/source/camp_levels/"
-const FRAMES := "res://assets/backgrounds/frames/camp_levels/"
-const META := "res://assets/backgrounds/metadata/camp_levels/"
+const SOURCE := "res://archive/sources/backgrounds/authoring/source/camp_levels/"
+const FRAMES := "res://archive/backgrounds/camp_levels/retired_20261128/frames/"
+const META := "res://archive/backgrounds/camp_levels/retired_20261128/metadata/"
 const CANVAS := Vector2i(512,448)
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(FRAMES)

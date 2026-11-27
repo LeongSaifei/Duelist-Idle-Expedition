@@ -5,7 +5,7 @@ const Library=preload("res://scripts/views/character_library.gd")
 func _initialize() -> void:run.call_deferred()
 func run() -> void:
 	var library:=Library.new(true)
-	var plan: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/cards/authoring/source/catalog_identity/prompts.json"))
+	var plan: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://archive/sources/ui/cards/authoring/source/catalog_identity/prompts.json"))
 	for entry in plan.entries:
 		var frames: SpriteFrames=library.frames(str(entry.visual))
 		var texture: Texture2D=frames.get_frame_texture(str(entry.action),int(entry.frame))

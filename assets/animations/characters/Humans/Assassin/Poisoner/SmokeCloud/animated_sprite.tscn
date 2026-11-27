@@ -2,10 +2,9 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/animations/characters/Humans/Assassin/Poisoner/SmokeCloud/sprite_frames.tres" id="frames"]
 
-[node name="PoisonerSmokeCloud" type="AnimatedSprite2D"]
+[node name="SmokeCloud" type="AnimatedSprite2D"]
 texture_filter = 1
-scale = Vector2(0.5, 0.5)
+scale = Vector2(1, 1)
 centered = false
-offset = Vector2(-96, -144)
+offset = Vector2(-48, -72)
 sprite_frames = ExtResource("frames")
-animation = &"smoke_cloud"

@@ -2,6 +2,7 @@ extends PanelContainer
 ## 轻浮单层和纸编队盘：与异闻图鉴同源的像素栖境角色卡 + 极简费用微筹刻度。
 ## 自然物理拖拽逻辑：拖入下方槽位即入阵/替换，下方席位拖出至空白处自动离阵；同时保留点选/双击/右键快捷操作。
 const UI = preload("res://scripts/views/ui_theme.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Library = preload("res://scripts/views/character_library.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex_habitat.gd")
@@ -40,11 +41,12 @@ class Portrait extends "res://scripts/views/character_card.gd":
 		var is_human := not id.begins_with("Monsters/")
 		habitat_rect.texture = Habitat.card_texture(group, is_human, false, false)
 		habitat_rect.show()
-		# Exact CodexCard actor framing (ground_ratio = 0.84, scale_step = 0.25) so heroes look identical to Codex!
+		# 编队名录按同像素密度原画标尺统一缩放，保留不同职业原画高矮差
 		preview.focus_idle_camera = true
-		preview.preserve_relative_size = false
-		preview.scale_step = 0.25
-		preview.ground_ratio = 0.84
+		preview.preserve_relative_size = true
+		preview.zoom_ratio = 1.0
+		preview.scale_step = 0.05
+		preview.ground_ratio = 0.88
 		preview.set_visual(_shared_library, id)
 		preview.modulate = Color.WHITE
 		preview.show()
@@ -106,7 +108,7 @@ class ShelfPortrait extends Portrait:
 		status.add_theme_stylebox_override("normal", ink)
 		var letters := LabelSettings.new()
 		letters.font = Typography.ACTION
-		letters.font_size = 8
+		letters.font_size = 10
 		letters.font_color = Color("f6e8cb")
 		status.label_settings = letters
 		status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -231,39 +233,6 @@ class ShelfPortrait extends Portrait:
 		preview.set_motion_enabled(motion_enabled and is_hovered())
 
 
-class CostTallyMeter extends Control:
-	## 极简费用微筹条（8 枚细金筹，轻克制）
-	var used := 0
-	var total := 0
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(54, 10)
-
-	func set_values(u: int, t: int) -> void:
-		used = u
-		total = t
-		visible = t > 0
-		queue_redraw()
-
-	func _draw() -> void:
-		if total <= 0:
-			return
-		var pips := 8
-		var fill_pips := clampi(int(round(float(used) / float(total) * float(pips))), 0, pips)
-		var over := used > total
-		var pip_w := 5.0
-		var gap := 2.0
-		var cy := floorf((size.y - 4.0) * 0.5)
-		for i in pips:
-			var px := float(i) * (pip_w + gap)
-			if i < fill_pips:
-				draw_rect(Rect2(px, cy, pip_w, 4.0), Color("b83c2a") if over else Color("bf9042"))
-				draw_rect(Rect2(px, cy, pip_w, 1.0), Color("f29b86") if over else Color("edd086"))
-			else:
-				draw_rect(Rect2(px, cy + 1.0, pip_w, 2.0), Color("cec0a4", 0.85))
-
-
 const GAP := 8
 signal quick_toggle_requested(id: String)
 signal reserve_hovered(id: String, entered: bool)
@@ -274,7 +243,6 @@ var anchor_button: Button
 var slots: GridContainer
 var header_row := HBoxContainer.new()
 var header_hint := Label.new()
-var cost_meter := CostTallyMeter.new()
 var cost_label := Label.new()
 var felt_tray := PanelContainer.new()
 var grid := GridContainer.new()
@@ -381,9 +349,9 @@ func present(owned: Array, deployed: Array) -> void:
 		card.status.text = busy if not busy.is_empty() else "%d级" % entry.level
 		var slot := deployed.find(entry.id)
 		card.set_seat_index(slot)
-		var where := "已在第 %d 席 · 拖至其他席位换位，或从下方拖出空白处离阵" % (slot + 1) if slot >= 0 else "待命 · 拖入下方席位即可上阵"
+		var where := CopyCatalog.EXPEDITION["slot_drag_tip_fmt"] % (slot + 1) if slot >= 0 else "待命 · 拖入下方席位即可上阵"
 		if not busy.is_empty():
-			where = "已在%s · 先从那一队移出" % busy
+			where = "已在%s · 先从该队移出" % busy
 		card.tooltip_text = "%s · %d级%s\n%s" % [entry.name, entry.level, entry.job, where]
 		card.accessibility_name = card.tooltip_text.replace("\n", "，")
 		card._arrange()

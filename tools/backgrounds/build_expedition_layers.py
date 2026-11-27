@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/icons'))
 from build_expedition_landmarks import isolated_sprite
-SOURCE=ROOT/'assets/backgrounds/authoring/source/expedition/layers'
+SOURCE=ROOT/'archive/sources/backgrounds/authoring/source/expedition/layers'
 TARGET=ROOT/'assets/backgrounds/frames/expedition/layers'
 METADATA=ROOT/'assets/backgrounds/metadata/expedition/layers.json'
 SIZES={'distant_ridges':(640,360),'valley_terrain':(640,360),'near_canopy':(640,360),
@@ -93,7 +93,7 @@ def main():
     for name,path in [('scenery',ROOT/'assets/backgrounds/frames/expedition/scenery.png'),
                       ('landmarks',ROOT/'assets/ui/icons/frames/expedition/expedition_landmarks.png')]:
         normals(Image.open(path).convert('RGBA'),.85).save(TARGET/(name+'_normal.png'),optimize=True)
-    METADATA.write_text(json.dumps({'reference':'assets/backgrounds/authoring/source/expedition/sunlit_valley.png',
+    METADATA.write_text(json.dumps({'reference':'archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png',
        'sampling':'nearest','alpha':'binary','sun_direction':[-.55,-.36,1.0],
        'terrain_foot':[64,37],'leaf_cell':[16,16],'leaf_frames':8,'layers':entries},ensure_ascii=False,indent=2)+'\n')
     print('Compiled7 independent pixel layers, normal maps and creek mask; original assets preserved')

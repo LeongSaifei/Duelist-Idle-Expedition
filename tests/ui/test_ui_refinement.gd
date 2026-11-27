@@ -29,6 +29,10 @@ func run() -> void:
  game.management_window.size=Vector2i(1120,700);await settle()
  check(not game.pages.roster.top_left_pill.visible and not game.refs.search.is_visible_in_tree() and not game.pages.roster.monster_tab.is_visible_in_tree() and not game.refs.filter.is_visible_in_tree(),"residence hall hides legacy search, enemy tab and owned filter bar")
  var res_hall = game.pages.roster.hall_stage
+ check(res_hall.floor_count() == 1 and not res_hall._stair_up_rect.has_area() and res_hall.floor_info(0).entries.size() == model.state.roster.size() and Data.residence_unlocked_floors(1) == 1 and Data.residence_next_floor_camp(1) == 15 and Data.residence_unlocked_floors(15) == 2,"residence defaults to recruited-only 1F and gates Floor 2 unlock strictly on Camp Lv.15 (6 slots/floor reserved for 50 heroes)")
+ # Expand camp to Lv.15 so Floor 2 unlocks diegetically with its Box-Staircase.
+ model.state.camp = 15
+ game.render(model.snapshot()); await settle()
  var up_center := Rect2(res_hall._stair_up_rect).get_center()
  var hover_up := InputEventMouseMotion.new(); hover_up.position = up_center
  res_hall._gui_input(hover_up)
@@ -63,6 +67,8 @@ func run() -> void:
  var ev_rc := InputEventMouseButton.new(); ev_rc.button_index = MOUSE_BUTTON_RIGHT; ev_rc.pressed = true
  game._handle_input(ev_rc, game.management_window); await settle()
  check(not game.refs.roster_browser.is_drawer_open(),"right-clicking steps back and closes the residence drawer")
+ model.state.camp = 1
+ game.render(model.snapshot()); await settle()
  game._filter_roster(1)
  model.state.camp=8;model.state.gold=0;model.state.wood=0
  game.render(model.snapshot());game._navigate("camp")
@@ -209,14 +215,14 @@ func run() -> void:
  final_model.member_by_id("knight").level=Data.level_cap(final_model.state.camp)
  game.render(final_model.snapshot());game._navigate("camp");await settle()
  var expansion=game.pages.camp.expansion
- check(expansion.get_node("NextLevel").text.contains("全部完成") and not expansion.get_node("Benefit").text.contains("通关") and not expansion.get_node("Benefit").tooltip_text.contains("扩建后"),"final camp presentation shows completed construction and actual current benefits")
+ check(expansion.get_node("NextLevel").text.contains("最高等级") and not expansion.get_node("Benefit").text.contains("通关") and not expansion.get_node("Benefit").tooltip_text.contains("扩建后"),"final camp presentation shows completed construction and actual current benefits")
  check(expansion.get_node("Expedition").text=="查看远征" and not game.refs.camp_upgrade.visible,"final camp retains map access without offering an impossible construction action")
  game._navigate("roster");game._select_hero("knight");await settle()
  check(game.refs.upgrade.disabled and game.refs.upgrade.text=="已满级" and game.refs.hero_reason.source_text.contains("最高等级"),"final training cap gives an accurate completed-content explanation")
  final_model.state.unlocked=0;final_model.state.camp=Data.camp_cap(0)
  final_model.member_by_id("knight").level=Data.level_cap(final_model.state.camp)
  game.render(final_model.snapshot());game._navigate("camp");await settle()
- check(expansion.get_node("NextLevel").text=="本境已筑成" and expansion.get_node("Benefit").text.contains("通关") and expansion.get_node("Expedition").text=="前往远征","a regional ceiling still gives the real duel-to-expand guidance after leaving a final-cap projection")
+ check(expansion.get_node("NextLevel").text=="当前上限已满" and expansion.get_node("Benefit").text.contains("通关") and expansion.get_node("Expedition").text=="前往远征","a regional ceiling still gives the real duel-to-expand guidance after leaving a final-cap projection")
  final_model.state.unlocked=1;final_model.state.region=0;final_model.state.camp=Data.camp_cap(1)
  final_model.state.progress={"0":Data.PROGRESS_FULL,"1":1}
  game.render(final_model.snapshot());game._navigate("camp");game.pages.camp.open_drawer("expansion");game.management_window.size=Vector2i(1120,700);await settle()
@@ -404,6 +410,7 @@ func run() -> void:
  check(controls_grid.get_child_count() == 8 and controls_grid.get_node("7/Key").text == "8" and controls_grid.get_node("7/Action").text == "异闻图鉴","settings controls guide exposes the complete balanced 2x4 grid including key 8 for codex")
  # Residence craft refinement: centered lacquer seals, copy subtraction, header book seal, plaque hover/click floor cycle, hover stat-tile preview, toggle-close, and camp-cap redirect.
  var res_craft_model := Model.new()
+ res_craft_model.state.camp = 15
  res_craft_model.state.gold = 50000
  game.render(res_craft_model.snapshot()); game._navigate("roster"); await settle()
  var craft_hall = game.pages.roster.hall_stage
@@ -419,7 +426,7 @@ func run() -> void:
  var plaque_click := InputEventMouseButton.new(); plaque_click.button_index = MOUSE_BUTTON_LEFT; plaque_click.pressed = true; plaque_click.position = plaque_center
  craft_hall._gui_input(plaque_click); await settle()
  check(craft_hall.current_floor == 1,"clicking the residence top beam plaque steps smoothly to the next floor")
- check(craft_hall.actor_nameplate_rects().is_empty(),"2F+ guest catalog floor stays serene by hiding resting nameplates until hovered or selected")
+ check(craft_hall.floor_info(1).is_owned_floor and craft_hall.floor_plaque_text(1) == "贰楼·雅阁" and craft_hall.actor_nameplate_rects().is_empty(),"unlocked 2F at Camp Lv.15 is a clean owned floor without unrecruited guest clutter")
  craft_hall.go_to_floor(0, false); await settle()
  game._select_hero("knight"); await settle()
  var rb = game.refs.roster_browser
@@ -440,6 +447,263 @@ func run() -> void:
  check(game.refs.upgrade.disabled and rb.camp_cap_bar.visible and rb.camp_expand_link.visible and not game.refs.hero_reason.visible,"camp-capped hero deduplicates verbose prose into a single quiet camp-cap bar with direct expansion link")
  rb.camp_expand_link.pressed.emit(); await settle()
  check(game.active_page == "camp" and game.pages.camp.active_drawer == "expansion","clicking the camp-cap redirect glides straight into Camp Main Hall expansion")
+ # Deep Residence bugfix regression: silent off-page idle, plaque right-click back, hover clear, closed-drawer D starts at slot 0, focus-safe Tab switch, and crisp unimplemented preview.
+ var offpage_elapsed_before: float = craft_hall.elapsed
+ craft_hall._process(0.05)
+ check(is_equal_approx(craft_hall.elapsed, offpage_elapsed_before),"residence hall stage stays silent and skips _process work while hidden off-page")
+ game.render(res_craft_model.snapshot()); game._navigate("roster"); await settle()
+ craft_hall.go_to_floor(1, false); await settle()
+ check(not craft_hall.hovered_plaque and craft_hall.hovered_stairs.is_empty() and craft_hall.hovered_prop.is_empty(),"switching floors cleanly clears stale plaque, stair and prop hover states")
+ var plaque_rc := InputEventMouseButton.new(); plaque_rc.button_index = MOUSE_BUTTON_RIGHT; plaque_rc.pressed = true; plaque_rc.position = craft_hall.wall_plaque_rect().get_center()
+ craft_hall._gui_input(plaque_rc); await settle()
+ check(craft_hall.current_floor == 0,"right-clicking the top beam plaque steps back cleanly to the previous floor")
+ rb.set_drawer_open(false, false); await settle()
+ var floor0_vids: Array[String] = craft_hall.ordered_floor_visuals()
+ var ev_d_first := InputEventKey.new(); ev_d_first.keycode = KEY_D; ev_d_first.pressed = true
+ game._handle_input(ev_d_first, game.management_window); await settle()
+ check(rb.is_drawer_open() and game.selected_visual == floor0_vids[0],"pressing D with closed drawer opens floor slot 0 without skipping the first hero")
+ game.render(res_craft_model.snapshot()); await settle()
+ rb._set_action_hover_preview(0, true)
+ game.refs.upgrade.grab_focus()
+ var ev_tab_focus := InputEventKey.new(); ev_tab_focus.keycode = KEY_TAB; ev_tab_focus.pressed = true
+ game._handle_input(ev_tab_focus, game.management_window); await settle()
+ check(rb.journal_tabs.current_tab == 1 and rb.stat_rows[0].get_parent().self_modulate == Color.WHITE,"pressing Tab while upgrade button holds focus switches to forge tab and clears archive hover tint")
+ # Unimplemented hero preview drawer keeps crisp white header, single-line subtitle, no duplicate badge and no cost gap.
+ var guest_vid := ""
+ for vid in game.roster_cards:
+  if not game.visual_members.has(str(vid)):
+   guest_vid = str(vid)
+   break
+ game._select_visual(guest_vid, false); await settle()
+ check(not guest_vid.is_empty() and game.refs.hero_portrait.modulate == Color.WHITE and not game.refs.hero_role.text.contains("\n") and not game.refs.member_status.visible and not rb.training_cost.visible,"unimplemented preview drawer keeps crisp header contrast, single-line subtitle, and zero duplicate badge or cost gap")
+ # Unified LV language, minimalist level pill, chamfered icon dossier tabs, and talent meter metadata.
+ game._select_hero("knight"); await settle()
+ var knight_np: String = ""
+ for np in craft_hall.compute_nameplate_layouts():
+  if String(np.vid) == game.selected_visual:
+   knight_np = String(np.text)
+ check(rb.level_pill.visible and rb.journal_cap_label.get_parent() == rb.level_badge.get_parent() and rb.level_badge.stamp.text == "LV" and knight_np.contains("LV ") and rb.journal_tabs.get_tab_icon(0) != null and rb.journal_tabs.get_tab_icon(1) != null and game.talent_rows.get_child(0).has_meta("talent_value"),"residence unifies LV display into a single quiet header pill and matching hall tags, equips chamfered dossier tabs with icons, and binds calibrated talent meter metadata")
+ # Residence tactile responsiveness, bugfixes & bespoke Foley audio contract regression:
+ # 1) Level badge keeps warm-gold LV stamp across level updates.
+ rb.level_badge.set_level(25)
+ check(rb.level_badge.stamp.get_theme_color("font_color") == Color("c4a46d"),"residence drawer level pill preserves its warm-gold LV stamp pigment across level refreshes")
+ # 2) Clicking a hero's wooden nameplate selects that hero instead of closing the drawer.
+ rb.set_drawer_open(false, false); await settle()
+ var knight_vid_np: String = game.selected_visual
+ var plate_rects: Dictionary = craft_hall.actor_nameplate_rects()
+ var plate_pt: Vector2 = Rect2(plate_rects[knight_vid_np]).get_center()
+ var plate_click := InputEventMouseButton.new(); plate_click.button_index = MOUSE_BUTTON_LEFT; plate_click.pressed = true; plate_click.position = plate_pt
+ craft_hall._gui_input(plate_click); await settle()
+ check(rb.is_drawer_open() and game.selected_visual == knight_vid_np,"clicking a standing hero's wooden nameplate selects that hero instead of triggering empty-space close")
+ # 3) Press-on-down for owned upgrade/forge (zero release over-spend) vs release-protect for recruit; custom audio flags prevent double-fire.
+ check(game.refs.upgrade.action_mode == BaseButton.ACTION_MODE_BUTTON_PRESS and game.refs.forge.action_mode == BaseButton.ACTION_MODE_BUTTON_PRESS and bool(game.refs.upgrade.get_meta("ui_custom_audio", false)) and bool(game.refs.forge.get_meta("ui_custom_audio", false)) and bool(rb.drawer_close_btn.get_meta("ui_custom_audio", false)),"owned residence upgrade/forge buttons use instant press-on-down and custom audio gating to prevent release over-spend and double sounds")
+ var recruit_vid := ""
+ for vid in game.visual_members:
+  var mid: String = str(game.visual_members[vid])
+  if not bool(res_craft_model.snapshot().members.get(mid, {}).get("owned", false)):
+   recruit_vid = str(vid)
+   break
+ if not recruit_vid.is_empty():
+  game._select_visual(recruit_vid, false); await settle()
+  check(game.refs.upgrade.action_mode == BaseButton.ACTION_MODE_BUTTON_RELEASE,"unrecruited residence recruit button keeps release-confirm mode to guard against misclicks")
+ # 4) Bespoke Residence audio routing (level_up, forge_anvil, stair_up/stair_down, hall_hover, prop Foley) + mute compliance + floor VFX cleanup.
+ game._select_hero("knight"); await settle()
+ game.ui_audio.clear_requested_log()
+ res_craft_model.state.gold = 999999
+ res_craft_model.state.materials["iron"] = 999
+ game.render(res_craft_model.snapshot()); await settle()
+ var lv_before_aud: int = int(res_craft_model.state.roster[0].level)
+ res_craft_model.execute("upgrade", "knight")
+ game.render(res_craft_model.snapshot()); await settle()
+ var upgraded_aud_ok: bool = int(res_craft_model.state.roster[0].level) == lv_before_aud + 1 and game.ui_audio.last_requested_kind == "level_up"
+ game.ui_audio.clear_requested_log()
+ res_craft_model.execute("forge", "knight")
+ game.render(res_craft_model.snapshot()); await settle()
+ var forged_aud_ok: bool = game.ui_audio.last_requested_kind == "forge_anvil"
+ check(upgraded_aud_ok and forged_aud_ok,"confirmed upgrade and forge emit distinct level_up and forge_anvil Foley audio without duplicate clicks")
+ # Floor switch clears previous-floor celebrations/props and plays directional stair audio.
+ craft_hall._hibachi_flare = 0.8
+ game.ui_audio.clear_requested_log()
+ craft_hall.go_to_floor(1, false); await settle()
+ var up_clean: bool = not craft_hall.has_active_celebration() and craft_hall._particles.is_empty() and is_zero_approx(craft_hall._hibachi_flare) and game.ui_audio.last_requested_kind == "stair_up"
+ game.ui_audio.clear_requested_log()
+ craft_hall.go_to_floor(0, false); await settle()
+ check(up_clean and game.ui_audio.last_requested_kind == "stair_down","changing residence floors clears stale celebrations/props and plays directional stair_up / stair_down footsteps")
+ # Prop bespoke sounds + mute compliance.
+ game.ui_audio.clear_requested_log()
+ craft_hall._trigger_prop_interaction("katana")
+ var katana_aud: String = game.ui_audio.last_requested_kind
+ craft_hall._trigger_prop_interaction("hibachi")
+ var hearth_aud: String = game.ui_audio.last_requested_kind
+ craft_hall._trigger_prop_interaction("lantern_0")
+ var lantern_aud: String = game.ui_audio.last_requested_kind
+ game.ui_audio.set_enabled(false)
+ game.ui_audio.clear_requested_log()
+ craft_hall._trigger_prop_interaction("katana")
+ var muted_ok: bool = game.ui_audio.last_requested_kind.is_empty()
+ game.ui_audio.set_enabled(true)
+ check(katana_aud == "blade_ring" and hearth_aud == "hearth_crackle" and lantern_aud == "lantern_sway" and muted_ok,"residence props trigger distinct Foley sounds and strictly obey the UI SFX mute switch")
+ # 5) Single-hero floor A/D keeps drawer open with locked_thud + disabled Space gives locked_thud.
+ var solo_model := Model.new()
+ solo_model.state.camp = 1
+ solo_model.state.roster = [solo_model.state.roster[0]]
+ solo_model.state.roster[0].level = Data.level_cap(1)
+ game.render(solo_model.snapshot()); game._navigate("roster"); game._select_hero("knight"); await settle()
+ game.ui_audio.clear_requested_log()
+ var ev_d_solo := InputEventKey.new(); ev_d_solo.keycode = KEY_D; ev_d_solo.pressed = true
+ game._handle_input(ev_d_solo, game.management_window); await settle()
+ var solo_stay_open: bool = rb.is_drawer_open() and game.ui_audio.last_requested_kind == "locked_thud"
+ game.ui_audio.clear_requested_log()
+ var ev_sp_blk := InputEventKey.new(); ev_sp_blk.keycode = KEY_SPACE; ev_sp_blk.pressed = true
+ game._handle_input(ev_sp_blk, game.management_window); await settle()
+ check(solo_stay_open and game.ui_audio.last_requested_kind == "locked_thud","single-hero floor A/D keeps drawer open with locked_thud, and pressing Space on a blocked action plays locked_thud")
+ # 6) Hidden ManagementWindow stops _process ticks in both ResidenceHallStage and WeaponForgeArt.
+ game.render(res_craft_model.snapshot()); game._navigate("roster"); game._select_hero("knight"); rb.set_growth_tab_silent(1); await settle()
+ game.management_window.visible = false
+ var hidden_stage_t: float = craft_hall.elapsed
+ var hidden_forge_t: float = rb.weapon_forge._clock
+ craft_hall._process(0.05)
+ rb.weapon_forge._process(0.05)
+ game.management_window.visible = true
+ check(is_equal_approx(craft_hall.elapsed, hidden_stage_t) and is_equal_approx(rb.weapon_forge._clock, hidden_forge_t),"hiding ManagementWindow halts ResidenceHallStage and WeaponForgeArt _process redraws")
+ # 7) Dock Forge shortcut recovers cleanly when an unrecruited 2F guest was previously selected.
+ craft_hall.go_to_floor(1, false); await settle()
+ game._select_visual(guest_vid, false); await settle()
+ game._return_to_camp(); await settle()
+ game._open_forge_from_dock(); await settle()
+ check(game.active_page == "roster" and rb.is_drawer_open() and rb.journal_tabs.current_tab == 1 and bool(game.presentation.members.get(game.selected_hero, {}).get("owned", false)) and craft_hall.current_floor == 0,"dock forge shortcut auto-selects an owned member, syncs stage floor, and opens the 兵装 tab cleanly")
+ # 8) Drawer-clip hit-test guard: mouse positions behind the open right drawer cannot hover/click stage actors or stairs.
+ var drawer_x: float = craft_hall._active_hall_width() + 24.0
+ var behind_pt := Vector2(drawer_x, craft_hall.size.y * 0.72)
+ var mv_behind := InputEventMouseMotion.new(); mv_behind.position = behind_pt
+ craft_hall._gui_input(mv_behind); await settle()
+ check(craft_hall._hit_test_actor(behind_pt).is_empty() and craft_hall._hit_test_stairs(behind_pt).is_empty() and craft_hall.hovered_visual.is_empty() and craft_hall.hovered_stairs.is_empty(),"coordinates behind the open right drawer never trigger hover or clicks on ResidenceHallStage actors or stairs")
+ # 9) Celebration hop landing recovery + roster refresh preserves live reaction animation and valid lighting UV bounds.
+ craft_hall.set_motion_enabled(true)
+ craft_hall.play_level_up_effect(knight_vid_np, 9, "生命 +20")
+ craft_hall._process(0.05)
+ craft_hall._process(0.05)
+ var hopped_mid: bool = float(craft_hall._actor_hop_y.get(knight_vid_np, 0.0)) < -1.0
+ var k_node: Control = craft_hall._actor_for_visual(knight_vid_np)
+ var reacting_before_refresh: String = String(k_node.action) if k_node != null else ""
+ game.render(res_craft_model.snapshot()); await settle()
+ var reacting_after_refresh: String = String(k_node.action) if k_node != null else ""
+ for _step_i in range(12):
+  craft_hall._process(0.05)
+ var landed_clean: bool = is_zero_approx(float(craft_hall._actor_hop_y.get(knight_vid_np, 0.0)))
+ var k_idx: int = craft_hall._actor_nodes.find(k_node)
+ var uv_b: Vector4 = craft_hall._actor_materials[k_idx].get_shader_parameter("uv_bounds") if (k_idx >= 0 and k_idx < craft_hall._actor_materials.size()) else Vector4.ZERO
+ check(hopped_mid and landed_clean and reacting_before_refresh == reacting_after_refresh and uv_b.z > 0.0 and uv_b.w > 0.0,"celebration hop lands cleanly without mid-air freeze, roster refresh preserves live reaction animations, and 2.5D lighting UV bounds stay valid")
+ # 10) Empty unlocked 2F keyboard feedback + floor clamp emits floor_changed when camp drops.
+ var empty2f_model := Model.new()
+ empty2f_model.state.camp = 15
+ empty2f_model.state.roster = [empty2f_model.state.roster[0], empty2f_model.state.roster[1]]
+ craft_hall.show_unrecruited_guests = false
+ game.render(empty2f_model.snapshot()); game._navigate("roster"); await settle()
+ craft_hall.go_to_floor(1, false); await settle()
+ game.ui_audio.clear_requested_log()
+ var ev_d_empty := InputEventKey.new(); ev_d_empty.keycode = KEY_D; ev_d_empty.pressed = true
+ game._handle_input(ev_d_empty, game.management_window); await settle()
+ var empty2f_thud: bool = craft_hall.current_floor == 1 and craft_hall.ordered_floor_visuals().is_empty() and game.ui_audio.last_requested_kind == "locked_thud"
+ var clamped_notified := [false]
+ var clamp_cb := func(fi: int, _fc: int):
+  if fi == 0:
+   clamped_notified[0] = true
+ craft_hall.floor_changed.connect(clamp_cb)
+ empty2f_model.state.camp = 1
+ game.render(empty2f_model.snapshot()); await settle()
+ craft_hall.floor_changed.disconnect(clamp_cb)
+ check(empty2f_thud and craft_hall.current_floor == 0 and bool(clamped_notified[0]),"empty unlocked 2F handles A/D with locked_thud, and dropping camp level clamps back to 1F while notifying floor_changed")
+ # 11) Max-gear hides material shortage link + hidden ManagementWindow cancels hold-repeat auto-spend.
+ var maxg_model := Model.new()
+ maxg_model.state.camp = 20
+ maxg_model.state.gold = 999999
+ maxg_model.state.materials["iron"] = 0
+ maxg_model.state.roster[0].gear = Data.MAX_GEAR
+ game.render(maxg_model.snapshot()); game._navigate("roster"); game._select_hero("knight"); rb.set_growth_tab_silent(1); await settle()
+ var maxg_link_hidden: bool = not rb.material_source.visible
+ rb.set_growth_tab_silent(0); await settle()
+ rb._hold_btn = game.refs.upgrade
+ rb._hold_wait = 0.01
+ rb.set_process(true)
+ game.management_window.visible = false
+ rb._process(0.05)
+ game.management_window.visible = true
+ check(maxg_link_hidden and rb._hold_btn == null,"max-gear hero hides material shortage link, and hiding ManagementWindow immediately halts hold-repeat")
+ # 12) Leaving Residence clears _roster_drawer_pinned so returning later opens the clean panoramic hall,
+ #     and loading a higher-level save with drawer closed never triggers false celebration VFX/audio.
+ game._navigate("camp"); await settle()
+ game._navigate("roster"); await settle()
+ var closed_on_return: bool = not rb.is_drawer_open()
+ craft_hall._celebrations.clear()
+ game.ui_audio.clear_requested_log()
+ var jump_model := Model.new()
+ jump_model.state.camp = 20
+ jump_model.state.roster[0].level = 12
+ game.render(jump_model.snapshot()); await settle()
+ check(closed_on_return and not craft_hall.has_active_celebration() and game.ui_audio.last_requested_kind.is_empty(),"leaving Residence clears drawer pin, and loading a higher-level save never fires false celebration VFX or audio")
+ # 13) WeaponForgeArt resets forge gleam across hero switches (even within same archetype) and suppresses empty Context gap.
+ rb.weapon_forge.set_motion_enabled(true)
+ rb.weapon_forge.present("Humans/Knight/Bulwark", "重卫", 1, 10, "铁锭")
+ rb.weapon_forge.present("Humans/Knight/Bulwark", "重卫", 2, 10, "铁锭")
+ var flashed_same: bool = rb.weapon_forge._forge_flash > 0.5
+ rb.weapon_forge.present("Humans/Knight/Cavalry", "重骑", 5, 10, "铁锭")
+ var cleared_on_switch: bool = is_zero_approx(rb.weapon_forge._forge_flash)
+ var eq_ctx: Label = rb.equipment_scroll.get_child(0).get_node_or_null("Context")
+ check(flashed_same and cleared_on_switch and (eq_ctx == null or not eq_ctx.visible),"WeaponForgeArt flashes only on single-step forging of the same hero, clears gleam on hero switch, and hides empty equipment Context spacer")
+ # 14) ResidenceContract single-source-of-truth: all 16 Residence audio cues wired in UIAudio, stage state validates cleanly,
+ #     bespoke drawer_open/drawer_close/incense_chime cues fire, and smooth hover spring + elastic hop curve work accurately.
+ var ResContract := preload("res://scripts/contracts/residence_contract.gd")
+ var all_cues_registered := true
+ for cue in ResContract.VALID_SOUNDS:
+  if not (cue in game.ui_audio.KNOWN_KINDS) or not game.ui_audio.RESIDENCE_VOLUME_DB.has(cue):
+   all_cues_registered = false
+ var stage_errs: Array[String] = ResContract.validate_stage_state(craft_hall.get_stage_state())
+ game.ui_audio.clear_requested_log()
+ craft_hall._trigger_prop_interaction("censer")
+ var censer_cue: String = game.ui_audio.last_requested_kind
+ game.ui_audio.clear_requested_log()
+ game._on_hall_character_clicked(knight_vid_np); await settle()
+ var open_cue: String = game.ui_audio.last_requested_kind
+ game.ui_audio.clear_requested_log()
+ game._on_hall_character_clicked(knight_vid_np); await settle()
+ var close_cue: String = game.ui_audio.last_requested_kind
+ var hop_dip: float = craft_hall._celebration_hop_y(0.025)
+ var hop_peak: float = craft_hall._celebration_hop_y(0.20)
+ var hop_end: float = craft_hall._celebration_hop_y(0.60)
+ craft_hall.hovered_visual = knight_vid_np
+ craft_hall.set_motion_enabled(true)
+ craft_hall._actor_hover_t[knight_vid_np] = 0.0
+ craft_hall._process(0.05)
+ var spring_mid: float = float(craft_hall._actor_hover_t.get(knight_vid_np, 0.0))
+ check(all_cues_registered and stage_errs.is_empty() and censer_cue == "incense_chime" and open_cue == "drawer_open" and close_cue == "drawer_close" and hop_dip > 0.0 and hop_peak < -8.0 and is_zero_approx(hop_end) and spring_mid > 0.1 and spring_mid < 0.9,"ResidenceContract validates all 16 audio cues and stage state, bespoke drawer_open/drawer_close/incense_chime cues fire, and hover spring + elastic hop curve behave cleanly")
+ # 15) Circadian & weather in-place living rhythm: zero auto audio, dusk tea, night doze (0.48x speed + zzz) -> click wake,
+ #     snow/rain gaze & hibachi ember, max 2 simultaneous frameless emotes, and reduced-motion clean reset.
+ rb.set_drawer_open(false, false); await settle()
+ craft_hall.set_motion_enabled(true)
+ craft_hall.set_environment(Vector3(0.0, 0.0, 0.0), 0, 20, 0.5, 0.0, 0.0, 0.0)
+ game.ui_audio.clear_requested_log()
+ var life_vids: Array[String] = craft_hall.ordered_floor_visuals()
+ var v0: String = life_vids[0] if life_vids.size() > 0 else knight_vid_np
+ var v1: String = life_vids[1] if life_vids.size() > 1 else v0
+ var day_chosen: String = craft_hall.trigger_life_beat(v0)
+ var zero_auto_aud: bool = game.ui_audio.last_requested_kind.is_empty()
+ craft_hall.set_environment(Vector3(0.0, 0.85, 0.0), 1, 20, 0.5, 0.0, 0.0, 0.0)
+ craft_hall.trigger_life_beat(v0)
+ var dusk_tea_ok: bool = craft_hall.get_actor_life_state(v0) == ResContract.LIFE_STATE_TEA
+ craft_hall.set_environment(Vector3(0.92, 0.0, 0.0), 2, 20, 0.5, 0.0, 0.0, 0.0)
+ craft_hall.trigger_life_beat(v0)
+ var v0_node: Control = craft_hall._actor_for_visual(v0)
+ var night_doze_ok: bool = craft_hall.get_actor_life_state(v0) == ResContract.LIFE_STATE_DOZE and v0_node != null and is_equal_approx(v0_node.actor.speed_scale, float(ResContract.MOTION.life_doze_speed_scale))
+ var woke_ok: bool = craft_hall.wake_visual(v0, true) and craft_hall.get_actor_life_state(v0) == ResContract.LIFE_STATE_IDLE and is_equal_approx(v0_node.actor.speed_scale, 1.0)
+ craft_hall.set_environment(Vector3(0.0, 0.0, 0.0), 3, 20, 0.5, 0.0, 0.85, 0.2)
+ craft_hall.trigger_life_beat(v0)
+ craft_hall.trigger_life_beat(v1)
+ var snow_gaze_ok: bool = craft_hall.get_actor_life_state(v0) == ResContract.LIFE_STATE_GAZE and craft_hall.active_life_emote_count() <= int(ResContract.MOTION.life_max_emotes) and craft_hall.active_life_emote_count() >= 1
+ var zero_auto_aud_all: bool = zero_auto_aud and game.ui_audio.last_requested_kind.is_empty()
+ craft_hall.set_motion_enabled(false)
+ var rm_life_ok: bool = craft_hall.active_life_emote_count() == 0 and craft_hall.get_actor_life_state(v0) == ResContract.LIFE_STATE_IDLE and craft_hall.trigger_life_beat(v0).is_empty()
+ check(not day_chosen.is_empty() and dusk_tea_ok and night_doze_ok and woke_ok and snow_gaze_ok and zero_auto_aud_all and rm_life_ok,"circadian & weather living rhythm drives dusk tea, night doze/wake, and snow gaze with zero auto audio, <=2 emotes, and reduced-motion reset")
  game.free();await process_frame
  print("RESULT: %d checks, %d failures"%[checks,failures])
  quit(1 if failures else 0)

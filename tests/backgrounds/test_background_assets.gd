@@ -12,28 +12,29 @@ func _initialize() -> void:
 		seen[asset["id"]] = true
 		var category: String = asset["id"].get_slice("/", 0)
 		categories[category] = categories.get(category, 0) + 1
-		var atlas := load(asset["texture"]) as AtlasTexture
-		check(atlas != null and atlas.atlas != null, "Atlas loads: " + asset["id"])
-		if atlas == null or atlas.atlas == null:
+		var animated := load(asset["animation"]) as AnimatedTexture
+		check(animated != null and animated.frames >= 3, "AnimatedTexture loads: " + asset["id"])
+		if animated == null:
 			continue
-		check(Rect2(Vector2.ZERO, atlas.atlas.get_size()).encloses(atlas.region), "Atlas within source")
-		check(atlas.region.has_area() and atlas.filter_clip, "Nonempty clipped region")
-		var source := atlas.atlas.get_image()
-		check(source.detect_alpha() != Image.ALPHA_NONE, "Original transparent PNG")
-		var r: Array = asset["region"]
-		check(atlas.region == Rect2(r[0], r[1], r[2], r[3]), "Catalog region")
+		var first := animated.get_frame_texture(0)
+		check(first != null, "First frame loads: " + asset["id"])
+		if first != null:
+			var img := first.get_image()
+			check(img.detect_alpha() != Image.ALPHA_NONE, "Transparent PNG frame: " + asset["id"])
+			var r: Array = asset["region"]
+			check(first.get_size() == Vector2(r[2], r[3]), "Catalog dimensions: " + asset["id"])
 		var prefab := load(asset["scene"]) as PackedScene
-		check(prefab != null, "Prefab loads")
+		check(prefab != null, "Prefab loads: " + asset["id"])
 		if prefab != null:
 			var sprite := prefab.instantiate() as Sprite2D
-			check(sprite != null, "Sprite2D prefab")
-			if sprite != null:
-				check(sprite.offset == Vector2(0, -atlas.region.size.y / 2.0), "Bottom-center anchor")
-				check(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filter")
-				check(sprite.material == null, "Uses source alpha without chroma-key material")
+			check(sprite != null, "Sprite2D prefab: " + asset["id"])
+			if sprite != null and first != null:
+				check(sprite.offset == Vector2(0, -first.get_height() / 2.0), "Bottom-center anchor: " + asset["id"])
+				check(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filter: " + asset["id"])
+				check(sprite.material == null, "Uses source alpha without chroma-key material: " + asset["id"])
 				sprite.free()
-	check(categories == {"far": 16, "mid": 42, "near": 19, "town": 15, "deco": 6}, "All 98 intended pieces")
-	check(catalog["asset_count"] == 98 and seen.size() == 98, "Catalog coverage")
+	check(categories == {"far": 11, "mid": 13, "near": 6, "town": 8, "deco": 5}, "All 43 active runtime scenery pieces")
+	check(catalog["asset_count"] == 43 and seen.size() == 43, "Catalog coverage")
 	print("BACKGROUND_ASSET_TEST_COMPLETE assets=%d failures=%d" % [seen.size(), failures])
 	quit(0 if failures == 0 else 1)
 

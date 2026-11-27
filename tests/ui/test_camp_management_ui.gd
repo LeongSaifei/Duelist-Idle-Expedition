@@ -64,7 +64,7 @@ func run() -> void:
  game.management_window.size=Vector2i(2240,1400);await settle()
  var page=game.pages.camp
  page.open_drawer("visitors");await settle()
- check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.contains("6"),"full roster shows concise 4/4 plaque and next expansion milestone tooltip in tea house")
+ check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.contains(str(model.snapshot().roster_next_camp)),"full roster shows concise 4/4 plaque and next expansion milestone tooltip in tea house")
  check(page.swap.text.contains("换批") and page.swap.tooltip_text.contains("不增加招募名额"),"tea house refresh plaque uses concise wording and retains full-roster limitation tooltip")
  check(not page.recruit_drawer_open and page.selected_candidate_id.is_empty() and page.teahouse_stage.candidate_count()>0,"tea house opens panoramically with standing candidates and no pre-selected drawer")
  var close_hidden: bool=(not game.refs.has("close_window")) or (not game.refs.close_window.visible)
@@ -106,7 +106,7 @@ func run() -> void:
  await activate(game.refs.camp_upgrade,native)
  check(int(model.state.camp)==4 and intents.size()==1 and intents[0][0]=="camp","one activation requests and performs exactly one expansion")
  check(model.state.gold==before.gold-Data.camp_upgrade_gold(3) and model.state.wood==before.wood-Data.camp_upgrade_wood(3) and model.state.materials.iron==before.materials.iron-Data.camp_upgrade_iron(3),"existing model charges its original costs exactly once")
- check(page.result_label.visible and page.result_label.tooltip_text.contains("出征席位 +1"),"completed expansion summarizes actual gains in place")
+ check(page.result_label.visible and page.result_label.tooltip_text.contains("每队出征上限 +1"),"completed expansion summarizes actual gains in place")
  page.set_motion_enabled(false)
  check(not page.art.is_processing() and page.art.upgrade_flash==0 and page.result_label.visible,"reduced motion preserves useful success text without animated light")
  await capture(game,"03-small-expanded")
@@ -136,12 +136,12 @@ func run() -> void:
  check(model.export_state()==inventory_before,"presentation, scrolling and resizing never change economic state")
  page.open_drawer("expansion")
  model.state.camp=Data.camp_cap(0);game.render(model.snapshot());await settle()
- check(page.expansion.get_node("NextLevel").text=="本境已筑成" and not game.refs.camp_upgrade.visible,"regional ceiling retains its existing gate presentation")
+ check(page.expansion.get_node("NextLevel").text=="当前上限已满" and not game.refs.camp_upgrade.visible,"regional ceiling retains its existing gate presentation")
  await activate(page.expansion.get_node("Expedition"),false)
  check(game.active_page=="expedition","regional gate navigates to the expedition with the keyboard")
  model.state.unlocked=Data.REGIONS.size()-1;model.state.camp=Data.camp_cap(model.state.unlocked)
  game.render(model.snapshot());game._navigate("camp");page.open_drawer("expansion");await settle()
- check(page.expansion.get_node("NextLevel").text.contains("全部完成") and not page.expansion.get_node("Costs").visible,"final construction never offers an impossible purchase")
+ check(page.expansion.get_node("NextLevel").text.contains("最高等级") and not page.expansion.get_node("Costs").visible,"final construction never offers an impossible purchase")
  await capture(game,"06-completed")
  # Edge-case regression checks: mid-transition Esc/cancel, staggered curfew, 2-row tea house, final recruit celebration, delivery popups & tooltips
  page.set_motion_enabled(true)
@@ -186,7 +186,7 @@ func run() -> void:
  check(page.teahouse_stage.candidate_count()==6 and not row_overlap,"2-row Tea House layout places 6 candidates with zero hitbox overlap between back and front rows")
  # 6) Live recruitment to empty Tea House keeps vermilion celebration active and never mutates shared SpriteFrames loops
  page.set_motion_enabled(true)
- model.state.gold=500000
+ model.state.camp=40;model.state.unlocked=99;model.state.gold=500000
  game.render(model.snapshot());await settle()
  var remaining: Array=model.snapshot().lobby
  check(remaining.size()>0,"campaign still has unrecruited candidates before final-recruit test")
@@ -217,7 +217,7 @@ func run() -> void:
  var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
  page._input(key_q);await settle()
  check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
- check(page.storehouse_stage._get_tooltip(page.storehouse_stage.doorway_rect().get_center()).contains("步出庭院"),"hovering open Kura vault doorway exposes Courtyard exit hint")
+ check(page.storehouse_stage._get_tooltip(page.storehouse_stage.doorway_rect().get_center()).contains("返回庭院"),"hovering open Kura vault doorway exposes Courtyard exit hint")
  page.storehouse_stage.doorway_exit_requested.emit();await settle()
  check(page.active_drawer.is_empty(),"clicking open Kura vault doorway returns cleanly to Courtyard")
  page.open_drawer("store");await settle()
@@ -230,7 +230,7 @@ func run() -> void:
  check(not page.preview_current_btn.visible and page.preview_next_btn.visible and page.preview_next_btn.text=="蓝图","Main Hall collapses dual toggle into a single restrained flip-tag")
  var hall_click:=InputEventMouseButton.new();hall_click.button_index=MOUSE_BUTTON_LEFT;hall_click.pressed=true;hall_click.position=page._main_hall_interactive_rect().get_center()
  page._on_stage_gui_input(hall_click);await process_frame
- check(page.active_drawer=="expansion" and page.art.blueprint_active and page.preview_next_btn.text=="现貌","clicking Main Hall building flips into blueprint mode instead of accidentally closing")
+ check(page.active_drawer=="expansion" and page.art.blueprint_active and page.preview_next_btn.text=="当前","clicking Main Hall building flips into blueprint mode instead of accidentally closing")
  var rclick_hall:=InputEventMouseButton.new();rclick_hall.button_index=MOUSE_BUTTON_RIGHT;rclick_hall.pressed=true
  page._input(rclick_hall);await settle()
  check(page.active_drawer.is_empty(),"right-clicking inside Main Hall returns smoothly to Courtyard")
@@ -320,7 +320,7 @@ func run() -> void:
  model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
  game.render(model.snapshot());page.open_drawer("");await settle()
  check(page._courtyard_mithril_dot.visible and page._switcher_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque and room switcher")
- check(page._hotspot_buttons["store"].tooltip_text.contains("秘银已凝满") and page._hotspot_buttons["visitors"].tooltip_text.contains("招贤茶寮"),"Courtyard building plaques expose live single-line status whispers on hover")
+ check(page._hotspot_buttons["store"].tooltip_text.contains("秘银已满") and page._hotspot_buttons["visitors"].tooltip_text.contains("招贤馆"),"Courtyard building plaques expose live single-line status whispers on hover")
  check(page.art.stone_lantern_rects().size()==2 and page.art.hit_courtyard_prop(page.art.tsukubai_rect().get_center())=="tsukubai","Courtyard stone lanterns and mossy tsukubai basin expose silent interactive hitboxes")
  page.open_drawer("expansion");await settle()
  var iron_chip: Control=page.expansion.get_node("Costs/iron")
@@ -368,6 +368,100 @@ func run() -> void:
  var mat_click:=InputEventMouseButton.new();mat_click.button_index=MOUSE_BUTTON_LEFT;mat_click.pressed=true
  page.recruit_dossier._mat_pill.gui_input.emit(mat_click);await settle()
  check(page.active_drawer=="store" and page.storehouse_stage.focused_id==expected_mat,"clicking Tea House material strip jumps directly to Storehouse focusing that exact shelf")
+ # 13) Pixel-exact scroll & dossier alignment checks: Main Hall auto-fit width & symmetric seal margins (shortage first-open + ready + capped) and Tea House dossier bottom symmetry
+ var align_model:=Model.new()
+ align_model.state.camp=3;align_model.state.unlocked=0;align_model.state.gold=240;align_model.state.wood=460;align_model.state.materials.iron=0
+ page.open_drawer("");await settle()
+ game.render(align_model.snapshot());page.open_drawer("expansion");await settle()
+ var dr_short: Rect2=page.drawer.get_global_rect()
+ var cap_short: Rect2=page.capacity_grid.get_global_rect()
+ var up_short: Rect2=game.refs.camp_upgrade.get_global_rect()
+ var short_top_gap: float=up_short.position.y-cap_short.end.y
+ var short_bot_gap: float=(dr_short.end.y-19.0)-(up_short.end.y-2.0)
+ check(absf(short_top_gap-short_bot_gap)<=2.0 and short_top_gap>=15.0 and short_top_gap<=21.0,"Main Hall shortage first-open auto-fits scroll height with symmetric margins (top=%.1f bot=%.1f)"%[short_top_gap,short_bot_gap])
+ align_model.state.gold=9000;align_model.state.wood=9000;align_model.state.materials.iron=500
+ game.render(align_model.snapshot());page.open_drawer("expansion");await settle()
+ var dr_rect: Rect2=page.drawer.get_global_rect()
+ var cap_rect: Rect2=page.capacity_grid.get_global_rect()
+ var up_rect: Rect2=game.refs.camp_upgrade.get_global_rect()
+ var up_top_gap: float=up_rect.position.y-cap_rect.end.y
+ var up_bot_gap: float=(dr_rect.end.y-19.0)-(up_rect.end.y-2.0)
+ check(absf(dr_rect.size.x-page.MAIN_HALL_DRAWER_W)<=1.0 and absf(up_rect.get_center().x-dr_rect.get_center().x)<=1.0 and absf(up_rect.get_center().x-cap_rect.get_center().x)<=1.0,"Main Hall expansion seal stays dead-center horizontally inside fixed-width scroll")
+ check(absf(up_top_gap-up_bot_gap)<=2.0 and up_top_gap>=15.0 and up_top_gap<=21.0,"Main Hall expansion seal keeps symmetric top and bottom margins without excess bottom dead space (top=%.1f bot=%.1f)"%[up_top_gap,up_bot_gap])
+ align_model.state.camp=12;align_model.state.unlocked=0
+ game.render(align_model.snapshot());page.open_drawer("expansion");await settle()
+ var dr_cap_rect: Rect2=page.drawer.get_global_rect()
+ var cap_grid_rect2: Rect2=page.capacity_grid.get_global_rect()
+ var exp_btn_rect: Rect2=page.expansion.get_node("Expedition").get_global_rect()
+ var exp_top_gap: float=exp_btn_rect.position.y-cap_grid_rect2.end.y
+ var exp_bot_gap: float=(dr_cap_rect.end.y-19.0)-(exp_btn_rect.end.y-2.0)
+ check(absf(exp_btn_rect.get_center().x-dr_cap_rect.get_center().x)<=1.0 and absf(exp_top_gap-exp_bot_gap)<=2.0,"Main Hall capped expedition edict stays centered with symmetric vertical margins (top=%.1f bot=%.1f)"%[exp_top_gap,exp_bot_gap])
+ game.render(open_slot_model.snapshot());page.open_drawer("visitors");await settle()
+ page.select_candidate(String(page.teahouse_stage.candidates[0].id),false);await settle()
+ var d_rect: Rect2=page.recruit_dossier.get_global_rect()
+ var ws_rect: Rect2=page.recruit_dossier.get_node("DrawerColumn/WashiSheet").get_global_rect()
+ var rb_rect: Rect2=page.recruit_dossier._recruit_btn.get_global_rect()
+ var rb_top_gap: float=rb_rect.position.y-ws_rect.end.y
+ var rb_bot_gap: float=d_rect.end.y-(rb_rect.end.y-2.0)
+ check(absf(rb_rect.get_center().x-d_rect.get_center().x)<=1.0 and absf(rb_top_gap-rb_bot_gap)<=2.0,"Tea House dossier seal stays centered with symmetric top and bottom margins (top=%.1f bot=%.1f)"%[rb_top_gap,rb_bot_gap])
+ # 14) 5-room Q/E cycling including Neighbors & Yorozuya Shop, keyboard A/D stepping, nested Esc & room-exit dossier reset
+ page.set_motion_enabled(false)
+ align_model.state.camp=12
+ game.render(align_model.snapshot());page.open_drawer("visitors");await settle()
+ var key_e:=InputEventKey.new();key_e.keycode=KEY_E;key_e.pressed=true
+ var key_q4:=InputEventKey.new();key_q4.keycode=KEY_Q;key_q4.pressed=true
+ page._input(key_e);await process_frame
+ check(page.active_drawer=="neighbors","pressing E in Tea House glides cleanly into 4th room Neighbors")
+ var key_d4:=InputEventKey.new();key_d4.keycode=KEY_D;key_d4.pressed=true
+ page.neighbors_panel.step_neighbor(1);await process_frame
+ var first_npc: String=page.neighbors_panel.selected_npc_id
+ check(page.neighbors_panel.dossier_open and not first_npc.is_empty(),"selecting unlocked neighbor in Neighbors opens neighbor tea card")
+ page._input(key_d4);await process_frame
+ check(page.neighbors_panel.dossier_open and page.neighbors_panel.selected_npc_id!=first_npc,"pressing D in Neighbors steps smoothly to the next unlocked neighbor")
+ check(page.handle_escape() and not page.neighbors_panel.dossier_open and page.active_drawer=="neighbors","first Esc in Neighbors closes only the neighbor tea card")
+ page.neighbors_panel.select_npc(first_npc,false);await process_frame
+ page._input(key_e);await process_frame
+ check(page.active_drawer=="shop" and not page.neighbors_panel.dossier_open,"pressing E in Neighbors glides cleanly into 5th room Yorozuya Shop and closes neighbor tea card")
+ page._input(key_e);await process_frame
+ check(page.active_drawer=="store","pressing E in Yorozuya Shop wraps cleanly to Storehouse")
+ page._input(key_q4);await process_frame
+ check(page.active_drawer=="shop","pressing Q in Storehouse wraps cleanly back to Yorozuya Shop")
+ # 15) Audio craft: custom-audio buttons avoid double-firing via ui_motion, and UiAudio routes Camp/Almanac/Achievement/Codex cleanly
+ check(bool(page.back_to_courtyard_btn.get_meta("ui_custom_audio",false)) and bool(page.ledger_btn.get_meta("ui_custom_audio",false)) and bool(page.swap.get_meta("ui_custom_audio",false)) and bool(page.room_switch_buttons["store"].get_meta("ui_custom_audio",false)) and bool(page._hotspot_buttons["expansion"].get_meta("ui_custom_audio",false)) and bool(page.recruit_dossier._recruit_btn.get_meta("ui_custom_audio",false)),"Camp custom buttons declare ui_custom_audio so ui_motion never double-fires click audio")
+ game.ui_audio.clear_requested_log()
+ page.sound_requested.emit("recruit_seal")
+ page.sound_requested.emit("level_up")
+ game.pages.almanac.page_turned.emit("month")
+ game.pages.almanac.page_turned.emit("day")
+ check(game.ui_audio.recent_requested_kinds==["recruit_seal","level_up","volume_turn","page_flip"],"Camp and Almanac audio requests route cleanly through UiAudio bespoke Foley mix")
+ # 16) Tea House proportional 2.0x uniform hero scale & zero label/tea-table/drawer overlap
+ game.render(open_slot_model.snapshot());page.open_drawer("visitors",true);await settle()
+ var tea_stage=page.teahouse_stage
+ var uniform_zoom_ok:=true
+ for i in range(tea_stage.candidate_count()):
+  var n=tea_stage._actor_nodes[i]
+  if not is_equal_approx(float(n.zoom_ratio),float(tea_stage.UNIFORM_HERO_ZOOM)):
+   uniform_zoom_ok=false
+ check(uniform_zoom_ok,"Tea House enforces uniform category-wide hero zoom without per-hero distortion")
+ var tables: Array[Rect2]=tea_stage.tea_table_rects()
+ var pan_clear:=true
+ for entry in tea_stage.candidates:
+  var lr: Rect2=tea_stage.candidate_label_rect(String(entry.id))
+  for tr in tables:
+   if lr.intersects(tr):
+    pan_clear=false
+ check(pan_clear,"Tea House panoramic foot labels never overlap left or right low tea tables")
+ page.select_candidate(String(tea_stage.candidates[0].id),false);await settle()
+ var dr_open_rect: Rect2=page.recruit_drawer_slot.get_rect()
+ var open_clear:=true
+ for entry in tea_stage.candidates:
+  var lr2: Rect2=tea_stage.candidate_label_rect(String(entry.id))
+  if lr2.intersects(dr_open_rect):
+   open_clear=false
+  for tr2 in tables:
+   if lr2.intersects(tr2):
+    open_clear=false
+ check(open_clear,"Tea House drawer-open foot labels clear both low tea tables and the right lacquer dossier")
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

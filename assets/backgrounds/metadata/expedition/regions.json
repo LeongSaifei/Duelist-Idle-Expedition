@@ -5,7 +5,7 @@
     {
       "id": "forest",
       "index": 0,
-      "name": "风语林地",
+      "name": "风林",
       "prefix": "",
       "stage_range": [
         1,
@@ -17,22 +17,35 @@
         "454d49"
       ],
       "sky": [
-        "8fa6a8",
-        "c4ccba"
+        "78a4bf",
+        "ebe5ce"
       ],
-      "sat": 0.58,
+      "sat": 0.88,
       "tint": [
-        0.97,
-        1,
-        0.96
+        1.0,
+        1.0,
+        0.97
       ],
       "scenery": "mid/maple_tree",
-      "climate": "leaves"
+      "climate": "sakura",
+      "time_of_day": "day",
+      "night": 0.0,
+      "ambient": [
+        0.82,
+        0.85,
+        0.8
+      ],
+      "sun": [
+        1.0,
+        0.94,
+        0.78
+      ],
+      "sun_energy": 0.38
     },
     {
       "id": "highland",
       "index": 1,
-      "name": "琥珀荒原",
+      "name": "秋原",
       "prefix": "highland_",
       "stage_range": [
         6,
@@ -44,22 +57,35 @@
         "444c52"
       ],
       "sky": [
-        "94a3b0",
-        "c4c7c2"
+        "6a90b0",
+        "eac48b"
       ],
-      "sat": 0.36,
+      "sat": 0.92,
       "tint": [
-        0.93,
-        0.97,
-        1.02
+        1.02,
+        0.98,
+        0.92
       ],
       "scenery": "mid/boulder",
-      "climate": "dust"
+      "climate": "maple",
+      "time_of_day": "afternoon",
+      "night": 0.05,
+      "ambient": [
+        0.86,
+        0.79,
+        0.68
+      ],
+      "sun": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "sun_energy": 0.44
     },
     {
       "id": "ruins",
       "index": 2,
-      "name": "暮色遗迹",
+      "name": "古迹",
       "prefix": "ruins_",
       "stage_range": [
         11,
@@ -71,22 +97,35 @@
         "374341"
       ],
       "sky": [
-        "8099a1",
-        "b0bfb8"
+        "152340",
+        "38547a"
       ],
-      "sat": 0.3,
+      "sat": 0.82,
       "tint": [
-        0.91,
-        0.98,
-        0.99
+        0.84,
+        0.92,
+        1.04
       ],
       "scenery": "mid/stone_pagoda",
-      "climate": "mist"
+      "climate": "fireflies",
+      "time_of_day": "night",
+      "night": 0.88,
+      "ambient": [
+        0.4,
+        0.5,
+        0.68
+      ],
+      "sun": [
+        0.68,
+        0.82,
+        1.0
+      ],
+      "sun_energy": 0.28
     },
     {
       "id": "marsh",
       "index": 3,
-      "name": "苍苇泽地",
+      "name": "苇泽",
       "prefix": "marsh_",
       "stage_range": [
         16,
@@ -98,22 +137,35 @@
         "374942"
       ],
       "sky": [
-        "7e9590",
-        "b9c3ae"
+        "526a6e",
+        "9fb3a9"
       ],
-      "sat": 0.43,
+      "sat": 0.82,
       "tint": [
-        0.94,
-        1,
-        0.93
+        0.92,
+        0.99,
+        0.97
       ],
       "scenery": "",
-      "climate": "rain"
+      "climate": "rain",
+      "time_of_day": "rain",
+      "night": 0.22,
+      "ambient": [
+        0.64,
+        0.72,
+        0.72
+      ],
+      "sun": [
+        0.78,
+        0.86,
+        0.84
+      ],
+      "sun_energy": 0.2
     },
     {
       "id": "fungal_cavern",
       "index": 4,
-      "name": "幽菌岩窟",
+      "name": "菌窟",
       "prefix": "fungal_",
       "stage_range": [
         21,
@@ -125,22 +177,35 @@
         "303d3d"
       ],
       "sky": [
-        "556d70",
-        "83948b"
+        "1a3038",
+        "3c6464"
       ],
-      "sat": 0.38,
+      "sat": 0.88,
       "tint": [
-        0.94,
-        0.98,
-        1
+        0.88,
+        1.0,
+        0.98
       ],
       "scenery": "",
-      "climate": "spores"
+      "climate": "spores",
+      "time_of_day": "twilight",
+      "night": 0.66,
+      "ambient": [
+        0.44,
+        0.6,
+        0.6
+      ],
+      "sun": [
+        0.62,
+        0.92,
+        0.84
+      ],
+      "sun_energy": 0.24
     },
     {
       "id": "crystal_cavern",
       "index": 5,
-      "name": "苍晶深窟",
+      "name": "晶洞",
       "prefix": "crystal_",
       "stage_range": [
         26,
@@ -152,22 +217,35 @@
         "35424f"
       ],
       "sky": [
-        "546b82",
-        "929fac"
+        "122242",
+        "305888"
       ],
-      "sat": 0.39,
+      "sat": 0.9,
       "tint": [
-        0.93,
-        0.98,
-        1.04
+        0.86,
+        0.96,
+        1.06
       ],
       "scenery": "",
-      "climate": "glints"
+      "climate": "glints",
+      "time_of_day": "night",
+      "night": 0.82,
+      "ambient": [
+        0.4,
+        0.54,
+        0.74
+      ],
+      "sun": [
+        0.7,
+        0.88,
+        1.0
+      ],
+      "sun_energy": 0.3
     },
     {
       "id": "frostwood",
       "index": 6,
-      "name": "霜枝寒林",
+      "name": "霜林",
       "prefix": "frostwood_",
       "stage_range": [
         31,
@@ -179,22 +257,35 @@
         "465354"
       ],
       "sky": [
-        "92a9ac",
-        "c6d0c6"
+        "7c9eb6",
+        "dde7ec"
       ],
-      "sat": 0.34,
+      "sat": 0.82,
       "tint": [
-        0.94,
-        1,
-        1.02
+        0.96,
+        1.0,
+        1.04
       ],
       "scenery": "",
-      "climate": "snow"
+      "climate": "snow",
+      "time_of_day": "winter_day",
+      "night": 0.06,
+      "ambient": [
+        0.8,
+        0.86,
+        0.92
+      ],
+      "sun": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "sun_energy": 0.35
     },
     {
       "id": "snow_peaks",
       "index": 7,
-      "name": "寂雪群岭",
+      "name": "雪岭",
       "prefix": "snow_",
       "stage_range": [
         36,
@@ -206,22 +297,35 @@
         "53616b"
       ],
       "sky": [
-        "9baebd",
-        "d4d8d4"
+        "44537c",
+        "e39f84"
       ],
-      "sat": 0.26,
+      "sat": 0.86,
       "tint": [
-        0.95,
-        0.99,
-        1.04
+        1.0,
+        0.96,
+        0.98
       ],
       "scenery": "",
-      "climate": "snow"
+      "climate": "blizzard",
+      "time_of_day": "dusk_snow",
+      "night": 0.36,
+      "ambient": [
+        0.72,
+        0.68,
+        0.76
+      ],
+      "sun": [
+        1.0,
+        0.78,
+        0.6
+      ],
+      "sun_energy": 0.4
     },
     {
       "id": "basalt",
       "index": 8,
-      "name": "玄岩裂谷",
+      "name": "岩谷",
       "prefix": "basalt_",
       "stage_range": [
         41,
@@ -233,22 +337,35 @@
         "3b4140"
       ],
       "sky": [
-        "8b9290",
-        "b4b6a9"
+        "48262b",
+        "d8703e"
       ],
-      "sat": 0.3,
+      "sat": 0.92,
       "tint": [
-        1,
-        0.98,
-        0.92
+        1.04,
+        0.94,
+        0.86
       ],
       "scenery": "",
-      "climate": "ash"
+      "climate": "embers",
+      "time_of_day": "volcanic_dusk",
+      "night": 0.5,
+      "ambient": [
+        0.68,
+        0.5,
+        0.44
+      ],
+      "sun": [
+        1.0,
+        0.64,
+        0.32
+      ],
+      "sun_energy": 0.44
     },
     {
       "id": "ashen_fort",
       "index": 9,
-      "name": "灰烬古垒",
+      "name": "古垒",
       "prefix": "ashen_",
       "stage_range": [
         46,
@@ -260,17 +377,30 @@
         "3d4543"
       ],
       "sky": [
-        "89918c",
-        "b9b9aa"
+        "191524",
+        "662a2c"
       ],
-      "sat": 0.3,
+      "sat": 0.9,
       "tint": [
-        1,
-        0.98,
-        0.94
+        1.02,
+        0.9,
+        0.88
       ],
       "scenery": "",
-      "climate": "ash"
+      "climate": "fire_night",
+      "time_of_day": "fire_night",
+      "night": 0.86,
+      "ambient": [
+        0.46,
+        0.38,
+        0.44
+      ],
+      "sun": [
+        1.0,
+        0.56,
+        0.32
+      ],
+      "sun_energy": 0.36
     }
   ]
 }

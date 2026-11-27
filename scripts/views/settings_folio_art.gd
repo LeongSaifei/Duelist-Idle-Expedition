@@ -25,6 +25,8 @@ var temperature_c := 12.0
 var clock_minute := 480
 var clock_text := "08:00"
 var thunder_on := true
+var rain_norm := 0.0
+var snow_norm := 0.0
 
 var save_failed := false
 var save_testing := false
@@ -50,10 +52,21 @@ func _ready() -> void:
 	_font = get_theme_font("font", "CaptionLabel")
 	if _font == null:
 		_font = ThemeDB.fallback_font
+	_sync_process()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_sync_process()
+
+
+func _sync_process() -> void:
+	set_process(is_visible_in_tree() and motion_enabled and not reduced_motion and (section == 0 or section == 1))
 
 
 func _process(delta: float) -> void:
 	if not visible or not is_visible_in_tree():
+		set_process(false)
 		return
 	if motion_enabled and not reduced_motion and (section == 0 or section == 1):
 		elapsed += delta
@@ -69,6 +82,7 @@ func set_section(idx: int) -> void:
 		section = idx
 		_dirty = true
 		queue_redraw()
+	_sync_process()
 
 
 func sync_display(scale_val: float, pinned: bool, reduced: bool, camp_dock_pinned := true) -> void:
@@ -78,9 +92,10 @@ func sync_display(scale_val: float, pinned: bool, reduced: bool, camp_dock_pinne
 	reduced_motion = reduced
 	_dirty = true
 	queue_redraw()
+	_sync_process()
 
 
-func sync_climate(season: int, weather: int, wind: float, temp: float, clock: String, thunder: bool) -> void:
+func sync_climate(season: int, weather: int, wind: float, temp: float, clock: String, thunder: bool, rain_amount := -1.0, snow_amount := -1.0) -> void:
 	season_idx = clampi(season, 0, 3)
 	weather_idx = clampi(weather, 0, Calendar.WEATHERS.size() - 1)
 	wind_signed = clampf(wind, -1.0, 1.0)
@@ -90,6 +105,10 @@ func sync_climate(season: int, weather: int, wind: float, temp: float, clock: St
 	if parts.size() >= 2:
 		clock_minute = clampi(int(parts[0]) * 60 + int(parts[1]), 0, 1439)
 	thunder_on = thunder
+	if rain_amount >= 0.0:
+		rain_norm = clampf(rain_amount, 0.0, 1.0)
+	if snow_amount >= 0.0:
+		snow_norm = clampf(snow_amount, 0.0, 1.0)
 	_dirty = true
 	queue_redraw()
 
@@ -291,17 +310,21 @@ func _paint_climate_px() -> void:
 	var db := 38
 	var is_night := clock_minute < 330 or clock_minute >= 1170
 	var is_dusk := (clock_minute >= 330 and clock_minute < 430) or (clock_minute >= 1040 and clock_minute < 1170)
+	var is_overcast := rain_norm > 0.05 or snow_norm > 0.05 or weather_idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 	var sky_top := Color("24324a") if is_night else (Color("c77d56") if is_dusk else Color("7ea8c4"))
 	var sky_bot := Color("374a6b") if is_night else (Color("e8bc89") if is_dusk else Color("bdd4df"))
+	if is_overcast:
+		sky_top = sky_top.lerp(Color("455260") if is_night else Color("8b98a2"), 0.42)
+		sky_bot = sky_bot.lerp(Color("5d6a76") if is_night else Color("bfc8cc"), 0.42)
 	# Subtle recessed woodblock ink rim around sky window.
 	_rect(dl - 1, dt - 1, dr + 1, db + 1, Color(0.32, 0.24, 0.16, 0.26))
 	for y in range(dt, db - 5):
 		var ty := float(y - dt) / float(db - 5 - dt)
 		_rect(dl, y, dr, y, sky_top.lerp(sky_bot, ty))
-	# Grounded courtyard horizon band.
+	# Grounded courtyard horizon band (gains quiet frost rim during snowfall).
 	var ground_col := Color("434d42") if is_night else Color("718365")
 	_rect(dl, db - 5, dr, db, ground_col)
-	_rect(dl, db - 5, dr, db - 5, ground_col.lightened(0.12))
+	_rect(dl, db - 5, dr, db - 5, Color("dce5ea") if snow_norm > 0.06 else ground_col.lightened(0.12))
 
 	# Pixel dotted sun/moon arc (卯 -> 午 -> 酉).
 	var acx := PW / 2
@@ -332,6 +355,32 @@ func _paint_climate_px() -> void:
 		_disc(ox, oy, 4.4, Color(1.0, 0.88, 0.48, 0.30))
 		_disc(ox, oy, 2.6, Color("ffd976"))
 		_px(ox - 1, oy - 1, Color("fff7d4"))
+
+	# Restrained live woodblock precipitation micro-scene inside the sky window (rain streaks, snow motes, quiet storm glint).
+	var pt := 0.0 if reduced_motion else elapsed
+	var sky_w := dr - dl - 2
+	var sky_h := db - 6 - dt
+	if rain_norm > 0.04:
+		var r_count := clampi(roundi(5.0 + rain_norm * 10.0), 5, 14)
+		var slant := clampi(roundi(wind_signed * 3.0), -2, 2)
+		var rcol := Color(0.84, 0.91, 0.96, 0.62 if not is_night else 0.48)
+		for ri in r_count:
+			var f := float(ri)
+			var rx_p := dl + 2 + int(fposmod(f * 13.7 + pt * (9.0 * wind_signed + 2.0), float(sky_w)))
+			var ry_p := dt + 1 + int(fposmod(f * 7.3 + pt * (22.0 + rain_norm * 14.0), float(sky_h - 3)))
+			_line(rx_p, ry_p, clampi(rx_p + slant, dl + 1, dr - 1), mini(db - 6, ry_p + 3), rcol)
+	if snow_norm > 0.04:
+		var s_count := clampi(roundi(7.0 + snow_norm * 11.0), 7, 16)
+		var scol := Color(0.97, 0.98, 1.0, 0.86)
+		for si in s_count:
+			var f := float(si)
+			var sx_p := dl + 2 + int(fposmod(f * 11.3 + sin(pt * 1.4 + f) * 2.5 + pt * wind_signed * 4.0, float(sky_w)))
+			var sy_p := dt + 1 + int(fposmod(f * 5.9 + pt * (6.5 + snow_norm * 5.0), float(sky_h - 1)))
+			_px(sx_p, sy_p, scol)
+	if thunder_on and weather_idx in [5, 10] and not reduced_motion and fposmod(elapsed, 6.4) > 6.22:
+		var lx := dl + 20 + int(fposmod(floorf(elapsed), 5.0)) * 12
+		_line(lx, dt + 1, lx - 2, dt + 10, Color("fff6c4"))
+		_line(lx - 2, dt + 10, lx + 1, dt + 18, Color("ffe58a"))
 
 	# Lower half: pixel courtyard wooden mast + crimson fluttering wind pennant directly on washi!
 	var mx := PW / 2

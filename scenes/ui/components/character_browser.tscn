@@ -44,13 +44,14 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="EmptySelection/Message"]
 layout_mode = 2
 theme_type_variation = "HeadingLabel"
-text = "暂无符合条件的角色"
+text = "无匹配角色"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="EmptySelection/Message"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "调整搜索或切换分类，继续翻阅。"
+text = ""
+visible = false
 horizontal_alignment = 1
 
 [node name="Reset" type="Button" parent="EmptySelection/Message"]

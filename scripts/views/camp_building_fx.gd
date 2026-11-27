@@ -6,6 +6,7 @@ extends Control
 ## - Drifting summer-night pixel fireflies in calm, dry summer evenings/nights
 
 const Calendar = preload("res://scripts/views/camp_calendar.gd")
+const FestivalDecor = preload("res://scripts/views/camp_festival_decor.gd")
 
 const INK := Color("1f1713")
 const WOOD_DEEP := Color("3e2b1d")
@@ -24,12 +25,25 @@ var minute := 480.0
 var rain_rate := 0.0
 var storm := Vector3.ZERO
 var phenomena := Vector4.ZERO
+var frost := 0.0
+var weather_id := 0
+var sunrise_min := -1.0
+var sunset_min := -1.0
 var festival_id := ""
 var event_id := ""
 var term_decor := ""
+var prayer_mode := "" # "" | "sunny" | "rainy"
+var prayer_hovered := false
+var teru_hit_rect := Rect2()
+var wind_chime_rect := Rect2()
+var _chime_swing := 0.0
+var _chime_vel := 0.0
+var _teru_swing := 0.0
+var _teru_vel := 0.0
 
 var hq_pack := {}
 var hq_rect := Rect2() # Local to this overlay
+var facility_layouts: Dictionary = {} # key -> {"rect": Rect2, "ground_y": float, "eave_y": float}
 var streetlamp_anchors: Array[Vector2] = [] # Fire-box centers in overlay local space
 var plaque_anchors: Array[Vector2] = [] # Building doorway plaque centers in overlay local space
 var forge_anchor := Vector2(-1.0, -1.0) # Active forge hearth mouth in overlay local space
@@ -67,7 +81,34 @@ func set_motion_enabled(enabled: bool) -> void:
 func set_hq_layout(pack: Dictionary, local_rect: Rect2) -> void:
 	hq_pack = pack
 	hq_rect = local_rect
+	_update_teru_hit_rect()
 	queue_redraw()
+
+
+func set_facility_layouts(layouts: Dictionary) -> void:
+	facility_layouts = layouts.duplicate(true)
+	_update_teru_hit_rect()
+	queue_redraw()
+
+
+func _teru_anchor() -> Vector2:
+	var camp_l: Dictionary = facility_layouts.get("camp", {})
+	var cr: Rect2 = camp_l.get("rect", Rect2())
+	if cr.size.x > 16.0:
+		var hx := roundf(cr.end.x - 9.0)
+		var hy := roundf(float(camp_l.get("eave_y", cr.position.y + cr.size.y * 0.56)) + 1.0)
+		return Vector2(hx, hy)
+	if not hq_pack.is_empty() and hq_rect.size.x > 12.0:
+		return Vector2(roundf(hq_rect.end.x - 16.0), roundf(hq_rect.position.y + hq_rect.size.y * 0.58))
+	return Vector2(-1.0, -1.0)
+
+
+func _update_teru_hit_rect() -> void:
+	var pt := _teru_anchor()
+	if pt.x >= 0.0:
+		teru_hit_rect = Rect2(pt.x - 10.0, pt.y - 3.0, 20.0, 22.0)
+	else:
+		teru_hit_rect = Rect2()
 
 
 func set_light_anchors(lamps: Array[Vector2], plaques: Array[Vector2]) -> void:
@@ -81,7 +122,7 @@ func set_forge_anchor(anchor: Vector2) -> void:
 	queue_redraw()
 
 
-func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1)) -> void:
+func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1), new_frost := 0.0, new_weather_id := 0, new_sunrise := -1.0, new_sunset := -1.0) -> void:
 	daylight = new_daylight
 	wind = new_wind
 	season = clampi(new_season, 0, 3)
@@ -90,6 +131,10 @@ func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, ne
 	storm = new_storm
 	if new_phenomena.x >= 0.0:
 		phenomena = new_phenomena
+	frost = clampf(new_frost, 0.0, 1.0)
+	weather_id = new_weather_id
+	sunrise_min = new_sunrise
+	sunset_min = new_sunset
 	queue_redraw()
 
 
@@ -102,12 +147,50 @@ func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> v
 	queue_redraw()
 
 
+func set_prayer_mode(mode: String) -> void:
+	var clean := mode if mode in ["", "sunny", "rainy"] else ""
+	if prayer_mode == clean:
+		return
+	prayer_mode = clean
+	poke_teru_bozu(3.2)
+	queue_redraw()
+
+
+func set_prayer_hovered(hovered: bool) -> void:
+	if prayer_hovered == hovered:
+		return
+	prayer_hovered = hovered
+	if hovered:
+		poke_teru_bozu(1.6)
+	queue_redraw()
+
+
+func poke_wind_chime(impulse := 2.6) -> void:
+	if not motion_enabled:
+		return
+	_chime_vel = clampf(_chime_vel + impulse, -6.0, 6.0)
+	queue_redraw()
+
+
+func poke_teru_bozu(impulse := 2.4) -> void:
+	if not motion_enabled:
+		return
+	_teru_vel = clampf(_teru_vel + impulse, -6.0, 6.0)
+	queue_redraw()
+
+
 func active_occasion() -> String:
 	return festival_id if not festival_id.is_empty() else event_id
 
 
 func _process(delta: float) -> void:
-	elapsed += minf(delta, 0.05)
+	var dt := minf(delta, 0.05)
+	elapsed += dt
+	# Damped spring settle for wind-chime & Teru Teru Bozu charm
+	_chime_vel += (-28.0 * _chime_swing - 4.2 * _chime_vel) * dt
+	_chime_swing = clampf(_chime_swing + _chime_vel * dt, -5.0, 5.0)
+	_teru_vel += (-24.0 * _teru_swing - 3.8 * _teru_vel) * dt
+	_teru_swing = clampf(_teru_swing + _teru_vel * dt, -5.0, 5.0)
 	queue_redraw()
 
 
@@ -136,7 +219,7 @@ func _draw_soft_halo(center: Vector2, radius: float, col: Color, strength: float
 func _draw() -> void:
 	if size.x < 40.0 or size.y < 20.0:
 		return
-	var sched := Calendar.night_schedule(minute, 0.5)
+	var sched := Calendar.night_schedule(minute, 0.5, sunrise_min, sunset_min)
 	var plaque_lamp: float = float(sched.plaque_lamp)
 	var street_lamp: float = float(sched.street_lamp)
 	var night_air := smoothstep(0.28, 0.80, daylight.x)
@@ -255,8 +338,89 @@ func _draw() -> void:
 			draw_circle(pos + Vector2(0.5, 0.5), 4.0, Color(0.84, 0.98, 0.44, glow_a * 0.22))
 			draw_rect(Rect2(pos, Vector2(1.5, 1.5)), Color(0.95, 1.0, 0.68, glow_a * 0.92))
 
+	# 3b. Subtle hoarfrost micro-crystal glints along facility eaves & sunlit golden rain threads in sunshower
+	if frost > 0.25 and not facility_layouts.is_empty():
+		var f_vis := smoothstep(0.25, 0.85, frost)
+		var fi := 0
+		for fk in facility_layouts.keys():
+			var fl: Dictionary = facility_layouts[fk]
+			var fr: Rect2 = fl.get("rect", Rect2())
+			var ey: float = float(fl.get("eave_y", fr.position.y + fr.size.y * 0.55))
+			if fr.size.x < 12.0:
+				continue
+			for k in 3:
+				var u := 0.22 + float(k) * 0.28
+				var sx := roundf(fr.position.x + fr.size.x * u)
+				var sy := roundf(ey - 1.0 + float((fi + k) % 2))
+				var twk := (0.45 + 0.55 * sin(t * (2.6 + float(k) * 0.7) + float(fi * 3 + k) * 1.9)) if motion_enabled else 0.72
+				if twk > 0.50:
+					draw_rect(Rect2(sx, sy, 1.5, 1.5), Color(0.88, 0.97, 1.0, f_vis * twk * 0.78))
+			fi += 1
+	if weather_id == 15 and daylight.x < 0.52 and rain_rate > 0.15:
+		var gold_a := (1.0 - smoothstep(0.26, 0.52, daylight.x)) * clampf(rain_rate * 0.45, 0.14, 0.36)
+		var slant := wind * 10.0 + 4.0
+		for ri in 12:
+			var rx := fposmod(sin(float(ri) * 53.1 + 1.9) * 43758.5, 1.0) * size.x
+			var ry := 34.0 + fposmod(sin(float(ri) * 29.7 + 4.1) * 19381.4 + t * 1.35, 1.0) * maxf(10.0, size.y - 44.0)
+			draw_line(Vector2(rx, ry), Vector2(rx + slant * 0.4, ry + 8.0), Color(1.0, 0.92, 0.62, gold_a), 1.0)
+
 	# 4. Festivals, Special Events & 24-Solar-Term Micro-Decorations (桌面营地条装扮联动)
 	_draw_occasion_decor(t, night_air, plaque_lamp)
+	# 5. Interactive HQ eave Teru Teru Bozu (晴天娃娃) prayer charm
+	_draw_teru_teru_bozu(t, night_air)
+
+
+func _draw_teru_teru_bozu(t: float, night_air: float) -> void:
+	var anchor := _teru_anchor()
+	if anchor.x < 0.0:
+		teru_hit_rect = Rect2()
+		return
+	var hx := anchor.x
+	var hy := anchor.y
+	teru_hit_rect = Rect2(hx - 10.0, hy - 3.0, 20.0, 22.0)
+	var sway := ((sin(t * 2.3 + 0.8) * (0.9 + absf(wind) * 1.8) + wind * 2.0 + _teru_swing) if motion_enabled else 0.0)
+	var hook_c := Color("e6c278") if prayer_hovered else Color("a88648")
+	draw_rect(Rect2(hx - 1.0, hy, 2.0, 2.0), hook_c)
+
+	if prayer_mode.is_empty():
+		if prayer_hovered:
+			_draw_soft_halo(Vector2(hx, hy + 5.0), 8.0, Color("f5e4b8"), 0.42)
+			draw_line(Vector2(hx, hy + 2.0), Vector2(hx + sway * 0.3, hy + 6.0), Color(0.95, 0.90, 0.80, 0.65), 1.0)
+			draw_rect(Rect2(roundf(hx - 2.0 + sway * 0.3), hy + 6.0, 4.0, 4.0), Color(0.98, 0.95, 0.88, 0.45))
+		return
+
+	var p_col := _tint_env(Color("faf4e6"))
+	var p_sh := _tint_env(Color("dcd2bc"))
+	var rib_col := _tint_env(Color("c94234") if prayer_mode == "sunny" else Color("436b99"))
+	var bx := roundf(hx + sway * 0.55)
+	var by := hy + 4.0
+	draw_line(Vector2(hx, hy + 1.5), Vector2(bx, by), Color(0.92, 0.88, 0.78, 0.78), 1.0)
+	if prayer_hovered or night_air > 0.25:
+		var glow_c := Color("ffdfa0") if prayer_mode == "sunny" else Color("98c4f0")
+		_draw_soft_halo(Vector2(bx, by + 5.0), 9.5 if prayer_hovered else 7.0, glow_c, 0.48 if prayer_hovered else 0.24 * night_air)
+
+	if prayer_mode == "sunny":
+		# Upright Teru Teru Bozu (正挂祈晴)
+		draw_rect(Rect2(bx - 2.5, by, 5.0, 4.0), INK)
+		draw_rect(Rect2(bx - 2.0, by + 0.5, 4.0, 3.0), p_col)
+		draw_rect(Rect2(bx - 1.0, by + 1.5, 1.0, 1.0), INK)
+		draw_rect(Rect2(bx + 0.5, by + 1.5, 1.0, 1.0), INK)
+		draw_rect(Rect2(bx - 2.0, by + 4.0, 4.0, 1.2), rib_col)
+		var hem_x := roundf(hx + sway * 0.85)
+		draw_rect(Rect2(hem_x - 3.0, by + 5.0, 6.0, 4.5), p_col)
+		draw_rect(Rect2(hem_x - 3.0, by + 8.5, 2.0, 1.2), p_sh)
+		draw_rect(Rect2(hem_x + 1.0, by + 8.5, 2.0, 1.2), p_sh)
+	else:
+		# Upside-down rain prayer doll (倒挂祈雨)
+		draw_rect(Rect2(bx - 3.0, by, 6.0, 4.5), p_col)
+		draw_rect(Rect2(bx - 3.0, by, 2.0, 1.2), p_sh)
+		draw_rect(Rect2(bx + 1.0, by, 2.0, 1.2), p_sh)
+		draw_rect(Rect2(bx - 2.0, by + 4.5, 4.0, 1.2), rib_col)
+		var hd_x := roundf(hx + sway * 0.85)
+		draw_rect(Rect2(hd_x - 2.5, by + 5.5, 5.0, 4.0), INK)
+		draw_rect(Rect2(hd_x - 2.0, by + 6.0, 4.0, 3.0), p_col)
+		draw_rect(Rect2(hd_x - 1.0, by + 7.5, 1.0, 1.0), INK)
+		draw_rect(Rect2(hd_x + 0.5, by + 7.5, 1.0, 1.0), INK)
 
 
 func _tint_env(col: Color) -> Color:
@@ -327,255 +491,29 @@ func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> voi
 	var has_hq := not hq_pack.is_empty() and hq_rect.size.x > 12.0
 	var ground_y := hq_rect.end.y - 3.0 if has_hq else size.y * 0.84
 	var hq_l := hq_rect.position.x if has_hq else size.x * 0.44
-	var hq_r := hq_rect.end.x if has_hq else size.x * 0.56
 	var hq_eave_y := hq_rect.position.y + hq_rect.size.y * 0.58 if has_hq else size.y * 0.54
 	var sway := (sin(t * 2.5) * 1.4 + wind * 2.5) if motion_enabled else (wind * 1.5)
 
-	# A. 8 Major Festivals
-	match occ:
-		"christmas":
-			# 1. Glowing pixel Christmas tree + golden star topper + wrapped gifts beside HQ!
-			var tx := roundf(clampf(hq_l - 10.0, 24.0, size.x - 24.0))
-			var ty := roundf(ground_y)
-			draw_rect(Rect2(tx - 6.0, ty - 1.0, 12.0, 2.0), Color(0.08, 0.06, 0.05, 0.30))
-			draw_rect(Rect2(tx - 1.5, ty - 4.0, 3.0, 4.0), _tint_env(Color("5c3c24")))
-			var pine_d := _tint_env(Color("244a34"))
-			var pine_m := _tint_env(Color("326444"))
-			var pine_h := _tint_env(Color("4e885d"))
-			# 4 layered pine tiers
-			var tiers := [Vector3(14.0, 4.0, -7.0), Vector3(11.0, 4.0, -11.0), Vector3(8.0, 4.0, -15.0), Vector3(4.0, 4.0, -19.0)]
-			for tr: Vector3 in tiers:
-				draw_rect(Rect2(tx - tr.x * 0.5 - 1.0, ty + tr.z - 1.0, tr.x + 2.0, tr.y + 1.0), INK)
-				draw_rect(Rect2(tx - tr.x * 0.5, ty + tr.z, tr.x, tr.y), pine_d)
-				draw_rect(Rect2(tx - tr.x * 0.5 + 1.0, ty + tr.z, maxf(2.0, tr.x - 3.0), maxf(1.0, tr.y - 1.0)), pine_m)
-				draw_rect(Rect2(tx - tr.x * 0.5 + 1.0, ty + tr.z, maxf(1.0, tr.x * 0.45), 1.0), pine_h)
-			# Golden star topper with soft warm halo
-			var star_p := Vector2(tx, ty - 21.0)
-			_draw_soft_halo(star_p, 9.0, Color("ffe27a"), 0.55 + 0.45 * night_air)
-			draw_rect(Rect2(star_p.x - 1.0, star_p.y - 2.0, 2.0, 4.0), Color("fff4b8"))
-			draw_rect(Rect2(star_p.x - 2.0, star_p.y - 1.0, 4.0, 2.0), Color("f5cc58"))
-			# Blinking pixel fairy bulbs on tree
-			var bulbs := [
-				[Vector2(-4, -5), Color("ff5c4d")], [Vector2(3, -6), Color("ffe078")],
-				[Vector2(-2, -10), Color("7de0ff")], [Vector2(2, -10), Color("ff6b57")],
-				[Vector2(0, -14), Color("ffe078")], [Vector2(-1, -17), Color("ff5c4d")],
-			]
-			for bi in bulbs.size():
-				var bp: Vector2 = Vector2(tx, ty) + bulbs[bi][0]
-				var bc: Color = bulbs[bi][1]
-				var blink := 0.65 + 0.35 * sin(t * 4.5 + float(bi) * 1.9)
-				_draw_soft_halo(bp, 4.5, bc, (0.35 + 0.55 * night_air) * blink)
-				draw_rect(Rect2(roundf(bp.x), roundf(bp.y), 1.5, 1.5), bc)
-			# Wrapped gift boxes under the tree
-			for gb in [[tx - 7.0, Color("c43b30"), Color("f5d26b")], [tx + 3.0, Color("3c6e8f"), Color("f2ebe0")]]:
-				var gx: float = gb[0]
-				draw_rect(Rect2(gx, ty - 4.0, 5.0, 4.0), INK)
-				draw_rect(Rect2(gx + 1.0, ty - 3.0, 3.0, 2.0), _tint_env(gb[1]))
-				draw_rect(Rect2(gx + 2.0, ty - 3.0, 1.0, 2.0), _tint_env(gb[2]))
-			# Holly wreaths on building plaques + festive fairy-light garland across HQ & lamps
-			for pa in plaque_anchors:
-				draw_rect(Rect2(roundf(pa.x - 2.5), roundf(pa.y - 2.5), 5.0, 5.0), _tint_env(Color("2b5e3b")))
-				draw_rect(Rect2(roundf(pa.x - 1.5), roundf(pa.y - 1.5), 3.0, 3.0), Color(0.14, 0.10, 0.08, 0.45))
-				draw_rect(Rect2(roundf(pa.x - 0.5), roundf(pa.y - 2.5), 1.5, 1.5), Color("d94032"))
-			_draw_garland(hq_eave_y, hq_l + 6.0, hq_r - 6.0, [Color("f25244"), Color("ffe078"), Color("5cd47c"), Color("ffe078")], true, t)
-			if streetlamp_anchors.size() >= 2:
-				for si in range(streetlamp_anchors.size() - 1):
-					var a := streetlamp_anchors[si]
-					var b := streetlamp_anchors[si + 1]
-					if b.x - a.x < 260.0:
-						_draw_garland(minf(a.y, b.y) + 2.0, a.x + 2.0, b.x - 2.0, [Color("f25244"), Color("ffe078"), Color("5cd47c")], true, t + float(si))
-			return
-
-		"new_year":
-			# Twin Kadomatsu (门松) flanking HQ + braided Shimenawa (注连绳) under eave
-			var bamboo := _tint_env(Color("5d8c52"))
-			var bamboo_hi := _tint_env(Color("92bd79"))
-			var pine_c := _tint_env(Color("2e523a"))
-			var straw := _tint_env(Color("c9a252"))
-			for kx in [roundf(hq_l + 5.0), roundf(hq_r - 9.0)]:
-				var ky := roundf(ground_y)
-				draw_rect(Rect2(kx - 1.0, ky - 5.0, 6.0, 5.0), INK)
-				draw_rect(Rect2(kx, ky - 4.0, 4.0, 3.0), straw)
-				draw_rect(Rect2(kx - 1.0, ky - 7.0, 6.0, 3.0), pine_c)
-				draw_rect(Rect2(kx, ky - 10.0, 1.5, 5.0), bamboo)
-				draw_rect(Rect2(kx + 1.5, ky - 12.0, 1.5, 7.0), bamboo_hi)
-				draw_rect(Rect2(kx + 3.0, ky - 9.0, 1.5, 4.0), bamboo)
-			# Braided gold Shimenawa + 3 white Shide paper zigzags across HQ front
-			var sm_x0 := roundf(hq_l + 10.0)
-			var sm_w := maxf(18.0, roundf(hq_r - hq_l - 20.0))
-			draw_rect(Rect2(sm_x0, roundf(hq_eave_y), sm_w, 2.0), straw)
-			for si in 3:
-				var sx := sm_x0 + sm_w * (0.20 + float(si) * 0.30)
-				draw_rect(Rect2(roundf(sx), roundf(hq_eave_y + 2.0), 2.0, 2.0), _tint_env(Color("faf4e6")))
-				draw_rect(Rect2(roundf(sx + 1.0), roundf(hq_eave_y + 4.0), 2.0, 2.0), _tint_env(Color("faf4e6")))
-			_draw_garland(hq_eave_y - 2.0, hq_l, hq_r, [Color("c93c2e"), Color("faf2e2")], plaque_lamp > 0.1, t)
-			return
-
-		"hanami":
-			# Sakura lantern garland + crimson picnic felt (毛毡) + extra drifting pink blossoms
-			_draw_garland(hq_eave_y, hq_l - 4.0, hq_r + 4.0, [Color("f5b6c4"), Color("fff0f3"), Color("e88fa4")], true, t)
-			var mx := roundf(clampf(hq_l - 22.0, 16.0, size.x - 42.0))
-			draw_rect(Rect2(mx, roundf(ground_y - 2.0), 18.0, 3.0), _tint_env(Color("b83834")))
-			draw_rect(Rect2(mx + 2.0, roundf(ground_y - 4.0), 4.0, 2.0), _tint_env(Color("f5ebd6")))
-			draw_rect(Rect2(mx + 10.0, roundf(ground_y - 3.0), 3.0, 2.0), _tint_env(Color("e6b05c")))
-			for pi in 10:
-				var cyc := fposmod(t * (0.14 + float(pi % 3) * 0.04) + float(pi) * 0.19, 1.0)
-				var px := fposmod(float(pi) * 97.0 + cyc * (50.0 + wind * 40.0) + sin(t * 2.2 + float(pi)) * 8.0, size.x)
-				var py := lerpf(6.0, ground_y, cyc)
-				draw_rect(Rect2(roundf(px), roundf(py), 2.0, 1.5), Color(0.98, 0.78, 0.85, sin(cyc * PI) * 0.85))
-			return
-
-		"tanabata":
-			# Twin emerald Tanabata bamboo stalks (笹饰) with fluttering 5-color wish slips (短册)
-			var bam := _tint_env(Color("457a4c"))
-			var slips: Array[Color] = [Color("e65a50"), Color("f2cc5a"), Color("5ea6d9"), Color("f0a4b8"), Color("f7f2e4")]
-			for bi in 2:
-				var bx := roundf(hq_l - 8.0) if bi == 0 else roundf(hq_r + 6.0)
-				bx = clampf(bx, 18.0, size.x - 18.0)
-				var by := roundf(ground_y)
-				draw_line(Vector2(bx, by), Vector2(bx + sway * 0.8, by - 22.0), bam, 1.5)
-				for li in 5:
-					var ly := by - 7.0 - float(li) * 3.0
-					var lx := bx + (-3.0 if li % 2 == 0 else 2.0) + sway * (0.3 + float(li) * 0.12)
-					draw_rect(Rect2(roundf(lx), roundf(ly), 2.0, 3.5), _tint_env(slips[(li + bi * 2) % slips.size()]))
-			_draw_garland(hq_eave_y, hq_l, hq_r, [Color("7db4e8"), Color("ffe58a"), Color("f5b0c4")], true, t)
-			return
-
-		"summer_matsuri":
-			# Red-and-white festival lantern garland + wooden yatai stall + night pixel fireworks!
-			_draw_garland(hq_eave_y, hq_l + 6.0, hq_r - 6.0, [Color("d94232"), Color("fff5e0")], true, t)
-			if streetlamp_anchors.size() >= 2:
-				for si in range(streetlamp_anchors.size() - 1):
-					var a := streetlamp_anchors[si]
-					var b := streetlamp_anchors[si + 1]
-					if b.x - a.x < 260.0:
-						_draw_garland(minf(a.y, b.y) + 1.0, a.x + 2.0, b.x - 2.0, [Color("d94232"), Color("fff5e0")], true, t + float(si))
-			# Miniature festival yatai stall beside HQ
-			var sx := roundf(clampf(hq_l - 24.0, 14.0, size.x - 36.0))
-			var sy := roundf(ground_y)
-			draw_rect(Rect2(sx, sy - 11.0, 16.0, 11.0), INK)
-			draw_rect(Rect2(sx + 1.0, sy - 4.0, 14.0, 4.0), _tint_env(Color("8c5d38")))
-			draw_rect(Rect2(sx + 1.0, sy - 10.0, 14.0, 3.0), _tint_env(Color("c93d30")))
-			draw_rect(Rect2(sx + 4.0, sy - 10.0, 3.0, 3.0), _tint_env(Color("faf2e0")))
-			draw_rect(Rect2(sx + 10.0, sy - 10.0, 3.0, 3.0), _tint_env(Color("faf2e0")))
-			_draw_soft_halo(Vector2(sx + 8.0, sy - 6.0), 9.0, Color("ffbe5c"), 0.40 + 0.50 * night_air)
-			_draw_pixel_fireworks(t, night_air, [Color("ff6352"), Color("ffd85e"), Color("66c9ff"), Color("ff92c2")], 1)
-			return
-
-		"mid_autumn":
-			# Moon-viewing stand (月见台) with stacked white mochi + golden pampas grass + warm rabbit lanterns
-			var mx := roundf(clampf(hq_l - 14.0, 18.0, size.x - 24.0))
-			var my := roundf(ground_y)
-			draw_rect(Rect2(mx - 5.0, my - 4.0, 10.0, 4.0), INK)
-			draw_rect(Rect2(mx - 4.0, my - 3.0, 8.0, 2.0), _tint_env(Color("855c38")))
-			# Stacked mochi pyramid
-			draw_rect(Rect2(mx - 3.0, my - 6.0, 6.0, 2.0), _tint_env(Color("faf4e6")))
-			draw_rect(Rect2(mx - 2.0, my - 8.0, 4.0, 2.0), _tint_env(Color("fffaf0")))
-			draw_rect(Rect2(mx - 1.0, my - 9.0, 2.0, 1.0), _tint_env(Color("fffaf0")))
-			# Swaying golden pampas plumes beside stand
-			for gi in 3:
-				var gx := mx + 6.0 + float(gi) * 2.0
-				draw_line(Vector2(gx, my), Vector2(gx + sway * 0.6 + float(gi - 1), my - 11.0), _tint_env(Color("d9b86c")), 1.0)
-			_draw_garland(hq_eave_y, hq_l, hq_r, [Color("ffd970"), Color("fff2c4")], true, t)
-			return
-
-		"halloween":
-			# Glowing pixel jack-o'-lanterns along HQ & streetlamps + purple/orange bunting + drifting ghost wisps!
-			_draw_garland(hq_eave_y, hq_l + 6.0, hq_r - 6.0, [Color("eb7d26"), Color("7848a8"), Color("ffbb42")], true, t)
-			var jack_xs: Array[float] = [clampf(hq_l - 8.0, 14.0, size.x - 14.0), clampf(hq_r + 6.0, 14.0, size.x - 14.0)]
-			for sl in streetlamp_anchors:
-				jack_xs.append(sl.x + 5.0)
-			for ji in jack_xs.size():
-				var jx := roundf(jack_xs[ji])
-				var jy := roundf(ground_y)
-				var flick := 0.78 + 0.22 * sin(t * 5.2 + float(ji) * 2.1)
-				_draw_soft_halo(Vector2(jx, jy - 3.0), 8.5, Color("ff8c24"), (0.45 + 0.55 * night_air) * flick)
-				draw_rect(Rect2(jx - 3.0, jy - 5.0, 6.0, 5.0), INK)
-				draw_rect(Rect2(jx - 2.0, jy - 4.0, 4.0, 3.0), Color("e06c1f"))
-				draw_rect(Rect2(jx - 0.5, jy - 6.0, 1.5, 1.5), _tint_env(Color("3b6136")))
-				# Glowing carved eyes & smile
-				draw_rect(Rect2(jx - 1.5, jy - 3.5, 1.0, 1.0), Color("ffe87a"))
-				draw_rect(Rect2(jx + 0.5, jy - 3.5, 1.0, 1.0), Color("ffe87a"))
-				draw_rect(Rect2(jx - 1.0, jy - 2.0, 2.0, 1.0), Color("ffbe42"))
-			if night_air > 0.15:
-				for wi in 6:
-					var wx := size.x * (0.10 + float(wi) * 0.16) + sin(t * 0.9 + float(wi) * 2.1) * 14.0
-					var wy := size.y * (0.34 + 0.18 * cos(t * 1.3 + float(wi) * 1.7))
-					var wcol := Color("a97dff") if wi % 2 == 0 else Color("ffaa42")
-					_draw_soft_halo(Vector2(wx, wy), 5.5, wcol, night_air * 0.42)
-					draw_rect(Rect2(roundf(wx), roundf(wy), 1.5, 1.5), Color(wcol.r, wcol.g, wcol.b, night_air * 0.92))
-			return
-
-		"new_years_eve":
-			# Glowing iron brazier (守岁篝火盆) + auspicious gold-crimson lanterns + celebratory midnight fireworks!
-			var bx := roundf(clampf(hq_l - 12.0, 18.0, size.x - 24.0))
-			var by := roundf(ground_y)
-			_draw_soft_halo(Vector2(bx, by - 5.0), 14.0, Color("ff9238"), 0.55 + 0.45 * night_air)
-			draw_rect(Rect2(bx - 4.0, by - 4.0, 8.0, 4.0), INK)
-			draw_rect(Rect2(bx - 3.0, by - 3.0, 6.0, 2.0), Color("453f42"))
-			draw_rect(Rect2(bx - 2.0, by - 6.0, 4.0, 3.0), Color("ff7a24"))
-			draw_rect(Rect2(bx - 1.0, by - 7.0, 2.0, 2.0), Color("ffe278"))
-			_draw_garland(hq_eave_y, hq_l - 4.0, hq_r + 4.0, [Color("d94030"), Color("ffd466")], true, t)
-			_draw_pixel_fireworks(t, night_air, [Color("ffd95e"), Color("ff5c42"), Color("fff2c4")], 7)
-			return
-
-		# B. 4 Periodic/Random Special Events
-		"caravan_market":
-			# Striped merchant stall canopy + festive triangular pennants + wooden crates
-			var mx := roundf(clampf(hq_l - 26.0, 12.0, size.x - 40.0))
-			var my := roundf(ground_y)
-			draw_rect(Rect2(mx, my - 12.0, 20.0, 12.0), INK)
-			draw_rect(Rect2(mx + 1.0, my - 5.0, 18.0, 5.0), _tint_env(Color("8a613b")))
-			for st in 5:
-				var sc_c := Color("3b5c7d") if st % 2 == 0 else Color("f2e6cf")
-				draw_rect(Rect2(mx + 1.0 + float(st) * 3.6, my - 11.0, 3.6, 4.0), _tint_env(sc_c))
-			draw_rect(Rect2(mx + 21.0, my - 4.0, 5.0, 4.0), _tint_env(Color("b38144")))
-			_draw_garland(hq_eave_y, hq_l - 8.0, hq_r + 8.0, [Color("d95b43"), Color("e8b954"), Color("4a7a9c"), Color("5a8f62")], false, t)
-			return
-
-		"lantern_night":
-			# Rising warm-amber pixel sky lanterns (天灯) across dusk/night sky!
-			_draw_garland(hq_eave_y, hq_l, hq_r, [Color("ffbe52"), Color("ffe28a")], true, t)
-			var vis := smoothstep(0.18, 0.55, daylight.x) if daylight.x >= 0.18 else 0.35
-			for li in 9:
-				var cyc := fposmod(t * (0.045 + float(li % 3) * 0.015) + float(li) * 0.13, 1.0)
-				var lx := size.x * (0.08 + float(li) * 0.105) + sin(t * 0.8 + float(li) * 1.9) * 8.0 + wind * cyc * 24.0
-				var ly := lerpf(ground_y - 10.0, 4.0, cyc)
-				var la := sin(cyc * PI) * vis
-				if la <= 0.05:
-					continue
-				_draw_soft_halo(Vector2(lx, ly), 7.5, Color("ffa638"), la * 0.58)
-				draw_rect(Rect2(roundf(lx - 1.5), roundf(ly - 2.0), 3.0, 4.0), Color(0.98, 0.68, 0.28, la))
-				draw_rect(Rect2(roundf(lx - 0.5), roundf(ly - 0.5), 1.5, 2.0), Color(1.0, 0.94, 0.72, la))
-			return
-
-		"bonfire_feast":
-			# Central crackling feast bonfire cauldron + warm ground glow + rising steam puffs!
-			var fx := roundf(clampf(hq_l - 14.0, 18.0, size.x - 26.0))
-			var fy := roundf(ground_y)
-			_draw_soft_halo(Vector2(fx, fy - 4.0), 16.0, Color("ff8c30"), 0.55 + 0.45 * night_air)
-			draw_rect(Rect2(fx - 5.0, fy - 3.0, 10.0, 3.0), _tint_env(Color("5c3a22")))
-			draw_rect(Rect2(fx - 3.0, fy - 6.0, 6.0, 4.0), Color("ff7a24"))
-			draw_rect(Rect2(fx - 1.5, fy - 8.0, 3.0, 3.0), Color("ffe47a"))
-			for si in 3:
-				var scyc := fposmod(t * 0.45 + float(si) * 0.33, 1.0)
-				draw_rect(Rect2(roundf(fx - 1.0 + sin(t * 2.0 + float(si)) * 2.0), roundf(fy - 10.0 - scyc * 12.0), 2.5, 2.5), Color(0.96, 0.94, 0.88, (1.0 - scyc) * 0.45))
-			return
-
-		"starlight_watch":
-			# Deep-indigo stargazing mat + gleaming miniature brass armillary sphere + extra night shimmer
-			var sx := roundf(clampf(hq_l - 16.0, 18.0, size.x - 28.0))
-			var sy := roundf(ground_y)
-			draw_rect(Rect2(sx - 6.0, sy - 2.0, 14.0, 2.5), _tint_env(Color("2c4266")))
-			draw_rect(Rect2(sx, sy - 8.0, 2.0, 6.0), _tint_env(Color("cfa24a")))
-			draw_rect(Rect2(sx - 2.0, sy - 10.0, 6.0, 4.0), _tint_env(Color("f2d47e")))
-			if night_air > 0.20:
-				for ki in 12:
-					var kx := size.x * (0.06 + fposmod(float(ki) * 0.29 + 0.07, 0.88))
-					var ky := size.y * (0.08 + fposmod(float(ki) * 0.19, 0.28))
-					var twk := 0.45 + 0.55 * sin(t * 3.0 + float(ki) * 2.3)
-					draw_rect(Rect2(roundf(kx), roundf(ky), 1.5, 1.5), Color(0.92, 0.96, 1.0, night_air * twk * 0.88))
-			return
+	# A & B. All 12 Major Festivals & Special Events rendered via bespoke multi-zone FestivalDecor!
+	if not occ.is_empty():
+		var ctx := {
+			"occ": occ,
+			"size": size,
+			"t": t,
+			"motion": motion_enabled,
+			"daylight": daylight,
+			"night_air": night_air,
+			"plaque_lamp": plaque_lamp,
+			"wind": wind,
+			"rain_rate": rain_rate,
+			"sway": sway,
+			"hq_rect": hq_rect,
+			"facilities": facility_layouts,
+			"lamps": streetlamp_anchors,
+			"plaques": plaque_anchors,
+		}
+		FestivalDecor.draw_occasion(self, ctx)
+		return
 
 	# C. 24 Solar-Term Subtle Micro-Decorations (when no major festival/event overrides)
 	match term_decor:
@@ -598,9 +536,11 @@ func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> voi
 		"wind_chime":
 			var wx := roundf(hq_l + 8.0)
 			var wy := roundf(hq_eave_y + 1.0)
-			draw_line(Vector2(wx, wy), Vector2(wx + sway * 0.35, wy + 3.0), INK, 1.0)
-			draw_rect(Rect2(roundf(wx - 1.5 + sway * 0.35), wy + 3.0, 3.0, 2.5), _tint_env(Color("78c4d4")))
-			draw_rect(Rect2(roundf(wx - 0.5 + sway * 0.7), wy + 6.0, 1.5, 4.0), _tint_env(Color("d95545")))
+			wind_chime_rect = Rect2(wx - 8.0, wy - 2.0, 16.0, 16.0)
+			var c_sway := sway + _chime_swing
+			draw_line(Vector2(wx, wy), Vector2(wx + c_sway * 0.35, wy + 3.0), INK, 1.0)
+			draw_rect(Rect2(roundf(wx - 1.5 + c_sway * 0.35), wy + 3.0, 3.0, 2.5), _tint_env(Color("78c4d4")))
+			draw_rect(Rect2(roundf(wx - 0.5 + c_sway * 0.7), wy + 6.0, 1.5, 4.0), _tint_env(Color("d95545")))
 		"persimmon":
 			for pi in 3:
 				var px := roundf(hq_l + 8.0 + float(pi) * 5.0)

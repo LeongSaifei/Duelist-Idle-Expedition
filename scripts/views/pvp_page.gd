@@ -3,9 +3,14 @@ extends VBoxContainer
 ## 左侧按真实 5 席战阵陈列我方实机像素棋子，右侧保留虚席待战沙面与朱泥方印；
 ## 底部细木槽单次呈现编队摘要、战力与「管理阵容 →」，零重复、零滚动。
 
+signal npc_interact_requested(npc_id: String, verb: String)
+signal npc_codex_requested(npc_id: String)
+signal npc_veranda_requested(npc_id: String)
+
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Library = preload("res://scripts/views/character_library.gd")
 const PixelActor = preload("res://scripts/views/pixel_actor.gd")
+const VenueNeighbors = preload("res://scripts/views/camp_venue_neighbors.gd")
 const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
 
@@ -23,6 +28,7 @@ var _library := Library.new(true)
 var _motion_enabled := true
 var _stage_panel: Control
 var _deck_row: Control
+var dojo_neighbors: VenueNeighbors
 var _stats_label: Label
 var _empty_hint: Label
 var _last_signature := ""
@@ -358,6 +364,22 @@ func _build_board() -> void:
 	_deck_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage_panel.add_child(_deck_row)
 
+	# 演武道场沙盘底沿巡步助威邻里（严格避开左侧 5 席战阵、右侧战旗与右下角青铜香炉！）
+	dojo_neighbors = VenueNeighbors.new()
+	dojo_neighbors.name = "DojoNeighbors"
+	dojo_neighbors.configure_venue("dojo", [
+		{"x_min": 0.14, "x_max": 0.28, "y": 0.935, "speed": 18.0, "phase": 0.8},
+		{"x_min": 0.34, "x_max": 0.45, "y": 0.940, "speed": 22.0, "phase": 2.0},
+		{"x_min": 0.56, "x_max": 0.72, "y": 0.935, "speed": 19.0, "phase": 3.2},
+	], false, 2.0)
+	dojo_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
+		npc_interact_requested.emit(npc_id, verb))
+	dojo_neighbors.codex_jump_requested.connect(func(npc_id: String):
+		npc_codex_requested.emit(npc_id))
+	dojo_neighbors.veranda_jump_requested.connect(func(npc_id: String):
+		npc_veranda_requested.emit(npc_id))
+	_stage_panel.add_child(dojo_neighbors)
+
 	_empty_hint = Label.new()
 	_empty_hint.text = "我方军阵尚空"
 	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -495,7 +517,7 @@ func present(projection: Dictionary) -> void:
 			var hero: Dictionary = data.get("hero", {})
 			var member: Dictionary = data.get("member", {})
 			var stats: Dictionary = data.get("stats", {})
-			var tip := "%s · %s（Lv.%d）\n生命 %d · 攻击 %d\n点击前往管理阵容" % [
+			var tip := "%s · %s（Lv.%d）\n生命 %d · 攻击 %d\n点击调整阵容" % [
 				str(hero.get("name", id)),
 				str(hero.get("job", "")),
 				int(member.get("level", 1)),
@@ -518,10 +540,33 @@ func trigger_manage() -> bool:
 	return false
 
 
+func present_npcs(full_snapshot: Dictionary) -> void:
+	if dojo_neighbors != null:
+		dojo_neighbors.present(full_snapshot)
+
+
+func set_npc_environment(daylight: Vector3, env: Dictionary) -> void:
+	if dojo_neighbors != null:
+		dojo_neighbors.set_environment(daylight, env)
+
+
+func apply_npc_feedback(result: Dictionary) -> void:
+	if dojo_neighbors != null and visible:
+		dojo_neighbors.apply_venue_feedback(result)
+
+
+func handle_escape() -> bool:
+	if dojo_neighbors != null and visible and dojo_neighbors.handle_escape():
+		return true
+	return false
+
+
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
 	if _stage_panel is SparringBoardStage:
 		(_stage_panel as SparringBoardStage).motion_enabled = enabled
+	if dojo_neighbors != null:
+		dojo_neighbors.set_motion_enabled(enabled)
 	if _deck_row == null:
 		return
 	for child in _deck_row.get_children():

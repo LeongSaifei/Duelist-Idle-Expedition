@@ -2,10 +2,13 @@ extends "res://scripts/views/character_browser.gd"
 ## Interactive roster specialization. Shared components own presentation;
 ## GameView/GameController own recruitment, growth, equipment and party commands.
 
+const ARMOR_TIP := "护甲折算为有效生命，非直接减伤"
+
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
 var info_rail: VBoxContainer
 var level_badge := preload("res://scripts/views/level_badge.gd").new()
+var level_pill: PanelContainer
 var sizing_info := false
 var stat_rows: Array[HBoxContainer] = []
 var stat_delta_labels := {}
@@ -22,6 +25,10 @@ var equip_tile_rows := {}
 var training_cost: ResourceText
 var equipment_cost: ResourceText
 var material_source: Button
+var forge_smelt_link: Button
+var inscription_bar: PanelContainer
+var inscription_label: Label
+var inscription_jump_btn: Button
 var camp_expand_link: Button
 var camp_cap_bar: HBoxContainer
 var camp_cap_note: Label
@@ -42,8 +49,11 @@ var growth_data: Dictionary={}
 var gold_stock:=0
 const UI=preload("res://scripts/views/ui_theme.gd")
 const Data=preload("res://scripts/models/game_data.gd")
+const Contract=preload("res://scripts/contracts/residence_contract.gd")
 signal material_source_requested
 signal camp_expand_requested
+signal forge_workshop_requested(member_id: String)
+signal forge_smelt_requested(mat_id: String)
 signal drawer_closed
 signal tab_audio_requested(kind: String)
 signal drawer_toggled(open: bool)
@@ -66,10 +76,12 @@ var _drawer_tween: Tween
 var _has_results := true
 var _hold_btn: Button = null
 var _hold_wait := 0.0
-var _hold_interval := 0.19
+var _hold_interval := 0.15
 var _hold_elapsed := 0.0
 var _hovered_action_tab := -1
 var _suppress_tab_audio := false
+var _page_flip_tween: Tween
+var _blocked_tween: Tween
 
 func _ready() -> void:
 	super._ready()
@@ -95,7 +107,9 @@ func _ready() -> void:
 	index_view.get_node("Content/Filters").hide()
 	var reset: Button = $EmptySelection/Message/Reset
 	reset.text = "清除搜索"
-	$EmptySelection/Message/Hint.text = "试试其他名称，或切换名录范围。"
+	$EmptySelection/Message/Title.text = "无匹配成员"
+	$EmptySelection/Message/Hint.text = ""
+	$EmptySelection/Message/Hint.visible = false
 	compact_stack = VBoxContainer.new()
 	compact_stack.name = "CompactMembers"
 	compact_stack.add_theme_constant_override("separation",6)
@@ -107,30 +121,72 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _hold_btn == null or not is_instance_valid(_hold_btn) or not _hold_btn.is_visible_in_tree() or _hold_btn.disabled or not _hold_btn.button_pressed or not drawer_open:
+	var win := get_window()
+	if _hold_btn == null or not is_instance_valid(_hold_btn) or not _hold_btn.is_visible_in_tree() or (win != null and not win.visible) or _hold_btn.disabled or not _hold_btn.button_pressed or not drawer_open or not bool(growth_data.get("owned", false)):
 		_stop_hold_repeat()
 		return
 	_hold_elapsed += delta
 	_hold_wait -= delta
 	_hold_btn.queue_redraw()
 	if _hold_wait <= 0.0:
+		_trigger_button_visual_click(_hold_btn)
 		_hold_btn.pressed.emit()
 		if _hold_btn == null or not is_instance_valid(_hold_btn) or _hold_btn.disabled:
 			_stop_hold_repeat()
 			return
-		_hold_interval = maxf(0.10, _hold_interval * 0.86)
+		_hold_interval = maxf(0.085, _hold_interval * 0.84)
 		_hold_wait = _hold_interval
+
+
+func _trigger_button_visual_click(btn: Button) -> void:
+	if btn == null or not is_instance_valid(btn) or not motion_enabled:
+		return
+	if btn.has_meta("ui_motion_effect"):
+		var eff = btn.get_meta("ui_motion_effect")
+		if is_instance_valid(eff) and eff.has_method("click"):
+			eff.click()
+
+
+func pulse_action_button(tab_index: int) -> void:
+	var active_footer: VBoxContainer = training_footer if tab_index == 0 else equipment_footer
+	if active_footer == null or active_footer.get_child_count() == 0:
+		return
+	var btn: Button = active_footer.get_child(0).get_node_or_null("Action")
+	_trigger_button_visual_click(btn)
+
+
+func nudge_blocked_action(tab_index: int) -> void:
+	var active_footer: VBoxContainer = training_footer if tab_index == 0 else equipment_footer
+	if active_footer == null or active_footer.get_child_count() == 0:
+		return
+	var group := active_footer.get_child(0) as Control
+	var target: Control = group.get_node_or_null("Reason")
+	if target == null or not target.visible:
+		target = camp_cap_bar if (tab_index == 0 and camp_cap_bar != null and camp_cap_bar.visible) else group.get_node_or_null("Preview")
+	if target == null or not target.visible or not motion_enabled or not is_inside_tree():
+		return
+	if _blocked_tween != null:
+		_blocked_tween.kill()
+	target.modulate = Color("ffd494")
+	_blocked_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_blocked_tween.tween_property(target, "modulate", Color.WHITE, 0.22)
 
 
 func _bind_hold_repeat(btn: Button, tab_index: int) -> void:
 	if btn == null:
 		return
+	btn.set_meta("ui_custom_audio", true)
+	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	btn.gui_input.connect(func(ev: InputEvent):
+		if btn.disabled and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			tab_audio_requested.emit("locked_thud")
+			nudge_blocked_action(tab_index))
 	btn.button_down.connect(func():
-		if btn.disabled or not drawer_open:
+		if btn.disabled or not drawer_open or not bool(growth_data.get("owned", false)):
 			return
 		_hold_btn = btn
-		_hold_wait = 0.36
-		_hold_interval = 0.19
+		_hold_wait = 0.30
+		_hold_interval = 0.15
 		_hold_elapsed = 0.0
 		set_process(true)
 		btn.queue_redraw())
@@ -143,7 +199,7 @@ func _bind_hold_repeat(btn: Button, tab_index: int) -> void:
 	btn.focus_exited.connect(func(): _set_action_hover_preview(tab_index, false))
 	btn.draw.connect(func():
 		if _hold_btn == btn and not btn.disabled and btn.size.x > 20.0:
-			var frac := clampf(1.0 - (_hold_wait / maxf(0.10, _hold_interval if _hold_elapsed > 0.36 else 0.36)), 0.0, 1.0)
+			var frac := clampf(1.0 - (_hold_wait / maxf(0.085, _hold_interval if _hold_elapsed > 0.30 else 0.30)), 0.0, 1.0)
 			var w := roundf((btn.size.x - 16.0) * frac)
 			if w > 2.0:
 				btn.draw_rect(Rect2(8.0, btn.size.y - 3.0, w, 2.0), Color("f7dc8d", 0.78)))
@@ -171,6 +227,11 @@ func _set_action_hover_preview(tab_index: int, active: bool) -> void:
 func _apply_hover_preview_tints() -> void:
 	if feedback_tween != null and feedback_tween.is_running():
 		return
+	if _hovered_action_tab == 0 or _hovered_action_tab == 1:
+		var active_footer: VBoxContainer = training_footer if _hovered_action_tab == 0 else equipment_footer
+		var active_btn: Button = active_footer.get_child(0).get_node_or_null("Action") if (active_footer != null and active_footer.get_child_count() > 0) else null
+		if not drawer_open or active_btn == null or active_btn.disabled or (journal_tabs != null and journal_tabs.current_tab != _hovered_action_tab):
+			_hovered_action_tab = -1
 	var stat_keys := ["hp", "atk", "def", "interval"]
 	for i in range(mini(stat_rows.size(), 4)):
 		var slot := stat_rows[i].get_parent() as Control
@@ -204,7 +265,8 @@ func mount_header_lore_button(btn: Button) -> void:
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.icon = UI.icon("book")
+	btn.set_meta("ui_custom_audio", true)
+	btn.icon = UI.icon("book", &"dark")
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.expand_icon = true
 	btn.add_theme_constant_override("icon_max_width", 14)
@@ -212,9 +274,7 @@ func mount_header_lore_button(btn: Button) -> void:
 	btn.add_theme_stylebox_override("hover", UI.padded_ornament("62452ff5", "a67c52", 4.0, 2.0, "plaque", false))
 	btn.add_theme_stylebox_override("pressed", UI.padded_ornament("2f2015fa", "5e4530", 4.0, 2.0, "panel", true, "disabled"))
 	btn.add_theme_stylebox_override("focus", UI.padded_ornament("62452ff5", "a67c52", 4.0, 2.0, "plaque", false))
-	btn.add_theme_color_override("icon_normal_color", Color("e8d4b0"))
-	btn.add_theme_color_override("icon_hover_color", Color("fae098"))
-	btn.add_theme_color_override("icon_pressed_color", Color("f4d482"))
+	UI.set_icon_surface(btn, &"dark")
 
 
 func _build_residence_drawer() -> void:
@@ -274,6 +334,7 @@ func _build_residence_drawer() -> void:
 	drawer_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	drawer_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	drawer_close_btn.focus_mode = Control.FOCUS_NONE
+	drawer_close_btn.set_meta("ui_custom_audio", true)
 	drawer_close_btn.text = "×"
 	drawer_close_btn.tooltip_text = "收起卷宗（Esc）"
 	drawer_close_btn.add_theme_font_size_override("font_size", 15)
@@ -309,6 +370,8 @@ func set_drawer_open(open: bool, animate := true) -> void:
 	var target := open and _has_results
 	if not target:
 		_stop_hold_repeat()
+		_hovered_action_tab = -1
+		_apply_hover_preview_tints()
 	var target_t := 1.0 if target else 0.0
 	if drawer_open == target and details.visible == target and is_equal_approx(_drawer_t, target_t) and (_drawer_tween == null or not _drawer_tween.is_running()):
 		_sync_drawer_layout(false)
@@ -328,8 +391,8 @@ func set_drawer_open(open: bool, animate := true) -> void:
 		details.visible = _has_results
 		if hall_stage != null and hall_stage.has_method("begin_drawer_transition"):
 			hall_stage.begin_drawer_transition(drawer_open, dw)
-		_drawer_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		var dur := 0.24 if drawer_open else 0.21
+		_drawer_tween = create_tween().set_trans(Tween.TRANS_QUINT if drawer_open else Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		var dur := float(Contract.MOTION.drawer_open_sec) if drawer_open else float(Contract.MOTION.drawer_close_sec)
 		_drawer_tween.tween_method(_set_drawer_progress, _drawer_t, target_t, dur)
 		_drawer_tween.finished.connect(func():
 			_drawer_tween = null
@@ -345,9 +408,9 @@ func _set_drawer_progress(t: float) -> void:
 	var dw := _drawer_target_width()
 	_sync_adaptive_drawer_box()
 	if drawer_panel != null:
-		var slide_x := roundf((1.0 - _drawer_t) * 36.0)
+		var slide_x := roundf((1.0 - _drawer_t) * 28.0)
 		drawer_panel.position.x = slide_x
-		drawer_panel.modulate.a = clampf(_drawer_t * 1.15, 0.0, 1.0)
+		drawer_panel.modulate.a = clampf(_drawer_t * 1.18, 0.0, 1.0)
 	if hall_top_bar != null:
 		hall_top_bar.offset_right = -lerpf(12.0, dw + 10.0, _drawer_t)
 		drawer_progress_changed.emit(size.x - 12.0 + hall_top_bar.offset_right)
@@ -356,7 +419,7 @@ func _set_drawer_progress(t: float) -> void:
 
 
 func _drawer_target_width() -> float:
-	return 396.0
+	return Contract.DRAWER_WIDTH_PX
 
 
 func _sync_adaptive_drawer_box() -> void:
@@ -364,14 +427,29 @@ func _sync_adaptive_drawer_box() -> void:
 		return
 	var dw := _drawer_target_width()
 	var avail_h := size.y if size.y > 120.0 else 700.0
-	var portrait_h := portrait_view.get_combined_minimum_size().y
-	var tabs_h := journal_tabs.get_combined_minimum_size().y
-	var ledge_h := action_ledge.get_combined_minimum_size().y if action_ledge != null else 72.0
+	var portrait_h := clampf(portrait_view.size.y if portrait_view.size.y > 10.0 else portrait_view.get_combined_minimum_size().y, 44.0, 96.0)
+	var tabs_h := clampf(journal_tabs.get_combined_minimum_size().y, 24.0, 42.0)
+	var ledge_raw := action_ledge.get_combined_minimum_size().y if action_ledge != null else 72.0
+	var ledge_h := clampf(ledge_raw, 64.0, 136.0)
 	var chrome_h := portrait_h + tabs_h + ledge_h + 40.0
 	var max_scroll_h := maxf(120.0, avail_h - chrome_h - 32.0)
 	var active_scroll: ScrollContainer = journal_view.scroll if journal_tabs.current_tab == 0 else equipment_scroll
 	var content_node := active_scroll.get_child(0) as Control if active_scroll.get_child_count() > 0 else null
-	var needed_h := (maxf(content_node.get_combined_minimum_size().y, content_node.size.y) + 4.0) if content_node != null else 190.0
+	var needed_h := 190.0
+	if content_node != null:
+		needed_h = maxf(content_node.get_combined_minimum_size().y, content_node.size.y)
+		if content_node is VBoxContainer:
+			var sep := float(content_node.get_theme_constant("separation"))
+			var sum_h := 0.0
+			var vis_count := 0
+			for child in content_node.get_children():
+				if child is Control and (child as Control).visible:
+					sum_h += (child as Control).get_combined_minimum_size().y
+					vis_count += 1
+			if vis_count > 1:
+				sum_h += sep * float(vis_count - 1)
+			needed_h = maxf(needed_h, sum_h)
+		needed_h += 8.0
 	var target_scroll_h := clampf(needed_h, 120.0, max_scroll_h)
 	journal_view.scroll.custom_minimum_size.y = target_scroll_h if journal_tabs.current_tab == 0 else 0.0
 	equipment_scroll.custom_minimum_size.y = target_scroll_h if journal_tabs.current_tab == 1 else 0.0
@@ -406,7 +484,7 @@ func adapt_layout() -> void:
 		portrait_view.navigation.hide()
 		portrait_view.animation_info.hide()
 		portrait_view.subtitle.visible = true
-		portrait_view.badge.visible = not bool(growth_data.get("owned", false)) and portrait_view.badge.text != "已招募"
+		portrait_view.badge.visible = not bool(growth_data.get("owned", false)) and portrait_view.badge.text == "未招募"
 		portrait_view.title.theme_type_variation = "SectionLabel"
 		portrait_view.add_theme_stylebox_override("panel", _wood_flush_style(4.0, 2.0, 2.0))
 		if drawer_panel != null:
@@ -436,10 +514,10 @@ func adapt_layout() -> void:
 			for state in ["tab_selected", "tab_unselected", "tab_hovered", "tab_disabled"]:
 				var tab_style: StyleBox = journal_tabs.get_theme_stylebox(state)
 				if tab_style != null:
-					tab_style.content_margin_top = 6
-					tab_style.content_margin_bottom = 6
-					tab_style.content_margin_left = 18
-					tab_style.content_margin_right = 18
+					tab_style.content_margin_top = 7
+					tab_style.content_margin_bottom = 7
+					tab_style.content_margin_left = 20
+					tab_style.content_margin_right = 20
 			_show_growth_tab(journal_tabs.current_tab)
 
 func set_has_results(value: bool) -> void:
@@ -471,7 +549,7 @@ func _style_journal() -> void:
 		attributes.add_child(panel)
 		row.reparent(panel)
 		stat_rows.append(row)
-		row.tooltip_text = "护甲成长在战斗中折算为有效生命，不是直接减去同等伤害。" if name=="DefRow" else row.get_node("Caption").text
+		row.tooltip_text = ARMOR_TIP if name=="DefRow" else row.get_node("Caption").text
 		panel.tooltip_text = row.tooltip_text
 		row.get_node("Caption").text = "间隔" if name == "IntervalRow" else row.get_node("Caption").text
 		row.custom_minimum_size.y = 28
@@ -493,11 +571,13 @@ func _style_journal() -> void:
 	journal_cap_label = Label.new()
 	journal_cap_label.name = "JournalCapHint"
 	journal_cap_label.theme_type_variation = "CaptionLabel"
-	journal_cap_label.add_theme_color_override("font_color", Color("c9b496"))
+	journal_cap_label.add_theme_color_override("font_color", Color("a89477"))
 	journal_cap_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	journal_cap_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	journal_cap_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	if identity_header != null:
+	if level_pill != null and level_pill.get_child_count() > 0:
+		level_pill.get_child(0).add_child(journal_cap_label)
+	elif identity_header != null:
 		identity_header.add_child(journal_cap_label)
 	else:
 		content.add_child(journal_cap_label)
@@ -540,18 +620,23 @@ func _build_growth_tabs() -> void:
 	body.move_child(tab_ledger_group, 0)
 
 	journal_tabs=TabBar.new();journal_tabs.name="DossierTabs"
-	for caption in ["档案","兵装"]:journal_tabs.add_tab(caption)
+	journal_tabs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for tab_spec in [["档案", "member"], ["兵装", "forge"]]:
+		var ti := journal_tabs.tab_count
+		journal_tabs.add_tab(tab_spec[0])
+		journal_tabs.set_tab_icon(ti, UI.icon(tab_spec[1], &"light" if ti == 0 else &"dark_color"))
 	journal_tabs.tab_alignment=TabBar.ALIGNMENT_CENTER
-	journal_tabs.add_theme_constant_override("h_separation", 4)
+	journal_tabs.add_theme_constant_override("h_separation", 6)
+	journal_tabs.add_theme_constant_override("icon_max_width", 14)
 	journal_tabs.add_theme_color_override("font_selected_color", UI.INK)
-	journal_tabs.add_theme_color_override("font_hovered_color", Color("f9e9c8"))
+	journal_tabs.add_theme_color_override("font_hovered_color", Color("fae9c6"))
 	journal_tabs.add_theme_color_override("font_unselected_color", Color("d8c5a5"))
 	journal_tabs.add_theme_color_override("font_disabled_color", Color("7e6d5a"))
 	for key in ["tab_selected", "tab_unselected", "tab_hovered", "tab_disabled"]:
 		var is_sel: bool = str(key) == "tab_selected"
 		var is_dis: bool = str(key) == "tab_disabled"
 		var bg_hex := "f3ebd7" if is_sel else ("614530" if str(key) == "tab_hovered" else ("332318c8" if is_dis else "4b3524"))
-		var style = UI.padded_ornament(bg_hex, "8c6645", 18.0, 6.0, "tab", is_dis, "wood_tab")
+		var style = UI.padded_ornament(bg_hex, "8c6645", 20.0, 7.0, "tab", is_dis, "wood_tab")
 		style.selected = is_sel
 		style.accent_color = Color("a83f2e")
 		journal_tabs.add_theme_stylebox_override(key, style)
@@ -604,18 +689,44 @@ func _build_growth_tabs() -> void:
 	equipment_readout.add_theme_color_override("font_color", Color("452d1d"))
 	var equipment_heading := HBoxContainer.new()
 	equipment_heading.add_theme_constant_override("separation", 6)
-	var equipment_icon := TextureRect.new()
-	equipment_icon.texture = UI.icon("armor"); equipment_icon.custom_minimum_size = Vector2(18, 18)
-	equipment_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	equipment_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; equipment_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	equipment_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER; equipment_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	equipment_heading.add_child(equipment_icon)
+	equipment_heading.add_child(UI.icon_rect("armor", 18))
 	equipment_heading.add_child(equipment_readout)
 	e_col.add_child(equipment_heading)
 
 	weapon_forge = WeaponForgeArt.new()
 	weapon_forge.name = "WeaponForgeShowcase"
 	e_col.add_child(weapon_forge)
+
+	inscription_bar = PanelContainer.new()
+	inscription_bar.name = "InscriptionStrip"
+	inscription_bar.custom_minimum_size.y = 32
+	inscription_bar.add_theme_stylebox_override("panel", _bamboo_slot_style())
+	var ins_row := HBoxContainer.new()
+	ins_row.custom_minimum_size.y = 24
+	ins_row.add_theme_constant_override("separation", 6)
+	inscription_bar.add_child(ins_row)
+	inscription_label = Label.new()
+	inscription_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inscription_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inscription_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	inscription_label.theme_type_variation = "CaptionLabel"
+	inscription_label.add_theme_color_override("font_color", Color("4a3726"))
+	inscription_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	inscription_label.text = "刀铭：未装备"
+	ins_row.add_child(inscription_label)
+	inscription_jump_btn = Button.new()
+	inscription_jump_btn.name = "ForgeJumpLink"
+	inscription_jump_btn.text = "前往锻坊 →"
+	inscription_jump_btn.theme_type_variation = "CaptionQuietButton"
+	inscription_jump_btn.focus_mode = Control.FOCUS_NONE
+	inscription_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	inscription_jump_btn.add_theme_color_override("font_color", UI.SEAL)
+	inscription_jump_btn.add_theme_color_override("font_hover_color", UI.SEAL_PRESSED)
+	inscription_jump_btn.pressed.connect(func():
+		var mid := String(growth_data.get("slot", ""))
+		forge_workshop_requested.emit(mid))
+	ins_row.add_child(inscription_jump_btn)
+	e_col.add_child(inscription_bar)
 
 	var eq_grid := GridContainer.new()
 	eq_grid.name = "EquipmentGrid"
@@ -629,14 +740,9 @@ func _build_growth_tabs() -> void:
 		tile.add_theme_stylebox_override("panel", _bamboo_slot_style())
 		var row := HBoxContainer.new()
 		row.custom_minimum_size.y = 28
-		row.add_theme_constant_override("separation", 5)
+		row.add_theme_constant_override("separation", 4)
 		tile.add_child(row)
-		var ic := TextureRect.new()
-		ic.texture = UI.icon(spec[2]); ic.custom_minimum_size = Vector2(16, 16)
-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER; ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(ic)
+		row.add_child(UI.icon_rect(spec[2], 16))
 		var cap := Label.new()
 		cap.text = spec[1]; cap.theme_type_variation = "CaptionLabel"
 		cap.add_theme_color_override("font_color", Color("665644"))
@@ -647,6 +753,7 @@ func _build_growth_tabs() -> void:
 		row.add_child(val)
 		var d_lbl := Label.new()
 		d_lbl.theme_type_variation = "CaptionLabel"; d_lbl.add_theme_color_override("font_color", UI.GREEN)
+		d_lbl.add_theme_font_size_override("font_size", 11)
 		d_lbl.visible = false
 		row.add_child(d_lbl)
 		eq_grid.add_child(tile)
@@ -678,6 +785,7 @@ func _build_growth_tabs() -> void:
 
 	var divider:=HSeparator.new();divider.hide();journal_view.actions.add_child(divider)
 	balance=ResourceText.new();balance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	balance.set_icon_surface(&"dark_color")
 	journal_view.actions.add_child(balance)
 	training_footer=VBoxContainer.new();equipment_footer=VBoxContainer.new()
 	journal_view.actions.add_child(training_footer);journal_view.actions.add_child(equipment_footer)
@@ -686,6 +794,11 @@ func _build_growth_tabs() -> void:
 	training.reparent(training_footer);equipment.reparent(equipment_footer)
 	training_cost = training.get_node("Preview")
 	equipment_cost = equipment.get_node("Preview")
+	training_cost.set_icon_surface(&"dark_color")
+	equipment_cost.set_icon_surface(&"dark_color")
+	var mat_links := HBoxContainer.new()
+	mat_links.name = "MaterialLinks"
+	mat_links.add_theme_constant_override("separation", 10)
 	material_source = Button.new()
 	material_source.name = "MaterialSource"
 	material_source.theme_type_variation = "CaptionQuietButton"
@@ -694,8 +807,21 @@ func _build_growth_tabs() -> void:
 	material_source.add_theme_color_override("font_color", UI.SEAL)
 	material_source.add_theme_color_override("font_hover_color", UI.SEAL_PRESSED)
 	material_source.pressed.connect(func(): material_source_requested.emit())
-	equipment_scroll.get_child(0).add_child(material_source)
+	mat_links.add_child(material_source)
+	forge_smelt_link = Button.new()
+	forge_smelt_link.name = "ForgeSmeltLink"
+	forge_smelt_link.text = "熔炉转料 →"
+	forge_smelt_link.theme_type_variation = "CaptionQuietButton"
+	forge_smelt_link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	forge_smelt_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	forge_smelt_link.add_theme_color_override("font_color", UI.GOLD)
+	forge_smelt_link.add_theme_color_override("font_hover_color", UI.SEAL)
+	forge_smelt_link.pressed.connect(func():
+		forge_smelt_requested.emit(String(growth_data.get("material", "wood"))))
+	mat_links.add_child(forge_smelt_link)
+	equipment_scroll.get_child(0).add_child(mat_links)
 	material_source.hide()
+	forge_smelt_link.hide()
 
 	camp_cap_bar = HBoxContainer.new()
 	camp_cap_bar.name = "CampCapBar"
@@ -737,11 +863,19 @@ func _build_growth_tabs() -> void:
 		reason_rtl.max_lines_visible=0
 		reason_rtl.add_theme_color_override("default_color", Color("f2cb8c"))
 	journal_view.actions.show()
+	journal_tabs.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			var idx := journal_tabs.get_tab_idx_at_point(ev.position)
+			if idx >= 0 and journal_tabs.is_tab_disabled(idx):
+				tab_audio_requested.emit("locked_thud"))
 	journal_tabs.tab_changed.connect(func(index: int):
 		_stop_hold_repeat()
+		_hovered_action_tab = -1
+		_apply_hover_preview_tints()
 		_show_growth_tab(index)
 		if not _suppress_tab_audio and drawer_open:
-			tab_audio_requested.emit("paper"))
+			_animate_tab_reveal(index)
+			tab_audio_requested.emit(Contract.SOUND_PAPER))
 	_suppress_tab_audio = true
 	_show_growth_tab(0)
 	_suppress_tab_audio = false
@@ -806,8 +940,8 @@ func _bamboo_slot_style() -> StyleBox:
 	sb.bg_color = Color("ece2cd")
 	sb.set_border_width_all(0)
 	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 9.0
-	sb.content_margin_right = 9.0
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
 	sb.content_margin_top = 4.0
 	sb.content_margin_bottom = 4.0
 	return sb
@@ -850,7 +984,7 @@ func _style_talent_block(block: Node) -> void:
 			heading.draw.connect(_draw_talent_heading_rule.bind(heading))
 	if vb.get_child_count() >= 3 and vb.get_child(2) is BoxContainer and not vb.has_node("TalentLedgerCard"):
 		var rows := vb.get_child(2) as BoxContainer
-		rows.add_theme_constant_override("separation", 12)
+		rows.add_theme_constant_override("separation", 10)
 		var card := PanelContainer.new()
 		card.name = "TalentLedgerCard"
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -858,10 +992,10 @@ func _style_talent_block(block: Node) -> void:
 		card_sb.bg_color = Color("ece2cd")
 		card_sb.set_border_width_all(0)
 		card_sb.set_corner_radius_all(3)
-		card_sb.content_margin_left = 10.0
-		card_sb.content_margin_right = 10.0
+		card_sb.content_margin_left = 8.0
+		card_sb.content_margin_right = 8.0
 		card_sb.content_margin_top = 5.0
-		card_sb.content_margin_bottom = 5.0
+		card_sb.content_margin_bottom = 11.0
 		card.add_theme_stylebox_override("panel", card_sb)
 		vb.add_child(card)
 		rows.reparent(card, false)
@@ -890,11 +1024,31 @@ func _draw_talent_row_rules(rows: BoxContainer) -> void:
 	if not is_instance_valid(rows) or rows.size.x < 24.0:
 		return
 	if rows is HBoxContainer:
-		for i in range(rows.get_child_count() - 1):
+		for i in range(rows.get_child_count()):
 			var child := rows.get_child(i) as Control
-			if child != null:
-				var lx := roundf(child.position.x + child.size.x + 6.0)
-				rows.draw_rect(Rect2(lx, 2.0, 1.0, maxf(4.0, rows.size.y - 4.0)), Color(0.56, 0.45, 0.31, 0.18))
+			if child == null:
+				continue
+			if i < rows.get_child_count() - 1:
+				var lx := roundf(child.position.x + child.size.x + 5.0)
+				rows.draw_rect(Rect2(lx, 2.0, 1.0, maxf(6.0, rows.size.y + 2.0)), Color(0.56, 0.45, 0.31, 0.18))
+			# Calibrated Edo ink balance meter directly beneath each talent pair (-15%..+20%)
+			var val := float(child.get_meta("talent_value", 1.0))
+			var col: Color = child.get_meta("talent_color", UI.MUTED)
+			var bar_w := minf(48.0, maxf(28.0, child.size.x - 16.0))
+			var bx := roundf(child.position.x + (child.size.x - bar_w) * 0.5)
+			var by := roundf(child.position.y + child.size.y + 4.0)
+			var mid_x := roundf(bx + bar_w * 0.5)
+			rows.draw_rect(Rect2(bx, by, bar_w, 2.5), Color(0.48, 0.38, 0.26, 0.16))
+			rows.draw_rect(Rect2(mid_x, by - 1.0, 1.0, 4.5), Color(0.45, 0.36, 0.25, 0.32))
+			var delta := clampf((val - 1.0) / 0.18, -1.0, 1.0)
+			if absf(delta) < 0.04:
+				rows.draw_rect(Rect2(mid_x - 1.5, by - 0.5, 4.0, 3.5), Color("8c7d6b", 0.72))
+			elif delta > 0.0:
+				var fw := maxf(3.0, roundf(bar_w * 0.5 * delta))
+				rows.draw_rect(Rect2(mid_x, by, fw, 2.5), col)
+			else:
+				var fw := maxf(3.0, roundf(bar_w * 0.5 * absf(delta)))
+				rows.draw_rect(Rect2(mid_x - fw + 1.0, by, fw, 2.5), col)
 		return
 	for i in range(rows.get_child_count() - 1):
 		var child := rows.get_child(i) as Control
@@ -904,10 +1058,51 @@ func _draw_talent_row_rules(rows: BoxContainer) -> void:
 
 func _reset_dossier_scroll() -> void:
 	_stop_hold_repeat()
+	if feedback_tween != null:
+		feedback_tween.kill()
+		feedback_tween = null
+		level_badge.modulate = Color.WHITE
+		level_badge.scale = Vector2.ONE
+		for row in stat_rows:
+			row.modulate = Color.WHITE
+			var slot := row.get_parent() as Control
+			if slot != null:
+				slot.self_modulate = Color.WHITE
+		for bundle in equip_tile_rows.values():
+			bundle.tile.modulate = Color.WHITE
+			bundle.tile.self_modulate = Color.WHITE
 	_hovered_action_tab = -1
 	_apply_hover_preview_tints()
 	for page in [journal_scroll, equipment_scroll]:
 		page.scroll_vertical = 0
+	if drawer_open and motion_enabled and is_instance_valid(ledger_sheet) and is_inside_tree():
+		if _page_flip_tween != null:
+			_page_flip_tween.kill()
+		ledger_sheet.modulate.a = 0.86
+		_page_flip_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_page_flip_tween.tween_property(ledger_sheet, "modulate:a", 1.0, float(Contract.MOTION.page_flip_sec))
+
+
+func _animate_tab_reveal(index: int) -> void:
+	if not motion_enabled or not is_inside_tree():
+		return
+	var target: Control = journal_view.scroll if index == 0 else equipment_scroll
+	if target == null or not is_instance_valid(target):
+		return
+	if _page_flip_tween != null:
+		_page_flip_tween.kill()
+	target.modulate.a = 0.78
+	_page_flip_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_page_flip_tween.tween_property(target, "modulate:a", 1.0, float(Contract.MOTION.tab_switch_sec))
+
+
+func set_growth_tab_silent(index: int) -> void:
+	if journal_tabs == null or index < 0 or index >= journal_tabs.tab_count or journal_tabs.is_tab_disabled(index):
+		return
+	_suppress_tab_audio = true
+	journal_tabs.current_tab = index
+	_show_growth_tab(index)
+	_suppress_tab_audio = false
 
 func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	if journal_tabs==null:return
@@ -917,7 +1112,14 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	_camp_at_maximum = camp_at_max
 	var owned:=bool(data.get("owned",false))
 	journal_tabs.set_tab_disabled(1,not owned)
-	if not owned and journal_tabs.current_tab!=0:journal_tabs.current_tab=0
+	if not owned and journal_tabs.current_tab!=0:
+		_suppress_tab_audio = true
+		journal_tabs.current_tab=0
+		_suppress_tab_audio = false
+	if training_footer != null and training_footer.get_child_count() > 0:
+		var t_btn: Button = training_footer.get_child(0).get_node_or_null("Action")
+		if t_btn != null:
+			t_btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS if owned else BaseButton.ACTION_MODE_BUTTON_RELEASE
 	var amounts: Dictionary={"gold":gold}
 	if owned:amounts[str(data.get("material","wood"))]=int(data.get("material_have",0))
 	balance.set_amounts(amounts)
@@ -931,22 +1133,45 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 		equipment_readout.text="%s兵装 · +%d"%[str(data.get("hero",{}).get("job","职业")),int(data.get("member",{}).get("gear",0))]
 	if equipment_readout != null and equipment_readout.get_parent() is Control:
 		(equipment_readout.get_parent() as Control).visible = not owned
+	if level_pill != null:
+		level_pill.visible = owned
 	if journal_cap_label != null:
 		journal_cap_label.visible = owned
 		if owned:
 			var level := int(data.get("member", {}).get("level", 1))
 			var cap := int(data.get("level_cap", 1))
-			journal_cap_label.text = "/ %d" % cap
-			journal_cap_label.tooltip_text = "当前修习上限 %d 级（已 %d 级） · 持有金币 %s" % [cap, level, ResourceText.compact_amount(gold)]
+			var at_cap := bool(data.get("level_at_limit", false))
+			journal_cap_label.text = "/%d" % cap
+			journal_cap_label.tooltip_text = "当前修习上限 LV %d（已 LV %d） · 持有金币 %s" % [cap, level, ResourceText.compact_amount(gold)]
+			level_badge.number.add_theme_color_override("font_color", Color("f7c46a") if at_cap else Color("fae3a2"))
 	if equipment_scroll.get_child(0).has_node("Context"):
 		var e_ctx: Label = equipment_scroll.get_child(0).get_node("Context")
 		e_ctx.text = ""
-		e_ctx.custom_minimum_size.y = 1.0
+		e_ctx.visible = false
+		e_ctx.custom_minimum_size.y = 0.0
 		e_ctx.tooltip_text = "使用%s（持有 %s） · 强化绑定该成员" % [mat_name, mat_have]
 	if is_instance_valid(weapon_forge) and owned:
 		var m_gear := int(data.get("member", {}).get("gear", 0))
 		var m_cap := int(data.get("gear_cap", Data.MAX_GEAR))
 		weapon_forge.present(current_selection, str(data.get("hero", {}).get("job", "")), m_gear, m_cap, mat_name)
+	if is_instance_valid(inscription_bar):
+		inscription_bar.visible = owned
+		if owned:
+			var ins: Dictionary = data.get("inscription", {})
+			if ins.is_empty():
+				inscription_label.text = "刀铭：未装备"
+				inscription_label.tooltip_text = "前往兵装锻坊打造并装备刀铭"
+				inscription_jump_btn.text = "去装备 →"
+			else:
+				inscription_label.text = "刀铭：%s · %s" % [String(ins.label), String(ins.effect_text)]
+				inscription_label.tooltip_text = "%s\n%s" % [String(ins.label), String(ins.effect_text)]
+				inscription_jump_btn.text = "去更换 →"
+	if is_instance_valid(forge_smelt_link):
+		var forge_offer: Dictionary = data.get("actions", {}).get("forge", {})
+		var mat_short: bool = owned and not bool(data.get("gear_at_limit", false)) and int(data.get("material_have", 0)) < int(forge_offer.get("cost", 0))
+		forge_smelt_link.visible = mat_short
+		if mat_short:
+			forge_smelt_link.text = "熔炉换%s →" % mat_name
 	_present_inline_stat_deltas(data)
 	_present_stat_grid(growth_stats,data,"level_growth");_present_stat_grid(equipment_stats,data,"gear_growth")
 	_present_equip_tiles(data)
@@ -959,10 +1184,11 @@ func _present_inline_stat_deltas(data: Dictionary) -> void:
 	var capped := bool(data.get("level_at_limit", false))
 	var stats: Dictionary = data.get("stats", {})
 	var next_stats := stats
+	var forge_mods: Dictionary = data.get("forge_mods", {})
 	if owned and not capped and not data.get("display_member", {}).is_empty():
 		var nxt: Dictionary = data.display_member.duplicate(true)
 		nxt["level"] = int(nxt.get("level", 1)) + 1
-		next_stats = Data.stats(nxt)
+		next_stats = Data.stats(nxt, forge_mods)
 	for key in ["hp", "atk", "def", "interval"]:
 		var lbl: Label = stat_delta_labels.get(key)
 		if lbl == null:
@@ -985,10 +1211,11 @@ func _present_equip_tiles(data: Dictionary) -> void:
 	var stats: Dictionary = data.get("stats", {})
 	var capped := bool(data.get("gear_at_limit", false))
 	var next_stats := stats
+	var forge_mods: Dictionary = data.get("forge_mods", {})
 	if not capped and not data.get("display_member", {}).is_empty():
 		var nxt: Dictionary = data.display_member.duplicate(true)
 		nxt["gear"] = int(nxt.get("gear", 0)) + 1
-		next_stats = Data.stats(nxt)
+		next_stats = Data.stats(nxt, forge_mods)
 	for key in ["hp", "atk", "def", "interval"]:
 		var bundle: Dictionary = equip_tile_rows.get(key, {})
 		if bundle.is_empty():
@@ -996,7 +1223,6 @@ func _present_equip_tiles(data: Dictionary) -> void:
 		var val_lbl: Label = bundle.val
 		var d_lbl: Label = bundle.delta
 		var cur := float(stats.get(key, 0))
-		val_lbl.text = ("%.2f 秒" % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—"
 		if data.is_empty() or capped:
 			d_lbl.visible = false
 		else:
@@ -1009,16 +1235,18 @@ func _present_equip_tiles(data: Dictionary) -> void:
 			else:
 				d_lbl.text = "%+d" % int(gain)
 				d_lbl.visible = true
+		val_lbl.text = (("%.2f秒" if d_lbl.visible else "%.2f 秒") % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—"
 
 func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) -> void:
 	var stats: Dictionary=data.get("stats",{})
 	var next_member: Dictionary=data.get("display_member",{}).duplicate(true)
 	var capped:=bool(data.get("level_at_limit" if delta_key=="level_growth" else "gear_at_limit",false))
 	var next_stats:=stats
+	var forge_mods: Dictionary = data.get("forge_mods", {})
 	if not next_member.is_empty() and not capped:
 		var field: String="level" if delta_key=="level_growth" else "gear"
 		next_member[field]=int(next_member.get(field,0))+1
-		next_stats=Data.stats(next_member)
+		next_stats=Data.stats(next_member, forge_mods)
 	var values: Array = ["属性", "当前", "强化后" if delta_key=="gear_growth" else "升级后"]
 	var changes: Array[bool] = []
 	for stat in [["hp","生命"],["atk","攻击"],["def","防御"],["interval","间隔"]]:
@@ -1041,10 +1269,17 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 		label.mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(9).mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(12).mouse_filter=Control.MOUSE_FILTER_PASS
-	grid.get_child(9).tooltip_text="护甲成长在战斗中折算为有效生命，不是直接减去同等伤害。"
+	grid.get_child(9).tooltip_text=ARMOR_TIP
 	grid.get_child(12).tooltip_text="攻击间隔以秒计，越短出手越快。"
 
+func _sync_growth_tab_icons(index: int) -> void:
+	if not is_instance_valid(journal_tabs) or journal_tabs.tab_count < 2:
+		return
+	journal_tabs.set_tab_icon(0, UI.icon("member", &"light" if index == 0 else &"dark_color"))
+	journal_tabs.set_tab_icon(1, UI.icon("forge", &"light" if index == 1 else &"dark_color"))
+
 func _show_growth_tab(index: int) -> void:
+	_sync_growth_tab_icons(index)
 	journal_view.scroll.visible = index == 0
 	growth_scroll.visible = false
 	equipment_scroll.visible = index == 1
@@ -1055,12 +1290,17 @@ func _show_growth_tab(index: int) -> void:
 	training_parent.move_child(training_cost,1)
 	if equipment_cost.get_parent()!=equipment_footer.get_child(0):equipment_cost.reparent(equipment_footer.get_child(0))
 	equipment_footer.get_child(0).move_child(equipment_cost,1)
-	# Match cost text color to the dark walnut action ledge consistently across both tabs.
+	# Match cost text color & inline resource icons to the dark walnut action ledge consistently across both tabs.
+	training_cost.set_icon_surface(&"dark_color")
+	equipment_cost.set_icon_surface(&"dark_color")
 	training_cost.add_theme_color_override("default_color", Color("f4e8d0"))
 	equipment_cost.add_theme_color_override("default_color", Color("f4e8d0"))
-	equipment_scroll.get_child(0).move_child(material_source,equipment_scroll.get_child(0).get_child_count()-1)
+	var mat_links: Node = equipment_scroll.get_child(0).get_node_or_null("MaterialLinks")
+	if mat_links != null:
+		equipment_scroll.get_child(0).move_child(mat_links, equipment_scroll.get_child(0).get_child_count() - 1)
 	if equipment_scroll.get_child(0).has_node("Context"):
-		equipment_scroll.get_child(0).get_node("Context").visible = true
+		var ctx_lbl: Label = equipment_scroll.get_child(0).get_node("Context")
+		ctx_lbl.visible = not ctx_lbl.text.is_empty()
 	equipment_scroll.get_child(0).add_theme_constant_override("separation", 8)
 	if is_instance_valid(ledger_sheet):
 		ledger_sheet.queue_redraw()
@@ -1074,14 +1314,20 @@ func _show_growth_tab(index: int) -> void:
 				label.max_lines_visible=0
 				label.visible=not label.text.is_empty()
 	var owned := bool(growth_data.get("owned", false))
-	training_cost.visible = owned or not training_cost.source_text.is_empty()
+	training_cost.visible = (owned and not bool(growth_data.get("level_at_limit", false))) or (not owned and not training_cost.source_text.is_empty())
 	_refresh_action_costs()
+	_apply_hover_preview_tints()
 	call_deferred("_sync_adaptive_drawer_box")
 
 func _refresh_action_costs() -> void:
 	var owned:=bool(growth_data.get("owned",false))
-	material_source.visible = owned and journal_tabs.current_tab==1 and int(growth_data.get("material_have",0))<int(growth_data.get("actions",{}).get("forge",{}).get("cost",0))
+	var mat_short: bool = owned and journal_tabs.current_tab==1 and not bool(growth_data.get("gear_at_limit", false)) and int(growth_data.get("material_have",0))<int(growth_data.get("actions",{}).get("forge",{}).get("cost",0))
+	material_source.visible = mat_short
 	material_source.text = "查看%s产出 →"%str(ResourceText.NAMES.get(str(growth_data.get("material","wood")),"材料"))
+	if is_instance_valid(forge_smelt_link):
+		forge_smelt_link.visible = mat_short
+	if material_source.get_parent() is Control:
+		(material_source.get_parent() as Control).visible = material_source.visible or (is_instance_valid(forge_smelt_link) and forge_smelt_link.visible)
 	var cap_redirect_active := false
 	if camp_cap_bar != null:
 		var wall := int(growth_data.get("level_cap", 40))
@@ -1095,9 +1341,9 @@ func _refresh_action_costs() -> void:
 			if camp_cap_note != null:
 				var raw_reason: String = t_group.get_node("Reason").source_text
 				var rx := RegEx.new()
-				rx.compile("营火\\s*Lv\\.\\d+")
+				rx.compile("(?:营火|本阵)\\s*Lv\\.(\\d+)")
 				var m := rx.search(raw_reason)
-				camp_cap_note.text = "%s 上限" % (m.get_string() if m != null else "当前营火")
+				camp_cap_note.text = ("本阵 LV %s 上限" % m.get_string(1)) if m != null else "当前本阵上限"
 	if not owned:return
 	var stock: Dictionary={"gold":gold_stock,str(growth_data.get("material","wood")):int(growth_data.get("material_have",0))}
 	for entry in [[training_footer,"upgrade","level_at_limit",training_cost],[equipment_footer,"forge","gear_at_limit",equipment_cost]]:
@@ -1145,8 +1391,24 @@ func _build_display() -> void:
 	badges.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badges.alignment = BoxContainer.ALIGNMENT_END
 	identity_header.add_child(badges)
+	level_pill = PanelContainer.new()
+	level_pill.name = "LevelPill"
+	level_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var lp_sb := StyleBoxFlat.new()
+	lp_sb.bg_color = Color("2d1e14d9")
+	lp_sb.set_border_width_all(0)
+	lp_sb.set_corner_radius_all(3)
+	lp_sb.content_margin_left = 7.0
+	lp_sb.content_margin_right = 7.0
+	lp_sb.content_margin_top = 2.0
+	lp_sb.content_margin_bottom = 2.0
+	level_pill.add_theme_stylebox_override("panel", lp_sb)
+	var lp_row := HBoxContainer.new()
+	lp_row.add_theme_constant_override("separation", 1)
+	level_pill.add_child(lp_row)
 	_style_drawer_level_badge()
-	badges.add_child(level_badge)
+	lp_row.add_child(level_badge)
+	badges.add_child(level_pill)
 	portrait_view.badge.reparent(badges)
 	badges.custom_minimum_size.x = 0
 	portrait_view.badge.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -1159,24 +1421,16 @@ func _build_display() -> void:
 func _style_drawer_level_badge() -> void:
 	if level_badge == null or level_badge.get_child_count() == 0:
 		return
+	level_badge.add_theme_constant_override("separation", 3)
 	var plate := level_badge.get_child(0) as PanelContainer
 	if plate != null:
-		var seal := StyleBoxFlat.new()
-		seal.bg_color = Color("a83f2e")
-		seal.set_border_width_all(0)
-		seal.content_margin_left = 4
-		seal.content_margin_right = 4
-		seal.content_margin_top = 1
-		seal.content_margin_bottom = 1
-		seal.corner_radius_top_left = 2
-		seal.corner_radius_bottom_right = 2
-		seal.shadow_size = 1
-		seal.shadow_offset = Vector2(0, 1)
-		seal.shadow_color = Color(0.06, 0.03, 0.01, 0.38)
-		plate.add_theme_stylebox_override("panel", seal)
-	level_badge.stamp.add_theme_color_override("font_color", Color("fbf2dc"))
-	level_badge.number.add_theme_color_override("font_color", Color("f8e2a3"))
-	level_badge.suffix.add_theme_color_override("font_color", Color("e3cfa6"))
+		plate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	level_badge.lock_stamp_color = true
+	level_badge.stamp.add_theme_font_size_override("font_size", 10)
+	level_badge.stamp.add_theme_color_override("font_color", Color("c4a46d"))
+	level_badge.number.add_theme_font_size_override("font_size", 15)
+	level_badge.number.add_theme_color_override("font_color", Color("fae3a2"))
+	level_badge.suffix.add_theme_color_override("font_color", Color("b8a383"))
 
 func _sync_identity() -> void:
 	if info_rail == null or sizing_info:return
@@ -1205,6 +1459,15 @@ func set_motion_enabled(enabled: bool) -> void:
 		hall_stage.set_motion_enabled(enabled)
 	if is_instance_valid(weapon_forge):
 		weapon_forge.set_motion_enabled(enabled)
+	if not enabled:
+		if _page_flip_tween != null:
+			_page_flip_tween.kill()
+			_page_flip_tween = null
+		if is_instance_valid(ledger_sheet):
+			ledger_sheet.modulate = Color.WHITE
+		if _blocked_tween != null:
+			_blocked_tween.kill()
+			_blocked_tween = null
 	if not enabled and feedback_tween!=null:
 		feedback_tween.kill()
 		level_badge.modulate=Color.WHITE
@@ -1233,23 +1496,6 @@ func _build_feedback() -> void:
 	feedback_timer.wait_time = 2.2
 	add_child(feedback_timer)
 	feedback_timer.timeout.connect(func(): feedback_label.hide())
-	feedback_sound = AudioStreamPlayer.new()
-	feedback_sound.name = "GrowthSound"
-	feedback_sound.volume_db = -28.0
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = 22050
-	var samples := PackedByteArray()
-	var count := 3087
-	samples.resize(count*2)
-	for index in count:
-		var time := float(index)/stream.mix_rate
-		var envelope := sin(PI*index/count)*exp(-time*24.0)
-		var tone := sin(TAU*660.0*time)*0.65+sin(TAU*880.0*time)*0.35
-		samples.encode_u16(index*2,int(tone*envelope*16000.0)&0xffff)
-	stream.data = samples
-	feedback_sound.stream = stream
-	add_child(feedback_sound)
 
 func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 	if feedback_label==null:return
@@ -1257,11 +1503,26 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 		feedback_label.hide()
 		feedback_timer.stop()
 		return
+	# Never trigger celebration VFX or SFX during save loads, hidden-page syncs, or when the drawer is closed.
+	if not drawer_open or not is_visible_in_tree():
+		return
+	var old_owned := bool(before.get("owned", false))
+	var new_owned := bool(after.get("owned", false))
+	var recruited := not old_owned and new_owned
 	var old_member: Dictionary=before.get("member",{})
 	var new_member: Dictionary=after.get("member",{})
+	if recruited:
+		feedback_label.hide()
+		feedback_timer.stop()
+		if is_instance_valid(hall_stage) and hall_stage.has_method("play_recruit_effect"):
+			hall_stage.play_recruit_effect(current_selection, str(after.get("hero", {}).get("name", "")))
+		tab_audio_requested.emit("recruit_seal")
+		return
 	if old_member.is_empty() or new_member.is_empty():return
-	var upgraded := int(new_member.get("level",1))>int(old_member.get("level",1))
-	var forged := int(new_member.get("gear",0))>int(old_member.get("gear",0))
+	var lv_diff := int(new_member.get("level",1)) - int(old_member.get("level",1))
+	var gear_diff := int(new_member.get("gear",0)) - int(old_member.get("gear",0))
+	var upgraded := lv_diff == 1 and gear_diff == 0
+	var forged := gear_diff == 1 and lv_diff == 0
 	if not upgraded and not forged:return
 	var parts: PackedStringArray=[]
 	parts.append("升至 %d 级"%int(new_member.level) if upgraded else "兵装强化至 +%d"%int(new_member.gear))
@@ -1283,7 +1544,7 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 		else:
 			hall_stage.play_forge_effect(current_selection, int(new_member.gear), delta_text)
 	if not is_visible_in_tree():return
-	feedback_sound.play()
+	tab_audio_requested.emit("level_up" if upgraded else "forge_anvil")
 	if feedback_tween!=null:feedback_tween.kill()
 	level_badge.modulate=Color.WHITE
 	level_badge.scale=Vector2.ONE

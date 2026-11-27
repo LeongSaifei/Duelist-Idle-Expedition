@@ -19,6 +19,8 @@
 
 `assets/fonts/profiles/` 保持六个原有资源路径与 UID；标题组指向 `runtime/crimson_pro.res` 并回退至带 550 字重的 `runtime/noto_serif_sc_550.tres`，正文组指向 `runtime/ibm_plex_sans.res` 并回退至带 450 字重的 `runtime/noto_sans_sc_450.tres`。六个 profile 不再引用方正像素字体回退；旧方正运行封装、`ronin/` 源文件与封装已归档至 `archive/fonts/legacy_pixel_fonts_20261127/`。
 
+- **场景实体木匾专用毛笔楷书（`plaque`）**：`assets/fonts/plaque/MaShanZheng-Regular.ttf`（SIL OFL 1.1）封装为 `runtime/plaque_calligraphy.res` 与 `profiles/plaque.tres`（回退 `noto_serif_sc.res` 承接中圆点等标点），**仅限场景内实体木匾使用**（如居所横梁「壹楼·大堂」），不介入六大 UI 文本 profile；重建命令为 `Godot --headless --path . --script tools/fonts/build_plaque_font.gd`。
+
 ## 统一视觉
 
 保持低饱和暖米和纸、深墨褐正文和克制朱红强调，遵循 [界面设计理念与视觉规范](design-principles.md)：禁止给面板、卡片、按钮或输入框加显性外描边边框，层级通过和纸/木纹肌理、明度沉降、柔和 AO 投影与顶部受光高光表达。公共纸面与材质样式由 `paper_surface.gdshader` 与 `samurai_style_box.gd` 控制。

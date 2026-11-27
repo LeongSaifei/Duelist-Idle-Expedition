@@ -1,7 +1,6 @@
 extends PanelContainer
 const Bindings = preload("res://scripts/views/scene_bindings.gd")
 const UI = preload("res://scripts/views/ui_theme.gd")
-const WASHI_TEX := preload("res://assets/ui/samurai/textures/washi_paper.png")
 ## Desktop companion mini-widget ("案头微景卡片", 360x160).
 ## Features a full-bleed 36px living pixel camp horizon banner, hover-reveal quiet utility strip
 ## (Hide-to-Tray / Settings / Quit), direct clickable Lv/Weather/Stock jumps, whole-card drag
@@ -222,7 +221,7 @@ func _on_card_hover_changed() -> void:
 	if not is_zero_approx(det):
 		over = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
 	for btn in [hide_button, settings_button, quit_button]:
-		if is_instance_valid(btn) and (btn.is_hovered() or btn.has_focus()):
+		if is_instance_valid(btn) and (btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())):
 			over = true
 			break
 	if over != _card_hovered:
@@ -289,7 +288,7 @@ func set_camp_status(description: String, resource_text: String, fraction: float
 	if resources.source_text != resource_text:
 		resources.set_value(resource_text)
 	var hint := resource_hint if not resource_hint.is_empty() else resource_text
-	resources.tooltip_text = "%s\n点击直达土藏库房" % hint if not hint.is_empty() else "点击直达土藏库房"
+	resources.tooltip_text = "%s\n点击前往库房" % hint if not hint.is_empty() else "点击前往库房"
 	_render()
 
 
@@ -357,7 +356,7 @@ func _draw() -> void:
 	var paper := Color("f6f0e2")
 
 	# 0. Handmade washi paper grain across the lower card body
-	draw_texture_rect(WASHI_TEX, Rect2(0.0, banner_h, w, h - banner_h), true, Color(0.95, 0.90, 0.78, 0.22))
+	UI.draw_washi_grain(self, Rect2(0.0, banner_h, w, h - banner_h), 0.22)
 
 	# 1. Full-bleed 36px Living Pixel Camp Micro-Horizon Banner!
 	var dark := clampf(env_daylight.x, 0.0, 1.0)
@@ -460,7 +459,7 @@ func _draw() -> void:
 		if not is_instance_valid(btn) or not btn.visible:
 			continue
 		var r := Rect2(btn.get_global_rect().position - global_position, btn.size)
-		var hov: bool = btn.is_hovered() or btn.has_focus()
+		var hov: bool = btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())
 		draw_rect(Rect2(r.position + Vector2(0.0, 1.0), r.size), Color(0.08, 0.05, 0.03, 0.22))
 		draw_rect(r, Color("fbf6ea") if hov else Color("f6efe0eb"))
 		draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.90))

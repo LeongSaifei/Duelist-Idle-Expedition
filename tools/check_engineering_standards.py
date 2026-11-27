@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Automated engineering standards gate for Duelist-Idle-Expedition.
+
+Enforces docs/development/engineering-standards.md:
+  1. Hard red lines (zero tolerance; any violation fails with non-zero exit code).
+  2. Ratchet baselines in tools/standards_ratchet.json (existing migration debt may
+     only stay flat or shrink; regressions fail immediately).
+
+Usage:
+  python3 tools/check_engineering_standards.py
+  python3 tools/check_engineering_standards.py --update-ratchet
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RATCHET_PATH = ROOT / "tools" / "standards_ratchet.json"
+
+
+def _iter_gd_files(subdir: str = "scripts") -> list[Path]:
+    base = ROOT / subdir
+    if not base.exists():
+        return []
+    return sorted(base.rglob("*.gd"))
+
+
+def check_hard_red_lines() -> list[str]:
+    errors: list[str] = []
+
+    # 1. Zero Autoloads + required audio bus layout in project.godot
+    proj_path = ROOT / "project.godot"
+    if not proj_path.exists():
+        errors.append("Missing project.godot")
+    else:
+        proj = proj_path.read_text(encoding="utf-8")
+        autoload_match = re.search(r"(?ms)^\[autoload\]\s*(.*?)(?=^\[|\Z)", proj)
+        if autoload_match:
+            entries = [
+                line.strip()
+                for line in autoload_match.group(1).splitlines()
+                if line.strip() and not line.strip().startswith(";")
+            ]
+            if entries:
+                errors.append(f"project.godot defines forbidden Autoload(s): {entries}")
+        if 'default_bus_layout="res://assets/audio/default_bus_layout.tres"' not in proj:
+            errors.append(
+                'project.godot must configure buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"'
+            )
+        if not (ROOT / "assets/audio/default_bus_layout.tres").exists():
+            errors.append("Missing assets/audio/default_bus_layout.tres")
+
+    # 2. .gdignore protection on non-runtime directories (prevents Godot UID duplicates)
+    for folder in ("archive", "docs", "outputs", "artifacts"):
+        d = ROOT / folder
+        if d.exists() and not (d / ".gdignore").exists():
+            errors.append(f"Non-runtime directory '{folder}/' is missing .gdignore")
+
+    # 3. No scripts/legacy/ directory revival
+    legacy_dir = ROOT / "scripts" / "legacy"
+    if legacy_dir.exists() and any(legacy_dir.rglob("*.gd")):
+        errors.append("scripts/legacy/ contains .gd files (archive dead scripts under archive/ instead)")
+
+    # 4. Font SSOT: no direct preload/load of res://assets/fonts/ outside typography.gd
+    font_re = re.compile(r'(?:preload|load)\(\s*["\']res://assets/fonts/')
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        if rel == "scripts/views/typography.gd":
+            continue
+        text = gd.read_text(encoding="utf-8")
+        for idx, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            if font_re.search(line):
+                errors.append(f"{rel}:{idx}: direct font load forbidden (use Typography.*): {line.strip()}")
+
+    # 5. Audio bus SSOT: no hardcoded Master bus assignment on AudioStreamPlayer
+    master_bus_re = re.compile(r'\.bus\s*=\s*&?["\']Master["\']')
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        text = gd.read_text(encoding="utf-8")
+        for idx, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            if master_bus_re.search(line):
+                errors.append(f"{rel}:{idx}: hardcoded Master bus forbidden (use AudioService.BUS_*): {line.strip()}")
+
+    # 6. Action dispatch architecture: game_model.gd must not regrow giant `match action:`
+    gm_path = ROOT / "scripts/models/game_model.gd"
+    if gm_path.exists():
+        gm_text = gm_path.read_text(encoding="utf-8")
+        if re.search(r"^\s*match\s+action\s*:", gm_text, re.M):
+            errors.append("scripts/models/game_model.gd must dispatch via ActionRegistry, not `match action:`")
+
+    # 7. Canonical Escape routing: game_view.gd must not regress to raw KEY_ESCAPE checks
+    gv_path = ROOT / "scripts/views/game_view.gd"
+    if gv_path.exists():
+        gv_text = gv_path.read_text(encoding="utf-8")
+        for idx, line in enumerate(gv_text.splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            if "KEY_ESCAPE" in line:
+                errors.append(f"scripts/views/game_view.gd:{idx}: raw KEY_ESCAPE forbidden (use InputActions/InputRouter)")
+
+    # 8. Snapshot read-only purity guard
+    purity_checks = [
+        ("scripts/models/camp_npcs.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/forge_workshop.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/bag_shop.gd", "static func snapshot_bag(", "ensure_inventory(st)"),
+        ("scripts/models/bag_shop.gd", "static func snapshot_shop(", "ensure_shop(st)"),
+        ("scripts/models/bag_shop.gd", "static func snapshot_shop(", "ensure_daily_offers(st"),
+    ]
+    for rel, fn_sig, forbidden in purity_checks:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        lines = p.read_text(encoding="utf-8").splitlines()
+        in_fn = False
+        for idx, line in enumerate(lines, 1):
+            if line.startswith(fn_sig):
+                in_fn = True
+                continue
+            if in_fn and (line.startswith("func ") or line.startswith("static func ")):
+                break
+            if in_fn and not line.lstrip().startswith("#") and forbidden in line:
+                errors.append(f"{rel}:{idx}: read-only snapshot() must not mutate live state via '{forbidden}'")
+
+    return errors
+
+
+def measure_ratchet_metrics() -> dict:
+    large_scripts: dict[str, int] = {}
+    stylebox_flat_count = 0
+    bare_tween_count = 0
+
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        text = gd.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        if len(lines) > 2000:
+            large_scripts[rel] = len(lines)
+        if rel.startswith("scripts/views/"):
+            for line in lines:
+                stripped = line.lstrip()
+                if stripped.startswith("#"):
+                    continue
+                if "StyleBoxFlat.new()" in line and rel != "scripts/views/ui_theme.gd":
+                    stylebox_flat_count += 1
+                if "create_tween()" in line and rel != "scripts/views/ui_motion.gd":
+                    bare_tween_count += 1
+
+    # Also track the 4 core refactored hubs explicitly even after they drop below 2,000 lines
+    tracked_hubs = {}
+    for rel in (
+        "scripts/models/game_model.gd",
+        "scripts/views/game_view.gd",
+        "scripts/views/camp_villagers.gd",
+        "scripts/views/camp_management.gd",
+    ):
+        p = ROOT / rel
+        if p.exists():
+            tracked_hubs[rel] = len(p.read_text(encoding="utf-8").splitlines())
+
+    return {
+        "max_large_script_count": len(large_scripts),
+        "large_scripts_max_lines": dict(sorted(large_scripts.items())),
+        "core_hubs_max_lines": tracked_hubs,
+        "views_stylebox_flat_new_max": stylebox_flat_count,
+        "views_bare_create_tween_max": bare_tween_count,
+    }
+
+
+def check_ratchet(current: dict, baseline: dict) -> list[str]:
+    errors: list[str] = []
+
+    if current["max_large_script_count"] > baseline["max_large_script_count"]:
+        errors.append(
+            f"Scripts >2000 lines grew: {current['max_large_script_count']} > baseline {baseline['max_large_script_count']}"
+        )
+
+    base_large: dict[str, int] = baseline.get("large_scripts_max_lines", {})
+    for rel, count in current["large_scripts_max_lines"].items():
+        if rel not in base_large:
+            errors.append(f"New oversized script (>2000L) introduced: {rel} ({count}L)")
+        elif count > base_large[rel]:
+            errors.append(f"Oversized script grew: {rel} ({count}L > baseline {base_large[rel]}L)")
+
+    base_hubs: dict[str, int] = baseline.get("core_hubs_max_lines", {})
+    for rel, count in current["core_hubs_max_lines"].items():
+        if rel in base_hubs and count > base_hubs[rel]:
+            errors.append(f"Core hub grew past ratchet cap: {rel} ({count}L > baseline {base_hubs[rel]}L)")
+
+    if current["views_stylebox_flat_new_max"] > baseline["views_stylebox_flat_new_max"]:
+        errors.append(
+            f"Raw StyleBoxFlat.new() in scripts/views/ grew: {current['views_stylebox_flat_new_max']} > "
+            f"baseline {baseline['views_stylebox_flat_new_max']} (use UI.make_box)"
+        )
+
+    if current["views_bare_create_tween_max"] > baseline["views_bare_create_tween_max"]:
+        errors.append(
+            f"Bare create_tween() in scripts/views/ grew: {current['views_bare_create_tween_max']} > "
+            f"baseline {baseline['views_bare_create_tween_max']} (use UIMotion.restart_tween)"
+        )
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--update-ratchet",
+        action="store_true",
+        help="Write current metrics as the new tools/standards_ratchet.json baseline.",
+    )
+    args = parser.parse_args()
+
+    red_errors = check_hard_red_lines()
+    current = measure_ratchet_metrics()
+
+    if args.update_ratchet:
+        RATCHET_PATH.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Updated ratchet baseline -> {RATCHET_PATH.relative_to(ROOT).as_posix()}")
+
+    ratchet_errors: list[str] = []
+    if not RATCHET_PATH.exists():
+        ratchet_errors.append(
+            "Missing tools/standards_ratchet.json (run with --update-ratchet to initialize baseline)"
+        )
+    else:
+        baseline = json.loads(RATCHET_PATH.read_text(encoding="utf-8"))
+        ratchet_errors = check_ratchet(current, baseline)
+
+    all_errors = red_errors + ratchet_errors
+    if all_errors:
+        print(f"ENGINEERING STANDARDS CHECK FAILED ({len(all_errors)} issue(s)):")
+        for err in all_errors:
+            print(f"  - {err}")
+        return 1
+
+    print(
+        "ENGINEERING STANDARDS OK: 8 hard red lines passed; ratchet metrics "
+        f"(>2000L scripts={current['max_large_script_count']}, "
+        f"StyleBoxFlat.new={current['views_stylebox_flat_new_max']}, "
+        f"create_tween={current['views_bare_create_tween_max']}) within baseline."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

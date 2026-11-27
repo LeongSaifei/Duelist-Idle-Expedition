@@ -37,8 +37,8 @@ func _initialize() -> void:
 	var sans_num := "res://assets/fonts/runtime/ibm_plex_sans.res"
 	var serif_num := "res://assets/fonts/runtime/crimson_pro.res"
 
-	_save_runtime("res://assets/fonts/noto/NotoSansSC-VF.ttf", sans_cjk)
-	_save_runtime("res://assets/fonts/noto/NotoSerifSC-VF.ttf", serif_cjk)
+	_save_runtime("res://archive/sources/fonts/noto/NotoSansSC-VF.ttf", sans_cjk)
+	_save_runtime("res://archive/sources/fonts/noto/NotoSerifSC-VF.ttf", serif_cjk)
 	_save_runtime("res://assets/fonts/numerals/IBMPlexSans-VF.ttf", sans_num)
 	_save_runtime("res://assets/fonts/numerals/CrimsonPro-VF.ttf", serif_num)
 

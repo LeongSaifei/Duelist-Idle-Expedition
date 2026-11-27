@@ -2,19 +2,29 @@
 
 本页列出近期交付与历史记录入口。运行方式见 [启动与导出](development/getting-started.md)，当前规则见 [玩法文档](gameplay/README.md)，目录导航见 [文档首页](README.md)。历史验收数字与截图只代表记录当时的版本。
 
-## 2026-11-27（当前工作区集成）· 全场景和风拟物 UI、异闻图鉴、独立历书与存档 v9
+## 2026-11-27～11-28（当前工作区集成）· 行囊万屋、兵装锻坊、双队远征、36 位邻里、62 项功绩、异闻图鉴 7.0 与存档 v15
 
-状态：当前工作区待提交集成（基于 `6cdefa42`）。
+状态：当前工作区待提交集成（合入随身行囊与万屋商铺、兵装锻坊、双队并行远征、36 位营地邻里、62 项功绩、异闻图鉴 7.0 六卷与全场景和风 UI 重构）。
 
-- **视觉体系、双轨混排字体、手抄信笺弹窗与程序化音频**：确立无外描边材质光影、无顶栏 `1120 × 700` 单一固定画布、五级语义按钮（新增 `DangerButton`）、全站 `TEXTURE_FILTER_NEAREST` 近邻像素图标（`compile_pixel_icons.gd`）及「Crimson Pro / IBM Plex Sans 专用等宽数字与拉丁 + Noto Serif/Sans SC 中文双字族回退」字体规范；全局弹窗升级为无框「手抄和纸信笺」（`scripts/views/confirmation_dialog.gd`），离线结算页升级为全幅 16-bit 活态江户篝火明信片「归营围炉」（`scripts/views/offline_camp_vignette.gd`，含实机出阵队员围炉、动态货车/茶壶与可交互拨火）；引入程序化和风微音效（`scripts/views/ui_audio.gd`）与随天气变化的自然白噪音环境音（`scripts/views/camp_ambient_audio.gd`）。详见 [设计理念与视觉规范](UI/design-principles.md)、[字体规范](UI/typography.md) 与 [动效规范](UI/motion.md)。
+- **随身行囊（快捷键 `B`）与万屋商铺（快捷键 `0`）正式上线**：
+  - 新增统一物品与交易模型 `scripts/models/bag_shop.gd`、和风桐木百宝匣行囊（`bag_page.tscn` / `bag_page.gd`）与 `560×350` 和风万屋室内商铺（`shop_page.tscn` / `shop_page.gd` / `shop_stage.gd`），配套 46 枚 `32×32` 像素物品图集（`item_icons_atlas.png` / `item_icons.gd`）与新增通用导航图标；涵盖 8 种资材、28 款实体器物（12 款消耗补给、6 款邻里礼盒、10 款风雅与四时珍玩）、刀铭与战备药油，设今日特惠摊 / 常备百货架 / 寄售柜台 / 行商特惠摊四大拟物工位，由万屋女将阿铃情谊提供最高购价 −15% / 售出 +15% 且严守零套利与禁售秘银边界。详见 [随身行囊与万屋商铺](UI/bag-and-shop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
+- **兵装锻坊正式开放（第 9 页 / 快捷键 `9`）**：
+  - 正式打通营地「兵装」建筑入口（`scenes/ui/pages/forge_page.tscn`、`scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`），在 `560×350×2×` 和风铁匠锻坊室内提供 **熔炉六系转料（`smelt`）、刀铭实体锻件铭刻与精锻（`inscriptions`，上限 36 枚）、工坊技艺（`doctrines`，4 条全团技艺 + 铁匠源藏情谊最高 −20% 金币折扣）、双队战备药油（`oils`，仅胜场扣次）** 四大工坊玩法，并与居所兵装页及远征准备栏深度互通，同步纳入存档与 4 项锻坊成就。详见 [兵装锻坊](UI/forge-workshop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
+- **双队并行远征、12 槽位旅团与战前阵型**：
+  - 旅团上限扩至 **12 槽位**（`ROSTER_LIMIT = 12`、`roster_cap = min(12, 4 + floor(camp / 5))`，前 6 槽位覆盖六职业、`s7..s12` 允许重复职业且由 `VISUAL_POOLS` 分配全局不重复立绘），新增第二远征队（`party_b`）实现 **双队并行挂机远征**——两队各自持有独立 `ExpeditionProvider`、平等收益、互斥关卡与成员，新增顶部双队标签栏（`expedition_team_tabs.gd`）、底部选队器与战场队名/参战名单 HUD，并持久化战前阵型（`formations`）。详见 [双队并行远征](gameplay/parallel-teams.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
+- **36 位具名营地邻里、本阵跨系统中枢、邻里信物与全 7 处建筑场景交互**：
+  - 在活态桌面小人（`camp_villagers.gd`）基础上接入 **36 位具名营地邻里与猫犬灵伴**（`camp_npcs.gd` 14 位 + `camp_npc_roster_ext.gd` 22 位，5 档本阵等级阶梯 1:1 映射桌面居民），配备 `28×36` 高精像素立绘（`camp_npc_sprites.gd`）、全建筑就地悬浮菜单（`camp_npc_quick_menu.gd`）、邻里信物与社交抉择托盘（`camp_npc_keepsakes.gd`、`camp_npc_dilemma_tray.gd`）、本阵跨系统中枢（`camp_contract.gd`、`camp_hub.gd`、`camp_courtyard_heroes.gd`）、夜间安眠与叫醒惩罚（`-5` 情谊）、12 节庆与 17 天气/5 天象手绘绘马、本阵升级迎新入场礼（`camp_welcome_ceremony.gd`）、全 9 处场景交互（含三进茶亭与低矮漆木茶案零矩形实体器物）及纯正向「知交暖意」产出加成（上限 +20%）。详见 [营地邻里与活态小人](gameplay/CAMP_NPCS.md)。
+- **视觉体系、双轨字体、匾额楷书、手抄信笺弹窗与程序化音频**：
+  - 确立无外描边材质光影、无顶栏 `1120 × 700` 单一固定画布、五级语义按钮（新增 `DangerButton`）、全站 `TEXTURE_FILTER_NEAREST` 近邻像素图标（`compile_pixel_icons.gd`）及「Crimson Pro / IBM Plex Sans 等宽数字与拉丁 + Noto Serif/Sans SC 中文双字族回退」字体规范，并为场景实体木匾新增专用毛笔楷书字体（`assets/fonts/plaque/MaShanZheng-Regular.ttf` / `profiles/plaque.tres`）；全局弹窗升级为无框「手抄和纸信笺」（`confirmation_dialog.gd`），离线结算升级为全幅 16-bit 活态明信片「归营围炉」（`offline_camp_vignette.gd`）；引入程序化和风微音效（`ui_audio.gd`）与随天气变化的自然白噪音环境音（`camp_ambient_audio.gd`）。详见 [设计理念与视觉规范](UI/design-principles.md)、[字体规范](UI/typography.md) 与 [动效规范](UI/motion.md)。
 - **全场景拟物室内与页面重构**：
-  - 本阵升级为三建筑庭院 + 主殿抽屉 / 土藏库房 / 招贤茶寮全幅室内三厅，并引入专属和风器物像素按钮渲染器 `scripts/views/camp_craft_buttons.gd`（[本阵庭院](UI/camp-headquarters.md)）；
-  - 居所升级为多楼层和风町家室内大厅与职业兵装锻造图鉴，移除居所内旧版怪物切签并接入人物传记直达异闻图鉴（[旅团整备](UI/roster-preparation.md)）；
-  - 功绩阁升级为暖杉木神社绘马挂架与挂绳桧木绘马牌，成就系统扩充至 **40 项（24 条公开成就 + 16 条秘闻，涵盖营地天象与异闻图鉴）** 并补齐全部 40 枚专属像素图标（[成就系统](gameplay/ACHIEVEMENTS.md)）；
-  - 设置页升级为像素书斋案台与五卷对开和纸手记，集成 `60 | 30 节能` 分段帧率木牌、双木栓窗口置顶与音效通道（微音效/环境声）、点击静音古铜铃主音量、恢复默认偏好、天象一键恢复自动，以及「导出 · 导入 · 目录」存档工具链（[设置页面](UI/settings.md)）；对战页升级为案头演武对阵沙盘（`scripts/views/pvp_page.gd`）。
-- **异闻图鉴第 8 页、独立历书第 7 页与存档 v9**：
-  - 新增独立 **异闻图鉴**（`scripts/models/codex.gd`、`codex_page.gd`、`codex_card.gd`、`codex_habitat.gd`，营地顶栏「营地 | 战斗 | 图鉴」三标签、快捷键 `8` 与 macOS `⌘3`），采用 2.0 胡桃木博物书案、系谱专属像素和风栖境标本墙与右侧滑出 `436px`「博物详录」和纸抽屉（零跳页查阅与无框动作短签直点演练），覆盖魔物卷（50 种）与人物卷（50 位）三级探索解锁、5 项收集里程碑及战时实时收录，并将存档升级至 `SaveStore.CURRENT_VERSION = 9`（支持 v1–v8 自动迁移）。详见 [异闻图鉴系统设计](UI/codex-system-design.md)。
-  - 新增独立历书页（`scenes/ui/pages/almanac_page.tscn`，快捷键 `7`），营地天气扩充至 **17 种自然天气**（新增浓雾、寒霜、太阳雨、雨夹雪）、**24 节气**、**8 相月相**与 **12 种天象奇景**，支持月历、未来 7 日预测、气候纪事及按营历日记录的每日产出账本（v8 起引入）；桌面营地条新增随昼夜季节与天气动态作息的活态像素小人（`scripts/views/camp_villagers.gd`）。详见 [营地天气与四季](gameplay/CAMP_WEATHER.md)。
+  - 本阵升级为活态庭院 + 主殿抽屉 / 库房 / 招贤馆 / 三进茶亭 / 万屋全幅室内互动，引入专属和风器物像素按钮渲染器 `camp_craft_buttons.gd`（[本阵庭院](UI/camp-headquarters.md)）；
+  - 居所升级为多楼层和风町家室内大厅（按 `roster_cap` 渐进解锁楼层，配套 `residence_contract.gd`）与职业兵装锻造图鉴，接入人物传记直达异闻图鉴与兵装锻坊刀铭/熔炉联动（[旅团整备](UI/roster-preparation.md)）；
+  - 功绩阁升级为暖杉木神社绘马挂架、6 枚和木分类切签与五态挂绳桧木绘马牌，新增 `scripts/contracts/achievement_contract.gd` 契约层，成就扩充至 **62 项（42 条公开成就 + 20 条秘闻，含「四·岁时风物」含锋面与四时风物 13 项、4 项邻里成就与 4 项兵装锻坊成就）** 并补齐全部 62 枚专属 96×96 像素徽章（[成就系统](gameplay/ACHIEVEMENTS.md)、[功绩阁界面与美术](UI/achievements.md)）；
+  - 设置页升级为像素书斋案台与五卷对开和纸手记，集成 `60 | 30 节能` 分段帧率木牌、双木栓窗口置顶与音效通道、点击静音古铜铃主音量、恢复默认偏好、天象一键恢复自动与「导出 · 导入 · 目录」存档工具链（[设置页面](UI/settings.md)）；对战页升级为案头演武对阵沙盘（`pvp_page.gd`）。
+- **异闻图鉴 7.0 六卷、独立历书与存档 v15（含开发调参服务与修复手册）**：
+  - 独立 **异闻图鉴 7.0**（`scripts/contracts/codex_contract.gd`、`codex.gd`、`codex_item_catalog.gd`、`codex_{page,book_chrome,items_spread,regions_spread,region_art,almanac_spread,card,habitat}.gd`、`almanac_solar_stamps.gd`，快捷键 `8` / macOS `⌘3`）升级为案上摊开的和装线装《异闻博物帖》，贯通 **魔物卷（50 种）/ 人物卷（50 位）/ 邻里卷（36 位）/ 器物卷（45 件）/ 地志卷（10 域）/ 岁时卷（风物节庆 + 二十四节气双折页）** 六卷，含原生 16-bit 像素栖境、前景 2.5D 受光（`codex_figure_depth.gdshader`）与书房程序化音效。详见 [异闻图鉴设计与接口](UI/codex-system-design.md)。
+  - 独立历书页（`almanac_page.tscn`，快捷键 `7`）引入强契约层 `scripts/contracts/almanac_contract.gd` 与纯模型层确定性历法（`camp_calendar_model.gd`），营地天气扩充至 **17 种自然天气**、**5 大多日锋面季候**、**晴天娃娃祈天**、**24 节气**、**8 相月相**、**8 大节假日**、**4 类特殊事件**与 **12 种天象奇景**，支持双开线装月历⇄七日观天预报、24h 水墨温差曲线悬停读数、和纸提示笺（`seasonal_slip_toast.gd`）与每日产出账本。详见 [营地历书设计与接口](UI/almanac.md) 与 [营地天气与四季](gameplay/CAMP_WEATHER.md)。
+  - 存档演进至 `SaveStore.CURRENT_VERSION = 15`（v1–v14 自动平滑迁移，依次引入 v7 双队/12 槽、v8 每日账本、v9 异闻图鉴、v10 邻里情谊、v11 6→12 槽合并、v12 战前阵型 `formations` + 兵装锻坊 `forge`、v13 本阵跨系统中枢 `camp_hub`、v14 随身行囊 `inventory` + 万屋商铺 `shop` 与 v15 床之间珍玩陈设/珍藏锁/未阅提示及 4 款跨系统补给计数），并补充 [存档损坏修复手册](development/save-repair.md)；新增仅 `--tune` 测试期启用的进程外本地回环数值调参服务（`scripts/dev/tuning_server.gd` 与 `tools/Tuning-Window.{cmd,ps1}`，不进导出包）。
 - **远征沙盘与战斗表现升级**：50 枚地标升级为浮世绘和风微缩像素建筑（五类独立关卡剪影 + 十章矿彩色板）、10 组路线地貌升级为兵法沙盘等高像素画风；正式战斗升级为纯净战势拉锯条、无缝干刷水墨波次带与五拍电影感双轴凯旋捷报绘卷结算，新增 `impact_silhouette.gd` 真实像素轮廓受击落点与跳字伤害/战斗微音效。详见 [远征 50 关美术库](UI/expedition-art-catalog.md) 与 [战斗表现](battle/COMBAT_PRESENTATION.md)。
 - **历史素材归档整理**：将全仓 157 个零引用过时素材（旧暗色与烘培皮肤 `assets/ui/{dark,skin}`、停用像素字体 `ronin` / `fz_pixel`、早期背景 JPEG 参考图与远征草图、旧版 `docs/UI/` 预览截图）按路径与 SHA-256 清单统一归档至 `archive/`，详见 [素材归档](../archive/README.md)。
 
@@ -68,11 +78,11 @@
 
 营地与界面加入空气、天空、地面、植被和建筑材质效果，强化建筑悬浮反馈；公共纸面与窗口装饰继续使用统一主题。运行入口见 [场景导航](../scenes/README.md)，效果代码入口见 [界面文档](UI/README.md)。
 
-## 历史交付
+## 历史交付（已归档）
 
 | 日期 | 内容 |
 | --- | --- |
-| [2026-10-28](releases/2026-10-28.md) | 秘闻、经济账单、成就奖励、战场体型、启动器、招募与关卡修正 |
-| [2026-10-27](releases/2026-10-27.md) | 养成系统整合、数值规则、存档与当次验收 |
+| [2026-10-28](../archive/docs/legacy_docs_20261128/docs/releases/2026-10-28.md) | 秘闻、经济账单、成就奖励、战场体型、启动器、招募与关卡修正 |
+| [2026-10-27](../archive/docs/legacy_docs_20261128/docs/releases/2026-10-27.md) | 养成系统整合、数值规则、存档与当次验收 |
 
 角色制作批次另见 [美术资料](animation/README.md)，战斗检查点与性能验收另见 [战斗文档](battle/README.md)。新增交付在本页记录摘要与可追溯提交，长篇过程说明放在对应日期文件，避免把历史状态当成当前规则。

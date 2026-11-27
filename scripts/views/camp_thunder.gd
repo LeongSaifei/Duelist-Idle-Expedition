@@ -7,6 +7,8 @@ var age := 0.0
 var strike := 0
 
 func _ready() -> void:
+	AudioService.ensure_buses()
+	bus = AudioService.resolve_bus(AudioService.BUS_AMBIENT)
 	set_process(false)
 
 func set_strength(value: float) -> void:

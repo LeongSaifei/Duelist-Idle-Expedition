@@ -2,7 +2,7 @@
 
 远征操作沿用现有 SVG 与按钮动画。美术库包含十个区域共50张独立正面2D像素地标，每五张对应一个场景；正式关卡内容仍由原玩法库独立提供。
 
-前15张保留营地参考原图，提示词见 [landmarks.camp-prompts.json](landmarks.camp-prompts.json)。新增35张逐件使用内置image_gen生成，提示词与目标原图路径见 [landmarks.expansion-prompts.json](landmarks.expansion-prompts.json)。`expedition_landmark_sheet.png` 是编译器汇总的50张接触表，各原图、接触表与运行图集均登记在 `source/catalog.json`。
+`expedition_landmark_sheet.png` 是编译器汇总的50张接触表，各原图、接触表与运行图集均登记在 `source/catalog.json`（早期营地/扩展 50 关生图提示词 `landmarks.{camp,expansion}-prompts.json` 已归档至 `archive/ui/retired_expedition_shaders_and_prompts_20261128/`）。
 
 运行图集为960×1920，5列×10行，每格192×192，脚底锚点 (96,176)。前3行保持原像素不变。保留原图色彩，近邻采样；普通窗口显示96逻辑像素，紧凑窗口显示32逻辑像素。普通窗口地标按钮为128×146，路线间隔196逻辑像素。
 

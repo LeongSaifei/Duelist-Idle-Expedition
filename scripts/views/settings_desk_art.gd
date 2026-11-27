@@ -394,8 +394,8 @@ static func _paint_spine_binding_and_ribbon(buf: PackedByteArray) -> void:
 
 
 static func _paint_right_folio_ruling_and_seal(buf: PackedByteArray) -> void:
-	var ink_rule := Color(0.36, 0.27, 0.18, 0.14)
-	var ink_sub := Color(0.36, 0.27, 0.18, 0.07)
+	var ink_rule := Color(0.36, 0.27, 0.18, 0.085)
+	var ink_sub := Color(0.36, 0.27, 0.18, 0.04)
 	var rl := SPINE_X + 12
 	var rr := BOOK_R - 20
 	var rt := BOOK_T + 14
@@ -440,5 +440,5 @@ static func _paint_right_folio_ruling_and_seal(buf: PackedByteArray) -> void:
 			if row_str[col_i] == "#":
 				var ink_var := _hash(sx0 + col_i, sy0 + row_i)
 				if ink_var > 0.08:
-					var alpha := 0.30 + ink_var * 0.16
+					var alpha := 0.23 + ink_var * 0.14
 					_blend(buf, sx0 + col_i, sy0 + row_i, Color(0.66, 0.22, 0.16, alpha))

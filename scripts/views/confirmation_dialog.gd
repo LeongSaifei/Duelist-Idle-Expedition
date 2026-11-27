@@ -9,7 +9,6 @@ signal close_requested
 
 const UI = preload("res://scripts/views/ui_theme.gd")
 const WindowShadow = preload("res://scripts/views/window_shadow.gd")
-const WASHI_TEX := preload("res://assets/ui/samurai/textures/washi_paper.png")
 
 const PAPER_BG := Color("f6f0e2")
 const INK := Color("342b22")
@@ -21,8 +20,10 @@ const CEDAR_LINE := Color("9c8668")
 
 var _margin: MarginContainer
 var _frame: PanelContainer
+var _backdrop_host: Control
+var _close_overlay: Control
+var _scene_window_spacer: Control
 var _root_col: VBoxContainer
-var _postcard_slot: Control
 var _postcard_close: Button
 var _header_row: HBoxContainer
 var _close_btn: Button
@@ -92,51 +93,61 @@ func _build_chrome() -> void:
 	_cancel_btn = _actions_row.get_node("ModalCancel")
 	_ok_btn = _actions_row.get_node("ModalOk")
 
-	# 0. Full-bleed illustrated postcard crown (shown ONLY for Offline Receipt!)
-	_postcard_slot = Control.new()
-	_postcard_slot.name = "PostcardCrown"
-	_postcard_slot.visible = false
-	_postcard_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_postcard_slot.clip_contents = true
-	_root_col.add_child(_postcard_slot)
-	_root_col.move_child(_postcard_slot, 0)
+	# 0. Full-bleed living courtyard backdrop (spans 100% behind _root_col ONLY for Offline Receipt!)
+	_backdrop_host = Control.new()
+	_backdrop_host.name = "PostcardBackdrop"
+	_backdrop_host.visible = false
+	_backdrop_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_backdrop_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_backdrop_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_host.clip_contents = true
+	_frame.add_child(_backdrop_host)
+	_frame.move_child(_backdrop_host, 0)
 
-	# Mount OfflineReceipt's living CampVignette full-bleed inside _postcard_slot
+	# Mount OfflineReceipt's living CampVignette full-bleed inside _backdrop_host
 	if is_instance_valid(_receipt) and _receipt.get("vignette") != null:
 		var vig: Control = _receipt.vignette
-		vig.reparent(_postcard_slot, false)
+		vig.reparent(_backdrop_host, false)
 		vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		if vig.has_signal("drag_requested"):
 			vig.drag_requested.connect(func(): drag_requested.emit())
 
-	# Whisper-quiet translucent × button floating over upper-right sky of the postcard
+	# Upper transparent interactive courtyard window spacer (forwards clicks to campfire/heroes/pet & drag!)
+	_scene_window_spacer = Control.new()
+	_scene_window_spacer.name = "CourtyardSceneWindow"
+	_scene_window_spacer.visible = false
+	_scene_window_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scene_window_spacer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_scene_window_spacer.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	_scene_window_spacer.gui_input.connect(_on_courtyard_window_input)
+	_root_col.add_child(_scene_window_spacer)
+	_root_col.move_child(_scene_window_spacer, 0)
+
+	# Overlay container inside _frame so PanelContainer doesn't stretch the top-right wood-peg close button
+	_close_overlay = Control.new()
+	_close_overlay.name = "PostcardCloseOverlay"
+	_close_overlay.visible = false
+	_close_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_close_overlay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_close_overlay.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_close_overlay.z_index = 5
+	_frame.add_child(_close_overlay)
+
+	# Carved Edo walnut & brass corner wood-peg close button ("木榫小钮") via canonical UI primitive
 	_postcard_close = Button.new()
 	_postcard_close.name = "PostcardCloseButton"
-	_postcard_close.custom_minimum_size = Vector2(24, 24)
+	_postcard_close.custom_minimum_size = Vector2(26, 26)
 	_postcard_close.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_postcard_close.offset_left = -34.0
+	_postcard_close.offset_left = -36.0
 	_postcard_close.offset_right = -10.0
 	_postcard_close.offset_top = 10.0
-	_postcard_close.offset_bottom = 34.0
-	_postcard_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_postcard_close.focus_mode = Control.FOCUS_NONE
+	_postcard_close.offset_bottom = 36.0
 	_postcard_close.text = "×"
-	_postcard_close.tooltip_text = "关闭"
-	_postcard_close.add_theme_font_size_override("font_size", 15)
-	var pc_norm := StyleBoxFlat.new()
-	pc_norm.bg_color = Color(0.11, 0.08, 0.06, 0.30)
-	pc_norm.set_border_width_all(0)
-	pc_norm.set_corner_radius_all(12)
-	var pc_hov := pc_norm.duplicate()
-	pc_hov.bg_color = Color(0.11, 0.08, 0.06, 0.56)
-	_postcard_close.add_theme_stylebox_override("normal", pc_norm)
-	_postcard_close.add_theme_stylebox_override("hover", pc_hov)
-	_postcard_close.add_theme_stylebox_override("pressed", pc_hov)
-	_postcard_close.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	for st in ["font_color", "font_hover_color", "font_pressed_color"]:
-		_postcard_close.add_theme_color_override(st, Color("f6efe0"))
+	_postcard_close.tooltip_text = "关闭（Esc）"
+	UI.style_walnut_peg_close(_postcard_close)
 	_postcard_close.pressed.connect(func(): close_requested.emit())
-	_postcard_slot.add_child(_postcard_close)
+	_close_overlay.add_child(_postcard_close)
 
 	# 1. Whisper-quiet draggable top row for standard text modals
 	_header_row = HBoxContainer.new()
@@ -239,6 +250,102 @@ func _style_light_cancel_button(button: Button) -> void:
 		button.add_theme_color_override(state, INK)
 
 
+## Bespoke Edo lacquered wooden travel pass ("通行手形 / 漆木启程札") StyleBox for Offline Receipt CTA.
+class JourneyPassStyle extends StyleBox:
+	var state := "normal" # "normal" | "hover" | "pressed"
+
+	func _draw(to_canvas_item: RID, rect: Rect2) -> void:
+		var r := Rect2(rect.position.floor(), rect.size.floor())
+		if r.size.x < 36.0 or r.size.y < 18.0:
+			return
+		var pressed := state == "pressed"
+		var hovered := state == "hover"
+		var dy := 1.5 if pressed else 0.0
+		var x0 := r.position.x
+		var y0 := r.position.y + dy
+		var w := r.size.x
+		var h := r.size.y - dy
+		var x1 := x0 + w
+		var y1 := y0 + h
+		var cut := 7.0
+
+		# Soft layered ground shadow onto the dark timber veranda
+		if not pressed:
+			var sh := PackedVector2Array([
+				Vector2(x0 + cut, y0 + 4.0), Vector2(x1 - cut, y0 + 4.0),
+				Vector2(x1 + 1.0, y0 + cut + 4.0), Vector2(x1 + 1.0, y1 - cut + 4.0),
+				Vector2(x1 - cut, y1 + 4.0), Vector2(x0 + cut, y1 + 4.0),
+				Vector2(x0 - 1.0, y1 - cut + 4.0), Vector2(x0 - 1.0, y0 + cut + 4.0),
+			])
+			RenderingServer.canvas_item_add_polygon(to_canvas_item, sh, PackedColorArray([Color(0.03, 0.015, 0.01, 0.48)]))
+
+		# Octagonal notched Edo wooden travel pass silhouette (通行手形)
+		var base_top := Color("ba4734") if hovered else (Color("85291c") if pressed else Color("a43928"))
+		var base_bot := Color("943121") if hovered else (Color("6b1e14") if pressed else Color("7e2619"))
+		var poly := PackedVector2Array([
+			Vector2(x0 + cut, y0), Vector2(x1 - cut, y0),
+			Vector2(x1, y0 + cut), Vector2(x1, y1 - cut),
+			Vector2(x1 - cut, y1), Vector2(x0 + cut, y1),
+			Vector2(x0, y1 - cut), Vector2(x0, y0 + cut),
+		])
+		RenderingServer.canvas_item_add_polygon(to_canvas_item, poly, PackedColorArray([base_top]))
+
+		# Lower lacquer depth shade & subtle horizontal carved wood grain
+		var mid_y := floorf(y0 + h * 0.52)
+		var lo_poly := PackedVector2Array([
+			Vector2(x0, mid_y), Vector2(x1, mid_y),
+			Vector2(x1, y1 - cut), Vector2(x1 - cut, y1),
+			Vector2(x0 + cut, y1), Vector2(x0, y1 - cut),
+		])
+		RenderingServer.canvas_item_add_polygon(to_canvas_item, lo_poly, PackedColorArray([base_bot]))
+		for g_idx in 3:
+			var gy := floorf(y0 + 7.0 + float(g_idx) * ((h - 14.0) / 2.2))
+			RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(x0 + 12.0, gy, maxf(8.0, w - 24.0), 1.0), Color(0.18, 0.05, 0.03, 0.12))
+
+		# Carved gilded inner scroll rule (top & bottom brass inlay bars, zero outer wireframe!)
+		var brass := Color("f5d98e") if hovered else Color("d8b263")
+		RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(x0 + cut + 4.0, y0 + 2.0, w - (cut + 4.0) * 2.0, 1.5), Color(brass.r, brass.g, brass.b, 0.65 if not pressed else 0.30))
+		RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(x0 + cut + 4.0, y1 - 3.5, w - (cut + 4.0) * 2.0, 1.5), Color(0.24, 0.07, 0.04, 0.55))
+
+		# Left & right decorative brass travel-pass cord eyelets & miniature gold studs (左右铜铆钉与系孔)
+		var cy := floorf(y0 + h * 0.5)
+		for side_x in [x0 + 14.0, x1 - 14.0]:
+			# Tiny gilded diamond stud
+			var dm := PackedVector2Array([
+				Vector2(side_x, cy - 3.5), Vector2(side_x + 3.5, cy),
+				Vector2(side_x, cy + 3.5), Vector2(side_x - 3.5, cy),
+			])
+			RenderingServer.canvas_item_add_polygon(to_canvas_item, dm, PackedColorArray([Color(brass.r, brass.g, brass.b, 0.88)]))
+			RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(side_x - 1.0, cy - 1.0, 2.0, 2.0), Color("5c2015"))
+
+		# Subtle warm sheen on top chamfer when resting/hovered; recessed top shadow on press
+		if pressed:
+			RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(x0 + cut, y0, w - cut * 2.0, 2.0), Color(0.12, 0.03, 0.02, 0.45))
+		else:
+			RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(x0 + cut, y0, w - cut * 2.0, 1.5), Color(1.0, 0.92, 0.74, 0.42 if hovered else 0.26))
+
+
+func _style_journey_pass_button(button: Button) -> void:
+	for pair in [["normal", "normal"], ["hover", "hover"], ["pressed", "pressed"], ["hover_pressed", "pressed"]]:
+		var st := JourneyPassStyle.new()
+		st.state = pair[1]
+		st.content_margin_left = 28.0
+		st.content_margin_right = 28.0
+		st.content_margin_top = 7.0
+		st.content_margin_bottom = 8.0
+		button.add_theme_stylebox_override(pair[0], st)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UI.Typography.apply(button, &"heading")
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color("fdf3dc"))
+	button.add_theme_color_override("font_hover_color", Color("fff9ea"))
+	button.add_theme_color_override("font_focus_color", Color("fdf3dc"))
+	button.add_theme_color_override("font_pressed_color", Color("ebd6ad"))
+	button.add_theme_color_override("font_hover_pressed_color", Color("ebd6ad"))
+	button.add_theme_color_override("font_outline_color", Color(0.22, 0.06, 0.03, 0.55))
+	button.add_theme_constant_override("outline_size", 1)
+
+
 func _style_seal_ok_button(button: Button, danger := false) -> void:
 	var bg := "b03a2a" if danger else "9e4232"
 	var hov := "c44634" if danger else "b44e3c"
@@ -271,22 +378,31 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 	_title_label.add_theme_color_override("font_color", SEAL_RED if danger else INK)
 	UI.Typography.apply(_title_label, &"heading")
 	_title_label.add_theme_font_size_override("font_size", 19)
-	_style_seal_ok_button(_ok_btn, danger)
+	if receipt:
+		_style_journey_pass_button(_ok_btn)
+	else:
+		_ok_btn.add_theme_constant_override("outline_size", 0)
+		_style_seal_ok_button(_ok_btn, danger)
 
-	# Switch cleanly between Full-Bleed Postcard Mode (Offline Receipt) and Handmade Letter Mode (Standard)
-	_postcard_slot.visible = receipt
+	# Switch cleanly between Full-Bleed Living Courtyard Mode (Offline Receipt) and Handmade Letter Mode (Standard)
+	# Top-right × button is hidden on Offline Receipt — pure sky + Journey Pass CTA / Esc closes cleanly!
+	_backdrop_host.visible = receipt
+	_scene_window_spacer.visible = receipt
+	_close_overlay.visible = false
 	_header_row.visible = not receipt
 	_footer_rule.visible = not receipt
 
 	var sheet_style: StyleBoxFlat = _frame.get_theme_stylebox("panel")
 	if sheet_style != null:
 		if receipt:
-			sheet_style.set_corner_radius_all(2)
+			sheet_style.bg_color = Color("1f1712")
+			sheet_style.set_corner_radius_all(3)
 			sheet_style.content_margin_left = 0.0
 			sheet_style.content_margin_right = 0.0
 			sheet_style.content_margin_top = 0.0
-			sheet_style.content_margin_bottom = 14.0
+			sheet_style.content_margin_bottom = 12.0
 		else:
+			sheet_style.bg_color = PAPER_BG
 			sheet_style.set_corner_radius_all(4)
 			sheet_style.content_margin_left = 26.0
 			sheet_style.content_margin_right = 26.0
@@ -297,19 +413,21 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 		_actions_spacer.visible = not receipt
 
 	if receipt:
-		if is_instance_valid(_receipt) and _receipt.get("vignette") != null:
-			_postcard_slot.custom_minimum_size = Vector2(0.0, _receipt.vignette.custom_minimum_size.y)
-		_body_margin.add_theme_constant_override("margin_left", 24)
-		_body_margin.add_theme_constant_override("margin_right", 24)
-		_body_margin.add_theme_constant_override("margin_top", 4)
+		var scene_h := 162.0
+		if is_instance_valid(_receipt) and _receipt.has_method("scene_crown_height"):
+			scene_h = float(_receipt.scene_crown_height())
+		_scene_window_spacer.custom_minimum_size = Vector2(0.0, scene_h)
+		_body_margin.add_theme_constant_override("margin_left", 16)
+		_body_margin.add_theme_constant_override("margin_right", 16)
+		_body_margin.add_theme_constant_override("margin_top", 0)
 		_body_margin.add_theme_constant_override("margin_bottom", 0)
 		_footer_margin.add_theme_constant_override("margin_left", 24)
 		_footer_margin.add_theme_constant_override("margin_right", 24)
 		_footer_margin.add_theme_constant_override("margin_top", 2)
 		_footer_margin.add_theme_constant_override("margin_bottom", 0)
-		_root_col.add_theme_constant_override("separation", 6)
+		_root_col.add_theme_constant_override("separation", 4)
 		_actions_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		_ok_btn.custom_minimum_size = Vector2(138, 34)
+		_ok_btn.custom_minimum_size = Vector2(174, 38)
 	else:
 		_body_margin.add_theme_constant_override("margin_left", 0)
 		_body_margin.add_theme_constant_override("margin_right", 0)
@@ -352,36 +470,51 @@ func _draw_dialog_shadow() -> void:
 	WindowShadow.draw_elevation(_margin, r, 2.0 if _is_receipt else 4.0, 14.0, Vector2(0.0, 5.0), 0.28, 4.0, 0.20, 0.24)
 
 
+func _on_courtyard_window_input(event: InputEvent) -> void:
+	if not _is_receipt or not is_instance_valid(_receipt) or _receipt.get("vignette") == null:
+		return
+	var vig: Control = _receipt.vignette
+	if vig.has_method("handle_courtyard_input"):
+		var global_pos := _scene_window_spacer.global_position
+		var offset := global_pos - vig.global_position
+		if vig.handle_courtyard_input(event, offset):
+			_scene_window_spacer.accept_event()
+
+
 func _draw_letter_surface() -> void:
 	if not is_instance_valid(_frame):
 		return
 	var s := _frame.size
 	if s.x < 24.0 or s.y < 24.0:
 		return
+	if _is_receipt:
+		# Subtle sunlit top timber bevel along the full-bleed Edo courtyard diorama frame
+		_frame.draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 1.0), Color(0.95, 0.85, 0.66, 0.24))
+		return
 	# Authentic handmade washi fiber grain across the entire paper sheet
-	_frame.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.95, 0.90, 0.78, 0.24))
-	if not _is_receipt:
-		_frame.draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 1.0), Color(1.0, 0.99, 0.96, 0.85))
-		var brow_a := 0.82 if _brow_color == SEAL_RED else 0.52
-		_frame.draw_rect(Rect2(1.0, 0.0, s.x - 2.0, 2.5), Color(_brow_color.r, _brow_color.g, _brow_color.b, brow_a))
+	UI.draw_washi_grain(_frame, Rect2(Vector2.ZERO, s), 0.24)
+	_frame.draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 1.0), Color(1.0, 0.99, 0.96, 0.85))
+	var brow_a := 0.82 if _brow_color == SEAL_RED else 0.52
+	_frame.draw_rect(Rect2(1.0, 0.0, s.x - 2.0, 2.5), Color(_brow_color.r, _brow_color.g, _brow_color.b, brow_a))
 
 
 func _draw_postcard_footer_flourish() -> void:
 	if not _is_receipt or not is_instance_valid(_footer_margin) or not is_instance_valid(_ok_btn):
 		return
 	var s := _footer_margin.size
-	var btn_w := maxf(_ok_btn.size.x, 138.0)
+	var btn_w := maxf(_ok_btn.size.x, 148.0)
 	var mid_y := floorf(s.y * 0.5)
 	var gap := btn_w * 0.5 + 16.0
 	var cx := s.x * 0.5
 	var left_end := cx - gap
 	var right_start := cx + gap
+	# Warm gilded-cedar & vermilion brush flourishes over the dark hearth-lit foreground veranda
 	if left_end > 36.0:
-		_footer_margin.draw_rect(Rect2(28.0, mid_y, left_end - 28.0, 1.0), Color(0.55, 0.44, 0.32, 0.20))
-		_footer_margin.draw_rect(Rect2(left_end - 3.0, mid_y - 1.0, 3.0, 3.0), Color(0.66, 0.24, 0.17, 0.36))
+		_footer_margin.draw_rect(Rect2(24.0, mid_y, left_end - 24.0, 1.0), Color(0.86, 0.72, 0.48, 0.26))
+		_footer_margin.draw_rect(Rect2(left_end - 3.0, mid_y - 1.0, 3.0, 3.0), Color(0.90, 0.44, 0.28, 0.62))
 	if s.x - right_start > 36.0:
-		_footer_margin.draw_rect(Rect2(right_start, mid_y, (s.x - 28.0) - right_start, 1.0), Color(0.55, 0.44, 0.32, 0.20))
-		_footer_margin.draw_rect(Rect2(right_start, mid_y - 1.0, 3.0, 3.0), Color(0.66, 0.24, 0.17, 0.36))
+		_footer_margin.draw_rect(Rect2(right_start, mid_y, (s.x - 24.0) - right_start, 1.0), Color(0.86, 0.72, 0.48, 0.26))
+		_footer_margin.draw_rect(Rect2(right_start, mid_y - 1.0, 3.0, 3.0), Color(0.90, 0.44, 0.28, 0.62))
 
 
 func _queue_fade_redraw() -> void:
@@ -398,8 +531,9 @@ func _draw_scroll_fade() -> void:
 	var s := _scroll_fade.size
 	if s.x < 10.0 or s.y < 4.0:
 		return
+	var fade_col := Color("1f1712") if _is_receipt else PAPER_BG
 	for i in range(6):
 		var frac := float(i + 1) / 6.0
 		var y0 := s.y * (float(i) / 6.0)
 		var h0 := ceilf(s.y / 6.0) + 0.5
-		_scroll_fade.draw_rect(Rect2(0.0, y0, s.x, h0), Color(PAPER_BG.r, PAPER_BG.g, PAPER_BG.b, frac * frac * 0.94))
+		_scroll_fade.draw_rect(Rect2(0.0, y0, s.x, h0), Color(fade_col.r, fade_col.g, fade_col.b, frac * frac * 0.92))

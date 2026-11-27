@@ -9,6 +9,7 @@ const LightRig=preload("res://scripts/views/expedition_light_rig.gd")
 const World=preload("res://scripts/views/expedition_world.gd")
 const Aprons=preload("res://scripts/views/expedition_ground_aprons.gd")
 const Leaves=preload("res://scripts/views/expedition_leaves.gd")
+const LivingFx=preload("res://scripts/views/expedition_living_fx.gd")
 const Biomes=preload("res://scripts/views/expedition_biomes.gd")
 const STEP:=196.0
 const MARGIN:=86.0
@@ -45,6 +46,7 @@ var biomes:=Biomes.new()
 var world: Node2D
 var ground_aprons: Node2D
 var foundation_fringe: Node2D
+var living_fx: Node2D
 var leaves: Node2D
 var _spares: Array[Button]=[]
 var _indices: Dictionary={}
@@ -89,6 +91,7 @@ func _ready() -> void:
 	_foreground=ColorRect.new();_foreground.name="ForegroundMist";_foreground.z_index=2
 	_foreground.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_mist.shader=MIST;_foreground.material=_mist;add_child(_foreground)
+	light_rig.register(_mist)
 	_air_scenery = Scenery.new()
 	_air_scenery.name = "NearSceneryAndAir"
 	_air_scenery.view = self
@@ -96,11 +99,16 @@ func _ready() -> void:
 	_air_scenery.z_index = 3
 	_air_scenery.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_air_scenery)
+	living_fx=LivingFx.new();living_fx.view=self;living_fx.name="LivingEcosystemFx";living_fx.z_index=4;add_child(living_fx)
 	leaves=Leaves.new();leaves.view=self;leaves.name="WindborneLeaves";leaves.z_index=5;add_child(leaves)
 	empty.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	resized.connect(_arrange);visibility_changed.connect(_visibility_changed)
 	get_window().focus_exited.connect(_finish_gesture)
 	_rebuild()
+	_sync_process()
+
+func _sync_process() -> void:
+	set_process(is_visible_in_tree() and motion_enabled)
 
 func set_motion_enabled(value: bool) -> void:
 	motion_enabled=value
@@ -109,8 +117,11 @@ func set_motion_enabled(value: bool) -> void:
 		_cancel_smooth_scroll()
 	for marker in markers:marker.set_motion_enabled(value)
 	for marker in _spares:marker.set_motion_enabled(value)
+	_sync_process()
 func _process(delta: float) -> void:
-	if not is_visible_in_tree() or not motion_enabled:return
+	if not is_visible_in_tree() or not motion_enabled:
+		set_process(false)
+		return
 	var dt := minf(delta, 0.1)
 	if not _pointer_down and absf(_scroll_velocity) > 6.0:
 		var prev := scroll_offset
@@ -145,6 +156,7 @@ func set_environment_time(value: float) -> void:
 	for marker in markers:marker.set_environment_time(_clock)
 	_ground_scenery.queue_redraw()
 	_air_scenery.queue_redraw()
+	if living_fx != null: living_fx.queue_redraw()
 	leaves.queue_redraw();ground_aprons.queue_redraw();foundation_fringe.queue_redraw()
 	light_rig.update(_clock,scroll_offset,markers,global_position)
 	world.update_animation(_clock)
@@ -197,7 +209,7 @@ func _rebuild() -> void:
 func _arrange() -> void:
 	if _backdrop==null:return
 	_backdrop.position=Vector2.ZERO;_backdrop.size=size
-	_foreground.size=size;_landscape.set_shader_parameter("extent",size)
+	_foreground.size=size;_landscape.set_shader_parameter("extent",size);_mist.set_shader_parameter("extent",size)
 	map_rect=Rect2(Vector2.ZERO,size.max(Vector2.ONE))
 	if background!=null:
 		var factor:=minf(size.x/background.get_width(),size.y/background.get_height())
@@ -372,6 +384,10 @@ func _sync_visible() -> void:
 		if not marker.interaction_held:marker.set_pressed_no_signal(marker.selected)
 		marker.world_x = route_point(i).x
 		marker.world_y = route_point(i).y
+		var reg_idx: int = biomes.dominant(marker.world_x)
+		var reg_info: Dictionary = biomes.region(reg_idx)
+		marker.region_index = reg_idx
+		marker.region_night = float(reg_info.get("night", 0.0))
 		light_rig.register(marker.ink_material);light_rig.register(marker.shadow_material)
 		marker.size=marker_size()
 		marker.set_motion_enabled(motion_enabled)
@@ -389,6 +405,7 @@ func _sync_visible() -> void:
 	queue_redraw()
 	_ground_scenery.queue_redraw()
 	_air_scenery.queue_redraw()
+	if living_fx != null: living_fx.queue_redraw()
 	leaves.queue_redraw();ground_aprons.queue_redraw();foundation_fringe.queue_redraw()
 	light_rig.update(_clock,scroll_offset,markers,global_position)
 	world.arrange()
@@ -405,6 +422,7 @@ func _focus_marker(marker: Button) -> void:
 	if not _pointer_down:ensure_location_visible(str(marker.get_meta("location_id","")))
 func _visibility_changed() -> void:
 	if not is_visible_in_tree():_finish_gesture()
+	_sync_process()
 
 func _pointer_over_map(at: Vector2) -> bool:
 	if not get_global_rect().has_point(at):
@@ -512,6 +530,89 @@ func route_points(index: int) -> PackedVector2Array:
 		points.append(a*s*s*s+first*3*s*s*t+second*3*s*t*t+b*t*t*t)
 	return points
 
+func _draw_terrain_road(points: PackedVector2Array, r_idx: int, night: float, active: bool, cleared: bool) -> void:
+	var underside := PackedVector2Array()
+	for point in points:
+		underside.append(point + Vector2(0, 1.8))
+	draw_polyline(underside, Color(0.08, 0.07, 0.10, 0.30 if night > 0.4 else 0.22), 4.8, false)
+
+	match r_idx:
+		3:
+			# 苇泽：高脚木栈道（双侧木桁 + 横向木板 + 下探短木桩）
+			draw_polyline(points, Color("5a4430cc"), 4.6, false)
+			draw_polyline(points, Color("9a7954dd"), 2.4, false)
+			for i in range(1, points.size() - 1, 2):
+				var p := points[i]
+				var dir := (points[i + 1] - points[i - 1]).normalized()
+				var n := Vector2(-dir.y, dir.x)
+				draw_line((p - n * 3.2).round(), (p + n * 3.2).round(), Color("4a3624dd"), 1.3)
+				if i % 4 == 1:
+					draw_line((p + Vector2(0, 2.0)).round(), (p + Vector2(0, 6.5)).round(), Color("3e2f20bb"), 1.2)
+		4, 5:
+			# 菌窟 / 晶洞：矿道枕木 + 双平行铁轨
+			var rail_col := Color("6ec9bcdd") if r_idx == 4 else Color("82c4f6dd")
+			var tie_col := Color("4a382bcc")
+			for i in range(1, points.size() - 1, 2):
+				var p := points[i]
+				var dir := (points[i + 1] - points[i - 1]).normalized()
+				var n := Vector2(-dir.y, dir.x)
+				draw_line((p - n * 3.4).round(), (p + n * 3.4).round(), tie_col, 1.5)
+			var rail_a := PackedVector2Array()
+			var rail_b := PackedVector2Array()
+			for i in points.size():
+				var dir := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized()
+				var n := Vector2(-dir.y, dir.x)
+				rail_a.append(points[i] - n * 1.4)
+				rail_b.append(points[i] + n * 1.4)
+			draw_polyline(rail_a, rail_col, 1.1, false)
+			draw_polyline(rail_b, rail_col, 1.1, false)
+		6, 7:
+			# 霜林 / 雪岭：雪地踏径 + 朱顶木质引路桩
+			draw_polyline(points, Color("c4d4e2bb"), 3.8, false)
+			draw_polyline(points, Color("eef6fccc"), 1.8, false)
+			for i in range(3, points.size() - 2, 5):
+				var p := points[i].round()
+				draw_rect(Rect2(p.x - 1.0, p.y - 6.0, 2.0, 6.0), Color("5e422ecc"))
+				draw_rect(Rect2(p.x - 1.0, p.y - 7.0, 2.0, 2.0), Color("cc4434ee"))
+		8, 9:
+			# 岩谷 / 古垒：黑玄岩石道 + 铁柱与暖火缝光
+			draw_polyline(points, Color("3c302ecc"), 4.2, false)
+			draw_polyline(points, Color("7e665ecc"), 2.0, false)
+			for i in range(2, points.size() - 1, 3):
+				var p := points[i].round()
+				draw_rect(Rect2(p.x - 1.0, p.y - 1.0, 2.0, 2.0), Color("f28b3c99"))
+		1:
+			# 秋原：打包黄土驿道 + 古道木桩
+			draw_polyline(points, Color("d4b684aa"), 4.0, false)
+			draw_polyline(points, Color("b88b5499"), 1.6, false)
+			for i in range(4, points.size() - 2, 6):
+				var p := points[i].round()
+				draw_rect(Rect2(p.x - 1.0, p.y - 5.0, 2.0, 5.0), Color("6b492bcc"))
+		_:
+			# 风林 / 古迹：切石古参道（石畳）
+			var base_col := Color("d6c8a8aa").lerp(Color("9aa9c4aa"), night * 0.78)
+			var joint_col := Color("6a5c4688").lerp(Color("34446299"), night * 0.78)
+			draw_polyline(points, base_col, 3.8, false)
+			for i in range(1, points.size() - 1, 2):
+				var p := points[i]
+				var dir := (points[i + 1] - points[i - 1]).normalized()
+				var n := Vector2(-dir.y, dir.x)
+				draw_line((p - n * 2.0).round(), (p + n * 2.0).round(), joint_col, 1.0)
+
+	# 选中关 / 已通关状态光效叠层（轻盈不遮掩地形路基）
+	var active_col := Color("b84432cc").lerp(Color("f5c262dd"), night * 0.76)
+	var clear_col := Color("c49c5688").lerp(Color("e2be7299"), night * 0.68)
+	if active:
+		for step in range(0, points.size() - 2, 2):
+			draw_polyline(points.slice(step, step + 2), active_col, 2.0, false)
+		for particle in range(3):
+			var progress := fmod(_clock * .18 + float(particle) / 3.0, 1.0) * (points.size() - 1)
+			var start := mini(int(progress), points.size() - 2)
+			var at := points[start].lerp(points[start + 1], fmod(progress, 1.0)).round()
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), Color("ffe69e"))
+	elif cleared:
+		draw_polyline(points, clear_col, 1.2, false)
+
 func _draw() -> void:
 	if locations.is_empty():return
 	var interval:=visible_indices(2)
@@ -520,20 +621,6 @@ func _draw() -> void:
 		var destination: Dictionary = locations[index]
 		var cleared := bool(destination.get("cleared", false))
 		var active := str(destination.id) == selected_id
-		var underside := PackedVector2Array()
-		for point in points:underside.append(point + Vector2(0, 1.5))
-		draw_polyline(underside, Color(.22, .16, .11, .20), 4.0, false)
-		draw_polyline(points, Color("d4c4a288"), 2.5, false)
-		if active:
-			for step in range(0, points.size() - 2, 2):
-				draw_polyline(points.slice(step, step + 2), Color("b04635cc"), 2.0, false)
-			for particle in range(3):
-				var progress := fmod(_clock * .18 + float(particle) / 3.0, 1.0) * (points.size() - 1)
-				var start := mini(int(progress), points.size() - 2)
-				var at := points[start].lerp(points[start + 1], fmod(progress, 1.0)).round()
-				draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), Color("f6d282"))
-		elif cleared:
-			draw_polyline(points, Color("b8986280"), 1.2, false)
-		else:
-			for step in range(0, points.size() - 2, 3):
-				draw_polyline(points.slice(step, step + 2), Color("8e7e6466"), 1.0, false)
+		var r_idx: int = biomes.dominant(route_point(index).x)
+		var night := float(biomes.region(r_idx).get("night", 0.0))
+		_draw_terrain_road(points, r_idx, night, active, cleared)

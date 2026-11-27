@@ -1,0 +1,161 @@
+extends RefCounted
+## Architectural contracts for unified low-level UI foundations:
+## UIIcons (single icon registry, dual-surface adapter & widget factory),
+## UIResources (Glossary-backed presentation metadata), and UI sky/washi primitives.
+
+const UI = preload("res://scripts/views/ui_theme.gd")
+const UIIconsRef = preload("res://scripts/views/ui_icons.gd")
+const UIResourcesRef = preload("res://scripts/views/ui_resources.gd")
+const IconPlayer = preload("res://scripts/views/icon_animation_player.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const AchievementContract = preload("res://scripts/contracts/achievement_contract.gd")
+const Dock = preload("res://scenes/camp/camp_dock.tscn")
+const SkyRibbon = preload("res://scripts/views/sky_hover_ribbon.gd")
+const CampTopbarRibbonsRef = preload("res://scripts/views/camp_topbar_ribbons.gd")
+const AlmanacPageRef = preload("res://scripts/views/almanac_page.gd")
+const AlmanacChromeRef = preload("res://scripts/views/almanac_chrome.gd")
+const AlmanacChronicleRef = preload("res://scripts/views/almanac_chronicle_overlay.gd")
+const AlmanacForecastRef = preload("res://scripts/views/almanac_forecast_view.gd")
+const Calendar = preload("res://scripts/views/camp_calendar.gd")
+
+
+func run(tree: SceneTree, check: Callable) -> void:
+	# 1. Single source of truth for UI icon registry (UI.ICONS aliases UIIcons.SYMBOLS)
+	check.call(UI.ICONS == UIIconsRef.SYMBOLS and UI.Icons == UIIconsRef, "arch: UI.ICONS aliases canonical UIIcons.SYMBOLS registry")
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/catalog.json")).icons
+	var svg_keys := catalog.keys().filter(func(k): return str(catalog[k].source).ends_with(".svg"))
+	check.call(UIIconsRef.SYMBOLS.size() == svg_keys.size() and svg_keys.all(func(k): return UIIconsRef.has_symbol(str(k))), "arch: UIIcons.SYMBOLS covers 100%% of registered SVG catalog symbols (%d)" % svg_keys.size())
+
+	# 2. Unified resolver handles SVG symbols, resource key aliases, 32x32 ItemIcons, and neighbor keepsakes
+	check.call(UIIconsRef.resource_symbol("gold") == "coin" and UIIconsRef.resource_symbol("metals") == "metal", "arch: UIIcons maps canonical resource keys to icon symbols")
+	check.call(UIIconsRef.resolve("gold") == UIIconsRef.get_texture("coin") and UIIconsRef.resolve("metals") == UIIconsRef.get_texture("metal"), "arch: UIIcons.resolve aliases resource keys cleanly")
+	var item_light := UIIconsRef.resolve("uji_tea_box", &"light")
+	var item_dark := UIIconsRef.resolve("uji_tea_box", &"dark")
+	check.call(item_light != null and item_dark != null and item_dark != item_light, "arch: UIIcons.resolve supports ItemIcons with cached dark-surface adaptation")
+	check.call(UIIconsRef.has_any("uji_tea_box") and UIIconsRef.has_any("gold") and UIIconsRef.has_any("settings"), "arch: UIIcons.has_any spans symbols, resource aliases, and item icons")
+	for stage in [AchievementContract.STAGE_ALL, AchievementContract.STAGE_CAMP, AchievementContract.STAGE_TRAINING, AchievementContract.STAGE_JOURNEY, AchievementContract.STAGE_SEASONS, AchievementContract.STAGE_SECRET]:
+		check.call(UIIconsRef.achievement_category(stage) != null, "arch: UIIcons centralizes achievement category icon: %d" % stage)
+
+	# 3. Canonical reverse symbol lookup parity (raw SVG + dark-surface ImageTexture + IconAnimationPlayer)
+	var coin_light := UIIconsRef.get_texture("coin", &"light")
+	var coin_dark := UIIconsRef.get_texture("coin", &"dark_color")
+	check.call(UIIconsRef.symbol_of(coin_light) == "coin" and UIIconsRef.symbol_of(coin_dark) == "coin", "arch: UIIcons.symbol_of resolves both light SVG and dark cached textures")
+	check.call(IconPlayer.symbol_for(coin_light) == "coin" and IconPlayer.symbol_for(coin_dark) == "coin", "arch: IconAnimationPlayer.symbol_for delegates cleanly to UIIcons.symbol_of")
+
+	# 4. One-line crisp icon widget factory & button binder (including custom procedural textures)
+	var rect := UI.icon_rect("gold", 16, &"dark_color", true)
+	check.call(rect.custom_minimum_size == Vector2(16, 16) and rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and rect.mouse_filter == Control.MOUSE_FILTER_IGNORE and rect.texture == coin_dark, "arch: UI.icon_rect creates crisp pixel-aligned dark-surface TextureRect in one call")
+	rect.free()
+	var custom_rect := UI.texture_rect(coin_light, 28, true)
+	check.call(custom_rect.custom_minimum_size == Vector2(28, 28) and custom_rect.texture == coin_light and custom_rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and custom_rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and custom_rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and custom_rect.mouse_filter == Control.MOUSE_FILTER_IGNORE, "arch: UI.texture_rect wraps arbitrary pixel textures with uniform nearest-neighbor layout")
+	custom_rect.free()
+	var btn := Button.new()
+	UI.button_icon(btn, "settings", 16, &"dark_color")
+	check.call(btn.icon == UI.icon("settings", &"dark_color") and btn.get_theme_constant("icon_max_width") == 16 and btn.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "arch: UI.button_icon applies dual-surface crisp pixel icon cleanly")
+	btn.free()
+
+	# 5. Unified UIResources synced 100% with Glossary (zero terminology drift!)
+	check.call(UI.Resources == UIResourcesRef and UIResourcesRef.ORDER == Glossary.RESOURCE_ORDER, "arch: UI.Resources matches canonical Glossary.RESOURCE_ORDER")
+	var res_entries := UIResourcesRef.entries()
+	check.call(res_entries.size() == Glossary.RESOURCE_ORDER.size(), "arch: UIResources.entries covers every resource in Glossary")
+	for entry in res_entries:
+		var key := String(entry.key)
+		check.call(String(entry.name) == Glossary.resource_name(key) and String(entry.tip) == String(Glossary.RESOURCE_SHORT_TIPS[key]), "arch: UIResources entry stays synced with Glossary for " + key)
+		check.call(UIResourcesRef.icon(key) == UIIconsRef.resource(key), "arch: UIResources.icon delegates to UIIcons.resource for " + key)
+	check.call(UIResourcesRef.compact(12500) == "12.5K" and UIResourcesRef.exact(12500) == "12,500", "arch: UIResources delegates number formatting to CopyFormat")
+
+	# 6. Shared sky-ink & washi primitives
+	var lbl := Label.new()
+	UI.apply_sky_ink(lbl, UI.SKY_INK, 12)
+	check.call(lbl.get_theme_color("font_color").is_equal_approx(UI.SKY_INK) and lbl.get_theme_constant("outline_size") == 1 and lbl.get_theme_constant("shadow_offset_y") == 1 and lbl.get_theme_font_size("font_size") == 12, "arch: UI.apply_sky_ink configures unified floating sky-ink readability")
+	lbl.free()
+	var slip := UI.sky_slip()
+	check.call(slip.border_width_top == 1 and slip.border_width_left == 0 and slip.border_width_bottom == 0, "arch: UI.sky_slip returns canonical borderless smoked-ink veil")
+	var hairline := UI.sky_hairline()
+	check.call(hairline.custom_minimum_size == Vector2(1, 24) and hairline.get_child_count() == 1, "arch: UI.sky_hairline builds centered whisper sky divider")
+	hairline.free()
+	check.call(UI.WASHI_TEX != null and UI.WASHI_TEX.get_width() > 0, "arch: UI.WASHI_TEX provides single shared handmade washi grain texture")
+
+	# 7. CampDock consumes canonical Glossary terms via UI.Resources (no stale 晶尘/圣灰/琥珀脂 drift!)
+	var dock := Dock.instantiate()
+	tree.root.add_child(dock)
+	await tree.process_frame
+	var dust_tip: String = dock.refs.dust.tooltip_text
+	var ash_tip: String = dock.refs.ash.tooltip_text
+	var amber_tip: String = dock.refs.amber.tooltip_text
+	check.call(dust_tip.contains("星尘") and ash_tip.contains("灵灰") and amber_tip.contains("琥珀"), "arch: CampDock tooltips consume canonical Glossary terms via UI.Resources")
+	dock.queue_free()
+	await tree.process_frame
+
+	# 8. Migrated core pages stay free of duplicated WASHI_TEX preloads & hardcoded RESOURCE_SPECS tables
+	for migrated in [
+		"res://scripts/views/bag_page.gd",
+		"res://scripts/views/shop_page.gd",
+		"res://scripts/views/shop_craft_chrome.gd",
+		"res://scripts/views/codex_items_spread.gd",
+		"res://scripts/views/codex_book_chrome.gd",
+		"res://scripts/views/almanac_page.gd",
+		"res://scripts/views/camp_management.gd",
+		"res://scripts/views/roster_page.gd",
+		"res://scripts/views/offline_receipt.gd",
+		"res://scripts/views/camp_recruit_dossier.gd",
+	]:
+		var src := FileAccess.get_file_as_string(migrated)
+		check.call(not src.contains("const WASHI_TEX") and not src.contains("const RESOURCE_SPECS") and not src.contains("UI.ICONS.get("), "arch: migrated view uses unified UI.Icons/UI.Resources/UI.draw_washi_grain: " + migrated.get_file())
+
+	# 9. Modular extraction contracts: SkyHoverRibbon + CampTopbarRibbons
+	var ribbon := SkyRibbon.new()
+	ribbon.configure("TestRibbon", 26.0, 24.0, 160.0, 4)
+	ribbon.arrange_in(400.0, 390.0)
+	ribbon.visible = true
+	var trig := Rect2(310.0, 4.0, 80.0, 22.0)
+	check.call(ribbon.get_theme_stylebox("panel") is StyleBoxEmpty and ribbon.position == Vector2(230.0, 26.0) and ribbon.size == Vector2(160.0, 24.0), "arch: SkyHoverRibbon arranges right-aligned boxless Row 2 cleanly inside bounds")
+	check.call(ribbon.contains_hover_bridge(Vector2(290.0, 24.0), trig) and not ribbon.contains_hover_bridge(Vector2(10.0, 10.0), trig), "arch: SkyHoverRibbon supports diagonal hover-bridge grace without false positives")
+	var action_btn := SkyRibbon.make_action_button("设置", "提示", false, Callable())
+	check.call(action_btn.text == "设置" and action_btn.get_theme_stylebox("normal") is StyleBoxEmpty and action_btn.get_theme_stylebox("hover") is StyleBoxFlat, "arch: SkyHoverRibbon.make_action_button produces canonical boxless sky-ink button")
+	action_btn.free()
+	ribbon.free()
+
+	var dock_ribbons := Dock.instantiate()
+	tree.root.add_child(dock_ribbons)
+	await tree.process_frame
+	check.call(dock_ribbons._topbar_ribbons is CampTopbarRibbonsRef and dock_ribbons._materials_popup is SkyRibbon and dock_ribbons._system_popup is SkyRibbon, "arch: CampDock delegates top-bar ribbons to CampTopbarRibbons + SkyHoverRibbon")
+	dock_ribbons._open_materials_ribbon()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	var consumed: bool = dock_ribbons._topbar_ribbons.handle_input(esc)
+	check.call(consumed and not dock_ribbons._materials_popup.visible and dock_ribbons._canopy_expand < 0.01, "arch: CampTopbarRibbons closes open ribbons cleanly on Escape")
+	dock_ribbons.queue_free()
+	await tree.process_frame
+
+	# 10. Modular extraction contracts: AlmanacChrome + AlmanacChronicleOverlay + AlmanacForecastView
+	check.call(AlmanacPageRef.FolioStyleBox == AlmanacChromeRef.FolioStyleBox and AlmanacPageRef.ForecastDayRow == AlmanacChromeRef.ForecastDayRow and AlmanacPageRef.PageFlipOverlay == AlmanacChromeRef.PageFlipOverlay, "arch: AlmanacPage preserves compatibility aliases to AlmanacChrome classes")
+	var overlay := AlmanacChronicleRef.new()
+	overlay.refresh({"phenomena": ["rainbow"], "occasions": ["new_year"], "terms": ["立春"]}, "phenomena")
+	check.call(overlay.grid.get_child_count() == Calendar.PHENOMENA_CATALOG.size() and overlay.count_label.text.begins_with("1 / "), "arch: AlmanacChronicleOverlay renders phenomena stamp grid standalone")
+	overlay.refresh({"phenomena": ["rainbow"], "occasions": ["new_year"], "terms": ["立春"]}, "occasions")
+	check.call(overlay.grid.get_child_count() == Calendar.OCCASIONS_CATALOG.size(), "arch: AlmanacChronicleOverlay switches to occasions stamp grid cleanly")
+	overlay.free()
+	check.call(AlmanacForecastRef.format_clock_min(510.0) == "08:30" and AlmanacForecastRef.format_clock_min(1440.0) == "00:00", "arch: AlmanacForecastView formats 24h clock minutes cleanly")
+	var almanac_lines := FileAccess.get_file_as_string("res://scripts/views/almanac_page.gd").split("\n").size()
+	var dock_lines := FileAccess.get_file_as_string("res://scripts/views/camp_dock.gd").split("\n").size()
+	check.call(almanac_lines < 2500 and dock_lines < 2300, "arch: almanac_page (%dL) and camp_dock (%dL) stay slimmed after modular extraction" % [almanac_lines, dock_lines])
+
+	# 11. Global :focus-visible gate, refined TooltipPanel & tactile hover styles
+	var theme := UI.create()
+	var tip_box := theme.get_stylebox("panel", "TooltipPanel")
+	var tip_col := theme.get_color("font_color", "TooltipLabel")
+	check.call(tip_box != null and String(tip_box.get("style_variant")) == "tooltip" and tip_col.get_luminance() > 0.80, "arch: TooltipPanel uses refined Edo dark-lacquer slip with crisp ivory TooltipLabel")
+	var btn_hov := theme.get_stylebox("hover", "Button")
+	var quiet_hov := theme.get_stylebox("hover", "QuietButton")
+	var tab_hov := theme.get_stylebox("hover", "TabButton")
+	var chk_hov := theme.get_stylebox("hover", "CheckButton")
+	check.call(String(btn_hov.get("style_variant")) == "button_hover" and String(quiet_hov.get("style_variant")) == "quiet_hover" and String(tab_hov.get("style_variant")) == "tab_hover" and String(chk_hov.get("style_variant")) == "check_hover", "arch: Button/QuietButton/TabButton/CheckButton expose dedicated hover StyleBox variants")
+	var prev_kb := UI.is_keyboard_focus_visible()
+	UI.set_keyboard_focus_visible(false)
+	var ring := UI.focus_ring()
+	check.call(not UI.is_keyboard_focus_visible() and String(ring.get("kind")) == "focus", "arch: UI.focus_ring uses SamuraiStyleBox gated by global keyboard_focus_visible")
+	UI.set_keyboard_focus_visible(true)
+	check.call(UI.is_keyboard_focus_visible(), "arch: UI.set_keyboard_focus_visible toggles keyboard focus visibility cleanly")
+	UI.set_keyboard_focus_visible(prev_kb)

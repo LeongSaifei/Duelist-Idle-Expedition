@@ -136,8 +136,7 @@ $save | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $path -Encoding UTF8
 - **`visual` 可以不写**。`_slots_block()` 对缺省 `visual` 是宽容的，读档时
   `Data.normalize_slots()` 会按职业给一张不撞车的图。**不要**为了补 `visual` 去抄 `VISUAL_POOLS`，
   抄错一个路径反而会被当成脏数据。
-- **`version` 必须等于 `CURRENT_VERSION`（当前 7）**。填小了会再走一次迁移（多跑一遍无害但没必要），
-  填大了会被"未来版本保护"直接拒绝读取，而且**不再自动保存**。
+- **`version` 不得大于 `CURRENT_VERSION`（现行 15）**。上方脚本以 v6→v7 为例将 `version` 写为 `7`，读档时 `_migrate()` 会自动顺延补齐 v8–v15 的新字段并升至 `15`（无害）；若填大于 `CURRENT_VERSION` 的值，会被"未来版本保护"直接拒绝读取，而且**不再自动保存**。
 
 补完之后按 A 里的命令换回主存档。
 

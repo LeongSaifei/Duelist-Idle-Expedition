@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 global uniform vec3 camp_daylight;
+global uniform vec2 camp_precipitation;
 uniform vec2 extent = vec2(80.0, 120.0);
 uniform vec2 light_pointer = vec2(0.0);
 uniform float elevation : hint_range(0.0, 1.0) = 0.0;
@@ -37,9 +38,15 @@ void fragment() {
 	if (shrine_daylight_strength > 0.001) {
 		float night = clamp(camp_daylight.x, 0.0, 1.0);
 		float twilight = clamp(camp_daylight.y, 0.0, 1.0);
-		float lantern = exp(-dot((uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4), (uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4)) * 2.6);
-		vec3 dusk_tint = mix(color, color * vec3(1.028, 0.985, 0.935), twilight * 0.55);
-		vec3 night_tint = mix(dusk_tint, dusk_tint * vec3(0.96, 0.94, 0.91) + vec3(0.032, 0.022, 0.008) * lantern, night * 0.58);
+		float is_dusk = smoothstep(-0.15, 0.15, camp_daylight.z);
+		float rain = clamp(camp_precipitation.x, 0.0, 1.0);
+		float snow = clamp(camp_precipitation.y, 0.0, 1.0);
+		float lantern = exp(-dot((uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4), (uv - vec2(0.5, 0.16)) * vec2(0.95, 1.4)) * 2.5);
+		vec3 twi_mul = mix(vec3(1.024, 0.994, 0.962), vec3(1.036, 0.980, 0.922), is_dusk);
+		vec3 dusk_tint = mix(color, color * twi_mul, twilight * 0.62);
+		dusk_tint = mix(dusk_tint, dusk_tint * vec3(0.968, 0.985, 1.014), rain * 0.36);
+		dusk_tint = mix(dusk_tint, dusk_tint * vec3(0.990, 1.004, 1.020), snow * 0.30);
+		vec3 night_tint = mix(dusk_tint, dusk_tint * vec3(0.955, 0.938, 0.910) + vec3(0.038, 0.026, 0.009) * lantern, night * 0.64);
 		color = mix(color, night_tint, shrine_daylight_strength);
 	}
 	// Paper thickness is a soft lower-plane shade, never an outlined selection.

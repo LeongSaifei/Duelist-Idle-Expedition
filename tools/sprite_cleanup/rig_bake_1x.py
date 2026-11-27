@@ -1,0 +1,1464 @@
+#!/usr/bin/env python3
+"""Option C v2 Production Engine: Single 1x Base Sprite + 2D Hierarchical Rig + #1-#26 House-Style VFX.
+
+Calibrated directly to the empirical visual DNA of the 26 original benchmark characters
+(#01 Berserker through #26 Colossus):
+  - 14-color muted dusky dark-fantasy palette (med_sat ~0.35, p90_sat <= 0.56, cool plum-slate shadows)
+  - Hard binary alpha (Alpha in {0, 255}, zero semi-transparent pixels)
+  - 4x EPX RotSprite pixel-art rotation (zero anti-aliasing blur, zero mixels)
+  - Grounded 0.0px foot-lock for Idle (8 FPS, zero ambient glitter clutter)
+  - Signature #02 Blademaster / #05 Warlord sweeping solid bone-ivory (#F2EACE) slash crescent
+    followed by a razor-thin waning sliver + #01 Berserker 1px elemental wisps
+  - #02 Blademaster 1-frame solid bone-ivory Hit silhouette
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from asset_paths import ROOT
+import build_batch_1x
+import migrate_vfx_1x
+import pixelize_1x
+import revise_pixel_1x
+
+HOUSE_IVORY: tuple[int, int, int, int] = (242, 234, 206, 255)
+HOUSE_INK: tuple[int, int, int, int] = (34, 28, 46, 255)
+HOUSE_DUST: tuple[int, int, int, int] = (146, 134, 124, 255)
+
+
+# ---------------------------------------------------------------------------
+# 1. #1-#26 House-Style Palette Harmonizer
+# ---------------------------------------------------------------------------
+
+def harmonize_to_house_style(
+    rgba: np.ndarray,
+    max_sat: float = 0.56,
+    sat_scale: float = 0.82,
+    shadow_tint: tuple[float, float, float] = (34.0, 28.0, 46.0),
+    n_colors: int = 14,
+    locked_palette: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Grade a 1x RGBA sprite into the #1-#26 muted dark-fantasy palette (returns graded_arr, palette_rgb)."""
+    out = rgba.copy()
+    occ = out[:, :, 3] > 127
+    if not np.any(occ):
+        pal = locked_palette if locked_palette is not None else np.zeros((0, 3), dtype=np.uint8)
+        return out, pal
+
+    rgb = out[occ, :3].astype(np.float32) / 255.0
+    cmax = rgb.max(axis=1)
+    cmin = rgb.min(axis=1)
+    delta = cmax - cmin
+    sat = np.where(cmax > 1e-5, delta / np.maximum(cmax, 1e-5), 0.0)
+    val = cmax
+
+    new_sat = np.minimum(max_sat, sat * sat_scale)
+    scale_s = np.where(sat > 1e-5, new_sat / np.maximum(sat, 1e-5), 1.0)
+    rgb_desat = val[:, None] - (val[:, None] - rgb) * scale_s[:, None]
+
+    luma = 0.299 * rgb_desat[:, 0] + 0.587 * rgb_desat[:, 1] + 0.114 * rgb_desat[:, 2]
+    dark_w = np.clip((0.28 - luma) / 0.28, 0.0, 1.0) * 0.36
+    st = np.array(shadow_tint, dtype=np.float32) / 255.0
+    rgb_graded = rgb_desat * (1.0 - dark_w[:, None]) + st[None, :] * dark_w[:, None]
+    rgb_graded = np.clip(rgb_graded * 0.97, 0.0, 1.0)
+    pix = np.rint(rgb_graded * 255.0).astype(np.uint8)
+
+    if locked_palette is not None and len(locked_palette) > 0:
+        pal_f = locked_palette.astype(np.float32)
+        d2 = np.sum((pix[:, None, :].astype(np.float32) - pal_f[None, :, :]) ** 2, axis=-1)
+        q_rgb = locked_palette[np.argmin(d2, axis=1)]
+        pal_out = locked_palette.astype(np.uint8)
+    else:
+        strip = Image.fromarray(pix.reshape(1, -1, 3), mode="RGB").quantize(
+            colors=max(2, n_colors),
+            method=Image.Quantize.MEDIANCUT,
+            dither=Image.Dither.NONE,
+        )
+        q_rgb = np.array(strip.convert("RGB")).reshape(-1, 3)
+        pal_out = np.unique(q_rgb, axis=0).astype(np.uint8)
+
+    out[occ, :3] = q_rgb
+    out[occ, 3] = 255
+    out[~occ] = 0
+    return out, pal_out
+
+
+def desaturate_rgb_to_house(rgb: tuple[int, int, int], max_sat: float = 0.52) -> tuple[int, int, int, int]:
+    """Clamp any accent RGB into #1-#26 dark-fantasy saturation ceiling."""
+    r, g, b = rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0
+    cmax = max(r, g, b)
+    cmin = min(r, g, b)
+    sat = (cmax - cmin) / cmax if cmax > 1e-5 else 0.0
+    if sat > max_sat:
+        sc = max_sat / sat
+        r = cmax - (cmax - r) * sc
+        g = cmax - (cmax - g) * sc
+        b = cmax - (cmax - b) * sc
+    return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)), 255)
+
+
+# ---------------------------------------------------------------------------
+# 2. Crisp 1x RotSprite (4x EPX) Rotation & Cleanup
+# ---------------------------------------------------------------------------
+
+def _scale2x_epx(arr: np.ndarray) -> np.ndarray:
+    out = np.repeat(np.repeat(arr, 2, axis=0), 2, axis=1)
+    p = np.pad(arr, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    A = p[0:-2, 1:-1]
+    B = p[1:-1, 2:]
+    D = p[2:, 1:-1]
+    E = p[1:-1, 0:-2]
+
+    cond = (~np.all(A == D, axis=-1)) & (~np.all(E == B, axis=-1))
+    m00 = np.all(A == E, axis=-1) & cond
+    m01 = np.all(A == B, axis=-1) & cond
+    m10 = np.all(D == E, axis=-1) & cond
+    m11 = np.all(D == B, axis=-1) & cond
+
+    out[0::2, 0::2][m00] = A[m00]
+    out[0::2, 1::2][m01] = B[m01]
+    out[1::2, 0::2][m10] = E[m10]
+    out[1::2, 1::2][m11] = D[m11]
+    return out
+
+
+def rotate_part_rotsprite(
+    part_rgba: np.ndarray,
+    pivot_xy: tuple[float, float],
+    angle_deg: float,
+    world_pivot_xy: tuple[float, float],
+    canvas_size: tuple[int, int] = (162, 162),
+    scale_x: float = 1.0,
+    scale_y: float = 1.0,
+) -> np.ndarray:
+    """RotSprite-style 4x EPX nearest-neighbor rotation onto native 1x grid (strict binary alpha)."""
+    cw, ch = canvas_size
+    out = np.zeros((ch, cw, 4), dtype=np.uint8)
+    ys, xs = np.where(part_rgba[:, :, 3] > 127)
+    if len(xs) == 0:
+        return out
+
+    x0 = max(0, int(xs.min()) - 2)
+    y0 = max(0, int(ys.min()) - 2)
+    x1 = min(part_rgba.shape[1], int(xs.max()) + 3)
+    y1 = min(part_rgba.shape[0], int(ys.max()) + 3)
+    crop = part_rgba[y0:y1, x0:x1]
+    px_local = pivot_xy[0] - x0
+    py_local = pivot_xy[1] - y0
+
+    if abs(angle_deg) < 0.5 and abs(scale_x - 1.0) < 0.02 and abs(scale_y - 1.0) < 0.02:
+        dx = int(round(world_pivot_xy[0] - px_local))
+        dy = int(round(world_pivot_xy[1] - py_local))
+        ch_c, cw_c = crop.shape[:2]
+        sx0 = max(0, -dx)
+        sy0 = max(0, -dy)
+        sx1 = min(cw_c, cw - dx)
+        sy1 = min(ch_c, ch - dy)
+        if sx1 > sx0 and sy1 > sy0:
+            out[dy + sy0 : dy + sy1, dx + sx0 : dx + sx1] = crop[sy0:sy1, sx0:sx1]
+            out[out[:, :, 3] <= 127] = 0
+            out[out[:, :, 3] > 127, 3] = 255
+        return out
+
+    up = _scale2x_epx(_scale2x_epx(crop))
+    sf = 4.0
+    up_h, up_w = up.shape[:2]
+    up_px, up_py = px_local * sf, py_local * sf
+
+    rad = math.radians(angle_deg)
+    cos_a, sin_a = math.cos(rad), math.sin(rad)
+
+    corners = np.array([
+        [0 - px_local, 0 - py_local],
+        [crop.shape[1] - px_local, 0 - py_local],
+        [0 - px_local, crop.shape[0] - py_local],
+        [crop.shape[1] - px_local, crop.shape[0] - py_local],
+    ], dtype=np.float64)
+    corners[:, 0] *= scale_x
+    corners[:, 1] *= scale_y
+    rx = corners[:, 0] * cos_a - corners[:, 1] * sin_a + world_pivot_xy[0]
+    ry = corners[:, 0] * sin_a + corners[:, 1] * cos_a + world_pivot_xy[1]
+
+    wx0 = max(0, int(math.floor(rx.min())) - 1)
+    wy0 = max(0, int(math.floor(ry.min())) - 1)
+    wx1 = min(cw, int(math.ceil(rx.max())) + 2)
+    wy1 = min(ch, int(math.ceil(ry.max())) + 2)
+    if wx1 <= wx0 or wy1 <= wy0:
+        return out
+
+    gx, gy = np.meshgrid(np.arange(wx0, wx1, dtype=np.float64), np.arange(wy0, wy1, dtype=np.float64))
+    dx = gx - world_pivot_xy[0]
+    dy = gy - world_pivot_xy[1]
+    lx = (dx * cos_a + dy * sin_a) / max(0.05, scale_x)
+    ly = (-dx * sin_a + dy * cos_a) / max(0.05, scale_y)
+
+    ux = np.rint(lx * sf + up_px).astype(np.int32)
+    uy = np.rint(ly * sf + up_py).astype(np.int32)
+    valid = (ux >= 0) & (ux < up_w) & (uy >= 0) & (uy < up_h)
+    sub = np.zeros((wy1 - wy0, wx1 - wx0, 4), dtype=np.uint8)
+    sub[valid] = up[uy[valid], ux[valid]]
+    sub[sub[:, :, 3] <= 127] = 0
+    sub[sub[:, :, 3] > 127, 3] = 255
+    out[wy0:wy1, wx0:wx1] = sub
+    return out
+
+
+def alpha_over_hard(dst: np.ndarray, src: np.ndarray) -> np.ndarray:
+    mask = src[:, :, 3] > 127
+    dst[mask] = src[mask]
+    dst[mask, 3] = 255
+    return dst
+
+
+def clean_orphans_1x(arr: np.ndarray) -> np.ndarray:
+    out = arr.copy()
+    occ = out[:, :, 3] > 127
+    p = np.pad(occ, 1, mode="constant", constant_values=False)
+    n4 = p[:-2, 1:-1].astype(np.int8) + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
+    out[occ & (n4 == 0)] = 0
+    return out
+
+
+def repair_pinholes_1x(arr: np.ndarray) -> np.ndarray:
+    out = arr.copy()
+    occ = out[:, :, 3] > 127
+    p = np.pad(occ, 1, mode="constant", constant_values=False)
+    n4 = p[:-2, 1:-1].astype(np.int8) + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
+    pinhole = (~occ) & (n4 == 4)
+    if np.any(pinhole):
+        ys, xs = np.where(pinhole)
+        out[ys, xs] = out[ys - 1, xs]
+        out[ys, xs, 3] = 255
+    return out
+
+
+def patch_joint_cap(
+    rgba: np.ndarray,
+    cx: float,
+    cy: float,
+    radius: float,
+    color: tuple[int, int, int, int],
+    only_empty: bool = True,
+) -> None:
+    """Pad a circular joint cap around a limb pivot so rotations up to +-90 deg leave zero gap cracks."""
+    h, w = rgba.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    m = ((xx - cx) ** 2 + (yy - cy) ** 2) <= radius * radius
+    if only_empty:
+        m &= rgba[:, :, 3] <= 127
+    rgba[m] = color
+
+
+def sample_median_color(rgba: np.ndarray, cx: int, cy: int, r: int = 3) -> tuple[int, int, int, int]:
+    """Sample nearest opaque pixel color around (cx, cy) for clean joint caps / occlusion inpainting."""
+    h, w = rgba.shape[:2]
+    x0, x1 = max(0, cx - r), min(w, cx + r + 1)
+    y0, y1 = max(0, cy - r), min(h, cy + r + 1)
+    patch = rgba[y0:y1, x0:x1]
+    occ = patch[:, :, 3] > 127
+    if np.any(occ):
+        med = np.median(patch[occ, :3], axis=0)
+        return (int(round(med[0])), int(round(med[1])), int(round(med[2])), 255)
+    return HOUSE_INK
+
+
+# ---------------------------------------------------------------------------
+# 3. Hierarchical 2D Bone Rig & Keyframe Evaluator
+# ---------------------------------------------------------------------------
+
+@dataclass
+class BoneSpec:
+    name: str
+    parent: str | None
+    rest_pivot: tuple[float, float]
+    draw_order: int
+    part_rgba: np.ndarray | None = None
+    sockets: dict[str, tuple[float, float]] = field(default_factory=dict)
+
+
+@dataclass
+class PoseTrack:
+    rot: dict[str, float] = field(default_factory=dict)
+    dx: dict[str, float] = field(default_factory=dict)
+    dy: dict[str, float] = field(default_factory=dict)
+    sx: dict[str, float] = field(default_factory=dict)
+    sy: dict[str, float] = field(default_factory=dict)
+
+
+def eval_keyframes(keyframes: list[tuple[float, dict[str, dict[str, float]]]], t: float) -> PoseTrack:
+    if t <= keyframes[0][0]:
+        kf = keyframes[0][1]
+        return PoseTrack(**{ch: dict(kf.get(ch, {})) for ch in ("rot", "dx", "dy", "sx", "sy")})
+    if t >= keyframes[-1][0]:
+        kf = keyframes[-1][1]
+        return PoseTrack(**{ch: dict(kf.get(ch, {})) for ch in ("rot", "dx", "dy", "sx", "sy")})
+
+    for i in range(len(keyframes) - 1):
+        t0, k0 = keyframes[i]
+        t1, k1 = keyframes[i + 1]
+        if t0 <= t <= t1:
+            u = (t - t0) / max(1e-6, t1 - t0)
+            u = u * u * (3.0 - 2.0 * u)
+            res: dict[str, dict[str, float]] = {}
+            for ch in ("rot", "dx", "dy", "sx", "sy"):
+                d0 = k0.get(ch, {})
+                d1 = k1.get(ch, {})
+                default = 1.0 if ch in ("sx", "sy") else 0.0
+                keys = set(d0) | set(d1)
+                res[ch] = {bn: d0.get(bn, default) + (d1.get(bn, default) - d0.get(bn, default)) * u for bn in keys}
+            return PoseTrack(**res)
+    return PoseTrack()
+
+
+class SkeletonRig:
+    def __init__(self, bones: list[BoneSpec], canvas_size: tuple[int, int] = (162, 162)):
+        self.bones = {b.name: b for b in bones}
+        self.order = [b.name for b in bones]
+        self.draw_list = sorted([b for b in bones if b.part_rgba is not None], key=lambda b: b.draw_order)
+        self.canvas_size = canvas_size
+
+    def evaluate(
+        self, pose: PoseTrack
+    ) -> tuple[dict[str, tuple[float, float, float, float, float]], dict[str, tuple[float, float]]]:
+        world: dict[str, tuple[float, float, float, float, float]] = {}
+        sockets: dict[str, tuple[float, float]] = {}
+
+        for name in self.order:
+            b = self.bones[name]
+            ldx = pose.dx.get(name, 0.0)
+            ldy = pose.dy.get(name, 0.0)
+            lrot = pose.rot.get(name, 0.0)
+            lsx = pose.sx.get(name, 1.0)
+            lsy = pose.sy.get(name, 1.0)
+
+            if b.parent is None:
+                wx, wy = b.rest_pivot[0] + ldx, b.rest_pivot[1] + ldy
+                wrot, wsx, wsy = lrot, lsx, lsy
+            else:
+                pb = self.bones[b.parent]
+                pwx, pwy, pwrot, pwsx, pwsy = world[b.parent]
+                rel_x = (b.rest_pivot[0] - pb.rest_pivot[0]) * pwsx + ldx
+                rel_y = (b.rest_pivot[1] - pb.rest_pivot[1]) * pwsy + ldy
+                rad = math.radians(pwrot)
+                wx = pwx + rel_x * math.cos(rad) - rel_y * math.sin(rad)
+                wy = pwy + rel_x * math.sin(rad) + rel_y * math.cos(rad)
+                wrot = pwrot + lrot
+                wsx, wsy = pwsx * lsx, pwsy * lsy
+
+            world[name] = (wx, wy, wrot, wsx, wsy)
+
+            rad_w = math.radians(wrot)
+            for sname, srest in b.sockets.items():
+                srx = (srest[0] - b.rest_pivot[0]) * wsx
+                sry = (srest[1] - b.rest_pivot[1]) * wsy
+                swx = wx + srx * math.cos(rad_w) - sry * math.sin(rad_w)
+                swy = wy + srx * math.sin(rad_w) + sry * math.cos(rad_w)
+                sockets[sname] = (swx, swy)
+
+        return world, sockets
+
+    def render(
+        self,
+        pose: PoseTrack,
+        foot_lock_y: int | None = None,
+        solid_silhouette_rgba: tuple[int, int, int, int] | None = None,
+    ) -> tuple[np.ndarray, dict[str, tuple[float, float]]]:
+        world, sockets = self.evaluate(pose)
+        cw, ch = self.canvas_size
+        canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
+        for b in self.draw_list:
+            wx, wy, wrot, wsx, wsy = world[b.name]
+            layer = rotate_part_rotsprite(
+                b.part_rgba,
+                b.rest_pivot,
+                wrot,
+                (wx, wy),
+                canvas_size=self.canvas_size,
+                scale_x=wsx,
+                scale_y=wsy,
+            )
+            alpha_over_hard(canvas, layer)
+
+        canvas = repair_pinholes_1x(clean_orphans_1x(canvas))
+
+        if foot_lock_y is not None:
+            ys = np.where(canvas[:, :, 3] > 127)[0]
+            if len(ys) > 0:
+                shift = foot_lock_y - int(ys.max())
+                if shift != 0:
+                    shifted = np.zeros_like(canvas)
+                    if shift > 0:
+                        shifted[shift:, :] = canvas[:-shift, :]
+                    else:
+                        shifted[:shift, :] = canvas[-shift:, :]
+                    canvas = shifted
+                    sockets = {k: (v[0], v[1] + shift) for k, v in sockets.items()}
+
+        if solid_silhouette_rgba is not None:
+            occ = canvas[:, :, 3] > 127
+            canvas[occ] = solid_silhouette_rgba
+
+        return canvas, sockets
+
+
+# ---------------------------------------------------------------------------
+# 4. #1-#26 House-Style VFX Primitives (Blademaster Crescent + Berserker Wisp)
+# ---------------------------------------------------------------------------
+
+def put_px(arr: np.ndarray, x: int, y: int, rgba: tuple[int, int, int, int]) -> None:
+    if 0 <= x < arr.shape[1] and 0 <= y < arr.shape[0]:
+        arr[y, x] = rgba
+
+
+def draw_line_1x(arr: np.ndarray, x0: int, y0: int, x1: int, y1: int, rgba: tuple[int, int, int, int]) -> None:
+    dx, dy = abs(x1 - x0), abs(y1 - y0)
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    err = dx - dy
+    x, y = x0, y0
+    while True:
+        put_px(arr, x, y, rgba)
+        if x == x1 and y == y1:
+            break
+        e2 = 2 * err
+        if e2 > -dy:
+            err -= dy
+            x += sx
+        if e2 < dx:
+            err += dx
+            y += sy
+
+
+def draw_house_crescent(
+    vfx: np.ndarray,
+    center: tuple[float, float],
+    outer_rx: float,
+    outer_ry: float,
+    angle_start_deg: float,
+    angle_end_deg: float,
+    thickness_ratio: float = 0.38,
+    inner_offset: tuple[float, float] = (-5.0, 2.0),
+    main_color: tuple[int, int, int, int] = HOUSE_IVORY,
+    edge_tint: tuple[int, int, int, int] | None = None,
+    taper_power: float = 0.65,
+    thin_sliver: bool = False,
+) -> None:
+    """Signature #02 Blademaster / #05 Warlord razor-clean solid bone-ivory parabolic crescent."""
+    cx, cy = center
+    a0 = math.radians(angle_start_deg)
+    a1 = math.radians(angle_end_deg)
+    samples = 72
+    outer_pts, inner_pts = [], []
+
+    for i in range(samples + 1):
+        u = i / samples
+        ang = a0 + (a1 - a0) * u
+        ca, sa = math.cos(ang), math.sin(ang)
+        outer_pts.append((cx + outer_rx * ca, cy + outer_ry * sa))
+
+        if thin_sliver:
+            env = (math.sin(u * math.pi) ** 0.75) * (0.25 + 0.75 * u)
+            thick = max(0.0, thickness_ratio * env)
+        else:
+            env = (u ** taper_power) * (math.sin(min(1.0, u * 0.92 + 0.04) * math.pi) ** 0.55)
+            thick = thickness_ratio * env
+
+        ix = cx + inner_offset[0] * (1.0 - 0.35 * u) + outer_rx * (1.0 - thick) * ca
+        iy = cy + inner_offset[1] * (1.0 - 0.35 * u) + outer_ry * (1.0 - thick) * sa
+        inner_pts.append((ix, iy))
+
+    poly = outer_pts + list(reversed(inner_pts))
+    mask_im = Image.new("L", (vfx.shape[1], vfx.shape[0]), 0)
+    ImageDraw.Draw(mask_im).polygon([(round(x), round(y)) for x, y in poly], fill=255)
+    mask = np.array(mask_im) > 127
+
+    vfx[mask] = main_color
+    if edge_tint is not None:
+        inner_mask_im = Image.new("L", (vfx.shape[1], vfx.shape[0]), 0)
+        dr_in = ImageDraw.Draw(inner_mask_im)
+        for i in range(len(inner_pts) - 1):
+            dr_in.line(
+                [(round(inner_pts[i][0]), round(inner_pts[i][1])),
+                 (round(inner_pts[i + 1][0]), round(inner_pts[i + 1][1]))],
+                fill=255,
+                width=2,
+            )
+        in_band = mask & (np.array(inner_mask_im) > 127)
+        vfx[in_band] = edge_tint
+
+
+def draw_berserker_wisp(
+    vfx: np.ndarray,
+    pts: list[tuple[float, float]],
+    color: tuple[int, int, int, int],
+) -> None:
+    """Thin 1px elemental crackle/wind/smoke wisp inspired by #01 Berserker & #12 Necromancer."""
+    for i in range(len(pts) - 1):
+        draw_line_1x(
+            vfx,
+            int(round(pts[i][0])), int(round(pts[i][1])),
+            int(round(pts[i + 1][0])), int(round(pts[i + 1][1])),
+            color,
+        )
+
+
+def draw_dharma_ring(
+    vfx: np.ndarray,
+    cx: float,
+    cy: float,
+    rx: float,
+    ry: float,
+    color: tuple[int, int, int, int],
+    accent: tuple[int, int, int, int] | None = None,
+    thickness: int = 2,
+) -> None:
+    """Crisp 1x elliptical barrier/shield/cast aura ring (strict binary alpha)."""
+    steps = max(48, int(max(rx, ry) * 6))
+    for i in range(steps):
+        a = 2.0 * math.pi * i / steps
+        ca, sa = math.cos(a), math.sin(a)
+        for t in range(thickness):
+            px_i = int(round(cx + (rx - t) * ca))
+            py_i = int(round(cy + (ry - t) * sa))
+            put_px(vfx, px_i, py_i, accent if (accent is not None and t == 1) else color)
+
+
+def draw_faction_signature_vfx(
+    vfx: np.ndarray,
+    faction: str,
+    origin: tuple[float, float],
+    phase: int = 0,
+    scale: float = 1.0,
+) -> None:
+    """Overlay #01-#26 authentic faction-signature pixel VFX for Attack2 / Special frames.
+
+    Strictly 1x binary alpha and clamped to #1-#26 low-saturation dark-fantasy palette:
+      - Undead / Void / Warlock : #12 Necromancer curling dusky plum-violet smoke tendrils
+      - Clockwork / Electro     : #01 Berserker jagged 1px pale celadon lightning & steam wisps
+      - Inferno / Pyromancer    : muted terracotta/ochre rising ember wisps
+      - Alchemist / Swamp       : muted bog-sage toxic mist rings & floating droplets
+      - Abyssal                 : muted seafoam crest curls & spray pixels
+      - Martial / Default       : crisp bone-ivory + muted gold chi/wind streaks
+    """
+    ox, oy = origin
+    f = faction.lower()
+    s = max(0.6, float(scale))
+
+    if f in ("undead", "void", "warlock"):
+        # #12 Necromancer curling dusky violet-plum smoke wisps
+        c_dark = (58, 42, 74, 255)
+        c_mid = (112, 82, 132, 255)
+        c_hi = (186, 162, 198, 255)
+        drift = phase * 3.0 * s
+        for k, sign in enumerate((-1.0, 1.0)):
+            pts = [
+                (ox + (4 + drift) * s, oy + sign * 4 * s),
+                (ox + (11 + drift) * s, oy + sign * 11 * s),
+                (ox + (18 + drift) * s, oy + sign * 8 * s),
+                (ox + (24 + drift) * s, oy + sign * 14 * s),
+            ]
+            draw_berserker_wisp(vfx, pts, c_dark if phase > 0 else c_mid)
+            if phase == 0:
+                draw_berserker_wisp(vfx, [(x, y - 1) for x, y in pts[:3]], c_hi)
+            # Curling smoke blob (2x2 pixel puff)
+            bx, by = int(round(pts[-1][0])), int(round(pts[-1][1]))
+            for dy in (0, 1):
+                for dx in (0, 1):
+                    put_px(vfx, bx + dx, by + dy, c_mid if (dx + dy) == 0 else c_dark)
+    elif f in ("clockwork", "electromancer"):
+        # #01 Berserker jagged 1px celadon-ivory lightning crackle + steam puffs
+        c_bolt = (164, 214, 198, 255)
+        c_steam = (176, 174, 166, 255)
+        drift = phase * 4.0 * s
+        draw_berserker_wisp(vfx, [
+            (ox + (2 + drift) * s, oy - 12 * s),
+            (ox + (9 + drift) * s, oy - 7 * s),
+            (ox + (6 + drift) * s, oy - 2 * s),
+            (ox + (15 + drift) * s, oy + 4 * s),
+        ], HOUSE_IVORY if phase == 0 else c_bolt)
+        draw_berserker_wisp(vfx, [
+            (ox + (8 + drift) * s, oy + 10 * s),
+            (ox + (15 + drift) * s, oy + 6 * s),
+            (ox + (19 + drift) * s, oy + 12 * s),
+        ], c_bolt)
+        if phase == 1:
+            put_px(vfx, int(round(ox + 20 * s)), int(round(oy - 10 * s)), c_steam)
+            put_px(vfx, int(round(ox + 21 * s)), int(round(oy - 11 * s)), HOUSE_IVORY)
+    elif f in ("inferno", "pyromancer"):
+        # Muted terracotta/ochre rising ember plumes
+        c_deep = (158, 72, 46, 255)
+        c_mid = (212, 138, 76, 255)
+        drift = phase * 3.5 * s
+        for off_y, off_x in [(-12, 8), (-4, 16), (6, 12), (14, 6)]:
+            ex = ox + (off_x + drift) * s
+            ey = oy + (off_y - phase * 4.0) * s
+            draw_berserker_wisp(vfx, [(ex, ey), (ex + 3 * s, ey - 4 * s), (ex + 1 * s, ey - 7 * s)], c_mid if phase == 0 else c_deep)
+            if phase == 0:
+                put_px(vfx, int(round(ex)), int(round(ey)), HOUSE_IVORY)
+    elif f in ("alchemist", "swamp", "poisoner"):
+        # Muted bog-sage rising toxin droplets & hollow mist rings
+        c_dark = (78, 114, 78, 255)
+        c_mid = (146, 194, 138, 255)
+        drift = phase * 4.0 * s
+        for rx, ry, r_rad in [(12, -8, 3), (20, 2, 2), (14, 10, 2)]:
+            cx_b = int(round(ox + (rx + drift) * s))
+            cy_b = int(round(oy + (ry - phase * 3.0) * s))
+            if r_rad >= 3 and phase == 0:
+                draw_dharma_ring(vfx, cx_b, cy_b, 3.0, 3.0, c_mid, thickness=1)
+                put_px(vfx, cx_b - 1, cy_b - 1, HOUSE_IVORY)
+            else:
+                put_px(vfx, cx_b, cy_b, c_mid if phase == 0 else c_dark)
+                put_px(vfx, cx_b + 1, cy_b, c_dark)
+    elif f == "abyssal":
+        # Muted seafoam wave curls & droplet spray
+        c_deep = (72, 120, 136, 255)
+        c_foam = (156, 206, 214, 255)
+        drift = phase * 4.0 * s
+        draw_berserker_wisp(vfx, [
+            (ox + (6 + drift) * s, oy - 10 * s),
+            (ox + (15 + drift) * s, oy - 13 * s),
+            (ox + (22 + drift) * s, oy - 8 * s),
+            (ox + (19 + drift) * s, oy - 4 * s),
+        ], c_foam if phase == 0 else c_deep)
+        draw_berserker_wisp(vfx, [
+            (ox + (8 + drift) * s, oy + 10 * s),
+            (ox + (18 + drift) * s, oy + 12 * s),
+            (ox + (23 + drift) * s, oy + 7 * s),
+        ], c_deep)
+        put_px(vfx, int(round(ox + (25 + drift) * s)), int(round(oy - 6 * s)), HOUSE_IVORY)
+    else:
+        # Crisp #01 Berserker martial/steel kinetic streaks
+        c_tint = (212, 186, 126, 255)
+        drift = phase * 4.0 * s
+        draw_berserker_wisp(vfx, [(ox + (6 + drift) * s, oy - 11 * s), (ox + (18 + drift) * s, oy - 13 * s)], HOUSE_IVORY if phase == 0 else c_tint)
+        draw_berserker_wisp(vfx, [(ox + (10 + drift) * s, oy + 10 * s), (ox + (21 + drift) * s, oy + 8 * s)], c_tint)
+
+
+def _count_significant_components(arr: np.ndarray, min_pixels: int = 4) -> int:
+    """Count 8-connected opaque islands with >= min_pixels (detects limb detachment / torn parts)."""
+    occ = arr[:, :, 3] > 127
+    h, w = occ.shape
+    visited = np.zeros((h, w), dtype=bool)
+    count = 0
+    ys, xs = np.where(occ)
+    for sy, sx in zip(ys, xs):
+        if visited[sy, sx]:
+            continue
+        stack = [(int(sy), int(sx))]
+        visited[sy, sx] = True
+        sz = 0
+        while stack:
+            cy, cx = stack.pop()
+            sz += 1
+            for ny in range(max(0, cy - 1), min(h, cy + 2)):
+                for nx in range(max(0, cx - 1), min(w, cx + 2)):
+                    if occ[ny, nx] and not visited[ny, nx]:
+                        visited[ny, nx] = True
+                        stack.append((ny, nx))
+        if sz >= min_pixels:
+            count += 1
+    return count
+
+
+def check_limb_cohesion(
+    base_arr: np.ndarray,
+    body_frames: list[np.ndarray],
+    max_extra_components: int = 2,
+    min_pixels: int = 5,
+) -> tuple[bool, int, int]:
+    """Anti-detachment gate: verify skeletal poses never fragment the body into detached floating limbs.
+
+    Returns (passed, base_components, max_observed_components).
+    """
+    base_c = _count_significant_components(base_arr, min_pixels=min_pixels)
+    max_c = base_c
+    for fr in body_frames:
+        c = _count_significant_components(fr, min_pixels=min_pixels)
+        if c > max_c:
+            max_c = c
+    return (max_c <= base_c + max_extra_components), base_c, max_c
+
+
+# ---------------------------------------------------------------------------
+# 5. General-Purpose Humanoid / Floating / Monster Auto-Segmenter
+# ---------------------------------------------------------------------------
+
+def auto_segment_humanoid(
+    base_rgba: np.ndarray,
+    floating: bool = False,
+    cloth_side: str = "center",  # "center", "left", "none"
+    harmonize: bool = True,
+    n_colors: int = 14,
+) -> tuple[SkeletonRig, np.ndarray, np.ndarray]:
+    """Automatically segment any 1x standing or floating humanoid sprite into a 7-part SkeletonRig.
+
+    Uses bounding-box proportional anatomy bands + joint cap padding so any single-image AI Base
+    sprite (Alchemist, Monk, Samurai, Knight, Undead, Clockwork, etc.) immediately gets clean
+    hierarchical skeletal animation with zero occlusion cracks.
+    """
+    if harmonize:
+        base, pal = harmonize_to_house_style(base_rgba, n_colors=n_colors)
+    else:
+        base = base_rgba.copy()
+        occ0 = base[:, :, 3] > 127
+        pal = np.unique(base[occ0, :3].reshape(-1, 3), axis=0) if np.any(occ0) else np.zeros((0, 3), dtype=np.uint8)
+
+    h, w = base.shape[:2]
+    occ = base[:, :, 3] > 127
+    ys, xs = np.where(occ)
+    if len(xs) == 0:
+        raise ValueError("Cannot rig an empty sprite.")
+
+    y_top, y_bot = int(ys.min()), int(ys.max())
+    x_min, x_max = int(xs.min()), int(xs.max())
+    bh = max(12, y_bot - y_top + 1)
+
+    # Find torso horizontal center from chest band (25%..50% down from top)
+    chest_y0 = y_top + int(bh * 0.24)
+    chest_y1 = y_top + int(bh * 0.52)
+    chest_xs = np.where(occ[chest_y0:chest_y1, :])[1]
+    cx = float(np.median(chest_xs)) if len(chest_xs) else (x_min + x_max) * 0.5
+    torso_half_w = max(4.5, min(9.0, (x_max - x_min) * 0.20))
+
+    neck_y = y_top + int(round(bh * 0.21))
+    hip_y = y_top + int(round(bh * 0.54))
+    sh_y = y_top + int(round(bh * 0.28))
+
+    yy, xx = np.mgrid[0:h, 0:w]
+
+    # For floating lotus/robe characters (e.g., ZenMaster, Banshee, Lich, VoidMage):
+    # Keep head + upper torso + left/right arms + flowing lower robe skirt so robes billow organically!
+    if floating:
+        m_head = occ & (yy <= neck_y) & (xx >= cx - torso_half_w - 2) & (xx <= cx + torso_half_w + 2)
+        m_arm_front = occ & (xx > cx + torso_half_w * 0.85) & (yy >= neck_y - 2) & (yy <= hip_y + 4)
+        m_arm_back = occ & (xx < cx - torso_half_w * 0.85) & (yy >= neck_y - 2) & (yy <= hip_y + 4)
+        m_robe = occ & (yy > hip_y)
+        m_torso = occ & ~(m_head | m_arm_front | m_arm_back | m_robe)
+
+        def cut(m: np.ndarray) -> np.ndarray:
+            p = np.zeros_like(base)
+            p[m] = base[m]
+            return p
+
+        p_head, p_torso = cut(m_head), cut(m_torso)
+        p_af, p_ab, p_robe = cut(m_arm_front), cut(m_arm_back), cut(m_robe)
+
+        c_neck = sample_median_color(base, int(cx), neck_y)
+        c_sh_l = sample_median_color(base, int(cx - torso_half_w), sh_y)
+        c_sh_r = sample_median_color(base, int(cx + torso_half_w), sh_y)
+        c_hip = sample_median_color(base, int(cx), hip_y)
+
+        patch_joint_cap(p_head, cx, neck_y + 1, 2.2, c_neck)
+        patch_joint_cap(p_ab, cx - torso_half_w * 0.85, sh_y, 3.0, c_sh_l)
+        patch_joint_cap(p_af, cx + torso_half_w * 0.85, sh_y, 3.0, c_sh_r)
+        patch_joint_cap(p_robe, cx, hip_y, 3.5, c_hip)
+
+        front_xs = np.where(m_arm_front)[1]
+        front_ys = np.where(m_arm_front)[0]
+        fx = float(front_xs.max()) if len(front_xs) else cx + 12.0
+        fy = float(np.median(front_ys)) if len(front_ys) else float(sh_y)
+
+        bones = [
+            BoneSpec("root", None, (cx, float(y_bot)), 0),
+            BoneSpec("pelvis", "root", (cx, float(hip_y)), 0),
+            BoneSpec("cloth", "pelvis", (cx, float(hip_y)), 12, p_robe, sockets={"cloth_tip": (cx, float(y_bot))}),
+            BoneSpec("torso", "pelvis", (cx, float(hip_y - 1)), 20, p_torso, sockets={"chest": (cx, float((neck_y + hip_y) * 0.5))}),
+            BoneSpec("head", "torso", (cx, float(neck_y)), 24, p_head, sockets={"crown": (cx, float(y_top))}),
+            BoneSpec("arm_front", "torso", (cx + torso_half_w * 0.85, float(sh_y)), 18, p_af, sockets={"hand_front": (fx, fy)}),
+            BoneSpec("arm_back", "torso", (cx - torso_half_w * 0.85, float(sh_y)), 28, p_ab, sockets={"hand_back": (float(x_min + 2), float(sh_y))}),
+        ]
+        return SkeletonRig(bones, canvas_size=(w, h)), base, pal
+
+    # Grounded bipedal humanoid segmentation
+    m_head = occ & (yy <= neck_y) & (xx >= cx - torso_half_w - 2) & (xx <= cx + torso_half_w + 3)
+    m_arm_front = occ & (xx > cx + torso_half_w * 0.90) & (yy >= y_top + 2) & (yy <= hip_y + 3)
+    m_arm_back = occ & (xx < cx - torso_half_w * 0.85) & (yy >= y_top + 2) & (yy <= hip_y + 3)
+
+    if cloth_side == "center":
+        m_cloth = occ & (yy >= hip_y) & (yy <= y_bot - 4) & (xx >= cx - 3.5) & (xx <= cx + 3.5)
+    elif cloth_side == "left":
+        m_cloth = occ & (yy >= hip_y) & (yy <= y_bot - 5) & (xx < cx - 5.0)
+    else:
+        m_cloth = np.zeros_like(occ)
+
+    m_leg_back = occ & (yy >= hip_y) & (xx <= cx) & (~m_cloth)
+    m_leg_front = occ & (yy >= hip_y) & (xx > cx) & (~m_cloth)
+    m_torso = occ & ~(m_head | m_arm_front | m_arm_back | m_cloth | m_leg_back | m_leg_front)
+
+    def cut(m: np.ndarray) -> np.ndarray:
+        p = np.zeros_like(base)
+        p[m] = base[m]
+        return p
+
+    p_head, p_torso = cut(m_head), cut(m_torso)
+    p_af, p_ab = cut(m_arm_front), cut(m_arm_back)
+    p_lb, p_lf = cut(m_leg_back), cut(m_leg_front)
+    p_cloth = cut(m_cloth) if np.any(m_cloth) else None
+
+    c_neck = sample_median_color(base, int(cx), neck_y)
+    c_sh_l = sample_median_color(base, int(cx - torso_half_w), sh_y)
+    c_sh_r = sample_median_color(base, int(cx + torso_half_w), sh_y)
+    c_hip_l = sample_median_color(base, int(cx - 4), hip_y + 2)
+    c_hip_r = sample_median_color(base, int(cx + 4), hip_y + 2)
+
+    patch_joint_cap(p_head, cx, neck_y + 1, 2.4, c_neck)
+    patch_joint_cap(p_ab, cx - torso_half_w * 0.78, sh_y, 3.6, c_sh_l)
+    patch_joint_cap(p_af, cx + torso_half_w * 0.80, sh_y, 3.6, c_sh_r)
+    patch_joint_cap(p_lb, cx - 4.0, hip_y + 1, 4.0, c_hip_l)
+    patch_joint_cap(p_lf, cx + 4.0, hip_y + 1, 4.0, c_hip_r)
+    if p_cloth is not None:
+        patch_joint_cap(p_cloth, cx - (4.0 if cloth_side == "left" else 0.0), hip_y, 2.5, sample_median_color(base, int(cx), hip_y))
+
+    af_xs, af_ys = np.where(m_arm_front)[1], np.where(m_arm_front)[0]
+    ab_xs, ab_ys = np.where(m_arm_back)[1], np.where(m_arm_back)[0]
+    fx = float(af_xs.max()) if len(af_xs) else cx + 12.0
+    fy = float(np.median(af_ys)) if len(af_ys) else float(sh_y)
+    bx = float(ab_xs.min()) if len(ab_xs) else cx - 10.0
+    by = float(np.median(ab_ys)) if len(ab_ys) else float(sh_y)
+
+    bones = [
+        BoneSpec("root", None, (cx, float(y_bot)), 0),
+        BoneSpec("pelvis", "root", (cx, float(hip_y)), 0),
+        BoneSpec("leg_back", "pelvis", (cx - 4.0, float(hip_y + 1)), 10, p_lb, sockets={"foot_back": (float(x_min + 3), float(y_bot))}),
+        BoneSpec("leg_front", "pelvis", (cx + 4.0, float(hip_y + 1)), 12, p_lf, sockets={"foot_front": (float(x_max - 3), float(y_bot))}),
+    ]
+    if p_cloth is not None:
+        cloth_px = cx - 4.0 if cloth_side == "left" else cx
+        bones.append(BoneSpec("cloth", "pelvis", (cloth_px, float(hip_y)), 16, p_cloth))
+    bones.extend([
+        BoneSpec("torso", "pelvis", (cx, float(hip_y - 1)), 20, p_torso, sockets={"chest": (cx, float((neck_y + hip_y) * 0.5))}),
+        BoneSpec("head", "torso", (cx, float(neck_y)), 24, p_head, sockets={"crown": (cx, float(y_top))}),
+        BoneSpec("arm_front", "torso", (cx + torso_half_w * 0.80, float(sh_y)), 18, p_af, sockets={"hand_front": (fx, fy)}),
+        BoneSpec("arm_back", "torso", (cx - torso_half_w * 0.78, float(sh_y)), 28, p_ab, sockets={"hand_back": (bx, by)}),
+    ])
+    return SkeletonRig(bones, canvas_size=(w, h)), base, pal
+
+
+def auto_segment_quadruped(
+    base_rgba: np.ndarray,
+    harmonize: bool = True,
+    n_colors: int = 14,
+) -> tuple[SkeletonRig, np.ndarray, np.ndarray]:
+    """Segment horizontal beasts/quadrupeds (Hellhound, Basilisk, GearProwler, CrabBrute, etc.).
+
+    Uses the SAME canonical bone names (pelvis, torso, head, arm_front, arm_back, leg_front, leg_back, cloth)
+    mapped onto beast anatomy:
+      - head      = front head/snout/jaws (right 30% of X, upper 68% of Y)
+      - cloth     = rear tail/spines (left 24% of X, upper 72% of Y)
+      - leg_front = front paws/claws (right half of lower 34% of Y)
+      - leg_back  = rear legs (left half of lower 34% of Y)
+      - torso     = central ribcage/back/shell
+    """
+    if harmonize:
+        base, pal = harmonize_to_house_style(base_rgba, n_colors=n_colors)
+    else:
+        base = base_rgba.copy()
+        occ0 = base[:, :, 3] > 127
+        pal = np.unique(base[occ0, :3].reshape(-1, 3), axis=0) if np.any(occ0) else np.zeros((0, 3), dtype=np.uint8)
+
+    h, w = base.shape[:2]
+    occ = base[:, :, 3] > 127
+    ys, xs = np.where(occ)
+    if len(xs) == 0:
+        raise ValueError("Cannot rig an empty quadruped sprite.")
+
+    y_top, y_bot = int(ys.min()), int(ys.max())
+    x_min, x_max = int(xs.min()), int(xs.max())
+    bw = max(12, x_max - x_min + 1)
+    bh = max(10, y_bot - y_top + 1)
+    cx = (x_min + x_max) * 0.5
+    cy = y_top + bh * 0.52
+
+    leg_y = y_top + int(round(bh * 0.66))
+    head_x = x_min + int(round(bw * 0.68))
+    tail_x = x_min + int(round(bw * 0.24))
+
+    yy, xx = np.mgrid[0:h, 0:w]
+    m_leg_back = occ & (yy >= leg_y) & (xx <= cx)
+    m_leg_front = occ & (yy >= leg_y) & (xx > cx)
+    m_head = occ & (xx >= head_x) & (yy < leg_y + 2)
+    m_tail = occ & (xx <= tail_x) & (yy < leg_y + 2)
+    m_torso = occ & ~(m_leg_back | m_leg_front | m_head | m_tail)
+
+    def cut(m: np.ndarray) -> np.ndarray:
+        p = np.zeros_like(base)
+        p[m] = base[m]
+        return p
+
+    p_head, p_tail = cut(m_head), cut(m_tail)
+    p_lb, p_lf = cut(m_leg_back), cut(m_leg_front)
+    p_torso = cut(m_torso)
+
+    c_body = sample_median_color(base, int(cx), int(cy), 3)
+    patch_joint_cap(p_head, head_x, cy - 1, 3.2, sample_median_color(base, head_x, int(cy), 2))
+    patch_joint_cap(p_tail, tail_x, cy, 2.8, sample_median_color(base, tail_x, int(cy), 2))
+    patch_joint_cap(p_lb, x_min + bw * 0.32, leg_y, 3.6, c_body)
+    patch_joint_cap(p_lf, x_min + bw * 0.72, leg_y, 3.6, c_body)
+
+    bones = [
+        BoneSpec("root", None, (cx, float(y_bot)), 0),
+        BoneSpec("pelvis", "root", (cx, float(cy)), 0),
+        BoneSpec("cloth", "pelvis", (float(tail_x), float(cy)), 8, p_tail),
+        BoneSpec("leg_back", "pelvis", (x_min + bw * 0.32, float(leg_y)), 10, p_lb),
+        BoneSpec("leg_front", "pelvis", (x_min + bw * 0.72, float(leg_y)), 12, p_lf),
+        BoneSpec("torso", "pelvis", (cx, float(cy)), 20, p_torso, sockets={"chest": (cx, float(cy))}),
+        BoneSpec("head", "torso", (float(head_x), float(cy - 1)), 24, p_head, sockets={"hand_front": (float(x_max), float(cy - 1))}),
+    ]
+    return SkeletonRig(bones, canvas_size=(w, h)), base, pal
+
+
+def auto_segment_amorphous(
+    base_rgba: np.ndarray,
+    floating: bool = False,
+    harmonize: bool = True,
+    n_colors: int = 14,
+) -> tuple[SkeletonRig, np.ndarray, np.ndarray]:
+    """Segment tentacles, multi-head serpents, larvae, or mechanical drones into 3 chained spline segments."""
+    if harmonize:
+        base, pal = harmonize_to_house_style(base_rgba, n_colors=n_colors)
+    else:
+        base = base_rgba.copy()
+        occ0 = base[:, :, 3] > 127
+        pal = np.unique(base[occ0, :3].reshape(-1, 3), axis=0) if np.any(occ0) else np.zeros((0, 3), dtype=np.uint8)
+
+    h, w = base.shape[:2]
+    occ = base[:, :, 3] > 127
+    ys, xs = np.where(occ)
+    if len(xs) == 0:
+        raise ValueError("Cannot rig an empty amorphous sprite.")
+
+    y_top, y_bot = int(ys.min()), int(ys.max())
+    x_min, x_max = int(xs.min()), int(xs.max())
+    bh = max(12, y_bot - y_top + 1)
+    cx = float(np.median(xs))
+    y_mid1 = y_top + int(round(bh * 0.36))
+    y_mid2 = y_top + int(round(bh * 0.68))
+
+    yy, _ = np.mgrid[0:h, 0:w]
+    m_top = occ & (yy <= y_mid1)
+    m_mid = occ & (yy > y_mid1) & (yy <= y_mid2)
+    m_bot = occ & (yy > y_mid2)
+
+    def cut(m: np.ndarray) -> np.ndarray:
+        p = np.zeros_like(base)
+        p[m] = base[m]
+        return p
+
+    p_top, p_mid, p_bot = cut(m_top), cut(m_mid), cut(m_bot)
+    patch_joint_cap(p_top, cx, y_mid1, 3.2, sample_median_color(base, int(cx), y_mid1, 2))
+    patch_joint_cap(p_mid, cx, y_mid2, 3.4, sample_median_color(base, int(cx), y_mid2, 2))
+
+    bones = [
+        BoneSpec("root", None, (cx, float(y_bot)), 0),
+        BoneSpec("pelvis", "root", (cx, float(y_mid2)), 10, p_bot),
+        BoneSpec("torso", "pelvis", (cx, float(y_mid2)), 18, p_mid, sockets={"chest": (cx, float((y_mid1 + y_mid2) * 0.5))}),
+        BoneSpec("head", "torso", (cx, float(y_mid1)), 24, p_top, sockets={"hand_front": (float(x_max), float((y_top + y_mid1) * 0.5))}),
+    ]
+    return SkeletonRig(bones, canvas_size=(w, h)), base, pal
+
+
+# ---------------------------------------------------------------------------
+# 6. Reusable #1-#26 House-Style Animation Bakers
+# ---------------------------------------------------------------------------
+
+def bake_idle_house(
+    rig: SkeletonRig,
+    floating: bool = False,
+    foot_lock_y: int = 101,
+    n_frames: int = 8,
+    sway_amp: float = 1.0,
+) -> tuple[list[Image.Image], list[float], float]:
+    """Grounded 0.0px foot-lock (or serene floating hover) Idle matching #1-#26 8 FPS discipline."""
+    frames = []
+    for i in range(n_frames):
+        ph = 2.0 * math.pi * i / n_frames
+        b = math.sin(ph)
+        g = math.sin(ph - 0.5)
+        cl = math.sin(ph - 1.0)
+        if floating:
+            # Serene 2px peak-to-peak floating hover (smooth dwell at apex/trough keeps churn ~16-20%)
+            hover_seq = (0, 0, -1, -1, -1, -1, 0, 0)
+            hover_dy = hover_seq[i % len(hover_seq)]
+            pose = PoseTrack(
+                dy={"pelvis": hover_dy},
+                rot={
+                    "torso": 0.4 * b * sway_amp,
+                    "head": -0.4 * b * sway_amp,
+                    "arm_front": -1.0 * g * sway_amp,
+                    "arm_back": 1.0 * g * sway_amp,
+                    "cloth": 1.8 * cl * sway_amp,
+                },
+            )
+            arr, _ = rig.render(pose, foot_lock_y=None)
+        else:
+            # Smooth grounded dwell curve keeps idle churn silky (~14-19%) while retaining lively breath & cloth sway
+            torso_dy_seq = (0, 0, 1, 1, 1, 0, 0, 0)
+            arm_dy_seq = (0, 0, 0, 1, 1, 1, 0, 0)
+            pose = PoseTrack(
+                dy={"torso": torso_dy_seq[i % 8], "head": 0, "arm_front": arm_dy_seq[i % 8]},
+                rot={
+                    "torso": 0.65 * b * sway_amp,
+                    "head": -0.7 * b * sway_amp,
+                    "arm_front": -1.8 * g * sway_amp,
+                    "arm_back": 1.5 * g * sway_amp,
+                    "cloth": 3.4 * cl * sway_amp,
+                },
+            )
+            arr, _ = rig.render(pose, foot_lock_y=foot_lock_y)
+        frames.append(Image.fromarray(arr, "RGBA"))
+    return frames, [1.0] * n_frames, 8.0
+
+
+def bake_run_house(
+    rig: SkeletonRig,
+    floating: bool = False,
+    foot_y: int = 101,
+    n_frames: int = 6,
+) -> tuple[list[Image.Image], list[float], float]:
+    frames = []
+    for i in range(n_frames):
+        ph = 2.0 * math.pi * i / n_frames
+        s, c = math.sin(ph), math.cos(ph)
+        if floating:
+            pose = PoseTrack(
+                dy={"pelvis": round(-1.8 * s)},
+                rot={"torso": 10.0 + 2.0 * c, "head": -7.0, "arm_front": -6.0 + 4.0 * s, "arm_back": 12.0 - 4.0 * s, "cloth": 14.0 + 5.0 * c},
+            )
+            arr, _ = rig.render(pose)
+        else:
+            pose = PoseTrack(
+                dy={"pelvis": -abs(s) * 2.0, "torso": 0.4},
+                rot={
+                    "torso": 12.0 + 2.5 * c, "head": -9.0,
+                    "leg_front": -22.0 * s, "leg_back": 22.0 * s,
+                    "arm_front": 20.0 * s - 6.0, "arm_back": -20.0 * s + 8.0,
+                    "cloth": 20.0 + 8.0 * c,
+                },
+            )
+            arr, _ = rig.render(pose)
+            if i in (0, 3):
+                vfx = np.zeros_like(arr)
+                put_px(vfx, 73, foot_y - 1, HOUSE_DUST)
+                put_px(vfx, 71, foot_y - 2, HOUSE_DUST)
+                alpha_over_hard(arr, vfx)
+        frames.append(Image.fromarray(arr, "RGBA"))
+    return frames, [1.0] * n_frames, 10.0
+
+
+def bake_hit_house(rig: SkeletonRig) -> tuple[list[Image.Image], list[float], float]:
+    """Authentic #02 Blademaster 4-frame hit: F0 solid warm-ivory silhouette + knockback -> recover."""
+    hit_kf = [
+        (0.0, {"rot": {"torso": -15, "head": -18, "arm_front": -20, "arm_back": 18, "cloth": -18}, "dx": {"pelvis": -5}, "dy": {"pelvis": -1}}),
+        (1.0, {"rot": {"torso": -21, "head": -24, "arm_front": -28, "arm_back": 26, "cloth": -24}, "dx": {"pelvis": -7}, "dy": {"pelvis": 0}}),
+        (2.0, {"rot": {"torso": -9, "head": -10, "arm_front": -10, "arm_back": 8, "cloth": -9}, "dx": {"pelvis": -3}, "dy": {"pelvis": 1}}),
+        (3.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+    ]
+    frames = []
+    for i in range(4):
+        arr, _ = rig.render(eval_keyframes(hit_kf, float(i)), solid_silhouette_rgba=(HOUSE_IVORY if i == 0 else None))
+        frames.append(Image.fromarray(arr, "RGBA"))
+    return frames, [1.0, 1.1, 0.9, 1.0], 10.0
+
+
+def bake_death_house(rig: SkeletonRig, floating: bool = False) -> tuple[list[Image.Image], list[float], float]:
+    if floating:
+        death_kf = [
+            (0.0, {"rot": {"torso": -12, "head": -16, "arm_front": -18, "arm_back": 18}, "dx": {"pelvis": -3}, "dy": {"pelvis": -2}}),
+            (1.0, {"rot": {"pelvis": -18, "torso": -18, "head": -24, "arm_front": 20, "arm_back": 28, "cloth": -14}, "dx": {"pelvis": -6}, "dy": {"pelvis": 4}}),
+            (2.0, {"rot": {"pelvis": -46, "torso": -12, "head": -18, "arm_front": 36, "arm_back": 38, "cloth": -8}, "dx": {"pelvis": -10}, "dy": {"pelvis": 10}}),
+            (3.0, {"rot": {"pelvis": -76, "torso": -6, "head": -12, "arm_front": 48, "arm_back": 34}, "dx": {"pelvis": -13}, "dy": {"pelvis": 16}}),
+            (4.0, {"rot": {"pelvis": -88, "torso": -4, "head": -6, "arm_front": 54, "arm_back": 28}, "dx": {"pelvis": -14}, "dy": {"pelvis": 18}}),
+            (5.0, {"rot": {"pelvis": -90, "torso": -4, "head": -6, "arm_front": 56, "arm_back": 26}, "dx": {"pelvis": -14}, "dy": {"pelvis": 18}}),
+        ]
+    else:
+        death_kf = [
+            (0.0, {"rot": {"pelvis": -8, "torso": -16, "head": -20, "arm_front": -18, "arm_back": 22}, "dx": {"pelvis": -4}, "dy": {"pelvis": 0}}),
+            (1.0, {"rot": {"pelvis": -18, "torso": -22, "head": -28, "arm_front": 20, "arm_back": 34, "leg_front": 22, "leg_back": -14}, "dx": {"pelvis": -8}, "dy": {"pelvis": 6}}),
+            (2.0, {"rot": {"pelvis": -45, "torso": -15, "head": -22, "arm_front": 40, "arm_back": 46, "leg_front": 30, "leg_back": -12}, "dx": {"pelvis": -12}, "dy": {"pelvis": 13}}),
+            (3.0, {"rot": {"pelvis": -78, "torso": -8, "head": -14, "arm_front": 52, "arm_back": 38, "leg_front": 16, "leg_back": -6}, "dx": {"pelvis": -15}, "dy": {"pelvis": 18}}),
+            (4.0, {"rot": {"pelvis": -88, "torso": -4, "head": -8, "arm_front": 58, "arm_back": 32, "leg_front": 8, "leg_back": -4}, "dx": {"pelvis": -16}, "dy": {"pelvis": 19}}),
+            (5.0, {"rot": {"pelvis": -90, "torso": -4, "head": -6, "arm_front": 60, "arm_back": 30, "leg_front": 6, "leg_back": -4}, "dx": {"pelvis": -16}, "dy": {"pelvis": 19}}),
+        ]
+    frames = [Image.fromarray(rig.render(eval_keyframes(death_kf, float(i)))[0], "RGBA") for i in range(6)]
+    return frames, [0.9, 1.0, 1.0, 1.1, 1.2, 1.5], 8.0
+
+
+def bake_strike_house(
+    rig: SkeletonRig,
+    style: str = "horizontal",  # "horizontal", "uppercut", "overhead", "claw", "palm_wave", "parry", "dash", "drink", "shield", "pounce", "throw", "bite", "lash", "cast", "slam"
+    accent_rgb: tuple[int, int, int] = (212, 186, 126),
+    floating: bool = False,
+    arc_scale: float = 1.0,
+    faction_vfx: str | None = None,
+) -> tuple[list[Image.Image], list[float], float]:
+    """Bake a 6-frame #1-#26 house-style combat/special action with bone-ivory crescent + waning sliver."""
+    edge_col = desaturate_rgb_to_house(accent_rgb, max_sat=0.52)
+
+    if style == "horizontal":
+        kf = [
+            (0.0, {"rot": {"torso": -12, "head": 6, "arm_front": -24, "arm_back": 24, "leg_front": 6, "leg_back": -8, "cloth": -10},
+                   "dx": {"pelvis": -4, "arm_front": -1}, "dy": {"pelvis": 1}}),
+            (1.0, {"rot": {"torso": -18, "head": 9, "arm_front": -38, "arm_back": 34, "leg_front": 10, "leg_back": -12, "cloth": -16},
+                   "dx": {"pelvis": -6, "arm_front": -2}, "dy": {"pelvis": 2}}),
+            (2.0, {"rot": {"torso": 20, "head": -10, "arm_front": 6, "arm_back": -34, "leg_front": -14, "leg_back": 16, "cloth": 34},
+                   "dx": {"pelvis": 7, "arm_front": 2}, "dy": {"pelvis": 1}, "sx": {"arm_front": 1.24}}),
+            (3.0, {"rot": {"torso": 23, "head": -12, "arm_front": 10, "arm_back": -38, "leg_front": -16, "leg_back": 18, "cloth": 38},
+                   "dx": {"pelvis": 8, "arm_front": 2}, "dy": {"pelvis": 1}, "sx": {"arm_front": 1.15}}),
+            (4.0, {"rot": {"torso": 9, "head": -4, "arm_front": 3, "arm_back": -12, "leg_front": -6, "leg_back": 8, "cloth": 14},
+                   "dx": {"pelvis": 3, "arm_front": 1}, "dy": {"pelvis": 0}, "sx": {"arm_front": 1.04}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "leg_front": 0, "leg_back": 0, "cloth": 0},
+                   "dx": {"pelvis": 0, "arm_front": 0}, "dy": {"pelvis": 0}, "sx": {"arm_front": 1.0}}),
+        ]
+    elif style == "uppercut":
+        kf = [
+            (0.0, {"rot": {"torso": 15, "head": -8, "arm_back": 28, "arm_front": 22, "leg_front": -12, "leg_back": 10, "cloth": 16},
+                   "dx": {"pelvis": -2}, "dy": {"pelvis": 4}}),
+            (1.0, {"rot": {"torso": 21, "head": -11, "arm_back": 42, "arm_front": 32, "leg_front": -16, "leg_back": 14, "cloth": 22},
+                   "dx": {"pelvis": -1}, "dy": {"pelvis": 6}}),
+            (2.0, {"rot": {"torso": -16, "head": 6, "arm_back": -88, "arm_front": -68, "leg_front": 16, "leg_back": -18, "cloth": -28},
+                   "dx": {"pelvis": 6}, "dy": {"pelvis": -9}, "sx": {"arm_front": 1.12}}),
+            (3.0, {"rot": {"torso": -20, "head": 8, "arm_back": -100, "arm_front": -80, "leg_front": 18, "leg_back": -22, "cloth": -32},
+                   "dx": {"pelvis": 8}, "dy": {"pelvis": -10}, "sx": {"arm_front": 1.06}}),
+            (4.0, {"rot": {"torso": 4, "head": -2, "arm_back": -16, "arm_front": -14, "leg_front": -6, "leg_back": 6, "cloth": 12},
+                   "dx": {"pelvis": 3}, "dy": {"pelvis": 2}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_back": 0, "arm_front": 0, "leg_front": 0, "leg_back": 0, "cloth": 0},
+                   "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style in ("overhead", "claw"):
+        kf = [
+            (0.0, {"rot": {"torso": -14, "head": 7, "arm_front": -58, "arm_back": 18, "leg_front": 8, "leg_back": -10, "cloth": -14},
+                   "dx": {"pelvis": -4}, "dy": {"pelvis": 1}}),
+            (1.0, {"rot": {"torso": -20, "head": 10, "arm_front": -78, "arm_back": 26, "leg_front": 12, "leg_back": -14, "cloth": -20},
+                   "dx": {"pelvis": -6}, "dy": {"pelvis": 2}}),
+            (2.0, {"rot": {"torso": 20, "head": -11, "arm_front": 48, "arm_back": -26, "leg_front": -14, "leg_back": 16, "cloth": 32},
+                   "dx": {"pelvis": 8}, "dy": {"pelvis": 1}}),
+            (3.0, {"rot": {"torso": 24, "head": -13, "arm_front": 62, "arm_back": -32, "leg_front": -16, "leg_back": 18, "cloth": 38},
+                   "dx": {"pelvis": 10}, "dy": {"pelvis": 2}}),
+            (4.0, {"rot": {"torso": 9, "head": -4, "arm_front": 20, "arm_back": -8, "leg_front": -6, "leg_back": 8, "cloth": 14},
+                   "dx": {"pelvis": 4}, "dy": {"pelvis": 0}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "leg_front": 0, "leg_back": 0, "cloth": 0},
+                   "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "palm_wave":
+        kf = [
+            (0.0, {"rot": {"torso": -10, "head": 4, "arm_front": -24, "arm_back": -14, "cloth": -8}, "dx": {"pelvis": -3}, "dy": {"pelvis": -2}}),
+            (1.0, {"rot": {"torso": -14, "head": 6, "arm_front": -34, "arm_back": -20, "cloth": -12}, "dx": {"pelvis": -5}, "dy": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 14, "head": -6, "arm_front": 12, "arm_back": 8, "cloth": 18}, "dx": {"pelvis": 6, "arm_front": 2}, "dy": {"pelvis": -1}}),
+            (3.0, {"rot": {"torso": 16, "head": -7, "arm_front": 16, "arm_back": 10, "cloth": 22}, "dx": {"pelvis": 7, "arm_front": 2}, "dy": {"pelvis": 0}}),
+            (4.0, {"rot": {"torso": 6, "head": -2, "arm_front": 6, "arm_back": 4, "cloth": 8}, "dx": {"pelvis": 2}, "dy": {"pelvis": -1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "parry":
+        kf = [
+            (0.0, {"rot": {"torso": -6, "head": 3, "arm_front": -22, "arm_back": -24, "cloth": -6}, "dx": {"pelvis": -2}, "dy": {"pelvis": 1}}),
+            (1.0, {"rot": {"torso": -10, "head": 4, "arm_front": -36, "arm_back": -32, "cloth": -10}, "dx": {"pelvis": -3}, "dy": {"pelvis": 2}}),
+            (2.0, {"rot": {"torso": -4, "head": 2, "arm_front": -30, "arm_back": -28, "cloth": -8}, "dx": {"pelvis": -1}, "dy": {"pelvis": 1}}),
+            (3.0, {"rot": {"torso": -4, "head": 2, "arm_front": -28, "arm_back": -24, "cloth": -6}, "dx": {"pelvis": -1}, "dy": {"pelvis": 1}}),
+            (4.0, {"rot": {"torso": -2, "head": 1, "arm_front": -12, "arm_back": -10, "cloth": -3}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style in ("dash", "pounce"):
+        leap_y = -11 if style == "pounce" else -3
+        kf = [
+            (0.0, {"rot": {"torso": 16, "head": -8, "leg_front": -12, "leg_back": 12, "arm_front": -18, "arm_back": 22, "cloth": 16}, "dx": {"pelvis": -4}, "dy": {"pelvis": 4}}),
+            (1.0, {"rot": {"torso": 26, "head": -14, "leg_front": -24, "leg_back": 26, "arm_front": 20, "arm_back": -30, "cloth": 36}, "dx": {"pelvis": 8}, "dy": {"pelvis": leap_y}}),
+            (2.0, {"rot": {"torso": 28, "head": -15, "leg_front": -26, "leg_back": 28, "arm_front": 26, "arm_back": -36, "cloth": 42}, "dx": {"pelvis": 14}, "dy": {"pelvis": leap_y}}),
+            (3.0, {"rot": {"torso": 18, "head": -9, "leg_front": -14, "leg_back": 16, "arm_front": 12, "arm_back": -18, "cloth": 24}, "dx": {"pelvis": 10}, "dy": {"pelvis": 1}}),
+            (4.0, {"rot": {"torso": 6, "head": -3, "leg_front": -4, "leg_back": 6, "arm_front": 4, "arm_back": -6, "cloth": 10}, "dx": {"pelvis": 4}, "dy": {"pelvis": 1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "leg_front": 0, "leg_back": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "drink":
+        kf = [
+            (0.0, {"rot": {"torso": -6, "head": -8, "arm_back": 16, "arm_front": 8, "cloth": -6}, "dx": {"pelvis": -1}, "dy": {"pelvis": 1}}),
+            (1.0, {"rot": {"torso": -14, "head": -22, "arm_back": 36, "arm_front": 14, "cloth": -14}, "dx": {"pelvis": -2}, "dy": {"pelvis": 1}}),
+            (2.0, {"rot": {"torso": -18, "head": -28, "arm_back": 44, "arm_front": 18, "cloth": -18}, "dx": {"pelvis": -3}, "dy": {"pelvis": 2}}),
+            (3.0, {"rot": {"torso": -14, "head": -20, "arm_back": 34, "arm_front": 14, "cloth": -12}, "dx": {"pelvis": -2}, "dy": {"pelvis": 1}}),
+            (4.0, {"rot": {"torso": 8, "head": -4, "arm_back": -10, "arm_front": -12, "cloth": 12}, "dx": {"pelvis": 2}, "dy": {"pelvis": 0}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_back": 0, "arm_front": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "shield":
+        kf = [
+            (0.0, {"rot": {"torso": -4, "head": 2, "arm_front": -14, "arm_back": 14}, "dy": {"pelvis": -1}}),
+            (1.0, {"rot": {"torso": 0, "head": 0, "arm_front": -24, "arm_back": 24}, "dy": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 0, "head": 0, "arm_front": -26, "arm_back": 26}, "dy": {"pelvis": -4}}),
+            (3.0, {"rot": {"torso": 0, "head": 0, "arm_front": -24, "arm_back": 24}, "dy": {"pelvis": -3}}),
+            (4.0, {"rot": {"torso": 0, "head": 0, "arm_front": -10, "arm_back": 10}, "dy": {"pelvis": -1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "throw":
+        kf = [
+            (0.0, {"rot": {"torso": -14, "head": 6, "arm_front": -46, "arm_back": 18, "cloth": -12}, "dx": {"pelvis": -4}}),
+            (1.0, {"rot": {"torso": -20, "head": 9, "arm_front": -68, "arm_back": 26, "cloth": -18}, "dx": {"pelvis": -6}}),
+            (2.0, {"rot": {"torso": 18, "head": -9, "arm_front": 32, "arm_back": -22, "cloth": 24}, "dx": {"pelvis": 6}}),
+            (3.0, {"rot": {"torso": 20, "head": -10, "arm_front": 40, "arm_back": -26, "cloth": 28}, "dx": {"pelvis": 7}}),
+            (4.0, {"rot": {"torso": 8, "head": -4, "arm_front": 12, "arm_back": -8, "cloth": 10}, "dx": {"pelvis": 3}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}}),
+        ]
+    elif style == "bite":
+        kf = [
+            (0.0, {"rot": {"torso": -10, "head": -16, "leg_front": 10, "leg_back": -10, "cloth": 14}, "dx": {"pelvis": -5}, "dy": {"pelvis": 2}}),
+            (1.0, {"rot": {"torso": -14, "head": -22, "leg_front": 14, "leg_back": -14, "cloth": 22}, "dx": {"pelvis": -7}, "dy": {"pelvis": 3}}),
+            (2.0, {"rot": {"torso": 14, "head": 18, "leg_front": -18, "leg_back": 20, "cloth": -24}, "dx": {"pelvis": 10}, "dy": {"pelvis": -2}}),
+            (3.0, {"rot": {"torso": 16, "head": 22, "leg_front": -20, "leg_back": 22, "cloth": -28}, "dx": {"pelvis": 11}, "dy": {"pelvis": -1}}),
+            (4.0, {"rot": {"torso": 6, "head": 8, "leg_front": -6, "leg_back": 8, "cloth": -10}, "dx": {"pelvis": 4}, "dy": {"pelvis": 0}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "leg_front": 0, "leg_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "lash":
+        kf = [
+            (0.0, {"rot": {"torso": -16, "head": -24}, "dx": {"pelvis": -3}}),
+            (1.0, {"rot": {"torso": -24, "head": -36}, "dx": {"pelvis": -5}}),
+            (2.0, {"rot": {"torso": 22, "head": 34}, "dx": {"pelvis": 8}}),
+            (3.0, {"rot": {"torso": 26, "head": 40}, "dx": {"pelvis": 10}}),
+            (4.0, {"rot": {"torso": 10, "head": 14}, "dx": {"pelvis": 4}}),
+            (5.0, {"rot": {"torso": 0, "head": 0}, "dx": {"pelvis": 0}}),
+        ]
+    elif style == "cast":
+        kf = [
+            (0.0, {"rot": {"torso": -8, "head": -6, "arm_front": -30, "arm_back": -20, "cloth": -10}, "dy": {"pelvis": -1}}),
+            (1.0, {"rot": {"torso": -12, "head": -10, "arm_front": -48, "arm_back": -30, "cloth": -14}, "dy": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 12, "head": 4, "arm_front": 14, "arm_back": 8, "cloth": 20}, "dx": {"pelvis": 4}, "dy": {"pelvis": -2}}),
+            (3.0, {"rot": {"torso": 14, "head": 5, "arm_front": 18, "arm_back": 10, "cloth": 24}, "dx": {"pelvis": 5}, "dy": {"pelvis": -1}}),
+            (4.0, {"rot": {"torso": 5, "head": 2, "arm_front": 6, "arm_back": 4, "cloth": 8}, "dx": {"pelvis": 2}, "dy": {"pelvis": 0}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    elif style == "slam":
+        kf = [
+            (0.0, {"rot": {"torso": -16, "head": 6, "arm_front": -66, "arm_back": -56, "cloth": -14}, "dx": {"pelvis": -4}, "dy": {"pelvis": -2}}),
+            (1.0, {"rot": {"torso": -22, "head": 10, "arm_front": -88, "arm_back": -74, "cloth": -20}, "dx": {"pelvis": -6}, "dy": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 24, "head": -12, "arm_front": 58, "arm_back": 46, "cloth": 34}, "dx": {"pelvis": 9}, "dy": {"pelvis": 3}}),
+            (3.0, {"rot": {"torso": 26, "head": -14, "arm_front": 66, "arm_back": 54, "cloth": 38}, "dx": {"pelvis": 10}, "dy": {"pelvis": 3}}),
+            (4.0, {"rot": {"torso": 10, "head": -5, "arm_front": 20, "arm_back": 16, "cloth": 14}, "dx": {"pelvis": 4}, "dy": {"pelvis": 1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}, "dx": {"pelvis": 0}, "dy": {"pelvis": 0}}),
+        ]
+    else:
+        raise ValueError(f"Unknown strike style: {style}")
+
+    frames = []
+    for i in range(6):
+        arr, socks = rig.render(eval_keyframes(kf, float(i)))
+        vfx = np.zeros_like(arr)
+        fx, fy = socks.get("hand_front", socks.get("chest", (94.0, 68.0)))
+        cx_c, cy_c = socks.get("chest", (83.0, 68.0))
+
+        if style == "horizontal":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 12, fy + 4), 32, 24, -138, 44, 0.40, (-5, 2), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 4, fy - 7), (fx + 10, fy - 11), (fx + 15, fy - 8)], HOUSE_IVORY)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 10, fy + 4), 34, 25, -118, 48, 0.14, (-2, 1), HOUSE_IVORY, edge_col, thin_sliver=True)
+                draw_berserker_wisp(vfx, [(fx + 10, fy - 12), (fx + 16, fy - 14)], edge_col)
+        elif style == "uppercut":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 12, fy + 18), 28, 32, 85, -92, 0.38, (-4, 4), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 6, fy + 18), (fx + 14, fy + 8), (fx + 12, fy - 4)], edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 10, fy + 16), 30, 34, 55, -98, 0.14, (-2, 2), HOUSE_IVORY, edge_col, thin_sliver=True)
+                draw_berserker_wisp(vfx, [(fx + 10, fy - 4), (fx + 15, fy - 11)], HOUSE_IVORY)
+        elif style == "overhead":
+            if i == 2:
+                draw_house_crescent(vfx, (cx_c + 4, cy_c + 2), 40 * arc_scale, 31 * arc_scale, -150, 62, 0.40, (-7 * arc_scale, 3 * arc_scale), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(cx_c + 34 * arc_scale, cy_c - 18 * arc_scale), (cx_c + 40 * arc_scale, cy_c - 22 * arc_scale)], edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (cx_c + 6, cy_c + 2), 42 * arc_scale, 32 * arc_scale, -134, 68, 0.14, (-3 * arc_scale, 1 * arc_scale), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "claw":
+            if i == 2:
+                # Triple parallel bone-ivory claw rakes + sweeping crescent!
+                draw_house_crescent(vfx, (cx_c + 6, cy_c + 2), 36, 28, -142, 54, 0.32, (-6, 2), HOUSE_IVORY, edge_col)
+                for dy_c in (-6, 0, 6):
+                    draw_berserker_wisp(vfx, [(fx - 4, fy - 10 + dy_c), (fx + 12, fy - 2 + dy_c), (fx + 18, fy + 8 + dy_c)], HOUSE_IVORY if dy_c == 0 else edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (cx_c + 8, cy_c + 2), 38, 29, -124, 58, 0.12, (-2, 1), HOUSE_IVORY, edge_col, thin_sliver=True)
+                for dy_c in (-5, 5):
+                    draw_berserker_wisp(vfx, [(fx + 8, fy - 4 + dy_c), (fx + 18, fy + 6 + dy_c)], edge_col)
+        elif style == "palm_wave":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 8, fy + 2), 26, 28, -82, 82, 0.36, (-4, 0), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 10, fy - 14), (fx + 18, fy - 18), (fx + 22, fy - 12)], edge_col)
+                draw_berserker_wisp(vfx, [(fx + 10, fy + 14), (fx + 18, fy + 18)], edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 4, fy + 2), 31, 31, -76, 76, 0.13, (-2, 0), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "parry":
+            if i in (1, 2):
+                draw_house_crescent(vfx, (fx - 4, fy + 2), 18, 22, -74, 74, 0.24 if i == 1 else 0.13, (-2, 0), HOUSE_IVORY, edge_col, thin_sliver=(i == 2))
+        elif style in ("dash", "pounce"):
+            if i in (1, 2):
+                if style == "pounce":
+                    draw_house_crescent(vfx, (cx_c + 8, cy_c), 34, 24, -120, 48, 0.34 if i == 2 else 0.18, (-5, 2), HOUSE_IVORY, edge_col, thin_sliver=(i == 1))
+                else:
+                    # Crisp #01 Berserker horizontal wind stream wisps behind dashing body
+                    for wy_off in (-10, 0, 10):
+                        draw_berserker_wisp(vfx, [(cx_c - 26, cy_c + wy_off), (cx_c - 10, cy_c + wy_off - 2)], HOUSE_IVORY if wy_off == 0 else edge_col)
+        elif style == "drink":
+            if i in (2, 3):
+                # Subtle amber droplet/steam wisp rising off wine gourd
+                draw_berserker_wisp(vfx, [(cx_c - 8, cy_c - 14), (cx_c - 6, cy_c - 19), (cx_c - 9, cy_c - 23)], edge_col)
+                put_px(vfx, int(cx_c - 2), int(cy_c - 12), HOUSE_IVORY)
+        elif style == "shield":
+            if i in (1, 2, 3):
+                rx = (22.0 + (i - 1) * 3.0) * arc_scale
+                ry = (28.0 + (i - 1) * 2.5) * arc_scale
+                draw_dharma_ring(vfx, cx_c, cy_c + 4, rx, ry, HOUSE_IVORY if i == 2 else edge_col, accent=edge_col, thickness=(2 if i == 2 else 1))
+        elif style == "throw":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 6, fy + 4), 22 * arc_scale, 20 * arc_scale, -110, 48, 0.28, (-3, 1), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 8, fy - 4), (fx + 16, fy - 6), (fx + 21, fy - 2)], edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 4, fy + 4), 24 * arc_scale, 21 * arc_scale, -92, 52, 0.12, (-1, 0), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "bite":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 6, fy), 24 * arc_scale, 20 * arc_scale, -125, 42, 0.36, (-4, 2), HOUSE_IVORY, edge_col)
+                draw_house_crescent(vfx, (fx - 6, fy + 4), 22 * arc_scale, 16 * arc_scale, 125, -35, 0.30, (-4, -2), HOUSE_IVORY, edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 4, fy), 26 * arc_scale, 21 * arc_scale, -108, 48, 0.13, (-2, 1), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "lash":
+            if i == 2:
+                draw_house_crescent(vfx, (cx_c + 6, cy_c), 34 * arc_scale, 26 * arc_scale, -148, 56, 0.36, (-6, 2), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 6, fy - 8), (fx + 14, fy - 12), (fx + 18, fy - 6)], edge_col)
+            elif i == 3:
+                draw_house_crescent(vfx, (cx_c + 8, cy_c), 36 * arc_scale, 27 * arc_scale, -132, 62, 0.13, (-2, 1), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "cast":
+            if i == 2:
+                draw_house_crescent(vfx, (fx - 8, fy), 28 * arc_scale, 28 * arc_scale, -96, 88, 0.32, (-4, 0), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(fx + 8, fy - 16), (fx + 16, fy - 20), (fx + 20, fy - 12)], edge_col)
+                draw_berserker_wisp(vfx, [(fx + 8, fy + 16), (fx + 16, fy + 19)], HOUSE_IVORY)
+            elif i == 3:
+                draw_house_crescent(vfx, (fx - 6, fy), 31 * arc_scale, 30 * arc_scale, -84, 84, 0.12, (-2, 0), HOUSE_IVORY, edge_col, thin_sliver=True)
+        elif style == "slam":
+            if i == 2:
+                draw_house_crescent(vfx, (cx_c + 8, cy_c + 2), 42 * arc_scale, 34 * arc_scale, -146, 52, 0.42, (-7, 3), HOUSE_IVORY, edge_col)
+                draw_berserker_wisp(vfx, [(cx_c + 24, cy_c + 24), (cx_c + 34, cy_c + 22), (cx_c + 38, cy_c + 26)], HOUSE_DUST)
+            elif i == 3:
+                draw_house_crescent(vfx, (cx_c + 10, cy_c + 2), 44 * arc_scale, 35 * arc_scale, -130, 56, 0.14, (-3, 1), HOUSE_IVORY, edge_col, thin_sliver=True)
+
+        if faction_vfx and i in (2, 3):
+            draw_faction_signature_vfx(vfx, faction_vfx, (fx, fy), phase=(i - 2), scale=arc_scale)
+
+        alpha_over_hard(arr, vfx)
+        frames.append(Image.fromarray(arr, "RGBA"))
+
+    durs = [0.9, 1.1, 1.15, 0.9, 0.95, 1.0]
+    fps = 10.0 if style not in ("drink", "shield", "parry") else 9.0
+    return frames, durs, fps
+
+
+# ---------------------------------------------------------------------------
+# 7. Atomic Publisher Wrapper (1 Base Raw Image -> Full 1x Unit + Migrated VFX)
+# ---------------------------------------------------------------------------
+
+def publish_rigged_unit_1x(
+    unit_id: str,
+    rig: SkeletonRig,
+    action_styles: dict[str, tuple[str, tuple[int, int, int]]],
+    logical_body_height: int,
+    pivot: tuple[int, int] = (81, 101),
+    canvas: tuple[int, int] = (162, 162),
+    floating: bool = False,
+    sway_amp: float = 1.0,
+    arc_scale: float = 1.0,
+) -> dict[str, Any]:
+    """Compile all contract actions from SkeletonRig + migrate attached VFX + publish atomically."""
+    unit_name = unit_id.split("/")[-1]
+    (body_role, body_man), vfx_roles = build_batch_1x._discover_existing_contract(unit_id)
+    stage_dir = build_batch_1x.WORK_ROOT / unit_name / "rig_v2"
+    stage_dir.mkdir(parents=True, exist_ok=True)
+
+    body_anims = []
+    for existing_anim in body_man["animations"]:
+        aname = existing_anim["name"]
+        folder = build_batch_1x._resolve_folder_case(unit_id, aname)
+        if aname == "idle":
+            frames, durs, fps = bake_idle_house(rig, floating=floating, foot_lock_y=pivot[1], sway_amp=sway_amp)
+            loop = True
+        elif aname in ("run", "walk", "float", "move", "crawl", "fly"):
+            frames, durs, fps = bake_run_house(rig, floating=(floating or aname in ("float", "fly")), foot_y=pivot[1])
+            loop = True
+        elif aname == "hit":
+            frames, durs, fps = bake_hit_house(rig)
+            loop = False
+        elif aname == "death":
+            frames, durs, fps = bake_death_house(rig, floating=floating)
+            loop = False
+        elif aname in action_styles:
+            st, accent = action_styles[aname]
+            # Branch 3 rule: Attack1 stays restrained pure bone-ivory; Attack2/Specials get faction-signature VFX!
+            subclass = unit_id.split("/")[1]
+            is_skill = aname.lower() not in ("attack", "attack1")
+            frames, durs, fps = bake_strike_house(
+                rig,
+                style=st,
+                accent_rgb=accent,
+                floating=floating,
+                arc_scale=arc_scale,
+                faction_vfx=(subclass if is_skill else None),
+            )
+            loop = bool(existing_anim["loop"])
+        else:
+            # Sensible default strike for any extra attack/skill slot
+            frames, durs, fps = bake_strike_house(rig, style="horizontal", accent_rgb=(212, 186, 126), floating=floating)
+            loop = bool(existing_anim["loop"])
+
+        body_anims.append({
+            "name": aname,
+            "folder": folder,
+            "fps": fps,
+            "loop": loop,
+            "frames": build_batch_1x._save_seq(stage_dir / folder, frames, durs),
+        })
+
+    staged_roles: dict[str, Any] = {
+        unit_id: {
+            "canvas": list(canvas),
+            "pivot": list(pivot),
+            "logical_body_height": int(logical_body_height),
+            "is_effect": False,
+            "animations": body_anims,
+        }
+    }
+
+    # Migrate all attached VFX idempotently from BACKUP_DIR to native 1x
+    for v_role, v_man in vfx_roles:
+        vid = v_role["id"]
+        vname = v_role["name"]
+        old_pd = float(v_man.get("pixel_density", 2))
+        old_scene_off = v_man["scene"]["offset"]
+        v_anims = []
+        v_canvas = None
+        v_pivot = None
+        for va in v_man["animations"]:
+            vaname = va["name"]
+            vfolder = build_batch_1x._resolve_folder_case(vid, vaname)
+            old_sz = va["frames"][0]["size"]
+            div = 2 if old_pd >= 2.0 else 1
+            v_canvas = [int(old_sz[0] // div), int(old_sz[1] // div)]
+            v_pivot = [int(round(-old_scene_off[0] / div)), int(round(-old_scene_off[1] / div))]
+            src_dir = build_batch_1x._vfx_source_dir(f"{vid}/{vfolder}")
+            src_pngs = sorted(src_dir.glob("*.png"))
+            v_frames, v_fps = migrate_vfx_1x.migrate_vfx_sequence(
+                src_pngs,
+                n_colors=14,
+                target_fps=min(12.0, max(8.0, float(va["fps"]))),
+            )
+            v_durs = [float(f["duration"]) for f in va["frames"]]
+            if len(v_durs) != len(v_frames):
+                v_durs = [1.0] * len(v_frames)
+            v_anims.append({
+                "name": vaname,
+                "folder": vfolder,
+                "fps": v_fps,
+                "loop": bool(va["loop"]),
+                "frames": build_batch_1x._save_seq(stage_dir / f"VFX_{vname}_{vaname}", v_frames, v_durs),
+            })
+        staged_roles[vid] = {
+            "canvas": v_canvas,
+            "pivot": v_pivot,
+            "is_effect": True,
+            "animations": v_anims,
+        }
+
+    return revise_pixel_1x.publish_unit_1x(unit_id, staged_roles, build_batch_1x.BACKUP_DIR)

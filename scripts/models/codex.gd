@@ -28,8 +28,14 @@ const MILESTONES := [
 		"kind": "humans_recruited", "goal": 6, "reward": {"gold": 300, "wood": 150}},
 	{"id": "codex_n_4", "volume": "neighbors", "name": "初闻烟火", "desc": "结识并收录 4 位营地邻里与灵伴",
 		"kind": "neighbors_met", "goal": 4, "reward": {"gold": 80}},
-	{"id": "codex_n_10", "volume": "neighbors", "name": "十里芳邻", "desc": "结识并收录全部 10 位营地邻里与灵伴",
+	{"id": "codex_n_10", "volume": "neighbors", "name": "十里芳邻", "desc": "结识并收录 10 位营地邻里与灵伴",
 		"kind": "neighbors_met", "goal": 10, "reward": {"gold": 240, "wood": 160}},
+	{"id": "codex_n_14", "volume": "neighbors", "name": "满城烟火", "desc": "结识并收录 14 位营地邻里与灵伴",
+		"kind": "neighbors_met", "goal": 14, "reward": {"gold": 360, "wood": 240}},
+	{"id": "codex_n_24", "volume": "neighbors", "name": "街巷盈春", "desc": "结识并收录 24 位营地邻里与灵伴",
+		"kind": "neighbors_met", "goal": 24, "reward": {"gold": 520, "wood": 320}},
+	{"id": "codex_n_36", "volume": "neighbors", "name": "万家灯火", "desc": "结识并收录全部 36 位营地邻里与灵伴",
+		"kind": "neighbors_met", "goal": 36, "reward": {"gold": 800, "wood": 480, "metals": 1}},
 ]
 
 static var _encounter_cache: Dictionary = {}
@@ -462,4 +468,5 @@ static func snapshot(state: Dictionary) -> Dictionary:
 		"milestones": milestones,
 		"pending_milestones": pending_milestones,
 		"attention_count": unread_total,
+		"cleared_stages": (state.get("cleared", []) as Array).duplicate(),
 	}

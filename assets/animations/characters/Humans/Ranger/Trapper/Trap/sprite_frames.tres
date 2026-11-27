@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Humans/Ranger/Trapper/Trap/Trap_Poison/003.png" id="tex_13"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
@@ -24,15 +24,15 @@ animations = [
 {"duration": 1, "texture": ExtResource("tex_3")},
 {"duration": 1, "texture": ExtResource("tex_4")},
 {"duration": 1, "texture": ExtResource("tex_5")}],
-"loop": false, "name": &"trap_close", "speed": 35.99999999999993},
+"loop": false, "name": &"trap_close", "speed": 12.0},
 {"frames": [{"duration": 1, "texture": ExtResource("tex_6")},
 {"duration": 1, "texture": ExtResource("tex_7")},
 {"duration": 1, "texture": ExtResource("tex_8")},
 {"duration": 1, "texture": ExtResource("tex_9")}],
-"loop": true, "name": &"trap_open", "speed": 4.0},
+"loop": true, "name": &"trap_open", "speed": 8.0},
 {"frames": [{"duration": 1, "texture": ExtResource("tex_10")},
 {"duration": 1, "texture": ExtResource("tex_11")},
 {"duration": 1, "texture": ExtResource("tex_12")},
 {"duration": 1, "texture": ExtResource("tex_13")}],
-"loop": true, "name": &"trap_poison", "speed": 4.0}
+"loop": true, "name": &"trap_poison", "speed": 8.0}
 ]

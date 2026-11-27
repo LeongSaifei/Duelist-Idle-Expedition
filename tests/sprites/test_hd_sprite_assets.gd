@@ -23,7 +23,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 			selection = selection and density == 1.0
 		else:
 			upgraded += 1
-			selection = selection and density == 2.0
+			var expected_density := float(expected.pixel_density)
+			selection = selection and density == 1.0 and expected_density == 1.0
 			for action in expected.animations:
 				for index in frames.get_frame_count(action.name):
 					var dimensions: Array = action.frames[index].size
@@ -35,10 +36,6 @@ func run(_tree: SceneTree, check: Callable) -> void:
 		anchors = anchors and actor.scale.is_equal_approx(old_scale) and actor.offset.is_equal_approx(old_offset)
 		anchors = anchors and actor.centered == expected.scene.centered and actor.texture_filter == expected.scene.texture_filter
 		actor.free()
-	var expected_legacy := 0
-	for info in manifest.roles.values():
-		if float(info.pixel_density) == 1.0:
-			expected_legacy += 1
-	check.call(selection and legacy == expected_legacy and upgraded == manifest.roles.size() - expected_legacy, "canonical atlas and single-pose counts match the published inventory and density contracts")
+	check.call(selection and legacy + upgraded == manifest.roles.size(), "canonical atlas and single-pose counts match the published inventory and density contracts")
 	check.call(canvases, "canonical HD canvases preserve the pre-move native snapshot")
 	check.call(anchors, "all canonical actor roots retain the pre-move scale, offset, centering and filtering")

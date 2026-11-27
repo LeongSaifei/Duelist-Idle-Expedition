@@ -2,50 +2,99 @@ extends RefCounted
 ## 计算成就进度和奖励。解锁与领取由 GameModel 分别记录。
 
 const Data = preload("res://scripts/models/game_data.gd")
+const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const CampCalendar = preload("res://scripts/views/camp_calendar.gd")
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
+const CampCalendar = preload("res://scripts/models/camp_calendar_model.gd")
 const SEVERE_WEATHERS := [5, 6, 8, 9, 11]
 const BOSS_FACTIONS := ["Swamp", "Void", "Undead", "Inferno"]
+## Pure deterministic caches keyed by scan_days.
+static var _weather_count_cache := {}
+static var _festival_count_cache := {}
+static var _event_count_cache := {}
+static var _spell_count_cache := {}
 
 
-## 返回全部成就的当前进度，顺序与 Data.ACHIEVEMENTS 一致。
-##
-## 两种判定口径：
-## - 普通条目是"一个数值 vs 一个目标"（`kind` + `goal`），进度条也用这套；
-## - 秘闻（`test`）是复合条件，交给 `_condition()` 里的命名判定，进度只有 0/1。
-##
-## `hidden: true` 且**还没解锁**的条目，这里会把名字和描述换成问号：
-## 遮蔽放在判定层而不是界面层，是因为"未解锁的秘闻不能剧透"是数据口径，
-## 任何读 `evaluate()` 的地方（成就册、提示、导出）都该自动一致。
+static func catalog() -> Array:
+	return Data.ACHIEVEMENTS
+
+
+static func stages() -> Array:
+	return Data.ACHIEVEMENT_STAGES
+
+
+static func entry_of(id: String) -> Dictionary:
+	for entry in Data.ACHIEVEMENTS:
+		if String(entry.id) == id:
+			return entry
+	return {}
+
+
+static func is_secret(id: String) -> bool:
+	return bool(entry_of(id).get("hidden", false))
+
+
+## 返回全部成就的当前规范化进度行，顺序与 Data.ACHIEVEMENTS 一致。
+## 每行字段严格遵守 AchievementContract.ROW_KEYS（包含 unlocked / secret / state / claim_reason）。
 static func evaluate(state: Dictionary) -> Array:
+	return _evaluate_rows(state, [], Callable())
+
+
+## 构建完整的功绩阁只读快照，严格符合 AchievementContract.SNAPSHOT_KEYS。
+static func build_snapshot(state: Dictionary, pending_ids: Array = [], claim_reason_fn: Callable = Callable()) -> Dictionary:
+	var rows := _evaluate_rows(state, pending_ids, claim_reason_fn)
+	var pending_count := 0
+	for row in rows:
+		if bool(row.pending):
+			pending_count += 1
+	return Contract.make_snapshot(rows, Data.ACHIEVEMENT_STAGES, pending_count)
+
+
+static func _evaluate_rows(state: Dictionary, pending_ids: Array, claim_reason_fn: Callable) -> Array:
 	var rows: Array = []
 	var unlocked_list: Array = state.get("achievements", [])
+	var ctx := {}
 	for entry in Data.ACHIEVEMENTS:
 		var id := String(entry.id)
 		var goal := int(entry.goal)
 		var progress := 0
-		var done := false
+		var unlocked := false
 		if entry.has("test"):
-			done = _condition(state, String(entry.test))
-			progress = goal if done else 0
+			unlocked = _condition(state, String(entry.test), ctx)
+			progress = goal if unlocked else 0
 		else:
-			progress = _progress(state, String(entry.kind))
-			done = progress >= goal
+			progress = _progress(state, String(entry.kind), ctx)
+			unlocked = progress >= goal
 			progress = mini(progress, goal)
 		# 解锁过的条目永不回退：金币花掉了，"攒到 1 万"仍然算达成。
-		if not done and unlocked_list.has(id):
-			done = true
+		if not unlocked and unlocked_list.has(id):
+			unlocked = true
 			progress = goal
-		var hidden := bool(entry.get("hidden", false)) and not done
-		rows.append({"id": id,
-			"name": "？？？" if hidden else String(entry.name),
-			"desc": "做到之后才会显现" if hidden else String(entry.desc),
-			"stage": int(entry.get("stage", 1)),
-			"hidden": bool(entry.get("hidden", false)),
-			"reward": entry.get("reward", {}), "reward_text": "" if hidden else reward_text(id),
-			"progress": progress, "goal": goal, "done": done})
+		var secret := bool(entry.get("hidden", false))
+		var pending := unlocked and pending_ids.has(id)
+		var claimed := unlocked and unlocked_list.has(id) and not pending
+		var claim_reason := ""
+		if pending and claim_reason_fn.is_valid():
+			claim_reason = String(claim_reason_fn.call(id))
+		var reward: Dictionary = entry.get("reward", {})
+		rows.append(Contract.make_row(
+			id,
+			String(entry.name),
+			String(entry.desc),
+			int(entry.get("stage", Contract.STAGE_CAMP)),
+			secret,
+			unlocked,
+			progress,
+			goal,
+			reward,
+			reward_label(reward),
+			pending,
+			claimed,
+			claim_reason
+		))
 	return rows
 
 
@@ -89,7 +138,7 @@ static func stage_info(stage: int) -> Dictionary:
 static func newly_unlocked(state: Dictionary, already: Array) -> Array:
 	var fresh: Array = []
 	for row in evaluate(state):
-		if bool(row.done) and not already.has(row.id):
+		if bool(row.unlocked) and not already.has(row.id):
 			fresh.append(row.id)
 	return fresh
 
@@ -111,30 +160,24 @@ static func name_of(id: String) -> String:
 ## 秘闻的判定。每条都是"几个状态一起成立"，写成一个命名条件而不是数值阈值。
 ##
 ## 共同的约束：**只用 state 里已有的量**（party / roster / gear / level / cleared /
-## materials / lobby_rolled / awakened），不新开存档字段 —— 秘闻是彩蛋，不该为了它改存档格式。
-## 代价是"曾经做过"这类语义做不了（没记录），所以每条都写成"现在正处在这个状态"，
-## 这样它反而更像一个称号：你此刻是这样玩的。
-static func _condition(state: Dictionary, name: String) -> bool:
+## materials / lobby_rolled / awakened / codex / npc_bonds / daily_logs），不新开存档字段。
+static func _condition(state: Dictionary, name: String, ctx: Dictionary = {}) -> bool:
 	match name:
 		"lone_wolf":
-			# 一个人上阵，而且已经连赢三关 —— 少一个人的战损是真要自己扛的。
-			return (state.get("party", []) as Array).size() == 1 \
-				and (state.get("cleared", []) as Array).size() >= 3
+			var deployed := (state.get("party", []) as Array).size() + (state.get("party_b", []) as Array).size()
+			return deployed == 1 and (state.get("cleared", []) as Array).size() >= 3
 		"bare_hands":
-			# 全员一件装备都没强化，却已经打穿某个区域的决斗关。
 			for member in state.get("roster", []):
 				if int(member.get("gear", 0)) > 0:
 					return false
-			return _cleared_duel(state)
+			return _cleared_duel(state, ctx)
 		"even_keel":
-			# 四个人以上、等级完全齐平，而且都已经过了 Lv.5 —— 故意压着谁都不升。
 			var roster: Array = state.get("roster", [])
 			if roster.size() < 4:
 				return false
 			return _extreme(state, "level", true) == _extreme(state, "level", false) \
 				and _extreme(state, "level", false) >= 5
 		"carry":
-			# 一个人比第二高的人高出整整 10 级：资源全押在一个人身上。
 			var levels: Array = []
 			for member in state.get("roster", []):
 				levels.append(int(member.get("level", 1)))
@@ -150,17 +193,14 @@ static func _condition(state: Dictionary, name: String) -> bool:
 					second = value
 			return best - second >= 10
 		"hoarder":
-			# 六条材料线都囤到 60。材料只进不出，所以这条等价于"这么久一件都没强化"。
 			var materials: Dictionary = state.get("materials", {})
 			for entry in Data.MATERIALS:
 				var id := String(entry.id)
-				# 木材存在 state.wood 里（v1 起的老字段），不在 materials 里。
 				var amount: int = int(state.get("wood", 0)) if id == "wood" else int(materials.get(id, 0))
 				if amount < 60:
 					return false
 			return true
 		"gambler":
-			# 大厅「换一批」累计 25 次：为了一个天赋反复重掷。
 			return int(state.get("lobby_rolled", 0)) >= 25
 		"awakened":
 			for member in state.get("roster", []):
@@ -168,17 +208,15 @@ static func _condition(state: Dictionary, name: String) -> bool:
 					return true
 			return false
 		"mutual_wipe":
-			# 至少有一关是"双方全灭"打下来的。计数由 grant_expedition_reward 写，
-			# 判定只看它有没有 —— 那一刀是不是同时把两边都清空，结算时已经定过了。
 			return int(state.get("mutual_wins", 0)) > 0
 		"all_clear":
-			var cleared: Array = state.get("cleared", [])
+			var cleared_set := _cleared_set(state, ctx)
 			for region in 3:
 				for slot in range(1, Data.STAGES_PER_REGION + 1):
-					if not cleared.has(Data.stage_id(region, slot)): return false
+					if not cleared_set.has(Data.stage_id(region, slot)):
+						return false
 			return true
 		"peerless":
-			# 旅团中任意成员至少一项天赋落在「绝世」档。
 			for member in state.get("roster", []):
 				var talent: Dictionary = member.get("talent", {})
 				for key in Data.TALENT_KEYS:
@@ -186,29 +224,24 @@ static func _condition(state: Dictionary, name: String) -> bool:
 						return true
 			return false
 		"minimalist":
-			# 保持开局 3 人旅团不扩编，却已打穿任意区域的决斗关。
-			return (state.get("roster", []) as Array).size() == 3 and _cleared_duel(state)
+			return (state.get("roster", []) as Array).size() == 3 and _cleared_duel(state, ctx)
 		"hearth_keeper":
-			# 营火升到 Lv.12（无远征上限），却一关远征也没打过 —— 纯靠营地挂机把灯火养到顶。
 			return int(state.get("camp", 1)) >= Data.CAMP_CAP_BASE and (state.get("cleared", []) as Array).is_empty()
 		"storm_battle":
-			# 在暴雨、雷暴、冰雹、飓风或大雪等恶劣天气日赢得过战斗（读 daily_logs 胜场记录）。
 			return _battled_on_matching_day(state, func(cal: RefCounted, day_num: int) -> bool:
-				return SEVERE_WEATHERS.has(int(cal.conditions(day_num, false).weather)))
+				return SEVERE_WEATHERS.has(int(cal.conditions(day_num, false).weather)), ctx)
 		"moonlit_battle":
-			# 在每季十五满月日（望夜）赢得过战斗。
 			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return int(CampCalendar.moon_phase_at(day_num).id) == 4)
+				return int(CampCalendar.moon_phase_at(day_num).id) == 4, ctx)
 		"codex_factions":
-			# 图鉴中已击败沼泽、虚空、亡灵与炼狱四系区域首领（兼容已通关与实时图鉴记录）。
-			var cleared: Array = state.get("cleared", [])
+			var cleared_set := _cleared_set(state, ctx)
 			var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
 			var factions := {}
 			for region in Data.REGIONS.size():
 				if region >= Expedition.BOSS_VISUALS.size():
 					continue
 				var boss_id := String(Expedition.BOSS_VISUALS[region])
-				var beat := cleared.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
+				var beat := cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
 				if not beat:
 					continue
 				var faction := boss_id.get_slice("/", 1)
@@ -216,58 +249,82 @@ static func _condition(state: Dictionary, name: String) -> bool:
 					factions[faction] = true
 			return factions.size() >= BOSS_FACTIONS.size()
 		"all_weathers":
-			# 历经营地全部自然天气（含雾霜晴雪等全部 17 种）。
-			return _experienced_weather_count(state) >= CampCalendar.WEATHERS.size()
+			return _experienced_weather_count(state, ctx) >= CampCalendar.WEATHERS.size()
 		"holiday_winter_battle":
-			# 在圣夜圣诞（冬 25）或除夜岁末（冬 30）赢得战斗。
 			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"])
+				return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"], ctx)
 		"solstice_battle":
-			# 在夏至或冬至当日赢得战斗。
 			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in ["夏至", "冬至"])
+				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in ["夏至", "冬至"], ctx)
+		"spell_battle":
+			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+				return not CampCalendar.synoptic_spell_at(day_num).is_empty(), ctx)
 		"npc_pet_whisperer":
-			# 同时将橘猫「蜜柑」与柴犬「琥珀」情谊提升至 Lv.3 知交。
 			return CampNpcs.pets_bond_reached(state, 3)
 	return false
 
 
+static func _shared_calendar(ctx: Dictionary) -> RefCounted:
+	if not ctx.has("cal"):
+		ctx["cal"] = CampCalendar.new()
+	return ctx["cal"]
+
+
+static func _battle_day_numbers(state: Dictionary, ctx: Dictionary) -> Array[int]:
+	if ctx.has("battle_days"):
+		return ctx["battle_days"]
+	var days: Array[int] = []
+	var logs: Variant = state.get("daily_logs", {})
+	if logs is Dictionary and not (logs as Dictionary).is_empty():
+		for key in (logs as Dictionary).keys():
+			var entry: Variant = (logs as Dictionary)[key]
+			if not entry is Dictionary or int((entry as Dictionary).get("battles", 0)) <= 0:
+				continue
+			var day_str := String(key)
+			if day_str.is_valid_int():
+				days.append(maxi(1, int(day_str)))
+			else:
+				var parsed := CampCalendar.parse_date(day_str)
+				if parsed.is_empty():
+					continue
+				days.append(CampCalendar.date_number(parsed))
+	ctx["battle_days"] = days
+	return days
+
+
 ## 某个符合条件的营历日里是否记录了胜场（daily_logs[key].battles > 0）。
 ## 兼容运行期存档的整数营历日键（"15"）与日期串键（"1-1-15"）。
-static func _battled_on_matching_day(state: Dictionary, predicate: Callable) -> bool:
-	var logs: Variant = state.get("daily_logs", {})
-	if not logs is Dictionary or (logs as Dictionary).is_empty():
+static func _battled_on_matching_day(state: Dictionary, predicate: Callable, ctx: Dictionary = {}) -> bool:
+	var days := _battle_day_numbers(state, ctx)
+	if days.is_empty():
 		return false
-	var cal := CampCalendar.new()
-	for key in (logs as Dictionary).keys():
-		var entry: Variant = (logs as Dictionary)[key]
-		if not entry is Dictionary or int((entry as Dictionary).get("battles", 0)) <= 0:
-			continue
-		var day_str := String(key)
-		var day_num := 0
-		if day_str.is_valid_int():
-			day_num = maxi(1, int(day_str))
-		else:
-			var parsed := CampCalendar.parse_date(day_str)
-			if parsed.is_empty():
-				continue
-			day_num = CampCalendar.date_number(parsed)
+	var cal := _shared_calendar(ctx)
+	for day_num in days:
 		if bool(predicate.call(cal, day_num)):
 			return true
 	return false
 
 
 ## 截至当前营历日共历经了多少种不同的自然天气（1..WEATHERS.size()）。
-static func _experienced_weather_count(state: Dictionary) -> int:
+static func _experienced_weather_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("weather_count"):
+		return int(ctx["weather_count"])
 	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
 	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR * 3)
-	var cal := CampCalendar.new()
+	if _weather_count_cache.has(scan_days):
+		var cached := int(_weather_count_cache[scan_days])
+		ctx["weather_count"] = cached
+		return cached
+	var cal := _shared_calendar(ctx)
 	var seen := {}
 	for day_num in range(1, scan_days + 1):
 		seen[int(cal.conditions(day_num, false).weather)] = true
 		if seen.size() >= CampCalendar.WEATHERS.size():
 			break
-	return seen.size()
+	var count := seen.size()
+	_weather_count_cache[scan_days] = count
+	ctx["weather_count"] = count
+	return count
 
 
 ## 截至当前营历日共历经了几个季节（1..4：春/夏/秋/冬）。
@@ -283,9 +340,15 @@ static func _experienced_solar_terms(state: Dictionary) -> int:
 
 
 ## 截至当前营历日共历经了多少个营地大节假日（1..8）。
-static func _experienced_festival_count(state: Dictionary) -> int:
+static func _experienced_festival_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("festival_count"):
+		return int(ctx["festival_count"])
 	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
 	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR)
+	if _festival_count_cache.has(scan_days):
+		var cached := int(_festival_count_cache[scan_days])
+		ctx["festival_count"] = cached
+		return cached
 	var seen := {}
 	for day_num in range(1, scan_days + 1):
 		var fid := String(CampCalendar.camp_festival_at(day_num).get("id", ""))
@@ -293,13 +356,22 @@ static func _experienced_festival_count(state: Dictionary) -> int:
 			seen[fid] = true
 			if seen.size() >= CampCalendar.FESTIVALS.size():
 				break
-	return seen.size()
+	var count := seen.size()
+	_festival_count_cache[scan_days] = count
+	ctx["festival_count"] = count
+	return count
 
 
 ## 截至当前营历日共历经了多少类营地周期特殊事件（0..4）。
-static func _experienced_event_count(state: Dictionary) -> int:
+static func _experienced_event_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("event_count"):
+		return int(ctx["event_count"])
 	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
 	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR)
+	if _event_count_cache.has(scan_days):
+		var cached := int(_event_count_cache[scan_days])
+		ctx["event_count"] = cached
+		return cached
 	var seen := {}
 	for day_num in range(1, scan_days + 1):
 		var eid := String(CampCalendar.camp_special_event_at(day_num, -1, 0).get("id", ""))
@@ -307,23 +379,58 @@ static func _experienced_event_count(state: Dictionary) -> int:
 			seen[eid] = true
 			if seen.size() >= CampCalendar.SPECIAL_EVENTS.size():
 				break
-	return seen.size()
+	var count := seen.size()
+	_event_count_cache[scan_days] = count
+	ctx["event_count"] = count
+	return count
+
+
+## 截至当前营历日共历经了多少段多日锋面季候期（0..5）。
+static func _experienced_synoptic_spell_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("spell_count"):
+		return int(ctx["spell_count"])
+	var current_day := CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))
+	var scan_days := mini(maxi(1, current_day), CampCalendar.DAYS_PER_YEAR)
+	if _spell_count_cache.has(scan_days):
+		var cached := int(_spell_count_cache[scan_days])
+		ctx["spell_count"] = cached
+		return cached
+	var seen := {}
+	for day_num in range(1, scan_days + 1):
+		var sid := String(CampCalendar.synoptic_spell_at(day_num).get("id", ""))
+		if not sid.is_empty():
+			seen[sid] = true
+			if seen.size() >= CampCalendar.SYNOPTIC_SPELLS.size():
+				break
+	var count := seen.size()
+	_spell_count_cache[scan_days] = count
+	ctx["spell_count"] = count
+	return count
 
 
 ## 是否在任意节假日或特殊事件当日赢得过战斗。
-static func _battled_on_occasion_day(state: Dictionary) -> bool:
+static func _battled_on_occasion_day(state: Dictionary, ctx: Dictionary = {}) -> bool:
 	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
 		return not CampCalendar.camp_festival_at(day_num).is_empty() \
-			or not CampCalendar.camp_special_event_at(day_num, -1, 0).is_empty())
+			or not CampCalendar.camp_special_event_at(day_num, -1, 0).is_empty(), ctx)
+
+
+static func _cleared_set(state: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	if ctx.has("cleared_set"):
+		return ctx["cleared_set"]
+	var out := {}
+	for mark in state.get("cleared", []):
+		out[Data.canonical_stage_id(String(mark))] = true
+	ctx["cleared_set"] = out
+	return out
 
 
 ## 根据已首通的远征关卡与实时图鉴记录，统计敌兵图鉴中已击败的独特敌兵种数（最多 14 种）。
-static func _codex_monster_count(state: Dictionary) -> int:
+static func _codex_monster_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("codex_monsters"):
+		return int(ctx["codex_monsters"])
 	var monsters := {}
-	var cleared: Array = state.get("cleared", [])
-	var cleared_set := {}
-	for mark in cleared:
-		cleared_set[Data.canonical_stage_id(String(mark))] = true
+	var cleared_set := _cleared_set(state, ctx)
 	for stage_idx in Expedition.total_stages():
 		if not cleared_set.has(Expedition.stage_id_at(stage_idx)):
 			continue
@@ -337,36 +444,41 @@ static func _codex_monster_count(state: Dictionary) -> int:
 	for id in Codex.playable_monster_ids():
 		if bool(codex_monsters.get(id, {}).get("defeated", false)):
 			monsters[id] = true
-	return monsters.size()
-
-
-## 是否打通过任意一个区域的决斗关（`stage_005` / `stage_010` 等）。
-static func _cleared_duel(state: Dictionary) -> bool:
-	return _cleared_duel_count(state) > 0
-
-
-## 首通了多少处区域决斗关。
-static func _cleared_duel_count(state: Dictionary) -> int:
-	var cleared: Array = state.get("cleared", [])
-	var count := 0
-	for region in Data.REGIONS.size():
-		if cleared.has(Data.stage_id(region, Data.DUEL_STAGE)):
-			count += 1
+	var count := monsters.size()
+	ctx["codex_monsters"] = count
 	return count
 
 
-static func _progress(state: Dictionary, kind: String) -> int:
+## 是否打通过任意一个区域的决斗关（`stage_005` / `stage_010` 等）。
+static func _cleared_duel(state: Dictionary, ctx: Dictionary = {}) -> bool:
+	return _cleared_duel_count(state, ctx) > 0
+
+
+## 首通了多少处区域决斗关。
+static func _cleared_duel_count(state: Dictionary, ctx: Dictionary = {}) -> int:
+	if ctx.has("duels"):
+		return int(ctx["duels"])
+	var cleared_set := _cleared_set(state, ctx)
+	var count := 0
+	for region in Data.REGIONS.size():
+		if cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)):
+			count += 1
+	ctx["duels"] = count
+	return count
+
+
+static func _progress(state: Dictionary, kind: String, ctx: Dictionary = {}) -> int:
 	match kind:
 		"roster":
 			return state.roster.size()
 		"party":
-			return (state.get("party", []) as Array).size()
+			return maxi((state.get("party", []) as Array).size(), (state.get("party_b", []) as Array).size())
 		"cleared":
 			return (state.get("cleared", []) as Array).size()
 		"duels":
-			return _cleared_duel_count(state)
+			return _cleared_duel_count(state, ctx)
 		"weather_types":
-			return _experienced_weather_count(state)
+			return _experienced_weather_count(state, ctx)
 		"seasons":
 			return _experienced_seasons(state)
 		"solar_terms":
@@ -374,23 +486,38 @@ static func _progress(state: Dictionary, kind: String) -> int:
 		"camp_days":
 			return maxi(1, CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))))
 		"festivals":
-			return _experienced_festival_count(state)
+			return _experienced_festival_count(state, ctx)
 		"special_events":
-			return _experienced_event_count(state)
+			return _experienced_event_count(state, ctx)
 		"festival_battles":
-			return 1 if _battled_on_occasion_day(state) else 0
+			return 1 if _battled_on_occasion_day(state, ctx) else 0
+		"synoptic_spells":
+			return _experienced_synoptic_spell_count(state, ctx)
+		"seasonal_items":
+			return BagShop.seasonal_discovered_count(state)
 		"codex_monsters":
-			return _codex_monster_count(state)
+			return _codex_monster_count(state, ctx)
 		"npc_met":
 			return CampNpcs.met_count(state)
 		"npc_max_bond":
 			return CampNpcs.max_bond_level(state)
+		"forge_smelts":
+			return int(state.get("forge", {}).get("stats", {}).get("smelts", 0))
+		"forge_inscriptions_equipped":
+			return ForgeWorkshop.equipped_inscription_count(state)
+		"forge_doctrine_total":
+			return ForgeWorkshop.doctrine_total(state)
+		"forge_oil_wins":
+			return int(state.get("forge", {}).get("stats", {}).get("oil_wins", 0))
+		"npc_tea_parties":
+			return CampNpcs.tea_party_count(state)
+		"npc_favors_done":
+			return CampNpcs.favors_completed_count(state)
 		"any_level":
 			return _extreme(state, "level", true)
 		"any_gear":
 			return _extreme(state, "gear", true)
 		"all_level":
-			# 没有成员时不算达成，避免空旅团意外解锁。
 			if state.roster.is_empty():
 				return 0
 			return _extreme(state, "level", false)

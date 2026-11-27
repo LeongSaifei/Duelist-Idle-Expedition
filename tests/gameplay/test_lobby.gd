@@ -155,17 +155,29 @@ func _opening_is_playable(check: Callable) -> void:
 	check.call(ok, "slots: slot one is always a front-line job and slot two always deals damage")
 
 
-## slot_hero 合并槽位与模板：槽位提供 id 和昵称，模板提供正式名、类别及数值。
+## slot_hero 合并槽位与模板：槽位提供 id、不重复立绘及其对应的唯一正式名，模板提供职业类别与数值。
 func _slot_hero_merges(check: Callable) -> void:
 	var batch := Data.roll_slots(2024)
 	var slot_id := String(Data.SLOTS[3])
 	var row := Data.slot_hero(batch, slot_id)
 	var template := Data.hero(String(batch[slot_id].archetype))
+	var expected_name := Data.visual_name(String(row.visual_id), String(template.name))
 	check.call(String(row.id) == slot_id and String(row.slot) == slot_id,
 		"slots: a slot hero keeps its slot id")
-	check.call(String(row.nickname) == String(batch[slot_id].name) and String(row.name) == String(template.name), "slots: a slot hero preserves the saved nickname and uses the canonical formal name")
+	check.call(String(row.nickname) == String(batch[slot_id].name) and String(row.name) == expected_name,
+		"slots: a slot hero uses its unique visual canonical formal name")
 	check.call(String(row.job) == String(template.job) and int(row.hp) == int(template.hp),
 		"slots: a slot hero takes job and stats from the job template")
+	# 12 槽位（含默认 identity_slots 与任意随机种子）在招贤馆与旅团中绝不重名
+	var all_unique := true
+	for slots_case in [Data.identity_slots(), Data.roll_slots(2024), Data.roll_slots(4242), Data.roll_slots(98765)]:
+		var seen := {}
+		for sid in Data.SLOTS:
+			var hname := String(Data.slot_hero(slots_case, String(sid)).get("name", ""))
+			if hname.is_empty() or seen.has(hname):
+				all_unique = false
+			seen[hname] = true
+	check.call(all_unique, "slots: all 12 slot heroes have strictly unique canonical names in lobby and roster")
 
 
 ## 天赋跟随角色：招募之后换多少批新人都不能动他。

@@ -9,6 +9,7 @@
 - **10 区域 50 关连续路线**：每 5 关对应一组路线地貌（4 场常规战 + 1 场区域决斗），章节交界在两侧各 180 逻辑像素内平滑过渡天空、远景、岩土与物件调色。全部 50 枚地标现为浮世绘和风微缩像素建筑（`outpost / pass / supply / camp / duel` 五类独立剪影，192×192，脚底 `(96,176)`），10 组路线地貌为兵法沙盘等高像素画风；完整美术规格与重建见 [远征 50 关美术库](expedition-art-catalog.md)。
 - **统一光照与悬浮文字**：地表逐列构建像素岩土网格并与地标脚底衔接；太阳方向 `(-.55,-.36,1)`、云影与最多 8 盏局部暖光（选中关卡与营火）由 `expedition_lighting.gdshaderinc` 共享计算。关卡编号「第一关」至「第五十关」共用 `Expedition.stage_name_at()`，文字直接悬浮于场景中，无实色底板或矩形焦点框。
 - **区域解锁**：每区决斗胜利后沿用营地规则同步更新 `state.unlocked` 并开放下一区；营火等级上限随区域解锁最高达 37，成员等级上限为 40。「走遍三境」秘闻仍对应前三个区域的 15 关。各关布局与美术方案见 [正式关卡对照表](../battle/expedition_ids.xlsx)。
+- **双队并行切签与互斥占用**：支持甲队与乙队在不同关卡并行挂机远征——顶部标签行（`scripts/views/expedition_team_tabs.gd`）常驻「地图」及各队实时状态切签，底部编队区提供选队器，被另一队占用的关卡在地标上灰标并注明占用队名；出征后自动切入该队战场视图且保留「地图」标签以便随时派遣另一队。完整规则见 [双队并行远征](../gameplay/parallel-teams.md)。
 - **底部简报与活态编队**：左侧两行常驻关名、波次、地形、奖励与内联「出没」魔物缩略头像（未遭遇呈剪影问号，首领配金印；点击任意魔物直达 [异闻图鉴](codex-system-design.md) 详情并支持一键返回远征；耗时与首通/再战说明收于提示）。右侧编队栏（`scripts/views/expedition_formation.gd`）采用胡桃木纹纸卡承载活态 `PixelActor` 待机角色；点击「编队」横向展开已招募成员，支持拖放上阵、替换、交换顺位或先选后放，调整后仍需显式确认启程。开战后整备收起，战场占满视口。
 
 ## 交互与输入规则
@@ -29,7 +30,7 @@
 
 | 模块 | 文件 |
 | --- | --- |
-| 整备场景与流程 | `scenes/ui/components/expedition_preparation.tscn`、`scripts/views/expedition_page.gd`、`expedition_formation.gd` |
+| 整备场景与流程 | `scenes/ui/components/expedition_preparation.tscn`、`scripts/views/expedition_page.gd`、`expedition_team_tabs.gd`、`expedition_formation.gd` |
 | 长路线与地标按钮 | `scripts/views/expedition_map.gd`、`expedition_route_marker.gd` |
 | 分层世界与光照 | `scripts/views/expedition_world.gd`、`expedition_biomes.gd`、`expedition_terrain.gd`、`expedition_horizon.gd`、`expedition_light_rig.gd`、`expedition_ground_aprons.gd`、`expedition_leaves.gd`、`expedition_scenery.gd` |
 | 绘卷 Shader | `assets/ui/shaders/expedition_{landscape,mist,landmark,shadow,camp_scenery,camp_ground,panorama,world_layer}.gdshader`、`expedition_lighting.gdshaderinc` |
@@ -53,4 +54,4 @@ Godot --headless --path . --script tests/ui/test_expedition_scroll.gd
 Godot --path . --script tools/ui/capture_expedition_redesign.gd
 ```
 
-历史 15 关光影与地标迭代前的源图归档保存在 `archive/ui/expedition_landmarks_*`、`archive/icons/expedition_landmarks_before_shogi_20261127/` 与 `archive/backgrounds/expedition_biomes_before_pixel_20261127/`。
+历史 15 关光影与地标迭代前的源图归档保存在 `archive/ui/expedition_landmarks_*` 与 `archive/icons/expedition_landmarks_before_shogi_20261127/`（旧版暗岩地貌归档包已于 2026-11-28 随全分辨率 `768×384` 地貌精修清理）。

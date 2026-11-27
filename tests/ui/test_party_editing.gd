@@ -34,34 +34,38 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game._navigate("expedition")
 	page.team_cards[1].pressed.emit()
 	b.request_stage(Expedition.stage_id_at(1))
-	page.team_button.pressed.emit()
-	var shelf = page.formation
-	check.call(game.active_page == "expedition" and page.selected_team == 1 and shelf.visible and page.party_entries.is_empty(),
-		"party: map opens the in-place formation shelf for the empty second team")
+	page.start_requested.emit()
+	await tree.process_frame
+	check.call(game.active_page == "expedition" and page.viewing_team == 1 and b._deploying and model.party_of(1).is_empty(),
+		"party: empty second team enters in-stage deployment directly without map formation drawer")
+	var bench_row: HBoxContainer = page.battle_layer.deploy_bench_row
 	var ranger_card: Button = null
-	for card in shelf.grid.get_children():
-		if card.member_id == "ranger":
+	for card in bench_row.get_children():
+		if card.get("hero_id") == "ranger":
 			ranger_card = card
 			break
-	check.call(ranger_card != null and ranger_card.disabled and ranger_card.status.text == "一队",
-		"party: a member held by the first team is marked busy and unavailable to team two")
-	page.party_cards[0]._drop_data(Vector2.ZERO, {"kind": "roster_member", "source": "roster", "id": "cleric"})
-	check.call(requests == [["party_slot", "cleric@0@1"]] and model.party_of(1) == ["cleric"]
-		and model.party_of(0) == ["knight", "ranger"], "party: deploying from the expedition formation targets only team two")
+	check.call(ranger_card != null and ranger_card.disabled and String(ranger_card.get("busy_label")) == "甲队",
+		"party: a member held by the first team is marked busy on the in-stage bench")
+	page.deployment_bench_drop_requested.emit("cleric", Vector2i(1, 2))
+	check.call(model.party_of(1) == ["cleric"] and model.party_of(0) == ["knight", "ranger"],
+		"party: dropping from the in-stage bench deploys only into team two")
 	await tree.process_frame
-	page.party_remove_requested.emit("cleric")
-	check.call(model.party_of(1).is_empty(), "party: the last member of team two can be recalled")
-	shelf.quick_toggle_requested.emit("cleric")
-	check.call(model.party_of(1) == ["cleric"], "party: quick toggle fills team two")
-	page.close_formation()
-	check.call(page.selected_team == 1 and b.stage_index == 1 and page.party_entries.size() == 1
-		and page.party_entries[0].id == "cleric", "party: map keeps the same team and selected destination")
+	page.deployment_recall_requested.emit("cleric")
+	check.call(model.party_of(1).is_empty(), "party: the last member of team two can be recalled to bench")
+	page.deployment_bench_quick_requested.emit("cleric")
+	check.call(model.party_of(1) == ["cleric"], "party: quick bench deploy fills team two")
+	page.deployment_cancel_requested.emit()
+	check.call(page.selected_team == 1 and b.stage_index == 1 and page.viewing_team == -1,
+		"party: cancelling deployment keeps the same team and selected destination on the map")
 
 	page.team_cards[0].pressed.emit()
 	a.request_stage(Expedition.stage_id_at(0))
 	page.start_requested.emit()
-	check.call(page.viewing_team == 0 and model.expedition_party_locked(0),
-		"party: starting manually focuses and locks the first team")
+	check.call(page.viewing_team == 0 and a._deploying and not model.expedition_party_locked(0),
+		"party: starting manually enters deployment editable before combat starts")
+	page.deployment_confirm_requested.emit()
+	check.call(a.run.active() and not a._deploying and model.expedition_party_locked(0),
+		"party: confirming deployment locks and starts combat for the first team")
 	page._on_tab_viewed(-1)
 	a.request_stage(Expedition.stage_id_at(1))
 	check.call(a.run.active() and a.stage_index == 0, "party: clicking another stage cannot restart a busy team")
@@ -74,6 +78,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"party: expedition formation drawer is locked while that team is fighting")
 	page.team_cards[1].pressed.emit()
 	page.start_requested.emit()
+	page.deployment_confirm_requested.emit()
 	check.call(a.run.active() and b.run.active() and page.viewing_team == 1
 		and a.run._party == ["knight", "ranger"] and b.run._party == ["cleric"],
 		"party: two distinct lineups fight concurrently")

@@ -35,11 +35,11 @@ const GOODS_CELL_H := 48.0
 
 const BAYS := [
 	{"id": "gold", "label": "金币箱", "col": Color("d8a43e"), "hi": Color("f9e08e"), "dark": Color("8f5c1a")},
-	{"id": "wood", "label": "杉木垛", "col": Color("8e613a"), "hi": Color("c89d65"), "dark": Color("543720")},
+	{"id": "wood", "label": "木料垛", "col": Color("8e613a"), "hi": Color("c89d65"), "dark": Color("543720")},
 	{"id": "iron", "label": "铁锭架", "col": Color("7d8d98"), "hi": Color("b8c8d2"), "dark": Color("46525a")},
 	{"id": "hide", "label": "兽皮架", "col": Color("9b663f"), "hi": Color("c99264"), "dark": Color("613c21")},
-	{"id": "dust", "label": "晶尘柜", "col": Color("6886c9"), "hi": Color("b5cdfa"), "dark": Color("394b75")},
-	{"id": "ash", "label": "圣灰龛", "col": Color("b8b0a2"), "hi": Color("e8e2d6"), "dark": Color("6e675c")},
+	{"id": "dust", "label": "星尘柜", "col": Color("6886c9"), "hi": Color("b5cdfa"), "dark": Color("394b75")},
+	{"id": "ash", "label": "灵灰架", "col": Color("b8b0a2"), "hi": Color("e8e2d6"), "dark": Color("6e675c")},
 	{"id": "amber", "label": "琥珀架", "col": Color("cc8528"), "hi": Color("f5c56b"), "dark": Color("7a4912")},
 	{"id": "metal", "label": "秘银台", "col": Color("74a6c9"), "hi": Color("caeaff"), "dark": Color("385b75")},
 ]
@@ -66,6 +66,7 @@ var _doorway_hovered := false
 var _cart_hovered := false
 var _cart_jostle := 0.0
 var _cart_dust: Array[Dictionary] = []
+var _spoils_crate_timer := 0.0
 
 var _backdrop: TextureRect
 var _backdrop_material: ShaderMaterial
@@ -129,6 +130,7 @@ func set_motion_enabled(enabled: bool) -> void:
 		_door_flash = 0.0
 		_cart_jostle = 0.0
 		_cart_dust.clear()
+		_spoils_crate_timer = 0.0
 		_shelf_bounce.clear()
 		_popups.clear()
 		_focus_strength = 1.0 if not focused_id.is_empty() else 0.0
@@ -160,9 +162,9 @@ func set_bay_tooltip(res_id: String, tip: String) -> void:
 
 func _get_tooltip(at_position: Vector2) -> String:
 	if doorway_rect().has_point(at_position):
-		return "步出庭院（Esc / 右键）"
+		return "返回庭院（Esc / 右键）"
 	if handcart_rect().has_point(at_position):
-		return "运粮推车 · 点击轻敲车辕"
+		return "运粮推车 · 轻敲"
 	for i in BAYS.size():
 		var id := String(BAYS[i].id)
 		if bay_rect(id).has_point(at_position):
@@ -384,6 +386,21 @@ func trigger_delivery_popup(res_id: String, amount: int) -> void:
 	_redraw_all()
 
 
+func trigger_expedition_spoils(spoils: Dictionary) -> void:
+	if spoils.is_empty():
+		return
+	_spoils_crate_timer = 6.0
+	jostle_cart()
+	var delivered := {}
+	for key in ["gold", "wood", "metal"]:
+		var amt := int(spoils.get(key, 0))
+		if amt > 0:
+			delivered[key] = amt
+	if not delivered.is_empty() and motion_enabled:
+		_spawn_delivery_feedback(delivered)
+	_redraw_all()
+
+
 func jostle_bay(res_id: String) -> void:
 	if res_id.is_empty():
 		return
@@ -400,6 +417,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	_door_flash = maxf(0.0, _door_flash - delta * 2.0)
 	_cart_jostle = maxf(0.0, _cart_jostle - delta * 3.4)
+	_spoils_crate_timer = maxf(0.0, _spoils_crate_timer - delta)
 	var target_focus := 1.0 if not focused_id.is_empty() else 0.0
 	_focus_strength = move_toward(_focus_strength, target_focus, delta * 5.0)
 	for key in _shelf_bounce.keys():
@@ -441,9 +459,9 @@ func _gui_input(event: InputEvent) -> void:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_door or over_cart or not hit.is_empty()) else Control.CURSOR_ARROW
 		set_focused_resource(hit)
 		if over_door:
-			tooltip_text = "步出庭院（Esc / 右键）"
+			tooltip_text = "返回庭院（Esc / 右键）"
 		elif over_cart:
-			tooltip_text = "运粮推车 · 点击轻敲车辕"
+			tooltip_text = "运粮推车 · 轻敲"
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -608,8 +626,15 @@ func _draw_transport_cart(c: Control, wheel_y: float, start_x: float, end_x: flo
 		var tw := 96.0
 		var th := 72.0
 		var dest := Rect2(floorf(cx - 42.0), floorf(wheel_y - th + 10.0 + bob + hop), tw, th)
-		var tint := Color(1.08, 1.05, 0.96, 1.0) if (_cart_hovered or _cart_jostle > 0.05) else Color.WHITE
+		var tint := Color(1.08, 1.05, 0.96, 1.0) if (_cart_hovered or _cart_jostle > 0.05 or _spoils_crate_timer > 0.05) else Color.WHITE
 		c.draw_texture_rect(HANDCART_TEX, dest, false, tint)
+		if _spoils_crate_timer > 0.05:
+			var crate_a := clampf(_spoils_crate_timer / 1.2, 0.0, 1.0)
+			var gx := dest.position.x + 22.0
+			var gy := dest.position.y + 12.0
+			c.draw_rect(Rect2(gx, gy, 24.0, 14.0), Color(0.58, 0.36, 0.14, crate_a))
+			c.draw_rect(Rect2(gx + 2.0, gy + 2.0, 20.0, 10.0), Color(0.92, 0.72, 0.28, crate_a))
+			c.draw_rect(Rect2(gx + 6.0, gy + 5.0, 12.0, 4.0), Color(0.99, 0.92, 0.62, crate_a))
 
 	# Subtle rolling dust puffs behind wheels + playful tap dust bursts
 	if motion_enabled:

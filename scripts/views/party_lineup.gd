@@ -8,6 +8,7 @@ signal reserve_filter_requested(active: bool)
 signal deployment_requested(id: String, deployed: bool)
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Slot = preload("res://scripts/views/party_drag_slot.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 var capacity := 0
 var offers := {}
 var motion_enabled := true
@@ -48,7 +49,7 @@ func present_teams(teams: Array, selected_team: int, member_id: String, owned: b
 	for team in team_buttons.size():
 		var row: Dictionary = teams[team] if team < teams.size() else {}
 		var tab := team_buttons[team]
-		var label := "一队" if team == 0 else "二队"
+		var label := Glossary.team_name(team)
 		tab.text = "%s %d/%d" % [label, int(row.get("count", 0)), int(row.get("cap", capacity))]
 		if bool(row.get("locked", false)):
 			tab.text += " · 远征中"

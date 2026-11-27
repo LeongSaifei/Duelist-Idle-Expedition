@@ -1,1475 +1,650 @@
 {
-	"asset_count": 98,
-	"assets": [
-		{
-			"id": "far/hill_castle",
-			"label": "山城远景",
-			"source": "res://assets/backgrounds/originals/far_01.png",
-			"texture": "res://assets/animations/backgrounds/static/far/hill_castle.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/hill_castle.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/hill_castle.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/hill_castle.tscn",
-			"region": [
-				76,
-				66,
-				541,
-				251
-			]
-		},
-		{
-			"id": "far/pine_peak",
-			"label": "松树山峰",
-			"source": "res://assets/backgrounds/originals/far_01.png",
-			"texture": "res://assets/animations/backgrounds/static/far/pine_peak.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/pine_peak.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/pine_peak.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/pine_peak.tscn",
-			"region": [
-				752,
-				67,
-				547,
-				250
-			]
-		},
-		{
-			"id": "far/sand_hills",
-			"label": "沙色山丘",
-			"source": "res://assets/backgrounds/originals/far_01.png",
-			"texture": "res://assets/animations/backgrounds/static/far/sand_hills.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/sand_hills.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/sand_hills.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/sand_hills.tscn",
-			"region": [
-				70,
-				496,
-				565,
-				167
-			]
-		},
-		{
-			"id": "far/waterfall_cliff",
-			"label": "瀑布断崖",
-			"source": "res://assets/backgrounds/originals/far_01.png",
-			"texture": "res://assets/animations/backgrounds/static/far/waterfall_cliff.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/waterfall_cliff.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/waterfall_cliff.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/waterfall_cliff.tscn",
-			"region": [
-				901,
-				388,
-				301,
-				341
-			]
-		},
-		{
-			"id": "far/fuji",
-			"label": "远山",
-			"source": "res://assets/backgrounds/originals/far_02.png",
-			"texture": "res://assets/animations/backgrounds/static/far/fuji.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/fuji.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/fuji.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/fuji.tscn",
-			"region": [
-				24,
-				86,
-				667,
-				221
-			]
-		},
-		{
-			"id": "far/castle_city",
-			"label": "城郭远景",
-			"source": "res://assets/backgrounds/originals/far_02.png",
-			"texture": "res://assets/animations/backgrounds/static/far/castle_city.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/castle_city.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/castle_city.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/castle_city.tscn",
-			"region": [
-				780,
-				32,
-				516,
-				325
-			]
-		},
-		{
-			"id": "far/shrine_island",
-			"label": "水上鸟居",
-			"source": "res://assets/backgrounds/originals/far_02.png",
-			"texture": "res://assets/animations/backgrounds/static/far/shrine_island.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/shrine_island.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/shrine_island.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/shrine_island.tscn",
-			"region": [
-				35,
-				428,
-				634,
-				313
-			]
-		},
-		{
-			"id": "far/cliff_temple",
-			"label": "悬崖寺院",
-			"source": "res://assets/backgrounds/originals/far_02.png",
-			"texture": "res://assets/animations/backgrounds/static/far/cliff_temple.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/cliff_temple.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/cliff_temple.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/cliff_temple.tscn",
-			"region": [
-				786,
-				411,
-				554,
-				330
-			]
-		},
-		{
-			"id": "far/cloud_fuji",
-			"label": "云雾远山",
-			"source": "res://assets/backgrounds/originals/far_03.png",
-			"texture": "res://assets/animations/backgrounds/static/far/cloud_fuji.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/cloud_fuji.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/cloud_fuji.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/cloud_fuji.tscn",
-			"region": [
-				24,
-				55,
-				748,
-				328
-			]
-		},
-		{
-			"id": "far/pagoda_waterfall",
-			"label": "瀑布佛塔",
-			"source": "res://assets/backgrounds/originals/far_03.png",
-			"texture": "res://assets/animations/backgrounds/static/far/pagoda_waterfall.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/pagoda_waterfall.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/pagoda_waterfall.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/pagoda_waterfall.tscn",
-			"region": [
-				860,
-				20,
-				411,
-				363
-			]
-		},
-		{
-			"id": "far/bonsai_islands",
-			"label": "松岛",
-			"source": "res://assets/backgrounds/originals/far_03.png",
-			"texture": "res://assets/animations/backgrounds/static/far/bonsai_islands.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/bonsai_islands.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/bonsai_islands.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/bonsai_islands.tscn",
-			"region": [
-				24,
-				462,
-				663,
-				267
-			]
-		},
-		{
-			"id": "far/terrace_slope",
-			"label": "梯田山坡",
-			"source": "res://assets/backgrounds/originals/far_03.png",
-			"texture": "res://assets/animations/backgrounds/static/far/terrace_slope.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/terrace_slope.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/terrace_slope.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/terrace_slope.tscn",
-			"region": [
-				711,
-				436,
-				641,
-				294
-			]
-		},
-		{
-			"id": "far/mountain_monastery",
-			"label": "山间寺院",
-			"source": "res://assets/backgrounds/originals/far_04.png",
-			"texture": "res://assets/animations/backgrounds/static/far/mountain_monastery.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/mountain_monastery.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/mountain_monastery.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/mountain_monastery.tscn",
-			"region": [
-				25,
-				39,
-				638,
-				324
-			]
-		},
-		{
-			"id": "far/twin_waterfall",
-			"label": "双瀑远景",
-			"source": "res://assets/backgrounds/originals/far_04.png",
-			"texture": "res://assets/animations/backgrounds/static/far/twin_waterfall.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/twin_waterfall.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/twin_waterfall.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/twin_waterfall.tscn",
-			"region": [
-				786,
-				26,
-				491,
-				337
-			]
-		},
-		{
-			"id": "far/terrace_hills",
-			"label": "层叠梯田",
-			"source": "res://assets/backgrounds/originals/far_04.png",
-			"texture": "res://assets/animations/backgrounds/static/far/terrace_hills.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/terrace_hills.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/terrace_hills.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/terrace_hills.tscn",
-			"region": [
-				24,
-				456,
-				639,
-				297
-			]
-		},
-		{
-			"id": "far/golden_hall",
-			"label": "金色殿堂",
-			"source": "res://assets/backgrounds/originals/far_04.png",
-			"texture": "res://assets/animations/backgrounds/static/far/golden_hall.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/far/golden_hall.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/far/golden_hall.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/far/golden_hall.tscn",
-			"region": [
-				713,
-				404,
-				636,
-				349
-			]
-		},
-		{
-			"id": "mid/torii",
-			"label": "鸟居",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/torii.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/torii.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/torii.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/torii.tscn",
-			"region": [
-				54,
-				43,
-				350,
-				303
-			]
-		},
-		{
-			"id": "mid/stone_lantern",
-			"label": "石灯笼",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/stone_lantern.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/stone_lantern.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/stone_lantern.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/stone_lantern.tscn",
-			"region": [
-				608,
-				49,
-				160,
-				297
-			]
-		},
-		{
-			"id": "mid/thatch_house",
-			"label": "茅草屋",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/thatch_house.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/thatch_house.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/thatch_house.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/thatch_house.tscn",
-			"region": [
-				943,
-				52,
-				409,
-				289
-			]
-		},
-		{
-			"id": "mid/stone_pagoda",
-			"label": "石塔",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/stone_pagoda.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/stone_pagoda.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/stone_pagoda.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/stone_pagoda.tscn",
-			"region": [
-				137,
-				407,
-				184,
-				329
-			]
-		},
-		{
-			"id": "mid/shrine_well",
-			"label": "神社井台",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/shrine_well.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/shrine_well.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/shrine_well.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/shrine_well.tscn",
-			"region": [
-				508,
-				436,
-				369,
-				277
-			]
-		},
-		{
-			"id": "mid/boulder",
-			"label": "山石",
-			"source": "res://assets/backgrounds/originals/mid_01.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/boulder.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/boulder.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/boulder.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/boulder.tscn",
-			"region": [
-				986,
-				444,
-				332,
-				262
-			]
-		},
-		{
-			"id": "mid/white_castle",
-			"label": "白色城堡",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/white_castle.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/white_castle.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/white_castle.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/white_castle.tscn",
-			"region": [
-				49,
-				22,
-				380,
-				353
-			]
-		},
-		{
-			"id": "mid/golden_pavilion",
-			"label": "金阁",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/golden_pavilion.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/golden_pavilion.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/golden_pavilion.tscn",
-			"region": [
-				471,
-				52,
-				394,
-				323
-			]
-		},
-		{
-			"id": "mid/hillside_temple",
-			"label": "山坡寺院",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/hillside_temple.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/hillside_temple.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/hillside_temple.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/hillside_temple.tscn",
-			"region": [
-				900,
-				67,
-				432,
-				308
-			]
-		},
-		{
-			"id": "mid/ceremonial_torii",
-			"label": "仪式鸟居",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/ceremonial_torii.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/ceremonial_torii.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/ceremonial_torii.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/ceremonial_torii.tscn",
-			"region": [
-				46,
-				419,
-				386,
-				312
-			]
-		},
-		{
-			"id": "mid/torii_corridor",
-			"label": "鸟居回廊",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/torii_corridor.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/torii_corridor.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/torii_corridor.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/torii_corridor.tscn",
-			"region": [
-				486,
-				474,
-				390,
-				257
-			]
-		},
-		{
-			"id": "mid/stone_bridge",
-			"label": "石桥",
-			"source": "res://assets/backgrounds/originals/mid_02.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/stone_bridge.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/stone_bridge.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/stone_bridge.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/stone_bridge.tscn",
-			"region": [
-				918,
-				499,
-				402,
-				232
-			]
-		},
-		{
-			"id": "mid/buddha",
-			"label": "佛像",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/buddha.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/buddha.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/buddha.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/buddha.tscn",
-			"region": [
-				71,
-				31,
-				337,
-				353
-			]
-		},
-		{
-			"id": "mid/temple_gate",
-			"label": "寺院门楼",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/temple_gate.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/temple_gate.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/temple_gate.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/temple_gate.tscn",
-			"region": [
-				516,
-				47,
-				408,
-				337
-			]
-		},
-		{
-			"id": "mid/five_pagoda",
-			"label": "五重塔",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/five_pagoda.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/five_pagoda.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/five_pagoda.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/five_pagoda.tscn",
-			"region": [
-				1078,
-				13,
-				213,
-				371
-			]
-		},
-		{
-			"id": "mid/black_castle",
-			"label": "黑色城堡",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/black_castle.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/black_castle.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/black_castle.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/black_castle.tscn",
-			"region": [
-				37,
-				411,
-				398,
-				331
-			]
-		},
-		{
-			"id": "mid/steep_roof_house",
-			"label": "合掌屋",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/steep_roof_house.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/steep_roof_house.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/steep_roof_house.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/steep_roof_house.tscn",
-			"region": [
-				545,
-				476,
-				355,
-				266
-			]
-		},
-		{
-			"id": "mid/watermill",
-			"label": "水磨坊",
-			"source": "res://assets/backgrounds/originals/mid_03.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/watermill.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/watermill.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/watermill.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/watermill.tscn",
-			"region": [
-				1044,
-				553,
-				277,
-				192
-			]
-		},
-		{
-			"id": "mid/cherry_tree",
-			"label": "樱花树",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/cherry_tree.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/cherry_tree.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/cherry_tree.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/cherry_tree.tscn",
-			"region": [
-				30,
-				24,
-				429,
-				351
-			]
-		},
-		{
-			"id": "mid/maple_tree",
-			"label": "枫树",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/maple_tree.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/maple_tree.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/maple_tree.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/maple_tree.tscn",
-			"region": [
-				521,
-				20,
-				381,
-				354
-			]
-		},
-		{
-			"id": "mid/snow_pine",
-			"label": "雪松",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/snow_pine.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/snow_pine.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/snow_pine.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/snow_pine.tscn",
-			"region": [
-				953,
-				20,
-				394,
-				352
-			]
-		},
-		{
-			"id": "mid/wisteria",
-			"label": "紫藤架",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/wisteria.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/wisteria.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/wisteria.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/wisteria.tscn",
-			"region": [
-				32,
-				502,
-				449,
-				251
-			]
-		},
-		{
-			"id": "mid/plum_tree",
-			"label": "梅树",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/plum_tree.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/plum_tree.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/plum_tree.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/plum_tree.tscn",
-			"region": [
-				556,
-				408,
-				406,
-				345
-			]
-		},
-		{
-			"id": "mid/ginkgo",
-			"label": "银杏",
-			"source": "res://assets/backgrounds/originals/mid_04.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/ginkgo.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/ginkgo.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/ginkgo.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/ginkgo.tscn",
-			"region": [
-				1069,
-				394,
-				237,
-				359
-			]
-		},
-		{
-			"id": "mid/guardian_lion",
-			"label": "石狮",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/guardian_lion.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/guardian_lion.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/guardian_lion.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/guardian_lion.tscn",
-			"region": [
-				86,
-				52,
-				189,
-				289
-			]
-		},
-		{
-			"id": "mid/purification_pavilion",
-			"label": "净手亭",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/purification_pavilion.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/purification_pavilion.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/purification_pavilion.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/purification_pavilion.tscn",
-			"region": [
-				410,
-				46,
-				455,
-				295
-			]
-		},
-		{
-			"id": "mid/bell_pavilion",
-			"label": "钟亭",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/bell_pavilion.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/bell_pavilion.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/bell_pavilion.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/bell_pavilion.tscn",
-			"region": [
-				998,
-				49,
-				314,
-				295
-			]
-		},
-		{
-			"id": "mid/votive_board",
-			"label": "绘马架",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/votive_board.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/votive_board.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/votive_board.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/votive_board.tscn",
-			"region": [
-				46,
-				436,
-				329,
-				272
-			]
-		},
-		{
-			"id": "mid/lantern_rack",
-			"label": "灯笼架",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/lantern_rack.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/lantern_rack.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/lantern_rack.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/lantern_rack.tscn",
-			"region": [
-				476,
-				436,
-				292,
-				272
-			]
-		},
-		{
-			"id": "mid/wooden_bridge",
-			"label": "木桥",
-			"source": "res://assets/backgrounds/originals/mid_05.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/wooden_bridge.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/wooden_bridge.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/wooden_bridge.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/wooden_bridge.tscn",
-			"region": [
-				849,
-				493,
-				475,
-				215
-			]
-		},
-		{
-			"id": "mid/tea_house",
-			"label": "茶屋",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/tea_house.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/tea_house.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/tea_house.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/tea_house.tscn",
-			"region": [
-				43,
-				43,
-				487,
-				297
-			]
-		},
-		{
-			"id": "mid/parasol_bench",
-			"label": "伞与长凳",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/parasol_bench.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/parasol_bench.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/parasol_bench.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/parasol_bench.tscn",
-			"region": [
-				614,
-				46,
-				326,
-				295
-			]
-		},
-		{
-			"id": "mid/wooden_well",
-			"label": "木井",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/wooden_well.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/wooden_well.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/wooden_well.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/wooden_well.tscn",
-			"region": [
-				1052,
-				60,
-				251,
-				280
-			]
-		},
-		{
-			"id": "mid/cart",
-			"label": "木车",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/cart.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/cart.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/cart.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/cart.tscn",
-			"region": [
-				57,
-				473,
-				452,
-				263
-			]
-		},
-		{
-			"id": "mid/storehouse",
-			"label": "仓库",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/storehouse.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/storehouse.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/storehouse.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/storehouse.tscn",
-			"region": [
-				556,
-				413,
-				373,
-				323
-			]
-		},
-		{
-			"id": "mid/village_gate",
-			"label": "村口木门",
-			"source": "res://assets/backgrounds/originals/mid_06.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/village_gate.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/village_gate.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/village_gate.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/village_gate.tscn",
-			"region": [
-				969,
-				473,
-				366,
-				263
-			]
-		},
-		{
-			"id": "mid/temple_complex",
-			"label": "寺院建筑群",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/temple_complex.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/temple_complex.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/temple_complex.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/temple_complex.tscn",
-			"region": [
-				19,
-				106,
-				649,
-				232
-			]
-		},
-		{
-			"id": "mid/silver_pavilion",
-			"label": "银阁",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/silver_pavilion.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/silver_pavilion.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/silver_pavilion.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/silver_pavilion.tscn",
-			"region": [
-				702,
-				55,
-				316,
-				289
-			]
-		},
-		{
-			"id": "mid/white_keep",
-			"label": "白色天守",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/white_keep.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/white_keep.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/white_keep.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/white_keep.tscn",
-			"region": [
-				1034,
-				30,
-				320,
-				322
-			]
-		},
-		{
-			"id": "mid/ornate_gate",
-			"label": "雕饰门楼",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/ornate_gate.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/ornate_gate.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/ornate_gate.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/ornate_gate.tscn",
-			"region": [
-				36,
-				462,
-				391,
-				280
-			]
-		},
-		{
-			"id": "mid/black_keep",
-			"label": "黑色天守",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/black_keep.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/black_keep.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/black_keep.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/black_keep.tscn",
-			"region": [
-				457,
-				394,
-				386,
-				348
-			]
-		},
-		{
-			"id": "mid/raised_walkway",
-			"label": "高架栈道",
-			"source": "res://assets/backgrounds/originals/mid_07.png",
-			"texture": "res://assets/animations/backgrounds/static/mid/raised_walkway.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/mid/raised_walkway.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/mid/raised_walkway.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/mid/raised_walkway.tscn",
-			"region": [
-				876,
-				632,
-				473,
-				110
-			]
-		},
-		{
-			"id": "near/weapons",
-			"label": "兵器架剪影",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/weapons.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/weapons.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/weapons.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/weapons.tscn",
-			"region": [
-				29,
-				27,
-				344,
-				371
-			]
-		},
-		{
-			"id": "near/barrel_pile",
-			"label": "横放木桶",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/barrel_pile.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/barrel_pile.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/barrel_pile.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/barrel_pile.tscn",
-			"region": [
-				452,
-				132,
-				368,
-				266
-			]
-		},
-		{
-			"id": "near/barrel_stack",
-			"label": "叠放木桶",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/barrel_stack.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/barrel_stack.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/barrel_stack.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/barrel_stack.tscn",
-			"region": [
-				895,
-				47,
-				321,
-				351
-			]
-		},
-		{
-			"id": "near/well_silhouette",
-			"label": "水井剪影",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/well_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/well_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/well_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/well_silhouette.tscn",
-			"region": [
-				52,
-				457,
-				313,
-				370
-			]
-		},
-		{
-			"id": "near/broken_wheel",
-			"label": "破损车轮",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/broken_wheel.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/broken_wheel.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/broken_wheel.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/broken_wheel.tscn",
-			"region": [
-				488,
-				546,
-				296,
-				281
-			]
-		},
-		{
-			"id": "near/bamboo",
-			"label": "竹林剪影",
-			"source": "res://assets/backgrounds/originals/near_01.png",
-			"texture": "res://assets/animations/backgrounds/static/near/bamboo.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/bamboo.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/bamboo.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/bamboo.tscn",
-			"region": [
-				896,
-				427,
-				315,
-				400
-			]
-		},
-		{
-			"id": "near/shimenawa",
-			"label": "注连绳",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/shimenawa.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/shimenawa.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/shimenawa.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/shimenawa.tscn",
-			"region": [
-				60,
-				112,
-				390,
-				252
-			]
-		},
-		{
-			"id": "near/banner",
-			"label": "旗帜",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/banner.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/banner.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/banner.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/banner.tscn",
-			"region": [
-				636,
-				26,
-				138,
-				338
-			]
-		},
-		{
-			"id": "near/stakes",
-			"label": "木桩",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/stakes.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/stakes.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/stakes.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/stakes.tscn",
-			"region": [
-				952,
-				83,
-				357,
-				281
-			]
-		},
-		{
-			"id": "near/curtain",
-			"label": "布帘",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/curtain.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/curtain.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/curtain.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/curtain.tscn",
-			"region": [
-				60,
-				444,
-				386,
-				298
-			]
-		},
-		{
-			"id": "near/small_barricade",
-			"label": "小拒马",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/small_barricade.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/small_barricade.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/small_barricade.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/small_barricade.tscn",
-			"region": [
-				556,
-				507,
-				326,
-				235
-			]
-		},
-		{
-			"id": "near/dead_tree",
-			"label": "枯树",
-			"source": "res://assets/backgrounds/originals/near_02.png",
-			"texture": "res://assets/animations/backgrounds/static/near/dead_tree.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/dead_tree.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/dead_tree.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/dead_tree.tscn",
-			"region": [
-				1022,
-				404,
-				266,
-				338
-			]
-		},
-		{
-			"id": "near/torii_silhouette",
-			"label": "鸟居剪影（顶部截断）",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/torii_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/torii_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/torii_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/torii_silhouette.tscn",
-			"region": [
-				29,
-				0,
-				401,
-				378
-			]
-		},
-		{
-			"id": "near/lantern_silhouette",
-			"label": "石灯剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/lantern_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/lantern_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/lantern_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/lantern_silhouette.tscn",
-			"region": [
-				490,
-				32,
-				198,
-				332
-			]
-		},
-		{
-			"id": "near/bell_silhouette",
-			"label": "钟楼剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/bell_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/bell_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/bell_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/bell_silhouette.tscn",
-			"region": [
-				740,
-				28,
-				269,
-				336
-			]
-		},
-		{
-			"id": "near/roof_right",
-			"label": "右侧屋檐剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/roof_right.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/roof_right.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/roof_right.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/roof_right.tscn",
-			"region": [
-				1061,
-				26,
-				291,
-				338
-			]
-		},
-		{
-			"id": "near/roof_left",
-			"label": "左侧屋檐剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/roof_left.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/roof_left.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/roof_left.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/roof_left.tscn",
-			"region": [
-				60,
-				410,
-				341,
-				332
-			]
-		},
-		{
-			"id": "near/pine_silhouette",
-			"label": "松树剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/pine_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/pine_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/pine_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/pine_silhouette.tscn",
-			"region": [
-				482,
-				410,
-				406,
-				332
-			]
-		},
-		{
-			"id": "near/cherry_silhouette",
-			"label": "樱树剪影",
-			"source": "res://assets/backgrounds/originals/near_03.png",
-			"texture": "res://assets/animations/backgrounds/static/near/cherry_silhouette.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/near/cherry_silhouette.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/near/cherry_silhouette.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/near/cherry_silhouette.tscn",
-			"region": [
-				943,
-				410,
-				406,
-				332
-			]
-		},
-		{
-			"id": "town/row_house",
-			"label": "町屋",
-			"source": "res://assets/backgrounds/originals/town_01.png",
-			"texture": "res://assets/animations/backgrounds/static/town/row_house.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/row_house.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/row_house.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/row_house.tscn",
-			"region": [
-				61,
-				66,
-				355,
-				418
-			]
-		},
-		{
-			"id": "town/cloth_shop",
-			"label": "布店",
-			"source": "res://assets/backgrounds/originals/town_01.png",
-			"texture": "res://assets/animations/backgrounds/static/town/cloth_shop.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/cloth_shop.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/cloth_shop.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/cloth_shop.tscn",
-			"region": [
-				536,
-				141,
-				264,
-				343
-			]
-		},
-		{
-			"id": "town/tea_shop",
-			"label": "茶铺",
-			"source": "res://assets/backgrounds/originals/town_01.png",
-			"texture": "res://assets/animations/backgrounds/static/town/tea_shop.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/tea_shop.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/tea_shop.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/tea_shop.tscn",
-			"region": [
-				921,
-				146,
-				331,
-				338
-			]
-		},
-		{
-			"id": "town/plaster_storehouse",
-			"label": "白墙仓房",
-			"source": "res://assets/backgrounds/originals/town_01.png",
-			"texture": "res://assets/animations/backgrounds/static/town/plaster_storehouse.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/plaster_storehouse.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/plaster_storehouse.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/plaster_storehouse.tscn",
-			"region": [
-				1373,
-				61,
-				309,
-				423
-			]
-		},
-		{
-			"id": "town/barracks",
-			"label": "长屋",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/barracks.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/barracks.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/barracks.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/barracks.tscn",
-			"region": [
-				60,
-				106,
-				628,
-				224
-			]
-		},
-		{
-			"id": "town/forge",
-			"label": "铁匠铺",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/forge.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/forge.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/forge.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/forge.tscn",
-			"region": [
-				810,
-				60,
-				346,
-				270
-			]
-		},
-		{
-			"id": "town/stone_well",
-			"label": "石井",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/stone_well.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/stone_well.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/stone_well.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/stone_well.tscn",
-			"region": [
-				1278,
-				146,
-				192,
-				184
-			]
-		},
-		{
-			"id": "town/mini_shrine",
-			"label": "小祠",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/mini_shrine.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/mini_shrine.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/mini_shrine.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/mini_shrine.tscn",
-			"region": [
-				1590,
-				147,
-				222,
-				183
-			]
-		},
-		{
-			"id": "town/wayside_shrine",
-			"label": "路边神社",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/wayside_shrine.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/wayside_shrine.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/wayside_shrine.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/wayside_shrine.tscn",
-			"region": [
-				1934,
-				150,
-				214,
-				180
-			]
-		},
-		{
-			"id": "town/palisade_gate",
-			"label": "寨门",
-			"source": "res://assets/backgrounds/originals/town_02.png",
-			"texture": "res://assets/animations/backgrounds/static/town/palisade_gate.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/palisade_gate.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/palisade_gate.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/palisade_gate.tscn",
-			"region": [
-				2271,
-				92,
-				450,
-				237
-			]
-		},
-		{
-			"id": "town/inn",
-			"label": "旅馆",
-			"source": "res://assets/backgrounds/originals/town_03.png",
-			"texture": "res://assets/animations/backgrounds/static/town/inn.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/inn.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/inn.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/inn.tscn",
-			"region": [
-				60,
-				78,
-				412,
-				578
-			]
-		},
-		{
-			"id": "town/grain_store",
-			"label": "粮仓",
-			"source": "res://assets/backgrounds/originals/town_03.png",
-			"texture": "res://assets/animations/backgrounds/static/town/grain_store.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/grain_store.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/grain_store.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/grain_store.tscn",
-			"region": [
-				594,
-				342,
-				343,
-				314
-			]
-		},
-		{
-			"id": "town/watchtower",
-			"label": "瞭望塔",
-			"source": "res://assets/backgrounds/originals/town_03.png",
-			"texture": "res://assets/animations/backgrounds/static/town/watchtower.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/watchtower.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/watchtower.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/watchtower.tscn",
-			"region": [
-				1058,
-				61,
-				212,
-				595
-			]
-		},
-		{
-			"id": "town/market_stall",
-			"label": "市集摊位",
-			"source": "res://assets/backgrounds/originals/town_03.png",
-			"texture": "res://assets/animations/backgrounds/static/town/market_stall.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/market_stall.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/market_stall.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/market_stall.tscn",
-			"region": [
-				1390,
-				410,
-				236,
-				246
-			]
-		},
-		{
-			"id": "town/town_lantern",
-			"label": "町灯",
-			"source": "res://assets/backgrounds/originals/town_03.png",
-			"texture": "res://assets/animations/backgrounds/static/town/town_lantern.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/town/town_lantern.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/town/town_lantern.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/town/town_lantern.tscn",
-			"region": [
-				1746,
-				440,
-				102,
-				216
-			]
-		},
-		{
-			"id": "deco/grass",
-			"label": "草丛",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/grass.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/grass.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/grass.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/grass.tscn",
-			"region": [
-				112,
-				63,
-				228,
-				211
-			]
-		},
-		{
-			"id": "deco/flowers",
-			"label": "花丛",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/flowers.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/flowers.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/flowers.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/flowers.tscn",
-			"region": [
-				564,
-				120,
-				246,
-				154
-			]
-		},
-		{
-			"id": "deco/rock_pile",
-			"label": "碎石",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/rock_pile.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/rock_pile.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/rock_pile.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/rock_pile.tscn",
-			"region": [
-				1017,
-				113,
-				257,
-				172
-			]
-		},
-		{
-			"id": "deco/bamboo_shoots",
-			"label": "竹笋",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/bamboo_shoots.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/bamboo_shoots.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/bamboo_shoots.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/bamboo_shoots.tscn",
-			"region": [
-				118,
-				464,
-				210,
-				223
-			]
-		},
-		{
-			"id": "deco/moss_rock",
-			"label": "苔石",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/moss_rock.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/moss_rock.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/moss_rock.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/moss_rock.tscn",
-			"region": [
-				564,
-				549,
-				246,
-				138
-			]
-		},
-		{
-			"id": "deco/leaves",
-			"label": "落叶",
-			"source": "res://assets/backgrounds/originals/deco_01.png",
-			"texture": "res://assets/animations/backgrounds/static/deco/leaves.tres",
-			"scene": "res://assets/animations/backgrounds/scenes/deco/leaves.tscn",
-			"animation": "res://assets/animations/backgrounds/textures/deco/leaves.tres",
-			"animated_scene": "res://assets/animations/backgrounds/scenes/deco/leaves.tscn",
-			"region": [
-				977,
-				585,
-				343,
-				113
-			]
-		}
-	]
+  "asset_count": 43,
+  "assets": [
+    {
+      "id": "far/hill_castle",
+      "label": "山城远景",
+      "source": "res://assets/backgrounds/originals/far_01.png",
+      "texture": "res://assets/animations/backgrounds/static/far/hill_castle.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/hill_castle.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/hill_castle.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/hill_castle.tscn",
+      "region": [
+        76,
+        66,
+        541,
+        251
+      ]
+    },
+    {
+      "id": "far/pine_peak",
+      "label": "松树山峰",
+      "source": "res://assets/backgrounds/originals/far_01.png",
+      "texture": "res://assets/animations/backgrounds/static/far/pine_peak.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/pine_peak.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/pine_peak.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/pine_peak.tscn",
+      "region": [
+        752,
+        67,
+        547,
+        250
+      ]
+    },
+    {
+      "id": "far/sand_hills",
+      "label": "沙色山丘",
+      "source": "res://assets/backgrounds/originals/far_01.png",
+      "texture": "res://assets/animations/backgrounds/static/far/sand_hills.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/sand_hills.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/sand_hills.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/sand_hills.tscn",
+      "region": [
+        70,
+        496,
+        565,
+        167
+      ]
+    },
+    {
+      "id": "far/waterfall_cliff",
+      "label": "瀑布断崖",
+      "source": "res://assets/backgrounds/originals/far_01.png",
+      "texture": "res://assets/animations/backgrounds/static/far/waterfall_cliff.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/waterfall_cliff.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/waterfall_cliff.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/waterfall_cliff.tscn",
+      "region": [
+        901,
+        388,
+        301,
+        341
+      ]
+    },
+    {
+      "id": "far/castle_city",
+      "label": "城郭远景",
+      "source": "res://assets/backgrounds/originals/far_02.png",
+      "texture": "res://assets/animations/backgrounds/static/far/castle_city.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/castle_city.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/castle_city.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/castle_city.tscn",
+      "region": [
+        780,
+        32,
+        516,
+        325
+      ]
+    },
+    {
+      "id": "far/shrine_island",
+      "label": "水上鸟居",
+      "source": "res://assets/backgrounds/originals/far_02.png",
+      "texture": "res://assets/animations/backgrounds/static/far/shrine_island.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/shrine_island.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/shrine_island.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/shrine_island.tscn",
+      "region": [
+        35,
+        428,
+        634,
+        313
+      ]
+    },
+    {
+      "id": "far/cloud_fuji",
+      "label": "云雾远山",
+      "source": "res://assets/backgrounds/originals/far_03.png",
+      "texture": "res://assets/animations/backgrounds/static/far/cloud_fuji.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/cloud_fuji.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/cloud_fuji.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/cloud_fuji.tscn",
+      "region": [
+        24,
+        55,
+        748,
+        328
+      ]
+    },
+    {
+      "id": "far/bonsai_islands",
+      "label": "松岛",
+      "source": "res://assets/backgrounds/originals/far_03.png",
+      "texture": "res://assets/animations/backgrounds/static/far/bonsai_islands.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/bonsai_islands.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/bonsai_islands.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/bonsai_islands.tscn",
+      "region": [
+        24,
+        462,
+        663,
+        267
+      ]
+    },
+    {
+      "id": "far/mountain_monastery",
+      "label": "山间寺院",
+      "source": "res://assets/backgrounds/originals/far_04.png",
+      "texture": "res://assets/animations/backgrounds/static/far/mountain_monastery.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/mountain_monastery.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/mountain_monastery.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/mountain_monastery.tscn",
+      "region": [
+        25,
+        39,
+        638,
+        324
+      ]
+    },
+    {
+      "id": "far/twin_waterfall",
+      "label": "双瀑远景",
+      "source": "res://assets/backgrounds/originals/far_04.png",
+      "texture": "res://assets/animations/backgrounds/static/far/twin_waterfall.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/twin_waterfall.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/twin_waterfall.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/twin_waterfall.tscn",
+      "region": [
+        786,
+        26,
+        491,
+        337
+      ]
+    },
+    {
+      "id": "far/golden_hall",
+      "label": "金色殿堂",
+      "source": "res://assets/backgrounds/originals/far_04.png",
+      "texture": "res://assets/animations/backgrounds/static/far/golden_hall.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/far/golden_hall.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/far/golden_hall.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/far/golden_hall.tscn",
+      "region": [
+        713,
+        404,
+        636,
+        349
+      ]
+    },
+    {
+      "id": "mid/stone_lantern",
+      "label": "石灯笼",
+      "source": "res://assets/backgrounds/originals/mid_01.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/stone_lantern.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/stone_lantern.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/stone_lantern.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/stone_lantern.tscn",
+      "region": [
+        608,
+        49,
+        160,
+        297
+      ]
+    },
+    {
+      "id": "mid/thatch_house",
+      "label": "茅草屋",
+      "source": "res://assets/backgrounds/originals/mid_01.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/thatch_house.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/thatch_house.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/thatch_house.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/thatch_house.tscn",
+      "region": [
+        943,
+        52,
+        409,
+        289
+      ]
+    },
+    {
+      "id": "mid/stone_pagoda",
+      "label": "石塔",
+      "source": "res://assets/backgrounds/originals/mid_01.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/stone_pagoda.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/stone_pagoda.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/stone_pagoda.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/stone_pagoda.tscn",
+      "region": [
+        137,
+        407,
+        184,
+        329
+      ]
+    },
+    {
+      "id": "mid/boulder",
+      "label": "山石",
+      "source": "res://assets/backgrounds/originals/mid_01.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/boulder.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/boulder.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/boulder.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/boulder.tscn",
+      "region": [
+        986,
+        444,
+        332,
+        262
+      ]
+    },
+    {
+      "id": "mid/golden_pavilion",
+      "label": "金阁",
+      "source": "res://assets/backgrounds/originals/mid_02.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/golden_pavilion.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/golden_pavilion.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/golden_pavilion.tscn",
+      "region": [
+        471,
+        52,
+        394,
+        323
+      ]
+    },
+    {
+      "id": "mid/watermill",
+      "label": "水磨坊",
+      "source": "res://assets/backgrounds/originals/mid_03.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/watermill.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/watermill.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/watermill.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/watermill.tscn",
+      "region": [
+        1044,
+        553,
+        277,
+        192
+      ]
+    },
+    {
+      "id": "mid/cherry_tree",
+      "label": "樱花树",
+      "source": "res://assets/backgrounds/originals/mid_04.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/cherry_tree.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/cherry_tree.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/cherry_tree.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/cherry_tree.tscn",
+      "region": [
+        30,
+        24,
+        429,
+        351
+      ]
+    },
+    {
+      "id": "mid/maple_tree",
+      "label": "枫树",
+      "source": "res://assets/backgrounds/originals/mid_04.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/maple_tree.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/maple_tree.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/maple_tree.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/maple_tree.tscn",
+      "region": [
+        521,
+        20,
+        381,
+        354
+      ]
+    },
+    {
+      "id": "mid/ginkgo",
+      "label": "银杏",
+      "source": "res://assets/backgrounds/originals/mid_04.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/ginkgo.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/ginkgo.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/ginkgo.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/ginkgo.tscn",
+      "region": [
+        1069,
+        394,
+        237,
+        359
+      ]
+    },
+    {
+      "id": "mid/votive_board",
+      "label": "绘马架",
+      "source": "res://assets/backgrounds/originals/mid_05.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/votive_board.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/votive_board.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/votive_board.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/votive_board.tscn",
+      "region": [
+        46,
+        436,
+        329,
+        272
+      ]
+    },
+    {
+      "id": "mid/tea_house",
+      "label": "茶屋",
+      "source": "res://assets/backgrounds/originals/mid_06.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/tea_house.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/tea_house.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/tea_house.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/tea_house.tscn",
+      "region": [
+        43,
+        43,
+        487,
+        297
+      ]
+    },
+    {
+      "id": "mid/parasol_bench",
+      "label": "伞与长凳",
+      "source": "res://assets/backgrounds/originals/mid_06.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/parasol_bench.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/parasol_bench.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/parasol_bench.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/parasol_bench.tscn",
+      "region": [
+        614,
+        46,
+        326,
+        295
+      ]
+    },
+    {
+      "id": "mid/cart",
+      "label": "木车",
+      "source": "res://assets/backgrounds/originals/mid_06.png",
+      "texture": "res://assets/animations/backgrounds/static/mid/cart.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/mid/cart.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/mid/cart.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/mid/cart.tscn",
+      "region": [
+        57,
+        473,
+        452,
+        263
+      ]
+    },
+    {
+      "id": "near/weapons",
+      "label": "兵器架剪影",
+      "source": "res://assets/backgrounds/originals/near_01.png",
+      "texture": "res://assets/animations/backgrounds/static/near/weapons.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/weapons.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/weapons.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/weapons.tscn",
+      "region": [
+        29,
+        27,
+        344,
+        371
+      ]
+    },
+    {
+      "id": "near/barrel_pile",
+      "label": "横放木桶",
+      "source": "res://assets/backgrounds/originals/near_01.png",
+      "texture": "res://assets/animations/backgrounds/static/near/barrel_pile.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/barrel_pile.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/barrel_pile.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/barrel_pile.tscn",
+      "region": [
+        452,
+        132,
+        368,
+        266
+      ]
+    },
+    {
+      "id": "near/barrel_stack",
+      "label": "叠放木桶",
+      "source": "res://assets/backgrounds/originals/near_01.png",
+      "texture": "res://assets/animations/backgrounds/static/near/barrel_stack.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/barrel_stack.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/barrel_stack.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/barrel_stack.tscn",
+      "region": [
+        895,
+        47,
+        321,
+        351
+      ]
+    },
+    {
+      "id": "near/bamboo",
+      "label": "竹林剪影",
+      "source": "res://assets/backgrounds/originals/near_01.png",
+      "texture": "res://assets/animations/backgrounds/static/near/bamboo.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/bamboo.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/bamboo.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/bamboo.tscn",
+      "region": [
+        896,
+        427,
+        315,
+        400
+      ]
+    },
+    {
+      "id": "near/banner",
+      "label": "旗帜",
+      "source": "res://assets/backgrounds/originals/near_02.png",
+      "texture": "res://assets/animations/backgrounds/static/near/banner.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/banner.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/banner.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/banner.tscn",
+      "region": [
+        636,
+        26,
+        138,
+        338
+      ]
+    },
+    {
+      "id": "near/curtain",
+      "label": "布帘",
+      "source": "res://assets/backgrounds/originals/near_02.png",
+      "texture": "res://assets/animations/backgrounds/static/near/curtain.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/near/curtain.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/near/curtain.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/near/curtain.tscn",
+      "region": [
+        60,
+        444,
+        386,
+        298
+      ]
+    },
+    {
+      "id": "town/barracks",
+      "label": "长屋",
+      "source": "res://assets/backgrounds/originals/town_02.png",
+      "texture": "res://assets/animations/backgrounds/static/town/barracks.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/barracks.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/barracks.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/barracks.tscn",
+      "region": [
+        60,
+        106,
+        628,
+        224
+      ]
+    },
+    {
+      "id": "town/forge",
+      "label": "铁匠铺",
+      "source": "res://assets/backgrounds/originals/town_02.png",
+      "texture": "res://assets/animations/backgrounds/static/town/forge.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/forge.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/forge.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/forge.tscn",
+      "region": [
+        810,
+        60,
+        346,
+        270
+      ]
+    },
+    {
+      "id": "town/stone_well",
+      "label": "石井",
+      "source": "res://assets/backgrounds/originals/town_02.png",
+      "texture": "res://assets/animations/backgrounds/static/town/stone_well.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/stone_well.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/stone_well.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/stone_well.tscn",
+      "region": [
+        1278,
+        146,
+        192,
+        184
+      ]
+    },
+    {
+      "id": "town/palisade_gate",
+      "label": "寨门",
+      "source": "res://assets/backgrounds/originals/town_02.png",
+      "texture": "res://assets/animations/backgrounds/static/town/palisade_gate.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/palisade_gate.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/palisade_gate.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/palisade_gate.tscn",
+      "region": [
+        2271,
+        92,
+        450,
+        237
+      ]
+    },
+    {
+      "id": "town/inn",
+      "label": "旅馆",
+      "source": "res://assets/backgrounds/originals/town_03.png",
+      "texture": "res://assets/animations/backgrounds/static/town/inn.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/inn.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/inn.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/inn.tscn",
+      "region": [
+        60,
+        78,
+        412,
+        578
+      ]
+    },
+    {
+      "id": "town/grain_store",
+      "label": "粮仓",
+      "source": "res://assets/backgrounds/originals/town_03.png",
+      "texture": "res://assets/animations/backgrounds/static/town/grain_store.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/grain_store.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/grain_store.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/grain_store.tscn",
+      "region": [
+        594,
+        342,
+        343,
+        314
+      ]
+    },
+    {
+      "id": "town/watchtower",
+      "label": "瞭望塔",
+      "source": "res://assets/backgrounds/originals/town_03.png",
+      "texture": "res://assets/animations/backgrounds/static/town/watchtower.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/watchtower.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/watchtower.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/watchtower.tscn",
+      "region": [
+        1058,
+        61,
+        212,
+        595
+      ]
+    },
+    {
+      "id": "town/town_lantern",
+      "label": "町灯",
+      "source": "res://assets/backgrounds/originals/town_03.png",
+      "texture": "res://assets/animations/backgrounds/static/town/town_lantern.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/town/town_lantern.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/town/town_lantern.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/town/town_lantern.tscn",
+      "region": [
+        1746,
+        440,
+        102,
+        216
+      ]
+    },
+    {
+      "id": "deco/grass",
+      "label": "草丛",
+      "source": "res://assets/backgrounds/originals/deco_01.png",
+      "texture": "res://assets/animations/backgrounds/static/deco/grass.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/deco/grass.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/deco/grass.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/deco/grass.tscn",
+      "region": [
+        112,
+        63,
+        228,
+        211
+      ]
+    },
+    {
+      "id": "deco/flowers",
+      "label": "花丛",
+      "source": "res://assets/backgrounds/originals/deco_01.png",
+      "texture": "res://assets/animations/backgrounds/static/deco/flowers.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/deco/flowers.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/deco/flowers.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/deco/flowers.tscn",
+      "region": [
+        564,
+        120,
+        246,
+        154
+      ]
+    },
+    {
+      "id": "deco/rock_pile",
+      "label": "碎石",
+      "source": "res://assets/backgrounds/originals/deco_01.png",
+      "texture": "res://assets/animations/backgrounds/static/deco/rock_pile.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/deco/rock_pile.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/deco/rock_pile.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/deco/rock_pile.tscn",
+      "region": [
+        1017,
+        113,
+        257,
+        172
+      ]
+    },
+    {
+      "id": "deco/moss_rock",
+      "label": "苔石",
+      "source": "res://assets/backgrounds/originals/deco_01.png",
+      "texture": "res://assets/animations/backgrounds/static/deco/moss_rock.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/deco/moss_rock.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/deco/moss_rock.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/deco/moss_rock.tscn",
+      "region": [
+        564,
+        549,
+        246,
+        138
+      ]
+    },
+    {
+      "id": "deco/leaves",
+      "label": "落叶",
+      "source": "res://assets/backgrounds/originals/deco_01.png",
+      "texture": "res://assets/animations/backgrounds/static/deco/leaves.tres",
+      "scene": "res://assets/animations/backgrounds/scenes/deco/leaves.tscn",
+      "animation": "res://assets/animations/backgrounds/textures/deco/leaves.tres",
+      "animated_scene": "res://assets/animations/backgrounds/scenes/deco/leaves.tscn",
+      "region": [
+        977,
+        585,
+        343,
+        113
+      ]
+    }
+  ]
 }

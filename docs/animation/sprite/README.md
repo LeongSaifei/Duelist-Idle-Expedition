@@ -16,7 +16,7 @@
 
 G、H、P 列保留原有策划输入。I–N 列、Q–U 列与「动画明细」来自正式资源；O 列说明完整文件清单的位置。资源存在不代表战斗逻辑实现。精度、锚点、画布等具体参数读取正式 manifest，不从人物头身比反推。
 
-后期[人类像素重绘](HUMAN_PIXEL_REVISION.md)（31位人类角色及41套附属特效）与[魔物像素重绘](MONSTER_PIXEL_REVISION.md)（41只魔物及43套附属特效）均已接入，素材表已同步正式帧数及动作明细。索引内提供主项目预览场景、母图、提示词、接入回执与旧版归档位置。
+后期[人类像素重绘](HUMAN_PIXEL_REVISION.md)（31位人类角色及41套附属特效）与[魔物像素重绘](MONSTER_PIXEL_REVISION.md)（41只魔物及43套附属特效）均已接入；2026-11-27 进一步完成全部 74 位后期角色及 97 套附属特效向 `#1–#26` 对齐的**原生 1× 暗黑精炼像素与抗抖动重构**（详见 [pixel_1x_overhaul_progress.json](pixel_1x_overhaul_progress.json) 与归档 [pixel_1x_overhaul_20261127](../../../archive/character_revisions/pixel_1x_overhaul_20261127/README.md)），全仓 100 位现役角色统一为 `pixel_density = 1`，素材表已同步正式帧数及动作明细。
 
 ## 目录与命名
 

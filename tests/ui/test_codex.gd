@@ -4,15 +4,38 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Codex = preload("res://scripts/models/codex.gd")
+const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
+const UiAudio = preload("res://scripts/views/ui_audio.gd")
 const Game = preload("res://scenes/ui/game_view.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	_test_model_and_migration(check)
+	_test_audio_synthesis(check)
 	await _test_ui_and_links(tree, check)
+
+
+func _test_audio_synthesis(check: Callable) -> void:
+	var samples := {
+		"book_open": UiAudio._build_book_open(),
+		"volume_turn": UiAudio._build_volume_turn(),
+		"page_flip": UiAudio._build_page_flip(),
+		"ink_brush": UiAudio._build_ink_brush(),
+	}
+	var all_valid := true
+	for k in samples:
+		var wav: AudioStreamWAV = samples[k]
+		if wav == null or wav.data.is_empty():
+			all_valid = false
+	check.call(all_valid, "codex audio: procedural book_open/volume_turn/page_flip/ink_brush WAVs synthesize cleanly")
+	var contract_audio_ok := true
+	for kind in CodexContract.VALID_SOUNDS:
+		if not UiAudio.CODEX_VOLUME_DB.has(kind) or not UiAudio.KNOWN_KINDS.has(kind):
+			contract_audio_ok = false
+	check.call(contract_audio_ok, "codex contract: every VALID_SOUNDS event is registered in UiAudio.CODEX_VOLUME_DB and KNOWN_KINDS")
 
 
 func _test_model_and_migration(check: Callable) -> void:
@@ -24,6 +47,8 @@ func _test_model_and_migration(check: Callable) -> void:
 
 	var model := Model.new()
 	var snap := model.codex_snapshot()
+	check.call(CodexContract.validate_snapshot(snap).is_empty(),
+		"codex contract: fresh codex_snapshot passes strict schema and count invariants")
 	check.call(int(snap.monsters_seen) == 0 and int(snap.monsters_defeated) == 0 and int(snap.monsters_total) == 14,
 		"codex: fresh campaign starts with 0/14 monsters seen or defeated")
 	check.call(int(snap.humans_recruited) == 3 and int(snap.humans_total) == 6 and int(snap.unread_count) == 0,
@@ -91,19 +116,23 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(not game.pages.roster.tabs.visible,
 		"codex ui: legacy tiny monster toggle inside residence is hidden")
 
+	var page = game.codex_page
+	var heard_sounds: Array[String] = []
+	page.sound_requested.connect(func(kind: String): heard_sounds.append(kind))
+
 	game._navigate("codex")
 	game.management_window.size = Vector2i(1120, 700)
 	await tree.process_frame
 	await tree.process_frame
-	var page = game.codex_page
-	check.call(page.visible and not page.is_detail_open() and page.cards.size() == 50
+	check.call(heard_sounds.has("book_open"),
+		"codex audio: navigating to codex emits book_open paper settle cue")
+	check.call(page.visible and page.is_detail_open() and page.cards.size() == 50
 		and page.gallery_grid.get_child_count() == 14 and page.upcoming_grid.get_child_count() == 36
-		and page.gallery_grid.columns == 6 and not page.upcoming_grid.visible,
-		"codex ui: 1120x700 specimen case opens in 6 columns focusing on 14 playable monsters with rumors folded")
-	check.call(page.tally_label.text == "已录 1 / 14" and page.get_node_or_null("MilestoneDrawer") == null,
-		"codex ui: header shows pure calligraphic tally without redundant achievement bounty drawer")
-	check.call(page.search_toggle_btn.visible and not page.search.visible,
-		"codex ui: search starts collapsed to a quiet magnifier icon")
+		and page.gallery_grid.columns == 3 and not page.upcoming_grid.visible,
+		"codex ui: 1120x700 open-book spread opens in 3-col left directory + right monograph with rumors folded")
+	check.call(page.tally_label.text == "1 / 14" and page.get_node_or_null("MilestoneDrawer") == null
+		and page.unread_jump_btn.visible and page.unread_jump_btn.text.contains("未读"),
+		"codex ui: header shows pure numeric tally + quiet unread quick-jump without redundant search or bounty drawer")
 	check.call(not page.lineage_buttons.has("Abyssal") and not page.lineage_buttons.has("Clockwork"),
 		"codex ui: rumor-only empty lineages are pruned while rumors are folded")
 
@@ -119,8 +148,8 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	var unseen_card = page.cards["Monsters/Swamp/FungalGiant"]
 	var defeated_card = page.cards["Monsters/Swamp/Infiltrator"]
 	check.call(unseen_card.habitat_rect.texture != null and unseen_card.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
-		and unseen_card.caption.text == "未识" and unseen_card.is_boss_entry and not unseen_card.state_tag.visible,
-		"codex ui: unseen boss specimen plate renders clean NEAREST silhouette with subtle gold diamond and quiet 未识 label")
+		and unseen_card.caption.text == "〇伍" and unseen_card.is_boss_entry and not unseen_card.state_tag.visible,
+		"codex ui: unseen boss rubbing plate renders clean NEAREST silhouette with quiet kanji plate serial")
 	check.call(defeated_card.caption.text == "潜伏者" and defeated_card.unread_stamp.visible and not defeated_card.state_tag.visible
 		and (defeated_card.paper.get_theme_stylebox("panel") as StyleBoxFlat).border_width_top == 0,
 		"codex ui: collected regular specimen plate is borderless, omits redundant badges, and keeps centered title")
@@ -130,64 +159,400 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.open_entry("monsters", "Monsters/Swamp/FungalGiant")
 	await tree.process_frame
 	await tree.process_frame
-	check.call(page.is_detail_open() and page.gallery_scroll.visible and page.gallery_grid.columns == 4
-		and not page.action_bar.visible and page.detail_name.text == "未识首领"
+	check.call(page.is_detail_open() and page.gallery_scroll.visible and page.gallery_grid.columns == 3
+		and not page.action_bar.visible and page.detail_name.text == "未知首领"
 		and page.detail_sealed_label.visible and not page.detail_stats_block.visible
 		and page.detail_page_label.text == "05 / 14",
-		"codex ui: opening unseen monster slides out drawer alongside 4-col gallery with calm silhouette and concise clue")
+		"codex ui: selecting unseen monster updates right monograph page with calm rubbing silhouette and concise clue")
 
 	page.open_entry("monsters", "Monsters/Undead/Scout")
 	await tree.process_frame
 	check.call(page.action_bar.visible
 		and page.detail_stats_block.visible and page.detail_stat_values.hp.text != "—" and page.detail_sealed_label.visible,
-		"codex ui: seen-only monster reveals pixel habitat, action chips and unboxed stats while sealing lore")
+		"codex ui: seen-only monster reveals sketch habitat, action chips and unboxed stats while sealing lore")
 
 	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
 	await tree.process_frame
 	check.call(page.detail_skill_box.visible and page.detail_story_box.visible and not page.detail_sealed_label.visible
 		and page.action_chips.size() >= 2 and page.action_chips.size() <= 3,
-		"codex ui: defeated monster unlocks unboxed editorial lore and at most 3 core action wood-chips")
+		"codex ui: defeated monster unlocks unboxed editorial lore and at most 3 core action chips")
 	page._trigger_stage_demo()
+	check.call(page.stage_actor.action != &"idle"
+		and not page.detail_serial.visible and not page.detail_page_label.visible
+		and page.detail_colophon_box.visible and page.detail_colophon_row.get_child_count() >= 2,
+		"codex ui: stage tap triggers combat action, omits redundant player chrome, and mounts sighting stage colophon")
+	check.call(heard_sounds.has("ema_blind_tap") and heard_sounds.has("seal")
+		and (heard_sounds.has("blade_hit") or heard_sounds.has("heavy_hit") or heard_sounds.has("fireball_boom") or heard_sounds.has("arrow_hit")),
+		"codex audio: unseen rubbing emits ema_blind_tap, unread entry emits seal, and stage demo emits martial echo")
+	page._on_stage_demo_cycle_done()
+	check.call(page.stage_actor.action == &"idle",
+		"codex ui: one-shot stage demo gracefully returns to idle after completing a full cycle")
+	page._flip_stage_facing()
+	check.call(page.stage_actor.actor.flip_h,
+		"codex ui: right-clicking stage smoothly flips character facing profile")
+	page._trigger_stage_demo()
+	var demo_act_before_tick: StringName = page.stage_actor.action
+	game.render(model.snapshot())
+	check.call(page.stage_actor.actor.flip_h and page.stage_actor.action == demo_act_before_tick,
+		"codex ui: background model render tick preserves flipped facing and in-flight stage demo without resetting")
+	page._on_stage_demo_cycle_done()
+	page.cards["Monsters/Swamp/Infiltrator"].pressed.emit()
 	check.call(page.stage_actor.action != &"idle",
-		"codex ui: tapping the showcase stage triggers the creature's combat action directly")
-	page._cycle_speed()
-	check.call(page.speed_cycle_btn.text == "2×" and is_equal_approx(page.stage_actor.actor.speed_scale, 2.0),
-		"codex ui: compact speed chip cycles playback speed cleanly")
+		"codex ui: clicking the already-selected card triggers live stage demo directly")
+	page._on_stage_demo_cycle_done()
+	var before_wheel: String = page.active_detail_id
+	var wheel_ev := InputEventMouseButton.new()
+	wheel_ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel_ev.pressed = true
+	page._last_wheel_flip_ms = -10000
+	page._on_right_page_wheel(wheel_ev)
+	check.call(page.active_detail_id != before_wheel,
+		"codex ui: debounced mouse wheel on right monograph smoothly flips to next entry")
 	var before_step: String = page.active_detail_id
 	page._step_detail(1)
 	check.call(page.active_detail_id != before_step and page.is_detail_open(),
-		"codex ui: stepping to the next entry updates the slide-out inspection tray smoothly")
+		"codex ui: stepping to the next entry flips the right monograph page smoothly")
 	check.call(read_events.any(func(item): return item[0] == "codex_read" and item[1] == "monsters@Monsters/Swamp/Infiltrator"),
 		"codex ui: opening an unread entry emits a codex_read intent")
 
-	check.call(page.handle_escape() and not page.is_detail_open(),
-		"codex ui: Escape closes gallery-opened inspection tray cleanly")
+	check.call(not page.handle_escape() and page.is_detail_open(),
+		"codex ui: Escape with no active search or origin yields cleanly while keeping open-book spread intact")
 	await tree.process_frame
-	check.call(page.gallery_grid.columns == 6,
-		"codex ui: closing inspection tray restores full 6-column specimen case")
+	check.call(page.gallery_grid.columns == 3,
+		"codex ui: open-book left directory remains steady in 3 columns without jarring layout shifts")
 
-	page.missing_toggle.button_pressed = true
-	check.call(not page.cards["Monsters/Swamp/Infiltrator"].visible and not page.upcoming_section.visible and page.cards["Monsters/Undead/Scout"].visible,
-		"codex ui: missing-only toggle hides collected entries and upcoming rumors")
-	page.missing_toggle.button_pressed = false
-	page.search_toggle_btn.pressed.emit()
+	page.lineage_buttons["Swamp"].pressed.emit()
 	await tree.process_frame
-	check.call(page.search.visible and not page.search_toggle_btn.visible,
-		"codex ui: clicking magnifier expands recessed search slot")
-	page.search.text = "哀恸"
-	page.search.text_changed.emit("哀恸")
-	check.call(not page.cards["Monsters/Undead/Banshee"].visible,
-		"codex ui: search does not leak unseen monster names before encounter")
-	page.search.text = "潜伏"
-	page.search.text_changed.emit("潜伏")
-	check.call(page.cards["Monsters/Swamp/Infiltrator"].visible,
-		"codex ui: search finds discovered monsters by Chinese name")
-	check.call(page.handle_escape() and page.search.text.is_empty() and not page.search.visible and page.search_toggle_btn.visible,
-		"codex ui: Escape clears active search and collapses it back into the quiet magnifier")
-	page._select_volume("humans", true)
+	check.call(page.cards["Monsters/Swamp/Infiltrator"].visible and not page.cards["Monsters/Undead/Scout"].visible
+		and heard_sounds.has("ink_brush"),
+		"codex ui: lineage brush-mark filter focuses cleanly on the selected lineage with ink_brush cue")
+	page.lineage_buttons[""].pressed.emit()
 	await tree.process_frame
-	check.call(page.cards.size() == 50 and page.tally_label.text == "已录 3 / 6" and not page.upcoming_grid.visible,
-		"codex ui: Humans volume displays 6 real heroes cleanly with 44 rumors folded and tally 3 / 6")
+	check.call(page.cards["Monsters/Undead/Scout"].visible,
+		"codex ui: selecting 全部 restores all playable entries cleanly")
+	page.volume_buttons["humans"].pressed.emit()
+	await tree.process_frame
+	check.call(page.cards.size() == 50 and page.tally_label.text == "3 / 6" and not page.upcoming_grid.visible
+		and heard_sounds.has("volume_turn"),
+		"codex ui: Humans volume displays 6 real heroes cleanly with 44 rumors folded, pure tally 3 / 6, and volume_turn cue")
+	page.open_entry("humans", "Humans/Knight/Bulwark")
+	await tree.process_frame
+	check.call(heard_sounds.has("page_flip") and page.detail_colophon_box.visible,
+		"codex audio & colophon: opening a recorded hero emits page_flip and shows dual-team colophon")
+	# Verify Team B (乙队) heroes read presentation.teams accurately instead of falling back to 备战席
+	var snap_team_b := model.snapshot()
+	var teams_arr: Array = snap_team_b.get("teams", [])
+	if teams_arr.size() >= 2:
+		(teams_arr[0] as Dictionary)["ids"] = []
+		(teams_arr[1] as Dictionary)["ids"] = ["knight"]
+	snap_team_b["party"] = []
+	page.render(snap_team_b)
+	var colophon_texts: Array[String] = []
+	for ch in page.detail_colophon_row.get_children():
+		if ch is Label:
+			colophon_texts.append((ch as Label).text)
+	check.call(colophon_texts.has("乙队"),
+		"codex ui: human colophon reads presentation.teams accurately and labels Team 2 heroes as 乙队")
+	page.render(model.snapshot())
+
+	# Unread quick-jump & neighbor 28x36 react + 5-tier bond beads + almanac current-term highlight
+	model.execute("npc_interact", "pet_mikan@greet")
+	game.render(model.snapshot())
+	await tree.process_frame
+	page.unread_jump_btn.pressed.emit()
+	await tree.process_frame
+	check.call(page.active_detail_id != "" and page.is_detail_open(),
+		"codex ui: clicking 寻新 quick-jump navigates straight to an unread entry")
+	page.open_entry("neighbors", "pet_mikan")
+	await tree.process_frame
+	page._trigger_stage_demo()
+	check.call(page.stage_npc_portrait.pixel_scale == 2.0 and page.cards["pet_mikan"].npc_portrait.pixel_scale == 2.0
+		and page.stage_npc_portrait._react_timer > 0.0 and page.detail_bond_beads.visible,
+		"codex ui: neighbor volume renders crisp 28x36 sprites at unified 2x world scale, stage tap triggers react pose, and bottom displays 5-tier bond beads")
+
+	# True relative proportion on right stage + constant scale during animation playback + normalized left cards
+	var rat_id := "Monsters/Swamp/Infiltrator"
+	var giant_id := "Monsters/Swamp/FungalGiant"
+	page.open_entry("monsters", rat_id)
+	await tree.process_frame
+	var rat_card: Variant = page.cards[rat_id]
+	check.call(not rat_card.actor.preserve_relative_size and rat_card.actor.keep_idle_scale,
+		"codex ui: left specimen cards normalize thumbnails while locking scale to idle")
+	var rat_scale: Vector2 = page.stage_actor.actor.scale
+	var rat_world_factor: float = rat_scale.y * page.library.pixel_density(rat_id)
+	var rat_rendered_h: float = page.library.bounds(rat_id, page.library.default_action(rat_id)).size.y * rat_scale.y
+	var rat_scale_locked := true
+	for act_key in page.action_chips:
+		page._play_stage_action(String(act_key), false)
+		if not page.stage_actor.actor.scale.is_equal_approx(rat_scale):
+			rat_scale_locked = false
+	page.open_entry("monsters", giant_id)
+	await tree.process_frame
+	var giant_scale: Vector2 = page.stage_actor.actor.scale
+	var giant_world_factor: float = giant_scale.y * page.library.pixel_density(giant_id)
+	var giant_rendered_h: float = page.library.bounds(giant_id, page.library.default_action(giant_id)).size.y * giant_scale.y
+	var giant_scale_locked := true
+	for act_key in page.action_chips:
+		page._play_stage_action(String(act_key), false)
+		if not page.stage_actor.actor.scale.is_equal_approx(giant_scale):
+			giant_scale_locked = false
+	check.call(page.stage_actor.preserve_relative_size and page.stage_actor.keep_idle_scale
+		and is_equal_approx(rat_world_factor, giant_world_factor) and giant_rendered_h > rat_rendered_h * 2.5,
+		"codex ui: right stage renders monsters at true relative world scale (FungalGiant > 2.5x Infiltrator height)")
+	check.call(rat_scale_locked and giant_scale_locked,
+		"codex ui: right stage keeps actor scale 100% constant across all combat and skill animations without shrinking")
+	page.open_entry("humans", "Humans/Knight/Bulwark")
+	await tree.process_frame
+	var hero_scale: Vector2 = page.stage_actor.actor.scale
+	var hero_world_factor: float = hero_scale.y * page.library.pixel_density("Humans/Knight/Bulwark")
+	var hero_scale_locked := true
+	for act_key in page.action_chips:
+		page._play_stage_action(String(act_key), false)
+		if not page.stage_actor.actor.scale.is_equal_approx(hero_scale):
+			hero_scale_locked = false
+	check.call(is_equal_approx(hero_world_factor, rat_world_factor) and hero_scale_locked,
+		"codex ui: right stage renders heroes at the same unified 2x world scale as monsters and locks scale across all actions")
+	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚，双向直达营地历书）
+	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
+	var AlmanacArtHelper = load("res://scripts/views/codex_almanac_art.gd")
+	var SolarStamps = load("res://scripts/views/almanac_solar_stamps.gd")
+	var all_stamps_ok := (int(AlmanacCatalog.total_count()) == 53)
+	for ti in 24:
+		var t_lit: Texture2D = SolarStamps.stamp_texture(ti, true, ti == 0)
+		var t_dim: Texture2D = SolarStamps.stamp_texture(ti, false, false)
+		if t_lit == null or t_dim == null or t_lit.get_size() != Vector2(24, 24) or t_dim.get_size() != Vector2(24, 24):
+			all_stamps_ok = false
+			break
+	for sp_id in ["sakura_blizzard", "plum_rain", "typhoon_transit", "autumn_chill", "winter_blizzard"]:
+		var sp_tex: Texture2D = AlmanacArtHelper.spell_stamp_texture(sp_id, true)
+		if sp_tex == null or sp_tex.get_size() != Vector2(24, 24):
+			all_stamps_ok = false
+			break
+	check.call(all_stamps_ok and AlmanacArtHelper.showcase_backdrop_texture("rainbow", 0, true).get_size() == Vector2(224, 98),
+		"codex art: all 53 pure almanac catalog entries, 24 circular solar stamps, 5 spell stamps, and 224x98 seasonal sky windows render cleanly")
+	var mock_chronicle := {
+		"phenomena": ["rainbow", "full_moon"],
+		"spells": ["sakura_blizzard"],
+		"terms": ["立春", "清明"],
+		"occasions": ["new_year", "hanami"],
+	}
+	game.climate_chronicle = mock_chronicle.duplicate(true)
+	page.set_climate_chronicle(mock_chronicle)
+	page.set_current_climate({"solar_term_name": "立春", "spell_id": "sakura_blizzard", "occasion_id": ""}, ["rainbow"])
+	page.open_almanac_chronicle("", "almanac")
+	await tree.process_frame
+	check.call(page.active_volume == CodexContract.VOLUME_ALMANAC and page.almanac_spread.visible
+		and page.almanac_spread.category_buttons.size() == 4
+		and page.almanac_spread.category_buttons["spells"].text == "季候天气"
+		and page.almanac_spread.category_active_dots.is_empty()
+		and not page.almanac_spread.left_colophon_note.visible
+		and page.almanac_spread.phenomena_grid.get_child_count() == 12
+		and page.almanac_spread.tally_label.text == "7 / 53"
+		and page.almanac_spread.back_btn.visible and page.almanac_spread.back_btn.text == "返回历书",
+		"codex almanac 8.1: opens cleanly in restrained 4-category layout with 季候天气 tab, pure 7 / 53 tally, and no redundant red dots")
+	check.call(page.almanac_spread._seal_text == "当前" and page.almanac_spread.blessing_box.visible and page.almanac_spread.lore_box.visible,
+		"codex almanac 8.1: active camp phenomenon highlights with 当前 seal and unlocks blessing & lore")
+	page.almanac_spread.select_entry("phenomena:blood_moon", false)
+	check.call(page.almanac_spread._seal_text == "未遇见" and page.almanac_spread.trigger_label.text.contains("十五")
+		and not page.almanac_spread.blessing_box.visible and not page.almanac_spread.lore_box.visible and page.almanac_spread.sealed_label.visible,
+		"codex almanac 8.1: unseen entry reveals clear encounter trigger while keeping blessing & lore sealed until witnessed")
+	page.almanac_spread.select_category("spells", false)
+	await tree.process_frame
+	check.call(page.almanac_spread.spells_list.visible and page.almanac_spread.spells_list.get_child_count() == 5,
+		"codex almanac 8.1: Spells category displays all 5 multi-day seasonal weather fronts cleanly")
+	page.almanac_spread.select_category("terms", false)
+	await tree.process_frame
+	check.call(page.almanac_spread.terms_rows_box.visible and page.almanac_spread.terms_rows_box.get_child_count() == 4
+		and page.almanac_spread._tile_buttons.size() == 24 and page.almanac_spread.name_label.text == "立春"
+		and page.almanac_spread._seal_text == "当前",
+		"codex almanac 8.1: Solar Terms renders 4 seasonal rows x 6 circular stamps (24 total, zero scroll) focusing active 立春")
+	page.almanac_spread.select_category("occasions", false)
+	await tree.process_frame
+	check.call(page.almanac_spread.occasions_box.visible and page.almanac_spread.festivals_grid.get_child_count() == 8
+		and page.almanac_spread.events_grid.get_child_count() == 4,
+		"codex almanac 8.0: Occasions partitions 8 traditional festivals and 4 periodic camp events without scroll")
+	page.clear_return_origin()
+	check.call(page.handle_escape() and page.almanac_spread.active_category == "phenomena",
+		"codex almanac 8.0: Escape from secondary climate category returns cleanly to Phenomena")
+	# Diff-guard + mouse wheel stepping + Space pulse + direct Almanac jump
+	var first_ph_ref: Node = page.almanac_phenomena_grid.get_child(0)
+	page.render(model.snapshot())
+	check.call(page.almanac_phenomena_grid.get_child(0) == first_ph_ref,
+		"codex almanac 8.0: unchanged background render preserves stamp nodes via diff-guard without rebuilding")
+	var prev_key: String = page.almanac_spread.active_entry_key
+	var alm_wheel := InputEventMouseButton.new()
+	alm_wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	alm_wheel.pressed = true
+	page.almanac_spread._last_wheel_ms = -10000
+	page.almanac_spread._on_right_wheel(alm_wheel)
+	check.call(page.almanac_spread.active_entry_key != prev_key,
+		"codex almanac 8.0: debounced mouse wheel on right showcase steps smoothly to the next climate entry")
+	page.almanac_spread.select_entry("phenomena:rainbow", false)
+	page.almanac_spread.pulse_active_entry()
+	check.call(page.almanac_spread.stage._pulse > 0.5,
+		"codex almanac 8.0: clicking or pressing Space on a collected climate seal triggers showcase shimmer")
+	page.almanac_spread.almanac_jump_btn.pressed.emit()
+	await tree.process_frame
+	check.call(game.active_page == "almanac",
+		"codex almanac 8.0: clicking 营地历书 › jumps directly to the live Camp Almanac page")
+	game._navigate("codex")
+	await tree.process_frame
+
+	# 地志卷 & 器物卷（Codex 7.0）：6 枚右缘织锦书签 + 41 件物品三阶图录 + 10 景地志版画
+	check.call(page.volume_buttons.size() == 6 and page.volume_buttons.has(CodexContract.VOLUME_REGIONS)
+		and page.volume_buttons.has(CodexContract.VOLUME_ITEMS),
+		"codex ui: codex exposes 6 right-edge woven bookmark tabs including Items (器物) and Regions (地志)")
+	page._select_volume(CodexContract.VOLUME_MONSTERS, true, false)
+	var cycle_seq: Array[String] = [page.active_volume]
+	for _ci in 6:
+		var ev_e := InputEventKey.new()
+		ev_e.keycode = KEY_E
+		ev_e.pressed = true
+		game._handle_input(ev_e, game.management_window)
+		cycle_seq.append(page.active_volume)
+	check.call(cycle_seq == ["monsters", "humans", "neighbors", "items", "regions", "almanac", "monsters"],
+		"codex ui: pressing E cycles cleanly across all 6 volumes (monsters -> humans -> neighbors -> items -> regions -> almanac -> monsters)")
+	var ev_q := InputEventKey.new()
+	ev_q.keycode = KEY_Q
+	ev_q.pressed = true
+	game._handle_input(ev_q, game.management_window)
+	check.call(page.active_volume == CodexContract.VOLUME_ALMANAC,
+		"codex ui: pressing Q steps backward cleanly across all 6 volumes")
+
+	# 器物卷（物品图鉴）全套断言：41 件物品、32x32 图标、持有/曾得/未拥三阶、品类与拥有态筛选、跨页定位与防抖
+	var ItemCatalog = load("res://scripts/models/codex_item_catalog.gd")
+	var ItemIcons = load("res://scripts/views/item_icons.gd")
+	var all_item_icons_ok: bool = (int(ItemCatalog.total_count()) == 45)
+	for item_spec in ItemCatalog.CATALOG:
+		var itex: Texture2D = ItemIcons.texture(String(item_spec.icon_id))
+		if itex == null or itex.get_size() != Vector2(32, 32):
+			all_item_icons_ok = false
+			break
+	check.call(all_item_icons_ok and ItemIcons.has_icon("ins_poise") and ItemIcons.has_icon("ins_vow"),
+		"codex items: all 45 catalog items resolve crisp 32x32 pixel icons including ins_poise and ins_vow")
+	var item_snap := model.snapshot()
+	item_snap["wood"] = 120
+	item_snap["bag"] = {
+		"slots": [
+			{"kind": "material", "id": "wood", "qty": 120, "sell_unit": 2},
+			{"kind": "item", "id": "sandglass", "qty": 2, "sell_unit": 58},
+			{"kind": "item", "id": "celadon_censer", "qty": 1, "sell_unit": 105},
+			{"kind": "inscription", "id": "poise", "tier": 2, "owner_name": "铁卫"},
+			{"kind": "oil", "id": "whetstone", "qty": 3},
+		],
+		"discovered": ["sandglass", "celadon_censer", "timber_bundle"],
+		"seasonal_discovered_ids": ["sakura_mochi"],
+	}
+	page.render(item_snap)
+	page.open_item_codex("item:sandglass", "bag")
+	await tree.process_frame
+	check.call(page.active_volume == CodexContract.VOLUME_ITEMS and page.items_spread.visible
+		and page.items_spread.active_item_id == "sandglass" and page.items_spread.name_label.text == "时之沙漏"
+		and page.items_spread._seal_text == "已拥有" and page.items_spread.back_btn.visible
+		and page.items_spread.back_btn.text == "返回行囊",
+		"codex items: open_item_codex focuses requested bag item with 已拥有 seal and 返回行囊 ribbon")
+	page.items_spread.select_item("timber_bundle", false)
+	check.call(page.items_spread._seal_text == "曾拥有",
+		"codex items: consumed item present in inventory.discovered renders as 曾拥有 instead of reverting to unowned")
+	page.items_spread.select_item("gold_leaf_fan", false)
+	check.call(page.items_spread._seal_text == "未拥有" and page.items_spread.source_label.text.contains("来源"),
+		"codex items: unowned item renders as 未拥有 with clear acquisition source clue")
+	page.items_spread._cycle_ownership_filter()
+	var owned_only_count: int = page.items_spread._visible_entries.size()
+	page.items_spread._cycle_ownership_filter()
+	var unowned_only_count: int = page.items_spread._visible_entries.size()
+	page.items_spread._cycle_ownership_filter()
+	check.call(owned_only_count > 0 and unowned_only_count > 0 and owned_only_count + unowned_only_count == 45,
+		"codex items: ownership filter cleanly partitions all 45 items into owned/collected and unowned subsets")
+	page.items_spread.category_buttons["curios"].pressed.emit()
+	check.call(page.items_spread._visible_entries.size() == 10,
+		"codex items: category filter focuses cleanly on the 10 curios")
+	page.items_spread.category_buttons["all"].pressed.emit()
+	page.items_spread.select_item("sandglass", false)
+	page.items_spread.pulse_active_item()
+	check.call(page.items_spread._shimmer > 0.5,
+		"codex items: clicking or pressing Space on an owned item triggers pedestal shimmer cleanly")
+	var first_item_tile: Node = page.items_spread.items_grid.get_child(0)
+	page.render(item_snap)
+	check.call(page.items_spread.items_grid.get_child(0) == first_item_tile,
+		"codex items: unchanged background render preserves item tiles via diff-guard without rebuilding")
+	page.clear_return_origin()
+	var RegionArt = load("res://scripts/views/codex_region_art.gd")
+	var all_regions_ok := true
+	for ri in 10:
+		var st_tex: Texture2D = RegionArt.stage_texture(ri, CodexContract.STATE_CLEARED, 0)
+		var cd_tex: Texture2D = RegionArt.card_texture(ri, CodexContract.STATE_CLEARED)
+		var un_tex: Texture2D = RegionArt.card_texture(ri, CodexContract.STATE_UNVISITED)
+		if st_tex == null or cd_tex == null or un_tex == null or st_tex.get_size() != Vector2(224, 112) or cd_tex.get_size() != Vector2(120, 52):
+			all_regions_ok = false
+			break
+	check.call(all_regions_ok,
+		"codex art: all 10 bespoke 16-bit region woodblock landscapes (224x112 stage & 120x52 plate) render cleanly")
+	var region_cleared: Array[String] = []
+	for si in 5:
+		region_cleared.append(Expedition.stage_id_at(si))
+	model.state.cleared = region_cleared
+	game.render(model.snapshot())
+	page.volume_buttons[CodexContract.VOLUME_REGIONS].pressed.emit()
+	await tree.process_frame
+	check.call(page.active_volume == CodexContract.VOLUME_REGIONS and page.regions_spread.visible
+		and page.regions_spread.plate_buttons.size() == 10 and page.regions_spread.tally_label.text == "1 / 10"
+		and not page.habitat_stage.is_processing(),
+		"codex ui: Regions volume renders 2x5 (10) region plates without scroll, derives cleared tally, and pauses hidden habitat processing")
+	page.regions_spread.pulse_active_region()
+	check.call(page.regions_spread.region_art._pulse > 0.5,
+		"codex ui: pulsing active visited/cleared region triggers breeze shimmer cleanly")
+	page.regions_spread.select_region(0, false)
+	await tree.process_frame
+	check.call(page.regions_spread.name_label.text == String(Data.REGIONS[0].name)
+		and page.regions_spread._seal_text == "已通关" and page.regions_spread.stage_beads.visible
+		and page.regions_spread.ecology_row.get_child_count() >= 3,
+		"codex ui: cleared region displays full woodblock view, 已通关 seal, 5-stage bead track, and resident monster links")
+	page.regions_spread.select_region(1, false)
+	await tree.process_frame
+	check.call(page.regions_spread._seal_text == "探索中",
+		"codex ui: region following a cleared region transitions to 探索中 visited tier automatically")
+	page.regions_spread.select_region(4, false)
+	await tree.process_frame
+	check.call(page.regions_spread.name_label.text == "未探索地区" and not page.regions_spread.ecology_box.visible
+		and not page.regions_spread.stage_beads.visible and page.regions_spread.sealed_label.visible,
+		"codex ui: unvisited region hides region name and resident ecology behind cartographic ink rubbing")
+	page.regions_spread.select_region(0, false)
+	await tree.process_frame
+	var eco_monster_btn: Button = null
+	for ch in page.regions_spread.ecology_row.get_children():
+		if ch is Button and String(ch.name).begins_with("RegionMonster_"):
+			eco_monster_btn = ch
+			break
+	check.call(eco_monster_btn != null, "codex ui: region monograph exposes clickable resident monster colophon chips")
+	if eco_monster_btn != null:
+		eco_monster_btn.pressed.emit()
+		await tree.process_frame
+		check.call(page.active_volume == CodexContract.VOLUME_MONSTERS and page.is_detail_open()
+			and page.origin_back_btn.visible and page.origin_back_btn.text == "返回地志",
+			"codex ui: clicking a region monster jumps to Monsters volume with a direct 返回地志 ribbon")
+		check.call(page.handle_escape() and page.active_volume == CodexContract.VOLUME_REGIONS and page.regions_spread.visible,
+			"codex ui: pressing Escape after jumping from Regions returns cleanly straight back to Regions volume")
+	page.regions_spread.expedition_btn.pressed.emit()
+	await tree.process_frame
+	check.call(game.active_page == "expedition" and not game.expedition.battle_running,
+		"codex ui: clicking 远征 → on a region locates its expedition stage without auto-starting battle")
+	game._navigate("codex")
+	await tree.process_frame
+
+	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
+	await tree.process_frame
+	var sighting_btn: Button = null
+	for ch in page.detail_colophon_row.get_children():
+		if ch is Button and String(ch.name).begins_with("SightingStage_"):
+			sighting_btn = ch
+			break
+	check.call(sighting_btn != null, "codex ui: monster monograph exposes clickable expedition sighting stage chip")
+	if sighting_btn != null:
+		sighting_btn.pressed.emit()
+		await tree.process_frame
+		check.call(game.active_page == "expedition" and not game.expedition.battle_running,
+			"codex ui: clicking sighting stage navigates to expedition map without auto-starting battle")
 
 	game._navigate("roster")
 	game._select_hero("knight")
@@ -201,12 +566,8 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: residence lore shortcut opens matching hero tray with direct return-to-residence button")
 	page.handle_escape()
 	await tree.process_frame
-	check.call(game.active_page == "codex" and not page.is_detail_open(),
-		"codex ui: first Escape closes the inspection tray gracefully")
-	page.handle_escape()
-	await tree.process_frame
 	check.call(game.active_page == "roster",
-		"codex ui: second Escape returns straight to residence via smart origin")
+		"codex ui: single Escape returns straight to residence via smart origin without redundant drawer step")
 
 	var provider := Provider.new(model)
 	var controller := ExpeditionController.new(game.expedition, game.floating_status)
@@ -235,8 +596,8 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 			"codex_new": [{"id": "Monsters/Undead/Scout", "name": "斥候", "kind": "defeated"}]}})
 	game.expedition.focus_team(0)
 	await tree.process_frame
-	check.call(game.expedition.battle_layer.settle_codex_button.visible
-		and game.expedition.battle_layer.settle_codex_button.text.contains("斥候"),
+	var settle_btn: Button = game.expedition.battle_layer.settle_codex_button
+	check.call(settle_btn.visible and (settle_btn.text.contains("斥候") or settle_btn.tooltip_text.contains("斥候")),
 		"codex ui: battle settlement displays newly recorded codex monsters")
 	game.expedition.battle_layer.settle_codex_button.pressed.emit()
 	await tree.process_frame
@@ -249,7 +610,9 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.gallery_scroll.get_h_scroll_bar().max_value <= page.gallery_scroll.get_h_scroll_bar().page,
 		"codex ui: 1120x700 specimen case stays cleanly within viewport width without horizontal overflow")
 	game.refs.motion.set_pressed(true)
-	check.call(not page.motion_enabled, "codex ui: reduce motion preference propagates to codex page")
+	check.call(not page.motion_enabled and is_zero_approx(page._ribbon_angle) and is_zero_approx(page._ribbon_vel)
+		and is_equal_approx(page._turn_progress, 1.0),
+		"codex ui: reduce motion preference propagates to codex page and settles ribbon and page-turn physics")
 
 	game.queue_free()
 	await tree.process_frame

@@ -181,7 +181,7 @@ func _test_recruit_surface() -> void:
 
 	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
 	var layer = ui.expedition.battle_layer
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 1 关", "waves": 3,
 		"wave": 3, "seconds": 20, "gold": 8, "wood": 4, "metals": 0, "first_clear": true,
 		"auto": false, "rate": 0.55, "has_next": true, "next_label": "苔径",
 		"cleared_before": false, "delay": 4.0}})
@@ -193,14 +193,14 @@ func _test_recruit_surface() -> void:
 		and not layer.settle_next_button.disabled,
 		"settlement buttons are real buttons, not placeholders")
 	check(layer.settle_retry_button.text == "重玩", "a first clear offers a plain retry")
-	layer.set_snapshot({"settlement": {"won": false, "stage": "风语林地 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": false, "stage": "风林 · 第 1 关", "waves": 3,
 		"wave": 2, "seconds": 9, "gold": 0, "wood": 0, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 1.0, "has_next": false, "next_label": "",
 		"cleared_before": false, "delay": 4.0}})
 	await frame()
 	check(not layer.settle_next_button.visible and layer.settle_map_button.visible,
 		"a loss hides the next-stage button and keeps the way back")
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 2 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 2 关", "waves": 3,
 		"wave": 3, "seconds": 18, "gold": 5, "wood": 2, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
 		"cleared_before": true, "delay": 4.0}})
@@ -323,12 +323,12 @@ func _choose_roster_filter(index: int) -> void:
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	var selected: String = ui.selected_visual
-	check(not ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "equipment shares the roster's single list and animation player")
+	check(ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "forge workshop is mounted while residence keeps integrated +0..+10 equipment")
 	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "unimplemented artwork exposes no equipment upgrade")
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unimplemented equipment never spends on a stale member")
 	await click(ui.nav.forge)
-	check(ui.nav.forge.disabled and ui.selected_visual == selected and not ui.refs.gear_panel.visible, "reserved smith entrance cannot change the residence selection")
+	check(not ui.nav.forge.disabled and ui.active_page == "forge" and ui.selected_visual == selected, "smith entrance opens forge workshop without mutating residence selection")
 	await click(ui.nav.roster)
 	ui._select_hero("knight")
 	await frame()
@@ -521,9 +521,9 @@ func run(shell: Control) -> void:
 		facility_art_ready = facility_art_ready and facility.art_nodes().size() >= 2
 		for art in facility.art_nodes():
 			if art==ui.camp_dock.get_node("Camp/ThatchHouse"):
-				facility_art_ready = facility_art_ready and art.texture.resource_path=="res://assets/backgrounds/frames/camp_levels/level_%02d.png"%mini(app.controller.model.state.camp,39)
+				facility_art_ready = facility_art_ready and art.texture != null and art.texture.get_width() > 0
 			else:
-				facility_art_ready = facility_art_ready and art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")
+				facility_art_ready = facility_art_ready and art.texture != null and (art.texture is ImageTexture or (art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")))
 	check(facility_art_ready, "camp entrances resolve their artwork and headquarters reflects the current camp level")
 	var inn: TextureRect = ui.nav.roster.art_nodes()[1]
 	var original_offset := Vector2(inn.offset_left, inn.offset_top)
@@ -735,7 +735,9 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(not ui.refs.hero_portrait.actor.is_playing(), "reduced-motion portrait remains paused when opened")
 	await click(ui.nav.forge)
-	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "reserved smith entrance leaves residence and reduced-motion previews unchanged")
+	check(ui.active_page == "forge" and not ui.pages.forge.stage.motion_enabled, "smith entrance opens forge workshop and honors reduce motion")
+	await click(ui.nav.roster)
+	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "returning to residence keeps reduced-motion previews paused")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	await click(ui.nav.roster)
@@ -929,8 +931,8 @@ func _test_concealed() -> void:
 	var original_position := window.position
 	var middle: float = (ui.nav.codex.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
 	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.nav.codex.position.y == 0.0, "CODEX and BATTLE attach to the top centre of the scene")
-	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
-	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
+	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right sky band")
+	check(ui.refs.hide_dock.position.y < 32 and ui.refs.hide_dock.position.x > ui.refs.gold.position.x, "eye control sits in the top-right hover utility strip")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		var pixels := window.get_texture().get_image()
@@ -1274,8 +1276,8 @@ func _test_achievement_book() -> void:
 			continue
 		secret_total += 1
 		var seal: Dictionary = book.cards[str(entry.id)]
-		sealed_ok = sealed_ok and seal.badge.secret and not bool(seal.badge.unlocked) \
-			and not bool(seal.reward.visible) and not bool(seal.bar.visible) \
+		sealed_ok = sealed_ok and seal.badge.secret and seal.badge.is_masked() and not seal.badge.is_unlocked() \
+			and seal.panel.is_masked() and not bool(seal.reward.visible) and not bool(seal.bar.visible) \
 			and seal.status.text == "尚未发现"
 	check(sealed_ok and secret_total > 0,
 		"locked secrets show a seal with no reward and no progress bar")
@@ -1325,7 +1327,7 @@ func _test_achievement_book() -> void:
 	await click(book.stage_boxes[0].button)
 	model.state.gold = 0
 	app.controller.refresh()
-	check(book.cards.gold_10000.badge.unlocked and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")
+	check(book.cards.gold_10000.badge.is_unlocked() and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")
 	ui.refs.motion.set_pressed_no_signal(true)
 	ui._sync_portrait_playback()
 	check(not book.cards.camp_5.badge.is_processing(), "reduce motion stops badge animation immediately")

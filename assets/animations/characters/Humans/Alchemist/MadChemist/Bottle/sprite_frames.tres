@@ -7,13 +7,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Humans/Alchemist/MadChemist/Bottle/Bottle_Move/000.png" id="tex_4"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
 {"duration": 1, "texture": ExtResource("tex_2")},
 {"duration": 1, "texture": ExtResource("tex_3")}],
-"loop": false, "name": &"bottle_impact", "speed": 16.0},
+"loop": false, "name": &"bottle_impact", "speed": 12.0},
 {"frames": [{"duration": 1, "texture": ExtResource("tex_4")}],
-"loop": true, "name": &"bottle_move", "speed": 5.0}
+"loop": true, "name": &"bottle_move", "speed": 8.0}
 ]

@@ -2,10 +2,13 @@ extends RichTextLabel
 ## Inline resource glyphs with a plain-text description for tooltips and tests.
 ## Only UI strings are formatted; model values, availability and rewards stay untouched.
 const UI=preload("res://scripts/views/ui_theme.gd")
-const NAMES={"gold":"金币","wood":"木材","iron":"铁锭","hide":"兽皮","dust":"晶尘","ash":"圣灰","amber":"琥珀脂","metals":"秘银"}
+const Glossary=preload("res://scripts/contracts/glossary.gd")
+const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
+const NAMES=Glossary.RESOURCES
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
 @export var show_resource_names:=false
+@export var icon_surface: StringName=&"light"
 var source_text: String=""
 var max_lines_visible:=0:
  set(value):
@@ -32,10 +35,39 @@ func apply_role(value: StringName) -> void:
  add_theme_constant_override("line_separation",int(spec.line_spacing))
  if not has_theme_color_override("default_color"):
   add_theme_color_override("default_color",get_theme_color("font_color","Label"))
+func set_icon_surface(surface: StringName) -> void:
+ var normalized: StringName = surface if surface != &"" else &"light"
+ if icon_surface == normalized: return
+ icon_surface = normalized
+ if not source_text.is_empty(): set_value(source_text)
 func set_value(value: String) -> void:
  source_text=value;tooltip_text=value
- text=format_resources(value,icon_extent,show_resource_names)
+ if icon_surface == &"light":
+  text=format_resources(value,icon_extent,show_resource_names)
+ else:
+  _render_surface_resources(value)
  if is_inside_tree():_measure.call_deferred()
+func _render_surface_resources(value: String) -> void:
+ var escaped:=value.replace("[","[lb]")
+ var pattern:=RegEx.new();pattern.compile(Glossary.resource_regex_pattern())
+ var matches:=pattern.search_all(escaped)
+ var updates: Array[Array]=[]
+ for i in range(matches.size()-1,-1,-1):
+  var found: RegExMatch=matches[i]
+  var caption:=found.get_string()
+  var key: String=NAMES.find_key(caption)
+  var sym: String=UI.resource_symbol(key)
+  var light_path: String=UI.icon(sym).resource_path
+  var img_key: String="rt_%d"%i
+  var markup: String='[hint='+caption+'][img width='+str(icon_extent)+' height='+str(icon_extent)+' key='+img_key+']'+light_path+'[/img][/hint]'
+  if show_resource_names:markup+=" "+caption
+  escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
+  updates.append([img_key,sym])
+ text=escaped
+ for pair in updates:
+  var tex: Texture2D=UI.icon(String(pair[1]),icon_surface)
+  if tex!=null:
+   update_image(String(pair[0]),RichTextLabel.UPDATE_TEXTURE,tex)
 func set_description(value: String) -> void:
  source_text=value;tooltip_text=value
  text=value.replace("[","[lb]")
@@ -63,11 +95,7 @@ func set_costs(costs: Dictionary,stock: Dictionary) -> void:
  if source_text!=caption:set_value(caption)
  tooltip_text="\n".join(hints)
 static func _exact_amount(value: int) -> String:
- var digits:=str(value);var result:=""
- for i in digits.length():
-  if i>0 and (digits.length()-i)%3==0:result+=","
-  result+=digits[i]
- return result
+ return CopyFormat.amount_exact(value)
 func _measure() -> void:
  if max_lines_visible<=0:return
  var font: Font=get_theme_font("normal_font")
@@ -79,7 +107,7 @@ func _measure() -> void:
 static func format_resources(value: String,extent: int=18,show_names:=false) -> String:
  # Escape author-provided BBCode before inserting trusted local texture paths.
  var escaped:=value.replace("[","[lb]")
- var pattern:=RegEx.new();pattern.compile("琥珀脂|金币|木材|铁锭|兽皮|晶尘|圣灰|秘银")
+ var pattern:=RegEx.new();pattern.compile(Glossary.resource_regex_pattern())
  var matches:=pattern.search_all(escaped)
  for i in range(matches.size()-1,-1,-1):
   var found: RegExMatch=matches[i]
@@ -93,15 +121,4 @@ static func format_resources(value: String,extent: int=18,show_names:=false) -> 
 
 ## Compact stock overview; exact quantities remain available in the tooltip.
 static func compact_amount(value: int) -> String:
- var magnitude := absi(value)
- var sign_text := "-" if value < 0 else ""
- for tier in [[1000000000000000000, "E"], [1000000000000000, "P"], [1000000000000, "T"], [1000000000, "B"], [1000000, "M"], [1000, "K"]]:
-  var unit: int = tier[0]
-  if magnitude < unit:
-   continue
-  var whole := magnitude / unit
-  var tenth := (magnitude % unit) / (unit / 10)
-  if whole < 100 and tenth > 0:
-   return "%s%d.%d%s" % [sign_text, whole, tenth, tier[1]]
-  return "%s%d%s" % [sign_text, whole, tier[1]]
- return str(value)
+ return CopyFormat.amount_compact(value)

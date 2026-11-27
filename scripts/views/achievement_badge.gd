@@ -2,6 +2,7 @@ extends Control
 ## High-density samurai pixel artwork fills its display slot with crisp NEAREST sampling; source art stays untouched.
 const UI = preload("res://scripts/views/ui_theme.gd")
 const Typography = preload("res://scripts/views/typography.gd")
+const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const DESIGNS := {
 	"first_party": ["party", 1, "91aaa5"], "full_roster": ["party", 3, "c5aa76"],
 	"first_clear": ["camp", 1, "c5aa76"], "forge_first": ["forge", 1, "91aaa5"],
@@ -31,6 +32,10 @@ const DESIGNS := {
 	"christmas_battle": ["camp", 3, "ab5748"], "solstice_battle": ["skill", 3, "c5aa76"],
 	"npc_first_greet": ["home", 1, "c5aa76"], "npc_meet_all": ["home", 2, "c5aa76"],
 	"npc_best_friend": ["camp", 3, "ab5748"], "npc_pet_whisperer": ["party", 3, "c5aa76"],
+	"forge_smelt_first": ["forge", 1, "d26947"], "forge_inscription_first": ["weapon", 2, "c5aa76"],
+	"forge_doctrine_5": ["book", 2, "91aaa5"], "forge_oil_win": ["forge", 3, "ab5748"],
+	"synoptic_spells_all": ["camp", 3, "799695"], "seasonal_items_4": ["home", 2, "d4ad61"],
+	"seasonal_items_all": ["book", 3, "a94c3d"], "spell_battle": ["weapon", 3, "d26947"],
 }
 const ARTWORK := {
 	"first_party": preload("res://assets/ui/icons/source/achievements/first_party.png"),
@@ -87,10 +92,18 @@ const ARTWORK := {
 	"npc_meet_all": preload("res://assets/ui/icons/source/achievements/npc_meet_all.png"),
 	"npc_best_friend": preload("res://assets/ui/icons/source/achievements/npc_best_friend.png"),
 	"npc_pet_whisperer": preload("res://assets/ui/icons/source/achievements/npc_pet_whisperer.png"),
+	"forge_smelt_first": preload("res://assets/ui/icons/source/achievements/forge_smelt_first.png"),
+	"forge_inscription_first": preload("res://assets/ui/icons/source/achievements/forge_inscription_first.png"),
+	"forge_doctrine_5": preload("res://assets/ui/icons/source/achievements/forge_doctrine_5.png"),
+	"forge_oil_win": preload("res://assets/ui/icons/source/achievements/forge_oil_win.png"),
+	"synoptic_spells_all": preload("res://assets/ui/icons/source/achievements/synoptic_spells_all.png"),
+	"seasonal_items_4": preload("res://assets/ui/icons/source/achievements/seasonal_items_4.png"),
+	"seasonal_items_all": preload("res://assets/ui/icons/source/achievements/seasonal_items_all.png"),
+	"spell_battle": preload("res://assets/ui/icons/source/achievements/spell_battle.png"),
 }
 var achievement_id := "first_party"
-var unlocked := false
-## 秘闻：未解锁时仅画暗环「?」盲印防剧透，解锁后展示专属像素徽章。
+var plaque_state: int = Contract.PlaqueState.IN_PROGRESS
+## 秘闻：MASKED 状态仅画暗环「?」盲印防剧透，解锁后展示专属像素徽章。
 var secret := false
 var motion_enabled := true
 var hovered := false
@@ -99,6 +112,23 @@ var burst := 0.0
 var _hover_lift := 0.0
 var watched_window: Window
 var display_size := 64.0
+
+
+func is_unlocked() -> bool:
+	return Contract.is_state_unlocked(plaque_state)
+
+
+func is_masked() -> bool:
+	return plaque_state == Contract.PlaqueState.MASKED
+
+
+func apply_state(id: String, next_state: int, is_secret := false) -> void:
+	if achievement_id != id:
+		phase = float(DESIGNS.keys().find(id)) * 0.37
+	achievement_id = id
+	plaque_state = next_state
+	secret = is_secret
+	_sync_playback()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,14 +155,6 @@ func _exit_tree() -> void:
 		watched_window.visibility_changed.disconnect(_sync_playback)
 	watched_window = null
 
-func configure(id: String, done: bool, hidden := false) -> void:
-	if achievement_id != id:
-		phase = float(DESIGNS.keys().find(id)) * 0.37
-	achievement_id = id
-	unlocked = done
-	secret = hidden
-	_sync_playback()
-
 func set_hovered(active: bool) -> void:
 	if hovered == active:
 		return
@@ -153,35 +175,40 @@ func celebrate() -> void:
 	_sync_playback()
 
 func _sync_playback() -> void:
-	var active := is_inside_tree() and is_visible_in_tree() and get_window().visible and motion_enabled and (burst > 0.0 or hovered or _hover_lift > 0.04)
+	var target_lift := 2.0 if (hovered and motion_enabled and is_unlocked()) else 0.0
+	var needs_lift := absf(_hover_lift - target_lift) > 0.04
+	var active := is_inside_tree() and is_visible_in_tree() and get_window().visible and motion_enabled and (burst > 0.0 or needs_lift)
+	if not active and not motion_enabled:
+		_hover_lift = 0.0
 	set_process(active)
 	queue_redraw()
 
 func _process(delta: float) -> void:
 	phase += delta
-	burst = maxf(0.0, burst - delta / 0.85)
-	var target_lift := 1.5 if (hovered and motion_enabled and unlocked) else 0.0
-	_hover_lift = lerpf(_hover_lift, target_lift, 1.0 - exp(-delta * 16.0))
-	if not hovered and burst <= 0.0 and _hover_lift <= 0.04:
-		_hover_lift = 0.0
+	burst = maxf(0.0, burst - delta / 0.58)
+	var target_lift := 2.0 if (hovered and motion_enabled and is_unlocked()) else 0.0
+	_hover_lift = lerpf(_hover_lift, target_lift, 1.0 - exp(-delta * 26.0))
+	if burst <= 0.0 and absf(_hover_lift - target_lift) <= 0.04:
+		_hover_lift = target_lift
 		set_process(false)
 	queue_redraw()
 
 func _draw() -> void:
 	var center := size / 2.0
 	var radius := minf(size.x, size.y) * 0.43
-	if secret and not unlocked:
+	if is_masked():
 		_draw_locked_secret(center, radius)
 		return
+	var unlocked_now := is_unlocked()
 	var design: Array = DESIGNS.get(achievement_id, DESIGNS.first_party)
-	var accent := Color(str(design[2])) if unlocked else Color("a79d88")
+	var accent := Color(str(design[2])) if unlocked_now else Color("a79d88")
 	var lift := roundf(_hover_lift) if motion_enabled else 0.0
 	var pop := 1.0 + sin(PI * (1.0 - burst)) * 0.14 if burst > 0.0 else 1.0
 	var dish_r := minf(size.x, size.y) * 0.47
-	if secret and unlocked:
+	if secret and unlocked_now:
 		draw_circle(center, dish_r, Color("d4b572", 0.16))
 		draw_arc(center, dish_r, 0.0, TAU, 28, Color("cfa24c", 0.50), 1.1, true)
-	elif unlocked:
+	elif unlocked_now:
 		draw_circle(center, dish_r, Color("dfd2b8", 0.36))
 		draw_arc(center, dish_r, PI * 1.12, PI * 1.88, 20, Color("8a7456", 0.16), 1.0, true)
 		draw_arc(center, dish_r, PI * 0.12, PI * 0.88, 20, Color(1.0, 0.98, 0.92, 0.44), 1.0, true)
@@ -192,8 +219,8 @@ func _draw() -> void:
 		destination = Rect2(destination.position - (scaled_size - destination.size) * 0.5, scaled_size)
 	destination.position.y -= lift
 	draw_texture_rect(artwork, destination, false,
-		Color.WHITE if unlocked else Color(0.78, 0.78, 0.75, 0.92))
-	if not unlocked:
+		Color.WHITE if unlocked_now else Color(0.78, 0.78, 0.75, 0.92))
+	if not unlocked_now:
 		var lock_size := Vector2.ONE * minf(12.0,size.x*0.25)
 		draw_texture_rect(UI.icon("lock"), Rect2((center + size*Vector2(0.20,0.17)).floor(), lock_size.floor()), false)
 	if burst > 0.0:

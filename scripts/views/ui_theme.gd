@@ -1,7 +1,14 @@
 extends RefCounted
 ## Unified Design Tokens & Japanese material skin (single source of truth across every page).
 const Typography = preload("res://scripts/views/typography.gd")
+const IconSurface = preload("res://scripts/views/icon_surface.gd")
+const Icons = preload("res://scripts/views/ui_icons.gd")
+const Resources = preload("res://scripts/views/ui_resources.gd")
+const SamuraiStyleBox = preload("res://scripts/views/samurai_style_box.gd")
 const DEFAULT_FONT = Typography.BODY
+const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const SKY_INK := Color("f6efe0")
+const SKY_INK_HOVER := Color("fffaf0")
 
 # 5-step warm washi paper elevation ladder
 const PAPER_RAISED := Color("faf4e6")
@@ -57,87 +64,79 @@ static func pixel_box(background: String, border := "78685e", padding := 8) -> S
 	style.content_margin_bottom = padding
 	return style
 
-const ICONS := {
-	"home": preload("res://assets/ui/icons/source/camp/home.svg"),
-	"weapon": preload("res://assets/ui/icons/source/combat/weapon.svg"),
-	"member": preload("res://assets/ui/icons/source/camp/member.svg"),
-	"party": preload("res://assets/ui/icons/source/camp/party.svg"),
-	"recruit": preload("res://assets/ui/icons/source/camp/recruit.svg"),
-	"book": preload("res://assets/ui/icons/source/controls/book.svg"),
-	"coin": preload("res://assets/ui/icons/source/resources/coin.svg"),
-	"wood": preload("res://assets/ui/icons/source/resources/wood.svg"),
-	"iron": preload("res://assets/ui/icons/source/resources/iron.svg"),
-	"metal": preload("res://assets/ui/icons/source/resources/metal.svg"),
-	"hide": preload("res://assets/ui/icons/source/resources/hide.svg"),
-	"dust": preload("res://assets/ui/icons/source/resources/dust.svg"),
-	"ash": preload("res://assets/ui/icons/source/resources/ash.svg"),
-	"amber": preload("res://assets/ui/icons/source/resources/amber.svg"),
-	"armor": preload("res://assets/ui/icons/source/combat/armor.svg"),
-	"accessory": preload("res://assets/ui/icons/source/combat/accessory.svg"),
-	"skill": preload("res://assets/ui/icons/source/combat/skill.svg"),
-	"forge": preload("res://assets/ui/icons/source/camp/forge.svg"),
-	"camp": preload("res://assets/ui/icons/source/camp/camp.svg"),
-	"pvp": preload("res://assets/ui/icons/source/combat/pvp.svg"),
-	"settings": preload("res://assets/ui/icons/source/system/settings.svg"),
-	"save": preload("res://assets/ui/icons/source/system/save.svg"),
-	"move": preload("res://assets/ui/icons/source/system/move.svg"),
-	"eye": preload("res://assets/ui/icons/source/system/eye.svg"),
-	"exit": preload("res://assets/ui/icons/source/system/exit.svg"),
-	"compact": preload("res://assets/ui/icons/source/system/compact.svg"),
-	"map": preload("res://assets/ui/icons/source/expedition/map.svg"),
-	"start": preload("res://assets/ui/icons/source/expedition/start.svg"),
-	"upgrade": preload("res://assets/ui/icons/source/camp/upgrade.svg"),
-	"expand": preload("res://assets/ui/icons/source/camp/expand.svg"),
-	"reward": preload("res://assets/ui/icons/source/resources/reward.svg"),
-	"restore": preload("res://assets/ui/icons/source/system/restore.svg"),
-	"reset": preload("res://assets/ui/icons/source/system/reset.svg"),
-	"help": preload("res://assets/ui/icons/source/system/help.svg"),
-	"close": preload("res://assets/ui/icons/source/controls/close.svg"),
-	"confirm": preload("res://assets/ui/icons/source/controls/confirm.svg"),
-	"play": preload("res://assets/ui/icons/source/controls/play.svg"),
-	"pause": preload("res://assets/ui/icons/source/controls/pause.svg"),
-	"previous": preload("res://assets/ui/icons/source/controls/previous.svg"),
-	"next": preload("res://assets/ui/icons/source/controls/next.svg"),
-	"room": preload("res://assets/ui/icons/source/controls/room.svg"),
-	"join": preload("res://assets/ui/icons/source/controls/join.svg"),
-	"monster": preload("res://assets/ui/icons/source/combat/monster.svg"),
-	"search": preload("res://assets/ui/icons/source/controls/search.svg"),
-	"health": preload("res://assets/ui/icons/source/combat/health.svg"),
-	"defense": preload("res://assets/ui/icons/source/combat/defense.svg"),
-	"speed": preload("res://assets/ui/icons/source/combat/speed.svg"),
-	"lock": preload("res://assets/ui/icons/source/system/lock.svg"),
-	"refresh": preload("res://assets/ui/icons/source/camp/refresh.svg"),
-	"training": preload("res://assets/ui/icons/source/camp/training.svg"),
-	"classes": preload("res://assets/ui/icons/source/camp/classes.svg"),
-	"history": preload("res://assets/ui/icons/source/system/history.svg"),
-	"retry": preload("res://assets/ui/icons/source/expedition/retry.svg"),
-	"replay": preload("res://assets/ui/icons/source/controls/replay.svg"),
-	"back": preload("res://assets/ui/icons/source/controls/back.svg"),
-	"retreat": preload("res://assets/ui/icons/source/expedition/retreat.svg"),
-	"display": preload("res://assets/ui/icons/source/system/display.svg"),
-	"pin": preload("res://assets/ui/icons/source/system/pin.svg"),
-	"motion": preload("res://assets/ui/icons/source/system/motion.svg"),
-	"tools": preload("res://assets/ui/icons/source/system/tools.svg"),
-	"folder": preload("res://assets/ui/icons/source/system/folder.svg"),
-}
+const ICONS := Icons.SYMBOLS
 
 static func resource_symbol(key: String) -> String:
-	return {"gold":"coin","metals":"metal"}.get(key,key)
+	return Icons.resource_symbol(key)
 
-static func icon(symbol: String) -> Texture2D:
-	if not ICONS.has(symbol):
-		push_warning("Unknown UI icon: " + symbol)
-	return ICONS.get(symbol, ICONS.member)
+static func icon(symbol: String, surface: StringName = &"light") -> Texture2D:
+	return Icons.get_texture(symbol, surface)
 
-static func button_icon(button: Button, symbol: String, width := 20) -> void:
-	if button.has_meta("ui_icon_player"):
-		button.get_meta("ui_icon_player").set_symbol(symbol)
-	else:
-		button.icon = icon(symbol)
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.expand_icon = true
-	button.add_theme_constant_override("icon_max_width", width)
-	button.add_theme_constant_override("h_separation", 6)
+static func resource_icon(resource_key: String, surface: StringName = &"light") -> Texture2D:
+	return Icons.resource(resource_key, surface)
+
+static func icon_rect(id: String, extent := 16, surface: StringName = &"light", ignore_mouse := true) -> TextureRect:
+	return Icons.make_rect(id, extent, surface, ignore_mouse)
+
+static func texture_rect(tex: Texture2D, extent := 16, ignore_mouse := true) -> TextureRect:
+	return Icons.make_texture_rect(tex, extent, ignore_mouse)
+
+static func _symbol_of_texture(tex: Texture2D) -> String:
+	return Icons.symbol_of(tex)
+
+static func set_icon_surface(control: Control, surface: StringName) -> void:
+	Icons.set_surface(control, surface)
+
+static func button_icon(button: Button, symbol: String, width := 20, surface: StringName = &"") -> void:
+	Icons.apply_button(button, symbol, width, surface)
+
+## Draw canonical handmade washi fiber grain over any light-paper CanvasItem surface.
+static func draw_washi_grain(target: CanvasItem, rect: Rect2, alpha := 0.24, tint := Color(0.95, 0.90, 0.78, 1.0)) -> void:
+	if target != null and rect.size.x > 0.0 and rect.size.y > 0.0 and alpha > 0.0:
+		target.draw_texture_rect(WASHI_TEX, rect, true, Color(tint.r, tint.g, tint.b, alpha))
+
+## Apply canonical floating sky-ink legibility (warm ivory + 1px dark outline + 1px drop shadow) to any Label or Button.
+static func apply_sky_ink(control: Control, font_color := SKY_INK, font_size := -1, outline_alpha := 0.38, shadow_alpha := 0.74) -> void:
+	if control == null:
+		return
+	control.add_theme_color_override("font_color", font_color)
+	control.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, outline_alpha))
+	control.add_theme_constant_override("outline_size", 1)
+	control.add_theme_color_override("font_shadow_color", Color(0.04, 0.03, 0.02, shadow_alpha))
+	control.add_theme_constant_override("shadow_offset_x", 0)
+	control.add_theme_constant_override("shadow_offset_y", 1)
+	if font_size > 0:
+		control.add_theme_font_size_override("font_size", font_size)
+
+## Canonical translucent smoked-ink hover/active veil for frameless sky-bar controls.
+static func sky_slip(bg := Color(0.07, 0.065, 0.06, 0.38), top_sheen := Color(1.0, 0.96, 0.88, 0.22), radius := 4, pad_x := 0.0, pad_y := 0.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_border_width_all(0)
+	sb.border_width_top = 1
+	sb.border_color = top_sheen
+	sb.set_corner_radius_all(radius)
+	sb.corner_detail = 4
+	sb.anti_aliasing = true
+	if pad_x > 0.0:
+		sb.content_margin_left = pad_x
+		sb.content_margin_right = pad_x
+	if pad_y > 0.0:
+		sb.content_margin_top = pad_y
+		sb.content_margin_bottom = pad_y
+	return sb
+
+## Canonical 1px whisper ivory hairline divider for floating sky-ink bars and ribbons.
+static func sky_hairline(height := 10, container_height := 24, color := Color(0.96, 0.92, 0.84, 0.26)) -> Control:
+	var wrap := CenterContainer.new()
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.custom_minimum_size = Vector2(1, container_height)
+	var line := ColorRect.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size = Vector2(1, height)
+	line.color = color
+	wrap.add_child(line)
+	return wrap
 
 static func box(background: String, _border := "b6a17c", radius := 3, padding := 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -187,38 +186,51 @@ static func style_ledge_seal_button(button: Button, pad_x := 18.0, pad_y := 6.0)
 		button.add_theme_color_override(state, Color("faf0da"))
 	button.add_theme_color_override("font_hover_color", Color("fce9b8"))
 	button.add_theme_color_override("font_disabled_color", Color("8f7b65"))
-	button.add_theme_color_override("icon_normal_color", Color("f4d88c"))
-	button.add_theme_color_override("icon_hover_color", Color("ffe7a8"))
-	button.add_theme_color_override("icon_disabled_color", Color("7a6855"))
+	set_icon_surface(button, &"dark")
 
 
 ## Chamfered samurai war-order wooden tally button (战令木札) with semantic tones:
 ## "vermilion" (出征/下一关), "bronze" (再战/再战本关), "cedar" (整备旅团/管理阵容).
 static func style_war_order_button(button: Button, tone := "vermilion", pad_x := 22.0, pad_y := 7.0) -> void:
+	# 与本阵朱泥手雕印、暖杉木同源的清雅和风色板（温和透亮，告别发闷焦黑）
 	var palettes := {
-		"vermilion": ["983727", "ae4230", "7a291c", "f0cd7c", "ffe6a6"],
-		"bronze": ["6e3b27", "834830", "572d1d", "e2b96c", "f7d894"],
-		"cedar": ["4e3927", "624933", "3d2c1e", "e6c47c", "fae1a3"],
+		"vermilion": ["a24231", "b74e3b", "833325", "e8cc8c", "f7e2aa"],
+		"bronze": ["8d5b36", "a26b41", "704628", "e6cb8e", "f5dfa8"],
+		"cedar": ["6c523b", "806247", "543f2d", "dec692", "f0dbb0"],
 	}
 	var p: Array = palettes.get(tone, palettes["vermilion"])
-	button.add_theme_stylebox_override("normal", padded_ornament(p[0], p[3], pad_x, pad_y, "panel", false, "war_order"))
-	button.add_theme_stylebox_override("hover", padded_ornament(p[1], p[4], pad_x, pad_y, "panel", false, "war_order_hover"))
-	button.add_theme_stylebox_override("focus", padded_ornament(p[1], p[4], pad_x, pad_y, "panel", false, "war_order_hover"))
-	button.add_theme_stylebox_override("pressed", padded_ornament(p[2], p[3], pad_x, pad_y, "panel", true, "war_order_pressed"))
-	button.add_theme_stylebox_override("hover_pressed", padded_ornament(p[2], p[3], pad_x, pad_y, "panel", true, "war_order_pressed"))
-	button.add_theme_stylebox_override("disabled", padded_ornament("e8dec7", "a49276", pad_x, pad_y, "panel", false, "war_order_disabled"))
+	style_war_order_button_custom(button, p, "e4d9c2", "9c8b70", Color("8a7c66"), pad_x, pad_y)
+
+
+static func style_war_order_button_custom(
+	button: Button,
+	p: Array,
+	disabled_bg := "e4d9c2",
+	disabled_trim := "9c8b70",
+	disabled_font := Color("8a7c66"),
+	pad_x := 22.0,
+	pad_y := 7.0
+) -> void:
+	button.add_theme_stylebox_override("normal", padded_ornament(String(p[0]), String(p[3]), pad_x, pad_y, "panel", false, "war_order"))
+	button.add_theme_stylebox_override("hover", padded_ornament(String(p[1]), String(p[4]), pad_x, pad_y, "panel", false, "war_order_hover"))
+	button.add_theme_stylebox_override("focus", padded_ornament(String(p[1]), String(p[4]), pad_x, pad_y, "panel", false, "war_order_hover"))
+	button.add_theme_stylebox_override("pressed", padded_ornament(String(p[2]), String(p[3]), pad_x, pad_y, "panel", true, "war_order_pressed"))
+	button.add_theme_stylebox_override("hover_pressed", padded_ornament(String(p[2]), String(p[3]), pad_x, pad_y, "panel", true, "war_order_pressed"))
+	button.add_theme_stylebox_override("disabled", padded_ornament(disabled_bg, disabled_trim, pad_x, pad_y, "panel", false, "war_order_disabled"))
 	Typography.apply(button, &"heading")
 	for state in ["font_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color("fbf3e0"))
-	button.add_theme_color_override("font_hover_color", Color("fff8e6"))
-	button.add_theme_color_override("font_disabled_color", Color("8a7c66"))
-	button.add_theme_color_override("icon_normal_color", Color(p[3]))
-	button.add_theme_color_override("icon_hover_color", Color(p[4]))
-	button.add_theme_color_override("icon_disabled_color", Color("9a8c76"))
+		button.add_theme_color_override(state, Color("faf0d9"))
+	button.add_theme_color_override("font_hover_color", Color("fff7e6"))
+	button.add_theme_color_override("font_disabled_color", disabled_font)
+	button.add_theme_color_override("font_shadow_color", Color(0.12, 0.05, 0.02, 0.68))
+	button.add_theme_constant_override("shadow_offset_x", 0)
+	button.add_theme_constant_override("shadow_offset_y", 1)
+	set_icon_surface(button, &"dark")
+	button.add_theme_color_override("icon_disabled_color", Color(disabled_font.r, disabled_font.g, disabled_font.b, 0.72))
 
 
 ## Asymmetric hinoki/bamboo wooden slip button (浅桧木牍签) for secondary settlement actions.
-static func style_cedar_slip_button(button: Button, pad_x := 14.0, pad_y := 5.0) -> void:
+static func style_cedar_slip_button(button: Button, pad_x := 16.0, pad_y := 5.0) -> void:
 	button.add_theme_stylebox_override("normal", padded_ornament("ede2ca", "8b6b49", pad_x, pad_y, "panel", false, "cedar_slip"))
 	button.add_theme_stylebox_override("hover", padded_ornament("f6eedc", "8b6b49", pad_x, pad_y, "panel", false, "cedar_slip_hover"))
 	button.add_theme_stylebox_override("focus", padded_ornament("f6eedc", "8b6b49", pad_x, pad_y, "panel", false, "cedar_slip_hover"))
@@ -229,6 +241,7 @@ static func style_cedar_slip_button(button: Button, pad_x := 14.0, pad_y := 5.0)
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, INK)
 	button.add_theme_color_override("font_disabled_color", FAINT)
+	set_icon_surface(button, &"light")
 
 
 ## Light antique-hinoki chest clasp with forged brass pull-ring (浅桧黄铜拉环匣扣).
@@ -247,31 +260,35 @@ static func style_chest_clasp_button(button: Button, pad_x := 14.0, pad_y := 9.0
 	button.add_theme_color_override("font_pressed_color", Color("2b1d12"))
 	button.add_theme_color_override("font_hover_pressed_color", Color("2b1d12"))
 	button.add_theme_color_override("font_disabled_color", Color("968773"))
+	set_icon_surface(button, &"light")
 
 static func style_tablet_button(button: Button, pad_x := 10.0, pad_y := 4.0) -> void:
 	button.add_theme_stylebox_override("normal", padded_ornament("f2ead7", "8b6b49", pad_x, pad_y, "button", false))
-	button.add_theme_stylebox_override("hover", padded_ornament("faf4e6", "8b6b49", pad_x, pad_y, "button", false))
+	button.add_theme_stylebox_override("hover", padded_ornament("faf4e6", "9e7950", pad_x, pad_y, "button", false, "button_hover"))
 	button.add_theme_stylebox_override("pressed", padded_ornament("e2d7be", "5e4530", pad_x, pad_y, "button", true))
 	button.add_theme_stylebox_override("hover_pressed", padded_ornament("e2d7be", "5e4530", pad_x, pad_y, "button", true))
 	button.add_theme_stylebox_override("disabled", padded_ornament("e2d7be", "c5b99f", pad_x, pad_y, "panel", false, "disabled"))
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, INK)
 	button.add_theme_color_override("font_disabled_color", FAINT)
+	set_icon_surface(button, &"light")
 
 static func style_seal_button(button: Button, pad_x := 16.0, pad_y := 6.0, seal := false) -> void:
 	var kind := "seal" if seal else "primary"
 	button.add_theme_stylebox_override("normal", padded_ornament("9e4232", "823325", pad_x, pad_y, kind, false))
-	button.add_theme_stylebox_override("hover", padded_ornament("b44e3c", "823325", pad_x, pad_y, kind, false))
+	button.add_theme_stylebox_override("hover", padded_ornament("b44e3c", "823325", pad_x, pad_y, kind, false, "button_hover"))
 	button.add_theme_stylebox_override("pressed", padded_ornament("823325", "5e2218", pad_x, pad_y, kind, true))
 	button.add_theme_stylebox_override("hover_pressed", padded_ornament("823325", "5e2218", pad_x, pad_y, kind, true))
 	button.add_theme_stylebox_override("disabled", padded_ornament("e2d7be", "c5b99f", pad_x, pad_y, "panel", false, "disabled"))
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, IVORY)
 	button.add_theme_color_override("font_disabled_color", FAINT)
+	set_icon_surface(button, &"dark")
+	button.add_theme_color_override("icon_disabled_color", Color(0.54, 0.48, 0.40, 0.62))
 
 static func style_danger_button(button: Button, pad_x := 12.0, pad_y := 5.0) -> void:
 	button.add_theme_stylebox_override("normal", padded_ornament("f5e7e1", "9e4232", pad_x, pad_y, "button", false))
-	button.add_theme_stylebox_override("hover", padded_ornament("fbeee8", "9e4232", pad_x, pad_y, "button", false))
+	button.add_theme_stylebox_override("hover", padded_ornament("fbeee8", "9e4232", pad_x, pad_y, "button", false, "button_hover"))
 	button.add_theme_stylebox_override("pressed", padded_ornament("9e4232", "823325", pad_x, pad_y, "primary", true))
 	button.add_theme_stylebox_override("hover_pressed", padded_ornament("9e4232", "823325", pad_x, pad_y, "primary", true))
 	button.add_theme_stylebox_override("disabled", padded_ornament("e2d7be", "c5b99f", pad_x, pad_y, "panel", false, "disabled"))
@@ -281,6 +298,7 @@ static func style_danger_button(button: Button, pad_x := 12.0, pad_y := 5.0) -> 
 	button.add_theme_color_override("font_pressed_color", IVORY)
 	button.add_theme_color_override("font_hover_pressed_color", IVORY)
 	button.add_theme_color_override("font_disabled_color", FAINT)
+	set_icon_surface(button, &"light")
 
 static func style_estate_button(button: Button, pad_x := 10.0, pad_y := 4.0) -> void:
 	style_tablet_button(button, pad_x, pad_y)
@@ -307,6 +325,8 @@ static func primary(button: Button) -> void:
 		button.remove_theme_stylebox_override(state)
 	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, Color("f5e8cf"))
+	set_icon_surface(button, &"dark")
+	button.add_theme_color_override("icon_disabled_color", Color(0.54, 0.48, 0.40, 0.62))
 
 static func utility_button(symbol: String, caption := "", extent := 32) -> Button:
 	var button := Button.new()
@@ -319,3 +339,105 @@ static func utility_button(symbol: String, caption := "", extent := 32) -> Butto
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.theme_type_variation = "UtilityButton"
 	return button
+
+## Borderless solid carved Hanko seal badge (vermilion / moss / gold / walnut).
+static func hanko_seal(bg_hex := "a63626", pad_x := 8.0, pad_y := 2.0, rim_hex := "e07a6270") -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(bg_hex)
+	sb.set_border_width_all(0)
+	sb.border_width_top = 1
+	sb.border_color = Color(rim_hex)
+	sb.set_corner_radius_all(2)
+	sb.shadow_color = Color(0.06, 0.03, 0.02, 0.30)
+	sb.shadow_size = 2
+	sb.shadow_offset = Vector2(0, 1)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+## Lightweight StyleBoxFlat factory for uniform panels, tags, and pills without repetitive boilerplate.
+static func make_box(
+	bg: Color,
+	border := Color.TRANSPARENT,
+	radius := 3,
+	border_w := 0,
+	pad_x := 0.0,
+	pad_y := 0.0
+) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_border_width_all(border_w)
+	if border_w > 0:
+		sb.border_color = border
+	sb.set_corner_radius_all(radius)
+	if pad_x > 0.0:
+		sb.content_margin_left = pad_x
+		sb.content_margin_right = pad_x
+	if pad_y > 0.0:
+		sb.content_margin_top = pad_y
+		sb.content_margin_bottom = pad_y
+	return sb
+
+## Borderless elevated handmade-washi floating slip for Toasts, Tooltips & transient banners.
+static func floating_slip(pad_l := 16.0, pad_r := 14.0, pad_y := 7.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("faf4e6f6")
+	sb.set_border_width_all(0)
+	sb.border_width_top = 1
+	sb.border_color = Color(1.0, 0.99, 0.96, 0.92)
+	sb.set_corner_radius_all(3)
+	sb.shadow_color = Color(0.10, 0.06, 0.03, 0.28)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 4)
+	sb.content_margin_left = pad_l
+	sb.content_margin_right = pad_r
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+static func is_keyboard_focus_visible() -> bool:
+	return SamuraiStyleBox.keyboard_focus_visible
+
+static func set_keyboard_focus_visible(visible: bool) -> void:
+	SamuraiStyleBox.keyboard_focus_visible = visible
+
+## Canonical accessible keyboard focus ring (visible only on keyboard navigation, never after mouse clicks).
+static func focus_ring(_radius := 3, color := SEAL) -> StyleBox:
+	var sb := SamuraiStyleBox.new()
+	sb.kind = "focus"
+	sb.bg_color = Color.TRANSPARENT
+	sb.border_color = color
+	sb.accent_color = color
+	sb.set_content_margin_all(2.0)
+	return sb
+
+## Unified Edo walnut & aged-brass corner wood-peg close button ("木榫小钮") for dark/full-bleed frames.
+static func style_walnut_peg_close(btn: Button) -> void:
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_size_override("font_size", 15)
+	var norm := StyleBoxFlat.new()
+	norm.bg_color = Color("3a291de0")
+	norm.set_border_width_all(0)
+	norm.border_width_top = 1
+	norm.border_color = Color("cfa96c7a")
+	norm.set_corner_radius_all(2)
+	norm.shadow_color = Color(0.05, 0.03, 0.02, 0.36)
+	norm.shadow_size = 3
+	norm.shadow_offset = Vector2(0, 1)
+	var hov := norm.duplicate()
+	hov.bg_color = Color("5a3b27f2")
+	hov.border_color = Color("f0cf88b8")
+	var prs := norm.duplicate()
+	prs.bg_color = Color("281b12f6")
+	prs.border_width_top = 0
+	btn.add_theme_stylebox_override("normal", norm)
+	btn.add_theme_stylebox_override("hover", hov)
+	btn.add_theme_stylebox_override("pressed", prs)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_color_override("font_color", Color("e8d2a6"))
+	btn.add_theme_color_override("font_hover_color", Color("fff2cc"))
+	btn.add_theme_color_override("font_pressed_color", Color("d4b47c"))

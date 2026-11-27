@@ -79,7 +79,7 @@ func run() -> void:
 	var identities:=true
 	for i in page.party_entries.size():
 		var entry: Dictionary=page.party_entries[i];var card=page.party_cards[i]
-		identities=identities and card.member_id==model.state.party[i] and card.preview.actor.sprite_frames!=null and card.preview.is_visible_in_tree() and card.caption.text==entry.name and card.status.text=="Lv.10"
+		identities=identities and card.member_id==model.state.party[i] and card.preview.actor.sprite_frames!=null and card.preview.visible and card.caption.text==entry.name and card.status.text=="Lv.10"
 	check(identities,"cards use the actual member identities, portrait art and levels")
 	check(page.map_view.locations.size()==Expedition.total_stages() and page.map_view.scrolling_route and page.map_view.global_position == page.dashboard.global_position,"route presents the complete catalogue as a pannable scroll")
 	var selected: Array=[];page.stage_location_requested.connect(func(id):selected.append(id))
@@ -115,8 +115,11 @@ func run() -> void:
 	game._navigate("expedition");provider.request_stage(Expedition.stage_id_at(0));await frame()
 	page.start_button.pressed.emit();page.start_button.pressed.emit()
 	var guard:=0
-	while not provider.run.active() and guard<600:
+	while not provider._deploying and not provider.run.active() and guard<600:
 		await process_frame;guard+=1
+	if provider._deploying:
+		page.battle_layer.deploy_start_button.pressed.emit()
+		await frame()
 	check(starts.size()==1 and provider.run.active() and page.battle_running,"restarting after cancellation loads resources and dispatches exactly one real battle")
 	var rendered: Array=provider.run.snapshot().units.filter(func(unit):return str(unit.team)=="red")
 	var matching: bool=rendered.size()==page.party_entries.size()
@@ -139,92 +142,49 @@ func run() -> void:
 	var probe:=Expedition.new();probe.begin(0,["knight","ranger","cleric"],remapped.state.roster,7)
 	var actor: Dictionary=probe.snapshot().units.filter(func(unit):return str(unit.id)=="p0")[0]
 	check(str(actor.visual)==str(remapped.hero_of("knight").visual_id),"randomized slot roles preserve the same portrait identity upon departure")
-	# Exercise Godot picking and drag forwarding with a full two-slot starter party.
+	# Map screen stays uncluttered: squad editing now lives inside the stage deployment bench.
+	check(not page.party_panel.is_visible_in_tree() and page.team_picker.is_visible_in_tree(), "map preparation hides the legacy party tray and keeps compact team switching")
 	var starter := Model.new()
-	game.action_requested.connect(func(action, id):
-		starter.execute(action, id)
-		game.render(starter.snapshot()))
-	game.render(starter.snapshot())
-	window.size = Vector2i(1600, 1000)
-	await frame(5)
-	await click(window, page.team_button)
-	var shelf = page.formation
-	check(shelf.visible and shelf.grid.get_child_count() == starter.state.roster.size(), "formation displays every owned portrait on the map")
-	check(shelf.get_global_rect().end.y <= page.team_button.global_position.y and window.get_visible_rect().encloses(shelf.get_global_rect()), "formation opens above the button and leaves the slots uncovered")
-	var reserve = shelf.grid.get_child(2)
-	check(reserve.cover.size == page.party_cards[0].cover.size and reserve.caption.is_visible_in_tree() and reserve.caption.text == starter.hero_of(reserve.member_id).name and reserve.caption.position.y >= reserve.cover.get_rect().end.y, "picker names appear below a slot-sized cover")
-	check(reserve.status.is_visible_in_tree() and reserve.status.get_rect().has_point(reserve.cover.position) and reserve.status.text == "%d级" % starter.member_by_id(reserve.member_id).level, "actual member level overlays the upper-left of the cover")
-	await place_member(window, reserve, page.party_cards[0])
-	check(starter.state.party == ["cleric", "ranger"] and page.party_cards[0].member_id == "cleric", "dragging onto a full lineup replaces just the target slot")
-	await place_member(window, reserve, page.party_cards[1])
-	check(starter.state.party == ["ranger", "cleric"], "dragging a deployed portrait swaps its position without duplicating it")
-	var costly := starter.member_by_id("knight")
-	var original_talent: Dictionary = costly.talent
-	costly.talent = {"hp": 2.0, "atk": 2.0, "spd": 2.0}
-	check(not starter.execute("party_slot", "knight@1").ok and starter.state.party == ["ranger", "cleric"], "an over-budget replacement preserves both original slots")
-	costly.talent = original_talent
-	starter.state.camp = 4
+	var deploy_prov := Provider.new(starter, 0)
+	controller.bind_provider(deploy_prov)
 	game.render(starter.snapshot())
 	window.size = Vector2i(1120, 700)
 	await frame(5)
-	check(shelf.visible and window.get_visible_rect().encloses(shelf.get_global_rect()) and page.party_cards[2].is_visible_in_tree(), "minimum window keeps the open shelf and its empty drop target reachable")
-	await place_member(window, shelf.grid.get_child(0), page.party_cards[2])
-	check(starter.state.party == ["ranger", "cleric", "knight"] and not provider.run.active(), "dropping on an empty slot deploys immediately without starting combat")
-	var unchanged: Array = starter.state.party.duplicate()
-	check(not starter.execute("party_slot", "mage@0").ok and not starter.execute("party_slot", "knight@9").ok and starter.state.party == unchanged, "unowned characters and locked slots cannot alter the party")
-	starter.state.camp = 12
-	for id in ["mage", "rogue", "warden"]:
-		var member: Dictionary = starter.state.roster[0].duplicate(true)
-		member.id = id
-		member.archetype = id
-		starter.state.roster.append(member)
-	game.render(starter.snapshot())
+	deploy_prov.request_stage(Expedition.stage_id_at(0))
+	deploy_prov.request_deploy()
+	page.focus_team(0)
 	await frame(5)
-	var last_card: Control = shelf.grid.get_child(-1)
-	check(shelf.grid.get_child_count() == 6 and last_card.position.y == shelf.grid.get_child(0).position.y and window.get_visible_rect().encloses(last_card.get_global_rect()), "all six owned portraits fit on a single row in the minimum window")
-	check(last_card.cover.size == page.party_cards[0].cover.size and Rect2(Vector2.ZERO, last_card.size).encloses(last_card.caption.get_rect()), "compact picker portraits resize with the deployment slots")
-	check(page.chapter_bar.visible and not page.chapter_label.text.is_empty(), "chapter plaque displays live region name and clear progress")
-	await click(window, page.frontier_button)
-	check(not page.map_view.frontier_id().is_empty(), "frontier jump button centers the active frontier destination")
-	var right_click := InputEventMouseButton.new()
-	right_click.window_id = window.get_window_id()
-	right_click.button_index = MOUSE_BUTTON_RIGHT
-	right_click.pressed = true
-	right_click.position = page.party_cards[0].global_position + page.party_cards[0].size * 0.5
-	window.push_input(right_click, true)
+	var bench_row: HBoxContainer = page.battle_layer.deploy_bench_row
+	check(page.battle_layer.deploy_dock.visible and bench_row.get_child_count() == 1 and String(bench_row.get_child(0).get("hero_id")) == "cleric", "in-stage pure bench displays only undeployed reserve heroes")
+	var knight_cell: Vector2i = deploy_prov._deploy_cells.get("knight", Vector2i(1, 2))
+	var rep := deploy_prov.deploy_bench_hero("cleric", knight_cell)
 	await frame(3)
-	check(not starter.state.party.has("ranger"), "right-clicking a deployment slot removes that hero from the party")
-	if DisplayServer.get_name() != "headless" and not page.party_cards[0].member_id.is_empty():
-		var dragged_out_id: String = page.party_cards[0].member_id
-		var drag_from: Vector2 = page.party_cards[0].get_global_rect().get_center()
-		var blank_drop: Vector2 = page.map_view.get_global_rect().get_center()
-		window.grab_focus()
-		window.warp_mouse(drag_from)
-		await create_timer(.08).timeout
-		var press_ev := InputEventMouseButton.new()
-		press_ev.window_id = window.get_window_id()
-		press_ev.position = drag_from
-		press_ev.button_index = MOUSE_BUTTON_LEFT
-		press_ev.pressed = true
-		window.push_input(press_ev, true)
-		var prev_pos := drag_from
-		for pt in [drag_from + Vector2(0, -18), blank_drop]:
-			window.warp_mouse(pt)
-			await create_timer(.06).timeout
-			var mv := InputEventMouseMotion.new()
-			mv.window_id = window.get_window_id()
-			mv.position = pt
-			mv.relative = pt - prev_pos
-			mv.button_mask = MOUSE_BUTTON_MASK_LEFT
-			window.push_input(mv, true)
-			prev_pos = pt
-			await frame(1)
-		var rel_ev := press_ev.duplicate() as InputEventMouseButton
-		rel_ev.position = blank_drop
-		rel_ev.pressed = false
-		window.push_input(rel_ev, true)
-		await frame(3)
-		check(not starter.state.party.has(dragged_out_id), "dragging a deployed slot out into blank space removes that hero from the party")
+	check(bool(rep.ok) and starter.state.party == ["cleric", "ranger"] and bench_row.get_child_count() == 1 and String(bench_row.get_child(0).get("hero_id")) == "knight", "dropping a bench hero onto an occupied red cell replaces atomically and returns the replaced hero to bench")
+	var costly := starter.member_by_id("knight")
+	var original_talent: Dictionary = costly.talent
+	costly.talent = {"hp": 2.0, "atk": 2.0, "spd": 2.0}
+	check(not starter.execute("party_slot", "knight@1").ok and starter.state.party == ["cleric", "ranger"], "an over-budget replacement preserves both original slots")
+	costly.talent = original_talent
+	starter.state.camp = 4
+	var empty_cell := Vector2i(0, 0)
+	for candidate in Expedition.deployable_cells(Expedition.map_of(0)).all:
+		if not deploy_prov._deploy_cells.values().has(candidate):
+			empty_cell = candidate
+			break
+	var add_res := deploy_prov.deploy_bench_hero("knight", empty_cell)
+	await frame(3)
+	check(bool(add_res.ok) and starter.state.party == ["cleric", "ranger", "knight"] and not deploy_prov.run.active() and page.battle_layer.deploy_bench_empty.visible, "dropping on an empty red cell deploys immediately without starting combat and collapses the bench when full")
+	var rec_res := deploy_prov.recall_deployed_hero("knight")
+	await frame(3)
+	check(bool(rec_res.ok) and not starter.state.party.has("knight") and bench_row.get_child_count() == 1, "recalling a deployed hero returns them smoothly to the pure bench")
+	deploy_prov.cancel_deployment()
+	await frame(3)
+	check(page.chapter_bar.visible and not page.chapter_label.text.is_empty(), "chapter plaque displays live region name and clear progress")
+	await click(window, page.chapter_button)
+	await frame(2)
+	check(page.chapter_popup.visible, "clicking simplified chapter plaque opens ten-chapter atlas popup")
+	await click(window, page.frontier_button)
+	check(not page.map_view.frontier_id().is_empty(), "frontier jump button inside atlas popup centers the active frontier destination")
 	var locked_entry: Dictionary = page.map_view.locations[2]
 	page.map_view.locked_preview_requested.emit(locked_entry)
 	await frame(2)

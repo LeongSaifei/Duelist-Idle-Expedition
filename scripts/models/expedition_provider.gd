@@ -11,8 +11,11 @@ extends "res://scripts/contracts/expedition_module.gd"
 
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const Names = preload("res://scripts/models/character_names.gd")
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 const LANDMARKS := ["outpost", "pass", "supply", "camp"]
 
@@ -50,6 +53,8 @@ var _result_text := ""
 ## 只在被拒的那一下写，玩家做出正当动作（撤退、结算、真的换了关）就清掉。
 var _blocked_hint := ""
 var _seed := 1
+var _deploying := false
+var _deploy_cells: Dictionary = {}
 var _run_codex_seen: Array[String] = []
 var _run_codex_defeated: Array[String] = []
 
@@ -67,7 +72,7 @@ func occupied_by(index: int) -> int:
 			continue
 		if int(peer.stage_index) != index:
 			continue
-		if peer.run.active() or float(peer._repeat_clock) > 0.0:
+		if peer.run.active() or float(peer._repeat_clock) > 0.0 or bool(peer._deploying):
 			return int(peer.team)
 	return -1
 
@@ -93,9 +98,9 @@ func preparation() -> Dictionary:
 	var stage_text := "%s（%s）\n本关共 %d 波敌人\n%s" % [
 		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
-	if run.active():
+	if run.active() or _deploying:
 		return {"stage": stage_text, "team": team, "valid": false,
-			"reason": _blocked_hint if not _blocked_hint.is_empty() else "远征进行中……"}
+			"reason": _blocked_hint if not _blocked_hint.is_empty() else ("正在布阵……" if _deploying else "远征进行中……")}
 	# 上一场刚打完、倒计时还没走完时也拦住换关：那几秒里这一队仍然"占着"这一关。
 	if not _blocked_hint.is_empty():
 		return {"stage": stage_text, "team": team, "valid": false, "reason": _blocked_hint}
@@ -104,13 +109,13 @@ func preparation() -> Dictionary:
 		# 关卡锁着时也要把"刚才发生了什么"带上：玩家中止了一场再点下一个钉子，
 		# 只看到"先通关第 1 关"会以为按钮没反应。
 		var blocked := String(gate.reason)
-		if not _result_text.is_empty():
+		if not _result_text.is_empty() and _result_text != blocked and not _result_text.contains(blocked) and not blocked.contains(_result_text):
 			blocked = _result_text + "  " + blocked
 		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
 	if _result_text.is_empty():
-		return {"stage": stage_text, "team": team, "valid": not _party_ids().is_empty(),
-			"reason": "确认后点「出发」。" if not _party_ids().is_empty() else "编队里没有人，请先点「编队」安排成员。"}
-	return {"stage": stage_text, "team": team, "valid": not _party_ids().is_empty(),
+		return {"stage": stage_text, "team": team, "valid": true,
+			"reason": "进入关卡后可调整出战编队与站位。"}
+	return {"stage": stage_text, "team": team, "valid": true,
 		"reason": _result_text}
 
 
@@ -129,7 +134,7 @@ func _stage_gate(index: int) -> Dictionary:
 	# 后结算的立刻变"重复档"，玩家会觉得第一次打凭什么打折。
 	var busy := occupied_by(index)
 	if busy >= 0:
-		return {"ok": false, "reason": "%s正在此关作战。" % ("一队" if busy == 0 else "二队")}
+		return {"ok": false, "reason": "%s正在此关作战。" % Glossary.team_name(busy)}
 	var region := Expedition.region_of(index)
 	if region > int(model.state.unlocked):
 		return {"ok": false, "reason": "先完成前一区域的决斗，开启「%s」。" % String(Data.REGIONS[region].name)}
@@ -170,9 +175,9 @@ func map_presentation() -> Dictionary:
 			"route_index": i, "route_focus": i == focus_index,
 			"landmark_id": Expedition.stage_id_at(i),
 			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
-			"available": not run.active() and bool(gate.ok),
+			"available": not run.active() and not _deploying and bool(gate.ok),
 			# 哪一队正在打这一关。界面只负责画，不自己拼队名。
-			"busy_team": busy, "busy_label": "" if busy < 0 else ("一队" if busy == 0 else "二队"),
+			"busy_team": busy, "busy_label": "" if busy < 0 else Glossary.team_name(busy),
 			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
 			"stage": stage,
 			"region_name": String(Data.REGIONS[region].name), "region_index": region,
@@ -229,9 +234,9 @@ func request_stage(id: String) -> void:
 	# **正在打（或正在结算倒计时）的队不许换个关卡重开。**
 	# 以前这里会静默中止当前这场再切过去，于是"手滑点错一个钉子"= 这一队被拽到别的关，
 	# 前面打的进度白扔。退出战斗只留两条正当出口：点这一队标签里的撤退，或关掉整个关卡界面。
-	if run.active() or _repeat_clock > 0.0:
-		_blocked_hint = "%s正在%s作战 —— 想换关卡，先到「%s」标签里撤退。" % [
-			_team_label(), _stage_name(), _team_label()]
+	if run.active() or _repeat_clock > 0.0 or _deploying:
+		_blocked_hint = "%s正在%s%s —— 想换关卡，先到「%s」标签里%s。" % [
+			_team_label(), _stage_name(), "布阵" if _deploying else "作战", _team_label(), "取消布阵" if _deploying else "撤退"]
 		_emit_map()
 		_emit_preparation()
 		return
@@ -246,21 +251,310 @@ func request_team_selection() -> void:
 	_emit_preparation()
 
 
-func request_start() -> void:
-	if stage_index < 0 or run.active() or _repeat_clock > 0.0:
+func _current_map_id() -> String:
+	if stage_index < 0:
+		return ""
+	return String(Expedition.map_of(stage_index).get("id", ""))
+
+
+func _saved_placements_for_stage() -> Dictionary:
+	if stage_index < 0 or model == null:
+		return {}
+	var map_data := Expedition.map_of(stage_index)
+	var map_id := String(map_data.get("id", ""))
+	var saved: Dictionary = PartyRosterRules.formation_for_map(model.state, map_id) if model != null else {}
+	var slots: Dictionary = model.state.get("slots", {})
+	return Expedition.resolve_placements(map_data, _party_ids(), model.state.roster, slots, saved)
+
+
+func _dual_active() -> bool:
+	if team > 0:
+		return true
+	for peer in peers:
+		if peer == null or peer == self:
+			continue
+		if peer.run.active() or float(peer._repeat_clock) > 0.0 or bool(peer._deploying):
+			return true
+	return false
+
+
+func _bench_members() -> Array:
+	var deployed := _party_ids()
+	var other_busy := {}
+	for t in Data.EXPEDITION_TEAMS:
+		if t == team:
+			continue
+		var lbl := Glossary.team_name(t)
+		for mid in model.party_of(t):
+			other_busy[String(mid)] = lbl
+	var slots: Dictionary = model.state.get("slots", {})
+	var ready: Array = []
+	var busy_list: Array = []
+	for member in model.state.roster:
+		if not member is Dictionary:
+			continue
+		var hid := String(member.get("id", ""))
+		if hid.is_empty() or deployed.has(hid):
+			continue
+		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
+		var cid := StatMapper.battle_class(arch)
+		var def := StatMapper.definition(arch, member)
+		var hero_meta: Dictionary = model.hero_of(hid)
+		var busy_lbl := String(other_busy.get(hid, ""))
+		var entry := {
+			"id": hid,
+			"name": String(hero_meta.get("name", Data.slot_name(slots, hid))),
+			"job": String(hero_meta.get("job", cid)),
+			"class_id": cid,
+			"visual": String(hero_meta.get("visual_id", Data.visual_of_slot(slots, hid))),
+			"level": int(member.get("level", 1)),
+			"cost": Data.member_cost(member),
+			"range": float(def.get("range", 1.2)),
+			"can_fixed": Expedition.is_ranged_class(cid),
+			"busy_label": busy_lbl,
+		}
+		if busy_lbl.is_empty():
+			ready.append(entry)
+		else:
+			busy_list.append(entry)
+	ready.append_array(busy_list)
+	return ready
+
+
+func _emit_deploy_snapshot() -> void:
+	if not _deploying or stage_index < 0:
 		return
+	var slots: Dictionary = model.state.get("slots", {})
 	var party := _party_ids()
-	if party.is_empty():
-		_emit_preparation()
+	var snap := Expedition.preview_deployment_snapshot(stage_index, party, model.state.roster, _deploy_cells, slots, {
+		"team": team,
+		"team_label": _team_label(),
+		"dual_active": _dual_active(),
+		"roster_line": roster_line(),
+		"paused": false,
+		"playback_speed": playback_speed,
+		"party_count": party.size(),
+		"party_cap": model.party_cap(),
+		"party_cost": model.party_cost_of(team),
+		"party_budget": model.party_budget(),
+		"bench_members": _bench_members(),
+	})
+	battle_changed.emit(snap)
+
+
+## 进入战前排兵布阵阶段：允许空队进关并开放纯备战席直拖增减与换位（开战时再锁队）。
+func request_deploy() -> void:
+	if stage_index < 0 or run.active() or _repeat_clock > 0.0 or _deploying:
 		return
 	var gate := _stage_gate(stage_index)
 	if not bool(gate.ok):
 		_result_text = String(gate.reason)
 		_emit_preparation()
 		return
-	var errors := run.begin(stage_index, party, model.state.roster, _seed)
+	_deploying = true
+	_result_text = ""
+	paused = false
+	_blocked_hint = ""
+	_clear_countdown()
+	_combat_roster = roster_line()
+	_deploy_cells = _saved_placements_for_stage()
+	_emit_deploy_snapshot()
+	_emit_map()
+	_emit_preparation()
+
+
+## 从底部纯备战席拖入棋盘红区：空格直接上阵落位，队友格原地替换（旧人退回备战席）。
+func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
+	if not _deploying or stage_index < 0:
+		return {"ok": false, "reason": "当前不在布阵阶段"}
+	var party := _party_ids()
+	if party.has(hero_id):
+		return move_deployment(hero_id, cell)
+	var map_data := Expedition.map_of(stage_index)
+	var slots: Dictionary = model.state.get("slots", {})
+	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
+	var cell_check := Expedition.is_cell_deployable(map_data, cell, cid)
+	if not bool(cell_check.ok):
+		return cell_check
+	var occupant := ""
+	for other_id in _deploy_cells:
+		if _deploy_cells[other_id] == cell and party.has(String(other_id)):
+			occupant = String(other_id)
+			break
+	if not occupant.is_empty():
+		var occ_idx := party.find(occupant)
+		var join_check: Dictionary = model.can_join(team, hero_id, occ_idx)
+		if not bool(join_check.ok):
+			return join_check
+		var res: Dictionary = model.execute("party_slot", "%s@%d@%d" % [hero_id, occ_idx, team])
+		if not bool(res.get("ok", false)):
+			return res
+		_deploy_cells.erase(occupant)
+		_deploy_cells[hero_id] = cell
+	else:
+		var join_check: Dictionary = model.can_join(team, hero_id, -1)
+		if not bool(join_check.ok):
+			return join_check
+		if not model.toggle_party(hero_id, team):
+			return {"ok": false, "reason": "无法上阵该成员"}
+		_deploy_cells[hero_id] = cell
+	_combat_roster = roster_line()
+	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
+	_emit_deploy_snapshot()
+	return {"ok": true, "reason": ""}
+
+
+## 场上角色拖出红区或右键下阵，退回底部纯备战席。
+func recall_deployed_hero(hero_id: String) -> Dictionary:
+	if not _deploying or stage_index < 0:
+		return {"ok": false, "reason": "当前不在布阵阶段"}
+	var party := _party_ids()
+	if not party.has(hero_id):
+		return {"ok": false, "reason": ""}
+	if team == 0 and party.size() <= 1:
+		return {"ok": false, "reason": "至少留 1 人，可直接拖新人替换"}
+	if not model.toggle_party(hero_id, team):
+		return {"ok": false, "reason": "无法下阵该成员"}
+	_deploy_cells.erase(hero_id)
+	_combat_roster = roster_line()
+	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
+	_emit_deploy_snapshot()
+	return {"ok": true, "reason": ""}
+
+
+## 双击/点选备战席角色：自动寻找该职业最优空闲合法格上阵。
+func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
+	if not _deploying or stage_index < 0:
+		return {"ok": false, "reason": "当前不在布阵阶段"}
+	var map_data := Expedition.map_of(stage_index)
+	var slots: Dictionary = model.state.get("slots", {})
+	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
+	var taken := {}
+	for hid in _deploy_cells:
+		taken[_deploy_cells[hid]] = true
+	var probe_party := _party_ids()
+	probe_party.append(hero_id)
+	var defaults := Expedition.smart_default_placements(map_data, probe_party, model.state.roster, slots)
+	var chosen: Vector2i = defaults.get(hero_id, Vector2i(-1, -1))
+	if chosen.x < 0 or taken.has(chosen) or not bool(Expedition.is_cell_deployable(map_data, chosen, cid).ok):
+		var info := Expedition.deployable_cells(map_data)
+		for cand in info.all:
+			if not taken.has(cand) and bool(Expedition.is_cell_deployable(map_data, cand, cid).ok):
+				chosen = cand
+				break
+	if chosen.x < 0:
+		return {"ok": false, "reason": "暂无可用部署格"}
+	return deploy_bench_hero(hero_id, chosen)
+
+
+## 战前拖拽落格（含自动互换与地形/高台合法性权威校验），落位后按地形写入存档记忆。
+func move_deployment(hero_id: String, cell: Vector2i) -> Dictionary:
+	if not _deploying or stage_index < 0:
+		return {"ok": false, "reason": "当前不在布阵阶段"}
+	var party := _party_ids()
+	if not party.has(hero_id):
+		return {"ok": false, "reason": "未找到该出战成员"}
+	var map_data := Expedition.map_of(stage_index)
+	var slots: Dictionary = model.state.get("slots", {})
+	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
+	var check := Expedition.is_cell_deployable(map_data, cell, cid)
+	if not bool(check.ok):
+		return check
+	var prev_cell: Vector2i = _deploy_cells.get(hero_id, Vector2i(-1, -1))
+	if prev_cell == cell:
+		return {"ok": true, "reason": ""}
+	var occupant := ""
+	for other_id in _deploy_cells:
+		if String(other_id) != hero_id and _deploy_cells[other_id] == cell:
+			occupant = String(other_id)
+			break
+	if not occupant.is_empty():
+		var other_cid := Expedition.hero_class_id(occupant, model.state.roster, slots)
+		var swap_check := Expedition.is_cell_deployable(map_data, prev_cell, other_cid)
+		if not bool(swap_check.ok):
+			return swap_check
+		_deploy_cells[occupant] = prev_cell
+	_deploy_cells[hero_id] = cell
+	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
+	_emit_deploy_snapshot()
+	return {"ok": true, "reason": ""}
+
+
+## 重置当前地形阵型为智能默认站位（远程优先高台/后排，近战前排）。
+func reset_deployment() -> void:
+	if not _deploying or stage_index < 0:
+		return
+	var map_id := _current_map_id()
+	PartyRosterRules.clear_formation_for_map(model, map_id)
+	var map_data := Expedition.map_of(stage_index)
+	var slots: Dictionary = model.state.get("slots", {})
+	_deploy_cells = Expedition.smart_default_placements(map_data, _party_ids(), model.state.roster, slots)
+	_emit_deploy_snapshot()
+
+
+## 确认布阵开战：校验至少 1 名出战队员后沿用当前已校验格点进入实时战斗。
+func confirm_deployment() -> void:
+	if not _deploying or stage_index < 0:
+		return
+	if _party_ids().is_empty():
+		return
+	var cells := _deploy_cells.duplicate()
+	_deploying = false
+	_deploy_cells.clear()
+	_start_with_placements(cells)
+
+
+## 取消布阵返回舆图：解锁编队、不扣任何进度或资源。
+func cancel_deployment() -> void:
+	if not _deploying:
+		return
+	_stop()
+	_blocked_hint = ""
+	battle_changed.emit({})
+	_emit_map()
+	_emit_preparation()
+
+
+## 从战斗暂歇态或结算绘卷一键回到本关战前布阵态。
+func redeploy_current() -> void:
+	if stage_index < 0:
+		return
+	_stop()
+	_blocked_hint = ""
+	activity_cleared.emit()
+	request_deploy()
+
+
+func request_start() -> void:
+	if stage_index < 0 or run.active() or _repeat_clock > 0.0 or _deploying:
+		return
+	var placements := _saved_placements_for_stage()
+	_start_with_placements(placements)
+
+
+func _start_with_placements(placements: Dictionary) -> void:
+	if stage_index < 0 or run.active() or _repeat_clock > 0.0:
+		return
+	var party := _party_ids()
+	if party.is_empty():
+		model.set_expedition_party_locked(team, false)
+		_emit_preparation()
+		return
+	var gate := _stage_gate(stage_index)
+	if not bool(gate.ok):
+		model.set_expedition_party_locked(team, false)
+		_result_text = String(gate.reason)
+		_emit_preparation()
+		return
+	var unit_mods := {}
+	if model.has_method("combat_mods_for"):
+		for hero_id in party:
+			unit_mods[String(hero_id)] = model.combat_mods_for(String(hero_id), team)
+	var slots: Dictionary = model.state.get("slots", {})
+	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods)
 	_seed += 1
 	if not errors.is_empty():
+		model.set_expedition_party_locked(team, false)
 		_result_text = String(errors[0])
 		_emit_preparation()
 		return
@@ -383,6 +677,9 @@ func _finish_countdown() -> void:
 ## 挂机游戏里"打一半想换关"是常态，所以不留惩罚，也不做二次确认。
 func abort_run() -> bool:
 	var running: bool = run.active()
+	if _deploying:
+		cancel_deployment()
+		return true
 	if not running and _repeat_clock <= 0.0:
 		return false
 	_stop()
@@ -398,6 +695,8 @@ func abort_run() -> bool:
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
 	run = Expedition.new()
+	_deploying = false
+	_deploy_cells.clear()
 	paused = false
 	_clear_countdown()
 	_combat_roster.clear()
@@ -492,10 +791,13 @@ func _settle(snap: Dictionary) -> void:
 	var unlocked_before := int(model.state.unlocked)
 	var followers_before := int(model.followers())
 	var unlock_notice := ""
+	var oil_used := {}
 	if won:
 		var credited: Dictionary = model.grant_expedition_reward(int(payout.gold), int(payout.wood),
 			int(payout.metals), region, stage, mutual)
 		payout.merge(credited, true)
+		if model.has_method("consume_team_oil"):
+			oil_used = model.consume_team_oil(team)
 		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
 			unlock_notice = "已解锁新章节「%s」" % String(Data.REGIONS[int(model.state.unlocked)].name)
 		elif int(model.followers()) > followers_before:
@@ -559,6 +861,13 @@ func _settle(snap: Dictionary) -> void:
 		"has_next": won and has_next,
 		"next_label": Expedition.stage_name_at(next_index) if has_next else "",
 		"codex_new": codex_updates,
+		"oil_used": oil_used,
+		"curio_id": String(payout.get("curio_id", "")),
+		"curio_name": String(payout.get("curio_name", "")),
+		"curio_is_new": bool(payout.get("curio_is_new", false)),
+		"bonus_mat": String(payout.get("bonus_mat", "")),
+		"fortune_used": bool(payout.get("fortune_used", false)),
+		"edict_used": bool(payout.get("edict_used", false)),
 		# 倒计时结束后的去向：首通进下一关，其余重开这一关。界面据此写清"自动去哪"。
 		"auto_next": won and first and has_next,
 		"delay": REPEAT_DELAY, "countdown": int(ceilf(REPEAT_DELAY)),
@@ -610,11 +919,13 @@ func roster_line() -> Array:
 	return rows
 
 
-## 给战场快照盖上"这是哪一队、谁在打"。界面只读这三个字段，不再自己查模型。
+## 给战场快照盖上"这是哪一队、谁在打、生效油膏"。界面只读这些字段，不再自己查模型。
 func _decorate(snap: Dictionary) -> void:
 	snap["team"] = team
 	snap["team_label"] = _team_label()
+	snap["dual_active"] = _dual_active()
 	snap["roster_line"] = _combat_roster.duplicate(true)
+	snap["active_oil"] = ForgeWorkshop.team_oil_state(model.state, team) if model != null else {}
 
 
 func _team_text() -> String:
@@ -631,7 +942,7 @@ func _team_text() -> String:
 
 
 func _team_label() -> String:
-	return "一队" if team == 0 else "二队"
+	return Glossary.team_name(team)
 
 func _emit_map() -> void:
 	var data := map_presentation()

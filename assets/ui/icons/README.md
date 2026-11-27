@@ -11,7 +11,7 @@ icons/
 │   ├── catalog.json               ID、分类、原图与帧图路径索引
 │   ├── manifest.json              ID → 中文名称
 │   ├── resources/                 金币、材料、收获行囊
-│   ├── combat/                    战斗属性、兵装与魔物（保留历史 familiar 兼容）
+│   ├── combat/                    战斗属性、兵装与魔物（历史 `familiar` / `accessory` 已归档）
 │   ├── camp/                      营地、成员、招募与成长
 │   ├── controls/                  搜索、翻页、播放、确认等操作
 │   ├── system/                    设置、窗口、存档与记录
@@ -31,7 +31,7 @@ icons/
 | 目录 | 用途 | 选择原则 |
 | --- | --- | --- |
 | [resources](source/resources/README.md) | 8 种货币 / 材料与收获行囊 | 资源本体与收益展示 |
-| [combat](source/combat/README.md) | 属性、装备、战技、切磋、魔物（含历史 `familiar` 兼容） | 表示战斗概念 |
+| [combat](source/combat/README.md) | 属性、装备、战技、切磋、魔物（历史 `familiar` / `accessory` 已归档） | 表示战斗概念 |
 | [camp](source/camp/README.md) | 本阵、营火、锻造、成员、编队、招募、成长 | 营地与成员管理 |
 | [controls](source/controls/README.md) | 查询、导航、确认、关闭、播放、房间操作 | 多界面共用的操作 |
 | [system](source/system/README.md) | 设置、窗口、存档、指南、目录、记录 | 应用 / 窗口与档案管理 |
@@ -41,6 +41,13 @@ icons/
 | [application](source/application/README.md) | 桌面应用及菜单栏 | 项目与系统集成，不加入按钮动画库 |
 
 同一 ID 只有一份原图，可以被多处引用；不为不同页面复制同一个图标。分类按图标的主要含义选择。新增风格不是新增目录的理由。
+
+## 深浅承载面单源适配（禁止复制深色文件）
+
+不要在磁盘上新增 `dark/` 子目录或复制第二套深色 SVG / PNG 动画图集。深色承载面（烟墨玻璃顶条、胡桃木顶栏、朱漆战令木札、暗木战场 HUD、`PrimaryButton`）统一通过运行时像素适配层 `scripts/views/icon_surface.gd` 从同一份 `48×48` 静态图与 16 帧动画派生并全局缓存：
+
+- `UI.icon(id, &"dark")` / `UI.set_icon_surface(ctrl, &"dark")`：按语义自动分流——系统/操作类符号走 **`&"dark_ivory"`**（4 阶象牙蒔絵浮雕），资源/建筑/战斗/图鉴/远征物象走 **`&"dark_color"`**（矿彩暗部提亮 + 柔化棕墨边 + `1px` 安全边内暖纸微背光）。
+- 浅色和纸面继续使用默认 `&"light"` 透传原图，零额外开销；严禁使用 `icon_normal_color` 乘法染色企图把深墨轮廓变亮。详见 [设计理念与视觉规范](../../../docs/UI/design-principles.md)。
 
 ## 路径和清单约定
 
@@ -62,7 +69,7 @@ icons/
 ## 其他图标类型
 
 - 成就分类：原图放 `source/achievement_categories/`，提示词维护同目录 `prompts.json`，在路径索引登记 ID，然后执行 `tools/icons/build_achievement_categories.py`。标准化图片为 96×96、48px 设计网格。
-- 远征地标：原图放 `source/expedition/`，前15张提示词维护`landmarks.camp-prompts.json`，新增35张维护`landmarks.expansion-prompts.json`，执行`tools/icons/build_expedition_landmarks.py`。50个逐关地标及母版在索引登记。共用图集为5×10个192×192像素帧，脚底锚点(96,176)，保留原图颜色、近邻采样及二值透明。首次提取分图可追加`--extract-sheet`，普通重建保留独立原图修改。
+- 远征地标：原图放 `source/expedition/`，执行 `tools/icons/build_expedition_landmarks.py`（2026-11-27 起的将棋木棋源图由 `tools/icons/generate_shogi_landmarks.py` 生成；更早的旧版地标提示词 `landmarks.{camp,expansion}-prompts.json` 已归档至 `archive/ui/retired_expedition_shaders_and_prompts_20261128/`）。50个逐关地标及母版在索引登记。共用图集为5×10个192×192像素帧，脚底锚点(96,176)，保留原图颜色、近邻采样及二值透明。首次提取分图可追加`--extract-sheet`，普通重建保留独立原图修改。
 - 成就徽章和应用图标：沿用各自目录 README 中的输入、生成器与清单，不运行通用 SVG 生成器处理它们。
 - 历史版本放 `archive/`；录屏、构建中间文件和检查截图放 `.local/artifacts/`。
 

@@ -12,7 +12,7 @@
 
 ## 数据与资源
 
-角色正式名、一级阵营和二级类别以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。居所、图鉴与玩法模板共用此表；存档的随机人名保留为昵称，不覆盖正式名。
+角色正式名、一级阵营和二级系谱以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。招贤馆、居所、远征、战斗与异闻图鉴统一按 `visual_id` 显示此表中的唯一正式名（历史存档随机 `nickname` 仅保留结构兼容，不再用于显示）；职业、系谱、立绘与 18 位可招募角色完整对照见 [术语词典与文案规范](../GLOSSARY.md)。
 
 `data/character_almanac.json` 保存按完整 ID 区分的展示文案：`summary`、`role`、`skill_name`、`skill`、`advice`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。居所使用远征配置计算首次遭遇值。
 

@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(margin)
 	var column:=VBoxContainer.new();column.add_theme_constant_override("separation",12);margin.add_child(column)
 	var top:=HBoxContainer.new();top.add_theme_constant_override("separation",12);column.add_child(top)
-	heading=Label.new();heading.text="风语林地";heading.add_theme_font_size_override("font_size",24)
+	heading=Label.new();heading.text="风林";heading.add_theme_font_size_override("font_size",24)
 	heading.size_flags_horizontal=SIZE_EXPAND_FILL;top.add_child(heading)
 	regions=OptionButton.new();regions.custom_minimum_size=Vector2(225,36)
 	for item in Biomes.catalogue():regions.add_item("%s（第%d至%d关）"%[item.name,item.stage_range[0],item.stage_range[1]])

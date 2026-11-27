@@ -151,21 +151,12 @@ func _initialize() -> void:
 	theme.set_color("font_hover_color", "PopupMenu", UI.SEAL)
 	theme.set_constant("v_separation", "PopupMenu", 5)
 	theme.set_stylebox("panel", "PanelContainer", box("f2ead7", "8b6b49", 10, "panel"))
-	var tooltip_box := StyleBoxFlat.new()
-	tooltip_box.bg_color = Color("faf4e6")
-	tooltip_box.set_border_width_all(0)
-	tooltip_box.border_width_top = 1
-	tooltip_box.border_color = Color(1.0, 0.99, 0.96, 0.92)
-	tooltip_box.set_corner_radius_all(3)
-	tooltip_box.shadow_color = Color(0.14, 0.10, 0.06, 0.22)
-	tooltip_box.shadow_size = 8
-	tooltip_box.shadow_offset = Vector2(0, 3)
-	tooltip_box.content_margin_left = 10.0
-	tooltip_box.content_margin_right = 10.0
-	tooltip_box.content_margin_top = 6.0
-	tooltip_box.content_margin_bottom = 6.0
-	theme.set_stylebox("panel", "TooltipPanel", tooltip_box)
+	# Handmade washi TooltipPanel with subtle fiber & airy 12px/line_spacing=4 typography
+	theme.set_stylebox("panel", "TooltipPanel", pad_box("faf4e6", "8b6b49", 10.0, 6.0, "panel", false, false, "folio"))
 	theme.set_color("font_color", "TooltipLabel", ink)
+	theme.set_font("font", "TooltipLabel", UI.Typography.BODY)
+	theme.set_font_size("font_size", "TooltipLabel", 12)
+	theme.set_constant("line_spacing", "TooltipLabel", 4)
 	UI.configure_scrollbars(theme)
 
 	var divider := StyleBoxLine.new()

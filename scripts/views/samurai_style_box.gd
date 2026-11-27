@@ -14,6 +14,8 @@ const GOLD := Color("d6b87b")
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
 const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
 const BAMBOO_TEX: Texture2D = preload("res://assets/ui/samurai/textures/bamboo_grain.png")
+## Global :focus-visible gate — mouse clicks never leave stray focus outlines; keyboard navigation reveals them cleanly.
+static var keyboard_focus_visible := false
 
 func _rect(canvas: RID, rect: Rect2, color: Color) -> void:
 	if color.a > 0.0 and rect.size.x > 0.0 and rect.size.y > 0.0:
@@ -70,11 +72,16 @@ func _tab_shape(rect: Rect2, cut: float) -> PackedVector2Array:
 	])
 
 func _draw_brass_stud(canvas: RID, pt: Vector2, sz := 2.0) -> void:
+	var rim := Color("7a5a26")
 	var stud := Color("d9ad52")
-	var gleam := Color("f7dc8d")
-	var shadow := Color(0.06, 0.03, 0.01, 0.55)
+	var gleam := Color("fff1bf")
+	var shadow := Color(0.05, 0.025, 0.01, 0.58)
 	_rect(canvas, Rect2(pt + Vector2(0.0, 1.0), Vector2(sz, sz)), shadow)
-	_rect(canvas, Rect2(pt, Vector2(sz, sz)), stud)
+	_rect(canvas, Rect2(pt, Vector2(sz, sz)), rim)
+	if sz >= 2.0:
+		_rect(canvas, Rect2(pt, Vector2(sz - 0.5, sz - 0.5)), stud)
+	else:
+		_rect(canvas, Rect2(pt, Vector2(sz, sz)), stud)
 	_rect(canvas, Rect2(pt, Vector2(1.0, 1.0)), gleam)
 
 func _draw_brass_studs(canvas: RID, rect: Rect2, inset := 4.0, sz := 2.0) -> void:
@@ -128,16 +135,18 @@ func _line(canvas: RID, a: Vector2, b: Vector2, color: Color, width := 1.0) -> v
 	if color.a > 0.0:
 		RenderingServer.canvas_item_add_line(canvas, a, b, color, width, false)
 
-## Soft multi-layer ambient occlusion drop shadow creating physical elevation without borders.
+## Soft 4-layer warm-umber ambient occlusion drop shadow creating physical elevation without borders.
 func _draw_soft_shadow(canvas: RID, rect: Rect2, strength := 1.0, radius := 2.0) -> void:
 	if rect.size.x < 10.0 or rect.size.y < 10.0 or strength <= 0.0:
 		return
-	var s1 := Rect2(rect.position + Vector2(0.0, 1.5), rect.size)
-	var s2 := Rect2(rect.position + Vector2(-0.5, 3.0), rect.size + Vector2(1.0, 1.0))
-	var s3 := Rect2(rect.position + Vector2(-1.0, 5.0), rect.size + Vector2(2.0, 1.5))
-	_fill(canvas, _shape(s3, radius + 1.0), Color(0.08, 0.06, 0.04, 0.055 * strength))
-	_fill(canvas, _shape(s2, radius + 0.5), Color(0.09, 0.06, 0.04, 0.095 * strength))
-	_fill(canvas, _shape(s1, radius), Color(0.10, 0.07, 0.04, 0.14 * strength))
+	var s1 := Rect2(rect.position + Vector2(0.0, 1.0), rect.size)
+	var s2 := Rect2(rect.position + Vector2(-0.5, 2.5), rect.size + Vector2(1.0, 0.5))
+	var s3 := Rect2(rect.position + Vector2(-1.2, 4.5), rect.size + Vector2(2.4, 1.2))
+	var s4 := Rect2(rect.position + Vector2(-2.0, 6.8), rect.size + Vector2(4.0, 2.0))
+	_fill(canvas, _shape(s4, radius + 1.5), Color(0.07, 0.045, 0.025, 0.032 * strength))
+	_fill(canvas, _shape(s3, radius + 1.0), Color(0.075, 0.05, 0.03, 0.058 * strength))
+	_fill(canvas, _shape(s2, radius + 0.5), Color(0.085, 0.055, 0.032, 0.095 * strength))
+	_fill(canvas, _shape(s1, radius), Color(0.095, 0.062, 0.035, 0.145 * strength))
 
 ## Subtle organic handmade washi paper fiber texture or brushed wood grain for tactile immersion.
 func _draw_material_grain(canvas: RID, rect: Rect2, is_dark: bool) -> void:
@@ -172,27 +181,37 @@ func _draw_elevated_surface(canvas: RID, rect: Rect2, fill_col: Color, radius :=
 		var shade_bot := Color(0.04, 0.02, 0.01, 0.24) if is_dark else Color(0.34, 0.25, 0.16, 0.11)
 		_rect(canvas, Rect2(rect.position.x + radius, rect.end.y - 1.0, maxf(0.0, rect.size.x - radius * 2.0), 1.0), shade_bot)
 
-## Borderless recessed tray/inlay: tonal step + soft inner top AO shadow + gentle lower catch-light.
+## Borderless recessed tray/inlay: tonal step + smooth 3-step inner top AO shadow + gentle lower catch-light.
 func _draw_recessed_surface(canvas: RID, rect: Rect2, fill_col: Color, radius := 2.0) -> void:
 	var is_dark := fill_col.get_luminance() < 0.45
 	var shape := _shape(rect, radius)
-	var top_col := fill_col.darkened(0.045)
-	var bot_col := fill_col.lightened(0.022)
+	var top_col := fill_col.darkened(0.048)
+	var bot_col := fill_col.lightened(0.024)
 	_fill_gradient(canvas, shape, rect, top_col, bot_col)
-	# Soft 2-step inner ambient occlusion shadow beneath the upper rim.
-	var ao_1 := Color(0.04, 0.02, 0.01, 0.26) if is_dark else Color(0.28, 0.20, 0.12, 0.13)
-	var ao_2 := Color(0.04, 0.02, 0.01, 0.11) if is_dark else Color(0.28, 0.20, 0.12, 0.055)
-	_rect(canvas, Rect2(rect.position.x + radius, rect.position.y, maxf(0.0, rect.size.x - radius * 2.0), 1.5), ao_1)
-	_rect(canvas, Rect2(rect.position.x + radius, rect.position.y + 1.5, maxf(0.0, rect.size.x - radius * 2.0), 1.5), ao_2)
+	# Smooth 3-step inner ambient occlusion shadow beneath the upper rim & whisper side depth.
+	var ao_1 := Color(0.04, 0.02, 0.01, 0.28) if is_dark else Color(0.26, 0.18, 0.10, 0.145)
+	var ao_2 := Color(0.04, 0.02, 0.01, 0.13) if is_dark else Color(0.26, 0.18, 0.10, 0.072)
+	var ao_3 := Color(0.04, 0.02, 0.01, 0.055) if is_dark else Color(0.26, 0.18, 0.10, 0.032)
+	var span_w := maxf(0.0, rect.size.x - radius * 2.0)
+	_rect(canvas, Rect2(rect.position.x + radius, rect.position.y, span_w, 1.5), ao_1)
+	_rect(canvas, Rect2(rect.position.x + radius, rect.position.y + 1.5, span_w, 1.5), ao_2)
+	_rect(canvas, Rect2(rect.position.x + radius, rect.position.y + 3.0, span_w, 1.5), ao_3)
+	if rect.size.y >= 16.0:
+		var side_ao := Color(0.04, 0.02, 0.01, 0.10) if is_dark else Color(0.28, 0.20, 0.12, 0.045)
+		_rect(canvas, Rect2(rect.position.x, rect.position.y + radius, 1.0, maxf(0.0, rect.size.y - radius * 2.0)), side_ao)
+		_rect(canvas, Rect2(rect.end.x - 1.0, rect.position.y + radius, 1.0, maxf(0.0, rect.size.y - radius * 2.0)), side_ao)
 	# Whisper-soft lower lip catch-light.
-	var catch_bot := Color(0.92, 0.82, 0.62, 0.11) if is_dark else Color(1.0, 0.99, 0.94, 0.56)
-	_rect(canvas, Rect2(rect.position.x + radius, rect.end.y - 1.0, maxf(0.0, rect.size.x - radius * 2.0), 1.0), catch_bot)
+	var catch_bot := Color(0.92, 0.82, 0.62, 0.13) if is_dark else Color(1.0, 0.99, 0.94, 0.60)
+	_rect(canvas, Rect2(rect.position.x + radius, rect.end.y - 1.0, span_w, 1.0), catch_bot)
 
 func _draw(canvas: RID, rect: Rect2) -> void:
 	if rect.size.x < 4.0 or rect.size.y < 4.0 or (bg_color.a == 0.0 and border_color.a == 0.0):
 		return
 	if kind == "focus":
-		_stroke(canvas, _shape(rect.grow(-1.0), 2.0), Color(accent_color, 0.78), 1.5)
+		if not keyboard_focus_visible:
+			return
+		var ring_c := border_color if border_color.a > 0.05 else accent_color
+		_stroke(canvas, _shape(rect.grow(-1.0), 2.0), Color(ring_c, 0.82), 1.5)
 		return
 	if style_variant in ["wood_seal_ledge", "wood_seal_pressed", "wood_seal_disabled"]:
 		_draw_wood_seal_button(canvas, rect)
@@ -231,6 +250,10 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 				_rect(canvas, Rect2(rect.position.x, rect.position.y + 4.0, 3.0, maxf(4.0, rect.size.y - 8.0)), accent_color)
 			else:
 				_rect(canvas, Rect2(rect.position.x + 4.0, rect.end.y - 2.5, maxf(4.0, rect.size.x - 8.0), 2.5), accent_color)
+		elif style_variant == "tab_hover":
+			_fill_gradient(canvas, _shape(rect, 2.5), rect, Color(0.97, 0.94, 0.87, 0.88), Color(0.93, 0.89, 0.80, 0.78))
+			_rect(canvas, Rect2(rect.position.x + 2.5, rect.position.y, maxf(0.0, rect.size.x - 5.0), 1.0), Color(1.0, 0.99, 0.95, 0.72))
+			_rect(canvas, Rect2(rect.position.x + 8.0, rect.end.y - 2.0, maxf(4.0, rect.size.x - 16.0), 2.0), Color(accent_color, 0.34))
 		elif bg_color.a > 0.02:
 			_fill(canvas, _shape(rect, 2.0), bg_color)
 		return
@@ -260,20 +283,35 @@ func _draw_window(canvas: RID, rect: Rect2) -> void:
 	_draw_elevated_surface(canvas, rect, bg_color, 3.0, 0.0, true, 0.0)
 
 func _draw_wood_tab(canvas: RID, rect: Rect2) -> void:
+	# Japanese notched wood-fuda ledger bookmark (和风折耳木签): 45° chamfered shoulders.
+	var cut := minf(6.0, rect.size.x * 0.16)
 	if selected:
-		var shape := _tab_shape(rect, 2.5)
-		_fill(canvas, _tab_shape(Rect2(rect.position + Vector2(-1.0, 1.0), rect.size + Vector2(2.0, 0.0)), 3.0), Color(0.05, 0.03, 0.01, 0.24))
+		var shape := _tab_shape(rect, cut)
+		var shadow_r := Rect2(rect.position + Vector2(-1.0, 1.0), rect.size + Vector2(2.0, 0.0))
+		_fill(canvas, _tab_shape(shadow_r, cut + 0.5), Color(0.05, 0.03, 0.01, 0.26))
 		_fill_gradient(canvas, shape, rect, bg_color.lightened(0.035), bg_color)
-		# Vermilion lacquer crest along the top of the active mortise wooden tag.
-		_rect(canvas, Rect2(rect.position.x + 2.5, rect.position.y, maxf(0.0, rect.size.x - 5.0), 2.5), accent_color)
-		_rect(canvas, Rect2(rect.position.x + 3.0, rect.position.y, maxf(0.0, rect.size.x - 6.0), 1.0), Color(1.0, 0.85, 0.72, 0.32))
+		# Vermilion lacquer crest inlaid across the chamfered crown + delicate gold-leaf underline
+		var crest_x := rect.position.x + cut
+		var crest_w := maxf(0.0, rect.size.x - cut * 2.0)
+		_rect(canvas, Rect2(crest_x, rect.position.y, crest_w, 3.0), accent_color)
+		_rect(canvas, Rect2(crest_x + 1.0, rect.position.y, maxf(0.0, crest_w - 2.0), 1.0), Color(1.0, 0.88, 0.72, 0.36))
+		_rect(canvas, Rect2(crest_x, rect.position.y + 3.0, crest_w, 1.0), Color(0.86, 0.69, 0.36, 0.42))
+		# Soft inner side depth ticks along the paper fold
+		_rect(canvas, Rect2(rect.position.x, rect.position.y + cut, 1.0, maxf(0.0, rect.size.y - cut)), Color(0.58, 0.46, 0.32, 0.20))
+		_rect(canvas, Rect2(rect.end.x - 1.0, rect.position.y + cut, 1.0, maxf(0.0, rect.size.y - cut)), Color(0.58, 0.46, 0.32, 0.20))
 		return
-	var r := Rect2(rect.position.x, rect.position.y + 2.0, rect.size.x, maxf(4.0, rect.size.y - 2.0))
-	var shape := _tab_shape(r, 2.0)
-	_fill_gradient(canvas, shape, r, bg_color.lightened(0.05), bg_color.darkened(0.10))
-	var rim_a := 0.08 if sunken else 0.22
-	_rect(canvas, Rect2(r.position.x + 2.0, r.position.y, maxf(0.0, r.size.x - 4.0), 1.0), Color(0.95, 0.84, 0.64, rim_a))
-	_rect(canvas, Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(0.04, 0.02, 0.01, 0.34))
+	var r := Rect2(rect.position.x, rect.position.y + 3.0, rect.size.x, maxf(4.0, rect.size.y - 3.0))
+	var sub_cut := minf(5.0, r.size.x * 0.14)
+	var shape := _tab_shape(r, sub_cut)
+	_fill_gradient(canvas, shape, r, bg_color.lightened(0.06), bg_color.darkened(0.11))
+	_draw_walnut_grain(canvas, r, true)
+	var rim_a := 0.08 if sunken else 0.28
+	_rect(canvas, Rect2(r.position.x + sub_cut, r.position.y, maxf(0.0, r.size.x - sub_cut * 2.0), 1.0), Color(0.95, 0.84, 0.64, rim_a))
+	# Tiny centered brass fuda pinhole on interactive unselected wooden bookmark
+	if not sunken and r.size.x >= 28.0:
+		var cx := floorf(r.position.x + r.size.x * 0.5)
+		_rect(canvas, Rect2(cx - 1.0, r.position.y + 2.5, 2.0, 2.0), Color(0.85, 0.68, 0.38, 0.55))
+	_rect(canvas, Rect2(r.position.x, r.end.y - 2.0, r.size.x, 2.0), Color(0.04, 0.02, 0.01, 0.38))
 
 func _draw_panel(canvas: RID, rect: Rect2) -> void:
 	if style_variant == "wood_drawer":
@@ -343,21 +381,50 @@ func _draw_panel(canvas: RID, rect: Rect2) -> void:
 		# Recessed material tray separated purely by tonal value and soft top inner ambient shadow.
 		_draw_recessed_surface(canvas, rect, bg_color, 2.0)
 		return
+	if style_variant == "tooltip":
+		# Refined Edo smoked-ebony lacquer tooltip slip: crisp contrast over both light washi paper & dark courtyard/sky.
+		_draw_soft_shadow(canvas, rect, 1.35, 3.0)
+		var tshape := _shape(rect, 3.0)
+		_fill_gradient(canvas, tshape, rect, Color(0.125, 0.102, 0.084, 0.96), Color(0.086, 0.070, 0.058, 0.96))
+		_stroke(canvas, _shape(rect.grow(-0.5), 2.5), Color(0.84, 0.73, 0.52, 0.30), 1.0)
+		_rect(canvas, Rect2(rect.position.x + 3.0, rect.position.y + 1.0, maxf(0.0, rect.size.x - 6.0), 1.0), Color(1.0, 0.96, 0.88, 0.20))
+		if rect.size.y >= 16.0:
+			_rect(canvas, Rect2(rect.position.x + 2.0, rect.position.y + 5.0, 2.0, maxf(4.0, rect.size.y - 10.0)), Color(0.82, 0.42, 0.29, 0.85))
+		return
 	if style_variant == "folio" or style_variant == "chest" or style_variant == "tally":
 		_draw_elevated_surface(canvas, rect, bg_color, 2.5, 0.72, true, 1.5)
 		return
 	_draw_elevated_surface(canvas, rect, bg_color, 2.0, 0.60, true, 1.0)
 
 func _draw_tactile_button(canvas: RID, rect: Rect2, is_lacquer: bool) -> void:
+	if style_variant == "quiet_hover":
+		var qshape := _shape(rect, 3.0)
+		_fill_gradient(canvas, qshape, rect, Color(0.56, 0.42, 0.25, 0.14), Color(0.56, 0.42, 0.25, 0.09))
+		_stroke(canvas, _shape(rect.grow(-0.5), 2.5), Color(0.64, 0.48, 0.28, 0.28), 1.0)
+		_rect(canvas, Rect2(rect.position.x + 3.0, rect.position.y + 0.5, maxf(0.0, rect.size.x - 6.0), 1.0), Color(1.0, 0.98, 0.92, 0.52))
+		return
+	if style_variant == "check_hover":
+		_fill(canvas, _shape(rect, 4.0), Color(0.56, 0.42, 0.25, 0.10))
+		_rect(canvas, Rect2(rect.position.x + 4.0, rect.position.y + 0.5, maxf(0.0, rect.size.x - 8.0), 1.0), Color(1.0, 0.98, 0.92, 0.42))
+		return
 	var pressed := sunken or style_variant == "pressed"
+	var hovered := style_variant == "button_hover"
 	if not pressed:
-		_draw_elevated_surface(canvas, rect, bg_color, 2.0, 0.85 if is_lacquer else 0.65, false, 2.0)
-		# Subtle sunlit sheen across the top third of vermilion lacquer seals.
-		if is_lacquer and rect.size.y >= 20.0:
-			_rect(canvas, Rect2(rect.position.x + 2.0, rect.position.y + 1.0, maxf(0.0, rect.size.x - 4.0), maxf(2.0, rect.size.y * 0.22)), Color(1.0, 0.94, 0.82, 0.08))
+		_draw_elevated_surface(canvas, rect, bg_color, 2.0, (1.02 if hovered else 0.92) if is_lacquer else (0.90 if hovered else 0.70), not is_lacquer, 2.0)
+		if hovered and not is_lacquer:
+			_stroke(canvas, _shape(rect.grow(-0.5), 2.0), Color(border_color.r, border_color.g, border_color.b, 0.46), 1.0)
+			_rect(canvas, Rect2(rect.position.x + 2.0, rect.position.y + 0.5, maxf(0.0, rect.size.x - 4.0), 1.5), Color(1.0, 0.99, 0.94, 0.78))
+		# Authentic satin urushi lacquer meniscus along upper bevel of vermilion seals (restrained, zero plastic gloss).
+		if is_lacquer and rect.size.y >= 18.0:
+			var span := maxf(0.0, rect.size.x - 4.0)
+			_rect(canvas, Rect2(rect.position.x + 2.0, rect.position.y + 0.5, span, 1.5), Color(1.0, 0.91, 0.76, 0.30 if hovered else 0.22))
+			_rect(canvas, Rect2(rect.position.x + 2.0, rect.position.y + 2.0, span, maxf(2.0, rect.size.y * 0.24)), Color(1.0, 0.94, 0.82, 0.12 if hovered else 0.085))
+			_rect(canvas, Rect2(rect.position.x + 2.0, rect.end.y - 2.5, span, 1.0), Color(0.18, 0.04, 0.02, 0.24))
 	else:
 		var pressed_rect := Rect2(rect.position + Vector2(0.0, 1.0), Vector2(rect.size.x, maxf(4.0, rect.size.y - 1.0)))
-		_draw_recessed_surface(canvas, pressed_rect, bg_color.darkened(0.06), 2.0)
+		_draw_recessed_surface(canvas, pressed_rect, bg_color.darkened(0.065), 2.0)
+		if not is_lacquer:
+			_draw_material_grain(canvas, pressed_rect, pressed_rect.size.x > 24.0 and bg_color.get_luminance() < 0.45)
 	if selected:
 		var mark_col := GOLD if is_lacquer else accent_color
 		_rect(canvas, Rect2(rect.position.x, rect.position.y + 3.0, 3.0, maxf(4.0, rect.size.y - 6.0)), mark_col)
@@ -408,90 +475,122 @@ func _slip_shape(rect: Rect2, cut_l: float, cut_r: float) -> PackedVector2Array:
 	])
 
 
-## Chamfered octagonal samurai war-order wooden tally (战令木札):
-## sculpted bevel corners, walnut-lacquer grain, inlaid forged-brass spine, twin rivets & diagonal hover sheen.
+func _stepped_pixel_rect(canvas: RID, r: Rect2, col: Color, step := 2.0) -> void:
+	if col.a <= 0.0 or r.size.x <= 0.0 or r.size.y <= 0.0:
+		return
+	var rr := Rect2(r.position.floor(), r.size.floor())
+	if rr.size.x <= step * 2.0 or rr.size.y <= step * 2.0:
+		_rect(canvas, rr, col)
+		return
+	_rect(canvas, Rect2(rr.position.x + step, rr.position.y, rr.size.x - step * 2.0, rr.size.y), col)
+	_rect(canvas, Rect2(rr.position.x, rr.position.y + step, rr.size.x, rr.size.y - step * 2.0), col)
+
+
+func _draw_carved_inner_corners(canvas: RID, r: Rect2, col: Color, inset := 5.0, arm := 5.0) -> void:
+	# 与本阵手雕朱文印同源的四隅内雕角纹（零外框、零暗黑铁皮包角）
+	var x0 := r.position.x + inset
+	var y0 := r.position.y + inset
+	var x1 := r.end.x - inset
+	var y1 := r.end.y - inset
+	_rect(canvas, Rect2(x0, y0, arm, 1.5), col)
+	_rect(canvas, Rect2(x0, y0, 1.5, arm), col)
+	_rect(canvas, Rect2(x1 - arm, y0, arm, 1.5), col)
+	_rect(canvas, Rect2(x1 - 1.5, y0, 1.5, arm), col)
+	_rect(canvas, Rect2(x0, y1 - 1.5, arm, 1.5), col)
+	_rect(canvas, Rect2(x0, y1 - arm, 1.5, arm), col)
+	_rect(canvas, Rect2(x1 - arm, y1 - 1.5, arm, 1.5), col)
+	_rect(canvas, Rect2(x1 - 1.5, y1 - arm, 1.5, arm), col)
+
+
+## Hand-carved Japanese cinnabar/hinoki war-seal tally (温润手雕朱泥/暖杉木印):
+## aligns 100% with CampCraftButtons hanko-seal warmth — natural woodgrain, carved inner corners,
+## subtle paper-fiber texture, delicate left silk-cord hole & soft grounded AO shadow.
 func _draw_war_order_tally(canvas: RID, rect: Rect2) -> void:
-	var cut := minf(6.5, rect.size.y * 0.24)
+	var rr := Rect2(rect.position.floor(), rect.size.floor())
 	if style_variant == "war_order_disabled":
-		var r_dis := rect
-		var sh_dis := _shape(r_dis, cut)
-		var is_light := bg_color.get_luminance() > 0.45
-		_fill_gradient(canvas, sh_dis, r_dis, bg_color.lightened(0.02), bg_color.darkened(0.04))
-		if is_light:
-			_draw_tiled_texture(canvas, r_dis.grow(-2.0), WASHI_TEX, Color(0.96, 0.92, 0.80, 0.36))
-			_rect(canvas, Rect2(r_dis.position.x + cut, r_dis.position.y, maxf(0.0, r_dis.size.x - cut * 2.0), 1.0), Color(1.0, 0.99, 0.94, 0.65))
-		else:
-			_draw_walnut_grain(canvas, r_dis.grow(-2.0), true)
-		var cy_d := floorf(r_dis.get_center().y)
-		_rect(canvas, Rect2(r_dis.position.x + 8.0, cy_d - 4.0, 2.0, 8.0), Color(border_color, 0.42))
-		_rect(canvas, Rect2(r_dis.end.x - 10.0, cy_d - 1.0, 2.0, 2.0), Color(border_color, 0.42))
+		var dr := Rect2(rr.position, Vector2(rr.size.x, maxf(10.0, rr.size.y - 2.0)))
+		_stepped_pixel_rect(canvas, dr, bg_color, 2.0)
+		_draw_tiled_texture(canvas, dr.grow(-2.0), WASHI_TEX, Color(0.96, 0.92, 0.80, 0.42))
+		_rect(canvas, Rect2(dr.position.x + 2.0, dr.position.y, maxf(0.0, dr.size.x - 4.0), 1.0), Color(0.34, 0.27, 0.19, 0.14))
+		_rect(canvas, Rect2(dr.position.x + 2.0, dr.end.y - 1.5, maxf(0.0, dr.size.x - 4.0), 1.5), Color(1.0, 0.99, 0.94, 0.56))
+		_draw_carved_inner_corners(canvas, dr, Color(0.56, 0.46, 0.34, 0.32), 5.0, 4.5)
 		return
 
 	var pressed := sunken or style_variant == "war_order_pressed"
 	var hover := style_variant == "war_order_hover"
-	var r := Rect2(rect.position + Vector2(0.0, 2.0 if pressed else (-1.0 if hover else 0.0)), Vector2(rect.size.x, maxf(10.0, rect.size.y - (2.0 if pressed else 0.0))))
-	if not pressed:
-		# Multi-layer soft ambient cast shadow beneath the raised wooden order plaque.
-		_fill(canvas, _shape(Rect2(r.position + Vector2(-1.0, 4.0), r.size + Vector2(2.0, 1.5)), cut + 1.0), Color(0.05, 0.03, 0.01, 0.16 if hover else 0.12))
-		_fill(canvas, _shape(Rect2(r.position + Vector2(0.0, 2.0), r.size + Vector2(0.0, 1.0)), cut), Color(0.05, 0.03, 0.01, 0.30))
-	var sh := _shape(r, cut)
-	var top_col := bg_color.lightened(0.09 if hover else (0.04 if not pressed else -0.05))
-	var bot_col := bg_color.darkened(0.14 if not pressed else 0.18)
-	_fill_gradient(canvas, sh, r, top_col, bot_col)
-	_draw_tiled_texture(canvas, r.grow(-2.0), WALNUT_TEX, Color(1.0, 0.94, 0.84, 0.42))
+	var dy := 1.5 if pressed else (-1.0 if hover else 0.0)
+	var body := Rect2(rr.position + Vector2(0.0, dy), Vector2(rr.size.x, maxf(12.0, rr.size.y - 2.5)))
+	var mid_y := floorf(body.position.y + body.size.y * 0.5)
 
-	# Diagonal warm sunlit sheen across upper-left lacquer face (more pronounced on hover).
-	if not pressed and r.size.x > 48.0 and r.size.y > 18.0:
-		var sheen_a := 0.15 if hover else 0.07
-		var sx := r.position.x + cut + 8.0
-		var sw := minf(44.0, r.size.x * 0.36)
-		var sheen := PackedVector2Array([
-			Vector2(sx, r.position.y + 1.0),
-			Vector2(sx + sw, r.position.y + 1.0),
-			Vector2(sx + sw - 12.0, r.end.y - 3.0),
-			Vector2(sx - 12.0, r.end.y - 3.0),
-		])
-		_fill(canvas, sheen, Color(1.0, 0.93, 0.76, sheen_a))
-
-	# Overhead specular rim catchlight + carved lower timber thickness lip.
-	var rim_a := 0.62 if hover else (0.18 if pressed else 0.44)
-	_rect(canvas, Rect2(r.position.x + cut, r.position.y, maxf(0.0, r.size.x - cut * 2.0), 1.5), Color(border_color.r, border_color.g, border_color.b, rim_a))
+	# 1. 柔和暖褐落地投影（彻底去除生硬黑块影）
 	if not pressed:
-		_rect(canvas, Rect2(r.position.x + cut, r.end.y - 2.5, maxf(0.0, r.size.x - cut * 2.0), 2.5), Color(0.05, 0.02, 0.01, 0.46))
+		_draw_soft_shadow(canvas, body, 0.95 if hover else 0.72, 2.0)
+
+	# 2. 像素阶梯温润朱泥 / 暖杉木印体 + 有机木纹肌理
+	var top_col := bg_color.lightened(0.07 if hover else (0.03 if not pressed else -0.05))
+	var bot_col := bg_color.darkened(0.11 if not pressed else 0.16)
+	_stepped_pixel_rect(canvas, body, bot_col, 2.0)
+	_stepped_pixel_rect(canvas, Rect2(body.position, Vector2(body.size.x, floorf(body.size.y * 0.58))), top_col, 2.0)
+	_draw_tiled_texture(canvas, body.grow(-2.0), WALNUT_TEX, Color(1.0, 0.95, 0.86, 0.38))
+
+	# 3. 宣纸印泥微粒（与本阵手雕朱印完全同源）
+	for pt in [Vector2(0.18, 0.28), Vector2(0.36, 0.74), Vector2(0.68, 0.24), Vector2(0.82, 0.68)]:
+		var sx := floorf(body.position.x + body.size.x * pt.x)
+		var sy := floorf(body.position.y + body.size.y * pt.y)
+		_rect(canvas, Rect2(sx, sy, 2.0, 2.0), Color(0.98, 0.92, 0.78, 0.13))
+
+	# 4. 顶沿温润日光高光 + 底沿柔和木厚（按下转为内凹顶影）
+	if not pressed:
+		_rect(canvas, Rect2(body.position.x + 3.0, body.position.y, maxf(0.0, body.size.x - 6.0), 1.5), Color(1.0, 0.94, 0.80, 0.34 if hover else 0.22))
+		_rect(canvas, Rect2(body.position.x + 2.0, body.end.y - 2.0, maxf(0.0, body.size.x - 4.0), 2.0), Color(0.14, 0.06, 0.03, 0.34))
 	else:
-		_rect(canvas, Rect2(r.position.x + cut, r.position.y, maxf(0.0, r.size.x - cut * 2.0), 2.0), Color(0.04, 0.02, 0.01, 0.34))
+		_rect(canvas, Rect2(body.position.x + 2.0, body.position.y, maxf(0.0, body.size.x - 4.0), 2.0), Color(0.12, 0.05, 0.02, 0.36))
+		_rect(canvas, Rect2(body.position.x + 2.0, body.end.y - 1.0, maxf(0.0, body.size.x - 4.0), 1.0), Color(0.98, 0.90, 0.74, 0.18))
 
-	# Signature left inlaid forged-brass tally bar + right carved brass rivet stud.
-	var bar_h := maxf(8.0, r.size.y - 14.0)
-	var bar_y := floorf(r.get_center().y - bar_h * 0.5)
-	_rect(canvas, Rect2(r.position.x + 8.0, bar_y + 1.0, 3.0, bar_h), Color(0.06, 0.03, 0.01, 0.44))
-	_rect(canvas, Rect2(r.position.x + 8.0, bar_y, 2.5, bar_h), Color(border_color.r, border_color.g, border_color.b, 0.94 if hover else 0.78))
-	_rect(canvas, Rect2(r.position.x + 8.0, bar_y, 1.0, bar_h), Color(1.0, 0.95, 0.80, 0.65 if hover else 0.42))
-	var pin_y := floorf(r.get_center().y - 1.5)
-	_draw_brass_stud(canvas, Vector2(r.end.x - 10.5, pin_y), 3.0)
+	# 5. 四隅内雕暖金角纹（克制典雅，彻底淘汰暗黑铁皮包角与铆钉）
+	var corner_col := Color(border_color.r, border_color.g, border_color.b, 0.76 if hover else 0.54)
+	_draw_carved_inner_corners(canvas, body, corner_col, 4.5, 4.5)
+
+	# 6. 左缘精巧穿孔细丝结（仅留一枚克制器物识别点）
+	var hole_x := body.position.x + 8.0
+	_rect(canvas, Rect2(hole_x, mid_y - 2.0, 2.5, 4.0), Color(0.16, 0.08, 0.05, 0.62))
+	var thread_col := Color("f0d188") if hover else Color("d9b870")
+	_rect(canvas, Rect2(body.position.x, mid_y - 1.0, 9.0, 2.0), thread_col)
+	_rect(canvas, Rect2(body.position.x + 1.0, mid_y - 1.0, 6.0, 1.0), Color("fff3d4", 0.55))
 
 
-## Asymmetric Japanese hinoki/bamboo wooden slip (浅桧木牍签) for restrained secondary settlement actions.
+## Hand-cut notched Japanese hinoki wooden slip with hemp/crimson cord hole (手切穿孔桧木简牌).
 func _draw_cedar_slip(canvas: RID, rect: Rect2) -> void:
+	var rr := Rect2(rect.position.floor(), rect.size.floor())
 	var pressed := sunken or style_variant == "cedar_slip_pressed"
 	var hover := style_variant == "cedar_slip_hover"
 	var disabled := style_variant == "cedar_slip_disabled"
-	var r := Rect2(rect.position + Vector2(0.0, 1.5 if pressed else 0.0), Vector2(rect.size.x, maxf(8.0, rect.size.y - (1.5 if pressed else 0.0))))
+	var dy := 1.5 if pressed else (-0.5 if hover else 0.0)
+	var body := Rect2(rr.position + Vector2(0.0, dy), Vector2(rr.size.x, maxf(10.0, rr.size.y - 2.0)))
+	var mid_y := floorf(body.position.y + body.size.y * 0.5)
+
 	if not pressed and not disabled:
-		_fill(canvas, _slip_shape(Rect2(r.position + Vector2(0.0, 2.0), r.size), 2.0, 6.0), Color(0.14, 0.10, 0.06, 0.16 if hover else 0.12))
-	var sh := _slip_shape(r, 2.0, 6.0)
-	var top_col := bg_color.lightened(0.04 if hover else 0.02)
-	var bot_col := bg_color.darkened(0.06 if not pressed else 0.09)
-	_fill_gradient(canvas, sh, r, top_col, bot_col)
-	_draw_tiled_texture(canvas, r.grow(-1.0), BAMBOO_TEX, Color(1.0, 0.97, 0.90, 0.58 if not disabled else 0.30))
-	# Crisp overhead highlight + subtle timber underside lip.
-	_rect(canvas, Rect2(r.position.x + 2.0, r.position.y, maxf(0.0, r.size.x - 8.0), 1.0), Color(1.0, 0.99, 0.94, 0.72 if hover else 0.52))
-	if not pressed and not disabled:
-		_rect(canvas, Rect2(r.position.x + 2.0, r.end.y - 2.0, maxf(0.0, r.size.x - 8.0), 2.0), Color(0.32, 0.23, 0.14, 0.22))
-	# Delicate inlaid bamboo-cord binding notch along left spine.
-	var notch_h := maxf(6.0, r.size.y - 12.0)
-	var ny := floorf(r.get_center().y - notch_h * 0.5)
-	_rect(canvas, Rect2(r.position.x + 3.0, ny, 2.0, notch_h), Color(accent_color.r, accent_color.g, accent_color.b, 0.72 if hover else (0.24 if disabled else 0.45)))
+		_fill(canvas, _slip_shape(Rect2(body.position + Vector2(0.0, 2.0), body.size), 2.0, 5.0), Color(0.18, 0.12, 0.07, 0.24 if hover else 0.18))
+
+	# 手削右斜角古桧木简（哑光竹木肌理，零现代塑料底边）
+	var sh := _slip_shape(body, 2.0, 5.0)
+	var top_col := bg_color.lightened(0.04 if hover else 0.015)
+	var bot_col := bg_color.darkened(0.06 if not pressed else 0.10)
+	_fill_gradient(canvas, sh, body, top_col, bot_col)
+	_draw_tiled_texture(canvas, body.grow(-1.0), BAMBOO_TEX, Color(1.0, 0.96, 0.88, 0.68 if not disabled else 0.34))
+
+	if not pressed:
+		_rect(canvas, Rect2(body.position.x + 2.0, body.position.y, maxf(0.0, body.size.x - 7.0), 1.5), Color(1.0, 0.99, 0.94, 0.74 if hover else 0.54))
+		_rect(canvas, Rect2(body.position.x + 2.0, body.end.y - 2.0, maxf(0.0, body.size.x - 7.0), 2.0), Color(0.32, 0.23, 0.14, 0.28))
+	else:
+		_rect(canvas, Rect2(body.position.x + 2.0, body.position.y, maxf(0.0, body.size.x - 7.0), 1.5), Color(0.28, 0.20, 0.12, 0.24))
+
+	# 左侧穿孔麻绳/朱丝编结（手切古简特征细节）
+	var hole_col := Color("4a3826") if not disabled else Color("9e927d")
+	var cord_col := Color("a83c2c") if hover else (Color("7d6245") if not disabled else Color("b4a790"))
+	_rect(canvas, Rect2(body.position.x + 5.0, mid_y - 1.5, 3.0, 3.0), hole_col)
+	_rect(canvas, Rect2(body.position.x, mid_y - 1.0, 6.0, 2.0), cord_col)
+	_rect(canvas, Rect2(body.position.x + 1.0, mid_y - 1.0, 2.0, 1.0), Color(0.95, 0.88, 0.72, 0.45 if not disabled else 0.2))
 
 
 ## Light antique-hinoki & forged-brass pull-ring chest clasp (浅桧黄铜拉环匣扣).

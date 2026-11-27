@@ -152,7 +152,7 @@ func run() -> void:
 	var game:=Game.instantiate();root.add_child(game);game.render(Model.new().snapshot());game._navigate("expedition")
 	game.management_window.size=Vector2i(1200,800);game.management_window.content_scale_size=Vector2i(1200,800)
 	await frame()
-	game.expedition.set_battle(state);await frame()
+	game.expedition.set_battle(state);game.expedition.focus_team(0);await frame()
 	check(not game.refs.has("close_window"),"live combat keeps management corner free of close chrome")
 	check(not game.refs.has("window_title"),"management window stays headerless without a redundant title bar")
 	check(not game.expedition.status.visible and not game.expedition.team_button.is_visible_in_tree() and not game.expedition.preparation_row.is_visible_in_tree(),"combat hides preparation and duplicate status chrome")
@@ -188,6 +188,34 @@ func run() -> void:
 	check(live_layer.tug_of_war_bar != null and is_equal_approx(live_layer.tug_of_war_bar.ally_share, 80.0 / 200.0), "tug-of-war momentum bar reflects live ally vs enemy HP balance")
 	check(live_layer.wave_label.text.contains("古树守望者") and live_layer.wave_pause_banner.visible, "duel header shows boss title once and wave-pause whisper renders during rest")
 	check(live_layer.speed_button.text == "2×" and live_layer.pause_button.text == "继续" and live_layer.battle_view._popups.size() == 1, "playback controls and restrained pixel damage popups reflect live combat state")
+	check(not live_layer.roster_label.visible and live_layer.pause_scrim.mouse_filter == Control.MOUSE_FILTER_IGNORE and live_layer.pause_redeploy_button.visible, "top HUD omits redundant roster_label and interactive pause leaves battlefield inspectable with a redeploy button")
+	# 战前布阵态交互：拖拽落格触发 deployment_drop_requested，且底部开战/重置浮控可见
+	var deploy_state := state.duplicate(true)
+	deploy_state.phase = "deploy"
+	deploy_state.units[0]["hero_id"] = "knight"
+	deploy_state.units[0]["position"] = Vector2(1.5, 2.5)
+	deploy_state.units[0]["can_fixed"] = false
+	deploy_state.units[0]["range"] = 1.2
+	deploy_state.deploy_cells = [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
+	deploy_state.fixed_cells = []
+	game.expedition.set_battle(deploy_state);await frame()
+	var drops: Array = []
+	live_layer.deployment_move_requested.connect(func(hid, cell): drops.append([hid, cell]))
+	check(live_layer.deploy_dock.visible and not live_layer.controls_bar.visible and not live_layer.tug_of_war_bar.visible, "deployment phase presents clean deployment controls without live combat bars")
+	var bview = live_layer.battle_view
+	var brect: Rect2 = bview._board_rect()
+	var bcell: float = brect.size.x / 10.0
+	var from_pt := brect.position + Vector2(1.5, 2.5) * bcell
+	var to_pt := brect.position + Vector2(2.5, 2.5) * bcell
+	var win: Window = game.management_window
+	var ev_m1 := InputEventMouseMotion.new(); ev_m1.position = from_pt; ev_m1.global_position = from_pt
+	var ev_b1 := InputEventMouseButton.new(); ev_b1.position = from_pt; ev_b1.global_position = from_pt; ev_b1.button_index = MOUSE_BUTTON_LEFT; ev_b1.pressed = true
+	var ev_m2 := InputEventMouseMotion.new(); ev_m2.position = to_pt; ev_m2.global_position = to_pt; ev_m2.relative = to_pt - from_pt; ev_m2.button_mask = MOUSE_BUTTON_MASK_LEFT
+	var ev_b2 := InputEventMouseButton.new(); ev_b2.position = to_pt; ev_b2.global_position = to_pt; ev_b2.button_index = MOUSE_BUTTON_LEFT; ev_b2.pressed = false
+	for ev in [ev_m1, ev_b1, ev_m2, ev_b2]:
+		win.push_input(ev, true)
+	await frame()
+	check(drops.size() == 1 and drops[0][0] == "knight" and drops[0][1] == Vector2i(2, 2), "dragging a hero in deployment phase emits the target grid cell")
 	var settled_state := state.duplicate(true)
 	settled_state.finished = true
 	settled_state.settlement = {"won": true, "gold": 12, "wood": 8, "metals": 1, "first_clear": true, "unlock_notice": "已解锁新章节「风啸高地」", "unit_stats": [{"name": "莱恩", "damage_dealt": 240.0, "damage_taken": 90.0, "fallen_wave": -1}]}

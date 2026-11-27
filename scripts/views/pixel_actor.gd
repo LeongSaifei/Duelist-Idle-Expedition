@@ -1,6 +1,31 @@
 extends Control
 ## Nearest-neighbor art, integer enlargement and reciprocal-integer reduction.
 const Library = preload("res://scripts/views/character_library.gd")
+
+## 为同一排/同一舞台展示的多个角色计算统一的同像素密度缩放倍率：
+## 所有角色严格共用同一个屏幕像素倍率（scale = factor / pixel_density），保留原画真实高矮差且像素颗粒全局一致。
+static func shared_pixel_scale(lib: Library, visual_ids: Array, room: Vector2, min_ruler_h: float = 0.0, max_scale: float = 2.0, min_scale: float = 0.25, step: float = 0.05) -> float:
+	if lib == null or room.x <= 1.0 or room.y <= 1.0:
+		return 1.0
+	var max_w := 1.0
+	var max_h := maxf(1.0, min_ruler_h)
+	for raw_id in visual_ids:
+		var id := str(raw_id)
+		if id.is_empty():
+			continue
+		var action := lib.default_action(id)
+		if action == &"":
+			continue
+		var b := lib.bounds(id, action)
+		if not b.has_area():
+			continue
+		var d := lib.pixel_density(id)
+		max_w = maxf(max_w, b.size.x / d)
+		max_h = maxf(max_h, b.size.y / d)
+	var fit := clampf(minf(room.x / max_w, room.y / max_h), min_scale, max_scale)
+	if step > 0.0 and fit >= step:
+		fit = maxf(min_scale, floorf(fit / step) * step)
+	return fit
 var actor := AnimatedSprite2D.new()
 var library: Library
 var visual_id := ""
@@ -9,6 +34,8 @@ var motion_enabled := true
 var visible_bounds := Rect2()
 @export var ground_ratio := 0.0
 @export var zoom_ratio := 1.0
+## 当 > 0 时，跳过单卡自适配，直接按统一的同像素密度倍率缩放（actor.scale = uniform_pixel_scale / density）。
+@export var uniform_pixel_scale := 0.0
 @export var lock_action_scale := false
 @export var keep_idle_scale := false
 ## Hero displays can use finer camera steps without fitting individual actors.
@@ -67,29 +94,38 @@ func arrange() -> void:
 		room.y = minf(room.y, size.y * ground_ratio - 4)
 	var density := library.pixel_density(visual_id) if library != null else 1.0
 	var reference := visible_bounds.size / density
-	if preserve_relative_size and library != null:
-		if keep_idle_scale:
-			reference = library.preview_extent(visual_id.get_slice("/", 0))
-		else:
-			reference = library.animation_extent(visual_id.get_slice("/",0)) if lock_action_scale else library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
-			# The resting portrait has a closer category-wide camera; action demos
-			# reserve the complete shared animation envelope for weapons and effects.
-			if focus_idle_camera and action == library.default_action(visual_id):
-				reference = library.preview_extent(visual_id.get_slice("/",0))
-	var fit := minf(room.x / reference.x, room.y / reference.y) * zoom_ratio
-	# A viewer camera may zoom toward small characters, but never crop the full
-	# animation or change its aspect ratio/native pixel step.
-	var actual := visible_bounds.size / density
-	if not lock_action_scale and not keep_idle_scale:
-		fit = minf(fit,minf(room.x/actual.x,room.y/actual.y))
-	var factor := floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
-	if scale_step < 1.0:
-		factor = maxf(scale_step, floorf(fit / scale_step) * scale_step) if fit >= scale_step else fit
+	var idle_action := library.default_action(visual_id) if library != null else &""
+	var idle_bounds := library.bounds(visual_id, idle_action) if (library != null and not idle_action.is_empty()) else Rect2()
+	var factor := 1.0
+	if uniform_pixel_scale > 0.0:
+		factor = uniform_pixel_scale
+	else:
+		if preserve_relative_size and library != null:
+			if keep_idle_scale:
+				reference = library.preview_extent(visual_id.get_slice("/", 0))
+			else:
+				reference = library.animation_extent(visual_id.get_slice("/",0)) if lock_action_scale else library.preview_extent(visual_id.get_slice("/", 0)).max(reference)
+				# The resting portrait has a closer category-wide camera; action demos
+				# reserve the complete shared animation envelope for weapons and effects.
+				if focus_idle_camera and action == idle_action:
+					reference = library.preview_extent(visual_id.get_slice("/",0))
+		elif keep_idle_scale and idle_bounds.has_area():
+			reference = idle_bounds.size / density
+		var fit := minf(room.x / reference.x, room.y / reference.y) * zoom_ratio
+		# A viewer camera may zoom toward small characters, but never crop the full
+		# animation or change its aspect ratio/native pixel step.
+		var actual := visible_bounds.size / density
+		if not lock_action_scale and not keep_idle_scale:
+			fit = minf(fit,minf(room.x/actual.x,room.y/actual.y))
+		factor = floorf(fit) if fit >= 1 else 1.0 / ceilf(1.0 / fit)
+		if scale_step < 1.0:
+			factor = maxf(scale_step, floorf(fit / scale_step) * scale_step) if fit >= scale_step else fit
 	actor.scale = Vector2.ONE * factor / density
 	var anchor_bounds := visible_bounds
-	if keep_idle_scale and library != null:
-		var idle_bounds := library.bounds(visual_id, library.default_action(visual_id))
-		if idle_bounds.has_area():
+	if (keep_idle_scale or uniform_pixel_scale > 0.0) and idle_bounds.has_area() and actor.sprite_frames != null:
+		var cur_tex := actor.sprite_frames.get_frame_texture(action, 0) if actor.sprite_frames.has_animation(action) else null
+		var def_tex := actor.sprite_frames.get_frame_texture(idle_action, 0) if actor.sprite_frames.has_animation(idle_action) else null
+		if cur_tex != null and def_tex != null and cur_tex.get_size() == def_tex.get_size():
 			anchor_bounds = idle_bounds
 	actor.offset = -Vector2(floorf(anchor_bounds.get_center().x), anchor_bounds.end.y)
 	actor.position = Vector2(floorf(size.x / 2), floorf(size.y * ground_ratio) if ground_ratio > 0 else floorf((size.y + reference.y * factor) / 2))
