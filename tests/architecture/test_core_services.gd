@@ -408,7 +408,7 @@ func _test_action_registry_and_model_compat() -> void:
 	check(not unknown.ok and unknown.reason == "暂不支持此操作", "unknown action cleanly returns standard rejection")
 	var rejected := model.execute("claim_codex_milestone", "missing")
 	check(not rejected.ok and rejected.code == &"archive.milestone_missing" and rejected.args.is_empty()
-		and rejected.reason == "找不到这项图鉴里程碑", "stable error code is projected to the existing player copy")
+		and rejected.reason == "找不到这项图鉴收集奖励", "stable error code is projected to the player-facing reward wording")
 	var locale := TranslationServer.get_locale()
 	var translation := Translation.new()
 	translation.locale = "en"

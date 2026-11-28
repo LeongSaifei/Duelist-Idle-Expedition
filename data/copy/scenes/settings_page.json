@@ -94,7 +94,7 @@
 	},
 	"Main/Body/Pages/Display/Content/UiSfxRow/Value": {
 		"text": "微音效",
-		"tooltip_text": "开关按键、翻页、盖章和成就提示音",
+		"tooltip_text": "开关按键、翻页、盖章和[[term:PAGE_SHORT/achievements]]提示音",
 		"accessibility_name": "界面微音效"
 	},
 	"Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio": {

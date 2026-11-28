@@ -4,7 +4,7 @@
 	"welcome_ack": "知道了",
 	"storehouse_tip": "查看资材库存与产出",
 	"neighbors_tip": "与邻里交谈、送礼",
-	"neighbors_entry_tip": "到[[term:CAMP_HALLS_FULL/neighbors]]拜访邻里和灵伴",
+	"neighbors_entry_tip": "到[[term:CAMP_HALLS_FULL/neighbors]]拜访邻里",
 	"shop_entry_tip": "到[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/buy]]补给、礼盒，或[[term:VERBS/sell]]珍玩",
 	"blueprint_tab_tip": "点[[term:CAMP_HALLS_FULL/expansion]]或按 Tab 切换[[term:CAMPFIRE_NAME]]蓝图",
 	"blueprint_on_tip": "查看当前[[term:SETTLEMENT_NAME]]（Tab）",
@@ -18,5 +18,5 @@
 	"material_locked_tip": "[[term:VERBS/recruit]]对应职业后开始产出。已有库存可[[term:VERBS/use]]。",
 	"material_recruit_cta": "\n前往[[term:CAMP_HALLS_FULL/visitors]][[term:VERBS/recruit]] →",
 	"caravan_sold_out_tip": "[[term:SHOP_STATIONS/caravan]][[term:SHOP_STATIONS/daily]]已售罄，仍可[[term:VERBS/buy]]常备品和[[term:VERBS/sell]]。",
-	"recruit_invite_tip": "用[[term:ITEMS/recruit_invite]]换批，至少一名来访者有「[[term:TALENT_TIERS/great]]」天赋。不扣每日免费次数。"
+	"recruit_invite_tip": "消耗 1 张[[term:ITEMS/recruit_invite]]换批，至少一人有「[[term:TALENT_TIERS/great]]」或更好的天赋。不占免费换批机会。"
 }
