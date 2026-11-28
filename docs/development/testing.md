@@ -83,7 +83,7 @@ git diff --check
 | 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/test_camp_dock.gd` |
 | 战斗美术主题、镜头与表现 | `tests/battle_art/test_map_themes.gd`、`test_combat_presentation.gd`、`test_battle_camera.gd` |
 | 角色图录与归档校验 | `Godot --headless --path . --script tests/sprites/test_gallery.gd`、`python3 tools/sprite_cleanup/verify_current.py --archive` |
-| 背景资源 | 背景制作与验证 |
+| 背景资源 | [背景制作与验证](../animation/background/README.md)，覆盖现役背景预制件、动画帧和播放规格 |
 | 战斗与开发工具 | `python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>` |
 
 卡片预览截图写入 `.local/artifacts/roster-redesign/` 与 `.local/artifacts/floating-cards/`。部分主题工具会更新 `docs/UI/` 中已跟踪的预览图，运行后检查 diff 再决定是否保留。
