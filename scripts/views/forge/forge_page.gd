@@ -68,7 +68,7 @@ var body_host: VBoxContainer
 var washi_sheet: PanelContainer
 var washi_body: VBoxContainer
 var action_ledge: PanelContainer
-var ledge_cost: Label
+var ledge_cost: ResourceText
 var primary_seal_btn: Button
 var salvage_btn: Button
 var stamp_fx: ShopCraftChrome.HankoStampFx
@@ -459,13 +459,10 @@ func _build_ui() -> void:
 	ledge_col.add_theme_constant_override("separation", 6)
 	action_ledge.add_child(ledge_col)
 
-	ledge_cost = Label.new()
+	ledge_cost = ResourceText.description_label("", Color("e8d6b7"))
 	ledge_cost.name = "LedgeCost"
 	ledge_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ledge_cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(ledge_cost, &"caption")
-	ledge_cost.add_theme_font_size_override("font_size", 11)
-	ledge_cost.add_theme_color_override("font_color", Color("e8d6b7"))
+	ledge_cost.set_icon_surface(&"dark")
 	ledge_col.add_child(ledge_cost)
 
 	var seal_row := HBoxContainer.new()
@@ -915,18 +912,16 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 func _configure_primary_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
 	primary_seal_btn.text = label
 	primary_seal_btn.disabled = not enabled
-	ResourceTooltip.assign(primary_seal_btn, ResourceTooltip.mark_amounts(cost_text if enabled else reason))
 	_primary_callback = cb if enabled else Callable()
-	if not enabled and not reason.is_empty() and not cost_text.is_empty():
-		ledge_cost.text = "%s  ·  %s" % [cost_text, reason]
-		ledge_cost.add_theme_color_override("font_color", Color("f2cb8c"))
-	elif not enabled and not reason.is_empty():
-		ledge_cost.text = reason
-		ledge_cost.add_theme_color_override("font_color", Color("f2cb8c"))
-	else:
-		ledge_cost.text = cost_text
-		ledge_cost.add_theme_color_override("font_color", Color("e8d6b7"))
-	ledge_cost.visible = not ledge_cost.text.is_empty()
+	var blocked := not enabled and not reason.is_empty()
+	var details := cost_text
+	if blocked:
+		details = reason if details.is_empty() else "%s · %s" % [details, reason]
+	details = ResourceTooltip.mark_amounts(details)
+	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
+	ledge_cost.set_description(details)
+	ledge_cost.visible = not details.is_empty()
+	ResourceTooltip.assign(primary_seal_btn, details)
 
 
 func _make_washi_box(pad_x := 12.0, pad_y := 10.0) -> PanelContainer:
@@ -1448,10 +1443,11 @@ func _fill_smelt_bench() -> void:
 	var can_smelt := _smelt_from != _smelt_to and have_from >= in_amt and have_gold >= gold_need
 	var miss: Array[String] = []
 	if have_from < in_amt:
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3") % [Data.material_name(_smelt_from), in_amt - have_from])
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3", true) % [CopyFormat.resource_icon(_smelt_from), in_amt - have_from])
 	if have_gold < gold_need:
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4") % (gold_need - have_gold))
-	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt") % gold_need
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % (gold_need - have_gold))
+	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.exchange", true) % [
+		CopyFormat.resource_icon(_smelt_from), in_amt, gold_need, CopyFormat.resource_icon(_smelt_to), out_amt]
 	_configure_primary_seal("%s · +%d %s" % [Glossary.verb("smelt"), out_amt, Data.material_name(_smelt_to)], can_smelt, fee_txt, " / ".join(miss), func():
 		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 

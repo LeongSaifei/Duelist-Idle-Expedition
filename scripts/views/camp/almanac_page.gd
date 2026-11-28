@@ -1,5 +1,6 @@
 extends ScrollContainer
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
@@ -1948,14 +1949,14 @@ func _refresh_month() -> void:
 			season_summary_label.text = " · ".join(parts)
 			season_summary_label.visible = true
 			season_summary_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if season_best_day_num >= 1 else Control.CURSOR_ARROW
-			var best_hint := GameText.camp_ui("almanac_page.refresh_month.best_hint") % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
-			season_summary_label.tooltip_text = GameText.tooltips("almanac_page.refresh_month.season_summary_label") % [
+			var best_hint := GameText.camp_ui("almanac_page.refresh_month.best_hint", true) % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
+			ResourceTooltip.assign(season_summary_label, GameText.tooltips("almanac_page.refresh_month.season_summary_label", true) % [
 				logged_days, _format_number(season_gold), _format_number(season_wood), season_battles, best_hint,
-			]
+			])
 		else:
 			season_summary_label.text = ""
 			season_summary_label.visible = false
-			season_summary_label.tooltip_text = ""
+			ResourceTooltip.assign(season_summary_label, "")
 
 
 func _draw_month_title(title: Label) -> void:

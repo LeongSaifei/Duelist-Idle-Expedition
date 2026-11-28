@@ -190,7 +190,7 @@
 	"almanac_page.ready.forecast_toggle_btn": "查看未来 7 天天气与气温曲线（F）",
 	"almanac_page.present_snapshot.vista_window": "%s\n点击切换月历 / 预报（F）",
 	"almanac_page.refresh_month.cell": "%s · %s · %s%s\n点击查看",
-	"almanac_page.refresh_month.season_summary_label": "本季产出汇总（共 %d 天）\n[[term:RESOURCES/gold]] +%s · [[term:RESOURCES/wood]] +%s · 胜场 %d%s",
+	"almanac_page.refresh_month.season_summary_label": "本季产出汇总（共 %d 天）\n[[icon:gold]] +%s · [[icon:wood]] +%s · 胜场 %d%s",
 	"almanac_page.refresh_day_sheet.sheet_moon_label": "月相：%s（光照 %d%%）",
 	"camp_management_presenter.present_costs.chip": "还差 %s %s",
 	"camp_management_presenter.present_capacity": "\n点击前往[[term:CAMP_HALLS_FULL/visitors]][[term:VERBS/recruit]]新成员",

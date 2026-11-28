@@ -63,7 +63,7 @@ var drawer_title: Label
 var drawer_sub: Label
 var drawer_gold_lbl: Label
 var body_host: VBoxContainer
-var ledge_cost: Label
+var ledge_cost: ResourceText
 var primary_seal_btn: Button
 var secondary_slot: HBoxContainer
 var stamp_fx: ShopCraftChrome.HankoStampFx
@@ -249,12 +249,9 @@ func _build_ui() -> void:
 	ledge.add_theme_constant_override("separation", 5)
 	dcol.add_child(ledge)
 
-	ledge_cost = Label.new()
+	ledge_cost = ResourceText.description_label("", Color("e8d6b7"))
 	ledge_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ledge_cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(ledge_cost, &"caption")
-	ledge_cost.add_theme_font_size_override("font_size", 11)
-	ledge_cost.add_theme_color_override("font_color", Color("e8d6b7"))
+	ledge_cost.set_icon_surface(&"dark")
 	ledge.add_child(ledge_cost)
 
 	var seal_row := HBoxContainer.new()
@@ -567,18 +564,23 @@ func _rebuild_folio() -> void:
 	call_deferred("_sync_drawer_geometry")
 
 
-func _configure_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
+func _configure_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable, show_gold := false) -> void:
 	primary_seal_btn.text = label
+	if show_gold:
+		UI.button_icon(primary_seal_btn, UI.resource_symbol("gold"), 16)
+	else:
+		primary_seal_btn.icon = null
 	primary_seal_btn.disabled = not enabled
 	_primary_cb = cb if enabled else Callable()
-	if not enabled and not reason.is_empty():
-		ledge_cost.text = "%s · %s" % [cost_text, reason] if not cost_text.is_empty() else reason
-		ledge_cost.add_theme_color_override("font_color", Color("f2cb8c"))
-	else:
-		ledge_cost.text = cost_text
-		ledge_cost.add_theme_color_override("font_color", Color("e8d6b7"))
-	ledge_cost.visible = not ledge_cost.text.is_empty()
-	ResourceTooltip.assign(primary_seal_btn, ResourceTooltip.mark_amounts(ledge_cost.text))
+	var blocked := not enabled and not reason.is_empty()
+	var details := cost_text
+	if blocked:
+		details = reason if details.is_empty() else "%s · %s" % [details, reason]
+	details = ResourceTooltip.mark_amounts(details)
+	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
+	ledge_cost.set_description(details)
+	ledge_cost.visible = not details.is_empty()
+	ResourceTooltip.assign(primary_seal_btn, details)
 
 
 ## ── 1. 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四漆座并列 + 手摇招财福铃 ─────────
@@ -675,21 +677,22 @@ func _fill_daily_stall() -> void:
 	var act: Dictionary = cur.action
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var disc_note := (GameText.shop_bag_ui("shop_page.fill_daily_stall.disc_note") % int(prop.get("buy_discount_pct", 0))) if int(prop.get("buy_discount_pct", 0)) > 0 else ""
-	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt") % [int(cur.price), int(cur.orig_price), disc_note]
+	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt", true) % [int(cur.price), int(cur.orig_price), disc_note]
 	var slot_i := _sel_daily_slot
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall") % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
-		shop_action_requested.emit("shop_buy_daily", str(slot_i)))
+		shop_action_requested.emit("shop_buy_daily", str(slot_i)), true)
 
 	# Bespoke Brass Suzu Bell Button ("招来新货")
 	var restock: Dictionary = _shop.get("restock", {})
 	var bell_btn := ShopCraftChrome.LuckyBellButton.new()
 	bell_btn.motion_enabled = motion_enabled
 	bell_btn.disabled = not bool(restock.get("ok", false))
-	bell_btn.cost_text = GameText.shop_bag_ui("shop_page.fill_daily_stall.bell_btn_cost_text") % [int(restock.get("cost", 0)), int(restock.get("used", 0)), int(restock.get("max", 5))]
-	bell_btn.tooltip_text = String(restock.get("reason", "")) if bell_btn.disabled else CopyCatalog.SHOP["restock_tip"]
+	bell_btn.cost_text = GameText.shop_bag_ui("shop_page.fill_daily_stall.bell_btn_cost_text", true) % [int(restock.get("cost", 0)), int(restock.get("used", 0)), int(restock.get("max", 5))]
+	var bell_hint: String = String(restock.get("reason", "")) if bell_btn.disabled else CopyCatalog.SHOP["restock_tip"]
+	ResourceTooltip.assign(bell_btn, "%s\n%s" % [ResourceTooltip.mark_amounts(bell_hint), bell_btn.cost_text])
 	bell_btn.pressed.connect(func():
 		bell_btn.ring()
 		sound_requested.emit("lucky_bell")
@@ -765,12 +768,10 @@ func _fill_staples_shelves() -> void:
 	var desc_col := VBoxContainer.new()
 	desc_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc_col.add_theme_constant_override("separation", 2)
-	var nm := Label.new()
-	nm.text = GameText.shop_bag_ui("shop_page.fill_staples_shelves.nm_text") % [String(sel_row.name), int(sel_row.price), int(sel_row.owned)]
-	Typography.apply(nm, &"heading")
-	nm.add_theme_font_size_override("font_size", 13)
-	nm.add_theme_color_override("font_color", UI.INK)
-	desc_col.add_child(nm)
+	var item_price := GameText.shop_bag_ui("shop_page.fill_staples_shelves.nm_text", true) % [String(sel_row.name), int(sel_row.price), int(sel_row.owned)]
+	var title := ResourceText.description_label(item_price, UI.INK, 13)
+	title.role = &"heading"
+	desc_col.add_child(title)
 	var dl := Label.new()
 	dl.text = String(sel_row.desc)
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -813,10 +814,10 @@ func _fill_staples_shelves() -> void:
 	if not bool(sel_row.unlocked):
 		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason") % int(sel_row.camp)
 	elif have_gold < total:
-		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2") % (total - have_gold)
+		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2", true) % (total - have_gold)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], ok, GameText.shop_bag_ui("shop_page.fill_staples_shelves_2") % total, reason, func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], ok, GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
@@ -1000,14 +1001,10 @@ func _fill_sell_counter() -> void:
 
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var bonus_pct := int(prop.get("sell_bonus_pct", 0))
-	var r_meta := Label.new()
-	r_meta.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.r_meta_text") % [
+	var r_meta := GameText.shop_bag_ui("shop_page.fill_sell_counter.r_meta_text", true) % [
 		max_q, int(sel_row.unit_price),
 		(GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % bonus_pct) if bonus_pct > 0 else ""]
-	Typography.apply(r_meta, &"caption")
-	r_meta.add_theme_font_size_override("font_size", 11)
-	r_meta.add_theme_color_override("font_color", UI.MUTED)
-	rcol.add_child(r_meta)
+	rcol.add_child(ResourceText.description_label(r_meta, UI.MUTED))
 
 	if max_q > 1:
 		var qrow := HBoxContainer.new()
@@ -1034,7 +1031,7 @@ func _fill_sell_counter() -> void:
 	var rid := String(sel_row.id)
 	var ruid := int(sel_row.get("uid", 0))
 	var sq := _sell_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6") % [payout, int(sel_row.unit_price), bonus_note], "", func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6", true) % [payout, int(sel_row.unit_price), bonus_note], "", func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
@@ -1043,7 +1040,7 @@ func _fill_sell_counter() -> void:
 		elif kind == "material":
 			shop_action_requested.emit("shop_sell_material", "%s@%d" % [rid, sq])
 		elif kind == "inscription":
-			shop_action_requested.emit("shop_sell_inscription", str(ruid)))
+			shop_action_requested.emit("shop_sell_inscription", str(ruid)), true)
 
 	var dup_cnt := int(_shop.get("dup_curio_count", 0))
 	var dup_gold := int(_shop.get("dup_curio_gold", 0))
@@ -1052,6 +1049,7 @@ func _fill_sell_counter() -> void:
 		dup_btn.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.dup_btn_text") % dup_gold
 		dup_btn.tooltip_text = CopyCatalog.SHOP["sell_duplicates_fmt"] % dup_cnt
 		ForgeButtons.style_quiet_salvage(dup_btn, false)
+		UI.button_icon(dup_btn, UI.resource_symbol("gold"), 14)
 		dup_btn.pressed.connect(func():
 			sound_requested.emit("seal")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
@@ -1127,19 +1125,13 @@ func _fill_caravan_stall() -> void:
 		title_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.INK)
 		col.add_child(title_l)
 
-		var rew_l := Label.new()
-		rew_l.text = "+%s" % String(raw.get("reward_text", ""))
-		Typography.apply(rew_l, &"caption")
-		rew_l.add_theme_font_size_override("font_size", 12)
-		rew_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.GREEN)
-		col.add_child(rew_l)
+		var reward_copy := ResourceTooltip.mark_amounts("+%s" % String(raw.get("reward_text", "")))
+		var reward_line := ResourceText.description_label(reward_copy, UI.MUTED if bought else UI.GREEN, 12)
+		col.add_child(reward_line)
 
-		var cost_l := Label.new()
-		cost_l.text = String(raw.get("cost_text", ""))
-		Typography.apply(cost_l, &"caption")
-		cost_l.add_theme_font_size_override("font_size", 11)
-		cost_l.add_theme_color_override("font_color", UI.MUTED)
-		col.add_child(cost_l)
+		var cost_copy := ResourceTooltip.mark_amounts(String(raw.get("cost_text", "")))
+		var cost_line := ResourceText.description_label(cost_copy, UI.MUTED)
+		col.add_child(cost_line)
 
 	var cur: Dictionary = offers[_sel_caravan_idx]
 	var cur_id := String(cur.get("id", ""))
@@ -1151,12 +1143,10 @@ func _fill_caravan_stall() -> void:
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 3)
 	strip.add_child(sv)
-	var sh := Label.new()
-	sh.text = "%s · +%s" % [String(cur.get("title", "")), String(cur.get("reward_text", ""))]
-	Typography.apply(sh, &"heading")
-	sh.add_theme_font_size_override("font_size", 13)
-	sh.add_theme_color_override("font_color", UI.INK)
-	sv.add_child(sh)
+	var reward_copy := ResourceTooltip.mark_amounts(String(cur.get("reward_text", "")))
+	var heading := ResourceText.description_label("%s · +%s" % [String(cur.get("title", "")), reward_copy], UI.INK, 13)
+	heading.role = &"heading"
+	sv.add_child(heading)
 	var sd := Label.new()
 	sd.text = String(cur.get("subtitle", GameText.shop_bag_ui("shop_page.fill_caravan_stall.sd_text")))
 	sd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1168,6 +1158,9 @@ func _fill_caravan_stall() -> void:
 	var bought_n := (_camp_hub.get("caravan_bought", []) as Array).size()
 	var btn_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if cur_bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt_2") % String(cur.get("cost_text", "")) if cur_id == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_5") % String(cur.get("cost_text", "")))
 	var cost_line := GameText.shop_bag_ui("shop_page.fill_caravan_stall.cost_line") % [bought_n, offers.size()]
+	var payment := ResourceTooltip.mark_amounts(String(cur.get("cost_text", "")))
+	if not cur_bought and not payment.is_empty():
+		cost_line = "%s · %s" % [payment, cost_line]
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))

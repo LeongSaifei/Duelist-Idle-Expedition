@@ -359,7 +359,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var disc_rate := float(snapshot.get("recruit_discount", 0.0))
 	var disc_title := String(snapshot.get("recruit_discount_title", ""))
 	var has_discount := disc_rate > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD and gold_cost < base_cost
-	var disc_note := (GameText.camp_ui("camp_recruit_dossier.present_candidate.disc_note") % [
+	var disc_note := (GameText.camp_ui("camp_recruit_dossier.present_candidate.disc_note", true) % [
 		disc_title if not disc_title.is_empty() else GameText.camp_ui("camp_recruit_dossier.present_candidate_3"),
 		roundi(disc_rate * 100.0),
 		ResourceText._exact_amount(base_cost),

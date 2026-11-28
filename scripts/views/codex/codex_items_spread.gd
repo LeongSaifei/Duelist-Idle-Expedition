@@ -431,13 +431,20 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 		kl.add_theme_font_size_override("font_size", 10)
 		kl.add_theme_color_override("font_color", Color("9a8d79"))
 		col.add_child(kl)
-		var vl := Label.new()
-		vl.text = "—"
-		Typography.apply(vl, &"section")
-		vl.add_theme_font_size_override("font_size", 14)
-		vl.add_theme_color_override("font_color", Color("2e251d"))
-		col.add_child(vl)
-		stat_values[String(spec[0])] = vl
+		var key := String(spec[0])
+		if key == "value":
+			var price := ResourceText.description_label("—", Color("2e251d"), 14)
+			price.role = &"section"
+			col.add_child(price)
+			stat_values[key] = price
+		else:
+			var vl := Label.new()
+			vl.text = "—"
+			Typography.apply(vl, &"section")
+			vl.add_theme_font_size_override("font_size", 14)
+			vl.add_theme_color_override("font_color", Color("2e251d"))
+			col.add_child(vl)
+			stat_values[key] = vl
 		stats_grid.add_child(col)
 
 	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.15)))
@@ -919,12 +926,13 @@ func _refresh_detail() -> void:
 	(stat_values["qty"] as Label).text = ("×%d" % qty) if qty > 0 else (GameText.codex_ui("codex_items_spread.create_item_tile") if st == CodexContract.STATE_DISCOVERED else "0")
 	var sell_u := int(ent.get("sell_unit", 0))
 	var buy_b := int(ent.get("buy_base", 0))
+	var price: ResourceText = stat_values["value"]
 	if sell_u > 0:
-		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text") % sell_u
+		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text", true) % sell_u)
 	elif buy_b > 0:
-		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text_2") % buy_b
+		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text_2", true) % buy_b)
 	else:
-		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text_3") if String(ent.id) == "metal" else GameText.codex_ui("codex_items_spread.refresh_detail_2")
+		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text_3") if String(ent.id) == "metal" else GameText.codex_ui("codex_items_spread.refresh_detail_2"))
 
 	short_label.text = String(ent.short)
 	desc_label.set_description(CopyCatalog.item_desc_for_rich_text(String(ent.id), String(ent.desc)))

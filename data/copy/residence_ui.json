@@ -79,8 +79,8 @@
 	"roster_page_presenter.refresh_details.refs_upgrade_text_3": "已满级",
 	"roster_page_presenter.refresh_details": "已达上限",
 	"roster_page_presenter.refresh_details_2": "需扩建[[term:CAMPFIRE_NAME]]",
-	"roster_page_presenter.refresh_details.refs_upgrade_preview_text": "[[term:RESOURCES/gold]] %s",
-	"roster_page_presenter.refresh_equipment.refs_forge_preview_text": "[[term:RESOURCES/gold]] %s · %s %s",
+	"roster_page_presenter.refresh_details.refs_upgrade_preview_text": "[[icon:gold]] %s",
+	"roster_page_presenter.refresh_equipment.refs_forge_preview_text": "[[icon:gold]] %s · %s %s",
 	"roster_page_presenter.refresh_equipment.refs_forge_text": "[[term:VERBS/enhance]]至 %s",
 	"roster_page_presenter.refresh_equipment.refs_forge_text_2": "[[term:PAGE_SHORT/forge]]已满级",
 	"roster_page.armor_tip": "[[term:STATS/def]]折算为有效[[term:STATS/hp]]，非直接减伤"

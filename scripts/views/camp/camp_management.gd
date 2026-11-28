@@ -561,9 +561,13 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 			if prop0 == "festival_ritual":
 				var hub_t: Dictionary = _full_snapshot.get("camp_hub", {})
 				var r_rew := String(hub_t.get("ritual_reward_text", ""))
-				stage.tooltip_text = (GameText.tooltips("camp_management.stage.format") % [String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage"))), r_rew]) if (not bool(hub_t.get("ritual_claimed", false)) and not r_rew.is_empty()) else String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage_2")))
+				var verb := String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage_2")))
+				var reward_hint := verb
+				if not bool(hub_t.get("ritual_claimed", false)) and not r_rew.is_empty():
+					reward_hint = GameText.tooltips("camp_management.stage.format", true) % [verb, ResourceTooltip.mark_amounts(r_rew)]
+				ResourceTooltip.assign(stage, reward_hint)
 			else:
-				stage.tooltip_text = ""
+				ResourceTooltip.assign(stage, "")
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			var mb0 := event as InputEventMouseButton
@@ -1626,9 +1630,9 @@ func present(snapshot: Dictionary) -> void:
 
 	overview.get_node("Income/Gold/Amount").text = str(gold_hr)
 	overview.get_node("Income/Wood/Amount").text = str(wood_hr)
-	var timing: String = CopyCatalog.CAMP["auto_income_fmt"] % [camp.period, camp.gold_per_tick, camp.wood_per_tick]
-	overview.get_node("CampIncome").tooltip_text = timing
-	overview.get_node("CampTimer").tooltip_text = timing
+	var timing: String = CopyCatalog.camp_tooltip("auto_income_fmt") % [camp.period, camp.gold_per_tick, camp.wood_per_tick]
+	ResourceTooltip.assign(overview.get_node("CampIncome"), timing)
+	ResourceTooltip.assign(overview.get_node("CampTimer"), timing)
 	if veranda_water_clock != null:
 		veranda_water_clock.tooltip_text = timing
 

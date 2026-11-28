@@ -3,6 +3,7 @@ extends RefCounted
 ## Roster grid filtering/sorting, Residence Hall partitioning, hero detail sheet, and gear growth presenter.
 ## Stateless collaborator operating on ResidencePage (zero RefCounted back-references).
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -249,7 +250,7 @@ static func refresh_details(view: Control) -> void:
 		var wall := int(data.get("level_cap", 40))
 		var ceiling := int(presentation.get("level_cap_max", 40))
 		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_3") if wall >= ceiling else (GameText.residence_ui("roster_page_presenter.refresh_details") if bool(presentation.get("camp_at_maximum", false)) else GameText.residence_ui("roster_page_presenter.refresh_details_2"))
-	refs.upgrade_preview.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text") % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
+	refs.upgrade_preview.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text", true) % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
 	bind_availability(refs.upgrade, refs.hero_reason, available)
 
 
@@ -259,7 +260,8 @@ static func refresh_equipment(view: Control) -> void:
 	refs.roster_browser._sync_identity()
 	refs.upgrade_preview.set_value(refs.upgrade_preview.text)
 	refs.hero_reason.set_value(refs.hero_reason.text)
-	refs.upgrade.tooltip_text = GameText.tooltips("upgrade.preview") % [refs.hero_reason.source_text, refs.upgrade_preview.source_text]
+	ResourceTooltip.assign(refs.upgrade, GameText.tooltips("upgrade.preview", true) % [
+		ResourceTooltip.mark_amounts(refs.hero_reason.source_text), refs.upgrade_preview.source_text])
 	var id := str(view.visual_members.get(view.selected_visual, ""))
 	var data: Dictionary = presentation.members.get(id, {})
 	refs.gear_panel.visible = bool(data.get("owned", false))
@@ -270,8 +272,8 @@ static func refresh_equipment(view: Control) -> void:
 	refs.gear_title.text = GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.member.gear))
 	var offer: Dictionary = data.actions.forge
 	if not data.gear_at_limit:
-		refs.forge_preview.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text") % [
-			view._number(int(offer.gold_cost)), str(data.material_name), view._number(int(offer.cost))]
+		refs.forge_preview.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text", true) % [
+			view._number(int(offer.gold_cost)), CopyFormat.resource_icon(String(data.material)), view._number(int(offer.cost))]
 	else:
 		refs.forge_preview.text = ""
 	refs.forge.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text") % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text_2")

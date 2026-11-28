@@ -44,7 +44,19 @@ func set_icon_surface(surface: StringName) -> void:
  if not source_text.is_empty():
   if _description_mode: set_description(source_text)
   else: set_value(source_text)
+static func description_label(value: String, color: Color, font_size := 11) -> RichTextLabel:
+ var label := new()
+ label.icon_extent = 14
+ label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ label.add_theme_color_override("default_color", color)
+ label.ready.connect(func(): label.add_theme_font_size_override("normal_font_size", font_size))
+ label.set_description(value)
+ return label
+
 func set_value(value: String) -> void:
+ if value.contains("[[icon:"):
+  set_description(value)
+  return
  _description_mode = false
  source_text=value;tooltip_text=value
  if icon_surface == &"light":

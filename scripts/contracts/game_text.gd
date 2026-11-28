@@ -11,19 +11,19 @@ static func battle_ui(key: String, keep_icons := false) -> String:
 	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
-static func camp_ui(key: String) -> String:
+static func camp_ui(key: String, keep_icons := false) -> String:
 	const TEXT = preload("res://data/copy/camp_ui.json")
-	return Glossary.resolve_copy(TEXT.data[key])
+	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
-static func codex_ui(key: String) -> String:
+static func codex_ui(key: String, keep_icons := false) -> String:
 	const TEXT = preload("res://data/copy/codex_ui.json")
-	return Glossary.resolve_copy(TEXT.data[key])
+	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
-static func forge_ui(key: String) -> String:
+static func forge_ui(key: String, keep_icons := false) -> String:
 	const TEXT = preload("res://data/copy/forge_ui.json")
-	return Glossary.resolve_copy(TEXT.data[key])
+	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
 static func interface(key: String) -> String:
@@ -43,9 +43,9 @@ static func npc_interactions(key: String, fields: Dictionary = {}) -> String:
 	return template if fields.is_empty() else template.format(fields)
 
 
-static func residence_ui(key: String) -> String:
+static func residence_ui(key: String, keep_icons := false) -> String:
 	const TEXT = preload("res://data/copy/residence_ui.json")
-	return Glossary.resolve_copy(TEXT.data[key])
+	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
 static func settings_ui(key: String) -> String:
@@ -53,9 +53,9 @@ static func settings_ui(key: String) -> String:
 	return Glossary.resolve_copy(TEXT.data[key])
 
 
-static func shop_bag_ui(key: String) -> String:
+static func shop_bag_ui(key: String, keep_icons := false) -> String:
 	const TEXT = preload("res://data/copy/shop_bag_ui.json")
-	return Glossary.resolve_copy(TEXT.data[key])
+	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
 static func tooltips(key: String, keep_icons := false) -> String:

@@ -67,6 +67,10 @@ static func guide_body() -> String:
 	return Glossary.resolve_copy(String(HELP_SOURCE.data["guide_body"]), true)
 
 
+static func help_tooltip(key: String) -> String:
+	return Glossary.resolve_copy(String(HELP_SOURCE.data[key]), true)
+
+
 ## Preserve an explicit icon only when the view is displaying the authored description.
 static func item_desc_for_rich_text(item_id: String, fallback: String) -> String:
 	var source := String(ITEM_DESC_SOURCE.data.get(item_id, ""))

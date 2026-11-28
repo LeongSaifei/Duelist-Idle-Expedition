@@ -819,7 +819,10 @@ func _rebuild_detail() -> void:
 	)
 
 	# Hand-Copied Description
-	var desc := CopyCatalog.item_desc_for_rich_text(String(slot.get("id", "")), String(slot.get("desc", "")))
+	var item_id := String(slot.get("id", ""))
+	var desc := CopyCatalog.item_desc_for_rich_text(item_id, String(slot.get("desc", "")))
+	if item_id == "timber_bundle":
+		desc = ResourceTooltip.mark_amounts(desc)
 	if desc.contains("[[icon:"):
 		var rich_desc := ResourceText.new()
 		rich_desc.role = &"body"
@@ -902,7 +905,7 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_4")
 	elif bool(slot.get("sellable", false)) and unit_sell > 0:
 		var bonus_s := (GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % sell_bonus) if sell_bonus > 0 else ""
-		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_5") % [unit_sell, bonus_s]
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_5", true) % [unit_sell, bonus_s]
 	elif kind == "oil":
 		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_6")
 
@@ -916,9 +919,9 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	if use_kind == "camp_harvest":
 		var est_g := Data.camp_gold(camp_lv) * 30
 		var est_w := Data.camp_wood(camp_lv) * 30
-		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_9"), GameText.shop_bag_ui("bag_page.append_provenance_rows_10") % [ResourceText.compact_amount(est_g), ResourceText.compact_amount(est_w)])
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_9"), GameText.shop_bag_ui("bag_page.append_provenance_rows_10", true) % [ResourceText.compact_amount(est_g), ResourceText.compact_amount(est_w)])
 	elif use_kind == "open_wood":
-		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_11"), GameText.shop_bag_ui("bag_page.append_provenance_rows_12") % BagShop.wood_bundle_amount(camp_lv))
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_11"), GameText.shop_bag_ui("bag_page.append_provenance_rows_12", true) % BagShop.wood_bundle_amount(camp_lv))
 	elif use_kind == "charm_fortune":
 		var fw := int((_bag.get("charms", {}) as Dictionary).get("fortune_wins", 0))
 		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_13"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_14") % fw) if fw > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_15"))
@@ -964,14 +967,17 @@ func _add_ledger_kv(k: String, v: String) -> void:
 	kl.add_theme_font_size_override("font_size", 11)
 	kl.add_theme_color_override("font_color", UI.MUTED)
 	hb.add_child(kl)
-	var vl := Label.new()
-	vl.text = v
-	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(vl, &"caption")
-	vl.add_theme_font_size_override("font_size", 11)
-	vl.add_theme_color_override("font_color", UI.INK)
-	hb.add_child(vl)
+	if v.contains("[[icon:"):
+		hb.add_child(ResourceText.description_label(v, UI.INK))
+	else:
+		var vl := Label.new()
+		vl.text = v
+		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Typography.apply(vl, &"caption")
+		vl.add_theme_font_size_override("font_size", 11)
+		vl.add_theme_color_override("font_color", UI.INK)
+		hb.add_child(vl)
 	washi_body.add_child(hb)
 
 
@@ -1246,10 +1252,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 func _weather_pray_preview() -> Dictionary:
 	if _live_weather_cat in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text")}
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true)}
 	if _live_weather_cat in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2")}
-	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3")}
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true)}
+	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true)}
 
 
 func _curio_set_hints_for(curio_id: String) -> String:

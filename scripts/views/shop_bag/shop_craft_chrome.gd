@@ -15,6 +15,7 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
 const BAMBOO_TEX: Texture2D = preload("res://assets/ui/samurai/textures/bamboo_grain.png")
@@ -265,9 +266,12 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			var nsz := fh.get_string_size(n_disp, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
 			draw_string(fh, Vector2(slip_r.get_center().x - nsz.x * 0.5, slip_r.position.y + 24.0), n_disp, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED if sold_out else UI.INK)
 		if fc != null:
-			var p_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if sold_out else (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt") % price)
-			var psz := fc.get_string_size(p_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
-			draw_string(fc, Vector2(slip_r.get_center().x - psz.x * 0.5, slip_r.position.y + 42.0), p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED if sold_out else UI.SEAL)
+			var price_pos := Vector2(slip_r.get_center().x, slip_r.position.y + 42.0)
+			if sold_out:
+				var sold := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt")
+				draw_string(fc, price_pos - Vector2(fc.get_string_size(sold, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, 0), sold, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+			else:
+				ShopCraftChrome.draw_gold_amount(self, price_pos, fc, GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt") % price, 12, UI.SEAL)
 			var s_txt := (GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt") % [orig_price, remaining, stock]) if not sold_out else GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt_2")
 			var ssz := fc.get_string_size(s_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
 			draw_string(fc, Vector2(slip_r.get_center().x - ssz.x * 0.5, slip_r.position.y + 57.0), s_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.MUTED)
@@ -346,10 +350,12 @@ class ShelfGoodsTile extends MotionGuard.HoverButton:
 			var nsz := fh.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
 			draw_string(fh, Vector2(tag_r.get_center().x - nsz.x * 0.5, tag_r.position.y + 20.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED if not unlocked else UI.INK)
 		if fc != null:
-			var p_txt := (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_2") % camp_req) if not unlocked else (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_3") % price)
-			var psz := fc.get_string_size(p_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fc, Vector2(tag_r.get_center().x - psz.x * 0.5, tag_r.position.y + 34.0), p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED if not unlocked else UI.SEAL)
-			if unlocked:
+			var price_pos := Vector2(tag_r.get_center().x, tag_r.position.y + 34.0)
+			if not unlocked:
+				var requirement := GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_2") % camp_req
+				draw_string(fc, price_pos - Vector2(fc.get_string_size(requirement, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, 0), requirement, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+			else:
+				ShopCraftChrome.draw_gold_amount(self, price_pos, fc, GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_3") % price, 11, UI.SEAL)
 				var o_txt := GameText.shop_bag_ui("shop_craft_chrome.draw.o_txt") % owned
 				var osz := fc.get_string_size(o_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
 				draw_string(fc, Vector2(tag_r.get_center().x - osz.x * 0.5, tag_r.position.y + 46.0), o_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UI.MUTED)
@@ -517,9 +523,13 @@ class BrassBalanceScale extends Control:
 		# Engraved brass valuation caption below base
 		var fc: Font = Typography.CAPTION
 		if fc != null:
-			var vtxt := (GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt") % ResourceText.compact_amount(payout)) if payout > 0 else GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt_2")
-			var vsz := fc.get_string_size(vtxt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fc, Vector2(cx - vsz.x * 0.5, h - 3.0), vtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f4dca0"))
+			if payout > 0:
+				var value := GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt") % ResourceText.compact_amount(payout)
+				ShopCraftChrome.draw_gold_amount(self, Vector2(cx, h - 3.0), fc, value, 11, Color("f4dca0"), &"dark")
+			else:
+				var value := GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt_2")
+				var width := fc.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				draw_string(fc, Vector2(cx - width * 0.5, h - 3.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f4dca0"))
 
 
 ## ── 6. 手摇招财福铃「招来新货」按钮 ───────────────────────────────────────────────
@@ -546,7 +556,17 @@ class LuckyBellButton extends Button:
 			_sync_playback()
 
 	func _ready() -> void:
+		var amount := ResourceText.description_label(cost_text, Color("e6c57c") if not disabled else Color("857664"))
+		amount.set_icon_surface(&"dark")
+		add_child(amount)
+		amount.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		amount.offset_left = 34.0
+		amount.offset_right = -2.0
+		amount.offset_top = 21.0
 		MotionGuard.bind(self, _sync_playback)
+
+	func _make_custom_tooltip(for_text: String) -> Control:
+		return ResourceTooltip.for_owner(self, for_text)
 
 	func _sync_playback() -> void:
 		if not motion_enabled:
@@ -582,12 +602,16 @@ class LuckyBellButton extends Button:
 		draw_circle(Vector2(bx, by + 2.0), 1.6, Color("3b240c"))
 
 		var fh: Font = Typography.HEADING
-		var fc: Font = Typography.CAPTION
 		var ink := Color("f5e7cc") if not disabled else Color("9e8e79")
 		if fh != null:
 			draw_string(fh, Vector2(34.0, 17.0), GameText.shop_bag_ui("shop_craft_chrome.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
-		if fc != null and not cost_text.is_empty():
-			draw_string(fc, Vector2(34.0, 31.0), cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("e6c57c") if not disabled else Color("857664"))
+
+
+static func draw_gold_amount(canvas: CanvasItem, at: Vector2, font: Font, amount: String, font_size: int, ink: Color, surface := &"light") -> void:
+	var width := font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var left := floorf(at.x - (width + 17.0) * 0.5)
+	canvas.draw_texture_rect(UI.resource_icon("gold", surface), Rect2(left, at.y - 12.0, 14.0, 14.0), false)
+	canvas.draw_string(font, Vector2(left + 17.0, at.y), amount, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
 
 ## ── 7. 购/售/刷新即时朱砂落印动效 ─────────────────────────────────────────────────
@@ -711,9 +735,10 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		var left_x := 5.0
 		if not price_badge.is_empty() and fc != null:
 			var psz := fc.get_string_size(price_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
-			var pr := Rect2(left_x, 5.0, psz.x + 8.0, 16.0)
+			var pr := Rect2(left_x, 5.0, psz.x + 25.0, 16.0)
 			draw_rect(pr, Color("e6d4b0") if is_selected else Color(0.14, 0.09, 0.06, 0.86))
-			draw_string(fc, Vector2(pr.position.x + 4.0, pr.position.y + 12.0), price_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.SEAL if is_selected else Color("f0c878"))
+			var surface := &"light" if is_selected else &"dark"
+			ShopCraftChrome.draw_gold_amount(self, Vector2(pr.get_center().x, pr.position.y + 12.0), fc, price_badge, 10, UI.SEAL if is_selected else Color("f0c878"), surface)
 			left_x = pr.end.x + 4.0
 		if is_locked:
 			# Crisp procedural antique-brass padlock pin (zero wireframe clutter)

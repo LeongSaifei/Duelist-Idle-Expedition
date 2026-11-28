@@ -8,7 +8,7 @@
 	"archive.milestone_incomplete": "达到收集目标后可[[term:VERBS/claim]]",
 	"archive.entry_missing": "缺少[[term:PAGE_SHORT/codex]]条目信息",
 	"camp.lobby_empty": "[[term:CAMP_HALLS_FULL/visitors]]暂无来访者",
-	"resource.gold_shortfall": "还差 %d [[term:RESOURCES/gold]]",
+	"resource.gold_shortfall": "还差 %d [[icon:gold]]",
 	"camp.expansion_complete": "[[term:CAMPFIRE_NAME]]已完成全部扩建（Lv.%d）",
 	"camp.expansion_frontier": "「%s」[[term:CAMPFIRE_NAME]]上限 Lv.%d。通关本域决斗后可继续扩建。",
 	"bag_shop.inscription_equipped": "卸下[[term:FORGE_STATIONS/inscriptions]]后可[[term:VERBS/sell]]",
@@ -75,7 +75,7 @@
 	"npc.toast_used": "今天已小聚过",
 	"npc.venue_missing": "未知的[[term:SETTLEMENT_NAME]]场所",
 	"npc.welcome_tier_invalid": "未知的迎新[[term:SETTLEMENT_NAME]]阶段",
-	"npc.wood_shortfall": "还差 %d [[term:RESOURCES/wood]]",
+	"npc.wood_shortfall": "还差 %d [[icon:wood]]",
 	"roster.member_missing": "找不到这位成员",
 	"roster.talent_locked": "%s 已入团，更改天赋需[[term:VERBS/use]][[term:ITEMS/reroll_talisman]]。",
 	"growth.awaken_level": "Lv.%d 可[[term:VERBS/awaken]]",
@@ -96,5 +96,5 @@
 	"recruit.locked": "%s（%s）",
 	"recruit.roster_expand": "[[term:GUILD_NAME]]已满 %d 人，[[term:CAMPFIRE_NAME]] Lv.%d 后可再招",
 	"recruit.roster_full": "[[term:GUILD_NAME]]已满 %d 人",
-	"resource.mithril_shortfall": "还差 %d [[term:RESOURCES/metals]]"
+	"resource.mithril_shortfall": "还差 %d [[icon:metals]]"
 }

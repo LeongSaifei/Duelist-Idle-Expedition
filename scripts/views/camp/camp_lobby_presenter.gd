@@ -1,6 +1,7 @@
 extends RefCounted
 ## Reconciles the recruit row controls against the camp page projection.
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -19,10 +20,11 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		UI.button_icon(host.swap,"refresh",16)
 		host._style_wood_plaque_button(host.swap, false)
 		host.swap.disabled = rows.is_empty() or not bool(swap_state.get("ok", false))
-		host.swap.tooltip_text = str(swap_state.get("reason", "")) if not bool(swap_state.get("ok", false)) \
-			else CopyCatalog.HELP["lobby_refresh_tip_fmt"] % CopyFormat.amount_short_exact(cost)
-		if int(presentation.roster_count)>=int(presentation.roster_limit):
-			host.swap.tooltip_text += CopyCatalog.HELP["lobby_full_roster_note"]
+		var tooltip := ResourceTooltip.mark_amounts(str(swap_state.get("reason", ""))) if not bool(swap_state.get("ok", false)) \
+			else CopyCatalog.help_tooltip("lobby_refresh_tip_fmt") % CopyFormat.amount_short_exact(cost)
+		if int(presentation.roster_count) >= int(presentation.roster_limit):
+			tooltip += CopyCatalog.HELP["lobby_full_roster_note"]
+		ResourceTooltip.assign(host.swap, tooltip)
 	var signature := JSON.stringify(rows)
 	if signature == host.lobby_signature:
 		# Candidate identity can stay unchanged while money or capacity changes.
