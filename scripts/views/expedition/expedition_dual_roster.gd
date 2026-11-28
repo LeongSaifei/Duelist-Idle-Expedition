@@ -190,18 +190,6 @@ class HeroTile extends PanelContainer:
 
 		var stats: Dictionary = entry.get("stats", {})
 		var power := int(entry.get("power", 0))
-		var action_hint := GameText.battle_ui("expedition_dual_roster.init.action_hint") if team_index >= 0 else GameText.battle_ui("expedition_dual_roster.init")
-		tooltip_text = GameText.tooltips("expedition_dual_roster.init.tooltip_text") % [
-			String(entry.get("name", hero_id)),
-			int(entry.get("level", 1)),
-			String(entry.get("job", "")),
-			int(entry.get("cost", 1)),
-			power,
-			roundi(float(stats.get("hp", 0.0))),
-			roundi(float(stats.get("atk", 0.0))),
-			roundi(float(stats.get("def", 0.0))),
-			GameText.battle_ui("expedition_dual_roster.init_2") if locked else action_hint,
-		]
 
 		_drop_overlay = Control.new()
 		_drop_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -319,7 +307,6 @@ class EmptySlotTile extends PanelContainer:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		var box := UI.make_box(Color("e7dec9", 0.72) if unlocked else Color("ded6c3", 0.44), Color.TRANSPARENT, 3)
 		add_theme_stylebox_override("panel", box)
-		tooltip_text = (GameText.tooltips("expedition_dual_roster.init.tooltip_text_2") % Glossary.team_name(team_index)) if (unlocked and not team_locked) else (GameText.tooltips("expedition_dual_roster.init.tooltip_text_3") % (slot_index + 1) if not unlocked else GameText.tooltips("expedition_dual_roster.init.tooltip_text_4") % Glossary.team_name(team_index))
 		_overlay = Control.new()
 		_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -487,7 +474,6 @@ func _build() -> void:
 	close_button.custom_minimum_size = Vector2(26, 26)
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	close_button.tooltip_text = GameText.tooltips("expedition_dual_roster.build.close_button")
 	UI.Typography.apply(close_button, &"heading")
 	close_button.add_theme_font_size_override("font_size", 16)
 	close_button.add_theme_color_override("font_color", UI.MUTED)
@@ -561,7 +547,6 @@ func _build() -> void:
 		var banner_btn := Button.new()
 		banner_btn.focus_mode = Control.FOCUS_NONE
 		banner_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		banner_btn.tooltip_text = GameText.tooltips("expedition_dual_roster.build.banner_btn") % Glossary.team_name(t_idx)
 		banner_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		var bhov := UI.make_box(Color("dfd3b8", 0.45), Color.TRANSPARENT, 3)
 		banner_btn.add_theme_stylebox_override("hover", bhov)
@@ -832,15 +817,6 @@ func present(projection: Dictionary, selected_team: int) -> void:
 
 	var swap_ok := (not team_locked[0]) and (not team_locked[1]) and (not (team_ids[1] as Array).is_empty())
 	swap_button.disabled = not swap_ok
-	if team_locked[0]:
-		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button") % Glossary.team_name(0)
-	elif team_locked[1]:
-		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button") % Glossary.team_name(1)
-	elif (team_ids[1] as Array).is_empty():
-		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button_2") % Glossary.team_name(1)
-	else:
-		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button_3") % [Glossary.team_name(0), Glossary.team_name(1)]
-
 	var in_any_team := {}
 	for t in Data.EXPEDITION_TEAMS:
 		var ids: Array = team_ids[t]
@@ -952,7 +928,6 @@ func _lift_drag_card(grab: Vector2, tile: HeroTile) -> void:
 		false, false, Callable())
 	_drag_card.name = "DragCard"
 	_drag_card.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-	_drag_card.tooltip_text = ""
 	add_child(_drag_card)
 	_drag_card.size = tile.size
 	_drag_card.pivot_offset = grab

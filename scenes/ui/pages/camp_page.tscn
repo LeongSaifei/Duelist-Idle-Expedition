@@ -288,7 +288,6 @@ icon = ExtResource("close_icon")
 icon_alignment = 1
 expand_icon = true
 theme_override_constants/icon_max_width = 12
-tooltip_text = "@copy"
 
 [node name="ExpansionScroll" type="ScrollContainer" parent="Drawer/Body"]
 visible = false

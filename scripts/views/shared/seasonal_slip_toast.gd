@@ -85,7 +85,6 @@ func present_slip(title: String, subtitle: String, stamp_tex: Texture2D, accent 
 	_accent = accent
 	_dwell_remaining = maxf(1.5, duration)
 	_showing = true
-	tooltip_text = GameText.tooltips("seasonal_slip_toast.present_slip.tooltip_text") % [title, subtitle]
 
 	var f_head: Font = Typography.HEADING
 	var f_cap: Font = Typography.CAPTION

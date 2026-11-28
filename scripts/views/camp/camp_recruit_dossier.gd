@@ -1,7 +1,7 @@
 extends PanelContainer
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
-const Data = preload("res://scripts/models/game_data.gd")
+
 ## Zero-Duplication Lacquer Folding Dossier ("漆木折帖") for the Japanese Tea House ("招贤茶寮"):
 ## - Deletes duplicate hero portrait (the live standing candidate in the tea house IS the sole visual star)
 ## - Deletes duplicate "招贤帖" title & "入帐锁定" boilerplate
@@ -122,7 +122,6 @@ func _ready() -> void:
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.set_meta("ui_custom_audio", true)
 	_close_btn.text = "×"
-	_close_btn.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	_close_btn.add_theme_font_size_override("font_size", 15)
 	CraftButtons.style_quiet_close(_close_btn)
 	_close_btn.pressed.connect(func(): close_requested.emit())
@@ -221,7 +220,6 @@ func _ready() -> void:
 	t_lbl.text = GameText.camp_ui("camp_recruit_dossier.ready.t_lbl_text")
 	t_lbl.theme_type_variation = "SectionLabel"
 	t_lbl.add_theme_color_override("font_color", UI.SEAL)
-	t_lbl.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.t_lbl")
 	body.add_child(t_lbl)
 
 	var talent_tray := PanelContainer.new()
@@ -330,20 +328,13 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_material_icon.texture = UI.icon(UI.resource_symbol(mat_id))
 	_material_label.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.material_label_text") % mat_name
-	var mat_stock := int(snapshot.get(mat_id, 0))
 	var mat_income := 0
-	var mat_period := 90
 	for mrow in snapshot.get("material_rows", []):
 		if String(mrow.get("id", "")) == mat_id:
-			mat_stock = int(mrow.get("amount", mat_stock))
 			mat_income = int(mrow.get("income", 0))
-			mat_period = maxi(1, int(mrow.get("period", 90)))
 			break
 	if _mat_new_badge != null:
-		_mat_new_badge.visible = (mat_id != "wood" and mat_income <= 0)
-	if _mat_pill != null:
-		var status_str := GameText.camp_ui("camp_recruit_dossier.present_candidate.status_str") if (mat_id != "wood" and mat_income <= 0) else (GameText.camp_ui("camp_recruit_dossier.present_candidate") % [mat_period, mat_income] if mat_income > 0 else GameText.camp_ui("camp_recruit_dossier.present_candidate_2"))
-		_mat_pill.tooltip_text = GameText.tooltips("camp_recruit_dossier.present_candidate.mat_pill") % [mat_name, ResourceText._exact_amount(mat_stock), status_str]
+		_mat_new_badge.visible = mat_id != "wood" and mat_income <= 0
 
 	_stat_values["hp"].text = str(int(stats.get("hp", 0)))
 	_stat_values["atk"].text = str(int(stats.get("atk", 0)))
@@ -353,17 +344,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_update_talent_rows(talent, same_hero)
 
 	var can_recruit := bool(recruit_cmd.get("ok", false))
-	var reason := String(recruit_cmd.get("reason", ""))
 	var gold_cost := int(recruit_cmd.get("cost", snapshot.get("recruit_cost", 0)))
-	var base_cost := int(snapshot.get("recruit_base_cost", gold_cost))
-	var disc_rate := float(snapshot.get("recruit_discount", 0.0))
-	var disc_title := String(snapshot.get("recruit_discount_title", ""))
-	var has_discount := disc_rate > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD and gold_cost < base_cost
-	var disc_note := (GameText.camp_ui("camp_recruit_dossier.present_candidate.disc_note", true) % [
-		disc_title if not disc_title.is_empty() else GameText.camp_ui("camp_recruit_dossier.present_candidate_3"),
-		roundi(disc_rate * 100.0),
-		ResourceText._exact_amount(base_cost),
-	]) if has_discount else ""
 	var roster_full := int(snapshot.get("roster_count", 0)) >= int(snapshot.get("roster_limit", 0))
 	var shortage := maxi(0, gold_cost - int(snapshot.get("gold", 0)))
 
@@ -371,21 +352,16 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_recruit_price.get_parent().visible = gold_cost > 0 and not _full_redirect
 	_recruit_price_amount.text = ResourceText._exact_amount(gold_cost)
 	_recruit_price_amount.add_theme_color_override("font_color", Color("ff8a77") if shortage > 0 else IVORY)
-	ResourceTooltip.assign(_recruit_price, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_price", true) % ResourceText._exact_amount(shortage) if shortage > 0 else "")
+	ResourceTooltip.set_shortages(_recruit_price, {"gold": shortage})
 
 	if _full_redirect:
 		_style_wood_redirect_button(_recruit_btn)
 		_recruit_btn.disabled = false
 		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text")
-		ResourceTooltip.assign(_recruit_btn, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_btn", true))
 	else:
 		_style_seal_stamp_button(_recruit_btn)
 		_recruit_btn.disabled = not can_recruit
 		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text_2")
-		if can_recruit:
-			ResourceTooltip.assign(_recruit_btn, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_btn_2", true) % [ResourceText._exact_amount(gold_cost), h_name, disc_note, CopyFormat.resource_icon(mat_id)])
-		else:
-			ResourceTooltip.assign(_recruit_btn, "" if shortage > 0 else reason)
 
 
 func _build_talent_row(key: String) -> void:
@@ -432,7 +408,6 @@ func _update_talent_rows(talent: Dictionary, same_hero: bool) -> void:
 		bar.queue_redraw()
 		readout.text = GameText.camp_ui("camp_recruit_dossier.update_talent_rows.readout_text") if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0)
 		readout.add_theme_color_override("font_color", _talent_color(multiplier))
-		readout.tooltip_text = GameText.tooltips("camp_recruit_dossier.update_talent_rows.readout") % [TALENT_NAMES[key], multiplier]
 		if same_hero and motion_enabled and is_visible_in_tree():
 			row.modulate = Color(1.32, 1.18, 0.72, 1.0)
 			var tween := UIMotion.restart_tween(row).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

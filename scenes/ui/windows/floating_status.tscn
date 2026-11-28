@@ -86,7 +86,6 @@ theme_override_styles/disabled = SubResource("empty_box")
 theme_override_styles/focus = SubResource("empty_box")
 flat = true
 metadata/floating_ref = "camp_button"
-tooltip_text = "@copy"
 
 [node name="CampLevel" type="Label" parent="Root/Banner/BannerRow/CampButton"]
 layout_mode = 1
@@ -115,7 +114,6 @@ theme_override_styles/disabled = SubResource("empty_box")
 theme_override_styles/focus = SubResource("empty_box")
 flat = true
 metadata/floating_ref = "almanac_button"
-tooltip_text = "@copy"
 
 [node name="WeatherRow" type="HBoxContainer" parent="Root/Banner/BannerRow/AlmanacButton"]
 layout_mode = 1
@@ -186,7 +184,6 @@ icon = ExtResource("shared_eye")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "hide_button"
-tooltip_text = "@copy"
 
 [node name="SettingsButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1178123821]
 texture_filter = 1
@@ -199,7 +196,6 @@ icon = ExtResource("shared_11")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "settings_button"
-tooltip_text = "@copy"
 
 [node name="QuitButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1902137727]
 texture_filter = 1
@@ -212,7 +208,6 @@ icon = ExtResource("shared_12")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "quit_button"
-tooltip_text = "@copy"
 
 [node name="ContentMargin" type="MarginContainer" parent="Root"]
 layout_mode = 2
@@ -332,7 +327,6 @@ size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 12
 metadata/floating_ref = "expand_button"
-tooltip_text = "@copy"
 text = "@copy"
 
 [node name="SceneCopy" type="Node" parent="."]

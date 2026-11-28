@@ -100,7 +100,6 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 		item_btn.focus_mode = Control.FOCUS_NONE
 		item_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		item_btn.custom_minimum_size = Vector2(0, 24)
-		item_btn.tooltip_text = String(entry.tip)
 		item_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		item_btn.add_theme_stylebox_override("hover", hov)
 		item_btn.add_theme_stylebox_override("pressed", prs)
@@ -137,7 +136,6 @@ func _build_system_ribbon() -> void:
 		return
 	system_menu_btn = Button.new()
 	system_menu_btn.name = "SystemMenuButton"
-	system_menu_btn.tooltip_text = GameText.tooltips("camp_topbar_ribbons.build_system_ribbon.system_menu_btn")
 	system_menu_btn.accessibility_name = GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_menu_btn_accessibility_name")
 	system_menu_btn.focus_mode = Control.FOCUS_NONE
 	system_menu_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -286,19 +284,17 @@ func sync_materials_widths() -> void:
 		btn.custom_minimum_size = Vector2(4.0 + 15.0 + 3.0 + tw + 4.0, 24.0)
 
 
-func update_material_row(key: String, compact_text: String, amount: int, hint: String) -> void:
+func update_material_row(key: String, compact_text: String, amount: int) -> void:
 	if not materials_rows.has(key):
 		return
 	var row: Dictionary = materials_rows[key]
 	var amt_l: Label = row.amount
 	var ico: TextureRect = row.icon
-	var btn: Button = row.button
 	amt_l.text = compact_text
 	var alpha := 1.0 if amount > 0 else 0.42
 	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, alpha)
 	amt_l.add_theme_color_override("font_color", ink_c)
 	ico.modulate = Color(1.0, 1.0, 1.0, alpha)
-	btn.tooltip_text = hint
 
 
 func open_materials() -> void:
@@ -328,8 +324,6 @@ func open_system() -> void:
 	var cur_page: String = String(_active_page_fn.call()) if _active_page_fn.is_valid() else ""
 	if is_instance_valid(system_settings_btn):
 		system_settings_btn.add_theme_color_override("font_color", Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
-	if is_instance_valid(system_save_row) and _dock_refs.has("save") and is_instance_valid(_dock_refs.save) and not _dock_refs.save.tooltip_text.is_empty():
-		system_save_row.tooltip_text = _dock_refs.save.tooltip_text
 	_show_ribbon(system_ribbon)
 	utility_visibility_changed.emit(true)
 	chrome_dirty.emit()

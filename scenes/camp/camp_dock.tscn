@@ -187,7 +187,6 @@ toggle_mode = true
 icon = ExtResource("shared_bag")
 expand_icon = true
 metadata/dock_nav = "bag"
-tooltip_text = "@copy"
 text = "@copy"
 
 [node name="Codex" type="Button" parent="."]
@@ -210,7 +209,6 @@ toggle_mode = true
 icon = ExtResource("shared_book")
 expand_icon = true
 metadata/dock_nav = "codex"
-tooltip_text = "@copy"
 text = "@copy"
 
 [node name="PendingDot" type="Panel" parent="Codex"]
@@ -259,7 +257,6 @@ mouse_default_cursor_shape = 2
 accessibility_name = "@copy"
 metadata/game_ref = "camp_shortcut"
 metadata/dock_ref = "camp_shortcut"
-tooltip_text = "@copy"
 
 [node name="CampBadge" type="HBoxContainer" parent="." unique_id=1940238818]
 layout_mode = 0
@@ -292,7 +289,6 @@ flat = true
 mouse_default_cursor_shape = 2
 accessibility_name = "@copy"
 metadata/dock_nav = "almanac"
-tooltip_text = "@copy"
 
 [node name="Summary" type="HBoxContainer" parent="Almanac"]
 anchor_right = 1.0
@@ -367,7 +363,6 @@ expand_mode = 1
 stretch_mode = 5
 metadata/game_ref = "gold_icon"
 metadata/dock_ref = "gold_icon"
-tooltip_text = "@copy"
 
 [node name="WoodIcon" type="TextureRect" parent="." unique_id=2127100613]
 texture_filter = 1
@@ -383,7 +378,6 @@ expand_mode = 1
 stretch_mode = 5
 metadata/game_ref = "wood_icon"
 metadata/dock_ref = "wood_icon"
-tooltip_text = "@copy"
 
 [node name="Roster" type="Button" parent="." unique_id=1636525714]
 texture_filter = 1
@@ -1389,7 +1383,6 @@ icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "compact_dock"
 metadata/dock_ref = "compact_dock"
-tooltip_text = "@copy"
 
 [node name="Save" type="Button" parent="." unique_id=1329943181]
 visible = false
@@ -1411,7 +1404,6 @@ icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "save"
 metadata/dock_ref = "save"
-tooltip_text = "@copy"
 
 [node name="HideDock" type="Button" parent="." unique_id=1104287823]
 texture_filter = 1
@@ -1431,7 +1423,6 @@ icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "hide_dock"
 metadata/dock_ref = "hide_dock"
-tooltip_text = "@copy"
 
 [node name="DockDrag" type="Button" parent="." unique_id=910450213]
 visible = false
@@ -1475,7 +1466,6 @@ icon = ExtResource("shared_18")
 icon_alignment = 1
 expand_icon = true
 metadata/dock_nav = "settings"
-tooltip_text = "@copy"
 
 [node name="Quit" type="Button" parent="." unique_id=245157130]
 texture_filter = 1
@@ -1497,7 +1487,6 @@ icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "quit"
 metadata/dock_ref = "quit"
-tooltip_text = "@copy"
 
 [node name="Thunder" type="AudioStreamPlayer" parent="."]
 script = ExtResource("thunder_sound")

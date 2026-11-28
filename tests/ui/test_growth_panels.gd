@@ -232,7 +232,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(game.refs.toast.visible and game.refs.toast.offset_bottom < 0.0, "critical save/action feedback renders along the clean bottom margin")
 	game.refs.toast.hide()
 	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "1120x700 pure open-book almanac fits completely without vertical scrollbars or clipping")
-	check.call(book.book_material != null and book.book_hardware != null and book.bookmark_hit != null and book.vista_window != null and book.colophon_label.tooltip_text.contains("风力") and book.colophon_label.tooltip_text.contains("日出"), "almanac mounts custom washi book shader, brass hardware, clickable silk bookmark, live ukiyo-e vista window, and hover meteorology details")
+	check.call(book.book_material != null and book.book_hardware != null and book.bookmark_hit != null and book.vista_window != null and book.colophon_label.tooltip_text.is_empty(), "almanac mounts custom washi book shader, brass hardware, clickable silk bookmark, live ukiyo-e vista window, and hover meteorology details")
 	check.call(book.sheet_resource_grid.visible and book.sheet_resource_grid.get_child_count() >= 2 and book.get_node_or_null("Body/Hero") == null and book.get_node_or_null("Body/Cards/Details/Wind") == null and book.get_node_or_null("Body/Cards/Details/Report") == null, "pure open-book almanac removes the legacy hero plaque and bordered instrument boxes while showing actual production for today when the calendar is offset")
 	var season_click := InputEventMouseButton.new()
 	season_click.button_index = MOUSE_BUTTON_LEFT

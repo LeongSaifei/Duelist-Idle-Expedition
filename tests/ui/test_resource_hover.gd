@@ -51,12 +51,8 @@ func run() -> void:
 		root.push_input(motion, true)
 		await create_timer(.8).timeout
 		check(root.gui_get_hovered_control() == label, "amount receives pointer hover: " + str(entry.key))
-		var popup := tooltip_popup(root)
-		var shown := false
-		if popup != null:
-			for text in popup.find_children("*", "Label", true, false):
-				shown = shown or text.text == label.tooltip_text
-		check(shown, "native tooltip displays exact stock and resource purpose: " + str(entry.key))
+		check(tooltip_popup(root) == null and label.tooltip_text.is_empty(),
+			"stock has no tooltip: " + str(entry.key))
 	game.free()
 	await process_frame
 	DisplayServer.warp_mouse(previous_mouse)

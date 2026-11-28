@@ -10,7 +10,6 @@ extends Control
 ##   4. 药油铜釜：厚杉木铜釜油瓶层板 + 双队军旗胜场圆珠（存瓶直涂 / 零瓶一键现熬涂抹）
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal forge_action_requested(action: String, payload: String)
 signal bag_item_use_requested(item_id: String)
@@ -168,7 +167,6 @@ func _build_ui() -> void:
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
 	back_to_camp_btn.text = GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text")
-	back_to_camp_btn.tooltip_text = GameText.tooltips("shop_page.build_ui.back_to_camp_btn")
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	back_to_camp_btn.set_meta("ui_custom_audio", true)
@@ -232,7 +230,6 @@ func _build_ui() -> void:
 		var btn := Button.new()
 		btn.name = "Eave_" + key
 		btn.text = ""
-		btn.tooltip_text = String(STATION_META[key].title)
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.add_theme_constant_override("h_separation", 0)
@@ -345,7 +342,6 @@ func _build_ui() -> void:
 		chip.add_theme_color_override("font_color", Color("f4e8d1"))
 		chip.add_theme_color_override("font_hover_color", Color("fff6e0"))
 		chip.text = "%s 0" % Data.material_name(mat_id)
-		chip.tooltip_text = GameText.tooltips("forge_page.build_ui.chip") % Data.material_name(mat_id)
 		var mid := mat_id
 		chip.pressed.connect(func(): open_smelt_for(mid))
 		mats_row.add_child(chip)
@@ -424,7 +420,6 @@ func _build_ui() -> void:
 	close_btn.text = "×"
 	close_btn.custom_minimum_size = Vector2(26, 26)
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	close_btn.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	close_btn.add_theme_font_size_override("font_size", 15)
 	close_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_quiet_close(close_btn)
@@ -796,18 +791,11 @@ func _refresh_chrome() -> void:
 		veranda_gold_lbl.text = gold_txt
 	if drawer_gold_lbl != null:
 		drawer_gold_lbl.text = gold_txt
-	var camp_lv := maxi(1, int(_forge.get("camp", 1)))
-	var g: Dictionary = _forge.get("genzo", {})
-	var disc := int(g.get("discount_pct", 0))
-	if nameplate != null:
-		nameplate.tooltip_text = GameText.tooltips("forge_page.refresh_chrome.nameplate") % [
-			camp_lv, int(g.get("bond_level", 0)), disc]
 	var mats: Dictionary = _forge.get("materials", {})
 	for mat_id in mat_chips:
 		var chip: Button = mat_chips[mat_id]
 		var amt := int(mats.get(mat_id, 0))
 		chip.text = "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)]
-		ResourceTooltip.assign(chip, GameText.tooltips("forge_page.refresh_chrome.chip", true) % [CopyFormat.resource_icon(mat_id), amt])
 	_sync_eave_tags()
 
 
@@ -881,7 +869,6 @@ func _rebuild_folio() -> void:
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
 	drawer_title.text = String(meta.get("title", GameText.forge_ui("forge_page.build_ui.nameplate_label_text")))
-	drawer_title.tooltip_text = String(meta.get("sub", ""))
 	var g: Dictionary = _forge.get("genzo", {})
 	var disc := int(g.get("discount_pct", 0))
 	drawer_sub.text = (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else ""
@@ -917,11 +904,10 @@ func _configure_primary_seal(label: String, enabled: bool, cost_text: String, re
 	var details := cost_text
 	if blocked:
 		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
-	details = ResourceTooltip.mark_amounts(details)
+	details = ResourceText.mark_amounts(details)
 	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
 	ledge_cost.set_description(details)
 	ledge_cost.visible = not details.is_empty()
-	ResourceTooltip.assign(primary_seal_btn, details)
 
 
 func _make_washi_box(pad_x := 12.0, pad_y := 10.0) -> PanelContainer:
@@ -1002,9 +988,6 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		tile.equipped = is_eq
 		tile.is_selected = is_sel
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = GameText.tooltips("forge_page.tile.format") % [
-			String(item.label), String(item.effect_text),
-			(GameText.forge_ui("forge_page.fill_inscription_rack_mode") + String(item.owner_name)) if is_eq else GameText.forge_ui("forge_page.fill_inscription_rack_mode_2")]
 		tile.pressed.connect(func():
 			_selected_ins_uid = uid
 			_salvage_armed_uid = -1
@@ -1017,7 +1000,6 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	add_tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_tile.disabled = rack.size() >= int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))
 	add_tile.motion_enabled = motion_enabled
-	add_tile.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.add_tile") % [rack.size(), int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))]
 	add_tile.pressed.connect(func():
 		_ins_tab = 1
 		_salvage_armed_uid = -1
@@ -1104,16 +1086,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		var is_mine: bool = (tid == owner_id)
 		var t_locked: bool = bool(t.locked) or (owner_locked and not is_mine)
 		var h_slip := Button.new()
-		var other_ins := String(t.get("inscription_label", ""))
 		h_slip.text = String(t.name)
-		if t_locked:
-			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip") % String(t.name)
-		elif is_mine:
-			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_2") % String(t.name)
-		elif not other_ins.is_empty():
-			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_3") % [String(t.name), other_ins]
-		else:
-			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_4") % String(t.name)
 		ForgeButtons.style_hero_slip(h_slip, is_mine, t_locked)
 		h_slip.pressed.connect(func():
 			if is_mine:
@@ -1141,13 +1114,6 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	salvage_btn.disabled = not bool(s_offer.ok)
 	var armed: bool = (_salvage_armed_uid == cur_uid and bool(s_offer.ok))
 	salvage_btn.text = GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage")
-	var eng_lv := 0
-	for d in _forge.get("doctrines", []):
-		if String(d.get("id", "")) == "engraving":
-			eng_lv = int(d.get("level", 0))
-			break
-	var ref_pct := clampi(50 + eng_lv * 5, 50, 75)
-	salvage_btn.tooltip_text = String(s_offer.reason) if not bool(s_offer.ok) else (GameText.tooltips("forge_page.fill_inscription_rack_mode.salvage_btn") % ref_pct)
 	ForgeButtons.style_quiet_salvage(salvage_btn, armed)
 
 
@@ -1205,7 +1171,6 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 		tile.tier = 0
 		tile.is_selected = (rid == _selected_recipe_id)
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = GameText.tooltips("forge_page.fill_inscription_craft_mode.tile") % [String(rec.name), String(rec.subtitle), String(rec.effect_text)]
 		tile.pressed.connect(func():
 			_selected_recipe_id = rid
 			sound_requested.emit("anvil_tink")
@@ -1293,7 +1258,6 @@ func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		ForgeButtons.style_hero_slip(btn, false, false)
-		btn.tooltip_text = GameText.tooltips("forge_page.append_temper_sand_strip.btn")
 		btn.pressed.connect(func():
 			sound_requested.emit("blade_ring")
 			if stamp_fx != null:
@@ -1652,7 +1616,6 @@ func _fill_oils_cauldron() -> void:
 		tile.accent = Color(String(oil.get("accent", "c44a32")))
 		tile.is_selected = (oid == _selected_oil_id)
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = GameText.tooltips("forge_page.fill_oils_cauldron.tile") % [String(oil.name), String(oil.effect_text), int(oil.stock), int(oil.cap)]
 		tile.pressed.connect(func():
 			_selected_oil_id = oid
 			sound_requested.emit("focus_tick")
@@ -1732,13 +1695,6 @@ func _fill_oils_cauldron() -> void:
 			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_2")
 		else:
 			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_3") if locked else GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_4")
-
-		if can_direct_apply:
-			ResourceTooltip.assign(tbtn, GameText.tooltips("forge_page.fill_oils_cauldron.tbtn", true) % [tbtn.team_label, String(selected_oil.name)])
-		elif can_brew_apply:
-			ResourceTooltip.assign(tbtn, GameText.tooltips("forge_page.fill_oils_cauldron.tbtn_2", true) % [tbtn.team_label, ResourceTooltip.mark_amounts(_cost_with_discount(selected_oil.cost))])
-		else:
-			ResourceTooltip.assign(tbtn, ResourceTooltip.mark_amounts(String(a_offer.reason)))
 
 		var tidx := t
 		var direct_mode := can_brew_apply

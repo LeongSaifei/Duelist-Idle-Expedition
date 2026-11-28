@@ -8,7 +8,6 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CampVignette = preload("res://scripts/views/camp/offline_camp_vignette.gd")
 const ORDER := UI.Resources.ORDER
@@ -229,7 +228,6 @@ func present(reward: Dictionary) -> void:
 
 	# Keep status metadata updated for contracts/tests while hidden visually
 	status.text = GameText.camp_ui("offline_receipt.present.status_text") if has_rewards else GameText.camp_ui("offline_receipt.present.status_text_2")
-	status.tooltip_text = CopyCatalog.HELP["offline_no_duplicate"] if has_rewards else GameText.tooltips("offline_receipt.present.status")
 	status.visible = false
 
 	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
@@ -263,8 +261,6 @@ func present(reward: Dictionary) -> void:
 		card.get_node("Content/Caption/Name").text = str(entry.name)
 		var amt_lbl: Label = card.get_node("Content/Amount")
 		amt_lbl.text = _entry_text(entry)
-		card.tooltip_text = str(entry.get("raw", "")) if entry.has("raw") else GameText.tooltips("offline_receipt.card.format") % [entry.name, _number(int(entry.amount))]
-		amt_lbl.tooltip_text = card.tooltip_text
 		UI.Typography.apply(amt_lbl, &"heading" if entries.size() > 6 else &"display")
 		if entries.size() > 6:
 			amt_lbl.add_theme_font_size_override("font_size", 15)

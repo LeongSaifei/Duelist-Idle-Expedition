@@ -205,7 +205,6 @@ class ForecastDayRow extends Control:
 			icon_node.weather = int(data.get("weather", 0))
 			icon_node.bright = false
 			icon_node.night = false
-		tooltip_text = String(data.get("tooltip", ""))
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:

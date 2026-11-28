@@ -313,7 +313,6 @@ func clear_hover_state() -> void:
 		hovered_prop = ""
 		_hovered_shoji = ""
 		mouse_default_cursor_shape = Control.CURSOR_ARROW
-		tooltip_text = ""
 		_queue_redraw_all()
 
 
@@ -586,19 +585,15 @@ func _gui_input(event: InputEvent) -> void:
 			hovered_prop = hit_prop
 			if not hit_shoji.is_empty():
 				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				tooltip_text = ""
 				if not motion_enabled:
 					_left_ajar = 1.0 if hit_shoji == "left" else 0.0
 					_right_ajar = 1.0 if hit_shoji == "right" else 0.0
 			elif not hovered_id.is_empty():
 				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				tooltip_text = ""
 			elif not hovered_prop.is_empty():
 				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				tooltip_text = String(PROPS[hovered_prop].tip)
 			else:
 				mouse_default_cursor_shape = Control.CURSOR_ARROW
-				tooltip_text = ""
 				if not motion_enabled:
 					_left_ajar = 0.0
 					_right_ajar = 0.0

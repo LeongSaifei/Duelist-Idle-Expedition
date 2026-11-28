@@ -35,9 +35,6 @@
 	"Drawer/Body/DrawerHeader/DrawerTitle": {
 		"text": "营建"
 	},
-	"Drawer/Body/DrawerHeader/DrawerClose": {
-		"tooltip_text": "收起（Esc）"
-	},
 	"Drawer/Body/ExpansionScroll/Expansion/Heading": {
 		"text": "营建"
 	},

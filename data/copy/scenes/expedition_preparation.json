@@ -2,9 +2,6 @@
 	"FullView/ArenaHost/Dashboard/MapView/EmptyState": {
 		"text": "尚无可前往的征途"
 	},
-	"FullView/ArenaHost/Dashboard/Footer": {
-		"tooltip_text": "拖动地图浏览，点选关卡"
-	},
 	"FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination/StageName": {
 		"text": "选择关卡"
 	},

@@ -18,8 +18,7 @@
 		"text": "开发工具"
 	},
 	"Navigation/Body/AdvancedToggle": {
-		"text": "开发者模式",
-		"tooltip_text": "开启后可调整天象和测试[[term:SETTLEMENT_NAME]]产出"
+		"text": "开发者模式"
 	},
 	"Main/Body/Pages/Display/Content/VisualHeading": {
 		"text": "画面"
@@ -40,12 +39,10 @@
 		"text": "帧率"
 	},
 	"Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps60": {
-		"text": "60",
-		"tooltip_text": "流畅模式（60 FPS）"
+		"text": "60"
 	},
 	"Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps30": {
-		"text": "30 节能",
-		"tooltip_text": "桌面节能模式（30 FPS）"
+		"text": "30 节能"
 	},
 	"Main/Body/Pages/Display/Content/Pinned/Copy/Title": {
 		"text": "窗口置顶"
@@ -55,12 +52,10 @@
 	},
 	"Main/Body/Pages/Display/Content/Pinned/DockPinned": {
 		"text": "[[term:SETTLEMENT_NAME]]",
-		"tooltip_text": "保持桌面底部[[term:SETTLEMENT_NAME]]条与悬浮窗置顶",
 		"accessibility_name": "[[term:SETTLEMENT_NAME]]条置顶"
 	},
 	"Main/Body/Pages/Display/Content/Pinned/Value": {
 		"text": "管理窗",
-		"tooltip_text": "保持管理窗口置顶显示",
 		"accessibility_name": "管理窗口置顶"
 	},
 	"Main/Body/Pages/Display/Content/Motion/Copy/Title": {
@@ -73,14 +68,12 @@
 		"text": "声音"
 	},
 	"Main/Body/Pages/Display/Content/VolumeRow/MuteButton": {
-		"tooltip_text": "静音 / 恢复",
 		"accessibility_name": "一键静音"
 	},
 	"Main/Body/Pages/Display/Content/VolumeRow/Title": {
 		"text": "主音量"
 	},
 	"Main/Body/Pages/Display/Content/VolumeRow/Slider": {
-		"tooltip_text": "调节全局音量",
 		"accessibility_name": "主音量"
 	},
 	"Main/Body/Pages/Display/Content/VolumeRow/Amount": {
@@ -94,20 +87,17 @@
 	},
 	"Main/Body/Pages/Display/Content/UiSfxRow/Value": {
 		"text": "微音效",
-		"tooltip_text": "开关按键、翻页、盖章和[[term:PAGE_SHORT/achievements]]提示音",
 		"accessibility_name": "界面微音效"
 	},
 	"Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio": {
 		"text": "环境声",
-		"tooltip_text": "开关风声、雨雪声和夜间虫鸣",
 		"accessibility_name": "四季环境声"
 	},
 	"Main/Body/Pages/Display/Content/LayoutHeader/LayoutHeading": {
 		"text": "窗口"
 	},
 	"Main/Body/Pages/Display/Content/LayoutHeader/ResetDefaultsButton": {
-		"text": "恢复默认偏好",
-		"tooltip_text": "恢复默认偏好（不影响存档）"
+		"text": "恢复默认偏好"
 	},
 	"Main/Body/Pages/Display/Content/Actions/ResetWindows": {
 		"text": "恢复窗口布局"
@@ -116,15 +106,13 @@
 		"text": "收为小悬浮窗"
 	},
 	"Main/Body/Pages/Display/Content/Actions/HideToTrayButton": {
-		"text": "隐藏到托盘",
-		"tooltip_text": "最小化至系统托盘"
+		"text": "隐藏到托盘"
 	},
 	"Main/Body/Pages/Almanac/Content/SummaryHeader/SummaryHeading": {
 		"text": "今日日期与天气"
 	},
 	"Main/Body/Pages/Almanac/Content/SummaryHeader/OpenAlmanacButton": {
-		"text": "完整[[term:PAGE_SHORT/almanac]]",
-		"tooltip_text": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]（7）"
+		"text": "完整[[term:PAGE_SHORT/almanac]]"
 	},
 	"Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box/Cadence": {
 		"text": "20 分/日"
@@ -139,8 +127,7 @@
 		"text": "天象校准"
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/EditorHeader/ResetClimateAuto": {
-		"text": "全部恢复自动",
-		"tooltip_text": "全部天象恢复自动"
+		"text": "全部恢复自动"
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/DateRow/Label": {
 		"text": "日期"
@@ -202,7 +189,6 @@
 		"text": "时刻"
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/CampTime/Slider": {
-		"tooltip_text": "预览天色（松手恢复）",
 		"accessibility_name": "[[term:SETTLEMENT_NAME]]时间"
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/CampTime/Time": {
@@ -215,22 +201,19 @@
 		"text": "当前进度"
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/ExportSaveButton": {
-		"text": "导出",
-		"tooltip_text": "导出 JSON 备份"
+		"text": "导出"
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/Sep1": {
 		"text": " "
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/ImportSaveButton": {
-		"text": "导入",
-		"tooltip_text": "导入 JSON（自动备份旧档）"
+		"text": "导入"
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/Sep2": {
 		"text": " "
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/OpenSaveDirButton": {
-		"text": "目录",
-		"tooltip_text": "打开存档目录"
+		"text": "目录"
 	},
 	"Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta": {
 		"text": "[[term:CAMPFIRE_NAME]] Lv.1 [[term:GUILD_NAME]] 1 人 第 1-1 关"
@@ -407,15 +390,13 @@
 		"text": "背景音乐"
 	},
 	"Main/Body/Pages/Display/Content/MusicRow/Slider": {
-		"accessibility_name": "背景音乐",
-		"tooltip_text": "调整配乐音量，调至零可关闭"
+		"accessibility_name": "背景音乐"
 	},
 	"Main/Body/Pages/Display/Content/MusicRow/Amount": {
 		"text": "100%"
 	},
 	"Main/Body/Pages/Display/Content/UiSfxRow/Battle": {
 		"text": "战斗声",
-		"accessibility_name": "战斗声",
-		"tooltip_text": "开关命中、倒地与战报音效"
+		"accessibility_name": "战斗声"
 	}
 }

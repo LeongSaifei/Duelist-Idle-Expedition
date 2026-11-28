@@ -2,9 +2,7 @@ extends "res://scripts/views/shared/character_browser.gd"
 ## Interactive roster specialization. Shared components own presentation;
 ## GameView/GameController own recruitment, growth, equipment and party commands.
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-static var ARMOR_TIP := GameText.residence_ui("roster_page.armor_tip")
 
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
@@ -306,7 +304,6 @@ func _build_residence_drawer() -> void:
 	drawer_close_btn.focus_mode = Control.FOCUS_NONE
 	drawer_close_btn.set_meta("ui_custom_audio", true)
 	drawer_close_btn.text = "×"
-	drawer_close_btn.tooltip_text = GameText.tooltips("roster_page.build_residence_drawer.drawer_close_btn")
 	drawer_close_btn.add_theme_font_size_override("font_size", 15)
 	drawer_close_btn.add_theme_stylebox_override("normal", UI.padded_ornament("473222d0", "7a583d", 4.0, 2.0, "plaque", false))
 	drawer_close_btn.add_theme_stylebox_override("hover", UI.padded_ornament("62452ff5", "a67c52", 4.0, 2.0, "plaque", false))
@@ -519,8 +516,6 @@ func _style_journal() -> void:
 		attributes.add_child(panel)
 		row.reparent(panel)
 		stat_rows.append(row)
-		row.tooltip_text = ARMOR_TIP if name=="DefRow" else row.get_node("Caption").text
-		panel.tooltip_text = row.tooltip_text
 		row.get_node("Caption").text = GameText.residence_ui("roster_page.style_journal.text") if name == "IntervalRow" else row.get_node("Caption").text
 		row.custom_minimum_size.y = 28
 		row.add_theme_constant_override("separation", 5)
@@ -1074,7 +1069,6 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	if owned:amounts[str(data.get("material","wood"))]=int(data.get("material_have",0))
 	balance.set_amounts(amounts)
 	var mat_name := str(ResourceText.NAMES.get(str(data.get("material","wood")),GameText.residence_ui("roster_page.present_growth.mat_name")))
-	var mat_have := ResourceText.compact_amount(int(data.get("material_have",0)))
 	if data.is_empty():
 		growth_readout.text=GameText.residence_ui("roster_page.present_growth.growth_readout_text");equipment_readout.text=GameText.residence_ui("roster_page.present_growth.equipment_readout_text")
 	else:
@@ -1092,14 +1086,12 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 			var cap := int(data.get("level_cap", 1))
 			var at_cap := bool(data.get("level_at_limit", false))
 			journal_cap_label.text = "/%d" % cap
-			ResourceTooltip.assign(journal_cap_label, GameText.tooltips("roster_page.present_growth.journal_cap_label", true) % [CopyFormat.level(cap), CopyFormat.level(level), ResourceText.compact_amount(gold)])
 			level_badge.add_theme_color_override("font_color", Color("f7c46a") if at_cap else Color("fae3a2"))
 	if equipment_scroll.get_child(0).has_node("Context"):
 		var e_ctx: Label = equipment_scroll.get_child(0).get_node("Context")
 		e_ctx.text = ""
 		e_ctx.visible = false
 		e_ctx.custom_minimum_size.y = 0.0
-		e_ctx.tooltip_text = GameText.tooltips("roster_page.present_growth.e_ctx") % [mat_name, mat_have]
 	if is_instance_valid(weapon_forge) and owned:
 		var m_gear := int(data.get("member", {}).get("gear", 0))
 		var m_cap := int(data.get("gear_cap", Data.MAX_GEAR))
@@ -1113,7 +1105,6 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 			inscription_bonus.text = String(ins.get("effect_text", ""))
 			inscription_bonus.visible = not inscription_bonus.text.is_empty()
 			inscription_bar.accessibility_name = inscription_label.text
-			inscription_bar.tooltip_text = GameText.tooltips("roster_page.present_growth.inscription_bar") if ins.is_empty() else GameText.tooltips("roster_page.inscription_bar.format") % [inscription_name, inscription_bonus.text]
 	_present_inline_stat_deltas(data)
 	_present_stat_grid(growth_stats,data,"level_growth");_present_stat_grid(equipment_stats,data,"gear_growth")
 	_present_equip_tiles(data)
@@ -1207,12 +1198,9 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 	for row in range(1,5):
 		var label: Label=grid.get_child(row*3+2)
 		label.add_theme_color_override("font_color",UI.GREEN if changes[row-1] else UI.MUTED)
-		label.tooltip_text=GameText.tooltips("roster_page.present_stat_grid.label") if not changes[row-1] else GameText.tooltips("roster_page.present_stat_grid.label_2") if row==4 else GameText.tooltips("roster_page.present_stat_grid")
 		label.mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(9).mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(12).mouse_filter=Control.MOUSE_FILTER_PASS
-	grid.get_child(9).tooltip_text=ARMOR_TIP
-	grid.get_child(12).tooltip_text=GameText.tooltips("roster_page.present_stat_grid_2")
 
 func _sync_growth_tab_icons(index: int) -> void:
 	if not is_instance_valid(journal_tabs) or journal_tabs.tab_count < 2:
@@ -1291,7 +1279,6 @@ func _refresh_action_costs() -> void:
 		# Material shortages already sit beside their price; camp-cap bar deduplicates verbose expansion prose.
 		var suppressed_by_cap: bool = str(entry[1]) == "upgrade" and cap_redirect_active
 		reason.visible = not suppressed_by_cap and not reason.source_text.is_empty() and not reason.source_text.begins_with("还差")
-		group.get_node("Action").tooltip_text = GameText.tooltips("detail.two_lines") % [preview.tooltip_text, reason.source_text] if not reason.source_text.is_empty() else preview.tooltip_text
 
 func _build_display() -> void:
 	var content := portrait_view.get_node("Content")
@@ -1356,8 +1343,6 @@ func _build_display() -> void:
 func _sync_identity() -> void:
 	if info_rail == null or sizing_info:return
 	sizing_info = true
-	portrait_view.subtitle.tooltip_text=portrait_view.subtitle.text
-	portrait_view.title.tooltip_text=GameText.tooltips("character.name") % [portrait_view.title.text, portrait_view.subtitle.text]
 	portrait_view.badge.add_theme_color_override("font_color", Color("b7d9a0") if portrait_view.badge.text == "已招募" else Color("ccb89a"))
 	for label in [portrait_view.title,portrait_view.subtitle]:
 		var font: Font=label.get_theme_font("font")
@@ -1452,7 +1437,6 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 		if is_zero_approx(delta):continue
 		parts.append(GameText.residence_ui("roster_page.present_growth_feedback_3")%[stat[1],delta] if stat[0]=="interval" else "%s %+d"%[stat[1],int(delta)])
 	feedback_label.text = parts[0]
-	feedback_label.tooltip_text=CopyFormat.join_meta(parts)
 	# Never display redundant text in ActionLedge; let calligraphy VFX + bamboo highlight tell the story cleanly.
 	feedback_label.hide()
 	feedback_timer.stop()

@@ -99,7 +99,6 @@ static func make_action_button(
 ) -> Button:
 	var btn := Button.new()
 	btn.text = title
-	btn.tooltip_text = tip
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.custom_minimum_size = Vector2(0, 24)

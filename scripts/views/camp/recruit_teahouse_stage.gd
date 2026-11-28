@@ -282,7 +282,6 @@ func clear_hover_state() -> void:
 	hovered_id = ""
 	_hovered_prop = ""
 	mouse_default_cursor_shape = Control.CURSOR_ARROW
-	tooltip_text = ""
 	if dirty:
 		_redraw_all()
 
@@ -557,32 +556,6 @@ func doorway_rect() -> Rect2:
 	return _prop_rect(38.0, 64.0, 78.0, 114.0)
 
 
-func _candidate_tooltip(cid: String) -> String:
-	if cid.is_empty() or not _entry_map.has(cid):
-		return ""
-	var entry: Dictionary = _entry_map[cid]
-	var h_name := String(entry.get("name", ""))
-	var h_job := String(entry.get("job", ""))
-	var mat_name := String(entry.get("material_name", ""))
-	var parts := PackedStringArray()
-	if not h_name.is_empty():
-		parts.append(h_name)
-	if not h_job.is_empty():
-		parts.append(h_job)
-	if not mat_name.is_empty():
-		parts.append(GameText.camp_ui("recruit_teahouse_stage.candidate_tooltip") % mat_name)
-	return CopyFormat.join_meta(parts)
-
-
-func _get_tooltip(at_position: Vector2) -> String:
-	var hit := _hit_candidate_at(at_position)
-	if not hit.is_empty():
-		return _candidate_tooltip(hit)
-	if _hit_prop_at(at_position) == "noren":
-		return GameText.camp_ui("recruit_teahouse_stage.get_tooltip")
-	return ""
-
-
 func _trigger_prop_easter_egg(prop: String) -> void:
 	if prop == "kettle":
 		_hearth_flare = 1.0
@@ -622,7 +595,6 @@ func _gui_input(event: InputEvent) -> void:
 			_hovered_prop = prop
 			var pointer := not hit.is_empty() or not prop.is_empty()
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if pointer else Control.CURSOR_ARROW
-			tooltip_text = _candidate_tooltip(hit) if not hit.is_empty() else (GameText.tooltips("recruit_teahouse_stage.gui_input.tooltip_text") if prop == "noren" else "")
 			if entered_noren and motion_enabled:
 				_noren_impulse = maxf(_noren_impulse, 0.35)
 			_sync_actor_lighting()

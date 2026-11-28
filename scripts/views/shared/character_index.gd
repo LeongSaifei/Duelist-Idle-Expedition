@@ -50,7 +50,6 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	card.apply_codex_skin()
 	card.caption.text = library.title(id)
 	card.recall_target = self
-	card.tooltip_text = GameText.tooltips("character.name") % [library.title(id), library.entries[id].name]
 	card.visible = visible_now
 	card.pressed.connect(func(): character_selected.emit(id))
 	cards[id] = card

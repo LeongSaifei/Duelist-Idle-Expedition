@@ -9,7 +9,6 @@ const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
@@ -592,7 +591,6 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.invite_tea_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_refresh_tag(host.invite_tea_btn)
 	host.invite_tea_btn.add_theme_color_override("font_color", Color("f7dd9c"))
-	host.invite_tea_btn.tooltip_text = CopyCatalog.CAMP["recruit_invite_tip"]
 	host.invite_tea_btn.pressed.connect(func():
 		host.sound_requested.emit("seal")
 		if host.teahouse_stage != null:
@@ -739,7 +737,6 @@ static func _create_wood_nav_button(host: Control, node_name: String, label_text
 	btn.set_meta("ui_custom_feedback", true)
 	btn.set_meta("ui_custom_audio", true)
 	btn.text = label_text
-	btn.tooltip_text = tip
 	btn.add_theme_font_size_override("font_size", 12)
 	_style_wood_plaque_button(host, btn)
 	return btn

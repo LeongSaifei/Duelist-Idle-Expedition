@@ -396,5 +396,7 @@
 	"camp_storehouse_stage.bays.dust.label": "[[term:RESOURCES/dust]]柜",
 	"camp_storehouse_stage.bays.ash.label": "[[term:RESOURCES/ash]]架",
 	"camp_storehouse_stage.bays.amber.label": "[[term:RESOURCES/amber]]架",
-	"camp_storehouse_stage.bays.metal.label": "[[term:RESOURCES/metals]]台"
+	"camp_storehouse_stage.bays.metal.label": "[[term:RESOURCES/metals]]台",
+	"camp_lobby_presenter.update_lobby_action.fallback_reason": "当前无法[[term:VERBS/recruit]]",
+	"camp_lobby_presenter.update_lobby_action.explanation_text": "[[term:PAGE_FULL/camp]]"
 }

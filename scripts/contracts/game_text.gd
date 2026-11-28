@@ -58,11 +58,6 @@ static func shop_bag_ui(key: String, keep_icons := false) -> String:
 	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
 
 
-static func tooltips(key: String, keep_icons := false) -> String:
-	const TEXT = preload("res://data/copy/tooltips.json")
-	return Glossary.resolve_copy(TEXT.data[key], keep_icons)
-
-
 static func almanac_ui(key: String) -> String:
 	const TEXT = preload("res://data/copy/almanac_ui.json")
 	return Glossary.resolve_copy(TEXT.data[key])

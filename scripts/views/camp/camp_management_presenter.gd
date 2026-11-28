@@ -3,9 +3,9 @@ extends RefCounted
 ## Snapshot presentation logic for CampManagement: expansion costs/capacity/results, storehouse cargo bays, bay plaques, courtyard tooltips, and ledger popover.
 ## Stateless static presenter operating on host: Control (zero RefCounted back-references).
 
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
@@ -104,7 +104,7 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 			label.text = host._number(amount)
 			var gap := maxi(0, amount - stock)
 			label.add_theme_color_override("font_color", ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
-			ResourceTooltip.assign(chip, GameText.tooltips("camp_management_presenter.present_costs.chip", true) % [host._number(gap), CopyFormat.resource_icon(key)] if gap > 0 else "")
+			ResourceTooltip.set_shortages(chip, {key: gap})
 
 	var reason: RichTextLabel = host.expansion.get_node("CampReason")
 	var action: Dictionary = camp.action
@@ -116,7 +116,6 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 	reason.visible = not capped and not bool(action.get("ok", false)) and not has_shortage
 	var reason_text := str(action.get("reason", "")) if reason.visible else ""
 	reason.set_description(reason_text)
-	reason.tooltip_text = reason_text
 
 
 static func _present_capacity(host: Control, snapshot: Dictionary, capped := false) -> void:
@@ -154,19 +153,11 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 		var title := caption.text
 		var val_col: Color = ESTATE_GOLD if bool(rising[key]) else ESTATE_IVORY
 		tile.get_node("Body/Value").add_theme_color_override("font_color", val_col)
-		var capacity_hint := GameText.tooltips("camp.capacity.full") if full else GameText.tooltips("detail.two_lines")
-		tile.tooltip_text = capacity_hint % [title, host._next(int(snapshot.get(entry[2], -1)))]
-		if key == "Party":
-			tile.tooltip_text += CopyCatalog.CAMP["party_cap_tip_fmt"] % [snapshot.get("party_cost", 0), snapshot.get("party_budget", 0)]
-		elif key == "Roster":
+		if key == "Roster":
 			var v_cnt: int = snapshot.get("lobby", []).size() if snapshot.has("lobby") else host._visitor_count
 			host._roster_can_recruit = (not full) and v_cnt > 0
 			tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if host._roster_can_recruit else Control.CURSOR_ARROW
 			tile.focus_mode = Control.FOCUS_ALL if host._roster_can_recruit else Control.FOCUS_NONE
-			if host._roster_can_recruit:
-				tile.tooltip_text += GameText.tooltips("camp_management_presenter.present_capacity")
-	host.capacity_grid.get_node("Training").tooltip_text = CopyCatalog.CAMP["level_cap_tip_fmt"] % snapshot.level_cap
-
 static func _present_visitors_status(host: Control, snapshot: Dictionary) -> void:
 	var count := int(snapshot.get("roster_count", 0))
 	var limit := int(snapshot.get("roster_limit", 4))
@@ -180,19 +171,12 @@ static func _present_visitors_status(host: Control, snapshot: Dictionary) -> voi
 		host.roster_cap_arrow.visible = full
 	if host.roster_cap_plaque != null:
 		host.roster_cap_plaque.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if full else Control.CURSOR_ARROW
-		var tip := GameText.camp_ui("camp_management_presenter.present_visitors_status.tip") % [count, limit]
-		if full:
-			tip += GameText.camp_ui("camp_management_presenter.present_visitors_status") + (GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2")) + "）"
-		else:
-			tip += GameText.camp_ui("camp_management_presenter.present_visitors_status_3") % (limit - count)
-		host.roster_cap_plaque.tooltip_text = tip
 	# Keep hidden backing label synced cleanly for any tooling/inspection
 	var parts := PackedStringArray()
 	if full:
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_4") % [count, limit])
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2"))
 	host.visitor_status.text = CopyFormat.join_meta(parts)
-	host.visitor_status.tooltip_text = host.roster_cap_plaque.tooltip_text if host.roster_cap_plaque != null else host.visitor_status.text
 
 
 static func _present_result(host: Control, snapshot: Dictionary) -> void:
@@ -248,10 +232,6 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 		host.gold_plaque.get_node("Body/Heading/Amount").text = ResourceText.compact_amount(gold_stock)
 		var g_rate: Label = host.gold_plaque.get_node("Body/Rate")
 		g_rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [gold_tick, period]
-		var gold_tip := CopyCatalog.camp_tooltip("gold_plaque_tip_fmt") % [host._number(gold_stock), period, gold_tick, CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS)]
-		ResourceTooltip.assign(host.gold_plaque, gold_tip)
-		if host.storehouse_stage != null:
-			host.storehouse_stage.set_bay_tooltip("gold", gold_tip)
 		_style_bay_plaque(host, host.gold_plaque, false)
 
 	# 2. Update the 7 material bay wooden tally plaques inside `materials` (all 6 Data.MATERIALS + metal)
@@ -296,18 +276,10 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.rate_text") if amount_val >= int(entry.cap) else GameText.camp_ui("camp_management_presenter.present_materials") % (float(entry.remaining) / 60.0) if int(entry.remaining) >= 60 else GameText.camp_ui("camp_management_presenter.present_materials_2") % int(entry.remaining)
 		else:
 			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [income_val, int(entry.period)] if income_val > 0 else "—"
-			rate.tooltip_text = CopyCatalog.CAMP["material_locked_tip"] if income_val <= 0 else rate.text
 			rate.mouse_filter = Control.MOUSE_FILTER_PASS
 		_style_bay_plaque(host, tile, inactive)
 		if id == "metal" and amount_val >= int(entry.cap):
 			rate.add_theme_color_override("font_color", Color("9fd8f5"))
-		var note := GameText.camp_ui("camp_management_presenter.present_materials.note") % [CopyFormat.duration_words(Data.METAL_PERIOD), int(snapshot.get("metal_cap", Data.METAL_CAP))] if id == "metal" else str(entry.get("note", ""))
-		var material_tip := GameText.tooltips("camp_management_presenter.present_materials.tile", true) % [CopyFormat.resource_icon("metals" if id == "metal" else id), host._number(amount_val), rate.text, note]
-		if inactive:
-			material_tip += GameText.tooltips("camp_management_presenter.present_materials")
-		ResourceTooltip.assign(tile, material_tip)
-		if host.storehouse_stage != null:
-			host.storehouse_stage.set_bay_tooltip(id, material_tip)
 	for tile in host.materials.get_children():
 		if not ids.has(str(tile.name)):
 			host.materials.remove_child(tile)

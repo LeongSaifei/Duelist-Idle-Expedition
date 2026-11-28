@@ -14,7 +14,6 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
@@ -165,7 +164,6 @@ class SmeltFlowBridge extends Control:
 
 		swap_btn = Button.new()
 		swap_btn.text = ""
-		swap_btn.tooltip_text = GameText.tooltips("forge_craft_chrome.init.swap_btn")
 		ForgeCraftChrome._setup_craft_button(swap_btn)
 		swap_btn.custom_minimum_size = Vector2(32, 32)
 		swap_btn.set_anchors_preset(Control.PRESET_CENTER)
@@ -361,9 +359,6 @@ class OilShelfBottleTile extends MotionGuard.HoverButton:
 
 ## ── 6. 药油铜釜：双队军旗一键涂抹牌（带胜场圆珠 + 现熬直涂态）───────────────────────
 class WarBannerOilTile extends MotionGuard.HoverButton:
-	func _make_custom_tooltip(for_text: String) -> Control:
-		return ResourceTooltip.for_owner(self, for_text)
-
 
 	var team_idx := 0
 	var team_label := GameText.forge_ui("forge_workshop.snapshot")

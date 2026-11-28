@@ -1,50 +1,38 @@
 extends Control
 ## Native tooltips with inline resource sprites and a plain-text tooltip property.
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MARKUP := &"resource_tooltip_markup"
 
 
-static func assign(owner: Control, template: String) -> void:
-	var body := Glossary.resolve_copy(template, true)
+## Only positive gaps in known resources can create a popup.
+static func set_shortages(owner: Control, shortages: Dictionary) -> void:
+	var lines := PackedStringArray()
+	for key in shortages:
+		var id := str(key)
+		var gap := int(shortages[key])
+		if gap > 0 and Glossary.is_known_resource(id):
+			lines.append(GameText.interface("resource_text.set_costs.hint") % [
+				CopyFormat.amount_exact(gap), CopyFormat.resource_icon(id),
+			])
+	var body := "\n".join(lines)
 	owner.tooltip_text = Glossary.resolve_copy(body)
-	if not body.contains("[[icon:"):
+	if body.is_empty():
 		owner.remove_meta(MARKUP)
 		return
+	owner.set_meta(MARKUP, body)
 	if owner.get_script() == null:
 		owner.set_script(load("res://scripts/views/shared/resource_tooltip.gd"))
-	owner.set_meta(MARKUP, body)
-
-
-static var _cost_name_pattern := _make_cost_name_pattern()
-
-
-static func _make_cost_name_pattern() -> RegEx:
-	var names := PackedStringArray()
-	for id in Glossary.RESOURCE_ORDER:
-		names.append("\\Q" + Glossary.resource_name(id).replace("\\E", "\\E\\\\E\\Q") + "\\E")
-	var options := "(?:" + "|".join(names) + ")"
-	return RegEx.create_from_string("(?<=\\d\\s)" + options + "|" + options + "(?=\\s*[+−]?\\d)")
-
-
-## For existing prices and shortages already formatted with resource names.
-static func mark_amounts(plain: String) -> String:
-	var body := plain
-	var matches := _cost_name_pattern.search_all(plain)
-	for index in range(matches.size() - 1, -1, -1):
-		var term := matches[index]
-		var id: String = Glossary.RESOURCES.find_key(term.get_string())
-		body = body.substr(0, term.get_start()) + "[[icon:%s]]" % id + body.substr(term.get_end())
-	return body
 
 
 static func for_owner(owner: Control, plain: String) -> Control:
 	var body := String(owner.get_meta(MARKUP, ""))
 	if Glossary.resolve_copy(body).strip_edges() != plain:
 		return null
-	return popup(owner, body)
+	return _popup(owner, body)
 
 
-static func popup(owner: Control, body: String) -> Control:
+static func _popup(owner: Control, body: String) -> Control:
 	if not body.contains("[[icon:"):
 		return null
 	var line = load("res://scripts/views/shared/resource_text.gd").new()

@@ -83,7 +83,6 @@ mouse_default_cursor_shape = 2
 icon = ExtResource("samurai_restore")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
-tooltip_text = "@copy"
 
 [node name="Extras" type="HBoxContainer" parent="Content/ActionRow"]
 layout_mode = 2
@@ -101,7 +100,6 @@ icon = ExtResource("samurai_previous")
 theme_override_constants/icon_max_width = 20
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "@copy"
 
 [node name="Playback" type="Button" parent="Content/Navigation"]
 layout_mode = 2
@@ -112,7 +110,6 @@ icon = ExtResource("samurai_pause")
 theme_override_constants/icon_max_width = 20
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "@copy"
 
 [node name="Page" type="Label" parent="Content/Navigation"]
 layout_mode = 2
@@ -128,7 +125,6 @@ item_count = 3
 popup/item_0/id = 0
 popup/item_1/id = 1
 popup/item_2/id = 2
-tooltip_text = "@copy"
 popup/item_0/text = "@copy"
 popup/item_1/text = "@copy"
 popup/item_2/text = "@copy"
@@ -143,7 +139,6 @@ theme_override_constants/icon_max_width = 20
 
 icon_alignment = 1
 expand_icon = true
-tooltip_text = "@copy"
 
 [node name="AnimationInfo" type="Label" parent="Content"]
 visible = false

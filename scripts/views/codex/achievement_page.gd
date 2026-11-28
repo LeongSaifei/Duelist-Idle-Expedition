@@ -1448,7 +1448,7 @@ func _build_card(row: Dictionary) -> void:
 	footer.add_theme_constant_override("separation", 6)
 	column.add_child(footer)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
-	reward.show_tooltips = false
+
 	reward.icon_extent = 15
 	reward.autowrap_mode = TextServer.AUTOWRAP_OFF
 	reward.max_lines_visible = 1

@@ -51,7 +51,7 @@ func run() -> void:
  await settle()
  check(not receipt.intro_playing and receipt.gold.text=="+366" and receipt.wood.text=="+366","intro settles at the exact credited values")
  for key in ["hide","ash","amber"]:
-  check(receipt.cards[key].get_node("Content/Amount").text=="+122" and receipt.cards[key].tooltip_text.contains("122"),"material card has its own name, icon and actual total: "+key)
+  check(receipt.cards[key].get_node("Content/Amount").text=="+122" and receipt.cards[key].tooltip_text.is_empty(),"material card has its own name, icon and actual total: "+key)
  fit(game,"normal receipt")
  await capture(game,"05-normal")
  game._close_modal();game.show_offline();await settle(2)
@@ -62,7 +62,7 @@ func run() -> void:
  game.refs.motion.set_pressed_no_signal(true);game._sync_portrait_playback()
  game.offline_reward=all_resources;game.show_offline();await settle()
  check(not receipt.intro_playing and receipt.gold.text=="+123B" and receipt.wood.text=="+98.7B","reduced motion immediately shows compact final totals")
- check(receipt.entries.size()==8 and receipt.cards.metals.tooltip_text=="秘银 +1" and receipt.cards.gold.tooltip_text.contains("123,456,789,012"),"all eight currencies are represented and large totals remain exact in tooltips")
+ check(receipt.entries.size()==8 and receipt.cards.metals.get_node("Content/Amount").text=="+1" and receipt.cards.gold.tooltip_text.is_empty(),"all eight currencies are represented without stock tooltips")
  var largest: Label=receipt.cards.iron.get_node("Content/Amount")
  check(largest.get_theme_font("font").get_string_size(largest.text,HORIZONTAL_ALIGNMENT_LEFT,-1,largest.get_theme_font_size("font_size")).x<=largest.size.x+1,"the longest exact six-digit total fits a four-column receipt")
  check(receipt.note.text.contains("8 小时") and receipt.note.text.contains("上限"),"cap reached is explained without inventing additional production")
@@ -82,7 +82,7 @@ func run() -> void:
  fit(game,"empty receipt")
  await capture(game,"07-empty")
  game.offline_reward={"seconds":90,"gold":0,"wood":0,"materials":["月石 +7"]};game.show_offline();await settle()
- check(receipt.entries.size()==1 and receipt.entries[0].name=="月石" and receipt.cards.extra_0.tooltip_text=="月石 +7","an unfamiliar resource is retained instead of dropped")
+ check(receipt.entries.size()==1 and receipt.entries[0].name=="月石" and receipt.cards.extra_0.get_node("Content/Amount").text=="+7","an unfamiliar resource is retained instead of dropped")
  game.refs.motion.set_pressed_no_signal(false);game._sync_portrait_playback()
  var next:=normal.duplicate(true);next.seconds+=1
  game.offline_reward=next;game.show_offline();await settle(3)
@@ -101,7 +101,7 @@ func run() -> void:
   var found:=false
   for entry in receipt.entries:
    var card: PanelContainer=receipt.cards[str(entry.id)]
-   found=found or card.tooltip_text==str(line)
+   found=found or (String(entry.name)+" "+card.get_node("Content/Amount").text)==str(line)
   check(found,"actual material payout is represented: "+str(line))
  game._close_modal();game.show_modal("普通说明","普通对话仍使用原来的正文与按钮。")
  check(game.refs.modal_body.visible and not receipt.visible and game.window_mode.dialog_canvas==game.window_mode.Layout.DIALOG_SIZE,"ordinary dialogs retain their original canvas and body")

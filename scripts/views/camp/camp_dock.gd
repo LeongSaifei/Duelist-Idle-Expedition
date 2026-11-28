@@ -5,7 +5,6 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const TOP := 32.0
 const RAIL := 0.0
@@ -649,8 +648,6 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	$Almanac/Summary/WeatherIcon.weather = int(conditions.weather)
 	$Almanac/Summary/Forecast.text = weather_name
 	$Almanac/Summary/Forecast.visible = false
-	var feels := Calendar.feels_like_at(temperature, wind, int(conditions.weather))
-	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
 	daylight = daylight_at(phase, sun_sr, sun_ss)
 	celestial = Calendar.celestial_at(day, season, current_minute)
 	celestial_vec = celestial.vector
@@ -664,27 +661,10 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
 	climate_blessing = Calendar.climate_blessing_at(day, season, int(conditions.weather), current_minute, active_festival_id, active_event_id)
-	var extra_hint := ""
 	var occ_name := String(conditions.get("occasion_name", ""))
-	if not occ_name.is_empty():
-		var occ_prefix := GameText.camp_ui("camp_dock.sync_daylight.occ_prefix") if String(conditions.get("occasion_kind", "")) == "festival" else GameText.camp_ui("camp_dock.sync_daylight")
-		var occ_desc := String((conditions.get("festival", {}) if String(conditions.get("occasion_kind", "")) == "festival" else conditions.get("special_event", {})).get("desc", ""))
-		extra_hint += "\n%s：%s" % [occ_prefix, occ_name]
-		if not occ_desc.is_empty():
-			extra_hint += "（%s）" % occ_desc
-	else:
-		var next_fest := _next_festival_hint(day)
-		if not next_fest.is_empty():
-			extra_hint += "\n%s" % next_fest
-	var bl_title := String(climate_blessing.get("title", ""))
-	if not bl_title.is_empty():
-		extra_hint += GameText.camp_ui("camp_dock.sync_daylight_2") % [bl_title, String(climate_blessing.get("short", ""))]
-	var ph_tag := String(phenomena.get("highlight_tag", ""))
-	if not ph_tag.is_empty():
-		extra_hint = CopyFormat.meta(extra_hint, ph_tag)
+	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
 	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
 	nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
-	nav.almanac.tooltip_text = GameText.tooltips("camp_dock.sync_daylight.nav_almanac") % [String(conditions.get("date_label", "")), term_name, moon_name, temperature, feels, weather_name, extra_hint]
 	$Almanac/Summary/WeatherIcon.night = daylight.x >= 0.5
 	_sync_occasion_badge()
 	_arrange_top_left()
@@ -743,23 +723,6 @@ func _sync_villagers_env(snap := false) -> void:
 			eff_frost, int(conditions.get("weather", 0)),
 			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0))
 		)
-
-
-func _next_festival_hint(day_num: int) -> String:
-	var year_day := posmod(maxi(1, day_num) - 1, Calendar.DAYS_PER_YEAR) + 1
-	var best_delta := Calendar.DAYS_PER_YEAR + 1
-	var best_name := ""
-	for spec: Dictionary in Calendar.FESTIVALS:
-		var f_yd := int(spec.season) * Calendar.DAYS_PER_SEASON + int(spec.day)
-		var delta := f_yd - year_day
-		if delta <= 0:
-			delta += Calendar.DAYS_PER_YEAR
-		if delta < best_delta:
-			best_delta = delta
-			best_name = String(spec.name)
-	if best_name.is_empty():
-		return ""
-	return GameText.camp_ui("camp_dock.next_festival_hint") % [best_name, best_delta]
 
 
 func _ensure_occasion_badge() -> void:
@@ -876,31 +839,18 @@ func _sync_facility_lighting() -> void:
 	_sync_resource_colors()
 	queue_redraw()
 
-func set_camp_progress(fraction: float, remaining := 0.0, yield_hint := "") -> void:
+func set_camp_progress(fraction: float) -> void:
 	var clamped := clampf(fraction, 0.0, 1.0)
 	if not is_equal_approx(camp_progress_fraction, clamped):
 		camp_progress_fraction = clamped
 		queue_redraw()
-	if refs.has("camp_shortcut"):
-		var seconds := ceili(maxf(0.0, remaining))
-		if yield_hint.is_empty():
-			refs.camp_shortcut.tooltip_text = GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut") % seconds if seconds > 0 else GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut_2")
-		else:
-			refs.camp_shortcut.tooltip_text = GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut_3") % [seconds, yield_hint]
 
-func set_expedition_status(active: bool, settled: bool, fraction := -1.0, hint := "") -> void:
+func set_expedition_status(active: bool, settled: bool, fraction := -1.0) -> void:
 	var measured := clampf(fraction, 0.0, 1.0) if active and is_finite(fraction) and fraction >= 0.0 else -1.0
 	var changed := expedition_active != active or expedition_settled != settled or not is_equal_approx(expedition_fraction, measured)
 	expedition_active = active
 	expedition_settled = settled and not active
 	expedition_fraction = measured
-	if nav.has("expedition"):
-		if expedition_active:
-			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition") % hint if not hint.is_empty() else GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_2")
-		elif expedition_settled:
-			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_3")
-		else:
-			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_4")
 	if changed:
 		queue_redraw()
 
@@ -961,7 +911,6 @@ func _ensure_extra_resources() -> void:
 			label.theme_type_variation = "CaptionLabel"
 			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			UI.apply_sky_ink(label, UI.SKY_INK, 12)
-			label.tooltip_text = String(entry.tip)
 			label.set_meta("dock_ref", key)
 			label.set_meta("game_ref", key)
 			label.visible = BASE_RESOURCES.has(key)
@@ -969,7 +918,6 @@ func _ensure_extra_resources() -> void:
 			refs[key] = label
 			var rect := UI.icon_rect(String(entry.icon), 16, &"light", false)
 			rect.name = key.capitalize() + "Icon"
-			rect.tooltip_text = String(entry.tip)
 			rect.set_meta("dock_ref", icon_key)
 			rect.set_meta("game_ref", icon_key)
 			rect.visible = BASE_RESOURCES.has(key)
@@ -1477,14 +1425,9 @@ func present_resources(snapshot: Dictionary) -> void:
 		var is_base := BASE_RESOURCES.has(key)
 		var label: Label = refs[key]
 		label.text = compact_amount(amount)
-		var exact := str(amount)
 		if key == "metals":
 			label.text += "/" + compact_amount(mat_cap)
-			exact += "/" + str(mat_cap)
 			_materials_mithril_full = mat_cap > 0 and amount >= mat_cap
-		var hint := GameText.camp_ui("camp_dock.present_resources.hint") % [entry.tip, exact]
-		label.tooltip_text = hint
-		refs[key + "_icon"].tooltip_text = hint
 		if is_base:
 			label.visible = amount > 0
 			refs[key + "_icon"].visible = amount > 0
@@ -1495,7 +1438,7 @@ func present_resources(snapshot: Dictionary) -> void:
 			if amount > 0:
 				_materials_stocked_count += 1
 			if is_instance_valid(_topbar_ribbons):
-				_topbar_ribbons.update_material_row(key, label.text, amount, hint)
+				_topbar_ribbons.update_material_row(key, label.text, amount)
 	if is_instance_valid(_topbar_ribbons):
 		_topbar_ribbons.sync_materials_widths()
 	_arrange_resources()
@@ -1605,14 +1548,6 @@ func _sync_teru_bozu_visual() -> void:
 	var active_mode := calendar.prayer_mode if (not calendar.prayer_mode.is_empty() and calendar.prayer_target_day >= cur_day) else ""
 	if is_instance_valid(building_fx) and building_fx.has_method("set_prayer_mode"):
 		building_fx.set_prayer_mode(active_mode)
-	if is_instance_valid(teru_bozu_hit):
-		match active_mode:
-			"sunny":
-				teru_bozu_hit.tooltip_text = CopyCatalog.ALMANAC["teru_sunny_tip"]
-			"rainy":
-				teru_bozu_hit.tooltip_text = CopyCatalog.ALMANAC["teru_rainy_tip"]
-			_:
-				teru_bozu_hit.tooltip_text = CopyCatalog.ALMANAC["teru_idle_tip"]
 
 
 func set_weather_prayer(mode: String) -> void:
@@ -1793,9 +1728,6 @@ func _style_chrome() -> void:
 		button.add_theme_constant_override("icon_max_width", 16)
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		UI.set_icon_surface(button, &"dark_color")
-	if is_instance_valid(refs.compact_dock):
-		refs.compact_dock.tooltip_text = GameText.tooltips("camp_dock.style_chrome.refs_compact_dock")
-
 func _draw_chevron_on(target: CanvasItem, cx: float, cy: float, col: Color) -> void:
 	target.draw_line(Vector2(cx - 1.8, cy - 3.0), Vector2(cx + 1.2, cy), col, 1.25, true)
 	target.draw_line(Vector2(cx + 1.2, cy), Vector2(cx - 1.8, cy + 3.0), col, 1.25, true)

@@ -69,7 +69,6 @@ accessibility_name = "@copy"
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(30, 28)
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Today" type="Button" parent="Body/Cards/Month/Content/Nav"]
 mouse_default_cursor_shape = 2
@@ -81,7 +80,6 @@ accessibility_name = "@copy"
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(30, 28)
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Seasons" type="HBoxContainer" parent="Body/Cards/Month/Content"]
 theme_override_constants/separation = 8

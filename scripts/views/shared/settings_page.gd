@@ -457,7 +457,6 @@ func show_volume(percent: int) -> void:
 	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node("MuteButton")
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
-	mute_btn.tooltip_text = GameText.tooltips("settings_page.show_volume.mute_btn") if vol <= 0 else GameText.tooltips("settings_page.show_volume")
 
 
 ## Refreshes the `60 | 30 节能` segmented FPS control without emitting `fps_chosen`.
@@ -548,7 +547,6 @@ func _setup_ledger_chrome() -> void:
 		button.set_meta("ui_custom_audio", true)
 		button.toggle_mode = true
 		button.text = SECTIONS[i].title
-		button.tooltip_text = SECTIONS[i].tip
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		UI.button_icon(button, SECTIONS[i].icon, 18)
 		button.pressed.connect(select_section.bind(i))
@@ -704,7 +702,6 @@ func _setup_pages() -> void:
 	badge.draw.connect(func():
 		if badge.size.y > 20.0:
 			badge.draw_rect(Rect2(0.0, 12.0, 1.0, badge.size.y - 24.0), Color(0.35, 0.26, 0.17, 0.16)))
-	badge.tooltip_text = GameText.tooltips("settings_page.setup_pages.badge")
 	almanac.get_node("Summary/WeatherBadge/Box/Cadence").add_theme_color_override("font_color", UI.MUTED)
 	var blessing_lbl: Label = almanac.get_node("BlessingLine")
 	var bl_pad := StyleBoxEmpty.new()
@@ -1503,7 +1500,6 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		row.get_node("Amount").text = _amount_text(channel, amount)
 		var automatic: Button = row.get_node("Auto")
 		automatic.set_pressed_no_signal(not overrides.has(channel))
-		automatic.tooltip_text = GameText.tooltips("settings_page.show_atmosphere.automatic") if overrides.has(channel) else GameText.tooltips("settings_page.show_atmosphere.automatic_2")
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 

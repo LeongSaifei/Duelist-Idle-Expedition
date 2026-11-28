@@ -3,7 +3,6 @@ extends RefCounted
 ## Roster grid filtering/sorting, Residence Hall partitioning, hero detail sheet, and gear growth presenter.
 ## Stateless collaborator operating on ResidencePage (zero RefCounted back-references).
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -42,19 +41,8 @@ static func card_status(presentation: Dictionary, state: String, data: Dictionar
 			return GameText.residence_ui("roster_page_presenter.card_status_3") if not data.is_empty() else ""
 
 
-static func card_hint(state: String, data: Dictionary) -> String:
-	match state:
-		"unimplemented":
-			return CopyCatalog.HELP["unimplemented_preview"]
-		"locked":
-			return String(data.get("unlock_text", GameText.residence_ui("roster_page_presenter.card_hint")))
-		_:
-			return ""
-
-
 static func bind_availability(button: Button, reason: Control, result: Dictionary) -> void:
 	button.disabled = not result.ok
-	button.tooltip_text = str(result.reason)
 	reason.text = str(result.reason)
 
 
@@ -79,16 +67,6 @@ static func refresh_roster(view: Control) -> void:
 		button.owned = owned
 		button.preview.modulate = view.LOCKED_TINT if not state.is_empty() else Color.WHITE
 		button.cover.modulate = button.preview.modulate
-		if not member_id.is_empty():
-			var row: Dictionary = data.get("hero", {})
-			button.tooltip_text = GameText.tooltips("roster_page_presenter.button.format") % [
-				String(row.get("name", title)),
-				String(row.get("job", "")),
-				String(row.get("detail", "")),
-				"" if state.is_empty() else "\n" + card_hint(state, data),
-			]
-		else:
-			button.tooltip_text = GameText.tooltips("roster.member") % [title, group, view.character_library.entries[visual_id].name]
 		button.set_pressed_no_signal(view.selected_visual == visual_id)
 		var haystack: String = title + group + str(visual_id)
 		if not member_id.is_empty():
@@ -119,7 +97,6 @@ static func refresh_roster(view: Control) -> void:
 	refs.roster_empty.visible = false
 	refs.roster_empty.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_empty_text")
 	refs.roster_count.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_count_text") % count
-	refs.roster_count.tooltip_text = GameText.tooltips("roster_page_presenter.refresh_roster.refs_roster_count") % [count, view.roster_cards.size()]
 	refs.roster_count.mouse_filter = Control.MOUSE_FILTER_PASS
 	refs.roster_browser.update_page_number(view.selected_visual)
 
@@ -209,7 +186,6 @@ static func refresh_details(view: Control) -> void:
 		refs.hero_reason.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text")
 		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text")
 		refs.upgrade.disabled = true
-		refs.upgrade.tooltip_text = CopyCatalog.HELP["unimplemented_preview"]
 		return
 	view.selected_hero = str(view.visual_members[view.selected_visual])
 	var data: Dictionary = presentation.members[view.selected_hero]
@@ -238,7 +214,6 @@ static func refresh_details(view: Control) -> void:
 		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.card_status_2")
 		refs.upgrade.icon = null
 		refs.upgrade.disabled = true
-		refs.upgrade.tooltip_text = String(data.unlock_text)
 		refs.upgrade_preview.text = ""
 		refs.hero_reason.text = CopyFormat.meta(String(data.unlock_text), String(data.unlock_hint))
 		return
@@ -259,8 +234,6 @@ static func refresh_equipment(view: Control) -> void:
 	refs.roster_browser._sync_identity()
 	refs.upgrade_preview.set_value(refs.upgrade_preview.text)
 	refs.hero_reason.set_value(refs.hero_reason.text)
-	ResourceTooltip.assign(refs.upgrade, GameText.tooltips("upgrade.preview", true) % [
-		ResourceTooltip.mark_amounts(refs.hero_reason.source_text), refs.upgrade_preview.source_text])
 	var id := str(view.visual_members.get(view.selected_visual, ""))
 	var data: Dictionary = presentation.members.get(id, {})
 	refs.gear_panel.visible = bool(data.get("owned", false))

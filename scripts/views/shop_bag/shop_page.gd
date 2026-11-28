@@ -6,7 +6,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据 + 一键清冗余珍玩
 ## 左侧始终流畅推镜留出掌柜阿铃与实时昼夜窗景，营造「掌柜在旁、案台在前」的沉浸町家氛围。
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -104,7 +103,6 @@ func _build_ui() -> void:
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
 	back_to_camp_btn.text = GameText.shop_bag_ui("shop_page.build_ui.back_to_camp_btn_text")
-	back_to_camp_btn.tooltip_text = GameText.tooltips("shop_page.build_ui.back_to_camp_btn")
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	CraftButtons.style_return_pass(back_to_camp_btn)
@@ -577,11 +575,10 @@ func _configure_seal(label: String, enabled: bool, cost_text: String, reason: St
 	var details := cost_text
 	if blocked:
 		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
-	details = ResourceTooltip.mark_amounts(details)
+	details = ResourceText.mark_amounts(details)
 	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
 	ledge_cost.set_description(details)
 	ledge_cost.visible = not details.is_empty()
-	ResourceTooltip.assign(primary_seal_btn, details)
 
 
 ## ── 1. 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四漆座并列 + 手摇招财福铃 ─────────
@@ -692,8 +689,6 @@ func _fill_daily_stall() -> void:
 	bell_btn.motion_enabled = motion_enabled
 	bell_btn.disabled = not bool(restock.get("ok", false))
 	bell_btn.cost_text = GameText.shop_bag_ui("shop_page.fill_daily_stall.bell_btn_cost_text", true) % [int(restock.get("cost", 0)), int(restock.get("used", 0)), int(restock.get("max", 5))]
-	var bell_hint: String = String(restock.get("reason", "")) if bell_btn.disabled else CopyCatalog.SHOP["restock_tip"]
-	ResourceTooltip.assign(bell_btn, "%s\n%s" % [ResourceTooltip.mark_amounts(bell_hint), bell_btn.cost_text])
 	bell_btn.pressed.connect(func():
 		bell_btn.ring()
 		sound_requested.emit("lucky_bell")
@@ -1048,7 +1043,6 @@ func _fill_sell_counter() -> void:
 	if dup_cnt > 0:
 		var dup_btn := Button.new()
 		dup_btn.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.dup_btn_text") % dup_gold
-		dup_btn.tooltip_text = CopyCatalog.SHOP["sell_duplicates_fmt"] % dup_cnt
 		ForgeButtons.style_quiet_salvage(dup_btn, false)
 		UI.button_icon(dup_btn, UI.resource_symbol("gold"), 14)
 		dup_btn.pressed.connect(func():
@@ -1126,11 +1120,11 @@ func _fill_caravan_stall() -> void:
 		title_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.INK)
 		col.add_child(title_l)
 
-		var reward_copy := ResourceTooltip.mark_amounts("+%s" % String(raw.get("reward_text", "")))
+		var reward_copy := ResourceText.mark_amounts("+%s" % String(raw.get("reward_text", "")))
 		var reward_line := ResourceText.description_label(reward_copy, UI.MUTED if bought else UI.GREEN, 12)
 		col.add_child(reward_line)
 
-		var cost_copy := ResourceTooltip.mark_amounts(String(raw.get("cost_text", "")))
+		var cost_copy := ResourceText.mark_amounts(String(raw.get("cost_text", "")))
 		var cost_line := ResourceText.description_label(cost_copy, UI.MUTED)
 		col.add_child(cost_line)
 
@@ -1144,7 +1138,7 @@ func _fill_caravan_stall() -> void:
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 3)
 	strip.add_child(sv)
-	var reward_copy := ResourceTooltip.mark_amounts(String(cur.get("reward_text", "")))
+	var reward_copy := ResourceText.mark_amounts(String(cur.get("reward_text", "")))
 	var heading := ResourceText.description_label(CopyFormat.meta(String(cur.get("title", "")), "+%s" % reward_copy), UI.INK, 13)
 	heading.role = &"heading"
 	sv.add_child(heading)
@@ -1159,7 +1153,7 @@ func _fill_caravan_stall() -> void:
 	var bought_n := (_camp_hub.get("caravan_bought", []) as Array).size()
 	var btn_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if cur_bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt_2") % String(cur.get("cost_text", "")) if cur_id == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_5") % String(cur.get("cost_text", "")))
 	var cost_line := GameText.shop_bag_ui("shop_page.fill_caravan_stall.cost_line") % [bought_n, offers.size()]
-	var payment := ResourceTooltip.mark_amounts(String(cur.get("cost_text", "")))
+	var payment := ResourceText.mark_amounts(String(cur.get("cost_text", "")))
 	if not cur_bought and not payment.is_empty():
 		cost_line = CopyFormat.meta(payment, cost_line)
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():

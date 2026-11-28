@@ -86,8 +86,6 @@ func configure_artifact(
 	artifact_variant = variant
 	inlay_icon = icon_tex
 	cost_items = costs.duplicate(true)
-	# Zero duplicate OS native tooltips: all hover signifiers render via the crisp custom Cost Chip slip!
-	tooltip_text = ""
 	_sync_process()
 	queue_redraw()
 

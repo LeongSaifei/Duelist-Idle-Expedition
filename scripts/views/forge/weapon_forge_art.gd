@@ -3,7 +3,6 @@ extends Control
 ## Displays exact 2x nearest-neighbor 96x56 class weapons from weapons_atlas.png inside a
 ## dark cedar hearth niche, with 10 embossed forged brass rivets replacing flat progress bars.
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
@@ -65,9 +64,7 @@ func present(visual_id: String, job_name: String, level: int, cap: int, mat_name
 	gear_cap = maxi(1, cap)
 	material_name = mat_name
 	weapon_title = _title_for(archetype, job_name, gear_level)
-	var material_key: Variant = Glossary.RESOURCES.find_key(material_name)
-	var material_tip := material_name if material_key == null else CopyFormat.resource_icon(String(material_key))
-	ResourceTooltip.assign(self, GameText.tooltips("weapon_forge_art.present.tooltip_text", true) % [weapon_title, CopyFormat.level(gear_level), gear_cap, material_tip])
+
 	if prev_vid != visual_id:
 		_forge_flash = 0.0
 	elif gear_level == prev_lvl + 1 and motion_enabled:
@@ -232,7 +229,3 @@ func _draw() -> void:
 			# Dim hollow un-forged socket
 			draw_rect(Rect2(cx_p - 3.0, rcy - 3.0, 6.0, 6.0), Color("d5c6a8"))
 			draw_rect(Rect2(cx_p - 3.0, rcy + 2.0, 6.0, 1.0), Color(1.0, 0.98, 0.92, 0.50))
-
-
-func _make_custom_tooltip(for_text: String) -> Control:
-	return ResourceTooltip.for_owner(self, for_text)

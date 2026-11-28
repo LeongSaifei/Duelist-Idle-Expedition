@@ -388,12 +388,12 @@ func _panel_is_mounted(tree: SceneTree, check: Callable) -> void:
 	var first_action: Button = first_card.get_child(-1)
 	var first_id: String = game.presentation.lobby[0].id
 	var unavailable: Dictionary = game.presentation.members[first_id].actions.recruit
-	check.call(first_action.disabled and first_action.tooltip_text == str(unavailable.reason), "lobby: an unaffordable recruit is disabled with the model's actual reason")
+	check.call(first_action.disabled and first_action.tooltip_text.is_empty(), "lobby: an unaffordable recruit is disabled without a button tooltip")
 	model.state.gold = 100000
 	game.render(model.snapshot())
 	check.call(game.lobby_rows.get_child(0) == first_card and not first_action.disabled, "lobby: new funds enable recruitment without rebuilding or shifting the candidate card")
 	model.state.gold = 0
 	game.render(model.snapshot())
-	check.call(first_action.disabled and first_action.tooltip_text.contains("金币"), "lobby: spending funds disables an unchanged candidate and refreshes the shortage hint")
+	check.call(first_action.disabled and first_action.tooltip_text.is_empty(), "lobby: spending funds disables an unchanged candidate without a button tooltip")
 	game.queue_free()
 	await tree.process_frame

@@ -6,7 +6,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
@@ -61,7 +60,6 @@ static func _build_team_picker(host: Control) -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.text = ""
-		button.tooltip_text = GameText.tooltips("expedition_formation_presenter.build_team_picker.button") % Glossary.team_name(i)
 
 		var empty  := StyleBoxEmpty.new()
 		var hov := UI.make_box(Color("e5d8bc", 0.56), Color.TRANSPARENT, 2)
@@ -103,7 +101,6 @@ static func _build_team_picker(host: Control) -> void:
 	host.roster_pill_button = roster_pack.button
 	host._roster_pill_icon = roster_pack.icon
 	host._roster_pill_label = roster_pack.label
-	host.roster_pill_button.tooltip_text = GameText.tooltips("expedition_formation_presenter.build_team_picker.host_roster_pill_button")
 	host.roster_pill_button.pressed.connect(host.toggle_dual_roster)
 	host.team_picker.add_child(host.roster_pill_button)
 
@@ -247,8 +244,6 @@ static func _refresh_team_oil_button(host: Control) -> void:
 			host._oil_pill_label.add_theme_color_override("font_color", Color("72e0a8") if dark else UI.GREEN)
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = true
-		host.oil_button.tooltip_text = CopyCatalog.EXPEDITION["oil_active_tip_fmt"] % [
-			Glossary.team_name(host.selected_team), active_name, String(entry.get("effect_text", "")), charges]
 	else:
 		host.oil_button.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
 		if host._oil_pill_icon != null:
@@ -258,7 +253,6 @@ static func _refresh_team_oil_button(host: Control) -> void:
 			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = false
-		host.oil_button.tooltip_text = CopyCatalog.EXPEDITION["oil_empty_tip"]
 	if host.oil_slip != null and host.oil_slip.visible:
 		host.oil_slip.present(forge_snap, host.selected_team)
 
@@ -358,7 +352,6 @@ static func _refresh_team_charm_button(host: Control) -> void:
 		tip_lines.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_4") + " / ".join(active_parts))
 	if owned_total > 0:
 		tip_lines.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_5") % owned_total)
-	host.charm_prep_button.tooltip_text = "\n".join(tip_lines)
 
 
 static func _draw_team_icon_overlay(host: Control, overlay: Control, team_idx: int) -> void:
@@ -410,7 +403,6 @@ static func _refresh_team_icons(host: Control) -> void:
 		host._team_icon_rects[i].modulate.a = 1.0 if active else 0.78
 		if i < host._team_overlay_nodes.size():
 			host._team_overlay_nodes[i].queue_redraw()
-		var tname  := Glossary.team_name(i)
 		var count  := 0
 		var cap  := 5
 		if i < teams.size() and teams[i] is Dictionary:
@@ -424,7 +416,6 @@ static func _refresh_team_icons(host: Control) -> void:
 			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_2")
 		elif active:
 			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_3")
-		host.team_cards[i].tooltip_text = GameText.tooltips("expedition_formation_presenter.refresh_team_icons") % [tname, count, cap, state_note]
 
 
 static func _on_team_card_pressed(host: Control, index: int) -> void:
@@ -559,17 +550,14 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		card.set_cover("")
 		card.caption.text = str(entry.get("name", "＋"))
 		card.status.text = ""
-		card.tooltip_text = GameText.tooltips("expedition_formation_presenter.present_party.card") % [i + 1, card.slot_role]
 		if not entry.is_empty():
 			card.set_cover(entry.visual)
 			card.status.text = "Lv.%d" % entry.level
-			card.tooltip_text = GameText.tooltips("expedition_formation_presenter.present_party.card_2") % [entry.name, entry.level, entry.job, card.slot_role]
 		card._arrange()
 	host.party_count.text = "%d / %d%s" % [entries.size(), limit, GameText.battle_ui("expedition_formation_presenter.present_party.host_party_count_text") if locked else ""]
 	host.party_empty.visible = entries.is_empty()
 	host.party_grid.visible = limit > 0
 	host.team_button.disabled = locked
-	host.team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if locked else ""
 	_refresh_team_icons(host)
 	host._arrange()
 	host._refresh_buttons()

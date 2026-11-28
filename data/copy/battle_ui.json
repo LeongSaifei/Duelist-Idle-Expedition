@@ -437,5 +437,6 @@
 	"config.open_map.name": "开放 15x10",
 	"sim.validate_placements": "%s 的中心超出地图范围",
 	"sim.validate_placements_2": "%s 的中心位于不可通行区域",
-	"sim.validate_placements_3": "%s 的固定点只允许法师或射手"
+	"sim.validate_placements_3": "%s 的固定点只允许法师或射手",
+	"expedition_formation.present.member_summary": "%s %d级%s\n%s"
 }

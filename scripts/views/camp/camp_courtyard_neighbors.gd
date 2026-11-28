@@ -13,7 +13,6 @@ signal npc_interact_requested(npc_id: String, verb: String)
 signal codex_jump_requested(npc_id: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
@@ -262,10 +261,6 @@ func _sync_actor_states() -> void:
 		if is_instance_valid(p):
 			p.set_sleeping(asleep)
 			p.set_occasion(occ)
-		var hit: Control = a.hit_ctrl
-		if is_instance_valid(hit):
-			var nm := String(CampNpcs.npc_of(nid).get("name", ""))
-			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [nm, GameText.tooltips("camp_courtyard_neighbors.sync_actor_states.hit") if asleep else String(sched.activity)]
 	_sync_social_pairs()
 
 
@@ -411,9 +406,7 @@ func _rebuild_cast_if_needed() -> void:
 		hit.name = "CourtyardHit_" + nid
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
 		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var nm := String(CampNpcs.npc_of(nid).get("name", ""))
 		var sched := CampNpcs.current_schedule_for(nid, env_context, daylight)
-		hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [nm, String(sched.activity)]
 		hit.mouse_entered.connect(func():
 			hovered_npc_id = nid
 			if is_instance_valid(_overlay):

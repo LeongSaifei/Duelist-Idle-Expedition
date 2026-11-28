@@ -51,7 +51,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	model.member_by_id("knight").level=5
 	game.render(model.snapshot())
 	check.call(card.status.text.begins_with("Lv.5") and card.level_badge.number.text=="5", "roster: same-width level updates immediately refresh the visible card badge")
-	check.call(not browser.feedback_label.visible and browser.feedback_label.tooltip_text.contains("5") and hall.has_active_celebration(), "roster: an actual level increase triggers celebration VFX while hiding duplicate text feedback")
+	check.call(not browser.feedback_label.visible and browser.feedback_label.tooltip_text.is_empty() and hall.has_active_celebration(), "roster: an actual level increase triggers celebration VFX while hiding duplicate text feedback")
 	# R2 & R4: Click reaction scale consistency across wide-attack heroes & Marksman, plus 5x2 layout & transition settle.
 	game._filter_roster(0)
 	game._select_hero("ranger")

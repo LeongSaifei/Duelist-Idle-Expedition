@@ -95,7 +95,7 @@ func run() -> void:
  for index in [0,1]:
   var id: String=Expedition.stage_id_at(index);provider.request_stage(id);await settle()
   check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition.stage_name.text.contains(str(game.expedition._selected_details.get("label",""))),"departure stays visible and follows the selected stage")
-  check(game.expedition.stage_name.tooltip_text==str(game.expedition._selected_details.get("terrain_name","")),"stage hover shows the terrain without repeating the visible stage or team")
+  check(game.expedition.stage_name.tooltip_text.is_empty(),"stage name has no terrain tooltip")
   var map=game.expedition.map_view
   var fits:=true
   for marker in map.markers:
@@ -104,7 +104,7 @@ func run() -> void:
     fits=fits and marker.position.y>=-1 and marker.get_rect().end.y<=map.size.y+1
   check(fits,"visible route landmarks and their labels fit vertically")
  var footer: Control=game.expedition.preparation_row.get_parent()
- check(footer.is_visible_in_tree() and footer.tooltip_text.contains("点选关卡") and footer.tooltip_text.contains("拖动地图"),"standard map exposes selection and drag guidance in the bottom bar tooltip")
+ check(footer.is_visible_in_tree() and footer.tooltip_text.is_empty(),"standard map footer has no tooltip")
  check(game.expedition.map_view.size.y>=game.expedition.map_view.custom_minimum_size.y and viewport.encloses(game.expedition.start_button.get_global_rect()),"standard route guidance fits without clipping its text, map or departure action")
  var before:=model.state.duplicate(true)
  await activate(game.expedition.team_button)
@@ -121,7 +121,7 @@ func run() -> void:
  game._select_hero("ranger");await settle()
  check(game.selected_hero=="ranger" and browser.growth_data.hero.id=="ranger" and browser.equip_tile_rows.hp.val.text==str(int(game.presentation.members.ranger.stats.hp)),"selecting another hero updates the actual equipment attributes to the matching member")
  check(game.refs.forge_preview.source_text.contains("木材") and not game.refs.forge_preview.source_text.contains("铁锭"),"selecting another hero shows the selected job's equipment material instead of the previous member's")
- check(browser.portrait_view.title.text==str(game.presentation.members.ranger.hero.name) and browser.portrait_view.title.tooltip_text.contains(str(game.presentation.members.ranger.hero.job)),"compact identity and category tooltip follow the selected member")
+ check(browser.portrait_view.title.text==str(game.presentation.members.ranger.hero.name) and browser.portrait_view.title.tooltip_text.is_empty(),"compact identity follows the selected member without a tooltip")
  game._filter_roster(0);game._select_hero("mage");await settle()
  check(browser.portrait_view.title.text==str(game.presentation.members.mage.hero.name) and browser.portrait_view.badge.text=="未招募" and browser.journal_tabs.is_tab_disabled(1),"unowned member identity and unavailable forge tab remain synchronized")
  model.state.gold=999951234;model.state.wood=999977123
@@ -131,11 +131,11 @@ func run() -> void:
  check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield and not floating.detail.source_text.contains("金币"),"camp groups per-round gains with timing separately from party and costs")
  check(floating.progress_label.text=="下次产出 %d 秒"%ceili(game.camp_progress.remaining),"camp countdown shows the remaining whole seconds")
  check(floating.resources.source_text=="金币 999M 木材 999M" and floating.resources.get_line_count()==1,"floating balances keep large holdings on one readable icon-and-amount line")
- check(floating.resources.tooltip_text.contains("999,951,234") and floating.resources.tooltip_text.contains("999,977,123"),"floating balance hover preserves exact holdings behind abbreviated amounts")
+ check(floating.resources.tooltip_text.is_empty(),"floating balance has no tooltip")
  floating.set_activity("远征进行中","最后一波敌人即将抵达",0.8);await settle()
  var floating_rect: Rect2=game.get_window().get_visible_rect()
  check(not floating.yield_amounts.is_visible_in_tree() and floating.progress.visible and floating.progress_label.text=="80%","active progress replaces the camp countdown and its yields")
- check(floating_rect.encloses(floating.resources.get_global_rect()) and floating_rect.encloses(floating.expedition_button.get_global_rect()) and floating.resources.tooltip_text.contains("999,951,234"),"active expedition keeps the compact balances, precise hints and navigation within the floating window")
+ check(floating_rect.encloses(floating.resources.get_global_rect()) and floating_rect.encloses(floating.expedition_button.get_global_rect()) and floating.resources.tooltip_text.is_empty(),"active expedition keeps the compact balances and navigation within the floating window")
  floating.clear_activity();await settle()
  check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"returning from an activity restores the camp yields")
  game._set_compact(false)
@@ -302,7 +302,7 @@ func run() -> void:
  cap_model._check_achievements()
  game.render(cap_model.snapshot());game._navigate("achievements");await settle()
  var silver_button: Button=game.achievement_page.cards.all_level_10.claim
- check(silver_button.visible and silver_button.disabled and silver_button.tooltip_text.contains("库存已满"),"full mithril storage explains why the reward is still pending")
+ check(silver_button.visible and silver_button.disabled and silver_button.tooltip_text.is_empty(),"full mithril storage leaves the pending reward disabled without a tooltip")
  cap_model.state.metals-=1
  game.render(cap_model.snapshot())
  check(not silver_button.disabled and silver_button.text=="领取","freeing storage re-enables the pending reward in the book")
@@ -432,7 +432,7 @@ func run() -> void:
  var rb = game.refs.roster_browser
  check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.get_node("SkillHeading").text.begins_with("战技 "),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and merged skill heading")
  check(game.refs.upgrade.icon == null and game.refs.forge.icon == null,"residence primary lacquer buttons omit stranded far-left icons for pure centered typography")
- check(game.talent_attempt.text.is_empty() and not game.talent_attempt.tooltip_text.is_empty() and rb.identity_header.get_node_or_null("OpenHumanCodex") == null,"residence subtracts repeated fixed-talent noise and keeps codex navigation out of the drawer header")
+ check(game.talent_attempt.text.is_empty() and game.talent_attempt.tooltip_text.is_empty() and rb.identity_header.get_node_or_null("OpenHumanCodex") == null,"residence subtracts repeated fixed-talent noise and keeps codex navigation out of the drawer header")
  rb._set_action_hover_preview(0, true)
  var hp_lit: bool = rb.stat_rows[0].get_parent().self_modulate != Color.WHITE
  rb._set_action_hover_preview(0, false)

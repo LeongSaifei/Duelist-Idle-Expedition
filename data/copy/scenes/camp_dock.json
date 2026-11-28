@@ -3,25 +3,21 @@
 		"text": "[[term:SETTLEMENT_NAME]]"
 	},
 	"Bag": {
-		"tooltip_text": "[[term:PAGE_FULL/bag]]（B）",
 		"text": "[[term:PAGE_FULL/bag]]"
 	},
 	"Codex": {
-		"tooltip_text": "[[term:PAGE_SHORT/codex]]（8）",
 		"text": "[[term:PAGE_SHORT/codex]]"
 	},
 	"Expedition": {
 		"text": "战斗"
 	},
 	"CampShortcut": {
-		"tooltip_text": "[[term:PAGE_FULL/camp]]",
 		"accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_FULL/camp]]"
 	},
 	"CampBadge/Caption": {
 		"text": "[[term:SETTLEMENT_NAME]]"
 	},
 	"Almanac": {
-		"tooltip_text": "[[term:PAGE_SHORT/almanac]]（7）",
 		"accessibility_name": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]"
 	},
 	"Gold": {
@@ -29,12 +25,6 @@
 	},
 	"Wood": {
 		"text": "25"
-	},
-	"GoldIcon": {
-		"tooltip_text": "[[term:RESOURCES/gold]]"
-	},
-	"WoodIcon": {
-		"tooltip_text": "[[term:RESOURCES/wood]]"
 	},
 	"Roster/Plaque/Content/Caption": {
 		"text": "[[term:PAGE_FULL/roster]]"
@@ -50,20 +40,5 @@
 	},
 	"Pvp/Plaque/Content/Caption": {
 		"text": "[[term:PAGE_FULL/pvp]]"
-	},
-	"CompactDock": {
-		"tooltip_text": "切换悬浮窗"
-	},
-	"Save": {
-		"tooltip_text": "保存"
-	},
-	"HideDock": {
-		"tooltip_text": "隐藏至系统托盘"
-	},
-	"Settings": {
-		"tooltip_text": "[[term:PAGE_SHORT/settings]]与存档"
-	},
-	"Quit": {
-		"tooltip_text": "保存并退出"
 	}
 }

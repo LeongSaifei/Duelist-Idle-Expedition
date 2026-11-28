@@ -103,7 +103,6 @@ func _build_ui() -> void:
 	open_in_codex.name = "OpenChronicleInCodex"
 	open_in_codex.set_meta("ui_custom_audio", true)
 	open_in_codex.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.open_in_codex_text")
-	open_in_codex.tooltip_text = GameText.tooltips("almanac_chronicle_overlay.build_ui.open_in_codex")
 	open_in_codex.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(open_in_codex)
 	open_in_codex.pressed.connect(func():
@@ -115,7 +114,6 @@ func _build_ui() -> void:
 	var close_stamp := Button.new()
 	close_stamp.set_meta("ui_custom_audio", true)
 	close_stamp.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.close_stamp_text")
-	close_stamp.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	close_stamp.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(close_stamp)
 	close_stamp.pressed.connect(func():
@@ -168,13 +166,11 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 	for spec in catalog:
 		var pid := String(spec.id)
 		var pname := String(spec.name)
-		var phint := String(spec.hint)
 		var got := seen_list.has(pid)
 		var cell_panel := PanelContainer.new()
 		cell_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cell_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell_panel.tooltip_text = GameText.tooltips("almanac_chronicle_overlay.refresh.cell_panel") % [pname, phint] if got else GameText.tooltips("almanac_chronicle_overlay.refresh.cell_panel_2") % [pname, phint]
 		var tst := StyleBoxFlat.new()
 		tst.bg_color = Color("f6eedc") if got else Color(0.87, 0.82, 0.73, 0.34)
 		tst.set_corner_radius_all(3)
@@ -215,7 +211,6 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 			var tn := String(Calendar.SOLAR_TERMS[t_i].name)
 			seg_names.append(("●" if seen_tm.has(tn) else "○") + tn)
 		term_tip_lines.append("%s：%s" % [Calendar.SEASONS[s_i], " ".join(seg_names)])
-	terms_track.tooltip_text = "\n".join(term_tip_lines)
 	terms_track.queue_redraw()
 
 

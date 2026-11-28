@@ -47,7 +47,6 @@ var camp_progress := {"fraction": 0.0, "remaining": 0.0}
 var _expedition_active := false
 var _expedition_settled := false
 var _expedition_fraction := -1.0
-var _expedition_hint := ""
 var window_mode := WindowMode.new()
 var floating_status: PanelContainer
 var dragging_camp_time := false
@@ -179,17 +178,13 @@ func update_progress(progress: Dictionary) -> void:
 func _sync_dock_progress() -> void:
 	if camp_dock == null:
 		return
-	var yield_hint := ""
-	if presentation.has("camp"):
-		var camp: Dictionary = presentation.camp
-		yield_hint = GameText.interface("game_view.sync_dock_progress.yield_hint") % [int(camp.get("gold_per_tick", 0)), int(camp.get("wood_per_tick", 0))]
-	camp_dock.set_camp_progress(float(camp_progress.get("fraction", 0.0)), float(camp_progress.get("remaining", 0.0)), yield_hint)
+	camp_dock.set_camp_progress(float(camp_progress.get("fraction", 0.0)))
 
 func _sync_dock_expedition() -> void:
 	if camp_dock == null:
 		return
 	var viewing_expedition := management_window != null and management_window.visible and active_page == "expedition"
-	camp_dock.set_expedition_status(_expedition_active, _expedition_settled and not viewing_expedition, _expedition_fraction, _expedition_hint)
+	camp_dock.set_expedition_status(_expedition_active, _expedition_settled and not viewing_expedition, _expedition_fraction)
 
 
 func _ready() -> void:
@@ -577,10 +572,9 @@ func _bind_scene() -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.double_click and event.position.y < camp_dock.TOP and (modal == null or not modal.visible):
 			if not camp_dock.is_resource_strip_point(event.position):
 				window_mode.drag(get_window()))
-	floating_status.activity_changed.connect(func(active: bool, fraction: float, title: String, description: String):
+	floating_status.activity_changed.connect(func(active: bool, fraction: float, _title: String, _description: String):
 		_expedition_active = active
 		_expedition_fraction = fraction
-		_expedition_hint = CopyFormat.meta(title, description) if not description.is_empty() else title
 		if active:
 			_expedition_settled = false
 		_sync_dock_expedition())
@@ -809,7 +803,6 @@ func _bind_settings_controls() -> void:
 	economy_open_button=refs.economy_log
 	economy_repair_button=refs.economy_repair
 	economy_summary=refs.economy_summary
-	economy_repair_button.tooltip_text=GameText.tooltips("game_view.bind_settings_controls.economy_repair_button")
 
 
 func _set_climate(season: int, weather: int) -> void:
@@ -1276,10 +1269,6 @@ func _refresh_codex_badge() -> void:
 	var data: Dictionary = presentation.get("codex", {})
 	var unread := int(data.get("unread_count", 0))
 	codex_dot.visible = unread > 0
-	var tail := GameText.interface("game_view.refresh_codex_badge.tail") % unread if unread > 0 else ""
-	codex_entry.tooltip_text = GameText.tooltips("game_view.refresh_codex_badge.codex_entry") % [
-		int(data.get("monsters_defeated", 0)), int(data.get("monsters_total", 50)),
-		int(data.get("humans_recruited", 0)), int(data.get("humans_total", 50)), tail]
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -1776,7 +1765,6 @@ func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
 		refs.toast.offset_bottom = -10.0
 		refs.toast.offset_top = -42.0
 		refs.toast.text = value
-		refs.toast.tooltip_text = value
 		refs.toast.show()
 		refs.toast.get_node("MessageTimer").start()
 	else:
@@ -1785,7 +1773,6 @@ func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
 	save_failed = failed
-	refs.save.tooltip_text = GameText.tooltips("game_view.set_save_status.refs_save") % text
 	pages.settings.present_save_status(presentation, text, failed, restore_available)
 
 func apply_preferences(values: Dictionary) -> void:

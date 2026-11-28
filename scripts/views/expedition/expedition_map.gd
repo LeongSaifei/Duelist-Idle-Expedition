@@ -382,7 +382,6 @@ func _sync_visible() -> void:
 		marker.frontier = (id == _frontier_id and not bool(entry.get("cleared", false)))
 		marker.text=("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id))
 		marker.disabled=not available or not bool(entry.get("available",false))
-		marker.tooltip_text=str(entry.get("reason", GameText.tooltips("expedition_map.sync_visible.marker"))) if marker.disabled else ""
 		if not marker.interaction_held:marker.set_pressed_no_signal(marker.selected)
 		marker.world_x = route_point(i).x
 		marker.world_y = route_point(i).y

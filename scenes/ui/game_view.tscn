@@ -44,7 +44,6 @@ icon = ExtResource("7")
 expand_icon = true
 theme_override_constants/icon_max_width = 24
 metadata/game_ref = "restore_dock"
-tooltip_text = "@copy"
 
 [node name="FloatingShadow" type="Control" parent="."]
 visible = false

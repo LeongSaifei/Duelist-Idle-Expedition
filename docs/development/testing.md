@@ -38,6 +38,7 @@ python3 tools/run_qa.py --full
 
 ```sh
 python3 tools/check_engineering_standards.py
+python3 tools/check_tooltip_policy.py
 python3 tools/check_glossary.py --docs
 python3 tools/sprite_cleanup/sync_character_names.py --check
 python3 tools/check_asset_layout.py
@@ -66,6 +67,7 @@ git diff --check
 | 范围 | 命令或说明 |
 | --- | --- |
 | 旅团布局与真实拖放 | `Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke` |
+| Tooltip 白名单与实机悬停 | `python3 tools/check_tooltip_policy.py`，再用 `Godot --path . --script tests/ui/test_label_tooltips.gd` 验证资材缺口和普通控件。 |
 | 卡片悬浮与材质 | `Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test` |
 | 居所页签、固定操作区与键盘培养 | `Godot --path . --script tests/ui/test_ui_polish.gd`（隔离模型；鼠标页签 + 键盘培养，可另加 `--headless`） |
 | 界面可达性、资源缺口与建筑同步 | `Godot --path . --script tests/ui/test_ui_refinement.gd`（隔离模型；可加 `--headless`，覆盖扩建、缺口、单次命令、跨页建筑一致与功绩栏） |

@@ -707,7 +707,7 @@ func run(shell: Control) -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.modal.visible and app.controller.model.state.camp == 9, "escape cancels destructive reset")
 	app.controller.saves.writable = false
-	check(not app.controller.save(true) and ui.refs.settings_save.text.contains("保存失败") and ui.refs.save.tooltip_text.contains("保存失败"), "save failures are available in settings and at the save button")
+	check(not app.controller.save(true) and ui.refs.settings_save.text.contains("保存失败") and ui.refs.save.tooltip_text.is_empty(), "save failures are visible in settings without a save-button tooltip")
 	app.controller.new_game()
 	check(app.controller.model.state.camp == 9, "protected save blocks reset")
 	app.controller.saves.writable = true

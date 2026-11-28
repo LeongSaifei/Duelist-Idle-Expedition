@@ -356,8 +356,8 @@ func present(owned: Array, deployed: Array) -> void:
 		var where: String = CopyCatalog.EXPEDITION["slot_drag_tip_fmt"] % (slot + 1) if slot >= 0 else GameText.battle_ui("expedition_formation.present")
 		if not busy.is_empty():
 			where = GameText.battle_ui("expedition_formation.present.where") % busy
-		card.tooltip_text = GameText.tooltips("expedition_formation.present.card") % [entry.name, entry.level, entry.job, where]
-		card.accessibility_name = card.tooltip_text.replace("\n", "，")
+		var member_summary := GameText.battle_ui("expedition_formation.present.member_summary") % [entry.name, entry.level, entry.job, where]
+		card.accessibility_name = member_summary.replace("\n", "，")
 		card._arrange()
 	grid.columns = maxi(1, owned.size())
 	clear_selection()

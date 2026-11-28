@@ -64,8 +64,8 @@ func run() -> void:
  game.management_window.size=Vector2i(2240,1400);await settle()
  var page=game.pages.camp
  page.open_drawer("visitors");await settle()
- check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.contains(str(model.snapshot().roster_next_camp)),"full roster shows concise 4/4 plaque and next expansion milestone tooltip in tea house")
- check(page.swap.text.contains("换批") and page.swap.tooltip_text.contains("不增加招募名额"),"tea house refresh plaque uses concise wording and retains full-roster limitation tooltip")
+ check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.is_empty(),"full roster shows a concise 4/4 plaque without a tooltip")
+ check(page.swap.text.contains("换批") and page.swap.tooltip_text.is_empty(),"tea house refresh plaque uses concise wording and has no tooltip")
  check(not page.recruit_drawer_open and page.selected_candidate_id.is_empty() and page.teahouse_stage.candidate_count()>0,"tea house opens panoramically with standing candidates and no pre-selected drawer")
  var close_hidden: bool=(not game.refs.has("close_window")) or (not game.refs.close_window.visible)
  check(not page.veranda_dock.visible and close_hidden and page.room_top_bar.visible,"sub-views hide veranda dock and close button while showing minimalist top plaques")
@@ -89,7 +89,7 @@ func run() -> void:
  var large:=model.snapshot()
  for entry in large.material_rows:entry.amount=999999999
  page.present_materials(large);await settle()
- check(tile.get_node("Body/Heading/Amount").text=="999M" and tile.tooltip_text.contains("999,999,999"),"diegetic bay wooden plaques preserve precise holdings behind abbreviated stock")
+ check(tile.get_node("Body/Heading/Amount").text=="999M" and tile.tooltip_text.is_empty(),"diegetic bay wooden plaques show abbreviated stock without a tooltip")
  page.open_drawer("expansion");await settle()
  for extent in [Vector2i(1120,700)]:
   game.management_window.size=extent
@@ -170,7 +170,7 @@ func run() -> void:
  check(not page.transition_active and page.active_drawer=="store" and page.last_transition_kind=="instant","clicking current room mid-transition cancels cleanly without a bogus slide")
  # 4) Storehouse alcove hover tooltip + live delivery popup + zero-item offline ledger fallback
  var gold_center: Vector2=page.storehouse_stage.bay_rect("gold").get_center()
- check(page.storehouse_stage._get_tooltip(gold_center).contains("金币"),"hovering the stacked goods alcove exposes the matching bay tooltip")
+ check(page.storehouse_stage.get_tooltip(gold_center).is_empty(),"hovering the stacked goods alcove shows no tooltip")
  model.state.gold+=120;model.state.wood+=60;game.render(model.snapshot());await process_frame
  check(page.storehouse_stage._popups.size()>=2,"live resource delivery spawns floating +N popups above receiving bay plaques")
  page.set_offline_reward({"seconds":10,"gold":0,"wood":0});page.set_ledger_open(true);await process_frame
@@ -231,7 +231,7 @@ func run() -> void:
  var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
  page._input(key_q);await settle()
  check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
- check(page.storehouse_stage._get_tooltip(page.storehouse_stage.doorway_rect().get_center()).contains("返回庭院"),"hovering open Kura vault doorway exposes Courtyard exit hint")
+ check(page.storehouse_stage.get_tooltip(page.storehouse_stage.doorway_rect().get_center()).is_empty(),"hovering the storehouse doorway shows no tooltip")
  page.storehouse_stage.doorway_exit_requested.emit();await settle()
  check(page.active_drawer.is_empty(),"clicking open Kura vault doorway returns cleanly to Courtyard")
  page.open_drawer("store");await settle()
@@ -348,7 +348,7 @@ func run() -> void:
  game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
  var tea_c0:=String(page.teahouse_stage.candidates[0].id)
  var c0_center: Vector2=page.teahouse_stage.candidate_hit_rect(tea_c0).get_center()
- check(page.teahouse_stage._get_tooltip(c0_center).contains("产出"),"hovering a standing Tea House candidate whispers concise job and material output")
+ check(page.teahouse_stage.get_tooltip(c0_center).is_empty(),"hovering a Tea House candidate shows no tooltip")
  page.select_candidate(tea_c0,false);await process_frame
  var wheel_down:=InputEventMouseButton.new();wheel_down.button_index=MOUSE_BUTTON_WHEEL_DOWN;wheel_down.pressed=true
  page.recruit_dossier._gui_input(wheel_down);await process_frame

@@ -1,6 +1,4 @@
 extends Control
-static var ROOM_TIPS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_management.room_tips"])
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
@@ -31,7 +29,6 @@ const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.gd")
@@ -267,7 +264,6 @@ func _ready() -> void:
 	var income_box: Control = overview.get_node("Income")
 	income_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	income_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	income_box.tooltip_text = GameText.tooltips("camp_management.ready.income_box")
 	for child in income_box.find_children("*", "Control", true, false):
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	income_box.mouse_entered.connect(func():
@@ -558,16 +554,6 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 			var prop0: String = "" if over_hero else art.hit_courtyard_prop(mm0.position)
 			art.set_hovered_prop(prop0)
 			stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_hero or not prop0.is_empty()) else Control.CURSOR_ARROW
-			if prop0 == "festival_ritual":
-				var hub_t: Dictionary = _full_snapshot.get("camp_hub", {})
-				var r_rew := String(hub_t.get("ritual_reward_text", ""))
-				var verb := String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage_2")))
-				var reward_hint := verb
-				if not bool(hub_t.get("ritual_claimed", false)) and not r_rew.is_empty():
-					reward_hint = GameText.tooltips("camp_management.stage.format", true) % [verb, ResourceTooltip.mark_amounts(r_rew)]
-				ResourceTooltip.assign(stage, reward_hint)
-			else:
-				ResourceTooltip.assign(stage, "")
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			var mb0 := event as InputEventMouseButton
@@ -599,7 +585,6 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		var over_hall := _main_hall_interactive_rect().has_point(mm.position)
 		stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_hall and has_next) else Control.CURSOR_ARROW
-		stage.tooltip_text = (GameText.tooltips("camp_management.on_stage_gui_input.stage_3") if bool(art.blueprint_active) else GameText.tooltips("camp_management.on_stage_gui_input.stage_4")) if (over_hall and has_next) else ""
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var mb := event as InputEventMouseButton
@@ -758,7 +743,6 @@ func _sync_preview_pills() -> void:
 	preview_current_btn.visible = false
 	preview_next_btn.visible = has_next
 	preview_next_btn.text = GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text") if is_bp else GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2")
-	preview_next_btn.tooltip_text = GameText.tooltips("camp_management.sync_preview_pills.preview_next_btn") if is_bp else GameText.tooltips("camp_management.sync_preview_pills.preview_next_btn_2")
 	_style_wood_plaque_button(preview_next_btn, is_bp)
 
 
@@ -1258,7 +1242,6 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 			htag.modulate.a = 0.94
 	if stage != null:
 		stage.mouse_default_cursor_shape = Control.CURSOR_ARROW
-		stage.tooltip_text = ""
 	if storehouse_stage != null:
 		storehouse_stage.clear_hover_state()
 	if teahouse_stage != null:
@@ -1401,7 +1384,6 @@ func _sync_room_switcher() -> void:
 		var btn: Button = room_switch_buttons[key]
 		var active: bool = active_drawer == k
 		btn.set_pressed_no_signal(active)
-		btn.tooltip_text = GameText.tooltips("camp_management.sync_room_switcher.btn") if active else String(ROOM_TIPS.get(k, ""))
 		_style_wood_plaque_button(btn, active)
 	if _switcher_expand_dot != null:
 		_switcher_expand_dot.visible = _can_expand and active_drawer != "expansion"
@@ -1630,12 +1612,6 @@ func present(snapshot: Dictionary) -> void:
 
 	overview.get_node("Income/Gold/Amount").text = str(gold_hr)
 	overview.get_node("Income/Wood/Amount").text = str(wood_hr)
-	var timing: String = CopyCatalog.camp_tooltip("auto_income_fmt") % [camp.period, camp.gold_per_tick, camp.wood_per_tick]
-	ResourceTooltip.assign(overview.get_node("CampIncome"), timing)
-	ResourceTooltip.assign(overview.get_node("CampTimer"), timing)
-	if veranda_water_clock != null:
-		veranda_water_clock.tooltip_text = timing
-
 	expansion.get_node("NextLevel").text = GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else "Lv.%d → %d" % [level, level + 1]
 	expansion.get_node("NextLevel").visible = capped
 	expansion.get_node("LevelTransition").visible = false
@@ -1644,17 +1620,12 @@ func present(snapshot: Dictionary) -> void:
 	var frontier: Dictionary = snapshot.get("camp_frontier", {})
 	var region_name := str(frontier.get("name", ""))
 	var region_progress := int(frontier.get("progress", snapshot.get("progress", 0)))
-	var progress_text := GameText.camp_ui("camp_management.present.progress_text") % [region_progress, snapshot.get("progress_full", 0), snapshot.get("followers", 0), snapshot.get("duel_followers", 0)]
-	var gate_hint: String = CopyCatalog.CAMP["duel_unlock_cap_hint"] if bool(frontier.get("can_raise_cap", true)) else GameText.camp_ui("camp_management.present.gate_hint") % int(snapshot.get("camp_cap", level))
-	var frontier_hint: String = CopyFormat.meta(region_name, progress_text) + "\n" + gate_hint
 	var benefit: Label = expansion.get_node("Benefit")
 	benefit.text = GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else CopyFormat.join_meta(_upgrade_benefits(snapshot))
 	if capped and not completed and not region_name.is_empty():
 		benefit.text = GameText.camp_ui("camp_management.present.benefit_text_3") % [region_name, region_progress, snapshot.get("progress_full", 0)]
 	# Hide Benefit when normal because scale deltas now render IN-PLACE inside the 4 tiles (zero duplication!)
 	benefit.visible = capped
-	var production_hint := (GameText.tooltips("camp_management.present.benefit", true) % [camp.gold_per_tick, camp.wood_per_tick] if completed else GameText.tooltips("camp_management.present.benefit_2", true) % [camp.get("next_gold_per_tick", camp.gold_per_tick), camp.get("next_wood_per_tick", camp.wood_per_tick)])
-	ResourceTooltip.assign(benefit, GameText.tooltips("detail.two_lines", true) % [production_hint, frontier_hint])
 
 	var upgrade_btn: Button = expansion.get_node("CampUpgrade")
 	var expedition_btn: Button = expansion.get_node("Expedition")
@@ -1995,7 +1966,6 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	var reason: RichTextLabel = expansion.get_node("CampReason")
 	var action: Dictionary = snapshot.camp.action
 	button.disabled = not action.ok
-	button.tooltip_text = str(action.reason)
 	reason.text = str(action.reason)
 	set_offline_reward(context.get("offline_reward", {}))
 	present(snapshot)

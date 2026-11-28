@@ -140,7 +140,6 @@ custom_minimum_size = Vector2(0, 34)
 mouse_default_cursor_shape = 2
 texture_filter = 1
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Version" type="Label" parent="Navigation/Body"]
 layout_mode = 2
@@ -258,7 +257,6 @@ texture_filter = 1
 theme_type_variation = "CaptionButton"
 metadata/game_ref = "fps_60"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Fps30" type="Button" parent="Main/Body/Pages/Display/Content/Scale/FpsChoices"]
 layout_mode = 2
@@ -269,7 +267,6 @@ texture_filter = 1
 theme_type_variation = "CaptionButton"
 metadata/game_ref = "fps_30"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Pinned" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
@@ -316,7 +313,6 @@ button_pressed = true
 accessibility_name = "@copy"
 metadata/game_ref = "dock_pinned"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/Pinned" unique_id=120977085]
 layout_mode = 2
@@ -327,7 +323,6 @@ texture_filter = 1
 accessibility_name = "@copy"
 metadata/game_ref = "pinned"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Motion" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
@@ -370,7 +365,6 @@ custom_minimum_size = Vector2(90, 32)
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 texture_filter = 1
-tooltip_text = ""
 metadata/game_ref = "motion"
 
 [node name="AudioGap" type="Control" parent="Main/Body/Pages/Display/Content"]
@@ -400,7 +394,6 @@ expand_icon = true
 theme_override_constants/icon_max_width = 18
 accessibility_name = "@copy"
 metadata/game_ref = "volume_mute"
-tooltip_text = "@copy"
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/VolumeRow"]
 layout_mode = 2
@@ -424,7 +417,6 @@ step = 1.0
 value = 100.0
 scrollable = false
 metadata/game_ref = "master_volume"
-tooltip_text = "@copy"
 
 [node name="Amount" type="Label" parent="Main/Body/Pages/Display/Content/VolumeRow"]
 layout_mode = 2
@@ -461,7 +453,6 @@ size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 texture_filter = 1
 accessibility_name = "@copy"
-tooltip_text = "@copy"
 min_value = 0.0
 max_value = 100.0
 step = 1.0
@@ -519,7 +510,6 @@ size_flags_vertical = 4
 text = "@copy"
 button_pressed = true
 accessibility_name = "@copy"
-tooltip_text = "@copy"
 metadata/game_ref = "battle_audio"
 
 [node name="Value" type="CheckButton" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
@@ -532,7 +522,6 @@ button_pressed = true
 accessibility_name = "@copy"
 metadata/game_ref = "ui_sfx"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="AmbientAudio" type="CheckButton" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
 layout_mode = 2
@@ -544,7 +533,6 @@ button_pressed = true
 accessibility_name = "@copy"
 metadata/game_ref = "ambient_audio"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="LayoutGap" type="Control" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
@@ -576,7 +564,6 @@ theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
 metadata/game_ref = "reset_defaults"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Actions" type="HFlowContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
@@ -619,7 +606,6 @@ theme_override_constants/h_separation = 7
 metadata/game_ref = "hide_to_tray"
 metadata/game_action = {"method": "_set_concealed", "arguments": [true]}
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Almanac" type="ScrollContainer" parent="Main/Body/Pages"]
 script = ExtResource("overlay_scroll")
@@ -659,7 +645,6 @@ theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
 metadata/game_action = {"method": "_navigate", "arguments": ["almanac"]}
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Summary" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
 layout_mode = 2
@@ -780,7 +765,6 @@ size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 texture_filter = 1
 accessibility_name = "@copy"
-tooltip_text = ""
 button_pressed = true
 metadata/game_ref = "thunder"
 
@@ -812,7 +796,6 @@ theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
 metadata/game_ref = "reset_climate_auto"
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="PadR" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/EditorHeader"]
 layout_mode = 2
@@ -1150,7 +1133,6 @@ max_value = 1439.0
 step = 1.0
 scrollable = false
 metadata/game_ref = "camp_time"
-tooltip_text = "@copy"
 
 [node name="Time" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
@@ -1215,7 +1197,6 @@ texture_filter = 1
 metadata/game_ref = "export_save"
 metadata/game_action = {"method": "_prompt_export_save"}
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Sep1" type="Label" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
 layout_mode = 2
@@ -1234,7 +1215,6 @@ texture_filter = 1
 metadata/game_ref = "import_save"
 metadata/game_action = {"method": "_prompt_import_save"}
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="Sep2" type="Label" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
 layout_mode = 2
@@ -1257,7 +1237,6 @@ theme_override_constants/h_separation = 4
 metadata/game_ref = "open_save_dir"
 metadata/game_action = {"method": "_open_economy_log"}
 text = "@copy"
-tooltip_text = "@copy"
 
 [node name="ArchiveStrip" type="PanelContainer" parent="Main/Body/Pages/Progress/Content"]
 layout_mode = 2

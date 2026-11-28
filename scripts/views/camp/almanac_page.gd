@@ -1,8 +1,6 @@
 extends ScrollContainer
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal page_turned(kind: String)
@@ -217,7 +215,6 @@ func _ready() -> void:
 	bookmark_hit.name = "SilkBookmarkHit"
 	bookmark_hit.mouse_filter = Control.MOUSE_FILTER_STOP
 	bookmark_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bookmark_hit.tooltip_text = GameText.tooltips("almanac_page.ready.bookmark_hit")
 	bookmark_hit.gui_input.connect(_on_bookmark_input)
 	bookmark_hit.mouse_entered.connect(_set_bookmark_hover.bind(true))
 	bookmark_hit.mouse_exited.connect(_set_bookmark_hover.bind(false))
@@ -368,12 +365,9 @@ func _ready() -> void:
 		_browse(-4 if Input.is_key_pressed(KEY_SHIFT) else -1))
 	$Body/Cards/Month/Content/Nav/Next.pressed.connect(func():
 		_browse(4 if Input.is_key_pressed(KEY_SHIFT) else 1))
-	$Body/Cards/Month/Content/Nav/Prev.tooltip_text = GameText.tooltips("almanac_page.ready.prev")
-	$Body/Cards/Month/Content/Nav/Next.tooltip_text = GameText.tooltips("almanac_page.ready.next")
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	today_btn.set_meta("ui_custom_audio", true)
 	today_btn.text = GameText.camp_ui("almanac_page.ready.today_btn_text")
-	today_btn.tooltip_text = GameText.tooltips("almanac_page.ready.bookmark_hit")
 	today_btn.pressed.connect(func(): show_today(true))
 
 	var nav := $Body/Cards/Month/Content/Nav
@@ -416,7 +410,6 @@ func _ready() -> void:
 	forecast_toggle_btn.name = "ForecastToggle"
 	forecast_toggle_btn.set_meta("ui_custom_audio", true)
 	forecast_toggle_btn.text = GameText.camp_ui("almanac_page.ready.forecast_toggle_btn_text")
-	forecast_toggle_btn.tooltip_text = GameText.tooltips("almanac_page.ready.forecast_toggle_btn")
 	forecast_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forecast_toggle_btn.custom_minimum_size = Vector2(88, 30)
 	_style_forecast_pill(forecast_toggle_btn)
@@ -1627,36 +1620,12 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	if vista_temp_label != null:
 		vista_temp_label.text = "%.1f°" % _live_temp
 	var live_moon := Calendar.moon_phase_at(live_day)
-	var strength := roundi(absf(wind) * 100.0)
-	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
-	var feels := Calendar.feels_like_at(_live_temp, wind, weather_idx)
-	var hum_pct := roundi(float(intra.get("humidity", 0.5)) * 100.0)
-	var sunrise_txt := String(state.get("sunrise_text", "06:00"))
-	var sunset_txt := String(state.get("sunset_text", "18:00"))
-	var term_name := String(term.name)
-	var occ_name := String(state.get("occasion_name", ""))
-	var detail_tip := GameText.camp_ui("almanac_page.present_snapshot.detail_tip") % [
-		(CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(live_day)) if is_dev_preview else Calendar.format_date(live_day),
-		term_name,
-		String(live_moon.name),
-		wind_dir,
-		strength,
-		_wind_tier(strength),
-		feels,
-		hum_pct,
-		sunrise_txt,
-		sunset_txt,
-		(GameText.camp_ui("almanac_page.present_snapshot") % occ_name) if not occ_name.is_empty() else "",
-	]
-	if vista_window != null:
-		vista_window.tooltip_text = GameText.tooltips("almanac_page.present_snapshot.vista_window") % detail_tip
 	if colophon_label != null:
 		colophon_label.text = GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % [
 			snapshot_environment_stamp(),
 			String(live_moon.name),
 			today_day_num,
 		]
-		colophon_label.tooltip_text = detail_tip
 
 	if view_mode == "forecast":
 		_refresh_forecast_views()
@@ -1918,24 +1887,6 @@ func _refresh_month() -> void:
 			"prayer_active": bool(cond.get("prayer_active", false)),
 			"prayer_mode": String(cond.get("prayer_mode", "")),
 		}
-		var occ_tip := ("\n%s：%s" % [GameText.camp_ui("almanac_page.refresh_month.occ_tip") if occ_kind == "festival" else GameText.camp_ui("camp_dock.sync_daylight"), occ_name]) if not occ_name.is_empty() else ""
-		var spell_name_c := String(cond.get("spell_name", ""))
-		if not spell_name_c.is_empty():
-			occ_tip += GameText.camp_ui("almanac_page.refresh_month") % [spell_name_c, String(cond.get("spell_phase", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
-		if bool(cond.get("prayer_active", false)):
-			occ_tip += GameText.camp_ui("almanac_page.refresh_month_2") % (GameText.camp_ui("almanac_page.refresh_month_3") if String(cond.get("prayer_mode", "")) == "sunny" else GameText.camp_ui("almanac_page.refresh_month_4"))
-		if is_distant:
-			cell.tooltip_text = GameText.tooltips("almanac_page.refresh_month.cell") % [Calendar.format_date(day_num), String(term.name), String(moon.name), occ_tip]
-		else:
-			cell.tooltip_text = GameText.tooltips("almanac_page.cell.format") % [
-				Calendar.format_date(day_num),
-				String(term.name),
-				String(moon.name),
-				String(Calendar.WEATHERS[int(cond.weather)].name),
-				bounds.x,
-				bounds.y,
-				occ_tip,
-			]
 		cell.queue_redraw()
 
 	$Body/Cards/Month/Content/Grid.queue_redraw()
@@ -1950,14 +1901,9 @@ func _refresh_month() -> void:
 			season_summary_label.text = CopyFormat.join_meta(parts)
 			season_summary_label.visible = true
 			season_summary_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if season_best_day_num >= 1 else Control.CURSOR_ARROW
-			var best_hint := GameText.camp_ui("almanac_page.refresh_month.best_hint", true) % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
-			ResourceTooltip.assign(season_summary_label, GameText.tooltips("almanac_page.refresh_month.season_summary_label", true) % [
-				logged_days, _format_number(season_gold), _format_number(season_wood), season_battles, best_hint,
-			])
 		else:
 			season_summary_label.text = ""
 			season_summary_label.visible = false
-			ResourceTooltip.assign(season_summary_label, "")
 
 
 func _draw_month_title(title: Label) -> void:
@@ -2159,7 +2105,6 @@ func _refresh_day_sheet() -> void:
 	var day_fest_id := String(cond.get("festival_id", ""))
 	var day_ev_id := String(cond.get("special_event_id", ""))
 	var day_occ_name := String(cond.get("occasion_name", ""))
-	var day_occ_desc := String((cond.get("festival", {}) as Dictionary).get("desc", (cond.get("special_event", {}) as Dictionary).get("desc", "")))
 
 	sheet_header_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_header_label_text") % [
 		int(d.year),
@@ -2173,14 +2118,11 @@ func _refresh_day_sheet() -> void:
 	if sheet_moon_icon != null and sheet_moon_label != null:
 		sheet_moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(day_moon.phase), 13, false)
 		sheet_moon_label.text = String(day_moon.name)
-		var lum_pct := roundi(float(day_moon.illumination) * 100.0)
-		sheet_moon_label.tooltip_text = GameText.tooltips("almanac_page.refresh_day_sheet.sheet_moon_label") % [String(day_moon.name), lum_pct]
 
 	if is_distant:
 		sheet_weather_icon.visible = false
 		sheet_weather_name.text = day_occ_name if not day_occ_name.is_empty() else GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_weather_name_text")
 		sheet_weather_sub.text = term_hint
-		sheet_weather_sub.tooltip_text = GameText.tooltips("almanac_page.sheet_weather_sub.format") % [term_name, term_phen]
 	else:
 		sheet_weather_icon.visible = true
 		sheet_weather_icon.weather = weather_idx
@@ -2189,7 +2131,6 @@ func _refresh_day_sheet() -> void:
 		var bounds := calendar.daily_temperature_bounds(day_num, use_live_weather)
 		var temp_str := (GameText.camp_ui("almanac_page.refresh_day_sheet.temp_str") % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
 		sheet_weather_sub.text = temp_str
-		sheet_weather_sub.tooltip_text = GameText.tooltips("almanac_page.sheet_weather_sub.format_alt") % [term_name, term_phen, ("\n" + day_occ_desc) if not day_occ_desc.is_empty() else ""]
 
 	if sheet_blessing_panel != null:
 		var bl_style := sheet_blessing_panel.get_theme_stylebox("panel") as BlessingNoteStyleBox
@@ -2202,7 +2143,6 @@ func _refresh_day_sheet() -> void:
 				sheet_phenomenon_label.visible = not term_phen.is_empty()
 				if bl_style != null:
 					bl_style.accent_color = Color("a87430")
-				sheet_blessing_panel.tooltip_text = day_occ_desc
 		else:
 			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0, day_fest_id, day_ev_id)
 			var ph := Calendar.phenomena_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0)
@@ -2220,7 +2160,6 @@ func _refresh_day_sheet() -> void:
 			if bl_style != null:
 				bl_style.accent_color = Color("a87430") if not bl_text.is_empty() else FORECAST_INK
 				sheet_blessing_panel.queue_redraw()
-			sheet_blessing_panel.tooltip_text = day_occ_desc if not day_occ_desc.is_empty() else (GameText.tooltips("almanac_page.sheet_blessing_panel.format") % [term_name, term_phen])
 			sheet_blessing_panel.visible = not bl_text.is_empty() or not ph_tag.is_empty()
 
 	for child in sheet_resource_grid.get_children():
@@ -2322,31 +2261,11 @@ func _draw_book_hardware() -> void:
 
 func _refresh_footer_chronicle() -> void:
 	var footer: Label = $Body/Cards/Month/Content/Footer
-	var seen_ph: Array = climate_chronicle.get("phenomena", [])
-	var seen_occ: Array = climate_chronicle.get("occasions", [])
-	var seen_tm: Array = climate_chronicle.get("terms", [])
-	var seen_sp: Array = climate_chronicle.get("spells", [])
-	var total_stamps := Calendar.PHENOMENA_CATALOG.size() + Calendar.SYNOPTIC_SPELLS.size() + Calendar.SOLAR_TERMS.size() + Calendar.OCCASIONS_CATALOG.size()
-	var got_stamps := seen_ph.size() + seen_sp.size() + seen_tm.size() + seen_occ.size()
 	var label_txt := GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt")
 	footer.text = label_txt
-	var ph_lines: Array[String] = [
-		GameText.camp_ui("almanac_page.refresh_footer_chronicle") % [got_stamps, total_stamps],
-		GameText.camp_ui("almanac_page.refresh_footer_chronicle_2") % [
-			seen_ph.size(), Calendar.PHENOMENA_CATALOG.size(),
-			seen_occ.size(), Calendar.OCCASIONS_CATALOG.size(),
-			seen_tm.size(),
-			seen_sp.size(), Calendar.SYNOPTIC_SPELLS.size(),
-		],
-	]
-	if not first_play_date_text.is_empty():
-		ph_lines.append(GameText.camp_ui("almanac_page.refresh_footer_chronicle_3") % first_play_date_text)
-	var tip_txt := "\n".join(ph_lines)
-	footer.tooltip_text = tip_txt
 	footer.queue_redraw()
 	if forecast_footer_label != null:
 		forecast_footer_label.text = label_txt
-		forecast_footer_label.tooltip_text = tip_txt
 		forecast_footer_label.queue_redraw()
 	if chronicle_open:
 		_refresh_chronicle_overlay()

@@ -11,8 +11,6 @@ signal doorway_exit_requested
 signal bay_hovered(resource_id: String)
 signal cart_interacted
 
-const Glossary = preload("res://scripts/contracts/glossary.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/storehouse_interior_art.gd")
 const InteriorShader = preload("res://assets/ui/shaders/storehouse_interior.gdshader")
@@ -64,7 +62,6 @@ var _popups: Array[Dictionary] = []
 var _door_flash := 0.0
 var _focus_strength := 0.0
 var _focus_uv := Vector2(0.5, 0.5)
-var _bay_tooltips := {}
 var _doorway_hovered := false
 var _cart_hovered := false
 var _cart_jostle := 0.0
@@ -104,7 +101,6 @@ func clear_hover_state() -> void:
 	_doorway_hovered = false
 	_cart_hovered = false
 	mouse_default_cursor_shape = Control.CURSOR_ARROW
-	tooltip_text = ""
 	if not focused_id.is_empty():
 		set_focused_resource("")
 	elif dirty:
@@ -142,35 +138,9 @@ func set_environment(new_daylight: Vector3, new_season := -1, new_level := -1) -
 		_redraw_all()
 
 
-func set_bay_tooltip(res_id: String, tip: String) -> void:
-	_bay_tooltips[res_id] = tip
-	if focused_id == res_id:
-		ResourceTooltip.assign(self, tip)
-
-
-func _make_custom_tooltip(for_text: String) -> Control:
-	for body: String in _bay_tooltips.values():
-		if Glossary.resolve_copy(body).strip_edges() == for_text:
-			return ResourceTooltip.popup(self, body)
-	return null
-
-
-func _get_tooltip(at_position: Vector2) -> String:
-	if doorway_rect().has_point(at_position):
-		return GameText.camp_ui("camp_storehouse_stage.get_tooltip")
-	if handcart_rect().has_point(at_position):
-		return GameText.camp_ui("camp_storehouse_stage.get_tooltip_2")
-	for i in BAYS.size():
-		var id := String(BAYS[i].id)
-		if bay_rect(id).has_point(at_position):
-			return Glossary.resolve_copy(String(_bay_tooltips.get(id, "")))
-	return ""
-
-
 func set_focused_resource(res_id: String) -> void:
 	if focused_id != res_id:
 		focused_id = res_id
-		ResourceTooltip.assign(self, String(_bay_tooltips.get(res_id, "")))
 		if not res_id.is_empty():
 			var idx := _bay_index(res_id)
 			if idx >= 0 and size.x > 10.0 and size.y > 10.0:
@@ -453,10 +423,6 @@ func _gui_input(event: InputEvent) -> void:
 			_redraw_all()
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_door or over_cart or not hit.is_empty()) else Control.CURSOR_ARROW
 		set_focused_resource(hit)
-		if over_door:
-			tooltip_text = GameText.tooltips("camp_storehouse_stage.gui_input.tooltip_text")
-		elif over_cart:
-			tooltip_text = GameText.tooltips("camp_storehouse_stage.gui_input.tooltip_text_2")
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

@@ -15,7 +15,6 @@ signal codex_jump_requested(npc_id: String)
 signal veranda_jump_requested(npc_id: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
@@ -219,9 +218,6 @@ func _sync_actor_states() -> void:
 		if is_instance_valid(p):
 			p.set_sleeping(asleep)
 			p.set_occasion(occ)
-		var hit: Control = a.hit_ctrl
-		if show_tooltips and is_instance_valid(hit):
-			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(a.name), GameText.tooltips("camp_courtyard_neighbors.sync_actor_states.hit") if asleep else String(a.activity)]
 	_sync_social_pairs()
 
 
@@ -478,8 +474,6 @@ func _rebuild_cast_if_needed() -> void:
 		hit.name = "VenueHit_" + nid
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
 		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if show_tooltips:
-			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(row.name), act_text]
 		hit.mouse_entered.connect(func():
 			hovered_npc_id = nid
 			if is_instance_valid(_overlay):

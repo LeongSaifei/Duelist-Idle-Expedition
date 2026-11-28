@@ -63,7 +63,6 @@ text = "@copy"
 [node name="Footer" type="PanelContainer" parent="FullView/ArenaHost/Dashboard"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("footer_paper")
-tooltip_text = "@copy"
 
 [node name="PreparationRow" type="HBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer" unique_id=1815619811]
 layout_mode = 2

@@ -4,7 +4,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 左侧为 6 列凹刻桐木多宝格（内凹木榫阴影 + 品级锦缎袱纱座垫 + 2× 近邻像素器物 + 木刻计数角牌）；
 ## 右侧为黑漆绒垫器物展台（竖排品级印 + 暖光束）+ 手抄物性/来源/估价和纸折笺 + 沉稳木案朱砂主印，彻底消灭大面积留白。
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
@@ -183,7 +182,6 @@ func _build_ui() -> void:
 	codex_btn.name = "GoItemCodexButton"
 	codex_btn.text = GameText.shop_bag_ui("bag_page.build_ui.codex_btn_text")
 	codex_btn.custom_minimum_size = Vector2(68, 28)
-	codex_btn.tooltip_text = CopyCatalog.BAG["codex_link_tip"]
 	CraftButtons.style_wood_redirect(codex_btn)
 	codex_btn.pressed.connect(func():
 		sound_requested.emit("paper")
@@ -679,7 +677,6 @@ func _refresh_header() -> void:
 	if charm_lbl != null:
 		charm_lbl.visible = not c_parts.is_empty()
 		charm_lbl.text = CopyFormat.join_meta(c_parts.slice(0, 3)) + (" …" if c_parts.size() > 3 else "")
-		charm_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_header.charm_lbl") % "\n".join(c_parts)
 
 	var counts: Dictionary = _bag.get("counts", {})
 	var unseen_cat: Dictionary = _bag.get("unseen_by_category", {})
@@ -742,7 +739,6 @@ func _rebuild_grid() -> void:
 		cell.is_unseen = bool(s.get("unseen", false))
 		cell.is_selected = (skey == selected_key)
 		cell.motion_enabled = motion_enabled
-		cell.tooltip_text = GameText.tooltips("bag_page.cell.format") % [String(s.name), String(s.get("short", ""))]
 		var was_unseen := bool(s.get("unseen", false))
 		var item_iid := String(s.get("id", ""))
 		cell.pressed.connect(func():
@@ -797,7 +793,6 @@ func _rebuild_detail() -> void:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true
 		lock_item_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.lock_item_btn_text") if is_lk else GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text")
-		lock_item_btn.tooltip_text = GameText.tooltips("bag_page.rebuild_detail.lock_item_btn") if is_lk else GameText.tooltips("bag_page.rebuild_detail.lock_item_btn_2")
 		CraftButtons.style_eave_tag(lock_item_btn, is_lk)
 	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), GameText.shop_bag_ui("bag_page.rebuild_detail.cat_label")))
 	var s_tag := String(slot.get("season_tag", ""))
@@ -819,7 +814,7 @@ func _rebuild_detail() -> void:
 	var item_id := String(slot.get("id", ""))
 	var desc := CopyCatalog.item_desc_for_rich_text(item_id, String(slot.get("desc", "")))
 	if item_id == "timber_bundle":
-		desc = ResourceTooltip.mark_amounts(desc)
+		desc = ResourceText.mark_amounts(desc)
 	if desc.contains("[[icon:"):
 		var rich_desc := ResourceText.new()
 		rich_desc.role = &"body"
@@ -863,7 +858,6 @@ func _rebuild_detail() -> void:
 			quick_sell_btn.visible = true
 			var armed := (_sell_armed_key == String(slot.key))
 			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text") if armed else (GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text_2") % unit_p)
-			ResourceTooltip.assign(quick_sell_btn, CopyCatalog.bag_tooltip("quick_sell_confirm_fmt") % unit_p)
 			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
 
 
@@ -1297,11 +1291,9 @@ func _refresh_curio_display_bar() -> void:
 		if line_parts.is_empty():
 			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text")
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
-			curio_bonus_lbl.tooltip_text = ""
 		else:
 			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts)
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("e6ca86"))
-			curio_bonus_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_curio_display_bar.curio_bonus_lbl") % "\n• ".join(line_parts)
 	for child in curio_slots_row.get_children():
 		curio_slots_row.remove_child(child)
 		child.queue_free()
@@ -1329,7 +1321,6 @@ func _refresh_curio_display_bar() -> void:
 			btn.add_theme_stylebox_override("hover", sb_h)
 			btn.add_theme_stylebox_override("pressed", sb)
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			btn.tooltip_text = GameText.tooltips("bag_page.refresh_curio_display_bar.btn") % [String(ce.name), String(ce.get("effect_text", ""))]
 			var hb := HBoxContainer.new()
 			hb.set_anchors_preset(Control.PRESET_FULL_RECT)
 			hb.offset_left = 7
@@ -1381,7 +1372,6 @@ func _refresh_keepsake_equip_bar() -> void:
 		if bonus_tags.is_empty():
 			keepsake_bonus_lbl.visible = false
 			keepsake_bonus_lbl.text = ""
-			keepsake_bonus_lbl.tooltip_text = ""
 		else:
 			keepsake_bonus_lbl.visible = true
 			var preview_tags: Array[String] = []
@@ -1389,10 +1379,6 @@ func _refresh_keepsake_equip_bar() -> void:
 				preview_tags.append(String(bonus_tags[idx]))
 			var suffix := (GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.suffix") % bonus_tags.size()) if bonus_tags.size() > 4 else ""
 			keepsake_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [CopyFormat.join_meta(preview_tags), suffix]
-			var all_lines: Array[String] = []
-			for t in bonus_tags:
-				all_lines.append("• %s" % String(t))
-			keepsake_bonus_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl") % "\n".join(all_lines)
 	for child in keepsake_slots_row.get_children():
 		keepsake_slots_row.remove_child(child)
 		child.queue_free()
@@ -1419,7 +1405,6 @@ func _refresh_keepsake_equip_bar() -> void:
 			btn.add_theme_stylebox_override("hover", sb_h)
 			btn.add_theme_stylebox_override("pressed", sb)
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			btn.tooltip_text = GameText.tooltips("bag_page.refresh_keepsake_equip_bar.btn") % [String(ks.get("name", kid)), String(ks.get("equip_text", ""))]
 			var hb := HBoxContainer.new()
 			hb.set_anchors_preset(Control.PRESET_FULL_RECT)
 			hb.offset_left = 7

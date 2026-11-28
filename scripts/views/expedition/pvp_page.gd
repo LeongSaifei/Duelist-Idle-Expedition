@@ -244,7 +244,6 @@ class WarriorPlinth extends Control:
 		motion_enabled = motion
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tooltip_text = tip
 		custom_minimum_size = Vector2(96, 98)
 		size = Vector2(96, 98)
 

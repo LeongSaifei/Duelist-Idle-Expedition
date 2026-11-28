@@ -431,7 +431,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 		col.add_child(kl)
 		var key := String(spec[0])
 		if key == "value":
-			var price := ResourceText.description_label("—", Color("2e251d"), 14, false)
+			var price := ResourceText.description_label("—", Color("2e251d"), 14)
 			price.role = &"section"
 			col.add_child(price)
 			stat_values[key] = price
@@ -463,7 +463,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	prose.add_child(short_label)
 
 	desc_label = ResourceText.new()
-	desc_label.show_tooltips = false
+
 	desc_label.role = &"body"
 	desc_label.icon_extent = 14
 	desc_label.name = "ItemDescription"

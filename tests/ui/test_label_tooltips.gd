@@ -1,11 +1,11 @@
 extends "res://tests/ui/test_resource_hover.gd"
-## Real popup text across native management, receipt and floating windows.
+## Native hover regression for a permitted shortage and ordinary controls.
 var capture_dir := ""
 
 func frames() -> void:
 	for frame in 8:await process_frame
 
-func hover_label(label: Label, description: String, expects_popup := true) -> void:
+func hover_label(label: Control, description: String, expects_popup := false) -> void:
 	var window := label.get_window()
 	var ancestor := label.get_parent()
 	while ancestor != window and ancestor != null:
@@ -27,8 +27,8 @@ func hover_label(label: Label, description: String, expects_popup := true) -> vo
 	var popup := tooltip_popup(window)
 	var shown := false
 	if popup != null:
-		for text in popup.find_children("*", "Label", true, false):
-			shown = shown or text.text == label.tooltip_text
+		var resource_line := popup.find_child("InlineResourceTooltip", true, false) as RichTextLabel
+		shown = resource_line != null and resource_line.get_parsed_text().contains("还差")
 	if expects_popup and not shown:
 		var popup_text: Array[String]=[]
 		if popup!=null:
@@ -37,7 +37,7 @@ func hover_label(label: Label, description: String, expects_popup := true) -> vo
 	# The visible native popup is the result being tested; it can clear the source
 	# window's hovered-control state when the OS activates its separate window.
 	if expects_popup:
-		check(shown, "native popup shows the label's full explanation: " + description)
+		check(shown, "native popup shows the resource shortage: " + description)
 	else:
 		check(popup == null and label.tooltip_text.is_empty(), "label has no popup: " + description)
 	if not capture_dir.is_empty():
@@ -64,40 +64,37 @@ func run() -> void:
 	var game := Game.instantiate()
 	root.add_child(game)
 	var model := Model.new()
-	model.state.materials.dust = 1
+	model.state.camp = 4
+	model.state.gold = 0
 	game.render(model.snapshot())
 	game._navigate("camp")
-	game.management_window.size = Vector2i(1920, 1080)
 	await frames()
-	await hover_label(game.pages.camp.overview.get_node("CampTimer"), "camp-income")
-	game.pages.camp.open_drawer("store")
+	var camp = game.pages.camp
+	await hover_label(camp.overview.get_node("CampTimer"), "camp-income")
+	camp.open_drawer("expansion")
 	await frames()
-	for tile in game.pages.camp.materials.get_children():
-		if tile.tooltip_text.begins_with("星尘"):
-			await hover_label(tile.get_node("Body/Rate"), "inactive-material")
-	game.pages.camp.open_drawer("visitors")
+	var gold_cost: Control = camp.expansion.get_node("Costs/gold")
+	await hover_label(gold_cost, "camp-gold-shortage", true)
+	model.state.gold = 100000
+	game.render(model.snapshot())
 	await frames()
-	for label in game.pages.camp.visitors.find_children("*", "Label", true, false):
-		if label.tooltip_text.begins_with("体质"):
-			await hover_label(label, "candidate-talents")
-			break
+	await hover_label(gold_cost, "camp-gold-funded")
+	camp.open_drawer("store")
+	await frames()
+	await hover_label(camp.materials.get_node("dust/Body/Rate"), "inactive-material")
 	game._navigate("roster")
 	game._filter_roster(1)
 	game._select_hero("knight")
 	await frames()
 	var browser = game.refs.roster_browser
-	await hover_label(game.refs.roster_count, "roster-count")
 	await hover_label(game.talent_attempt, "fixed-talent")
 	await hover_label(game.talent_rows.get_child(0).get_child(1), "talent-multiplier")
 	browser.journal_tabs.current_tab = 0
 	await frames()
 	await hover_label(browser.stat_rows[0].get_parent(), "stat-slot")
-	browser.journal_tabs.current_tab = 1
-	await frames()
-	await hover_label(browser.equipment_scroll.get_child(0).get_node("Context"), "equipment-context")
 	game._navigate("achievements")
 	await frames()
-	await hover_label(game.achievement_page.summary, "public-achievements", false)
+	await hover_label(game.achievement_page.summary, "public-achievements")
 	var provider = preload("res://scripts/models/expedition_provider.gd").new(model)
 	var controller = preload("res://scripts/controllers/expedition_controller.gd").new(game.expedition, game.floating_status)
 	controller.bind_provider(provider)
@@ -106,14 +103,6 @@ func run() -> void:
 	game.management_window.size = Vector2i(1120, 700)
 	await frames()
 	await hover_label(game.expedition.stage_name, "departure-summary")
-	game.expedition.set_battle({"finished":true,"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0,"metals_overflow":1}})
-	await frames()
-	await hover_label(game.expedition.battle_layer.settle_note, "settlement-overflow")
-	game.offline_reward = {"seconds":60,"gold":10,"wood":4}
-	game.show_offline()
-	await frames()
-	await hover_label(game.refs.offline_receipt.status, "offline-status")
-	game._close_modal()
 	controller.unbind_provider()
 	game._set_compact(true)
 	await frames()

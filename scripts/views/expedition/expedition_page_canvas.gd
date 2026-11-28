@@ -111,7 +111,6 @@ static func _skin(host: Control) -> void:
 	host.team_button.add_theme_font_size_override("font_size", 13)
 	host.team_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	UI.style_chest_clasp_button(host.team_button, 12.0, 9.0)
-	host.party_count.tooltip_text = GameText.tooltips("expedition_page_canvas.skin.host_party_count")
 	# Hide redundant "3 / 5" counter — the 5 visible deployment slots communicate count directly!
 	host.party_count.visible = false
 	host.preparation_row.get_parent().z_index = MAP_OVERLAY_Z
@@ -390,7 +389,6 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.frontier_button.text = GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host_frontier_button_text")
 	host.frontier_button.focus_mode = Control.FOCUS_ALL
 	host.frontier_button.custom_minimum_size = Vector2(62, 22)
-	host.frontier_button.tooltip_text = GameText.tooltips("expedition_page_canvas.build_chapter_plaque.host_frontier_button")
 	_style_cedar_action(host, host.frontier_button)
 	host.frontier_button.icon = MapChrome.frontier_flag_texture(true)
 	host.frontier_button.expand_icon = false
@@ -446,7 +444,6 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.custom_minimum_size = Vector2(142.0, 40.0)
 		var num: String = CHAPTER_NUMERALS[r] if r < CHAPTER_NUMERALS.size() else str(r + 1)
-		btn.tooltip_text = GameText.tooltips("expedition_page_canvas.btn.format") % [num, name, GameText.tooltips("expedition_page_canvas.rebuild_chapter_popup_items.btn") if is_done else ((GameText.tooltips("expedition_page_canvas.btn.format_alt") % [cleared, total]) if unlocked else GameText.tooltips("expedition_page_canvas.rebuild_chapter_popup_items.btn_2"))]
 
 		var normal := UI.make_box(Color(t.chip_active) if is_current else (Color(t.pocket) if unlocked else Color(t.pocket) * Color(1, 1, 1, 0.56)), Color.TRANSPARENT, 3)
 		var hover  := normal.duplicate() as StyleBoxFlat
@@ -711,8 +708,6 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 			slot.add_theme_stylebox_override(st, s)
 		slot.custom_minimum_size = Vector2(48, 44)
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var monster_name  := String(names_by_visual.get(visual, host._library.title(visual)))
-		slot.tooltip_text = (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot") % [monster_name, GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_2") if is_boss else ""]) if seen else (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_3") % (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_4") if is_boss else GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_5")))
 
 		# Exact CodexHabitat pixel lineage background (100% unified with CodexCard!).
 		var habitat_rect  := TextureRect.new()

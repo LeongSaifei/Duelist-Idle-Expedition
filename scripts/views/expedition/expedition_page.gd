@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## Preparation sends formation and departure requests to the gameplay modules.
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
 const FormationPresenter = preload("res://scripts/views/expedition/expedition_formation_presenter.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
@@ -471,28 +470,25 @@ func _refresh_tabs() -> void:
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	var single_in_battle := in_battle and team_snaps.size() == 1
 	if single_in_battle:
-		team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, "")
+		team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false)
 		team_tabs.drop_extra(keep)
 		team_tabs.select(viewing_team)
 		team_tabs.visible = true
 		_position_team_tabs()
 		return
-	team_tabs.set_tab(-1, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), false, "")
+	team_tabs.set_tab(-1, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), false)
 	for team_index in team_snaps.keys():
 		var snap: Dictionary = team_snaps[team_index]
 		var settlement: Dictionary = snap.get("settlement", {})
 		var label: String = Glossary.team_name(team_index)
-		var tip := ""
 		if String(snap.get("phase", "")) == "deploy":
 			label += GameText.battle_ui("expedition_page.refresh_tabs_3")
-			tip = str(snap.get("stage_name", "")) + GameText.battle_ui("expedition_page.refresh_tabs.tip")
 		elif settlement.is_empty():
 			label = CopyFormat.meta(label, snap.get("stage_name", GameText.battle_ui("expedition_page.refresh_tabs_4")))
 		else:
 			var left := int(settlement.get("countdown",0))
 			label += GameText.battle_ui("expedition_page.refresh_tabs_5") + ("" if left<=0 else " %ds"%left)
-			tip = str(settlement.get("reason",""))
-		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),"" if in_battle else tip)
+		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty())
 		keep.append(team_index)
 	team_tabs.drop_extra(keep)
 	team_tabs.select(viewing_team)
@@ -560,9 +556,8 @@ func _show_stage() -> void:
 			war_letter_badge.visible = false
 	stage_name.text = str(entry.get("label", GameText.battle_ui("expedition_page.show_stage.stage_name_text")))
 	stage_seal.text = str(entry.get("terrain_name", ""))
-	# 地形直见于地图画面，关札内隐藏冗余地形名（保留 text 与悬停提示减轻阅读负担）
+	# 地形直见于地图画面，关札内隐藏冗余地形名
 	stage_seal.visible = false
-	stage_name.tooltip_text = stage_seal.text
 	wave_count.visible = not entry.is_empty()
 	var reward: Dictionary = entry.get("reward", {})
 	reward_label.visible = not reward.is_empty()
@@ -575,15 +570,11 @@ func _show_stage() -> void:
 		_refresh_start_button_theme()
 		return
 	wave_count.text = GameText.battle_ui("expedition_page.show_stage.wave_count_text") % int(entry.get("waves", 1))
-	wave_count.tooltip_text = str(entry.get("description", ""))
 	var cleared := bool(entry.get("cleared", false))
 	if not reward.is_empty():
 		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
 		reward_label.set_amounts(amounts, "")
-		var reward_tip := GameText.tooltips("expedition_page.show_stage.reward_label") if previewing else (GameText.tooltips("expedition_page.show_stage.reward_label_2") if cleared else GameText.tooltips("expedition_page.show_stage.reward_label_3"))
-		var resource_line := CopyFormat.resource_bundle(amounts, CopyFormat.META_SPACE, false, false, "", true)
-		ResourceTooltip.assign(reward_label, reward_tip + ("\n" + resource_line if not resource_line.is_empty() else ""))
 	if previewing:
 		status.hide()
 		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text_2")
@@ -930,7 +921,6 @@ func _selected_team_locked() -> bool:
 func _refresh_buttons() -> void:
 	var team_locked := _selected_team_locked()
 	team_button.disabled=not provider_available or _departing or team_locked
-	team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if team_locked else ""
 	if roster_pill_button != null:
 		roster_pill_button.disabled = not provider_available or _departing
 	var empty_team_guide := (
@@ -939,12 +929,6 @@ func _refresh_buttons() -> void:
 		and party_entries.is_empty() and not team_locked and dual_roster != null
 	)
 	start_button.disabled = (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
-	if empty_team_guide:
-		start_button.tooltip_text = GameText.tooltips("expedition_page.refresh_buttons.start_button") % Glossary.team_name(selected_team)
-	elif start_button.disabled:
-		start_button.tooltip_text = "" if status.visible else status.text
-	else:
-		start_button.tooltip_text = CopyCatalog.EXPEDITION["enter_battle_tip"]
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func _build_loading() -> void:
@@ -977,7 +961,6 @@ func _show_loading_error(message: String) -> void:
 	_cancel_departure()
 	status.text = message
 	status.show()
-	start_button.tooltip_text = message
 
 func _request_start() -> void:
 	if not provider_available or _departing:return

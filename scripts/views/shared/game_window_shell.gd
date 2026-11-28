@@ -5,7 +5,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 
 
@@ -132,12 +131,8 @@ static func update_floating(view: Control) -> void:
 		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],
 		view.camp_progress.fraction,
 		GameText.interface("game_window_shell.update_floating_2") % ceili(maxf(0.0, float(view.camp_progress.remaining))),
-		GameText.interface("game_window_shell.update_floating") % [ResourceText._exact_amount(int(view.presentation.gold)), ResourceText._exact_amount(int(view.presentation.wood))],
 		GameText.interface("game_window_shell.update_floating_3") % [camp.gold_per_tick, camp.wood_per_tick]
 	)
-	view.floating_status.heading.tooltip_text = CopyCatalog.HELP["floating_cost_tip_fmt"] % [
-		Glossary.team_name(0), int(first.get("cost", 0)), int(first.get("budget", 0)),
-		Glossary.team_name(1), int(second.get("cost", 0)), int(second.get("budget", 0))]
 
 
 static func get_chrome_frame(cache: Dictionary, key: String, map_open: bool, shrine_open: bool, settings_open: bool, camp_open: bool, almanac_open: bool) -> StyleBox:

@@ -286,14 +286,12 @@ func _sync_env_badges() -> void:
 		camp_button.custom_minimum_size.x = 58.0 if env_camp_level >= 10 else 52.0
 
 
-func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, resource_hint: String = "", yield_text: String = "") -> void:
+func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, yield_text: String = "") -> void:
 	camp = {"title": GameText.interface("floating_status.set_camp_status.title"), "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
 	if yield_amounts.source_text != yield_text:
 		yield_amounts.set_value(yield_text)
 	if resources.source_text != resource_text:
 		resources.set_value(resource_text)
-	var hint := resource_hint if not resource_hint.is_empty() else resource_text
-	resources.tooltip_text = GameText.tooltips("floating_status.set_camp_status.resources") % hint if not hint.is_empty() else GameText.tooltips("floating_status.set_camp_status.resources_2")
 	_render()
 
 

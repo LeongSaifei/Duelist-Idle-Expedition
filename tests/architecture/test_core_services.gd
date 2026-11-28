@@ -88,21 +88,20 @@ func _test_copy_term_references() -> void:
 	root.add_child(rich)
 	rich.set_description(icon_line)
 	check(rich.get_parsed_text().begins_with("奖励 ") and rich.get_parsed_text().ends_with(" 2")
-		and not rich.get_parsed_text().contains("[[icon:") and rich.tooltip_text.contains(gold),
-		"rich descriptions render inline resource icons with a readable hover fallback")
+		and not rich.get_parsed_text().contains("[[icon:") and rich.tooltip_text.is_empty(),
+		"rich descriptions render inline resource icons without a hover popup")
 	rich.free()
 
 	var button := Button.new()
 	root.add_child(button)
-	var reward := GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note", true) % 75
-	ResourceTooltip.assign(button, reward)
+	ResourceTooltip.set_shortages(button, {"gold": 75, "wood": 2, "iron": 0, "unknown": 3})
 	var hover = button.call("_make_custom_tooltip", button.tooltip_text)
-	check(button.tooltip_text.contains("75%") and button.tooltip_text.contains(gold)
-		and hover != null and hover.get_parsed_text().contains("75%") and hover.source_text.contains("[[icon:wood]]"),
-		"resource tooltip keeps percentage parameters and renders gold and wood by ID")
+	check(button.tooltip_text == "还差 75 %s\n还差 2 %s" % [gold, Glossary.resource_name("wood")]
+		and hover != null and hover.get_parsed_text().contains("75") and hover.source_text.contains("[[icon:wood]]"),
+		"only positive shortages for known resources are rendered")
 	if hover != null:
 		hover.free()
-	ResourceTooltip.assign(button, "")
+	ResourceTooltip.set_shortages(button, {"gold": 0, "wood": -1})
 	check(button.tooltip_text.is_empty() and button.call("_make_custom_tooltip", "") == null,
 		"removing resource tooltip text clears its previous icon markup")
 	button.free()

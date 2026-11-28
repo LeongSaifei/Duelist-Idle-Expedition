@@ -414,7 +414,6 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_bond_title_label.text = "Lv.%d %s" % [_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text")))]
 	_bond_rank_sub.text = ""
 	_bond_rank_sub.hide()
-	_seals_canvas.tooltip_text = ""
 	_seals_canvas.queue_redraw()
 
 	# Hide optional extra slots before curating
@@ -566,7 +565,6 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var v_lbl := String(sched.get("venue_label", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
 	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
 	_footer_hint.text = (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
-	_footer_hint.tooltip_text = ""
 
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):

@@ -86,7 +86,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var dust_tip: String = dock.refs.dust.tooltip_text
 	var ash_tip: String = dock.refs.ash.tooltip_text
 	var amber_tip: String = dock.refs.amber.tooltip_text
-	check.call(dust_tip.contains("星尘") and ash_tip.contains("灵灰") and amber_tip.contains("琥珀"), "arch: CampDock tooltips consume canonical Glossary terms via UI.Resources")
+	check.call(dust_tip.is_empty() and ash_tip.is_empty() and amber_tip.is_empty(), "arch: CampDock stock balances show no tooltips")
 	dock.queue_free()
 	await tree.process_frame
 

@@ -214,7 +214,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot_tray.add_child(host.settle_loot_row)
 
 	host.settle_loot = preload("res://scripts/views/shared/resource_text.gd").new()
-	host.settle_loot.show_tooltips = false
+
 	host.settle_loot.role = &"section"
 	host.settle_loot.icon_extent = 18
 	host.settle_loot.show_resource_names = false

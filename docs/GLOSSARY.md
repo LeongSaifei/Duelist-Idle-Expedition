@@ -120,7 +120,7 @@ flowchart LR
 
 提示、说明和对白模板可写 `[[term:RESOURCES/gold]]`、`[[term:VERBS/train]]` 等术语引用。游戏先解析术语，再填入 `%d`、`{neighbor}` 等运行时参数。正式名修改后，使用对应引用的句子会随游戏重启更新。新增或迁移时用词典里的类别和 ID，避免给剧情原句批量替换同形字。
 
-嵌入资材图标时写 `[[icon:gold]]`、`[[icon:wood]]` 等资源 ID，例如 `获得 %d [[icon:gold]]`。原有数量占位符照常保留。正文、结账签和奖励预览用 `ResourceText`，悬停用 `ResourceTooltip`。图标来自现有资材素材，普通标签和账本会回退为资材正式名。需要同时显示名称时，可搭配 `[[term:RESOURCES/gold]]`。折扣比例、未知材料类别和专名按各自的含义保留。
+嵌入资材图标时写 `[[icon:gold]]`、`[[icon:wood]]` 等资源 ID，例如 `获得 %d [[icon:gold]]`。原有数量占位符照常保留。正文、结账签和奖励预览用 `ResourceText`，实际资材缺口用 `ResourceTooltip.set_shortages()`，遵守[悬停提示规范](UI/design-principles.md#tooltip-悬停提示)。图标来自现有资材素材，普通标签和账本会回退为资材正式名。需要同时显示名称时，可搭配 `[[term:RESOURCES/gold]]`。折扣比例、未知材料类别和专名按各自的含义保留。
 
 **情谊数值对玩家保密。** 对白、悬停提示、按钮、飘字、图鉴、物品说明和账本均不得显示当前情谊点数、单次增减、升阶所需点数或倍率。玩家通过邻里的反应和关系称号探索变化。界面可显示已达到的情谊阶位，开发文档中的点数仅供实现与测试。
 
@@ -182,7 +182,7 @@ flowchart LR
 **专业术语求「雅而短」，说明文案求「白而明」**：
 
 - **共用说明**写入 [data/copy](../data/copy/) 下对应的用途文件，如 `help.json`、`feedback.json`、`action_errors.json`。各页面通过 `CopyCatalog` 或 `GameText` 选取文案。
-- **NPC 对白**的角色专属台词见 [camp_npcs.json](../data/camp_npcs.json)，共用对白和动态风声见 [npc_dialogue.json](../data/copy/npc_dialogue.json)。保留模板中的参数名，如 `{neighbor}`、`{gift}`。按钮和互动说明见 [npc_interactions.json](../data/copy/npc_interactions.json)，悬停提示见 [tooltips.json](../data/copy/tooltips.json)。
+- **NPC 对白**的角色专属台词见 [camp_npcs.json](../data/camp_npcs.json)，共用对白和动态风声见 [npc_dialogue.json](../data/copy/npc_dialogue.json)。保留模板中的参数名，如 `{neighbor}`、`{gift}`。按钮和互动说明见 [npc_interactions.json](../data/copy/npc_interactions.json)，浮签复用互动说明。
 - **场景默认文案**见 [scenes](../data/copy/scenes/)，按场景、节点路径、属性名查找。场景以 `@copy` 标记待填属性，实例化时读取对应 JSON。移动节点或修改属性时同步更新键。页面动态文字见对应的 `*_ui.json`，成组的显示标签见 [labels](../data/copy/labels/)。修改模板时保留换行、资源图标和格式参数。
 - **通俗易懂**：直白讲清「是什么、怎么用、为什么不能点、接下来去哪」，避免在解释性句子里使用生僻文言或装饰性废话。
 - **克制不啰嗦**：单条说明/提示尽量一句话讲完，契约自检强制单条非指南文案不超过 75 字且零淘汰词。

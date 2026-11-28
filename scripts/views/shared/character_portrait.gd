@@ -94,7 +94,6 @@ func play_selected() -> void:
 	preview.actor.speed_scale = [0.5, 1.0, 2.0][speed.selected]
 	var frames: SpriteFrames = preview.actor.sprite_frames
 	animation_info.text = GameText.interface("character_portrait.play_selected.animation_info_text") % [frames.get_frame_count(action), frames.get_animation_speed(action), GameText.interface("sprite_animation_preview.select_action") if frames.get_animation_loop(action) else GameText.interface("character_portrait.play_selected.animation_info_text_2")]
-	action_picker.tooltip_text = action_picker.get_item_text(action_picker.selected)
 	sync_motion()
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -104,7 +103,6 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func sync_motion() -> void:
 	preview.set_motion_enabled(motion_enabled and not paused)
-	playback.tooltip_text = GameText.tooltips("character_portrait.sync_motion.playback") if paused else GameText.tooltips("character_portrait.sync_motion.playback_2")
 	UI.button_icon(playback, "play" if paused else "pause")
 
 func adapt(short: bool, narrow := false) -> void:
@@ -149,7 +147,6 @@ func use_residence_stage() -> void:
 	stage.mouse_filter = Control.MOUSE_FILTER_STOP
 	stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	stage.focus_mode = Control.FOCUS_NONE
-	stage.tooltip_text = ""
 	if not stage.gui_input.is_connected(_on_stage_input):
 		stage.gui_input.connect(_on_stage_input)
 	_ensure_residence_overlays()

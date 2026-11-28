@@ -18,7 +18,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  await tree.process_frame
  check.call(paths.size()==8,"resource: all eight resources have distinct artwork, no generic forge fallback")
  check.call(row.text.count("[img ")==8 and not row.get_parsed_text().contains("金币") and row.get_parsed_text().contains("321"),"resource: amounts render actual inline textures and numeric values")
- check.call(row.tooltip_text==row.source_text and row.tooltip_text.contains("星尘") and not row.hint_underlined and row.focus_mode==Control.FOCUS_NONE,"resource: plain descriptions remain available without dotted underlines or extra keyboard stops")
+ check.call(row.tooltip_text.is_empty() and row.source_text.contains("星尘") and not row.hint_underlined and row.focus_mode==Control.FOCUS_NONE,"resource: plain descriptions remain available without dotted underlines or extra keyboard stops")
  row.set_value("金币 15 [url=https://example.invalid]不要打开[/url]")
  check.call(not row.text.contains("[url=") and row.text.count("[img ")==1,"resource: arbitrary presentation text cannot inject BBCode or links")
  host.free()
@@ -73,11 +73,11 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(portrait.stage.focus_mode==Control.FOCUS_NONE and portrait.stage.tooltip_text.is_empty(),"residence: stage has no action viewer entry point")
  check.call(game.refs.roster_browser.level_badge.text=="Lv.1" and game.roster_cards.values()[0].level_badge.stamp.text=="LV","levels: the residence drawer displays Lv.1 and the card retains its LV stamp")
 
- check.call(game.refs.gold.tooltip_text.contains("999951234") and game.refs.gold_icon.tooltip_text==game.refs.gold.tooltip_text,"resource: header labels and icons disclose exact holdings on hover")
+ check.call(game.refs.gold.tooltip_text.is_empty() and game.refs.gold_icon.tooltip_text.is_empty(),"resource: header labels and icons show no stock tooltip")
  game.render(model.snapshot())
  var browser=game.refs.roster_browser
  check.call(game.refs.search.icon_expand_mode==LineEdit.EXPAND_MODE_FIT_TO_TEXT and game.refs.search.get_combined_minimum_size().y<=44,"resource: high-density search art does not increase field height")
- check.call(not browser.balance.visible and game.refs.upgrade_preview.text.count("[img ")==1 and game.refs.upgrade_preview.tooltip_text.contains("100,000"),"resource: residence prioritizes actual cost and discloses holdings in the price tooltip")
+ check.call(not browser.balance.visible and game.refs.upgrade_preview.text.count("[img ")==1 and game.refs.upgrade_preview.tooltip_text.is_empty(),"resource: residence prioritizes actual cost and shows no tooltip for affordable costs")
  browser.journal_tabs.current_tab=2
  check.call(game.refs.forge_preview.text.count("[img ")==2 and game.refs.forge_preview.source_text.contains("铁锭"),"resource: enhancement cost shows both currency and the correct material")
  var action=game.refs.forge
@@ -101,12 +101,12 @@ func run(tree: SceneTree,check: Callable) -> void:
  await tree.process_frame;await tree.process_frame
  for tile in camp.materials.get_children():
   var amount: Label=tile.get_node("Body/Heading/Amount")
-  if not tile.tooltip_text.contains("秘银"):
-   check.call(amount.text=="999M" and tile.tooltip_text.contains("999,999,999"),"resource: stock cards abbreviate while hover preserves exact inventory")
+  if tile.name != "metal":
+   check.call(amount.text=="999M" and tile.tooltip_text.is_empty(),"resource: stock cards abbreviate without inventory tooltips")
  camp.present_materials(model.snapshot())
  for tile in camp.materials.get_children():
-  if tile.tooltip_text.begins_with("星尘"):
-   check.call(tile.get_node("Body/Rate").text=="—" and tile.get_node("Body/Rate").tooltip_text.contains("招募"),"resource: inactive production uses quiet dash while tooltip explains how to enable it")
+  if tile.name == "dust":
+   check.call(tile.get_node("Body/Rate").text=="—" and tile.get_node("Body/Rate").tooltip_text.is_empty(),"resource: inactive production uses quiet dash with no tooltip")
  game._navigate("achievements")
  var book=game.pages.achievements
  var public_rewards:=true;var secret_rewards:=true
@@ -133,8 +133,8 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(receipt.visible and not game.refs.modal_body.visible and receipt.gold.text=="+1,200" and receipt.wood.text=="+800" and receipt.get_node("Rewards/Gold/Content/Caption/Icon").texture==UI.icon("coin") and receipt.get_node("Rewards/Wood/Content/Caption/Icon").texture==UI.icon("wood"),"resource: offline receipt shows actual credited values and canonical currency imagery")
  game.offline_reward={"seconds":28800,"gold":123456789012,"wood":98765432109,"materials":["铁锭 +640","星尘 +320"],"metals":1};game.show_offline()
  await tree.process_frame;await tree.process_frame
- check.call(receipt.gold.text=="+123B" and receipt.wood.text=="+98.7B" and receipt.get_node("Rewards/Gold").tooltip_text.contains("123,456,789,012") and receipt.get_node("Rewards/Wood").tooltip_text.contains("98,765,432,109"),"resource: large offline totals stay compact with exact credited values on hover")
- check.call(receipt.entries.size()==5 and receipt.cards.iron.visible and receipt.cards.dust.visible and receipt.cards.metals.visible and receipt.cards.iron.tooltip_text=="铁锭 +640" and receipt.cards.dust.tooltip_text=="星尘 +320" and receipt.cards.metals.tooltip_text=="秘银 +1","resource: offline receipt includes every credited material and mithril in the same resource grid without granting rewards")
+ check.call(receipt.gold.text=="+123B" and receipt.wood.text=="+98.7B" and receipt.get_node("Rewards/Gold").tooltip_text.is_empty() and receipt.get_node("Rewards/Wood").tooltip_text.is_empty(),"resource: large offline totals stay compact without stock tooltips")
+ check.call(receipt.entries.size()==5 and receipt.cards.iron.visible and receipt.cards.dust.visible and receipt.cards.metals.visible and receipt.cards.iron.get_node("Content/Amount").text=="+640" and receipt.cards.dust.get_node("Content/Amount").text=="+320" and receipt.cards.metals.get_node("Content/Amount").text=="+1","resource: offline receipt includes every credited material and mithril in the same resource grid without granting rewards")
  var dialog_rect: Rect2=game.dialog_window.get_visible_rect()
  check.call(dialog_rect.encloses(receipt.get_global_rect()) and dialog_rect.encloses(game.refs.modal_ok.get_global_rect()),"resource: large offline rewards cannot push the receipt or its continue action outside the dialog")
  var offline_model:=Model.new()
@@ -145,7 +145,9 @@ func run(tree: SceneTree,check: Callable) -> void:
  var all_paid_materials:=true
  for entry in paid.get("materials",[]):
   var found:=false
-  for card in receipt.cards.values():found=found or (card.visible and card.tooltip_text==str(entry))
+  for credit in receipt.entries:
+   var card: PanelContainer=receipt.cards[str(credit.id)]
+   found=found or (card.visible and (String(credit.name)+" "+card.get_node("Content/Amount").text)==str(entry))
   all_paid_materials=all_paid_materials and found
  check.call(not paid.get("materials",[]).is_empty() and all_paid_materials and receipt.rewards.visible and offline_model.export_state()==credited,"resource: the actual model's offline material payout appears without a second credit")
  receipt.present({"seconds":0,"gold":123,"wood":456,"materials":["铁锭 +640"],"metals":1})

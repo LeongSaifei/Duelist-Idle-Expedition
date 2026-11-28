@@ -226,7 +226,6 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	back_btn.name = "ForecastBack"
 	back_btn.set_meta("ui_custom_audio", true)
 	back_btn.text = GameText.camp_ui("almanac_forecast_view.mount.back_btn_text")
-	back_btn.tooltip_text = GameText.tooltips("almanac_forecast_view.mount.back_btn")
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_btn.custom_minimum_size = Vector2(96, 30)
 	Chrome.style_return_plaque(back_btn)
@@ -664,15 +663,12 @@ func refresh_all() -> void:
 			"sunny":
 				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text")
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.VERMILION)
-				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_sunny_tip"]
 			"rainy":
 				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2")
 				teru_bozu_btn.add_theme_color_override("font_color", Color("3b5d85"))
-				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_rainy_tip"]
 			_:
 				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.INK_DARK)
-				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_idle_tip"]
 
 	var row_entries: Array[Dictionary] = []
 	var week_min := 999.0
@@ -734,9 +730,6 @@ func refresh_all() -> void:
 			date_marks.append({"id": "solar_%02d" % int(t_info.index), "text": String(t_info.name), "color": Chrome.SEASON_INKS[s_idx]})
 		var sub_lbl := "%s %d/%d" % [spell_short, spell_day, spell_dur] if not spell_id.is_empty() and spell_dur > 0 else ""
 
-		var spell_tip := (GameText.camp_ui("almanac_forecast_view.refresh_all.spell_tip") % [spell_name, spell_phase, spell_day, spell_dur]) if not spell_id.is_empty() else ""
-		var prayer_tip := (GameText.camp_ui("almanac_forecast_view.refresh_all.prayer_tip") % (GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text") if prayer_md == "sunny" else GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2"))) if prayer_act else ""
-
 		var entry := {
 			"day_num": dn,
 			"is_today": is_td,
@@ -760,18 +753,6 @@ func refresh_all() -> void:
 			"prayer_mode": prayer_md,
 			"blessing_tag": bl_tag,
 			"phenom_tag": ph_tag,
-			"tooltip": GameText.tooltips("almanac_forecast_view.refresh_all.tooltip") % [
-				Calendar.format_date(dn),
-				CopyFormat.META_SPACE + String(t_info.name) if bool(t_info.is_first_day) else "",
-				String(m_info.name),
-				String(Calendar.WEATHERS[clampi(wid, 0, Calendar.WEATHERS.size() - 1)].name),
-				bounds.x,
-				bounds.y,
-				(GameText.camp_ui("almanac_forecast_view.refresh_all_2") + String(d_bl.get("title", "")) + "（" + Chrome.blessing_text(d_bl) + "）") if not String(d_bl.get("title", "")).is_empty() else "",
-				(GameText.camp_ui("almanac_forecast_view.refresh_all_3") + d_occ_name) if not d_occ_name.is_empty() else "",
-				spell_tip,
-				prayer_tip,
-			],
 		}
 		if is_td:
 			entry["live_temp"] = temp
@@ -804,12 +785,10 @@ func refresh_all() -> void:
 			countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			countdown_hit.tooltip_text = GameText.tooltips("almanac_forecast_view.refresh_all.countdown_hit") % [next_fest_name, Calendar.format_date(next_festival_day_num)]
 	else:
 		countdown_icon.visible = false
 		countdown_label.text = ""
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_ARROW
-			countdown_hit.tooltip_text = ""
 
 	footer_refresh_requested.emit()

@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(_row)
 	draw.connect(_draw_surface)
 	set_battle_style(false)
-	set_tab(-1, GameText.battle_ui("expedition_team_tabs.ready"), false, GameText.battle_ui("expedition_team_tabs.ready_2"))
+	set_tab(-1, GameText.battle_ui("expedition_team_tabs.ready"), false)
 	select(-1)
 
 
@@ -139,7 +139,7 @@ func _skin_button(button: Button) -> void:
 
 
 ## 建/更新一个标签。`badge` 表示"这一队有新战报，而你正在看别的"。
-func set_tab(index: int, text: String, badge: bool, tooltip: String) -> void:
+func set_tab(index: int, text: String, badge: bool) -> void:
 	var button: Button = buttons.get(index)
 	if button == null:
 		button = Button.new()
@@ -150,7 +150,6 @@ func set_tab(index: int, text: String, badge: bool, tooltip: String) -> void:
 		_row.add_child(button)
 		buttons[index] = button
 	button.text = text + ("！" if badge else "")
-	button.tooltip_text = tooltip
 
 
 ## 只留下还在的标签（队伍撤退 / 结算返回地图后，它的标签就该消失）。

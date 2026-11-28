@@ -123,7 +123,6 @@ func _make_wooden_slip(node_name: String, side: String, accent: Color) -> Button
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.set_meta("ui_custom_feedback", true)
 	btn.set_meta("ui_custom_audio", true)
-	btn.tooltip_text = ""
 	var empty := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		btn.add_theme_stylebox_override(st, empty)

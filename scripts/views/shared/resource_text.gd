@@ -1,5 +1,5 @@
 extends RichTextLabel
-## Inline resource glyphs with a plain-text description for tooltips and tests.
+## Inline resource glyphs with a plain-text source for the view.
 ## Only UI strings are formatted; model values, availability and rewards stay untouched.
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary=preload("res://scripts/contracts/glossary.gd")
@@ -9,10 +9,10 @@ const NAMES=Glossary.RESOURCES
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
 @export var show_resource_names:=false
-@export var show_tooltips:=true
 @export var icon_surface: StringName=&"light"
 var source_text: String=""
 var _description_mode := false
+var _cost_markup := ""
 var max_lines_visible:=0:
  set(value):
   max_lines_visible=value
@@ -43,11 +43,11 @@ func set_icon_surface(surface: StringName) -> void:
  if icon_surface == normalized: return
  icon_surface = normalized
  if not source_text.is_empty():
-  if _description_mode: set_description(source_text)
+  if not _cost_markup.is_empty(): _render_surface_resources(_cost_markup, true)
+  elif _description_mode: set_description(source_text)
   else: set_value(source_text)
-static func description_label(value: String, color: Color, font_size := 11, tooltips := true) -> RichTextLabel:
+static func description_label(value: String, color: Color, font_size := 11) -> RichTextLabel:
  var label := new()
- label.show_tooltips = tooltips
  label.icon_extent = 14
  label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  label.add_theme_color_override("default_color", color)
@@ -60,9 +60,11 @@ func set_value(value: String) -> void:
   set_description(value)
   return
  _description_mode = false
- source_text=value;tooltip_text=value if show_tooltips else ""
+ _cost_markup = ""
+ source_text=value
+ ResourceTooltip.set_shortages(self, {})
  if icon_surface == &"light":
-  text=format_resources(value,icon_extent,show_resource_names,show_tooltips)
+  text=format_resources(value,icon_extent,show_resource_names)
  else:
   _render_surface_resources(value)
  if is_inside_tree():_measure.call_deferred()
@@ -79,7 +81,6 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
   var light_path: String=UI.icon(sym).resource_path
   var img_key: String="rt_%d"%i
   var markup: String='[img width='+str(icon_extent)+' height='+str(icon_extent)+' key='+img_key+']'+light_path+'[/img]'
-  if show_tooltips and not formatted_cost:markup='[hint='+caption+']'+markup+'[/hint]'
   if show_resource_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
   updates.append([img_key,sym])
@@ -90,9 +91,10 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
    update_image(String(pair[0]),RichTextLabel.UPDATE_TEXTURE,tex)
 func set_description(value: String) -> void:
  _description_mode = true
+ _cost_markup = ""
  source_text = value
  var description := Glossary.resolve_copy(value, true)
- tooltip_text = Glossary.resolve_copy(description) if show_tooltips else ""
+ ResourceTooltip.set_shortages(self, {})
  if description.contains("[[icon:"):
   _render_inline_icons(description)
  else:
@@ -108,7 +110,7 @@ func _render_inline_icons(value: String) -> void:
   var id := token.get_string(1)
   if Glossary.is_known_resource(id):
    add_image(UIResources.icon(id, icon_surface), icon_extent, icon_extent, Color.WHITE,
-     INLINE_ALIGNMENT_CENTER, Rect2(), null, false, Glossary.resource_name(id) if show_tooltips else "")
+     INLINE_ALIGNMENT_CENTER)
   else:
    add_text(token.get_string())
   index = token.get_end()
@@ -128,35 +130,32 @@ func set_costs(costs: Dictionary,stock: Dictionary,shortage_color := Color.TRANS
  var hover_shortage := shortage_color.a > 0.0
  var parts: PackedStringArray=[]
  var formatted_parts: PackedStringArray=[]
- var hints: PackedStringArray=[]
+ var shortages := {}
  for key in costs:
   if not NAMES.has(str(key)):continue
   var need:=int(costs[key]);var have:=int(stock.get(key,0))
   if need<=0:continue
   var name_text: String=NAMES[key]
-  var icon_text := CopyFormat.resource_icon(str(key))
   var amount := _exact_amount(need)
   var part := "%s %s"%[name_text,amount]
   if hover_shortage:
    if need>have:
-    var gap := _exact_amount(need-have)
-    var hint := GameText.interface("resource_text.set_costs.hint")%[gap,icon_text]
-    hints.append(hint)
+    shortages[key] = need-have
     amount="[color=#%s]%s[/color]"%[shortage_color.to_html(false),amount]
    formatted_parts.append("%s %s"%[name_text,amount])
   else:
    if need>have:part+=GameText.interface("resource_text.set_costs")%_exact_amount(need-have)
-   hints.append(GameText.interface("resource_text.set_costs_2")%[icon_text,amount,_exact_amount(have)])
   parts.append(part)
  var caption: String="   ".join(parts) if not parts.is_empty() else GameText.interface("resource_text.set_costs.string")
- var tip := "\n".join(hints) if show_tooltips else ""
  if hover_shortage:
-  if source_text!=caption or tooltip_text!=Glossary.resolve_copy(tip):
-   source_text=caption
-   _render_surface_resources("   ".join(formatted_parts) if not parts.is_empty() else caption,true)
- elif source_text!=caption:
+  source_text=caption
+  var markup := "   ".join(formatted_parts) if not parts.is_empty() else caption
+  if _cost_markup != markup:
+   _cost_markup = markup
+   _render_surface_resources(markup, true)
+ elif source_text!=caption or not _cost_markup.is_empty():
   set_value(caption)
- ResourceTooltip.assign(self, tip)
+ ResourceTooltip.set_shortages(self, shortages)
 static func _exact_amount(value: int) -> String:
  return CopyFormat.amount_exact(value)
 func _measure() -> void:
@@ -167,7 +166,7 @@ func _measure() -> void:
  var required:=minf(maxf(height,get_content_height()),limit)
  if not is_equal_approx(custom_minimum_size.y,ceilf(required)):
   custom_minimum_size.y=ceilf(required)
-static func format_resources(value: String,extent: int=18,show_names:=false,with_hints:=true) -> String:
+static func format_resources(value: String,extent: int=18,show_names:=false) -> String:
  # Escape author-provided BBCode before inserting trusted local texture paths.
  var escaped:=value.replace("[","[lb]")
  var pattern:=RegEx.new();pattern.compile(Glossary.resource_regex_pattern())
@@ -178,11 +177,32 @@ static func format_resources(value: String,extent: int=18,show_names:=false,with
   var key: String=NAMES.find_key(caption)
   var path: String=UI.icon(UI.resource_symbol(key)).resource_path
   var markup: String='[img width='+str(extent)+' height='+str(extent)+']'+path+'[/img]'
-  if with_hints:markup='[hint='+caption+']'+markup+'[/hint]'
   if show_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
  return escaped
 
-## Compact stock overview; exact quantities remain available in the tooltip.
+## Compact stock overview.
 static func compact_amount(value: int) -> String:
  return CopyFormat.amount_compact(value)
+
+
+static var _cost_name_pattern := _make_cost_name_pattern()
+
+
+static func _make_cost_name_pattern() -> RegEx:
+ var names := PackedStringArray()
+ for id in Glossary.RESOURCE_ORDER:
+  names.append("\\Q" + Glossary.resource_name(id).replace("\\E", "\\E\\\\E\\Q") + "\\E")
+ var options := "(?:" + "|".join(names) + ")"
+ return RegEx.create_from_string("(?<=\\d\\s)" + options + "|" + options + "(?=\\s*[+−]?\\d)")
+
+
+## For existing prices and shortages already formatted with resource names.
+static func mark_amounts(plain: String) -> String:
+ var body := plain
+ var matches := _cost_name_pattern.search_all(plain)
+ for index in range(matches.size() - 1, -1, -1):
+  var term := matches[index]
+  var id: String = Glossary.RESOURCES.find_key(term.get_string())
+  body = body.substr(0, term.get_start()) + "[[icon:%s]]" % id + body.substr(term.get_end())
+ return body

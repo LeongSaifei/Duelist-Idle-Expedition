@@ -108,7 +108,7 @@
 | **库房（`store`）** | `Tab` / 点击 `账簿` | 开关「库房账簿」浮窗（显示离线时长与入库数量，无离线收益时显示当前入库效率。行商营业当天显示入口） |
 | **库房（`store`）** | 悬停 / 点击有存货货位或底部木牌 | 货龛与木牌同步暖亮一度；点击播清脆音效并轻晃货架（不离厅） |
 | **库房（`store`）** | 悬停 / 点击未投产空货位 | 底部木牌 `—` 转为暖金 `去招贤 ›`；点击直达招贤馆 |
-| **库房（`store`）** | 点击运货推车 / 左侧库房门洞 | 推车触发轻晃木音；门洞悬停提示「返回庭院」、点击返回庭院 |
+| **库房（`store`）** | 点击运货推车 / 左侧库房门洞 | 推车触发轻晃木音；点击门洞返回庭院 |
 | **招贤（`visitors`）** | 点击站立来客 / 再次点击已选人 / 空白 | 单击播原地互动动作并滑出「漆木折帖」；二次点同人或点空白收起折帖 |
 | **招贤（`visitors`）** | `←`/`→`、`A`/`D` 或折帖上滚动滚轮 | 顺畅轮切待招来客（滚轮不触发页面滚动） |
 | **招贤（`visitors`）** | `R` / `Enter` | `R` 触发换批（播暖帘轻摆与天赋变动暖金闪光；无人时自动隐藏 `换批`）；`Enter` 在可招态执行招募 |
@@ -179,7 +179,7 @@ flowchart LR
 
 | 模块 | 信号 | 对外方法 |
 | --- | --- | --- |
-| `CampStorehouseStage`（`camp_storehouse_stage.gd`） | `shelf_selected(res_id)`、`bay_hovered(res_id)`、`cart_interacted`、`doorway_exit_requested` | `present(snapshot)`、`update_progress(frac)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`set_bay_tooltip(res_id, tip)`、`set_focused_resource(res_id)`、`trigger_delivery_popup(res_id, amount)`、`trigger_expedition_spoils(spoils)`、`jostle_bay(res_id)`、`jostle_cart()`、`clear_hover_state()`、`bay_rect(res_id) / plaque_rect(res_id) / doorway_rect() / handcart_rect() / is_bay_inactive(res_id)` |
+| `CampStorehouseStage`（`camp_storehouse_stage.gd`） | `shelf_selected(res_id)`、`bay_hovered(res_id)`、`cart_interacted`、`doorway_exit_requested` | `present(snapshot)`、`update_progress(frac)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`set_focused_resource(res_id)`、`trigger_delivery_popup(res_id, amount)`、`trigger_expedition_spoils(spoils)`、`jostle_bay(res_id)`、`jostle_cart()`、`clear_hover_state()`、`bay_rect(res_id) / plaque_rect(res_id) / doorway_rect() / handcart_rect() / is_bay_inactive(res_id)` |
 | `ShopPage`（`shop_page.gd`，嵌入为万屋第 5 子厅） | `shop_action_requested(act, payload)`、`bag_requested`、`npc_interact_requested(npc_id, verb)`、`npc_codex_requested(npc_id)`、`sound_requested(kind)` | `set_embedded_in_camp(embedded)`、`present(snapshot)`、`open_station(key)`（`daily / staples / sell / caravan`）、`close_drawer()`、`step_station(dir)`、`handle_escape()`、`has_caravan_station()`、`set_environment(...)`、`set_npc_environment(dl, env, season)`、`set_motion_enabled(enabled)`、`apply_npc_feedback(result)` |
 | `RecruitTeahouseStage`（`recruit_teahouse_stage.gd`） | `candidate_clicked(hero_id)`、`empty_clicked`、`prop_interacted(kind)`、`doorway_exit_requested` | `set_character_library(source)`、`present_candidates(snapshot, selected)`、`set_selected_candidate(hero_id, trigger_reaction)`、`set_drawer_transition(t, width, is_open)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`play_recruit_celebration(hero_id, name)`、`play_refresh_sway()`、`clear_hover_state()`、`candidate_hit_rect(hero_id) / candidate_count() / doorway_rect() / has_active_celebration()` |
 | `CampRecruitDossier`（`camp_recruit_dossier.gd`） | `recruit_requested(hero_id)`、`expansion_requested`、`material_requested(res_id)`、`cycle_requested(dir)`、`close_requested` | `set_character_library(source)`、`set_motion_enabled(enabled)`、`present_candidate(snapshot, hero_id)`、`is_full_redirect() -> bool` |

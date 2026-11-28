@@ -66,6 +66,7 @@ def main() -> int:
         ("glossary", [py, "tools/check_glossary.py"], ()),
         ("character_names", [py, "tools/sprite_cleanup/sync_character_names.py", "--check"], ()),
         ("engineering_standards", [py, "tools/check_engineering_standards.py"], ()),
+        ("tooltip_policy", [py, "tools/check_tooltip_policy.py"], ()),
     ]
 
     if not args.static:

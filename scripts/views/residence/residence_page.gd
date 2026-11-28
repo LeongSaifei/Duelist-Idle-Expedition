@@ -6,7 +6,6 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const LOCKED_TINT := Color(0.60, 0.65, 0.72)
 
 signal action_requested(action: String, id: String)
@@ -195,7 +194,6 @@ func _create_wood_plaque_button(node_name: String, label_text: String, tip: Stri
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.text = label_text
-	btn.tooltip_text = tip
 	btn.add_theme_font_size_override("font_size", 12)
 	btn.add_theme_stylebox_override("normal", _wood_plaque_style("453122f5", "7a583d"))
 	btn.add_theme_stylebox_override("hover", _wood_plaque_style("5e432ef8", "a67c52"))
@@ -307,8 +305,6 @@ func _sync_floor_button_states(_avail_w := -1.0) -> void:
 	floor_up_btn.disabled = not can_up
 	floor_down_btn.text = (GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight_2") % idx) if can_down else GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn")
 	floor_up_btn.text = (GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight") % (idx + 2)) if can_up else GameText.residence_ui("residence_page.sync_floor_button_states.floor_up_btn_text")
-	floor_down_btn.tooltip_text = (GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn") % idx) if can_down else GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn_2")
-	floor_up_btn.tooltip_text = (GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn") % (idx + 2)) if can_up else GameText.tooltips("residence_page.sync_floor_button_states.floor_up_btn")
 	floor_down_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_down else Control.CURSOR_ARROW
 	floor_up_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_up else Control.CURSOR_ARROW
 	floor_down_btn.queue_redraw()
@@ -450,7 +446,6 @@ func _refresh_talent() -> void:
 		if talent_talisman_btn.visible:
 			talent_talisman_btn.text = GameText.residence_ui("residence_page.refresh_talent.talent_talisman_btn_text") % talisman_qty
 			talent_talisman_btn.disabled = locked_exp
-			talent_talisman_btn.tooltip_text = GameText.tooltips("residence_page.refresh_talent.talent_talisman_btn") if locked_exp else GameText.tooltips("residence_page.refresh_talent.talent_talisman_btn_2")
 	# 数值只在真的变了才重建节点，避免每次数值推送都重排一次详情列。
 	var signature := JSON.stringify(talent) + str(attempt) + str(owned) + str(selected_hero) + ":" + str(talisman_qty) + ":" + str(locked_exp)
 	if signature == talent_signature:
@@ -475,7 +470,6 @@ func _refresh_talent() -> void:
 		row.add_child(caption)
 		var amount := Label.new()
 		amount.text = "%+.0f%%" % ((value-1.0)*100.0) if not is_equal_approx(value,1.0) else GameText.residence_ui("residence_page.refresh_talent.amount_text")
-		amount.tooltip_text = GameText.tooltips("residence_page.refresh_talent.amount") % [value,String(tiers.get(key,""))]
 		amount.mouse_filter = Control.MOUSE_FILTER_PASS
 		amount.theme_type_variation = "CaptionLabel"
 		amount.add_theme_color_override("font_color", t_col)
@@ -483,7 +477,6 @@ func _refresh_talent() -> void:
 		talent_rows.add_child(row)
 	talent_rows.queue_redraw()
 	talent_attempt.text = ""
-	talent_attempt.tooltip_text = CopyCatalog.HELP["talent_rule"]
 
 
 ## 档位配色按组员的米色纸面重挑：原来的浅金/浅绿是给深色皮肤用的，

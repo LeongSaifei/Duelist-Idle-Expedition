@@ -187,7 +187,6 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.disabled = not ok
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ok else Control.CURSOR_ARROW
-	btn.tooltip_text = (GameText.tooltips("expedition_oil_popover.build_oil_row.btn") % [oname, stock, eff, Glossary.team_name(_selected_team)]) if ok else (GameText.tooltips("expedition_oil_popover.btn.format") % [oname, eff, reason if not reason.is_empty() else GameText.tooltips("expedition_oil_popover.build_oil_row.btn_2")])
 
 	var norm := UI.flat_box({
 		"bg_color": Color("edf1e3") if is_active else (Color("f0e7d4") if ok else Color("eee7d8", 0.62)),
