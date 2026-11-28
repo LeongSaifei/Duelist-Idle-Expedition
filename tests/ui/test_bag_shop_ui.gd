@@ -92,8 +92,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: recruitment invitation shows its description once")
 	ui.pages.bag._select_category("curios")
 	await tree.process_frame
-	check.call(ui.pages.bag.quick_sell_btn.visible and ui.pages.bag.quick_sell_btn.icon != null,
-		"bag_shop ui: curio item shows the gold icon on its quick-sell quote")
+	check.call(ui.pages.bag.quick_sell_btn.visible and ui.pages.bag.quick_sell_btn.icon != null
+		and ui.pages.bag.quick_sell_btn.icon_alignment == HORIZONTAL_ALIGNMENT_RIGHT,
+		"bag_shop ui: quick-sell quote places the gold icon after the amount")
 	ui.pages.bag.quick_sell_btn.pressed.emit()
 	await tree.process_frame
 	check.call(ui.pages.bag.quick_sell_btn.text == "确认寄售？" and ui.pages.bag.quick_sell_btn.icon == null,

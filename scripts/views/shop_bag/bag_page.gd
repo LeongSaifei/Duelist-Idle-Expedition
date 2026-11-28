@@ -491,6 +491,7 @@ func _build_ui() -> void:
 
 	quick_sell_btn = Button.new()
 	quick_sell_btn.name = "QuickSellButton"
+	quick_sell_btn.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	quick_sell_btn.visible = false
 	quick_sell_btn.text = GameText.shop_bag_ui("bag_page.build_ui.quick_sell_btn_text")
 	ForgeButtons.style_quiet_salvage(quick_sell_btn, false)
