@@ -52,6 +52,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		model.state.materials[mk] = 80
 	BagShop.add_item(model.state, "sandglass", 2)
 	BagShop.add_item(model.state, "uji_tea_box", 2)
+	BagShop.add_item(model.state, "recruit_invite", 1)
 	BagShop.add_item(model.state, "celadon_censer", 3)
 	BagShop.add_item(model.state, "sakura_mochi", 2)
 	BagShop.add_item(model.state, "sakura_branch_fan", 1)
@@ -76,17 +77,27 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ui._navigate("bag")
 	await tree.process_frame
 	check.call(ui.active_page == "bag" and ui.pages.bag.visible, "bag_shop ui: navigates to BagPage")
+	check.call(ui.pages.bag.find_child("GoItemCodexButton", true, false) == null
+		and ui.pages.bag.find_child("GoShopButton", true, false) != null,
+		"bag_shop ui: header links to the shop")
 	check.call(_count_option_buttons(ui.pages.bag) == 0, "bag_shop ui: zero OptionButton controls in BagPage")
 	check.call(ui.pages.bag.grid_container.get_child_count() > 6, "bag_shop ui: BagPage renders cubby grid with items")
 	ui.pages.bag.step_category(1)
 	await tree.process_frame
 	check.call(ui.pages.bag.active_category == "materials", "bag_shop ui: Q/E category stepping switches bag tab")
+	check.call(ui.pages.bag.cat_buttons["materials"].text == BagShop.CATEGORY_LABELS["materials"],
+		"bag_shop ui: category labels omit counts")
+	ui.pages.bag.select_item_by_id("recruit_invite")
+	check.call(not ui.pages.bag.ledge_note.visible,
+		"bag_shop ui: recruitment invitation shows its description once")
 	ui.pages.bag._select_category("curios")
 	await tree.process_frame
-	check.call(ui.pages.bag.quick_sell_btn.visible, "bag_shop ui: curio item exposes quiet quick-sell button")
+	check.call(ui.pages.bag.quick_sell_btn.visible and ui.pages.bag.quick_sell_btn.icon != null,
+		"bag_shop ui: curio item shows the gold icon on its quick-sell quote")
 	ui.pages.bag.quick_sell_btn.pressed.emit()
 	await tree.process_frame
-	check.call(ui.pages.bag.quick_sell_btn.text == "确认寄售？", "bag_shop ui: quick-sell arms 2-step confirmation")
+	check.call(ui.pages.bag.quick_sell_btn.text == "确认寄售？" and ui.pages.bag.quick_sell_btn.icon == null,
+		"bag_shop ui: quick-sell arms 2-step confirmation without a quote icon")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
 	# 4. 万屋商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、阿铃浮卡与减动效

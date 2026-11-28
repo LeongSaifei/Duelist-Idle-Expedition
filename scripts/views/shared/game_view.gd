@@ -534,9 +534,6 @@ func _bind_scene() -> void:
 				_navigate("camp")
 				if pages.has("camp") and pages.camp.has_method("open_drawer"):
 					pages.camp.open_drawer("visitors"))
-		if pages.bag.has_signal("item_codex_requested"):
-			pages.bag.item_codex_requested.connect(func(item_id: String):
-				open_codex_items(item_id, "bag"))
 		if pages.bag.has_signal("neighbor_visit_requested"):
 			pages.bag.neighbor_visit_requested.connect(_open_neighbor_from_dock)
 	if pages.has("shop"):

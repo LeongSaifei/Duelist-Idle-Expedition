@@ -23,7 +23,6 @@ signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
 signal camp_lobby_requested()
-signal item_codex_requested(item_id: String)
 signal neighbor_visit_requested(npc_id: String)
 signal sound_requested(kind: String)
 
@@ -44,8 +43,6 @@ var _bag: Dictionary = {}
 var _filtered_slots: Array[Dictionary] = []
 
 var cat_buttons: Dictionary = {}
-var gold_lbl: Label
-var charm_lbl: Label
 var curio_display_bar: PanelContainer
 var curio_count_lbl: Label
 var curio_slots_row: HBoxContainer
@@ -156,38 +153,6 @@ func _build_ui() -> void:
 		cat_row.add_child(btn)
 	top_bar.add_child(cat_row)
 
-	# Right quiet charm badge, purse & direct Yorozuya plaque
-	var right_info := HBoxContainer.new()
-	right_info.add_theme_constant_override("separation", 10)
-	charm_lbl = Label.new()
-	charm_lbl.visible = false
-	Typography.apply(charm_lbl, &"caption")
-	charm_lbl.add_theme_font_size_override("font_size", 11)
-	charm_lbl.add_theme_color_override("font_color", Color("f0c878"))
-	right_info.add_child(charm_lbl)
-
-	var gold_box := HBoxContainer.new()
-	gold_box.add_theme_constant_override("separation", 4)
-	var g_icon := UI.icon_rect("gold", 16, &"dark")
-	gold_box.add_child(g_icon)
-	gold_lbl = Label.new()
-	gold_lbl.text = "0"
-	Typography.apply(gold_lbl, &"heading")
-	gold_lbl.add_theme_font_size_override("font_size", 14)
-	gold_lbl.add_theme_color_override("font_color", Color("f2d594"))
-	gold_box.add_child(gold_lbl)
-	right_info.add_child(gold_box)
-
-	var codex_btn := Button.new()
-	codex_btn.name = "GoItemCodexButton"
-	codex_btn.text = GameText.shop_bag_ui("bag_page.build_ui.codex_btn_text")
-	codex_btn.custom_minimum_size = Vector2(68, 28)
-	CraftButtons.style_wood_redirect(codex_btn)
-	codex_btn.pressed.connect(func():
-		sound_requested.emit("paper")
-		item_codex_requested.emit(selected_key))
-	right_info.add_child(codex_btn)
-
 	var shop_btn := Button.new()
 	shop_btn.name = "GoShopButton"
 	shop_btn.text = GameText.shop_bag_ui("bag_page.build_ui.shop_btn_text")
@@ -196,8 +161,7 @@ func _build_ui() -> void:
 	shop_btn.pressed.connect(func():
 		sound_requested.emit("paper")
 		shop_requested.emit("daily"))
-	right_info.add_child(shop_btn)
-	top_bar.add_child(right_info)
+	top_bar.add_child(shop_btn)
 
 	# ── 2. Main Split Paulownia Chest & Lacquer Showcase Appraisal Cabinet ───
 	var body_margin := MarginContainer.new()
@@ -546,7 +510,7 @@ func render(snapshot: Dictionary) -> void:
 func present(snapshot: Dictionary) -> void:
 	_snapshot = snapshot
 	_bag = snapshot.get("bag", {})
-	_refresh_header()
+	_refresh_categories()
 	_rebuild_grid()
 	_rebuild_detail()
 
@@ -591,7 +555,7 @@ func select_item_by_id(item_id: String, category := "") -> void:
 	selected_key = "item:" + iid
 	_sell_armed_key = ""
 	_use_batch = 1
-	_refresh_header()
+	_refresh_categories()
 	_rebuild_grid()
 	_rebuild_detail()
 	var slot := _find_selected()
@@ -622,7 +586,7 @@ func _select_category(cat_id: String) -> void:
 	_sell_armed_key = ""
 	_use_batch = 1
 	sound_requested.emit("chest_latch")
-	_refresh_header()
+	_refresh_categories()
 	_rebuild_grid()
 	_rebuild_detail()
 
@@ -657,36 +621,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 
 
-func _refresh_header() -> void:
-	if gold_lbl != null:
-		gold_lbl.text = ResourceText.compact_amount(int(_snapshot.get("gold", 0)))
-	var charms: Dictionary = _bag.get("charms", {})
-	var f_w := int(charms.get("fortune_wins", 0))
-	var e_w := int(charms.get("edict_wins", 0))
-	var d_w := int(charms.get("drum_wins", 0))
-	var t_r := int(charms.get("temper_ready", 0))
-	var c_parts: Array[String] = []
-	if f_w > 0:
-		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header") % f_w)
-	if e_w > 0:
-		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_2") % e_w)
-	if d_w > 0:
-		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_3") % d_w)
-	if t_r > 0:
-		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_4") % t_r)
-	if charm_lbl != null:
-		charm_lbl.visible = not c_parts.is_empty()
-		charm_lbl.text = CopyFormat.join_meta(c_parts.slice(0, 3)) + (" …" if c_parts.size() > 3 else "")
-
-	var counts: Dictionary = _bag.get("counts", {})
+func _refresh_categories() -> void:
 	var unseen_cat: Dictionary = _bag.get("unseen_by_category", {})
 	for cat_id: String in cat_buttons:
 		var btn: Button = cat_buttons[cat_id]
-		var cnt := int(counts.get(cat_id, 0))
 		var u_cnt := int(unseen_cat.get(cat_id, 0))
 		var base_lbl := String(BagShop.CATEGORY_LABELS.get(cat_id, cat_id))
 		var dot := " •" if (u_cnt > 0 and cat_id != "all" and cat_id != active_category) else ""
-		btn.text = ("%s %d%s" % [base_lbl, cnt, dot]) if (cat_id != "all" and cnt > 0) else (base_lbl + dot)
+		btn.text = base_lbl + dot
 		CraftButtons.style_eave_tag(btn, cat_id == active_category)
 
 
@@ -859,6 +801,11 @@ func _rebuild_detail() -> void:
 			var armed := (_sell_armed_key == String(slot.key))
 			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text") if armed else (GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text_2") % unit_p)
 			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
+	if quick_sell_btn.visible:
+		if _sell_armed_key == String(slot.key):
+			quick_sell_btn.icon = null
+		else:
+			UI.button_icon(quick_sell_btn, UI.resource_symbol("gold"), 12, &"dark")
 
 
 func _append_provenance_rows(slot: Dictionary) -> void:
@@ -1066,8 +1013,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			camp_lobby_requested.emit())
 		go_row.add_child(go_lobby)
 		washi_body.add_child(go_row)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r,
-			GameText.shop_bag_ui("bag_page.build_item_controls_12"), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r, "", func():
 				sound_requested.emit("seal")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_13"))
 				bag_action_requested.emit("bag_use", iid))
