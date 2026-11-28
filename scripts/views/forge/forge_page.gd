@@ -11,6 +11,8 @@ extends Control
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const COST_SHORTAGE_COLOR := Color("ff8a77")
+const COST_TEXT_COLOR := Color("e8d6b7")
 signal forge_action_requested(action: String, payload: String)
 signal bag_item_use_requested(item_id: String)
 signal npc_interact_requested(npc_id: String, verb: String)
@@ -68,6 +70,7 @@ var washi_sheet: PanelContainer
 var washi_body: VBoxContainer
 var action_ledge: PanelContainer
 var ledge_cost: ResourceText
+var inscription_costs: HBoxContainer
 var primary_seal_btn: Button
 var salvage_btn: Button
 var stamp_fx: ShopCraftChrome.HankoStampFx
@@ -380,10 +383,12 @@ func _build_ui() -> void:
 
 	var tcol := HBoxContainer.new()
 	tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tcol.add_theme_constant_override("separation", 8)
 	hdr.add_child(tcol)
 
 	drawer_title = Label.new()
+	drawer_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(drawer_title, &"heading")
 	drawer_title.add_theme_font_size_override("font_size", 16)
 	drawer_title.add_theme_color_override("font_color", Color("fbf1dc"))
@@ -395,6 +400,10 @@ func _build_ui() -> void:
 	drawer_sub.add_theme_font_size_override("font_size", 11)
 	drawer_sub.add_theme_color_override("font_color", Color("d6b87c"))
 	tcol.add_child(drawer_sub)
+
+	var header_actions := HBoxContainer.new()
+	header_actions.add_theme_constant_override("separation", 2)
+	hdr.add_child(header_actions)
 
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 4)
@@ -412,8 +421,9 @@ func _build_ui() -> void:
 	Typography.apply(drawer_gold_lbl, &"heading")
 	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
 	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
+	drawer_gold_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	purse.add_child(drawer_gold_lbl)
-	hdr.add_child(purse)
+	header_actions.add_child(purse)
 
 	var close_btn := Button.new()
 	close_btn.name = "CloseDrawer"
@@ -424,7 +434,7 @@ func _build_ui() -> void:
 	close_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_quiet_close(close_btn)
 	close_btn.pressed.connect(close_drawer)
-	hdr.add_child(close_btn)
+	header_actions.add_child(close_btn)
 
 	# 5b. Station-Specific Physical Fixture Host (zero generic wrapper!)
 	body_host = VBoxContainer.new()
@@ -454,7 +464,14 @@ func _build_ui() -> void:
 	ledge_col.add_theme_constant_override("separation", 6)
 	action_ledge.add_child(ledge_col)
 
-	ledge_cost = ResourceText.description_label("", Color("e8d6b7"))
+	inscription_costs = HBoxContainer.new()
+	inscription_costs.name = "InscriptionCosts"
+	inscription_costs.alignment = BoxContainer.ALIGNMENT_CENTER
+	inscription_costs.add_theme_constant_override("separation", 12)
+	ledge_col.add_child(inscription_costs)
+	inscription_costs.hide()
+
+	ledge_cost = ResourceText.description_label("", COST_TEXT_COLOR)
 	ledge_cost.name = "LedgeCost"
 	ledge_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ledge_cost.set_icon_surface(&"dark")
@@ -639,6 +656,8 @@ func set_motion_enabled(enabled: bool) -> void:
 			body_host.modulate = Color.WHITE
 		if ledge_cost != null:
 			ledge_cost.modulate = Color.WHITE
+		if inscription_costs != null:
+			inscription_costs.modulate = Color.WHITE
 	if not active_station.is_empty():
 		_rebuild_folio()
 
@@ -656,13 +675,14 @@ func _pulse_folio_sheet() -> void:
 
 func _nudge_blocked_ledge() -> void:
 	sound_requested.emit("locked_thud")
-	if not motion_enabled or ledge_cost == null or not ledge_cost.visible or not is_inside_tree():
+	var feedback: Control = inscription_costs if inscription_costs != null and inscription_costs.visible else ledge_cost
+	if not motion_enabled or feedback == null or not feedback.visible or not is_inside_tree():
 		return
 	if _nudge_tween != null:
 		_nudge_tween.kill()
-	ledge_cost.modulate = Color(1.18, 0.92, 0.86, 1.0)
+	feedback.modulate = Color(1.18, 0.92, 0.86, 1.0)
 	_nudge_tween = TweenSlots.restart_tween(self, &"nudge_tween").set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_nudge_tween.tween_property(ledge_cost, "modulate", Color.WHITE, 0.18)
+	_nudge_tween.tween_property(feedback, "modulate", Color.WHITE, 0.18)
 	_nudge_tween.finished.connect(func(): _nudge_tween = null)
 
 
@@ -865,6 +885,7 @@ func _rebuild_folio() -> void:
 	salvage_btn.visible = false
 	action_ledge.visible = true
 	ledge_cost.visible = true
+	inscription_costs.hide()
 	primary_seal_btn.visible = true
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
@@ -905,9 +926,34 @@ func _configure_primary_seal(label: String, enabled: bool, cost_text: String, re
 	if blocked:
 		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
 	details = ResourceText.mark_amounts(details)
-	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
+	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else COST_TEXT_COLOR)
 	ledge_cost.set_description(details)
 	ledge_cost.visible = not details.is_empty()
+
+
+func _configure_inscription_seal(label: String, quote: Dictionary, offer: Dictionary, cb: Callable) -> void:
+	var blocked_reason := String(offer.get("reason", "")) if not String(offer.get("code", "")).is_empty() else ""
+	_configure_primary_seal(label, bool(offer.get("ok", false)), "", blocked_reason, cb)
+	var costs: Dictionary = {"gold": quote.get("gold", 0)}
+	costs.merge(quote.get("mats", {}))
+	var stock: Dictionary = _forge.get("materials", {}).duplicate()
+	stock["gold"] = int(_snapshot.get("gold", 0))
+	for child in inscription_costs.get_children():
+		inscription_costs.remove_child(child)
+		child.queue_free()
+	for id in costs:
+		if int(costs[id]) <= 0:
+			continue
+		var cost := ResourceText.new()
+		cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		cost.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cost.icon_extent = 14
+		cost.set_icon_surface(&"dark")
+		cost.add_theme_color_override("default_color", COST_TEXT_COLOR)
+		inscription_costs.add_child(cost)
+		cost.add_theme_font_size_override("normal_font_size", 11)
+		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR)
+	inscription_costs.visible = inscription_costs.get_child_count() > 0
 
 
 func _make_washi_box(pad_x := 12.0, pad_y := 10.0) -> PanelContainer:
@@ -933,7 +979,7 @@ func _fill_inscriptions_bench() -> void:
 		_ins_tab = 1
 
 	if _ins_tab == 1:
-		_fill_inscription_craft_mode(rack)
+		_fill_inscription_craft_mode()
 	else:
 		_fill_inscription_rack_mode(rack)
 
@@ -1105,8 +1151,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		_configure_primary_seal(GameText.forge_ui("forge_page.fill_inscription_rack_mode_4"), false, "", "", Callable())
 	else:
 		var lbl := CopyFormat.meta(Glossary.verb("refine"), roman[clampi(next_tier - 1, 0, 2)])
-		var cost_txt := _cost_with_discount(selected_item.get("next_cost", {}))
-		_configure_primary_seal(lbl, bool(t_offer.get("ok", false)), cost_txt, String(t_offer.get("reason", "")), func():
+		_configure_inscription_seal(lbl, selected_item.get("next_cost", {}), t_offer, func():
 			_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
 
 	var s_offer: Dictionary = selected_item.salvage_action
@@ -1117,7 +1162,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	ForgeButtons.style_quiet_salvage(salvage_btn, armed)
 
 
-func _fill_inscription_craft_mode(rack: Array) -> void:
+func _fill_inscription_craft_mode() -> void:
 	var recipes: Array = _forge.get("recipes", [])
 	var selected_rec: Dictionary = {}
 	for r in recipes:
@@ -1127,20 +1172,6 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 	if selected_rec.is_empty() and not recipes.is_empty():
 		selected_rec = recipes[0]
 		_selected_recipe_id = String(selected_rec.id)
-
-	# Quiet top return strip when rack is non-empty (zero bulky tab bar!)
-	if not rack.is_empty():
-		var bar := HBoxContainer.new()
-		body_host.add_child(bar)
-		var back_btn := Button.new()
-		back_btn.text = GameText.forge_ui("forge_page.fill_inscription_craft_mode.back_btn_text") % [rack.size(), int(_forge.get("rack_cap", 36))]
-		ForgeButtons.style_quiet_salvage(back_btn, false)
-		back_btn.pressed.connect(func():
-			_ins_tab = 0
-			sound_requested.emit("paper")
-			_rebuild_folio()
-			_pulse_folio_sheet())
-		bar.add_child(back_btn)
 
 	# 3×2 Dark-Lacquer Pixel Medallion Recipe Catalog
 	var tray := PanelContainer.new()
@@ -1218,7 +1249,7 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 
 	var offer: Dictionary = selected_rec.action
 	var rid := String(selected_rec.id)
-	_configure_primary_seal(Glossary.verb("inscribe"), bool(offer.ok), _cost_with_discount(selected_rec.cost), String(offer.reason), func():
+	_configure_inscription_seal(Glossary.verb("inscribe"), selected_rec.cost, offer, func():
 		_ins_tab = 0
 		_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_craft_mode")))
 

@@ -100,6 +100,9 @@ func _test_copy_term_references() -> void:
 		and hover != null and hover.get_parsed_text().contains("75") and hover.source_text.contains("[[icon:wood]]"),
 		"only positive shortages for known resources are rendered")
 	if hover != null:
+		root.add_child(hover)
+		check(is_equal_approx(hover.get_combined_minimum_size().x, hover.get_content_width()),
+			"shortage tooltip fits its longest rendered line with inline icons")
 		hover.free()
 	ResourceTooltip.set_shortages(button, {"gold": 0, "wood": -1})
 	check(button.tooltip_text.is_empty() and button.call("_make_custom_tooltip", "") == null,

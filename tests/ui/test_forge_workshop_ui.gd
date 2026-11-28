@@ -116,6 +116,35 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.forge.salvage_btn.text == "确认熔毁？",
 		"forge ui: salvage button arms 2-step confirmation before destroying inscription")
 
+	var forge = ui.pages.forge
+	forge._selected_recipe_id = "farshot"
+	var rack_grid: GridContainer = forge.body_host.get_child(0).get_child(0).get_child(0)
+	rack_grid.get_child(-1).pressed.emit()
+	var dust_needed := int(model.snapshot().forge.recipes.filter(func(recipe): return recipe.id == "farshot")[0].cost.mats.dust)
+	model.state.materials.dust = dust_needed - 1
+	model.changed.emit()
+	await tree.process_frame
+	var dust_price: RichTextLabel = forge.inscription_costs.get_child(2)
+	check.call(forge.primary_seal_btn.disabled and not forge.ledge_cost.visible
+		and dust_price.get_parsed_text().strip_edges() == str(dust_needed)
+		and dust_price.text.contains("[color=#ff8a77]") and dust_price.tooltip_text == "还差 1 星尘"
+		and forge.inscription_costs.get_child(0).tooltip_text.is_empty()
+		and forge.inscription_costs.get_child(1).tooltip_text.is_empty(),
+		"forge ui: only the deficient inscription material shows a red amount and shortage tooltip")
+	var close_button := forge.drawer_box.find_child("CloseDrawer", true, false) as Button
+	check.call(close_button.get_parent() == forge.drawer_gold_lbl.get_parent().get_parent()
+		and close_button.get_index() == 1 and close_button.get_parent().get_child_count() == 2
+		and forge.body_host.get_child(0) is PanelContainer,
+		"forge ui: recipe tray follows the header and the balance sits next to close")
+	model.state.materials.dust = dust_needed
+	model.changed.emit()
+	await tree.process_frame
+	dust_price = forge.inscription_costs.get_child(2)
+	check.call(not forge.primary_seal_btn.disabled and not dust_price.text.contains("[color=")
+		and dust_price.tooltip_text.is_empty(), "forge ui: sufficient materials clear the shortage state")
+	check.call(forge.handle_escape() and forge._ins_tab == 0 and forge.is_drawer_open(),
+		"forge ui: Escape opens the existing rack")
+
 	ui.pages.forge.forge_action_requested.emit("forge_equip_inscription", "%d@knight" % uid)
 	await tree.process_frame
 

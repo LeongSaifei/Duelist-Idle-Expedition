@@ -40,18 +40,16 @@ static func _popup(owner: Control, body: String) -> Control:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.set_icon_surface(&"dark")
 	line.icon_extent = 14
+	line.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var font := owner.get_theme_font("font", &"TooltipLabel")
 	var font_size := owner.get_theme_font_size("font_size", &"TooltipLabel")
-	var width := 1.0
-	for text_line in Glossary.resolve_copy(body).split("\n"):
-		width = maxf(width, font.get_string_size(text_line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
-	line.custom_minimum_size.x = minf(380.0, ceilf(width) + 8.0)
 	line.add_theme_color_override("default_color", owner.get_theme_color("font_color", &"TooltipLabel"))
-	line.ready.connect(func():
+	var apply_font := func():
 		line.add_theme_font_override("normal_font", font)
 		line.add_theme_font_size_override("normal_font_size", font_size)
 		line.add_theme_constant_override("line_separation", owner.get_theme_constant("line_spacing", &"TooltipLabel"))
-	)
+	apply_font.call()
+	line.ready.connect(apply_font)
 	line.set_description(body)
 	return line
 
