@@ -271,6 +271,7 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	archer.class_id = "archer"
 	var boss := actor("b", "Monsters/Void/VoidMage", Vector2(5, 3), "blue")
 	boss.boss = true
+	boss.class_id = "mage"
 	var state := {"map": layout, "units": [archer, boss], "swings": {}}
 	battle.set_snapshot(state)
 	state.swings.a = 1
@@ -278,6 +279,13 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.set_snapshot(state)
 	battle.set_snapshot(state)
 	check(heard.count("bow_release") == 1 and heard.count("boss_windup") == 1, "repeated snapshots preserve one shot and one boss warning with reduced motion")
+	heard.clear()
+	boss.class_id = "warrior"
+	boss.phase = "backswing"
+	state.swings.b = 2
+	battle.set_snapshot(state)
+	battle.set_snapshot(state)
+	check(heard == ["boss_windup"], "instant melee boss attack plays one drum on release")
 	heard.clear()
 	boss.hp = 0
 	archer.hp = 0

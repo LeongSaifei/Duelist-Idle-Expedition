@@ -689,7 +689,12 @@ func _play_unit_transition(unit: Dictionary, prior: Dictionary, state: Dictionar
 	match unit.get("class_id"):
 		"archer": sfx_requested.emit("bow_release", -19.0)
 		"mage": sfx_requested.emit("flame_cast", -20.0)
-		"tank", "warrior": sfx_requested.emit("blade_sweep", -23.0)
+		"tank", "warrior":
+			if boss:
+				# Melee releases immediately. Accent contact instead of anticipating it.
+				sfx_requested.emit("boss_windup", -19.0)
+			else:
+				sfx_requested.emit("blade_sweep", -23.0)
 
 
 func _add_shake(strength: float) -> void:
