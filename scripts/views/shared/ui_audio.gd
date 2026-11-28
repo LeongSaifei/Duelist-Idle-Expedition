@@ -25,6 +25,8 @@ const KIND_COOLDOWN_MS := {
 	"blade_ring": 90,
 	"incense_chime": 100,
 	"locked_thud": 110,
+	"blade_sweep": 110, "bow_release": 120, "flame_cast": 155,
+	"armor_hit": 80, "boss_windup": 750, "ally_down": 150, "boss_down": 300,
 	"blade_hit": 55,
 	"arrow_hit": 55,
 	"heavy_hit": 95,
@@ -324,7 +326,7 @@ func play_forge(kind: String) -> void:
 
 
 func play_expedition(kind: String, volume_db: float) -> void:
-	var battle := kind in ["blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
+	var battle := kind in ["blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
 	play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI)
 
 func play_domain(domain: StringName, kind: String) -> bool:
@@ -405,8 +407,8 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	var target_bus := AudioService.resolve_bus(bus)
 	if AudioServer.is_bus_mute(AudioServer.get_bus_index(target_bus)) or AudioServer.is_bus_mute(0):
 		return
-	var priority := 1
-	if kind in ["unit_down", "heavy_hit", "claim_secret", "claim_celebrate", "milestone_chime"]:
+	var priority := 0 if kind in ["blade_sweep", "bow_release", "flame_cast"] else 1
+	if kind in ["boss_windup", "ally_down", "boss_down", "unit_down", "heavy_hit", "claim_secret", "claim_celebrate", "milestone_chime"]:
 		priority = 2
 	if kind in ["victory_stamp", "defeat_drum"]:
 		priority = 3

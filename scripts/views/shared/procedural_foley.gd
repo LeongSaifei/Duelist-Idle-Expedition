@@ -52,6 +52,11 @@ static func material(kind: String, variant: int) -> AudioStreamWAV:
 
 ## Each contact has two resonances (Hz), a decay rate, a noise mix and a noise filter.
 const SURFACES := {
+	"bowstring": [297, 898, 36, 0.12, 0.56],
+	"air": [1050, 2300, 31, 0.93, 0.75],
+	"flame": [258, 511, 19, 0.58, 0.29],
+	"drum": [91, 220, 13, 0.16, 0.30],
+	"bronze": [354, 915, 14, 0.14, 0.54],
 	"coin": [1430, 2387, 21, 0.09, 0.72],
 	"iron": [768, 1970, 26, 0.18, 0.55],
 	"stone": [465, 1055, 51, 0.24, 0.36],
@@ -65,6 +70,14 @@ const SURFACES := {
 }
 ## Successive contacts in seconds, with independent strength and tuning.
 const CONTACTS := {
+	"blade_sweep": [[0, "cloth", 0.27, 1.38], [0.021, "air", 0.53, 0.81]],
+	"bow_release": [[0, "wheel", 0.20, 1.7], [0.003, "bowstring", 0.59, 1.0], [0.033, "air", 0.28, 1.41]],
+	"flame_cast": [[0, "flame", 0.43, 0.8], [0.055, "flame", 0.37, 1.26], [0.094, "air", 0.33, 1.1]],
+	"armor_hit": [[0, "iron", 0.50, 0.76], [0.015, "bronze", 0.29, 1.32], [0.033, "cloth", 0.30, 0.84]],
+	"boss_windup": [[0, "drum", 0.46, 0.87], [0.097, "drum", 0.40, 1.21]],
+	"ally_down": [[0, "cloth", 0.43, 0.91], [0.040, "body", 0.47, 1.07], [0.087, "bronze", 0.34, 1.4], [0.192, "bronze", 0.32, 1.05]],
+	"boss_down": [[0, "iron", 0.46, 0.79], [0.027, "drum", 0.61, 0.76], [0.087, "stone", 0.35, 0.86], [0.156, "bronze", 0.39, 0.65]],
+
 	"coin_spill": [[0, "coin", 0.43, 1.0], [0.035, "coin", 0.32, 1.26], [0.095, "coin", 0.21, 0.92]],
 	"ingot_clink": [[0, "iron", 0.50, 1.0], [0.022, "wheel", 0.23, 0.76]],
 	"hide_fold": [[0, "cloth", 0.55, 1.0], [0.083, "cloth", 0.36, 0.82]],
@@ -92,7 +105,7 @@ static func contacts(kind: String, variant: int) -> AudioStreamWAV:
 		var count := ceili(6.0 * RATE / decay)
 		mix.resize(maxi(mix.size(), onset + count))
 		var low := 0.0
-		var friction: bool = event[1] in ["cloth", "grain", "ember"]
+		var friction: bool = event[1] in ["cloth", "grain", "ember", "air", "flame"]
 		for i in count:
 			var t := float(i) / RATE
 			low = lerpf(low, rng.randf_range(-1.0, 1.0), surface[4])

@@ -153,6 +153,7 @@ func run() -> void:
 	_check_spell_impacts(battle,state.map)
 	battle.clear()
 	check(battle._sprites.is_empty() and battle._health_trails.is_empty() and battle._sprite_targets.is_empty(),"clearing a battle removes actors and all transient presentation state")
+	_test_combat_sounds(battle, state.map)
 	battle.queue_free();await process_frame
 	print("RESULT: %s checks, %s failures"%[checks,failures]);quit(1 if failures else 0)
 
@@ -260,3 +261,35 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 		check(lit==(id in ["4","5"]),"overlapping figures use the recorded blast membership for "+id)
 	battle._process(expedition.SPELL_HIT_LIFE+.01)
 	check(is_zero_approx(battle._sprites["5"].material.get_shader_parameter("ember_rim")),"the spell rim expires between snapshots")
+
+func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
+	battle.clear()
+	battle.set_motion_enabled(false)
+	var heard: Array[String] = []
+	battle.sfx_requested.connect(func(kind: String, _volume: float): heard.append(kind))
+	var archer := actor("a", "Humans/Knight/Bulwark", Vector2(2, 3))
+	archer.class_id = "archer"
+	var boss := actor("b", "Monsters/Void/VoidMage", Vector2(5, 3), "blue")
+	boss.boss = true
+	var state := {"map": layout, "units": [archer, boss], "swings": {}}
+	battle.set_snapshot(state)
+	state.swings.a = 1
+	boss.phase = "windup"
+	battle.set_snapshot(state)
+	battle.set_snapshot(state)
+	check(heard.count("bow_release") == 1 and heard.count("boss_windup") == 1, "repeated snapshots preserve one shot and one boss warning with reduced motion")
+	heard.clear()
+	boss.hp = 0
+	archer.hp = 0
+	battle.set_snapshot(state)
+	battle.set_snapshot(state)
+	check(heard.count("ally_down") == 1 and heard.count("boss_down") == 1, "boss and ally falls are independently audible once")
+	battle.hide()
+	archer.hp = 100
+	battle.set_snapshot(state)
+	heard.clear()
+	state.swings.a = 2
+	battle.set_snapshot(state)
+	battle.show()
+	battle.set_snapshot(state)
+	check(heard.is_empty(), "returning to the board does not replay an offscreen shot")

@@ -75,8 +75,6 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 	if not value.get("settlement", {}).is_empty():
 		host._popups.clear()
 		return
-	if not host._motion_enabled:
-		return
 	var raw: Array = value.get("damage_popups", [])
 	if raw.is_empty():
 		return
@@ -110,11 +108,13 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 		var is_boss  := bool(target_unit.get("boss", false))
 		var heavy  := lethal or kind == "fireball" or amount >= max_hp * 0.24 or (is_boss and amount >= max_hp * 0.055)
 		var ally_hit  := String(target_unit.get("team", "")) == "red"
+		if heavy and kind != "fireball":
+			host._play_combat_sound("heavy_hit", -18.0)
+		if not host._motion_enabled:
+			continue
 		if heavy:
 			_add_shake(host, 2.8 if kind == "fireball" else 2.2)
 			_trigger_hitstop(host, 0.032)
-			if kind != "fireball":
-				host.sfx_requested.emit("heavy_hit", -18.0)
 			if host._sprites.has(target_id):
 				var inc: Vector2 = host._sprites[target_id].get_meta("impact_direction", Vector2.RIGHT)
 				host._recoil[target_id] = inc * 9.0
@@ -173,7 +173,6 @@ static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
 	})
 	_add_shake(host, 4.8 if is_boss else 2.0)
 	_trigger_hitstop(host, 0.044 if is_boss else 0.028)
-	host.sfx_requested.emit("unit_down", -16.0 if is_boss else -20.0)
 	# Finisher dramatic shockwave ring & brief visual micro-slowmo when a boss or the final enemy falls!
 	var team  := String(unit.get("team", "blue"))
 	if team == "blue":

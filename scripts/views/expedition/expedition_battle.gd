@@ -414,6 +414,7 @@ var _overlay: Node2D
 var _figure_bounds: Dictionary = {}
 var _sprite_targets: Dictionary = {}
 var _hit_marks: Dictionary = {}
+var _audio_unit_states := {}
 var _spell_targets: Dictionary = {}
 var _impact_silhouette := preload("res://scripts/battle_art/impact_silhouette.gd").new()
 var _snapshot_age := 0.0
@@ -512,7 +513,8 @@ func set_snapshot(value: Dictionary) -> void:
 	var map_key:=str(map_data.get("id",""))+":"+str(_cols)+":"+str(_rows)
 	var wave_key := map_key + ":" + str(value.get("stage_id", ""))
 	var wave := int(value.get("wave", 0))
-	if wave_key != _wave_key or wave != _last_wave:
+	var same_wave := wave_key == _wave_key and wave == _last_wave
+	if not same_wave:
 		_health_trails.clear()
 		_hit_marks.clear()
 		_popups.clear()
@@ -583,6 +585,17 @@ func set_snapshot(value: Dictionary) -> void:
 			else:
 				camera_changed.emit(view_zoom)
 	_swings = snapshot.get("swings", {})
+	var units_by_id := {}
+	var next_audio_states := {}
+	var audible: bool = same_wave and next_phase == "combat" and value.get("settlement", {}).is_empty() and MotionGuard.visible(self)
+	for unit in value.get("units", []):
+		var id := _unit_key(unit)
+		units_by_id[id] = unit
+		var state := {"alive": float(unit.get("hp", 0)) > 0, "windup": unit.get("phase") == "windup", "swing": int(_swings.get(id, 0))}
+		if audible and _audio_unit_states.has(id):
+			_play_unit_transition(unit, _audio_unit_states[id], state)
+		next_audio_states[id] = state
+	_audio_unit_states = next_audio_states
 	_sync_sprites()
 	# 同一命中在多个快照里保留余晖，只在首次出现或寿命回升时触发闪光。
 	var observed: Dictionary = {}
@@ -599,7 +612,7 @@ func set_snapshot(value: Dictionary) -> void:
 			if not _hit_marks.has(fb_key):
 				_add_shake(3.6)
 				_trigger_hitstop(0.036)
-				sfx_requested.emit("fireball_boom", -16.0)
+				_play_combat_sound("fireball_boom", -16.0)
 				_spawn_scorch(hit.get("position", Vector2.ZERO), float(hit.get("aoe_radius", 1.1)))
 			observed[fb_key] = {"life": life, "fireball": true}
 			for recipient in hit.get("recipients", []):
@@ -625,9 +638,10 @@ func set_snapshot(value: Dictionary) -> void:
 					_recoil[target] = incoming * (6.5 if hkind == "melee" else 4.2)
 				if hkind == "melee":
 					_spawn_slash_arc(target, hit.get("position", Vector2.ZERO), incoming, cut, cool)
-					sfx_requested.emit("blade_hit", -21.0)
+					var armored: bool = units_by_id.get(target, {}).get("class_id") == "tank"
+					_play_combat_sound("armor_hit" if armored else "blade_hit", -21.0)
 				else:
-					sfx_requested.emit("arrow_hit", -22.0)
+					_play_combat_sound("arrow_hit", -22.0)
 		mark.life=life
 		observed[key]=mark
 	_hit_marks=observed
@@ -649,6 +663,33 @@ func set_snapshot(value: Dictionary) -> void:
 	_apply_tint()
 	queue_redraw()
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
+
+
+func _play_combat_sound(kind: String, db: float) -> void:
+	if MotionGuard.visible(self) and snapshot.get("settlement", {}).is_empty():
+		sfx_requested.emit(kind, db)
+
+
+func _play_unit_transition(unit: Dictionary, prior: Dictionary, state: Dictionary) -> void:
+	if not prior.alive:
+		return
+	var boss := bool(unit.get("boss", false))
+	if not state.alive:
+		if boss:
+			sfx_requested.emit("boss_down", -15.5)
+		elif unit.get("team") == "red":
+			sfx_requested.emit("ally_down", -17.0)
+		else:
+			sfx_requested.emit("unit_down", -20.0)
+		return
+	if boss and state.windup and not prior.windup:
+		sfx_requested.emit("boss_windup", -19.0)
+	if state.swing <= prior.swing:
+		return
+	match unit.get("class_id"):
+		"archer": sfx_requested.emit("bow_release", -19.0)
+		"mage": sfx_requested.emit("flame_cast", -20.0)
+		"tank", "warrior": sfx_requested.emit("blade_sweep", -23.0)
 
 
 func _add_shake(strength: float) -> void:
@@ -816,6 +857,7 @@ func clear() -> void:
 	_sync_playback()
 	if is_instance_valid(_effects):
 		_effects.sync({}, Rect2(), "art")
+	_audio_unit_states.clear()
 	_wave_key = ""
 	_last_wave = -1
 	_arrival_remaining = 0.0
