@@ -2,6 +2,8 @@ extends RefCounted
 ## Canonical contract for the Monster & Folklore Codex (异闻图鉴 4.3):
 ## volume identifiers, entry lifecycle states, action/sound event kinds, and snapshot schema validation.
 
+const CharacterNames := preload("res://scripts/models/character_names.gd")
+
 const VOLUME_MONSTERS := "monsters"
 const VOLUME_HUMANS := "humans"
 const VOLUME_NEIGHBORS := "neighbors"
@@ -88,6 +90,7 @@ const VALID_SOUNDS := [
 	SOUND_HEAVY_HIT,
 	SOUND_ARROW_HIT,
 	SOUND_FIREBALL_BOOM,
+	"unit_down",
 ]
 
 const SNAPSHOT_KEYS := [
@@ -158,6 +161,8 @@ static func is_valid_volume(volume: String) -> bool:
 
 
 static func is_valid_sound(kind: String) -> bool:
+	if kind.begins_with("actor:"):
+		return kind.get_slice_count(":") == 3 and CharacterNames.NAMES.has(kind.get_slice(":", 1)) and kind.get_slice(":", 2).is_valid_identifier()
 	return VALID_SOUNDS.has(kind)
 
 

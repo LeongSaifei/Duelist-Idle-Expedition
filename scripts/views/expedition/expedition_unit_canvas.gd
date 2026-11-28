@@ -290,6 +290,9 @@ static func _attack_animation(host: Control, sprite: AnimatedSprite2D, id: Strin
 	for candidate in ATTACK_CANDIDATES:
 		if sprite.sprite_frames.has_animation(candidate):
 			pool.append(candidate)
+	var special: StringName = host.CharacterFoley.offensive_animation(sprite.get_meta("visual", ""))
+	if special != &"" and sprite.sprite_frames.has_animation(special) and not pool.has(special):
+		pool.append(special)
 	if pool.is_empty():
 		return _first_animation(host, sprite, [&"idle"])
 	if pool.size() == 1:

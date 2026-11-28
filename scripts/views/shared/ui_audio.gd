@@ -2,6 +2,8 @@ extends Node
 ## Subtle procedural Japanese Foley UI audio (hinoki wood knock, washi rustle, lacquer stamp, soft temple chime).
 ## Zero external audio assets; pre-synthesizes tiny 22.05kHz PCM buffers once and stays silent in headless runs.
 
+const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
+var _actor_samples := {}
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
 var variants := {}
 var _variant_index := {}
@@ -85,6 +87,7 @@ const RESIDENCE_VOLUME_DB := {
 	"seal": -15.0,
 }
 const CODEX_VOLUME_DB := {
+	"unit_down": -22.5,
 	"book_open": -15.5,
 	"volume_turn": -16.5,
 	"page_flip": -18.0,
@@ -326,7 +329,7 @@ func play_forge(kind: String) -> void:
 
 
 func play_expedition(kind: String, volume_db: float) -> void:
-	var battle := kind in ["blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
+	var battle := kind.begins_with("actor:") or kind in ["blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
 	play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI)
 
 func play_domain(domain: StringName, kind: String) -> bool:
@@ -377,17 +380,21 @@ func _pick_player(priority: int) -> AudioStreamPlayer:
 func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	if bus == AudioService.BUS_UI and not enabled:
 		return
+	var actor_voice := kind.begins_with("actor:")
+	if actor_voice and (kind.get_slice_count(":") != 3 or not CharacterFoley.PROFILES.has(kind.get_slice(":", 1)) or kind.get_slice(":", 2).is_empty()):
+		return
 	if _is_headless:
-		if not (kind in KNOWN_KINDS or Foley.CONTACTS.has(kind)):
+		if not (actor_voice or kind in KNOWN_KINDS or Foley.CONTACTS.has(kind)):
 			return
-	elif _players.is_empty() or not _streams.has(kind):
+	elif _players.is_empty() or (not actor_voice and not _streams.has(kind)):
 		return
 	var now := Time.get_ticks_msec()
-	var cooldown := int(KIND_COOLDOWN_MS.get(kind, DEFAULT_COOLDOWN_MS))
-	var last := int(_last_play_by_kind.get(kind, -1000))
+	var cooldown := int(KIND_COOLDOWN_MS.get(kind, 110 if actor_voice else DEFAULT_COOLDOWN_MS))
+	var cooldown_key := "%s/%s" % [bus, kind] if actor_voice else kind
+	var last := int(_last_play_by_kind.get(cooldown_key, -1000))
 	if now - last < cooldown:
 		return
-	_last_play_by_kind[kind] = now
+	_last_play_by_kind[cooldown_key] = now
 	last_requested_kind = kind
 	recent_requested_kinds.append(kind)
 	if recent_requested_kinds.size() > 16:
@@ -407,7 +414,9 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	var target_bus := AudioService.resolve_bus(bus)
 	if AudioServer.is_bus_mute(AudioServer.get_bus_index(target_bus)) or AudioServer.is_bus_mute(0):
 		return
-	var priority := 0 if kind in ["blade_sweep", "bow_release", "flame_cast"] else 1
+	var priority := 0 if actor_voice or kind in ["blade_sweep", "bow_release", "flame_cast"] else 1
+	if actor_voice and not kind.get_slice(":", 2) in ["attack", "attack1"]:
+		priority = 1
 	if kind in ["boss_windup", "ally_down", "boss_down", "unit_down", "heavy_hit", "claim_secret", "claim_celebrate", "milestone_chime"]:
 		priority = 2
 	if kind in ["victory_stamp", "defeat_drum"]:
@@ -415,14 +424,22 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	var player := _pick_player(priority)
 	if player == null: return
 	player.bus = target_bus
-	if variants.has(kind):
+	if actor_voice:
+		if not _actor_samples.has(kind):
+			if _actor_samples.size() >= 64:
+				_actor_samples.erase(_actor_samples.keys()[0])
+			_actor_samples[kind] = CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2))
+		player.stream = _actor_samples[kind]
+	elif variants.has(kind):
 		var index := int(_variant_index.get(kind, 0))
 		player.stream = variants[kind][index]
 		_variant_index[kind] = (index + 1) % variants[kind].size()
 	else:
 		player.stream = _streams[kind]
 	player.volume_db = volume_db
-	if kind in ["claim_celebrate", "claim_secret"]:
+	if actor_voice:
+		player.pitch_scale = 1.0
+	elif kind in ["claim_celebrate", "claim_secret"]:
 		player.pitch_scale = float(CLAIM_PITCHES[_claim_streak])
 	elif kind in ["level_up", "forge_anvil", "furnace_bellows", "oil_brew"]:
 		player.pitch_scale = float(GROWTH_PITCHES[_growth_streak])

@@ -5,6 +5,7 @@ extends Control
 ## 单位用美术目录里的 SpriteFrames（和居所、图鉴同一套资源），
 ## 按 snapshot 里的 phase 切 idle / run / attack1 / death。
 
+const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
@@ -585,6 +586,7 @@ func set_snapshot(value: Dictionary) -> void:
 			else:
 				camera_changed.emit(view_zoom)
 	_swings = snapshot.get("swings", {})
+	_sync_sprites()
 	var units_by_id := {}
 	var next_audio_states := {}
 	var audible: bool = same_wave and next_phase == "combat" and value.get("settlement", {}).is_empty() and MotionGuard.visible(self)
@@ -596,7 +598,6 @@ func set_snapshot(value: Dictionary) -> void:
 			_play_unit_transition(unit, _audio_unit_states[id], state)
 		next_audio_states[id] = state
 	_audio_unit_states = next_audio_states
-	_sync_sprites()
 	# 同一命中在多个快照里保留余晖，只在首次出现或寿命回升时触发闪光。
 	var observed: Dictionary = {}
 	var fresh_hits := {}
@@ -685,6 +686,13 @@ func _play_unit_transition(unit: Dictionary, prior: Dictionary, state: Dictionar
 	if boss and state.windup and not prior.windup:
 		sfx_requested.emit("boss_windup", -19.0)
 	if state.swing <= prior.swing:
+		return
+	var action := String(_actions.get(_unit_key(unit), "attack"))
+	var kind := CharacterFoley.cue(String(unit.get("visual", "")), "attack" if action == "idle" or action.is_empty() else action)
+	if not kind.is_empty():
+		if boss and unit.get("class_id") in ["warrior", "tank"]:
+			sfx_requested.emit("boss_windup", -19.0)
+		sfx_requested.emit(kind, -17.5)
 		return
 	match unit.get("class_id"):
 		"archer": sfx_requested.emit("bow_release", -19.0)

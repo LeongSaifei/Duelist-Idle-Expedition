@@ -31,6 +31,13 @@ func _test_audio_synthesis(check: Callable) -> void:
 		if wav == null or wav.data.is_empty():
 			all_valid = false
 	check.call(all_valid, "codex audio: procedural book_open/volume_turn/page_flip/ink_brush WAVs synthesize cleanly")
+	var roster: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_almanac.json"))
+	for id in roster:
+		check.call(CodexContract.is_valid_sound(UiAudio.CharacterFoley.cue(id, "attack")), "codex: playable attack voice for " + id)
+	var first := UiAudio.CharacterFoley.render("Humans/Ranger/Windrunner", "attack1")
+	var second := UiAudio.CharacterFoley.render("Humans/Ranger/Windrunner", "attack2")
+	var crossbow := UiAudio.CharacterFoley.render("Humans/Ranger/Ballista", "attack")
+	check.call(first.data != second.data and first.data != crossbow.data, "audio: combo variation and another archer produce distinct PCM")
 	var contract_audio_ok := true
 	for kind in CodexContract.VALID_SOUNDS:
 		if not UiAudio.CODEX_VOLUME_DB.has(kind) or not UiAudio.KNOWN_KINDS.has(kind):
@@ -196,7 +203,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		and page.detail_colophon_box.visible and page.detail_colophon_row.get_child_count() >= 2,
 		"codex ui: stage tap triggers combat action, omits redundant player chrome, and mounts sighting stage colophon")
 	check.call(heard_sounds.has("ema_blind_tap") and heard_sounds.has("seal")
-		and (heard_sounds.has("blade_hit") or heard_sounds.has("heavy_hit") or heard_sounds.has("fireball_boom") or heard_sounds.has("arrow_hit")),
+		and heard_sounds.has("actor:Monsters/Swamp/Infiltrator:" + String(page.stage_actor.action)),
 		"codex audio: unseen rubbing emits ema_blind_tap, unread entry emits seal, and stage demo emits martial echo")
 	page._on_stage_demo_cycle_done()
 	check.call(page.stage_actor.action == &"idle",

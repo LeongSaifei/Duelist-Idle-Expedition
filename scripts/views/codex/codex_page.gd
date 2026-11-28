@@ -4,6 +4,7 @@ extends Control
 ## 常驻对开「左目右鉴」（墨拓 / 淡彩 / 浮世绘泥金三阶工艺 + 高精 28×36 邻里精灵 + 平衡页底落款）
 ## + 岁时卷左右对开「御朱印折本」（委托 codex_book_chrome.gd 与 codex_almanac_spread.gd 协作渲染）。
 
+const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal entry_read_requested(volume: String, visual_id: String)
 signal roster_inspect_requested(member_id: String)
@@ -1213,8 +1214,15 @@ func _flip_stage_facing() -> void:
 
 func _demo_sound_for_action(act: String, is_boss: bool) -> String:
 	var a := act.to_lower()
-	if a in ["idle", "idle_closed", "idle_open", "idle_transformed", "walk", "run", "run_fast", "runfast", "move", "fly", "hover", "float"]:
+	if not _is_one_shot_demo(a) or a in ["idle", "idle_closed", "idle_open", "idle_transformed", "walk", "run", "run_fast", "runfast", "move", "fly", "hover", "float"]:
 		return "ink_brush"
+	if a in ["death", "fall", "fly_to_fall"]:
+		return "unit_down"
+	if a in ["hit", "hurt", "hit_white_silhouette"]:
+		return "blade_hit"
+	var character_cue := CharacterFoley.cue(active_detail_id, a)
+	if not character_cue.is_empty():
+		return character_cue
 	for kw in ["bow", "arrow", "dart", "shuriken", "bolt", "sniper"]:
 		if a.contains(kw):
 			return "arrow_hit"
@@ -1297,7 +1305,7 @@ func _signature_action_name(id: String) -> String:
 	for entry in library.entries[id].animations:
 		avail.append(String(entry.name))
 	var preferred := String(almanac.get(id, {}).get("action", ""))
-	for action in [preferred, "flame_breath", "time_rewind", "frost_cast", "spore_aura", "gravity_net", "rift_open", "tomb_place", "trap_place", "smoke", "cast", "howl", "attack2", "attack1", "attack", "roll_attack", "transform"]:
+	for action in [preferred, String(CharacterFoley.offensive_animation(id)), "flame_breath", "time_rewind", "frost_cast", "spore_aura", "gravity_net", "rift_open", "tomb_place", "trap_place", "smoke", "cast", "howl", "attack2", "attack1", "attack", "roll_attack", "transform"]:
 		if not action.is_empty() and avail.has(action):
 			return action
 	return ""

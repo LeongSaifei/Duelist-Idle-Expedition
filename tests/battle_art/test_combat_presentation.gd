@@ -278,14 +278,14 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	boss.phase = "windup"
 	battle.set_snapshot(state)
 	battle.set_snapshot(state)
-	check(heard.count("bow_release") == 1 and heard.count("boss_windup") == 1, "repeated snapshots preserve one shot and one boss warning with reduced motion")
+	check(heard.count("actor:Humans/Knight/Bulwark:attack1") == 1 and heard.count("boss_windup") == 1, "repeated snapshots preserve one shot and one boss warning with reduced motion")
 	heard.clear()
 	boss.class_id = "warrior"
 	boss.phase = "backswing"
 	state.swings.b = 2
 	battle.set_snapshot(state)
 	battle.set_snapshot(state)
-	check(heard == ["boss_windup"], "instant melee boss attack plays one drum on release")
+	check(heard.size() == 2 and heard.has("boss_windup") and heard.any(func(k): return k.begins_with("actor:Monsters/Void/VoidMage:")), "instant melee boss attack plays one drum on release")
 	heard.clear()
 	boss.hp = 0
 	archer.hp = 0
