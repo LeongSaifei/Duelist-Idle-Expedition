@@ -5,7 +5,7 @@ var capture_dir := ""
 func frames() -> void:
 	for frame in 8:await process_frame
 
-func hover_label(label: Label, description: String) -> void:
+func hover_label(label: Label, description: String, expects_popup := true) -> void:
 	var window := label.get_window()
 	var ancestor := label.get_parent()
 	while ancestor != window and ancestor != null:
@@ -29,14 +29,17 @@ func hover_label(label: Label, description: String) -> void:
 	if popup != null:
 		for text in popup.find_children("*", "Label", true, false):
 			shown = shown or text.text == label.tooltip_text
-	if not shown:
+	if expects_popup and not shown:
 		var popup_text: Array[String]=[]
 		if popup!=null:
 			for text in popup.find_children("*","Label",true,false):popup_text.append(text.text)
 		print("TOOLTIP_DETAIL target=%s rect=%s hover=%s expected=%s popup=%s" % [description,str(label.get_global_rect()),str(window.gui_get_hovered_control()),label.tooltip_text,str(popup_text)])
 	# The visible native popup is the result being tested; it can clear the source
 	# window's hovered-control state when the OS activates its separate window.
-	check(shown, "native popup shows the label's full explanation: " + description)
+	if expects_popup:
+		check(shown, "native popup shows the label's full explanation: " + description)
+	else:
+		check(popup == null and label.tooltip_text.is_empty(), "label has no popup: " + description)
 	if not capture_dir.is_empty():
 		await RenderingServer.frame_post_draw
 		window.get_texture().get_image().save_png(capture_dir + "/" + description + ".png")
@@ -94,7 +97,7 @@ func run() -> void:
 	await hover_label(browser.equipment_scroll.get_child(0).get_node("Context"), "equipment-context")
 	game._navigate("achievements")
 	await frames()
-	await hover_label(game.achievement_page.summary, "public-achievements")
+	await hover_label(game.achievement_page.summary, "public-achievements", false)
 	var provider = preload("res://scripts/models/expedition_provider.gd").new(model)
 	var controller = preload("res://scripts/controllers/expedition_controller.gd").new(game.expedition, game.floating_status)
 	controller.bind_provider(provider)

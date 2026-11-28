@@ -246,7 +246,6 @@ static func _build_ui(host: Control) -> void:
 		btn.text = String(spec.label)
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.tooltip_text = String(spec.tip)
 		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Typography.apply(btn, &"section")
 		btn.add_theme_font_size_override("font_size", 14)
@@ -312,7 +311,6 @@ static func _build_ui(host: Control) -> void:
 	host.curl_prev_btn.name = "PrevPageCurl"
 	host.curl_prev_btn.flat = true
 	host.curl_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.curl_prev_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_ui.host_curl_prev_btn")
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_prev_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_prev_btn.mouse_entered.connect(func():
@@ -330,7 +328,6 @@ static func _build_ui(host: Control) -> void:
 	host.curl_next_btn.name = "NextPageCurl"
 	host.curl_next_btn.flat = true
 	host.curl_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.curl_next_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_ui.host_curl_next_btn")
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_next_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_next_btn.mouse_entered.connect(func():
@@ -408,7 +405,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.unread_jump_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_unread_jump_btn_text")
 	host.unread_jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.unread_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.unread_jump_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_left_directory.host_unread_jump_btn")
 	Typography.apply(host.unread_jump_btn, &"section")
 	host.unread_jump_btn.add_theme_font_size_override("font_size", 11)
 	_apply_ink_tab_skin(host, host.unread_jump_btn, true)
@@ -488,7 +484,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.upcoming_toggle_btn = Button.new()
 	host.upcoming_toggle_btn.name = "UpcomingToggle"
 	host.upcoming_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.upcoming_toggle_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_left_directory.host_upcoming_toggle_btn")
 	Typography.apply(host.upcoming_toggle_btn, &"caption")
 	_apply_ink_tab_skin(host, host.upcoming_toggle_btn, true)
 	host.upcoming_toggle_btn.pressed.connect(func():
@@ -562,7 +557,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_prev_btn.text = "‹"
 	host.detail_prev_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_prev_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_prev_btn")
 	Typography.apply(host.detail_prev_btn, &"heading")
 	host.detail_prev_btn.add_theme_font_size_override("font_size", 16)
 	_apply_ink_tab_skin(host, host.detail_prev_btn, true)
@@ -579,7 +573,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_next_btn.text = "›"
 	host.detail_next_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_next_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_next_btn")
 	Typography.apply(host.detail_next_btn, &"heading")
 	host.detail_next_btn.add_theme_font_size_override("font_size", 16)
 	_apply_ink_tab_skin(host, host.detail_next_btn, true)
@@ -725,7 +718,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_roster_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text")
 	host.detail_roster_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_roster_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_roster_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_roster_btn")
 	Typography.apply(host.detail_roster_btn, &"caption")
 	_apply_ink_tab_skin(host, host.detail_roster_btn, true)
 	host.detail_roster_btn.add_theme_color_override("font_color", Color("736350"))
@@ -744,7 +736,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_visit_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text")
 	host.detail_visit_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_visit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_visit_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_visit_btn")
 	Typography.apply(host.detail_visit_btn, &"caption")
 	_apply_ink_tab_skin(host, host.detail_visit_btn, true)
 	host.detail_visit_btn.add_theme_color_override("font_color", Color("736350"))

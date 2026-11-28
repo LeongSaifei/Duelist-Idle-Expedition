@@ -471,11 +471,7 @@ func _refresh_tabs() -> void:
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	var single_in_battle := in_battle and team_snaps.size() == 1
 	if single_in_battle:
-		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
-		if String(cur_snap.get("phase", "")) == "deploy":
-			team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, CopyCatalog.EXPEDITION["cancel_deploy_tip"])
-		else:
-			team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, CopyCatalog.EXPEDITION["background_battle_tip"])
+		team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, "")
 		team_tabs.drop_extra(keep)
 		team_tabs.select(viewing_team)
 		team_tabs.visible = true
@@ -496,7 +492,7 @@ func _refresh_tabs() -> void:
 			var left := int(settlement.get("countdown",0))
 			label += GameText.battle_ui("expedition_page.refresh_tabs_5") + ("" if left<=0 else " %ds"%left)
 			tip = str(settlement.get("reason",""))
-		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),tip)
+		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),"" if in_battle else tip)
 		keep.append(team_index)
 	team_tabs.drop_extra(keep)
 	team_tabs.select(viewing_team)

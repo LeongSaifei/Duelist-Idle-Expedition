@@ -2,7 +2,6 @@ extends RefCounted
 ## Presents the battle report, actions and settlement animation.
 
 
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
@@ -214,6 +213,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot_tray.add_child(host.settle_loot_row)
 
 	host.settle_loot = preload("res://scripts/views/shared/resource_text.gd").new()
+	host.settle_loot.show_tooltips = false
 	host.settle_loot.role = &"section"
 	host.settle_loot.icon_extent = 18
 	host.settle_loot.show_resource_names = false
@@ -330,22 +330,17 @@ static func _build_settlement(host: Control) -> void:
 
 	host.settle_map_button = _button(host, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), func(): host.settle_action.emit("map"))
 	UI.button_icon(host.settle_map_button, "map", 16)
-	host.settle_map_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_map_button")
 	host.settle_actions.add_child(host.settle_map_button)
 	host.settle_team_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_team_button"), func(): host.settle_action.emit("team"))
 	UI.button_icon(host.settle_team_button, "party", 16)
-	host.settle_team_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_team_button")
 	host.settle_actions.add_child(host.settle_team_button)
 	host.settle_redeploy_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button"), func(): host.settle_action.emit("redeploy"))
-	host.settle_redeploy_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_redeploy_button")
 	host.settle_actions.add_child(host.settle_redeploy_button)
 	host.settle_retry_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"), func(): host.settle_action.emit("retry"))
 	UI.button_icon(host.settle_retry_button, "retry", 16)
-	host.settle_retry_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_retry_button")
 	host.settle_actions.add_child(host.settle_retry_button)
 	host.settle_next_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"), func(): host.settle_action.emit("next"))
 	UI.button_icon(host.settle_next_button, "next", 16)
-	host.settle_next_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_next_button")
 	host.settle_actions.add_child(host.settle_next_button)
 
 
@@ -607,7 +602,6 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		if int(data.get("metals", 0)) > 0:
 			loot += GameText.battle_ui("expedition_report_presenter.show_settlement", true) % int(data.get("metals", 0))
 		host.settle_loot.set_value(preload("res://scripts/contracts/glossary.gd").resolve_copy(loot))
-		ResourceTooltip.assign(host.settle_loot, loot)
 		var b_tags: Array[String] = []
 		if bool(data.get("fortune_used", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_2"))
@@ -631,7 +625,6 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			if has_curio:
 				host.settle_curio_btn.icon = UI.Icons.item(cid)
 				host.settle_curio_btn.text = "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""]
-				host.settle_curio_btn.tooltip_text = GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_curio_btn") % (cname if not cname.is_empty() else cid)
 		if first:
 			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2")
 		else:
@@ -647,13 +640,6 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	# 首捷横批已明示首通且未溢出秘银时，不再在卷首重复露出「首通」二字（仍保留 text 供测试与悬停读取）
 	var hide_dup_first  := won and first and int(data.get("metals_overflow", 0)) <= 0
 	host.settle_note.visible = (not host.settle_note.text.is_empty()) and (not hide_dup_first)
-	if won and not first:
-		var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
-		ResourceTooltip.assign(host.settle_note, GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note", true) % pct)
-	elif int(data.get("metals_overflow", 0)) > 0:
-		ResourceTooltip.assign(host.settle_note, GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note_2", true) % int(data.metals_overflow))
-	else:
-		ResourceTooltip.assign(host.settle_note, host.settle_note.text)
 	_populate_settlement_stats(host, ustats, won)
 	var delay  := int(round(float(data.get("delay", 0.0))))
 	var auto  := bool(data.get("auto", false))
@@ -707,14 +693,10 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 				names.append(label)
 		var shown  := names[0] if names.size() == 1 else (GameText.battle_ui("expedition_report_presenter.show_settlement_5") % [names[0], names.size()]) if not names.is_empty() else ""
 		host.settle_codex_button.text = ""
-		host.settle_codex_button.tooltip_text = GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_codex_button") % shown
+		host.settle_codex_button.accessibility_name = "新图鉴 · " + shown
 		host.settle_codex_button.visible = not host._settle_codex_id.is_empty()
 	else:
 		host.settle_codex_button.hide()
-	var next_label  := String(data.get("next_label", ""))
-	host.settle_next_button.tooltip_text = (GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_next_button") % next_label) if not next_label.is_empty() else GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_next_button_2")
-	host.settle_retry_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_retry_button")
-	host.settle_map_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_map_button")
 	host.settle_next_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button")
 	host.settle_retry_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button")
 

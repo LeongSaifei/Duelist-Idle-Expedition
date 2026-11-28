@@ -125,7 +125,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":1}})
  check.call(expedition.battle_layer.settle_note.text=="首通" and expedition.battle_layer.settle_loot.source_text.contains("秘银 +1") and expedition.battle_layer.settle_loot.text.count("[img ")==3,"resource: first clear status and its credited mithril are shown separately")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":0,"metals_overflow":1}})
- check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.contains("1 枚") and expedition.battle_layer.settle_loot.text.count("[img ")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
+ check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.is_empty() and expedition.battle_layer.settle_loot.text.count("[img ")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
  var before:=model.export_state()
  var receipt=game.refs.offline_receipt
  receipt.set_motion_enabled(false)

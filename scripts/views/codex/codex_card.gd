@@ -199,7 +199,7 @@ func _ready() -> void:
 	_sync_state()
 
 
-func configure(library: RefCounted, id: String, volume: String, title_text: String, state: String, is_boss: bool, unread: bool, tip: String, serial_num := 1, tag_override := "") -> void:
+func configure(library: RefCounted, id: String, volume: String, title_text: String, state: String, is_boss: bool, unread: bool, serial_num := 1, tag_override := "") -> void:
 	entry_id = id
 	volume_id = volume
 	entry_state = state
@@ -243,7 +243,6 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	var cap_col := Color("a59882") if masked else (UI.MUTED if is_upcoming else UI.INK)
 	caption.add_theme_color_override("font_color", cap_col)
 	unread_stamp.visible = unread and not masked
-	tooltip_text = tip
 
 	match state:
 		"unseen":

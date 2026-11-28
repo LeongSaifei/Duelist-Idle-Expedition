@@ -9,6 +9,7 @@ const NAMES=Glossary.RESOURCES
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
 @export var show_resource_names:=false
+@export var show_tooltips:=true
 @export var icon_surface: StringName=&"light"
 var source_text: String=""
 var _description_mode := false
@@ -44,8 +45,9 @@ func set_icon_surface(surface: StringName) -> void:
  if not source_text.is_empty():
   if _description_mode: set_description(source_text)
   else: set_value(source_text)
-static func description_label(value: String, color: Color, font_size := 11) -> RichTextLabel:
+static func description_label(value: String, color: Color, font_size := 11, tooltips := true) -> RichTextLabel:
  var label := new()
+ label.show_tooltips = tooltips
  label.icon_extent = 14
  label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  label.add_theme_color_override("default_color", color)
@@ -58,9 +60,9 @@ func set_value(value: String) -> void:
   set_description(value)
   return
  _description_mode = false
- source_text=value;tooltip_text=value
+ source_text=value;tooltip_text=value if show_tooltips else ""
  if icon_surface == &"light":
-  text=format_resources(value,icon_extent,show_resource_names)
+  text=format_resources(value,icon_extent,show_resource_names,show_tooltips)
  else:
   _render_surface_resources(value)
  if is_inside_tree():_measure.call_deferred()
@@ -77,7 +79,7 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
   var light_path: String=UI.icon(sym).resource_path
   var img_key: String="rt_%d"%i
   var markup: String='[img width='+str(icon_extent)+' height='+str(icon_extent)+' key='+img_key+']'+light_path+'[/img]'
-  if not formatted_cost:markup='[hint='+caption+']'+markup+'[/hint]'
+  if show_tooltips and not formatted_cost:markup='[hint='+caption+']'+markup+'[/hint]'
   if show_resource_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
   updates.append([img_key,sym])
@@ -90,7 +92,7 @@ func set_description(value: String) -> void:
  _description_mode = true
  source_text = value
  var description := Glossary.resolve_copy(value, true)
- tooltip_text = Glossary.resolve_copy(description)
+ tooltip_text = Glossary.resolve_copy(description) if show_tooltips else ""
  if description.contains("[[icon:"):
   _render_inline_icons(description)
  else:
@@ -106,7 +108,7 @@ func _render_inline_icons(value: String) -> void:
   var id := token.get_string(1)
   if Glossary.is_known_resource(id):
    add_image(UIResources.icon(id, icon_surface), icon_extent, icon_extent, Color.WHITE,
-     INLINE_ALIGNMENT_CENTER, Rect2(), null, false, Glossary.resource_name(id))
+     INLINE_ALIGNMENT_CENTER, Rect2(), null, false, Glossary.resource_name(id) if show_tooltips else "")
   else:
    add_text(token.get_string())
   index = token.get_end()
@@ -147,7 +149,7 @@ func set_costs(costs: Dictionary,stock: Dictionary,shortage_color := Color.TRANS
    hints.append(GameText.interface("resource_text.set_costs_2")%[icon_text,amount,_exact_amount(have)])
   parts.append(part)
  var caption: String="   ".join(parts) if not parts.is_empty() else GameText.interface("resource_text.set_costs.string")
- var tip := "\n".join(hints)
+ var tip := "\n".join(hints) if show_tooltips else ""
  if hover_shortage:
   if source_text!=caption or tooltip_text!=Glossary.resolve_copy(tip):
    source_text=caption
@@ -165,7 +167,7 @@ func _measure() -> void:
  var required:=minf(maxf(height,get_content_height()),limit)
  if not is_equal_approx(custom_minimum_size.y,ceilf(required)):
   custom_minimum_size.y=ceilf(required)
-static func format_resources(value: String,extent: int=18,show_names:=false) -> String:
+static func format_resources(value: String,extent: int=18,show_names:=false,with_hints:=true) -> String:
  # Escape author-provided BBCode before inserting trusted local texture paths.
  var escaped:=value.replace("[","[lb]")
  var pattern:=RegEx.new();pattern.compile(Glossary.resource_regex_pattern())
@@ -175,7 +177,8 @@ static func format_resources(value: String,extent: int=18,show_names:=false) -> 
   var caption:=found.get_string()
   var key: String=NAMES.find_key(caption)
   var path: String=UI.icon(UI.resource_symbol(key)).resource_path
-  var markup: String='[hint='+caption+'][img width='+str(extent)+' height='+str(extent)+']'+path+'[/img][/hint]'
+  var markup: String='[img width='+str(extent)+' height='+str(extent)+']'+path+'[/img]'
+  if with_hints:markup='[hint='+caption+']'+markup+'[/hint]'
   if show_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
  return escaped

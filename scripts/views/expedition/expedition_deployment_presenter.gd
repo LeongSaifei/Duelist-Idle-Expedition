@@ -68,27 +68,6 @@ static func _unit_at(host: Control, at: Vector2, red_only := false) -> Dictionar
 	return best
 
 
-static func _get_tooltip(host: Control, at: Vector2) -> String:
-	if host.snapshot.is_empty():return host.tooltip_text
-	if not host._dragging_unit_id.is_empty():
-		return ""
-	# 悬停单位时由右下角和纸信息卡承接完整读数，避免原生灰框与卡片打架
-	var unit  = _unit_at(host, at)
-	if not unit.is_empty():
-		return ""
-	var cell :=ArtLayout.cell_at(host._board_rect(),Vector2i(host._cols,host._rows),at)
-	if host.is_deploying():
-		var map_data: Dictionary = host.snapshot.get("map", {})
-		var t  := ArtConfig.terrain(map_data, cell)
-		var dep  := ArtRenderer.deployment(map_data, cell)
-		if t == "F" and dep == "1":
-			return GameText.battle_ui("expedition_deployment_presenter.get_tooltip")
-		if dep == "1":
-			return GameText.battle_ui("expedition_deployment_presenter.get_tooltip_2")
-	var hint :=ArtConfig.station_hint(host.snapshot.map,cell)
-	return host.tooltip_text if hint.is_empty() else hint
-
-
 static func _deploy_hover_state(host: Control, cell: Vector2i) -> Dictionary:
 	if host.snapshot.is_empty():
 		return {"valid": false, "swap": false, "recall": false, "reason": ""}

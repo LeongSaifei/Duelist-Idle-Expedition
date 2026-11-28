@@ -203,7 +203,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	ownership_btn.text = GameText.codex_ui("codex_items_spread.build.ownership_btn_text")
 	ownership_btn.toggle_mode = true
 	ownership_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	ownership_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.ownership_btn")
 	Typography.apply(ownership_btn, &"caption")
 	ownership_btn.add_theme_font_size_override("font_size", 11)
 	apply_ink_tab_skin.call(ownership_btn, true, true)
@@ -292,7 +291,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	prev_btn.text = "‹"
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	prev_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.prev_btn")
 	Typography.apply(prev_btn, &"heading")
 	prev_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(prev_btn, true)
@@ -304,7 +302,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	next_btn.text = "›"
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	next_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.next_btn")
 	Typography.apply(next_btn, &"heading")
 	next_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(next_btn, true)
@@ -433,7 +430,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 		col.add_child(kl)
 		var key := String(spec[0])
 		if key == "value":
-			var price := ResourceText.description_label("—", Color("2e251d"), 14)
+			var price := ResourceText.description_label("—", Color("2e251d"), 14, false)
 			price.role = &"section"
 			col.add_child(price)
 			stat_values[key] = price
@@ -465,6 +462,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	prose.add_child(short_label)
 
 	desc_label = ResourceText.new()
+	desc_label.show_tooltips = false
 	desc_label.role = &"body"
 	desc_label.icon_extent = 14
 	desc_label.name = "ItemDescription"
@@ -539,7 +537,6 @@ func render(next_pres: Dictionary, force := false) -> void:
 	var counts := ItemCatalog.summary_counts(_entries)
 	if tally_label != null:
 		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
-		tally_label.tooltip_text = GameText.tooltips("codex_items_spread.render.tally_label") % [int(counts.owned), int(counts.discovered), int(counts.unowned)]
 	_rebuild_grid(false)
 
 
@@ -699,8 +696,6 @@ func _create_item_tile(ent: Dictionary) -> Button:
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size = Vector2(92, 92)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var st_txt := (GameText.codex_ui("codex_items_spread.create_item_tile.st_txt") % qty) if st == CodexContract.STATE_OWNED else (GameText.codex_ui("codex_items_spread.create_item_tile") if st == CodexContract.STATE_DISCOVERED else GameText.codex_ui("codex_items_spread.create_item_tile_2"))
-	btn.tooltip_text = GameText.tooltips("codex_items_spread.btn.format") % [String(ent.name), String(ItemCatalog.RARITY_LABELS.get(rarity, GameText.tooltips("codex_items_spread.create_item_tile.btn"))), st_txt, String(ent.source)]
 	btn.pressed.connect(func():
 		if active_item_id == iid:
 			pulse_active_item()
@@ -879,7 +874,6 @@ func _refresh_detail() -> void:
 	var rar_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
 
 	stage_bg_rect.texture = _pedestal_texture(st, rarity)
-	stage_frame.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.stage_frame") if unowned else GameText.tooltips("codex_items_spread.refresh_detail.stage_frame_2") % String(ent.name)
 	stage_icon_canvas.queue_redraw()
 	_sync_process()
 
@@ -909,16 +903,12 @@ func _refresh_detail() -> void:
 		match target_jump:
 			"bag":
 				jump_btn.text = GameText.codex_ui("codex_items_spread.build.jump_btn_text")
-				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn")
 			"shop":
 				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text")
-				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_2")
 			"forge":
 				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2")
-				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_3")
 			"expedition":
 				jump_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
-				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_4")
 
 	# 三栏事实条
 	(stat_values["rarity"] as Label).text = rar_name

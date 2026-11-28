@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## Shrine Ema Rack collection: hanging hinoki plaques on a wooden temple rack + sculpted tally progress bar.
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -15,7 +14,6 @@ const CATEGORY_ICONS := UI.Icons.ACHIEVEMENT_CATEGORIES
 const MAX_GRID_COLUMNS := 5
 const VERANDA_HEIGHT := 88.0
 const VERANDA_MIN_PAGE_HEIGHT := 520.0
-static var PUBLIC_PROGRESS_TIP := GameText.codex_ui("achievement_page.public_progress_tip")
 
 signal claim_requested(id: String)
 signal sound_requested(kind: String)
@@ -89,7 +87,6 @@ func _ready() -> void:
 	progress.custom_minimum_size = Vector2(0, 36)
 	progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress.mouse_filter = Control.MOUSE_FILTER_STOP
-	progress.tooltip_text = PUBLIC_PROGRESS_TIP
 	progress.draw.connect(_draw_progress_tray)
 	progress.gui_input.connect(_on_progress_box_input)
 	progress.mouse_entered.connect(func():
@@ -131,7 +128,6 @@ func _ready() -> void:
 	summary = Label.new()
 	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.Typography.apply(summary, &"section")
-	summary.tooltip_text = PUBLIC_PROGRESS_TIP
 	progress.add_child(summary)
 
 	pad_r = Control.new()
@@ -159,9 +155,9 @@ func _ready() -> void:
 	tabs.add_theme_constant_override("v_separation", 4)
 	tabs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(tabs)
-	_add_stage(0, GameText.codex_ui("achievement_page.ready"), "")
+	_add_stage(0, GameText.codex_ui("achievement_page.ready"))
 	for stage in Data.ACHIEVEMENT_STAGES:
-		_add_stage(int(stage.id), str(stage.name), str(stage.note))
+		_add_stage(int(stage.id), str(stage.name))
 	tabs.custom_minimum_size.x = 8 * maxi(0, tabs.get_child_count() - 1)
 	for button in tabs.get_children():
 		tabs.custom_minimum_size.x += button.get_combined_minimum_size().x
@@ -252,6 +248,7 @@ func _ready() -> void:
 	# Visiting neighbors strolling along the dedicated cedar veranda deck below the Ema rack (zero overlap with plaques).
 	shrine_neighbors = VenueNeighbors.new()
 	shrine_neighbors.name = "ShrineNeighbors"
+	shrine_neighbors.show_tooltips = false
 	shrine_neighbors.visible = false
 	shrine_neighbors.configure_venue("shrine", [
 		{"x_min": 0.12, "x_max": 0.30, "y": 0.976, "speed": 16.0, "phase": 0.6},
@@ -808,7 +805,7 @@ func _category_icon_for(id: int, active: bool) -> Texture2D:
 	return UI.IconSurface.get_icon("achievement_cat_%d" % id, base, &"dark_color")
 
 
-func _add_stage(id: int, caption: String, note: String) -> void:
+func _add_stage(id: int, caption: String) -> void:
 	var button := Button.new()
 	button.theme_type_variation = "UtilityButton"
 	button.toggle_mode = true
@@ -827,7 +824,6 @@ func _add_stage(id: int, caption: String, note: String) -> void:
 	var focus := UI.make_box(Color.TRANSPARENT, Color("b28b4d"), 3, 2)
 	button.add_theme_stylebox_override("focus", focus)
 	var title := caption.get_slice("·", 1).strip_edges() if caption.contains("·") else caption
-	button.tooltip_text = GameText.tooltips("achievement_page.add_stage.button") if id == 0 else GameText.tooltips("detail.two_lines") % [title, note]
 	button.set_pressed_no_signal(id == 0)
 	button.mouse_entered.connect(func():
 		if is_visible_in_tree() and get_window().visible and not button.button_pressed:
@@ -835,7 +831,7 @@ func _add_stage(id: int, caption: String, note: String) -> void:
 	button.pressed.connect(func(): select_stage(id, true))
 	button.draw.connect(_draw_category_tag_detail.bind(button, id))
 	tabs.add_child(button)
-	stage_boxes[id] = {"button": button, "caption": title, "note": note, "ids": [], "secret": id == 4, "pending": 0}
+	stage_boxes[id] = {"button": button, "caption": title, "ids": [], "secret": id == 4, "pending": 0}
 
 
 func _draw_category_tag_detail(button: Button, stage_id: int) -> void:
@@ -1030,7 +1026,6 @@ func render(data: Dictionary) -> void:
 		var is_unlocked := bool(row.unlocked)
 		var pending := bool(row.pending)
 		var claimed := bool(row.claimed)
-		var reason := str(row.claim_reason)
 		var plaque_state := int(row.state)
 		var masked := plaque_state == Contract.PlaqueState.MASKED
 		var claim_blocked := plaque_state == Contract.PlaqueState.BLOCKED
@@ -1051,7 +1046,6 @@ func render(data: Dictionary) -> void:
 		card.claim.disabled = claim_blocked
 		card.claim.mouse_filter = Control.MOUSE_FILTER_IGNORE if claim_blocked else Control.MOUSE_FILTER_STOP
 		card.claim.text = GameText.codex_ui("achievement_page.render.card_claim_text") if claim_blocked else GameText.codex_ui("achievement_page.render.card_claim_text_2")
-		card.claim.tooltip_text = reason if claim_blocked else GameText.tooltips("achievement_page.render.card_claim") % row.name
 		match plaque_state:
 			Contract.PlaqueState.PENDING, Contract.PlaqueState.BLOCKED:
 				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text")
@@ -1064,7 +1058,7 @@ func render(data: Dictionary) -> void:
 
 		# 4-state Ema typography hierarchy:
 		# - Masked secret: blind wood plaque with centered "?" seal only.
-		# - Claimed keepsake: centered title + description + top-right hanko seal (reward/status tucked in tooltip).
+		# - Claimed keepsake: centered title + description + top-right hanko seal.
 		# - Pending/Blocked claim: reward + vermilion claim seal button own the bottom strip (no redundant full bar).
 		# - In progress: calm reward preview + flush-right progress counter + fine progress bar.
 		var keepsake := plaque_state == Contract.PlaqueState.CLAIMED
@@ -1112,13 +1106,6 @@ func render(data: Dictionary) -> void:
 		else:
 			card.fill.bg_color = Color("c4924a")
 		card.panel.apply_state(plaque_state, is_secret)
-		if masked:
-			ResourceTooltip.assign(card.panel, GameText.tooltips("achievement_page.render.card_panel", true))
-		else:
-			var block_note := "\n" + reason if claim_blocked else ""
-			var icon_reward := CopyFormat.resource_bundle(row.get("reward", {}), "、", false, true, "", true)
-			var reward_line := GameText.tooltips("achievement.card.reward", true) % icon_reward if not icon_reward.is_empty() else ""
-			ResourceTooltip.assign(card.panel, GameText.tooltips("achievement.card", true) % [row.name, row.desc, reward_line, card.status.text, block_note])
 
 		if not suppress_fx:
 			if was_pending and claimed:
@@ -1370,23 +1357,13 @@ func _update_stage_counts() -> void:
 		box.done = done
 		box.pending = pend
 		all_pending += pend
-		var pend_note := GameText.codex_ui("achievement_page.update_stage_counts.pend_note") % pend if pend > 0 else ""
-		box.button.tooltip_text = GameText.tooltips("achievement.stage.secret") % [box.caption, done, pend_note, box.note] if box.secret else GameText.tooltips("achievement.stage.progress") % [box.caption, done, box.ids.size(), pend_note, box.note]
 		box.button.queue_redraw()
 	if stage_boxes.has(0):
 		stage_boxes[0].pending = all_pending
-		var stage_hint := GameText.tooltips("achievement_page.add_stage.button")
-		stage_boxes[0].button.tooltip_text = GameText.tooltips("achievement.stage.pending") % [stage_hint, all_pending] if all_pending > 0 else stage_hint
 		stage_boxes[0].button.queue_redraw()
 	if is_instance_valid(progress_box):
 		var any_pending := all_pending > 0
 		progress_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if any_pending else Control.CURSOR_ARROW
-		if _has_pending_claimable:
-			progress_box.tooltip_text = GameText.tooltips("achievement_page.update_stage_counts.progress_box") % all_pending
-		elif any_pending:
-			progress_box.tooltip_text = GameText.tooltips("achievement_page.update_stage_counts.progress_box_2") % all_pending
-		else:
-			progress_box.tooltip_text = PUBLIC_PROGRESS_TIP
 		progress_box.queue_redraw()
 
 
@@ -1394,7 +1371,6 @@ func _update_stage_header(animate := false) -> void:
 	if stage_label == null:
 		return
 	var text := ""
-	var tip := ""
 	if selected_stage != 0 and stage_boxes.has(selected_stage):
 		var box: Dictionary = stage_boxes[selected_stage]
 		var caption := str(box.caption)
@@ -1403,9 +1379,7 @@ func _update_stage_header(animate := false) -> void:
 			text = GameText.codex_ui("achievement_page.update_stage_header.text") % [caption, discovered] if discovered > 0 else caption
 		else:
 			text = caption
-		tip = str(box.note)
 	stage_label.text = text
-	stage_label.tooltip_text = tip
 	if animate and motion_enabled and is_visible_in_tree() and not text.is_empty():
 		if _stage_tween != null:
 			_stage_tween.kill()
@@ -1474,6 +1448,7 @@ func _build_card(row: Dictionary) -> void:
 	footer.add_theme_constant_override("separation", 6)
 	column.add_child(footer)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
+	reward.show_tooltips = false
 	reward.icon_extent = 15
 	reward.autowrap_mode = TextServer.AUTOWRAP_OFF
 	reward.max_lines_visible = 1

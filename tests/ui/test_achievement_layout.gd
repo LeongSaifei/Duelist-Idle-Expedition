@@ -113,8 +113,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(claimed_ids == ["level_5"] and sounds.has("claim_celebrate"), "achievements: clicking a claimable ema plaque requests claim and plays ceremonial chime")
 	model.execute("claim_achievement", "level_5")
 	book.render(model.achievement_snapshot())
-	check.call(not book.cards.level_5.bar.visible and not book.cards.level_5.footer.visible and not book.cards.level_5.reward.visible and not book.cards.level_5.status.visible and book.cards.level_5.column.alignment == BoxContainer.ALIGNMENT_CENTER and book.cards.level_5.bar.value == book.cards.level_5.bar.max_value and book.cards.level_5.status.text == "已领取" and book.cards.level_5.panel.tooltip_text.contains("已领取"), "achievements: claimed keepsake plaques center title and description while keeping reward and progress data in tooltips")
-	check.call(book.cards.level_5.panel._get_tooltip(Vector2.ZERO) == "" and book.cards.level_5.panel.tooltip_text.contains("已领取"), "achievements: newly claimed plaque briefly mutes live hover tooltip without clearing tooltip data")
+	check.call(not book.cards.level_5.bar.visible and not book.cards.level_5.footer.visible and not book.cards.level_5.reward.visible and not book.cards.level_5.status.visible and book.cards.level_5.column.alignment == BoxContainer.ALIGNMENT_CENTER and book.cards.level_5.bar.value == book.cards.level_5.bar.max_value and book.cards.level_5.status.text == "已领取" and book.cards.level_5.panel.tooltip_text.is_empty(), "achievements: claimed keepsake plaques center title and description without a hover popup")
+	check.call(book.cards.level_5.panel.get_tooltip(Vector2.ZERO) == "" and book.cards.level_5.panel.tooltip_text.is_empty(), "achievements: claimed plaques have no tooltip")
 	check.call(book.cards.level_5.badge.burst > 0.0 and book.cards.level_5.panel._claim_flash > 0.0 and not book._popups.is_empty() and not book._particles.is_empty(), "achievements: claiming triggers seal flash, badge burst, floating reward popup and particles")
 	book.set_motion_enabled(false)
 	check.call(book.cards.level_5.badge.burst == 0.0 and book.cards.level_5.panel._claim_flash == 0.0 and book._popups.is_empty() and book._particles.is_empty() and not book.is_processing(), "achievements: reduced motion immediately clears active claim VFX and stops processing")
@@ -127,7 +127,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	sounds.clear()
 	claimed_ids.clear()
 	book.cards.all_level_10.panel.card_clicked.emit()
-	check.call(claimed_ids.is_empty() and sounds == ["locked_thud"] and book.cards.all_level_10.claim.mouse_filter == Control.MOUSE_FILTER_IGNORE and book.cards.all_level_10.panel.tooltip_text.contains("秘银"), "achievements: full-mithril blocked plaques pass clicks through disabled buttons for locked thud and mute reward emphasis")
+	check.call(claimed_ids.is_empty() and sounds == ["locked_thud"] and book.cards.all_level_10.claim.mouse_filter == Control.MOUSE_FILTER_IGNORE and book.cards.all_level_10.claim.text == "秘银已满", "achievements: full-mithril blocked plaques pass clicks through disabled buttons for locked thud and mute reward emphasis")
 
 	# Verify 2D grid keyboard navigation, focus auto-advance, wake sway, and 15/15 public completion ritual.
 	book.select_stage(0)
@@ -317,7 +317,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.render(model.achievement_snapshot())
 	check.call(not sounds.has(Contract.SOUND_MILESTONE), "achievements: claiming a secret after public completion never falsely replays milestone_chime")
 
-	# Regression 4: Blocked-only pending rewards remain jumpable from PublicProgress with mithril-full tooltip.
+	# Regression 4: Blocked-only pending rewards remain jumpable from PublicProgress without a tooltip.
 	model.state.metals = Data.METAL_CAP
 	model.state.achievements = ["all_level_10"]
 	model.state.pending_achievement_rewards = ["all_level_10"]
@@ -329,7 +329,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ev_blocked_jump.button_index = MOUSE_BUTTON_LEFT
 	book.progress_box.gui_input.emit(ev_blocked_jump)
 	await tree.process_frame
-	check.call(book.progress_box.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND and book.progress_box.tooltip_text.contains("秘银已满") and book.get_window().gui_get_focus_owner() == book.cards.all_level_10.panel, "achievements: PublicProgress locates mithril-full blocked pending rewards on click")
+	check.call(book.progress_box.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND and book.progress_box.tooltip_text.is_empty() and book.get_window().gui_get_focus_owner() == book.cards.all_level_10.panel, "achievements: PublicProgress locates mithril-full blocked pending rewards on click")
 
 	# Regression 5: Hidden-category or off-screen cards never spawn phantom claim popups over the veranda.
 	book.set_motion_enabled(true)

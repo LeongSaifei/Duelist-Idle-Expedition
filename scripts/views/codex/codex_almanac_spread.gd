@@ -268,7 +268,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	current_jump_btn.name = "JumpCurrentTerm"
 	current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.current_jump_btn_text")
 	current_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	current_jump_btn.tooltip_text = GameText.tooltips("codex_almanac_spread.build.current_jump_btn")
 	Typography.apply(current_jump_btn, &"caption")
 	current_jump_btn.add_theme_font_size_override("font_size", 11)
 	apply_ink_tab_skin.call(current_jump_btn, true, false)
@@ -332,7 +331,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	almanac_jump_btn.name = "AlmanacDirectJump"
 	almanac_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.almanac_jump_btn_text")
 	almanac_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	almanac_jump_btn.tooltip_text = GameText.tooltips("codex_almanac_spread.build.almanac_jump_btn")
 	Typography.apply(almanac_jump_btn, &"section")
 	almanac_jump_btn.add_theme_font_size_override("font_size", 12)
 	apply_ink_tab_skin.call(almanac_jump_btn, true, false)
@@ -672,15 +670,9 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 		current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.refresh.current_jump_btn_text") % term_txt
 
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
-		var cinfo: Dictionary = by_cat.get(cid, {"collected": 0, "total": 0, "has_active": false})
 		if category_buttons.has(cid):
 			var btn: Button = category_buttons[cid]
 			btn.set_pressed_no_signal(cid == active_category)
-			btn.tooltip_text = GameText.tooltips("codex_almanac_spread.refresh.btn") % [
-				String(AlmanacCatalog.CATEGORY_TITLES[cid]),
-				int(cinfo.collected),
-				int(cinfo.total),
-			]
 			btn.queue_redraw()
 
 	var cur_cat_info: Dictionary = by_cat.get(active_category, {"collected": 0, "total": 0})
@@ -845,7 +837,6 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.custom_minimum_size = Vector2(0, min_h)
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format") % [String(ent.name), GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile") if is_active else (GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile_2") if lit else GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame")), String(ent.trigger_text)]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
 
 	var accent := Color(String(ent.get("accent_hex", "9e4232"))) if ent.has("accent_hex") else UI.SEAL
@@ -898,11 +889,6 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format_alt") % [
-		AlmanacCatalog.SEASON_NAMES[s_idx], String(ent.name),
-		GameText.codex_ui("codex_almanac_spread.build_term_compact_tile") if is_active else (GameText.codex_ui("codex_almanac_catalog.resolve_entries_3") if lit else GameText.codex_ui("codex_almanac_catalog.resolve_entries_4")),
-		String(ent.lore),
-	]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
 	tile.draw.connect(_draw_plate_overlay.bind(tile, ekey, lit, is_active, season_col))
 	tile.pressed.connect(func():
@@ -951,7 +937,6 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format") % [String(ent.name), GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile") if is_active else (GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile_2") if lit else GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame")), String(ent.trigger_text)]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
 	tile.draw.connect(_draw_plate_overlay.bind(tile, ekey, lit, is_active, accent))
 	tile.pressed.connect(func():
@@ -1048,7 +1033,6 @@ func _refresh_detail() -> void:
 		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent)
 		stage.configure(ent, bg_tex, st_tex)
 		stage.set_motion(motion_enabled and is_visible_in_tree())
-		stage.tooltip_text = GameText.tooltips("codex_almanac_spread.refresh_detail.stage") if lit else GameText.tooltips("codex_almanac_spread.refresh_detail.stage_2")
 
 	name_label.text = String(ent.name)
 	if is_active:

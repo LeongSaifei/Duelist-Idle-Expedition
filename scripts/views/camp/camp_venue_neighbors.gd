@@ -30,6 +30,7 @@ const IVORY := Color("fbf1dc")
 const INK := Color("34291f")
 
 var venue_id := "courtyard"
+var show_tooltips := true
 var lanes: Array = [] # Array of {x_min, x_max, y, speed, phase}
 var allow_umbrellas := false
 var sprite_scale := 2.0
@@ -83,6 +84,7 @@ func _ready() -> void:
 
 	quick_menu = QuickMenu.new()
 	quick_menu.name = "VenueNpcQuickMenu"
+	quick_menu.show_tooltips = show_tooltips
 	quick_menu.outside_click_handler = Callable(self, "_handle_quick_menu_outside_click")
 	quick_menu.interact_requested.connect(func(nid: String, verb: String):
 		npc_interact_requested.emit(nid, verb)
@@ -217,7 +219,7 @@ func _sync_actor_states() -> void:
 			p.set_sleeping(asleep)
 			p.set_occasion(occ)
 		var hit: Control = a.hit_ctrl
-		if is_instance_valid(hit):
+		if show_tooltips and is_instance_valid(hit):
 			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(a.name), GameText.tooltips("camp_courtyard_neighbors.sync_actor_states.hit") if asleep else String(a.activity)]
 	_sync_social_pairs()
 
@@ -475,7 +477,8 @@ func _rebuild_cast_if_needed() -> void:
 		hit.name = "VenueHit_" + nid
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
 		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(row.name), act_text]
+		if show_tooltips:
+			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(row.name), act_text]
 		hit.mouse_entered.connect(func():
 			hovered_npc_id = nid
 			if is_instance_valid(_overlay):

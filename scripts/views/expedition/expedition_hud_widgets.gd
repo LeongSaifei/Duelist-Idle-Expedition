@@ -266,7 +266,6 @@ class AllyToken extends Button:
 		_display_name = display_name
 		_hp_val = maxi(0, roundi(hp))
 		_max_hp_val = maxi(1, roundi(max_hp))
-		_refresh_tooltip()
 		var dim := Color.WHITE if alive else Color(0.54, 0.50, 0.46, 0.62)
 		_actor.modulate = dim
 		modulate.a = (1.0 if (is_hovered() or following) else 0.92) if alive else 0.68
@@ -276,17 +275,9 @@ class AllyToken extends Button:
 		if following == active:
 			return
 		following = active
-		_refresh_tooltip()
 		modulate.a = (1.0 if (is_hovered() or following) else 0.92) if alive else 0.68
 		_overlay.queue_redraw()
 
-	func _refresh_tooltip() -> void:
-		if not alive:
-			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text") % _display_name
-		elif following:
-			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text_2") % [_display_name, _hp_val, _max_hp_val]
-		else:
-			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text_3") % [_display_name, _hp_val, _max_hp_val]
 
 	func _process(delta: float) -> void:
 		var dirty := false
@@ -349,7 +340,7 @@ class AllyToken extends Button:
 
 class UnitInspectCard extends PanelContainer:
 	static var CLASS_CN: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_hud_widgets.class_cn"])
-	## 右下角和纸浮笺单位信息卡（悬停即现 · 左键定格实时追踪 · 零外描边，靠色眉与柔和 AO 投影塑形）。
+	## 右下角和纸浮笺单位信息卡（左键定格实时追踪 · 零外描边，靠色眉与柔和 AO 投影塑形）。
 	var _library: Library
 	var _team := "red"
 	var _is_boss := false

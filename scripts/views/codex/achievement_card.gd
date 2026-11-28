@@ -1,6 +1,5 @@
 extends Control
 ## A fixed focus/hover target with an independently lifted pentagonal hinoki Ema plaque.
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -76,7 +75,6 @@ var _shake_x := 0.0
 var _press_dip := 0.0
 var _reveal_offset := 0.0
 var _pressed_inside := false
-var _tooltip_mute_until_ms := 0
 var _reveal_tween: Tween
 var _claim_tween: Tween
 var _tap_tween: Tween
@@ -400,15 +398,7 @@ func _on_visibility_changed() -> void:
 		_reset_transient_motion()
 
 
-func _get_tooltip(_at_position: Vector2) -> String:
-	if Time.get_ticks_msec() < _tooltip_mute_until_ms:
-		return ""
-	return tooltip_text
-
-
 func _set_hovered(value: bool) -> void:
-	if not value:
-		_tooltip_mute_until_ms = 0
 	if hovered == value:
 		return
 	hovered = value
@@ -525,7 +515,6 @@ func play_reveal(delay := 0.0) -> void:
 
 
 func play_claim_animation() -> void:
-	_tooltip_mute_until_ms = Time.get_ticks_msec() + 1200
 	if _claim_tween != null:
 		_claim_tween.kill()
 		_claim_tween = null
@@ -691,7 +680,3 @@ func set_motion_enabled(enabled: bool) -> void:
 	if not enabled:
 		_reset_transient_motion()
 	_sync_hover()
-
-
-func _make_custom_tooltip(for_text: String) -> Control:
-	return ResourceTooltip.for_owner(self, for_text)

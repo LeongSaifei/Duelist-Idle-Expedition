@@ -1,5 +1,5 @@
 extends Button
-## Deployment bench portrait, tooltips and drag payload.
+## Deployment bench portrait and drag payload.
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
@@ -67,13 +67,10 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 		_actor.modulate = Color(0.68, 0.64, 0.58, 0.76)
 	add_child(_actor)
 
-	# 等级移入悬停提示，备战席单卡只留纯净立绘 + 木栏上的深墨短名
-	var hlv := int(entry.get("level", 1))
+	# 备战席单卡只显示立绘和木栏短名
 	_level_tag.visible = false
 
 	var hname := str(entry.get("name", hero_id))
-	var hjob := str(entry.get("job", ""))
-	var hcost := int(entry.get("cost", 0))
 	_name_tag.text = busy_label if busy else hname
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -85,12 +82,6 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_name_tag.add_theme_font_size_override("font_size", 11)
 	_name_tag.add_theme_color_override("font_color", Color("8a765c") if busy else UI.INK)
 	add_child(_name_tag)
-
-	if busy:
-		tooltip_text = GameText.tooltips("expedition_deploy_bench_card.init.tooltip_text") % [hname, hlv, hjob, busy_label]
-	else:
-		var fixed_txt := GameText.battle_ui("expedition_deploy_bench_card.init.fixed_txt") if can_fixed else ""
-		tooltip_text = GameText.tooltips("expedition_deploy_bench_card.init.tooltip_text_2") % [hname, hlv, hjob, hcost, fixed_txt]
 
 	mouse_entered.connect(func():
 		if not busy:

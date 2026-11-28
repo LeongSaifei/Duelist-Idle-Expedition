@@ -64,7 +64,6 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 		host._sync_stage_depth_visual(tier)
 		host.stage_actor.modulate = CodexCard.SILHOUETTE_TINT if masked else (CodexCard.SEEN_TINT if state == "seen" else (CodexCard.UPCOMING_TINT if state == "upcoming" else (CodexCard.UNRECRUITED_TINT if state in ["unrecruited", "locked"] else Color.WHITE)))
 		host.stage_frame.mouse_default_cursor_shape = Control.CURSOR_ARROW if masked else Control.CURSOR_POINTING_HAND
-		host.stage_frame.tooltip_text = GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame") if masked else GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame_2")
 		_rebuild_action_chips(host, id, masked)
 		if masked:
 			host.stage_actor.play_action(host.library.default_action(id))
@@ -120,37 +119,30 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			(col_node.get_node("Key") as Label).text = String(STAT_LABELS[key])
 
 	var stats  := {}
-	var basis_text  := ""
 	if not masked:
 		if is_monster:
 			if not enc_meta.is_empty():
 				stats = Expedition.encounter_stats(int(enc_meta.first_stage), int(enc_meta.first_wave), enc_meta.first_enemy, 1.0)
-				basis_text = GameText.codex_ui("codex_entry_presenter.refresh_detail.basis_text") % [
-					Expedition.stage_name_at(int(enc_meta.first_stage)), int(enc_meta.first_wave) + 1]
 			else:
 				var archetype  := String(profile.get("reference_class", ""))
 				stats = Expedition.Config.classes().get(archetype, {})
-				basis_text = GameText.codex_ui("codex_entry_presenter.refresh_detail.basis_text_2") % CLASS_NAMES.get(archetype, GameText.codex_ui("codex_entry_presenter.refresh_detail.basis_text_3"))
 		else:
 			var mdata: Dictionary = host.presentation.get("members", {}).get(member_id, {})
 			if not mdata.is_empty():
 				var hstats: Dictionary = mdata.get("stats", {})
 				stats = {"hp": hstats.get("hp", 0), "damage": hstats.get("atk", 0),
 					"attack_interval": hstats.get("interval", 0), "range": hstats.get("range", 0)}
-				basis_text = GameText.codex_ui("codex_entry_presenter.refresh_detail.basis_text_4") if state == "recruited" else GameText.codex_ui("codex_entry_presenter.refresh_detail_7")
 			else:
 				var archetype := Codex.Data.archetype_for_visual(id)
 				if not archetype.is_empty():
 					var base := Codex.Data.stats({"id": archetype, "archetype": archetype, "level": 1, "gear": 0})
 					stats = {"hp": base.get("hp", 0), "damage": base.get("atk", 0),
 						"attack_interval": base.get("interval", 0), "range": base.get("range", 0)}
-					basis_text = GameText.codex_ui("codex_entry_presenter.refresh_detail_7")
 
 	var show_stats  = not masked and not stats.is_empty()
 	host.detail_stats_block.visible = show_stats
 	host.detail_mid_divider.visible = show_stats
 	if show_stats:
-		host.detail_stats_block.tooltip_text = basis_text
 		for key in host.detail_stat_values:
 			if not stats.has(key):
 				host.detail_stat_values[key].text = "—"
@@ -164,13 +156,11 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.detail_sealed_label.visible = not lore_unlocked
 
 	if lore_unlocked:
-		# 极简双段阅读：一句精炼招式说明（隐藏冗长教学段落，收进悬停提示）+ 一句诗意手记，彻底消除文字墙
+		# 极简双段阅读：一句精炼招式说明+ 一句诗意手记，彻底消除文字墙
 		var sname  := String(profile.get("skill_name", "")).strip_edges()
 		var sdesc  := String(profile.get("skill", "")).strip_edges()
 		host.detail_skill_name.hide()
 		host.detail_skill_desc.text = "%s — %s" % [sname, sdesc] if not sname.is_empty() else sdesc
-		var adv  := String(profile.get("advice", "")).strip_edges()
-		host.detail_skill_box.tooltip_text = (GameText.tooltips("codex_entry_presenter.refresh_detail.host_detail_skill_box") % adv) if not adv.is_empty() else ""
 		host.detail_advice.hide()
 		var qbar  = host.detail_story_box.get_node_or_null("QuoteBar")
 		if qbar != null:
@@ -223,7 +213,6 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 			host.stage_npc_portrait.set_motion_enabled(not masked and host.motion_enabled and host.is_visible_in_tree())
 		host._sync_stage_depth_visual(tier)
 		host.stage_frame.mouse_default_cursor_shape = Control.CURSOR_ARROW if masked else Control.CURSOR_POINTING_HAND
-		host.stage_frame.tooltip_text = GameText.tooltips("codex_entry_presenter.refresh_neighbor_detail.host_stage_frame") if masked else GameText.tooltips("codex_entry_presenter.refresh_neighbor_detail.host_stage_frame_2")
 		host.action_bar.visible = false
 	host.detail_roster_btn.hide()
 	if host.detail_visit_btn != null:
@@ -244,7 +233,6 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	host.detail_stats_block.visible = not masked
 	host.detail_mid_divider.visible = not masked
 	if not masked:
-		host.detail_stats_block.tooltip_text = GameText.tooltips("codex_entry_presenter.refresh_neighbor_detail.host_detail_stats_block")
 		host.detail_stats_grid.columns = 3
 		var n_cols  := [
 			["hp", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sub_text_3")))],
@@ -268,8 +256,6 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	if not masked:
 		host.detail_skill_name.hide()
 		host.detail_skill_desc.text = String(npc.get("bio", ""))
-		var habit  := String(npc.get("habit", "")).strip_edges()
-		host.detail_skill_box.tooltip_text = (GameText.tooltips("codex_entry_presenter.refresh_neighbor_detail.host_detail_skill_box") % habit) if not habit.is_empty() else ""
 		host.detail_advice.hide()
 		var qbar  = host.detail_story_box.get_node_or_null("QuoteBar")
 		if blv >= 3:
@@ -335,7 +321,6 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, id: Str
 			btn.name = "SightingStage_%d" % st_idx
 			btn.text = "「%s」%s →" % [reg_name, st_name]
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			btn.tooltip_text = GameText.tooltips("codex_entry_presenter.refresh_colophon_for_entry.btn")
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
 			host._apply_ink_tab_skin(btn, true)
@@ -394,7 +379,6 @@ static func _refresh_colophon_for_neighbor(host: Control, masked: bool, bond_lv:
 		return
 	host._bond_beads_level = clampi(bond_lv, 0, 5)
 	if host.detail_bond_beads != null:
-		host.detail_bond_beads.tooltip_text = GameText.tooltips("codex_entry_presenter.refresh_colophon_for_neighbor.host_detail_bond_beads") % [host._bond_beads_level, String(npc.get("gift_name", GameText.tooltips("codex_entry_presenter.refresh_colophon_for_neighbor.host_detail_bond_beads_2")))]
 		host.detail_bond_beads.show()
 		host.detail_bond_beads.queue_redraw()
 	host.detail_colophon_box.show()
@@ -465,8 +449,6 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		btn.text = base_label
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if is_sig:
-			btn.tooltip_text = GameText.tooltips("codex_entry_presenter.rebuild_action_chips.btn")
 		Typography.apply(btn, &"section")
 		btn.add_theme_font_size_override("font_size", 12)
 		host._apply_ink_tab_skin(btn, true, true)

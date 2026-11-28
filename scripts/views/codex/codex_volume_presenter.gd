@@ -288,43 +288,13 @@ static func _refresh_cards(host: Control) -> void:
 			var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 			var met  = state == "recruited"
 			var blv  := int(ninfo.get("bond_level", 0))
-			var btitle  := String(ninfo.get("bond_title", CampNpcs.bond_title(blv)))
-			var tip  := ""
-			if met:
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip") % [String(npc.get("name", "")), String(npc.get("title", "")), blv, btitle]
-			elif state == "upcoming":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_2") % int(npc.get("unlock_camp", 1))
-			else:
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_3")
 			var btag  := (GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_3") if blv >= 3 else "") if met else ""
-			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, unread, tip, serial, btag)
+			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, unread, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue
 		var is_boss  = host.active_volume == "monsters" and bool(catalog.get(id, {}).get("boss", false))
 		var title  = host.library.title(id)
-		var tip  := ""
-		if host.active_volume == "monsters":
-			var enc_meta: Dictionary = catalog.get(id, {})
-			var place  = _concise_place(host, enc_meta)
-			if state == "unseen":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_4") % (place if not place.is_empty() else GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_5"))
-			elif state == "seen":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_6") % title
-			elif state == "defeated":
-				var kills  := int(host.codex_data.get("monsters", {}).get(id, {}).get("kills", 0))
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_7") % [title, kills]
-			else:
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_8") % title
-		else:
-			if state == "recruited":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_9") % title
-			elif state == "unrecruited":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_10") % title
-			elif state == "locked":
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_11") % title
-			else:
-				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_12") % title
-		card.configure(host.library, id, host.active_volume, title, state, is_boss, unread, tip, serial)
+		card.configure(host.library, id, host.active_volume, title, state, is_boss, unread, serial)
 		card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 	_apply_filters(host, false)
 

@@ -219,7 +219,6 @@ class SquadPlinth extends Control:
 		_motion_on = motion_enabled
 		custom_minimum_size = Vector2(128, 152)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tooltip_text = GameText.tooltips("expedition_report_canvas.init.tooltip_text") % [hero_name, dmg, taken, (GameText.tooltips("expedition_report_canvas.init.tooltip_text_2") % fallen) if fallen > 0 else ""]
 
 		var visual := str(entry.get("visual", ""))
 		if not visual.is_empty():

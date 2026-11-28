@@ -78,7 +78,6 @@ var _ally_tokens: Dictionary = {}
 var unit_inspect_card: PanelContainer
 var _inspect_tween: Tween
 var _inspect_visible := false
-var _token_hovered_id := ""
 var _last_snapshot: Dictionary = {}
 var pause_scrim: ColorRect
 var wave_banner: Control
@@ -176,7 +175,6 @@ func _ready() -> void:
 	battle_view.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
 	battle_view.deployment_feedback.connect(show_deployment_feedback)
 	battle_view.follow_unit_changed.connect(_on_follow_unit_changed)
-	battle_view.hovered_unit_changed.connect(func(_id: String): _refresh_inspect_card())
 	battle_view.pinned_unit_changed.connect(func(_id: String): _refresh_inspect_card())
 	_build_hud()
 	battle_view.wave_arrived.connect(_on_wave_arrived)
@@ -233,7 +231,6 @@ func _disarm_retreat() -> void:
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
 		abort_button.text = GameText.battle_ui("expedition_provider.request_stage_4")
-		abort_button.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_abort_button")
 		Hud._set_battle_control_ink(abort_button)
 		_sync_controls_alpha()
 
@@ -253,7 +250,6 @@ func _on_abort_pressed() -> void:
 		set_process(true)
 		if abort_button != null:
 			abort_button.text = GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text")
-			abort_button.tooltip_text = ""
 			Hud._set_battle_control_ink(abort_button, true)
 			_sync_controls_alpha()
 		return
@@ -334,7 +330,6 @@ func set_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		_is_deploying = false
 		_bench_sig = ""
-		_token_hovered_id = ""
 		_hide_inspect_card(true)
 		_reset_ending()
 		_disarm_retreat()

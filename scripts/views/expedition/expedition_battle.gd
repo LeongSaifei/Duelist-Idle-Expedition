@@ -42,7 +42,6 @@ signal bench_drop_requested(hero_id: String, cell: Vector2i)
 signal deployment_recall_requested(hero_id: String)
 signal deployment_feedback(reason: String)
 signal follow_unit_changed(unit_id: String)
-signal hovered_unit_changed(unit_id: String)
 signal pinned_unit_changed(unit_id: String)
 const MIN_ZOOM = Specs.MIN_ZOOM
 const MAX_ZOOM = Specs.MAX_ZOOM
@@ -189,7 +188,6 @@ func _set_hovered_unit(id: String) -> void:
 	if _hovered_unit_id == id:
 		return
 	_hovered_unit_id = id
-	hovered_unit_changed.emit(id)
 	queue_redraw()
 	if is_instance_valid(_overlay):
 		_overlay.queue_redraw()
@@ -207,10 +205,6 @@ func set_pinned_unit(id: String) -> void:
 
 func get_pinned_unit() -> String:
 	return _pinned_unit_id
-
-
-func get_hovered_unit() -> String:
-	return _hovered_unit_id
 
 
 func _set_follow_unit(id: String) -> void:
@@ -348,10 +342,6 @@ func _on_mouse_exited() -> void:
 		_path_cache_key = ""
 		_path_cache.clear()
 		_set_hovered_unit("")
-
-
-func _get_tooltip(at: Vector2) -> String:
-	return DeploymentPresenter._get_tooltip(self, at)
 
 
 func _deploy_hover_state(cell: Vector2i) -> Dictionary:
@@ -898,7 +888,6 @@ func clear() -> void:
 	_popups.clear();_popup_seen.clear();_death_bursts.clear()
 	_slash_arcs.clear();_scorch_marks.clear();_step_dust.clear();_finisher_rings.clear();_finisher_slowmo = 0.0;_finisher_flash = 0.0;_recoil.clear();_step_cooldown.clear()
 	_hovered_unit_id = "";_focused_unit_id = "";_pinned_unit_id = ""
-	hovered_unit_changed.emit("")
 	pinned_unit_changed.emit("")
 	_path_cache_key = "";_path_cache.clear()
 	if _focus_tween != null:_focus_tween.kill();_focus_tween = null

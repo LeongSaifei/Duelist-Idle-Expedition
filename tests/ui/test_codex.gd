@@ -618,7 +618,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	game.expedition.focus_team(0)
 	await tree.process_frame
 	var settle_btn: Button = game.expedition.battle_layer.settle_codex_button
-	check.call(settle_btn.visible and (settle_btn.text.contains("斥候") or settle_btn.tooltip_text.contains("斥候")),
+	check.call(settle_btn.visible and (settle_btn.text.contains("斥候") or settle_btn.accessibility_name.contains("斥候")),
 		"codex ui: battle settlement displays newly recorded codex monsters")
 	game.expedition.battle_layer.settle_codex_button.pressed.emit()
 	await tree.process_frame

@@ -71,7 +71,7 @@ func _run() -> void:
 	var layer = page.battle_layer
 	var bv = layer.battle_view
 	var card = layer.unit_inspect_card
-	check(card != null and not card.visible, "unit inspect card stays hidden until a unit is hovered or pinned")
+	check(card != null and not card.visible, "unit inspect card stays hidden until a unit is pinned")
 	var enemy_id := ""
 	for u in bv.snapshot.get("units", []):
 		if String(u.get("team", "")) == "blue":
@@ -85,12 +85,9 @@ func _run() -> void:
 	check(not String(layer.unit_inspect_card._stats_label.text).is_empty(), "unit inspect card shows combat stats text")
 
 	# Esc 优先取消定格而不撤出布阵
-	var esc := InputEventKey.new()
-	esc.keycode = KEY_ESCAPE
-	esc.pressed = true
-	layer._input(esc)
+	layer.handle_keyboard_back()
 	await _frames(3)
-	check(String(bv.get_pinned_unit()).is_empty(), "Esc unpins unit inspect card")
+	check(String(bv.get_pinned_unit()).is_empty(), "battle back action unpins unit inspect card")
 	check(layer.is_deploying(), "Esc unpin does not exit deployment phase")
 
 	# 3. 战斗态：我方命牌条升级、点选跟镜定格、四级飘字与终结 lethal 标记
@@ -131,7 +128,7 @@ func _run() -> void:
 	await _frames(3)
 	check(layer.settle_panel.visible, "settlement panel becomes visible after victory")
 	check(layer.settle_note.text.contains("再战收益") and layer.settle_note.text.contains("55%"), "repeat clear displays clear '再战收益 55%' label")
-	check(layer.settle_note.tooltip_text.contains("首通"), "repeat clear tooltip explains first-clear difference")
+	check(layer.settle_note.tooltip_text.is_empty(), "repeat clear result has no hover tooltip")
 	check(layer.settle_actions.modulate.a >= 0.99 and not layer.settle_map_button.disabled, "settlement action buttons are visible and enabled without multi-second blank delay")
 	check(not card.visible, "unit inspect card hides cleanly upon settlement")
 
